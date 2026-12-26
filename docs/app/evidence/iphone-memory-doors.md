@@ -1,0 +1,269 @@
+# Can memory our Rust fills in the app reach our page's script and WebAssembly on iOS, with no copy or one?
+
+*Written 2026-12-25 by one session. Labels: **source** (an official page or WebKit's source at the tag named, quoted),
+**derived** (read in that source, holds at that tag), **theory**, **measured** (the iOS simulators on GitHub's runners:
+behaviour, and times only between arms interleaved in one app on one runner, never a phone's). WebKit read at tag
+**`WebKit-7626.1.17.10.8`** (`W:path:line`); JavaScriptCore at the same tag (`J:path:line`).* It follows
+*LSP*, `docs/app/evidence/link-share-or-pass.md` at `db6d70d5b` (PR 899, the copies counted from source), and *LL*,
+`docs/app/evidence/leanest-link-on-the-iphone.md` at `32e74ddc6` (PR 923, every way to our worker held by the page's
+main thread), and does not repeat them.
+
+## The decision
+
+| outcome | leads to |
+| --- | --- |
+| a public door shares or passes, exact, from a worker, or on the main thread at a price stated | an arm beside the scheme and the local socket; its kit goes to the total-cost trial's form |
+| none | the table of doors below, each with the line or the run that closes it, and the leanest that stands |
+
+## Predictions (*theory*, written before the first counted run)
+
+* **P1.** iOS 27's named buffer over a page-aligned read-only mapping is **live**: a write through the app's writable
+  mapping of the same file shows in a string read before it and in one read after (`MAP_MEM_VM_SHARE`, *LSP* §2.2).
+  Over an unaligned span it is a **snapshot** (`mach_vm_remap` with copy). Refuted by: the aligned one unchanged.
+* **P2.** The buffer is not reachable from a worker (`window.webkit`, *LSP*): `typeof self.webkit` is `undefined` there.
+* **P3.** Turning the buffer's string into bytes: the plain loop is exact; `TextEncoder.encodeInto` is **not** (UTF-8
+  makes units above 0x7F two or three bytes, and lone surrogates U+FFFD); WebAssembly's string builtins, where
+  JavaScriptCore offers them, are exact and write into the decoder's own memory, so that pass is the decoder's input
+  copy itself. Each costs several times a plain 1 MiB copy (a call or a load a 16-bit unit); refuted by any exact arm
+  within 2× of the copy.
+* **P4.** A file the app hands to an `<input type=file>` through `runOpenPanelWithParameters` (iOS 18.4) is read exact
+  in the page and in our worker; the worker's read waits for the page's main thread, as the scheme's `fetch` does
+  (*LL* S2: a worker's loads go through the document's main thread). A rewrite in place is either seen or an error; the
+  grown file is an error (a `File` is a snapshot by the File API).
+* **P5.** JavaScriptCore in the app's process wraps our memory with no copy, live both ways
+  (`JSObjectMakeArrayBufferWithBytesNoCopy`), and offers no `Worker`, `fetch` or `document`: our page cannot run there.
+
+## Protocol
+
+`lab/devices/memory-doors/`: one app (`Doors.swift`) with a `WKWebView` on its own scheme and the page
+(`page/doors.js`, `page/doors-worker.js`). It runs once on each of the oldest and newest iOS 26 and iOS 27 simulator
+runtimes of two runners (`macos-26`; `xcode-27`, the label GitHub gives macOS 27 with Xcode 27), on an iPhone 17, by
+`.github/workflows/iphone-memory-doors.yml`:
+
+1. JavaScriptCore in the app: our 1 MiB as an `ArrayBuffer` without a copy; read, written by the app, written by
+   script; what the context offers; the copier module compiled and run there.
+2. Named buffers (only where `addBuffer:name:contentWorld:` answers): `live` (a page-aligned read-only mapping of a
+   file the app also maps writable), `liveOff` (the same, 16 bytes in), `heap` (ordinary memory). Read, the app writes
+   the other pattern through its writable mapping, read the held string and a fresh one.
+3. Strings into bytes, 1 MiB each, five rounds in a seeded order after one warm-up of each arm: the plain copy of an
+   `ArrayBuffer` (the yardstick), and for each source (a string the page makes, 16-bit and 8-bit; the buffer's
+   `asUTF16String` and `asLatin1String` where offered) each converter (`loop16`, `encodeInto`, WebAssembly with the
+   string builtins, WebAssembly with `charCodeAt` imported from script; `latin1` for 8-bit). Each row exact or not.
+4. Our worker: whether it sees `webkit`; a 1 MiB string posted to it and converted there.
+5. The file door: the app clicks the page's file input by `evaluateJavaScript` (which WebKit runs with a user gesture,
+   `W:Source/WebKit/UIProcess/API/Cocoa/WKWebView.mm:1281`) and answers the open panel with a 1 MiB file it wrote. Read
+   on the main thread and in the worker (`FileReaderSync`, `arrayBuffer`); then, five rounds in a seeded order, the
+   page holds its main thread 500 ms while the worker answers a `ping` (control: the worker runs), reads the file, or
+   `fetch`es 1 MiB from the app's scheme (control: held, *LL*); then the app rewrites the file in place, and grows it.
+6. Mutants on the first runtime, one round each: `native` (the app spoils byte 1000 of every fill) and `page` (the
+   page's `loop16` swaps each unit's bytes). Every exact check they touch must fail.
+
+The bytes: byte *i* of pattern A is (31·*i* + 7) mod 256, of B one more. A run is counted when every runtime reaches
+`done`; earlier runs are setup runs, listed with their commits.
+
+**Amendment, 2026-12-26 03:13 UTC (`c3d3f6823`), pushed before the run it governs** (the review of 2026-12-26 found the data channel
+neither predicted nor in the protocol, the yardstick under the clock, and iOS 27's misses unexplained). The data channel
+was seen in runs 51856917321, 51865418978 and 51880252198 before this was written, so P6 is a prediction for the next
+run only, not a blind one.
+
+* **P6** (*theory*: `LibWebRTCDataChannelHandler.cpp:228-236`, §Doors). 1 MiB over a data channel whose two ends are
+  in our worker arrives exact while the page's main thread is held. Refuted by: on any runtime, more than one of five
+  rounds answered after the hold's end, or any round not exact.
+* **Step 5** gains `rtc-send` among the commands under the held main thread: the page makes two peers and two
+  negotiated channels (id 0), moves both ends to our worker, and the worker sends pattern A as 16 messages of 64 KiB
+  and waits up to 10 s for all of them. The arm runs when both ends open within 10 s.
+* **Step 6**: the `page` mutant also spoils byte 1000 of what the worker sends over the channel; its check must fail.
+* **The yardstick** is 16 copies timed as one interval (it was 16 intervals summed); every other arm is unchanged. P3
+  is restated against it.
+* **iOS 27**: the app writes a `launch` row when its delegate is made and a `scene` row when its scene connects, before
+  the web view, each also printed to the launch's stdout. The last row written says where the app stops.
+* **Counted**: the `macos-26` job of the first run at or after this amendment's commit; reported beside 51865418978
+  and 51880252198.
+
+## Results (*measured*, behaviour; times only between arms of one app on one runner)
+
+**Runs.** Setup runs, each listed with its rows under [`iphone-memory-doors/runs/`](iphone-memory-doors/runs/):
+51849326285 at `4e17596db`, 51856917321 at `861414b91`, 51862470730 at `82c11a2bb` and the iOS 27 job of 51865418978 at
+`76922e98e` (iOS 27: §iOS 27 below). **Counted, iOS 26:** run **51865418978** at **`76922e98e`**, the protocol at
+`12d9d110f`: iOS 26.2 and 26.5 simulators, iPhone 17, Xcode 26.6, macOS 26 runner. *Amended 2026-12-26 00:40, after
+the iOS 26 rows were seen:* a runner's job is counted on its own when every runtime of its major reaches `done`, since
+the two runners fail apart; the protocol said the run as a whole. **Counted after the amendment:** run
+**51888871640** at **`6445cf61d`**, its `macos-26` job (the same runtimes, device, Xcode and runner), below the first two.
+
+| door | iOS 26.2 | iOS 26.5 | mutants (26.2, one round) |
+| --- | --- | --- | --- |
+| JavaScriptCore in the app: our 1 MiB without a copy | exact; the app's later write seen by script, and script's by the app | same | `native`: not exact |
+| JavaScriptCore: what it offers | `WebAssembly` and `Atomics`; no `Worker`, `fetch`, `document`, `setTimeout`, `queueMicrotask`, `TextEncoder`, `TextDecoder`, `crypto`, `SharedArrayBuffer`, `OffscreenCanvas`, `createImageBitmap`, `VideoDecoder`; the copier module runs exact (a simulator: its JIT is the Mac's, see limits) | same | — |
+| named buffer, the app's side | not offered (`addBuffer:name:contentWorld:` does not answer) | same | — |
+| named buffer, the page's side: `typeof webkit.buffers` | `undefined` | **`object`**, every 26.5 row of the three runs (*corrected 2026-12-26*: this row read "same" before) | — |
+| our worker sees `webkit` | no (`undefined`) | no | — |
+| a 1 MiB string posted to our worker, converted there | exact | exact | — |
+| file door: the app opens the panel and answers it | the panel asked, the file handed (1 MiB) | same | — |
+| file: read on the main thread, in the worker (`FileReaderSync`, `arrayBuffer`) | exact, exact, exact | same | `native`: none exact |
+| file: after the app rewrites it in place; after it grows it | the old bytes (A) both times, main thread and worker | same | — |
+| **held main thread, 500 ms: worker `ping` (control)** | answered at the hold's start, 5 of 5 (499–501 ms before its end) | 5 of 5 (500 ms) | — |
+| **held: worker reads the file** | after the hold, 5 of 5 (37–42 ms after its end), exact | 5 of 5 (27–41 ms after), exact | `native`: not exact |
+| **held: worker `fetch`es 1 MiB from the app's scheme (control)** | after the hold, 5 of 5 (9–33 ms after), exact | 5 of 5 (5–33 ms after), exact | `native`: not exact |
+| **held: 1 MiB over a data channel, both ends in our worker** | **during the hold, 5 of 5** (267–417 ms before its end), exact | **during the hold, 5 of 5** (394–436 ms before), exact | `page`: not exact |
+
+**Strings into bytes**, ms a MiB, median of five rounds of 16 MiB each (runner times, arms interleaved; the yardstick is
+the plain copy of an `ArrayBuffer`). *Corrected 2026-12-26:* in this run the yardstick summed 16 intervals of 1 MiB on a
+clock that steps by 1 ms (rounds of 1 to 9 ms), so its column is noise and P3 is decided on the table after the
+amendment, below:
+
+| source → converter | exact | iOS 26.2 | iOS 26.5 |
+| --- | --- | --- | --- |
+| `ArrayBuffer` → copy (yardstick) | yes | 0.25 | 0.12 |
+| page's 16-bit string → `loop16` | yes | 0.63 | 1.00 |
+| page's 16-bit string → WebAssembly, string builtins | yes | 2.19 | 2.44 |
+| page's 16-bit string → WebAssembly, `charCodeAt` imported | yes | 2.31 | 2.31 |
+| page's 16-bit string → `TextEncoder.encodeInto` | **no** (1 556 480 bytes for 1 048 576) | 5.50 | 5.31 |
+| page's 8-bit string → `latin1` loop | yes | 1.62 | 1.13 |
+
+JavaScriptCore on iOS 26 offers WebAssembly's string builtins: a module compiled with `{builtins: ["js-string"]}`
+instantiates with no import given (`converters` in every page row). The `page` mutant's `loop16` is not exact.
+
+**Repeated** at `c8138500d` (run 51880252198, the app in a scene, otherwise the same): every check the same, and the
+channel within the hold 8 of 10, the two others in round 1 (332 and 44 ms after its end), exact. Over both runs the
+channel answered during the hold 18 of 20 times; the worker's file read and the scheme's `fetch` 0 of 20 each.
+
+**After the amendment** (run 51888871640, P6 and the yardstick as one interval of 16 MiB):
+
+* **The data channel, under the held main thread: during the hold 5 of 5 on 26.2 (343–418 ms before its end) and 5 of 5
+  on 26.5 (207–389 ms), exact.** P6 holds. The `page` mutant's channel: "neither at 1000"; the `native` mutant leaves
+  it exact (the page makes those bytes). The controls as before: `ping` at the hold's start 10 of 10, the scheme's
+  `fetch` after its end 10 of 10 (4–38 ms), the worker's file read after its end 5 of 5 on 26.2 (28–42 ms).
+* **A miss:** on 26.5 the app was asked for the panel and answered it, and the page's input had no `change` within its
+  15 s, so the file rows of 26.5 are missing in this run; they passed in the two before. Nothing the verdict rests on.
+* **Strings into bytes**, ms a MiB, median of five rounds of 16 MiB, the yardstick timed as one interval:
+
+| source → converter | exact | iOS 26.2 | × copy | iOS 26.5 | × copy |
+| --- | --- | --- | --- | --- | --- |
+| `ArrayBuffer` → copy (yardstick; rounds 1 to 11 ms for 16 MiB) | yes | 0.31 | 1 | 0.44 | 1 |
+| page's 16-bit string → `loop16` | yes | 1.38 | 4.4 | 1.50 | 3.4 |
+| page's 16-bit string → WebAssembly, string builtins | yes | 2.81 | 9.0 | 3.44 | 7.9 |
+| page's 16-bit string → WebAssembly, `charCodeAt` imported | yes | 2.69 | 8.6 | 4.25 | 9.7 |
+| page's 16-bit string → `TextEncoder.encodeInto` | **no** (1 556 480 bytes) | 6.06 | — | 8.69 | — |
+| page's 8-bit string → `latin1` loop | yes | 1.88 | 6.0 | 1.81 | 4.1 |
+
+  The arms' own times moved between runs (`loop16` 0.63 to 1.38 ms a MiB on 26.2): runners differ; only the ratios
+  within one run are read. The closest an exact arm came, round against round, is `loop16`'s fastest on 26.5 at 2.0×
+  the copy's slowest.
+
+**iOS 27: not measured.** *Corrected 2026-12-26:* this paragraph put the misses on the runner and gave one Xcode and
+"no row in 5 minutes" for every job; the rows say otherwise. Six jobs on the `xcode-27` runner (macOS 27.0.1, iOS 27.0
+to 27.2 simulators, iPhone 17), each with its rows where it left any, under `runs/setup-*-ios27/`:
+
+| run, commit | Xcode | what came back |
+| --- | --- | --- |
+| 51849326285, `4e17596db` | the newest, not recorded | nothing: the job ended at its 65 min limit, no artifact |
+| 51856917321, `861414b91` | 27.3 (the newest) | iOS 27.0 booted, the app launched, **no row from it** in 300 s: a `timeout` row, no screenshot; 27.2's name misread (`iOS-27-2-`); the job ended at 65 min |
+| 51862470730, `82c11a2bb` | 27.1 (the image's) | iOS 27.0 booted in 3 min; `simctl launch` did not return within its 120 s and the script stopped there; no row; the job ended 6.5 min after it began |
+| 51865418978, `76922e98e` | 27.1 | iOS 27.0 booted in 3.5 min; `simctl launch` did not return in 300 s ("Alarm clock"), then no row in 300 s more, 12 min in all; iOS 27.2 booted in 10 min, the same; **no row from the app** |
+| 51880252198, `c8138500d` (the app in a scene) | not recorded | nothing: the job ended at 55 min with its step unfinished, no artifact |
+| 51888871640, `6445cf61d` (the `launch` and `scene` rows) | not recorded | nothing: the step ran past its own 65 min limit and the job was stopped at 80 ("The job has exceeded the maximum execution time of 1h20m0s"), no artifact |
+
+So in three jobs the runner booted an iOS 27 simulator and the app was launched or asked to be, and the app wrote no row,
+not even JavaScriptCore's, which needs no web view; in the other three nothing came back to read. **Where the app stops
+on iOS 27 is unknown**: the rows written first at launch were carried only by the last job, which returned nothing.
+The app's start under iOS 27's SDK, the harness's launch, and the runner each fit what was seen; none is shown. Owed
+with it: P1 (live or snapshot), P2 on iOS 27, and the time of the buffer's string into bytes. What stands for the named
+buffer is the source above and the 16-bit string arms, made by the page, on iOS 26.
+
+## Verdict (scope: iOS 26.2 and 26.5 simulators, behaviour; WebKit's source at one tag)
+
+* **P4, P5 and P6 hold (*measured*); P2 holds by source (*derived*: `buffers` is on `WebKitNamespace`, `Exposed=Window`,
+  `W:Source/WebCore/page/WebKitNamespace.idl:34`; on iOS 26 there is no buffer for a worker to miss); P3 holds in
+  part; P1 is not tested.** P3, on the run after the amendment: `encodeInto` is not exact, the plain loop and both
+  WebAssembly forms are; by medians the loop costs 3.4–4.4× the plain copy and the WebAssembly forms 7.9–9.7×, so no
+  exact arm came within 2× of the copy (at the rounds' extremes, 2.0×; the yardstick is 1 to 11 ms on a 1 ms clock).
+* **One public door passes bytes to our worker without the page's main thread: a WebRTC data channel whose ends live in
+  the worker** (exact, during a held main thread 10 of 10 in the run P6 was written for, 18 of 20 in the two before,
+  *measured*; why, *derived*: WebKit's packets and the channel's messages go to the worker's context directly). It was tried between two peers in the page; the app's own
+  peer is not built. By the decision's first row it is **an arm beside the scheme and the local socket**.
+* Every other door either waits for the page's main thread (the file the app hands, the scheme: *measured*; the named
+  buffer, read only on the main thread: *derived*), copies the whole of what it hands (the file, at each pick:
+  *derived* and *measured*), or is not a door (the rest of the table, by source or official page).
+* **The leanest that stands, by copies, on iOS 27:** the named buffer, 0 copies into the web process for a read-only
+  page-aligned mapping, then one pass in script on the main thread, which is the decoder's input copy when it writes
+  into the decoder's WebAssembly memory by the string builtins (*derived*; its time not measured). **Off the main
+  thread:** the data channel, its copies not counted (*theory*: at least the WebSocket's, plus DTLS and SCTP in both
+  processes).
+
+## What it changes
+
+* The total-cost trial's form gains an iPhone arm: a data channel from the app's Rust to our worker. Its kit: an ICE,
+  DTLS and SCTP peer in the app (no Apple framework offers one; an open-source Rust stack would, *theory*), the
+  offer and answer carried by the existing script messages, the channel's two ends created by the page and its
+  receiving end moved to our worker at once (a channel is movable only in the task that made it,
+  `W:Source/WebCore/Modules/mediastream/RTCDataChannel.cpp:61-64`). Unknown, and the first thing such a trial settles:
+  whether WebKit accepts the app's 127.0.0.1 candidate, the copies, and the processor per GiB beside the scheme.
+* The named buffer stays a theory arm until the app runs on an iOS 27 simulator (§Results, iOS 27).
+* iOS 26.5's page already has `webkit.buffers` (*measured*), but its app side is not public there: at the tag read, the
+  only public way in is `addBuffer:name:contentWorld:`, `WK_API_AVAILABLE(macos(27.0), ios(27.0), visionos(27.0))`
+  (`WKUserContentController.h:152`), which 26.2 and 26.5 do not answer (*measured*); the one other way,
+  `- (void)_addDataSpan:(std::span<const uint8_t>)dataSpan name:(NSString *)name contentWorld:(WKContentWorld *)world;`,
+  is in `WKUserContentControllerInternal.h:48`, a C++ span in no SDK header (*derived*: private). The verdict does not
+  change. Not read: 26.5's own WebKit tag, which is older than the one read.
+* Nothing in the product changes: no defect or waste a reader pays was found (the doors are the lab's).
+
+## Doors read in source and in official pages
+
+Each door a native part could use to put bytes before our page's script, in the order the brief gives. **Public**: in
+the SDK for any app. **Private**: WebKit SPI, refused at App Review (*theory*: Apple's review guideline on non-public
+API, not fetched here). **Not offered**: no such door exists.
+
+| door | standing | what closes it or what it costs (labelled) |
+| --- | --- | --- |
+| **named buffer** (`addBuffer:name:contentWorld:`) | public, iOS 27 | `WK_API_AVAILABLE(macos(27.0), ios(27.0), visionos(27.0))` (`W:Source/WebKit/UIProcess/API/Cocoa/WKUserContentController.h:152`); a page-aligned span in a region that is readable and not writable is wrapped, not copied: `if (isInReadOnlyRegion(dataSpan)) sharedMemory = WebCore::SharedMemory::wrapMapWithZeroedEdges(dataSpan);`, else `SharedMemory::copyBuffer` (`WKUserContentController.mm:262-271`, derived); the page gets a string over the mapping, `ExternalStringImpl::create(spanReinterpretCast<const char16_t>(m_sharedMemory->span()), …)` (`W:Source/WebKit/WebProcess/UserContent/SharedMemoryJSBuffer.cpp:49`), no copy. Live or not, and the pass into bytes: §Results. |
+| **WebGPU or WebGL texture, a video frame, from an `IOSurface`** | not offered | WebGPU's external texture takes `required (HTMLVideoElement or WebCodecsVideoFrame) source;` (`W:Source/WebCore/Modules/WebGPU/GPUExternalTextureDescriptor.idl:33`); a `VideoFrame` is made from a `CanvasImageSource`, another frame, or `[AllowShared] (ArrayBufferView or ArrayBuffer) data` (`W:Source/WebCore/Modules/webcodecs/WebCodecsVideoFrame.idl:48-50`): every source is already the page's. No public WebKit API takes an `IOSurface` from the app (not found in `WKWebView.h`, `WKUserContentController.h`, `WKURLSchemeHandler.h`). A video the app serves would pass a lossy codec: not exact (*theory*). |
+| **WebCodecs, `ImageBitmap`, a media source** | not a door | each takes bytes the page already holds (*derived* from their constructors, as above); they come after a door, not instead of one |
+| **a file handed by the app**: `<input type=file>` answered by `runOpenPanelWithParameters` | **public, iOS 18.4**; works (§Results) | `WK_API_AVAILABLE(macos(10.12), ios(18.4), visionos(2.4))` (`W:Source/WebKit/UIProcess/API/Cocoa/WKUIDelegate.h:295`); the app can open the panel itself, since `evaluateJavaScript` runs with `forceUserGesture:YES` (`W:Source/WebKit/UIProcess/API/Cocoa/WKWebView.mm:1281`). On iOS WebKit **copies each file** the app names: `[WKFileUploadPanel _moveToNewTemporaryDirectory:url … asCopy:YES]` (`W:Source/WebKit/UIProcess/Cocoa/UIDelegate.mm:920`, under `#if PLATFORM(IOS)`), so the page reads a snapshot, one whole-file copy a pick. A worker's read is a `ThreadableLoader` (`W:Source/WebCore/fileapi/FileReaderLoader.cpp:124,129`), so it goes through the page's main thread (*LL* S2). |
+| **drag and drop** | not a door | needs a person's touch on the web view (*theory*: no API makes a drop session without one) |
+| **`loadFileRequest:allowingReadAccessToURL:`** | out: the origin | the page's origin becomes `file:` (*LSP* §3) |
+| **a website data store the app fills** (origin private file system, Cache, IndexedDB) | not offered | `WKWebsiteDataStore` fetches and removes records, and from iOS 26 `fetchDataOfTypes:` and `restoreData:` a "serialized blob" (`W:Source/WebKit/UIProcess/API/Cocoa/WKWebsiteDataStore.h:96,102`), but only of local storage: `if ([dataType isEqualToString:WKWebsiteDataTypeLocalStorage])`, anything else `"This API does not support fetching: "` (`WKWebsiteDataStore.mm:605-611`). Strings, a private format, the whole store at once: no frame route. The files on disk are WebKit's private layout (*LSP* §3). |
+| **a WebRTC data channel on the loopback**, its ends in our worker | public (`RTCPeerConnection`, `Exposed=(Window,Worker)` channels, `W:Source/WebCore/Modules/mediastream/RTCDataChannel.idl:32`); **the one door found that skips the page's main thread** (*derived*, tried in §Results) | packets reach the web process off the main thread: `void LibWebRTCNetwork::signalReadPacket(…)` `ASSERT(!WTF::isMainRunLoop());` (`W:Source/WebKit/WebProcess/Network/webrtc/LibWebRTCNetwork.cpp:134-136`); a channel whose end lives in a worker is handed each message by `ScriptExecutionContext::postTaskTo(*m_contextIdentifier, …)`, and only a channel with no context goes by `callOnMainThread` (`W:Source/WebCore/Modules/mediastream/libwebrtc/LibWebRTCDataChannelHandler.cpp:228-236`); a channel moved to a worker in the same process keeps that handler (`RTCDataChannel.cpp:367-368`). Costs (*theory*): the app must speak ICE, DTLS and SCTP (no Apple framework does; a Rust stack would); DTLS and SCTP in both processes; the packets cross WebKit's network process as the WebSocket's do; whether WebKit accepts a candidate on 127.0.0.1 from the app is not read. |
+| **`WKWebExtension` native messages** | public, but text | `webExtensionController:sendMessage:(id)message toApplicationWithIdentifier:…` (`W:Source/WebKit/UIProcess/API/Cocoa/WKWebExtensionControllerDelegate.h:188`): a JSON-like `id`, as the script messages (*LSP*); our page would also have to be an extension's |
+| **the inspector, injected bundles, remote object registries** | private | `_WKRemoteObjectRegistry`, `WKWebProcessPlugIn` and the inspector's channel are SPI (underscore-prefixed or not in the iOS SDK's headers, *derived* from the public headers' absence); refused at App Review (*theory*) |
+| **JavaScriptCore in the app's own process** | public, but not our page | `JSObjectMakeArrayBufferWithBytesNoCopy … JSC_API_AVAILABLE(macos(10.12), ios(10.0))`, "A JSObjectRef Array Buffer whose backing store is the same as the one pointed to by bytes" (`J:Source/JavaScriptCore/API/JSTypedArray.h:151,154`); no `document`, `Worker`, `fetch` or timers (§Results); and on an iPhone no JIT unless the process holds `dynamic-codesigning` or `com.apple.developer.cs.allow-jit` (`J:Source/JavaScriptCore/jit/ExecutableAllocator.cpp:136`), which an App Store app does not (*theory*). So our decoders could run there only as WebAssembly without a JIT, and the painter not at all; the bytes would still have to reach the web view by one of the doors above. |
+| **BrowserEngineKit** | public, but not for us | "Create a browser that renders content using an alternative browser engine." (O1); "In apps that aren't browsers, you can embed only an alternative browser engine of which you have ownership" (O1); "Support for alternative browser engines varies by geographic region: To request the entitlements in the EU … To request the entitlements in Japan" (O1); iOS 17.4 (O1's platforms). It replaces WebKit rather than opening it: no door into a `WKWebView`. |
+
+## Not done, and to whom
+
+* iOS 27 on the simulators: where the app stops (unknown, §Results), then the named buffer live or a snapshot, from a
+  worker or not, and the time of its string into bytes. Owed to the next session that can see an iOS 27 simulator's own
+  log; a seventh run of this job as it stands would add nothing.
+* The app's own data-channel peer: owed to the total-cost trial's iPhone arm (above).
+* Drag and drop, the inspector and private channels: named, not tried (a finger; refused at review).
+
+## Sources (fetched 2026-12-25 UTC)
+
+* **O1** BrowserEngineKit, <https://developer.apple.com/documentation/browserenginekit> (its JSON form), quoted above.
+* **O2** GitHub's runner images, `images/macos/xcode-27-arm64-Readme.md` (image `20261216.0451.1`): "macOS 27.0.1",
+  Xcode 27.0 to 27.3, "Simulator - iOS 27.0" to "Simulator - iOS 27.3"; the runner label `xcode-27` (the images'
+  `README.md`).
+* WebKit and JavaScriptCore at `WebKit-7626.1.17.10.8`, at the lines cited.
+
+## Fixtures and limits
+
+Simulators on GitHub's runners: the simulator runs as a macOS process, so what an iPhone's sandbox and code signing
+forbid (JIT in an app's own process, `J:Source/JavaScriptCore/jit/ExecutableAllocator.cpp:136`) may be allowed here;
+behaviour that depends on them is labelled. No iPhone, no phone time; the runners' times are between arms only. The
+page's clock steps by a millisecond, so each string arm is timed over 16 MiB; even so the yardstick's 16 MiB takes 1 to
+11 ms, so its ratios carry about a millisecond's grain. The data channel was between two peers
+of one page over the simulator's own addresses, not from the app. One tag of WebKit; what an iOS build ships is closed.
+
+## For the owner, in plain words
+
+The question was whether the app's networking code can hand each picture to our page's code on the iPhone by sharing
+its memory, or by passing it with at most one copy, the way Android's new shared memory allows. On iOS 26 the answer is
+no for sharing: nothing public lets the page see the app's memory (iOS 26.5's page already has the hook, but the app's
+side of it is public only from iOS 27). Apple's "named buffer" in iOS 27 comes closest, since WebKit maps the app's
+memory into the page without copying it, but the page can read it only as text on its main thread and must turn it
+back into bytes itself, which costs three to ten times a plain copy on these machines. We could not get our test app to
+run on GitHub's iOS 27 simulators: in six tries it either wrote nothing at all or nothing came back, and we do not know
+why, so that part is still read from source, not tried. One door does avoid the page's busy main thread: a WebRTC data
+channel whose ends live in our background worker. We wrote down beforehand that it would deliver every byte while the
+main thread was held, and it did, 10 times of 10 (18 of 20 in the two runs before). The app would have to speak WebRTC
+to use it, which is more code to keep, and it was tried here only between two ends inside the page. The next step is to
+add it as an iPhone arm to the trial that counts each link's total cost. **No decision is asked of you by this row.**
