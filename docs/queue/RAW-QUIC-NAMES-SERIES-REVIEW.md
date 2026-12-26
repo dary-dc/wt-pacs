@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 06:26 UTC
-heartbeat: 2026-12-26 06:26 UTC
+heartbeat: 2026-12-26 06:27 UTC
 by: YNX5ZFzH
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decides: whether PR 969's proposal (no server change; the relay speaks WebTransp
 
 ## Resume
 
+2026-12-26 06:27 UTC: 06:40 plan pushed; server lines 329-471, origin rule, relay main.rs checked, all match. Next: fetch wtransport 0.7.2, rustls 0.23.46, quinn 0.11 sources to check quotes; then RFCs; then verdict
 2026-12-26 06:26 UTC: claimed. Next: the brief.
 
 ## Result
