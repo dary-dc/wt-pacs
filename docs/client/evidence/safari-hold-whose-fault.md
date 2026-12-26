@@ -196,5 +196,5 @@ own event log, 25 s after the first step, as a request to the static server, who
 (`page.json`): **held** is then §3's, a step answered over 5 s after it was sent or a failed flush or unresponsive GPU
 process logged; **prompt**, every step within 2 s and the last screenshot in step 7's colour; three.js's reading is
 unchanged on its first and last pairs. Runtimes: the oldest and newest of each line the images hold (iOS 18.5 and 18.6
-on `macos-15`; 26.0.1 and 26.5 on `macos-26`), each line its own job. `ios_summary_test.py`: 10 claims, 10 mutants each
+on `macos-15`; 26.0.1 and 26.5 on `macos-26`), each line its own job. *Amended again before its second run*: the first (run 51994213325) stopped after its first round on iOS 18.5, as `ios.sh` read a page report after a three.js round, which sends none (fixed); its `macos-26` runner held 26.2, 26.4.1 and 26.5 only, so 26.2 replaces 26.0.1. `ios_summary_test.py`: 10 claims, 10 mutants each
 caught.

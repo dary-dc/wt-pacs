@@ -1,0 +1,5 @@
+com.apple.CoreSimulator.SimRuntime.iOS-18-5 com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro 18.5
+com.apple.CoreSimulator.SimRuntime.iOS-18-6 com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro 18.6
+com.apple.CoreSimulator.SimRuntime.iOS-26-0 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro 26.0.1
+com.apple.CoreSimulator.SimRuntime.iOS-26-1 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro 26.1
+com.apple.CoreSimulator.SimRuntime.iOS-26-2 com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro 26.2

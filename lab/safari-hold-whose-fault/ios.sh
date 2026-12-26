@@ -53,7 +53,7 @@ while read -r runtime phone version; do
       xcrun simctl io "$DEVICE" screenshot "$dir/shot-$s-$t.png" > /dev/null 2>&1 || true
     done
     sleep 5
-    grep -o "report?round=$k&events=[^ ]*" "$OUT/page-smallest.log" | tail -1 \
+    { grep -o "report?round=$k&events=[^ ]*" "$OUT/page-smallest.log" || true; } | tail -1 \
       | python3 -c 'import sys, urllib.parse; q = sys.stdin.read().strip(); print(urllib.parse.unquote(q.split("events=", 1)[1]) if q else "")' > "$dir/page.json"
     xcrun simctl spawn "$DEVICE" log show --start "$since" --style compact \
       --predicate 'process BEGINSWITH "com.apple.WebKit" OR process == "MobileSafari"' 2>&1 \
