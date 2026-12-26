@@ -87,8 +87,54 @@ browser's touch handling is not in them. `still` removes the commit and the plac
   The empty page's loop on 26.5 ran 24–70 frames a scroll phase that round: the runner's spread is wide. Rows:
   [`lab/viewer-shell/runs/setup-51877449786/`](../../../lab/viewer-shell/runs/setup-51877449786/).
 
-## Results
+## Results (*measured*, 2026-12-26, behaviour only)
+
+Protocol pushed at `62266fcde`, amended at `3535fcdcf`, both before the counted run: run **51883261759** at `3535fcdcf`,
+`macos-26`, Xcode 26.6 (iOS SDK 26.5), iPhone 16 simulators on iOS 26.2, 26.4 and 26.5; no iOS 27 runtime on the
+runner. 27 visits (3 rounds × 3 runtimes × 3 arms), every one painted, none missed. Raw rows:
+[`lab/viewer-shell/runs/51883261759/`](../../../lab/viewer-shell/runs/51883261759/), read by `frames_read.py`
+(`read.txt` there). Fixture: the `dbts_a1` demo series, `preset=on-demand`, the `app` client on the scheme; scripted
+wheel and slider events every 16 ms; every scroll phase of `viewer` and `still` showed 56–59 slices.
+
+Over the 18 scroll phases (2 phases × 3 rounds × 3 runtimes) of each page, and the 9 idle ones:
+
+| page | idle: loop frames, p95 gap ms | scroll: loop frames | scroll: p95 gap ms | scroll: held share | scroll: paints a phase | superseded |
+| --- | --- | --- | --- | --- | --- | --- |
+| empty | 196–297, 21–67 | 160–300 | 18–101 | 0.01–0.03 | — | — |
+| still | 180–298, 19–103 | 88–248 | 45–181 | 0.01–0.06 | 4–56 (none drawn) | 94 of 389 |
+| viewer | 259–300, 17–48 | 80–261 | 30–205 | 0.03–0.16 | 4–64 | 102 of 486 |
+
+Medians of the rounds per runtime are in `read.txt`'s second table: while scrolling, `viewer` 111–181 frames, `still`
+116–187, `empty` 226–300. Paired in the same round, runtime and phase, `viewer` minus `still` is −95 to +158 frames
+(ten below zero, eight above, the middle two −8 and +10); `empty` minus `still` is 0 to +194, never below zero.
+
+**The predictions.** P1 held: the viewer's loop slows while scrolling (80–261 frames against 160–300). P2 **refuted**:
+`still`, whose paints never reach the canvas, slows as much as `viewer`. P3 failed as worded: a paint's p95 gap is
+404–2279 ms against the loop's 60–137 ms (the medians), because the view worker paints 4–64 times a 5 s scroll phase,
+not because a paint waits for the loop; the superseded paints are a like share in both (94 of 389 in `still`, 102 of 486 in `viewer`).
 
 ## Verdict, and its scope
 
+* **Our paints do not slow the page's frame loop.** With every paint kept off the canvas, so that no commit reaches the
+  placeholder or the UI process, the loop slows as much as with them: the slowdown comes with the scroll itself, from
+  something `still` keeps (the input, the status line's layout, the asks, the decode, the upload), not from the picture.
+* **The picture does not wait for that loop** (*theory*, §Theory: a commit goes from the worker to the UI process
+  directly), and in this fixture it changes far less often than the loop ticks (4–64 paints a phase against 80–261
+  frames), so the loop's slowdown is not what a reader would see in the picture. When a paint reaches the screen is not
+  measured here.
+* **Nothing to change in the viewer**: the decision's second row. What a reader sees is owed to the phone row, which reads
+  the loop's frame gaps beside the paints, with a finger's scroll.
+
+Scope: three iOS 26 simulators on one shared Mac runner, the Mac's processor; scripted events; one series, on demand;
+the runner's spread is wide (the empty page's p95 gap 18–101 ms). No time here is a phone's.
+
 ## For the owner, in plain words
+
+The earlier test noticed that while our viewer scrolls on the iPhone simulator, the page's own screen-refresh rhythm
+slows down, although the page is not busy. The question was whether our drawing of the picture causes it, and whether
+the picture itself stutters with it. We ran the viewer twice side by side, once normally and once with every drawing of
+the picture switched off, plus a blank page. The rhythm slowed just as much with the drawing switched off, so our
+drawing is not the cause; the slowdown comes with scrolling the page itself. And by WebKit's own code, the picture is
+handed straight from our background worker to the part of iOS that puts it on screen, without waiting for that rhythm.
+So there is nothing to fix in the viewer. These are simulator results; how smooth it looks on a real phone is for the
+phone test to measure.
