@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 20:03 UTC
-heartbeat: 2026-12-26 20:03 UTC
+heartbeat: 2026-12-26 20:06 UTC
 by: rSYE4g9T
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ If the push of the workflow file is refused: blocked, refusal quoted.
 
 ## Resume
 
+2026-12-26 20:06 UTC: 20:07 commit check passed; reading old pages (58a49f944 installs 8d8f81d40, 6cd68d1ae installs f893d7743; both nginx-receiver era). Next: page + by-hand.yml on claude/deploy-by-hand-proof, push, read run.
 2026-12-26 20:03 UTC: claimed. Next: the brief.
 
 ## Result
