@@ -193,8 +193,8 @@ between arms on that runner; no time is a phone's.
 **F1 holds, and further than predicted:** the connection did not wait for the thaw. It ended while the app sat at home,
 about 45 s after the page's last ask, as on the host (`lost-ends-the-session`, 45.0 s; the host check and its mutant:
 `lab/page-whole/rows/relay-host-return-fix/`, and 10 of 10 on the runner). So the app's process ran in the background and
-its pings went unanswered (*derived* from the log; why the emulator's network stopped answering a backgrounded app is
-not read here). The failed ask is gone in 3 of 3.
+its pings went unanswered (*derived* from the log; why: the system's background firewall chain, read and seen in
+§The return's dial). The failed ask is gone in 3 of 3.
 
 **F2 is refuted.** The fix's times (median 1534 ms) are not below the parent's (median 1512 ms): above it in round 1,
 below in rounds 2 and 3. What the reader waits for at the return is not the failed ask (it cost the parent 0.6 to
@@ -202,12 +202,15 @@ below in rounds 2 and 3. What the reader waits for at the return is not the fail
 to the ask on QUIC, then 0.87 s to the frame's arrival from the server, on a connection with no history (*derived*:
 which part of that 0.87 s is the new connection's congestion window is not split here). The change visits' 156 to
 465 ms asked slices of another size, after a change that left the page awake; they are not this case's bound.
+*Corrected 2026-12-26 (§The return's dial, run 51924264368):* the wait is **not** the new connection. Asked 2 s after
+the return, the parent dials at the ask and paints in 151 to 252 ms; asked at the return itself, the same page with or
+without a connection dialled ahead takes 1375 to 2061 ms. The 1.5 s belongs to the ask sent while the app returns.
 
 *Verdict, with its scope.* On one emulator: the relay now tells the page its connection is gone when it goes, so the
-page's state is true and no ask is sent into a dead connection; it does not shorten the return. The return costs a
+page's state is true and no ask is sent into a dead connection; it does not shorten the return. ~~The return costs a
 dial and a first frame on a fresh connection, about 1.5 s here, with either relay. What would shorten it is a
-connection ready before the ask (dialled at the return, or kept alive in the background); both are a fix of their own
-and a phone's measurement, not this one's.
+connection ready before the ask.~~ *Corrected 2026-12-26:* a dial and a first frame on a fresh connection cost 151 to
+252 ms here once the app is in front; a connection dialled ahead gained nothing (§The return's dial).
 
 ## The return's dial (pre-registered 2026-12-26, before its counted run)
 
@@ -257,6 +260,40 @@ mutant), each asked at the return (gap 0) and 2 s after it (gap 2), the four in 
 for a reader's first touch after a return, not measured. The client's own test (`aReturnRedialsAClosedSession` in
 `client/transport/downloader.test.mjs`) and its mutant (the line taken out: it fails) ran in this container.
 
+### Results (measured, run 51924264368 at `5633d9d82`, 2026-12-26)
+
+Fixtures as §The return's fix: `dbts_a1`, one API 36 x86_64 emulator (`BE2A.250530.026.F3`), WebView 133.0.6943.137,
+one `ubuntu-24.04` runner, the relay of `2f5a990f4`; three rounds of four visits in the seeded order, 12 of 12 painted
+exact. Raw rows: `lab/page-whole/rows/return-dial-51924264368/` (the relay's host checks 10 of 10 in the same run).
+Behaviour and an order on that runner; no time is a phone's.
+
+| arm, gap | round 1 | round 2 | round 3 | the relay's log after the loss |
+| --- | --- | --- | --- | --- |
+| fix, 2 s | 304 ms | 303 ms | 252 ms | a session opened at the return, the ask on it 1.26 to 1.54 s later (3 of 3) |
+| parent, 2 s | 151 ms | 251 ms | 252 ms | a session opened at the ask, the ask on it 3 to 6 ms later (3 of 3) |
+| fix, 0 s | 1806 ms | 1456 ms | 2061 ms | **two** sessions opened, slice 28 asked and sent on both (3 of 3) |
+| parent, 0 s | 2037 ms | 1375 ms | 1558 ms | one session, opened with the ask (3 of 3) |
+
+**D0 holds.** In front: `procState=TOP`, `effective=NONE`; 30 s after home: `procState=LAST`, `cap=-------T`,
+`blocked_state={blocked=APP_BACKGROUND,allowed=NONE,effective=APP_BACKGROUND}` (12 of 12). The backgrounded app's
+network is cut by the system, as the sources say: (2) and (3) stay ruled out without a foreground service.
+
+**D1 holds at 2 s; at 0 s the fix sends a frame twice.** The page saw the closed session at `visible` and dialled before
+the ask in 3 of 3. Asked at the return itself, the ask's own dial (`live`, which awaits only a resume already running)
+and the return's resume both dialled, and each sent slice 28 (*derived* from the log's order: the ask reached the
+worker before `check`).
+
+**D2 is refuted.** At 2 s the fix is not below its round's parent (above in rounds 1 and 2, equal in 3): a fresh dial and
+its first frame cost the parent 151 to 252 ms, so there was nothing for a dial ahead to take away. At 0 s neither arm is
+faster; the 1.4 to 2.1 s is the ask sent while the app comes back (the renderer's resume and the uid's firewall lifted on
+its process state's change; *not split here*).
+
+*Verdict, with its scope.* On one emulator: the page's dial at the return is withdrawn (the line and its test taken out
+in the commit after this run): it gains nothing at 2 s and sends a frame twice at 0 s. Nothing in the transport waits in
+front of a return: once the app is in front, the reader's first picture after 60 s at home costs a new connection's
+151 to 252 ms here. Whether a phone's touch can land before the app is in front, and a phone's own dial time, are a
+phone's measurement.
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
@@ -267,7 +304,7 @@ changed in no line. The step that grew is the relay's start/stop entry (about 10
 the state the network's change needs, the accept loop and the address parsing it took over from the old `main`); the
 JNI is 54 against about 20. Neither is the link, and the page must change nothing. Two defects were found and acted on:
 the quiet session's 30 s idle death (fixed here, the ping, with its mutant) and the return's re-dial at the first ask
-(§The return's fix). *Scope:* the emulator's two networks share one NAT to the runner, so a change there
+(§The return's fix); the return's dial ahead was tried and withdrawn (§The return's dial). *Scope:* the emulator's two networks share one NAT to the runner, so a change there
 is not a phone's change of address; no time here is a phone's; isolation did not take on this WebView; step 1 (the
 series named on a raw connection) and the CA path against a real certificate are not built or run.
 
@@ -293,5 +330,8 @@ It is a little bigger than counted: about 370 lines of shared Rust instead of 28
 Two things were wrong and are dealt with. A connection left quiet for 30 seconds died; it now sends a small ping every
 15 seconds. And after the app sat in the background, the first picture asked for waited about 1.5 to 2 seconds for a
 new connection. A first fix made the inside of the app notice the lost connection at once, so nothing is asked into a
-dead line; it did not make that wait shorter, because the wait is the new connection itself. Making it shorter needs
-the connection ready before the reader asks, which is the next fix. Nothing ran on a real phone: the S23 is next.
+dead line. A second try dialled the connection the moment the app came back; it made nothing faster and is withdrawn.
+The wait we saw was not the connection: asked two seconds after coming back, a fresh connection gives the picture in
+about a quarter of a second; asked at the very instant the app returns, any version waits 1.5 to 2 seconds for the app
+itself to wake. Android also cuts an app's network about 5 to 20 seconds after it leaves the screen, so nothing can be
+kept ready in the background without a permanent notification (a foreground service), which we do not propose. Nothing ran on a real phone: the S23 is next.

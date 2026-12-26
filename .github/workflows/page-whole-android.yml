@@ -22,7 +22,7 @@ env:
   RUST_VERSION: 1.97.0
   # "[setup]" in the commit's message: one round, a setup run.
   ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '3' }}
-  # "[return]" in the commit's message: only the return, the page with and without its dial at the return interleaved.
+  # "[return]" in the commit's message: only the return, asked at once and 2 s after it.
   RETURN_ONLY: ${{ contains(github.event.head_commit.message, '[return]') }}
   CARGO_TERM_COLOR: never
 
@@ -179,23 +179,14 @@ jobs:
       - name: The app's visits
         if: env.RETURN_ONLY != 'true'
         run: OUT=out/app lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
-      - name: The return, the page with and without its dial at the return, asked at once and 2 s after, in a seeded order
+      - name: The return, asked at once and 2 s after, in a seeded order
         if: env.RETURN_ONLY == 'true'
         run: |
-          F=client/transport/downloader.js
           for round in $(seq "$ROUNDS"); do
-            for v in $(python3 -I -c "import random, sys; print(*random.Random(20261228 + int(sys.argv[1])).sample(['parent:0', 'fix:0', 'parent:2', 'fix:2'], 4))" "$round"); do
-              arm=${v%%:*} gap=${v#*:}
-              git checkout -- "$F"
-              # The parent, and the mutant: the page's dial at the return taken out, the only change.
-              if [[ $arm == parent ]]; then
-                sed -i '/^      lost(false, { idle: true });$/d' "$F"
-                git diff --stat -- "$F" | grep -q '1 file changed' || { echo "the parent's edit did not apply"; exit 1; }
-              fi
-              RETURN_GAP=$gap VISITS=return OUT="out/return-$round-$arm-$gap" lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
+            for gap in $(python3 -I -c "import random, sys; print(*random.Random(20261228 + int(sys.argv[1])).sample([0, 2], 2))" "$round"); do
+              RETURN_GAP=$gap VISITS=return OUT="out/return-$round-$gap" lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
             done
           done
-          git checkout -- "$F"
       - name: "Mutant: the cookie never set"
         if: always() && env.RETURN_ONLY != 'true'
         run: |
