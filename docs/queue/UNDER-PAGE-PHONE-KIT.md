@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 03:09 UTC
-heartbeat: 2026-12-26 03:18 UTC
+heartbeat: 2026-12-26 03:20 UTC
 by: n43AmdQP
-outputs: claude/under-page-phone-kit 5f03fdadf
+outputs: claude/under-page-phone-kit a7c700307
 
 ## Plan
 
@@ -23,6 +23,7 @@ Decided by the brief: both arms in one APK (arm64-v8a for the phone, x86_64 for 
 
 ## Resume
 
+2026-12-26 03:20 UTC: 04:20 UTC: a7c700307 pushed: protocol in docs/native/evidence/paint-under-page.md §The phone. Next: read the CI runs of paint-under-page-android on claude/under-page-phone-kit (jobs kit, rehearsal, android with its mutants), fix, rerun, then draft PR into claude/paint-under-page-android.
 2026-12-26 03:18 UTC: 03:55 UTC: claude/under-page-phone-kit 5f03fdadf pushed (kit.sh, phone.py, the two arms in UnderActivity and under.js, CI jobs kit and rehearsal in paint-under-page-android.yml) [setup]. Next: read that CI run (gh api actions/runs?branch=claude/under-page-phone-kit), fix, write §The phone's protocol in docs/native/evidence/paint-under-page.md, open the draft PR into claude/paint-under-page-android.
 2026-12-26 03:09 UTC: claimed. Next: the brief.
 
