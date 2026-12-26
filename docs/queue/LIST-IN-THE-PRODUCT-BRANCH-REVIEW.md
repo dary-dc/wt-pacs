@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 23:20 UTC
-heartbeat: 2026-12-26 23:20 UTC
+heartbeat: 2026-12-26 23:24 UTC
 by: A69FkyDs
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows (fix + review appended to the 
 
 ## Resume
 
+2026-12-26 23:24 UTC: 23:35 diff read (server, page); B1 candidate: the walk writes at the asks' rank (earlier above later), so a new want's head ranks under every frame begun before, against the proposal's Ranks::take; M1 candidate: an old WASM page stops reading control at {op:list} under --list-default. Gate running in a scratch worktree of 9efbea46d. Next: tests rerun, mutants, findings.md.
 2026-12-26 23:20 UTC: claimed. Next: the brief.
 
 ## Result
