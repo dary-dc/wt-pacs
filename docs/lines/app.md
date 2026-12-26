@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the page kept whole built once on iOS's simulator, `claude/page-whole-iphone`; the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -60,6 +60,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   `lab/loopback-relay` as a library and `lab/page-whole/android`, the emulator and this container, behaviour only,
   workflow `page-whole-android`; `claude/page-whole-android`, draft PR 966 into `claude/page-kept-whole`. Owed: its blind
   review; the S23.
+* **The page kept whole on iOS, from Android's Rust library** (2026-12-26): [`../app/evidence/page-whole-iphone.md`](../app/evidence/page-whole-iphone.md),
+  `lab/loopback-relay/src/ios.rs` and `lab/page-whole/ios`, the iOS 26.2 simulator, behaviour only, workflow
+  `page-whole-iphone`; `claude/page-whole-iphone`, draft PR 974 into `claude/page-whole-android`. Owed: its blind review; an iPhone.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place

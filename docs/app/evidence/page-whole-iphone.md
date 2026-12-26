@@ -68,3 +68,78 @@ run (`20261226 + round`). *Mutant:* the key left out of `ws_url`, one `fill`.
 
 *Read from each row:* the check's verdict and frame count; the first picture's time; the relay's log (which upstream,
 its 403s); the doors' answers. *Counts* by `page-kept-whole.md` §4's rule, Swift by the Kotlin rule.
+
+## Results
+
+*Measured*, counted run 51917097087 at `611e3e8e1` (the protocol at `1cd548f7f`), rows in
+[`lab/page-whole/rows/ios-51917097087`](../../../lab/page-whole/rows/ios-51917097087); the setup run 51914819378 at
+`53bf637f0` (one round, not counted) in `rows/ios-setup-51914819378`. Xcode 16.4, SDK iOS 18.5, the app run on the
+iOS 26.2 simulator (23C54), iPhone 16, `macos-15` arm64. The counted run's first attempt lost its series job to the
+runner's clone of dav1d (HTTP 403); its failed jobs were re-run, nothing changed.
+
+**The library as it is.** It built for `aarch64-apple-ios-sim` as a static library and linked into the Swift shell with
+no edit but `mod ios;` and no extra framework or link flag. *Prediction holds.*
+
+| visit | round 1 | round 2 | round 3 |
+| --- | --- | --- | --- |
+| fill, every frame against its hash | 56 / 56 exact | 56 / 56 exact | 56 / 56 exact |
+| on demand (3 asks, two raced) | 3 / 3 exact | 3 / 3 exact | 3 / 3 exact |
+| on demand, UDP dropped | 3 / 3 exact, over the WebSocket | 3 / 3 exact, over the WebSocket | 3 / 3 exact, over the WebSocket |
+| first picture, ms | 2844 | 1909 | 2175 |
+| first picture, UDP dropped, ms | 2593 | 2422 | 3004 |
+| doors, no key / wrong key | 403 / 403 | 403 / 403 | 403 / 403 |
+| return: the ask after 60 s away, ms | 691 | 467 | 520 |
+
+* **Exact.** Every fill and every ask exact, the page's `ws` client as shipped, through the relay in the app's
+  process. The page not isolated (`crossOriginIsolated` false), as predicted.
+* **The door.** While the page filled, `curl` from the Mac (the simulator's loopback is the Mac's) got 403 with no key
+  and with a wrong one, and the relay's log shows the two refusals. The mutant (the key left out of `ws_url`) drew
+  nothing: the page reported "the downloader failed to start: the WebSocket dial failed (code 1006)" and the relay's
+  log six 403s. *Prediction holds.*
+* **UDP dropped** (`pf` on the runner): each of the six sessions logged "no QUIC answer in 1s … goes over TCP", then
+  "over the server's WebSocket", and painted. First picture, interleaved on one machine, median 2593 ms against
+  2175 with UDP passing (on demand: 2330 against 1951); a simulator's times, not a phone's. *Prediction holds.*
+* **Return.** The page as it was and the ask painted, 3 of 3. But in each round the relay's QUIC had ended while the
+  app was away ("connection lost: timed out", read only at the first ask after the return) and the page re-dialled
+  (105–180 ms between the loss and the new session), so that ask painted at 467–691 ms against 100–410 ms for the
+  scrolls before. The 15 s ping did not hold it, so the app's process did not run while away (*derived*): the simulator
+  does suspend it. This is Android's finding (`page-whole-android.md`, the background row), in the same library:
+  PAGE-WHOLE-RETURN-FIX's change to `over_quic` serves both systems; its iOS check is appended as a row.
+* **The path monitor.** Its first path came 10–120 ms after launch on every visit (`en0`, no gateway listed) and the
+  relay started on it. No change of network was made: owed.
+
+### Count, estimate beside built
+
+`page-kept-whole.md` §4's rule at `611e3e8e1`; Swift by its Kotlin rule.
+
+| part | estimated | built | where it grew |
+| --- | --- | --- | --- |
+| Rust, shared | Android's 368 | 370 | `mod ios;` and its `cfg` |
+| Rust, iOS's own (`ios.rs`) | ~20 | 39 (+ `relay.h` 4) | as `android.rs` (54): the C strings read, the error printed, one relay a process |
+| Swift (`App.swift`) | ~70 | 88 (1.26 ×) | the scheme serving the page 33 (est. ~50); the monitor and the C calls 19 (est. ~20); the key and the transport file 17 (not estimated); the app's entry and imports 19 (not estimated) |
+| the page | 0 | 0 | — |
+| the lab's (`Lab.swift`, `run.sh`) | — | 77, 121 lines | not the app's |
+
+## Verdict, with its scope
+
+**One Rust library serves both systems: yes**, as built, with one line of `cfg` and a C entry like Android's JNI. **Swift
+near 70: 88, just past the 1.25 × the protocol set**, the excess being the per-launch key and transport file and the
+app's entry, which the estimate left out; the scheme itself came in under its estimate. What iOS needs of its own:
+the scheme in place of a page server (no cookie, no fixed port), a network named by the shell, and the relay started
+on the monitor's first path. Scope: one iOS 26.2 simulator on one runner, the lab's series, behaviour only.
+
+## Fixtures and limits
+
+The lab's `dbts_a1` (56 frames), one simulator runtime, the server and the app on one Mac over loopback; UDP dropped by
+`pf`, not by a network. Owed to an iPhone, never inferred: a real change of network (the monitor's call is built, only
+its first path seen), a phone's suspension and its limits on a listening socket, memory, any time. A real certificate
+was not used (the lab's, pinned by hash). Step 1 (a series named on raw QUIC) is not built, as on Android.
+
+## In plain words, for the owner
+
+The iPhone app is the same small Rust part Android uses, untouched but for one line, and a Swift file of 88 lines that
+serves our page from inside the app and hands its connection to that Rust part. On the simulator every image arrived
+exact, another program on the device was turned away without the app's secret, and with UDP blocked the images came
+over the fallback after the one-second wait. Coming back after a minute away, the first image waits for a new
+connection, the same as on Android, and the fix already in hand for Android fixes it here too. What only a real iPhone
+can show: a change of Wi-Fi to mobile, how the phone freezes the app, memory, and real times.
