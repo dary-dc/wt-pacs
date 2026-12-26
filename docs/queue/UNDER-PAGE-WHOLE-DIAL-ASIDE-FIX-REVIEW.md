@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:42 UTC
-heartbeat: 2026-12-26 10:42 UTC
+heartbeat: 2026-12-26 10:45 UTC
 by: nTjvHR3U
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 
 ## Resume
 
+2026-12-26 10:45 UTC: 11:05 UTC: read the diff, protocol order and rows (recomputed: steps, 27.07 s, failure times all match). Next: cargo check fix+mutant (ingest/tools.sh building), mutant rerun in CI on claude/under-page-whole-dial-aside-fix-review (a new workflow file, mutant only), findings, done.
 2026-12-26 10:42 UTC: claimed. Next: the brief.
 
 ## Result
