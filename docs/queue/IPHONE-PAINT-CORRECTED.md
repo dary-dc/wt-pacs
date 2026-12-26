@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 17:13 UTC
-heartbeat: 2026-12-26 17:32 UTC
+heartbeat: 2026-12-26 17:42 UTC
 by: HDB4Agsp
-outputs: claude/iphone-paint-corrected d2dc587e8
+outputs: claude/iphone-paint-corrected 583a5a434
 
 ## Resume
 
+2026-12-26 17:42 UTC: 583a5a434: counted run 51984312184 started (51983094253 stopped before any visit: app-session.js not built in 796's tree, patch drops the copy). Gate lab,native green here (product part needs the WASM pkg, not buildable here). Next: §3 results, PR, done
 2026-12-26 17:32 UTC: d2dc587e8: counted run 51983094253 started (setup run failed at macOS server build, fixed). Pages corrected, line doc updated. Next: §3 results from the run's artifact, gate (WASM pkg missing in container), draft PR into claude/app-docs-gather, ledger done
 2026-12-26 17:21 UTC: 19075615e: pages corrected (README, features-by-route, page-kept-whole, app-on-computers, decision). Setup run 51981166691 still in series job. Next: when it passes, push a header touch to the workflow to start the counted run; fill §3 results; line doc; gate; draft PR into claude/app-docs-gather
 2026-12-26 17:20 UTC: cc77029eb: page-paint-on-iphone.md §1,§2,§4 sources, §3 pre-registered; setup run 51981166691 in progress. Next: once setup passes, push a workflow touch to start the counted run; then results in §3, correct README.md :45 :89 :188, features-by-route.md :35 :85 :211, page-kept-whole.md :278, decision.md :274-277, app-on-computers.md :25; line doc docs/lines/app.md; draft PR into claude/app-docs-gather
