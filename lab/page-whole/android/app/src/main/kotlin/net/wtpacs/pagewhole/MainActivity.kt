@@ -18,6 +18,7 @@ import java.security.SecureRandom
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var server: AssetServer? = null
+    private var relayed = false
     private val networks by lazy { getSystemService(ConnectivityManager::class.java) }
     private val noticing = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = Relay.networkChanged(network.networkHandle)
@@ -29,17 +30,25 @@ class MainActivity : Activity() {
         webView = WebView(this)
         val page = Lab.attach(this, webView) ?: PAGE
         val transport = JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText())
-        val network = networks.activeNetwork?.networkHandle ?: 0
-        val port = Relay.start(transport.getString("wt_url"), transport.getString("cert_sha256"), key, network)
-        if (port < 0) return end("The viewer's connection did not start.")
-        transport.put("client", "ws").put("ws_url", "ws://127.0.0.1:$port/?key=$key")
+        var headers = HEADERS
+        if (Lab.ownTransport(intent)) {
+            transport.put("client", "ts")
+            val upstream = transport.getString("wt_url").trimEnd('/')
+            headers = HEADERS + (CSP to HEADERS.getValue(CSP).replace("connect-src 'self'", "connect-src 'self' $upstream"))
+        } else {
+            val network = networks.activeNetwork?.networkHandle ?: 0
+            val port = Relay.start(transport.getString("wt_url"), transport.getString("cert_sha256"), key, network)
+            if (port < 0) return end("The viewer's connection did not start.")
+            relayed = true
+            transport.put("client", "ws").put("ws_url", "ws://127.0.0.1:$port/?key=$key")
+        }
         val made = mapOf("/wt/dev-transport.json" to transport.toString().toByteArray())
         server = try {
-            AssetServer(assets, PORT, key, made, HEADERS).also { it.start() }
+            AssetServer(assets, PORT, key, made, headers).also { it.start() }
         } catch (e: IOException) {
             return end("Another app holds the viewer's port $PORT (${e.message}).")
         }
-        networks.registerDefaultNetworkCallback(noticing)
+        if (relayed) networks.registerDefaultNetworkCallback(noticing)
         webView.settings.javaScriptEnabled = true
         if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.CROSS_ORIGIN_ISOLATED_ALLOWLIST)
@@ -59,9 +68,9 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (server != null) networks.unregisterNetworkCallback(noticing)
+        if (relayed) networks.unregisterNetworkCallback(noticing)
         server?.close()
-        Relay.stop()
+        if (relayed) Relay.stop()
         super.onDestroy()
     }
 
@@ -70,6 +79,7 @@ class MainActivity : Activity() {
         const val PORT = 47200
         const val ORIGIN = "http://127.0.0.1:$PORT"
         const val PAGE = "/client/viewer/index.html"
+        const val CSP = "Content-Security-Policy"
 
         /** The product's host's headers (server/dev-server.py), Document-Isolation-Policy added, connect-src the relay alone. */
         val HEADERS = mapOf(
@@ -77,7 +87,7 @@ class MainActivity : Activity() {
             "Cross-Origin-Embedder-Policy" to "require-corp",
             "Cross-Origin-Resource-Policy" to "same-origin",
             "Document-Isolation-Policy" to "isolate-and-require-corp",
-            "Content-Security-Policy" to "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
+            CSP to "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
                 "img-src 'self' data:; connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; " +
                 "frame-ancestors 'none'; form-action 'none'",
         )

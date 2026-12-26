@@ -64,6 +64,9 @@ object Lab {
         }
     }
 
+    /** `transport=page`: the page's own WebTransport, no relay; docs/app/evidence/page-whole-phone-cost.md arm (b). */
+    fun ownTransport(intent: Intent) = intent.getStringExtra("transport") == "page"
+
     fun step(webView: WebView, intent: Intent) {
         val step = intent.getStringExtra("step") ?: return
         note("step $step")

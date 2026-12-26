@@ -35,7 +35,7 @@ Nothing goes through `adb reverse`; no relay runs on the laptop.
 | arm | what runs on the phone | the frames' way |
 | --- | --- | --- |
 | **(a)** route A | `lab/page-whole/android`: the page whole in a WebView, its transport file naming the relay inside the app (`Relay.start`, the app's own process, arm64) | raw QUIC (`wt-pacs/1` ALPN) from the app's process, then a loopback WebSocket to the page |
-| **(b)** the same shell, the page's own transport | the same APK, started with `--es transport page`: no relay; the transport file as served | the web view's own WebTransport (`h3`); its WebSocket if WebTransport does not open |
+| **(b)** the same shell, the page's own transport | the same APK, started with `--es transport page`: no relay; the transport file as served | the web view's own WebTransport (`h3`), the transport file's `client` set to `ts`; no WebSocket to fall to (*added before the dry run*: the lab's certificate has no pin a WebSocket could use) |
 | **(c)** the control, what we ship | the product's viewer in a Chrome channel used for nothing else (`CHROME=`), page and frames from the laptop | Chrome's WebTransport (`h3`) |
 | **(d)** the floor | `lab/compose-app`'s Compose trial (not a whole viewer: no tools, no study list) | raw QUIC from its own process |
 
