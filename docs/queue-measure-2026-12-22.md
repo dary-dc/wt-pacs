@@ -58,6 +58,9 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | LIST-UNDER-CUBIC-REVIEW | 12-27 00:15 | LIST-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:00 |
 | CUBIC-ON-A-DEEP-QUEUE (the coordinating session, 12-26: the main cost of the release's next controller, on the link a phone has most) | 12-26 18:30 | — | `docs/transport/cubic-on-a-deep-queue.md` on `claude/cubic-on-a-deep-queue` from `claude/release-gather-13`, a draft PR into it; theory, nothing run | 12-28 12:00 |
 | CUBIC-ON-A-DEEP-QUEUE-REVIEW | 12-27 00:15 | CUBIC-ON-A-DEEP-QUEUE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| CUBIC-QUEUE-CAP-PROTOCOL (appended by CUBIC-ON-A-DEEP-QUEUE, 12-26: its one candidate's trial, pre-registered by a session that builds nothing) | 12-27 00:15 | CUBIC-ON-A-DEEP-QUEUE-REVIEW done | `docs/transport/evidence/cubic-queue-cap.md` §Protocol on `claude/cubic-queue-cap` from the reviewed page's branch, pushed before any build; a draft PR into the branch the review names | 12-29 12:00 |
+| CUBIC-QUEUE-CAP-BUILD | 12-27 00:15 | CUBIC-QUEUE-CAP-PROTOCOL done | the capped controller as a `lab-levers` arm on `claude/cubic-queue-cap`, each test mutated; nothing timed | 12-29 18:00 |
+| CUBIC-QUEUE-CAP-RUN | 12-27 00:15 | CUBIC-QUEUE-CAP-BUILD done | the protocol run as written on the relay (no lab host, no phone), raw rows committed, its review appended | 12-29 23:00 |
 | DEFECT-HUNT-SERVER-2 (the coordinating session, 12-26: what changed in the server, ingest and deploy since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-SERVER-2/page.md` on the ledger; failing tests on `claude/defect-hunt-server-2` from `claude/release-gather-13` | 12-28 12:00 |
 | DEFECT-HUNT-SERVER-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-SERVER-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | DEFECT-HUNT-PAGE-2 (the coordinating session, 12-26: what changed in the page since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-PAGE-2/page.md` on the ledger; failing tests on `claude/defect-hunt-page-2` from `claude/release-gather-13` | 12-28 12:00 |
@@ -1731,6 +1734,25 @@ Predictions pushed before the first counted run. If the list passes, append the 
 *Question, one:* what is the smallest change that keeps that queue short under `cubic-restart`, and costs a fill nothing? Theory and sources only. *Leads to:* one candidate with its predictions and the row that tries it in the lab; or none, with the reason, and the owner takes the controller knowing the cost.
 *Plan.* First `docs/queue/CONTROLLER-DECISION/page.md` §5, `links-and-needs.md` and `write-ahead.md`: what they already answer is cited, not worked again. Then each place where the queue can be held short, simplest first: at our server's window (a ceiling from the least round trip and the delivery rate, as BBR bounds its flight, on quinn's public trait); in the page or the native client (a receive window sized by the measured rate, as the 2012 IMC study of cellular bufferbloat did in the phone; what a browser's page can and cannot set); in the asks (fewer bytes owed at once); in the network (L4S and queue management in 5G, what operators run, sourced).
 For each: the jump and the fill on the cellular p50 and p90, Wi-Fi, a wired link, and on what refutes it (a radio whose rate rises tenfold in a second, a least round trip that is stale after a handover, an idle session); lines of code; what it does when its reading is wrong. No fixed cap on a session's rate or bytes: the owner refuses server caps, and a ceiling that follows the link must be shown to be another thing. Official sources quoted verbatim. Ends with the plain-prose explanation for the owner.
+
+### CUBIC-QUEUE-CAP-PROTOCOL (appended by CUBIC-ON-A-DEEP-QUEUE, 2026-12-26)
+
+*Found:* `docs/transport/cubic-on-a-deep-queue.md` (PR 1019) gives one candidate: `cubic-restart` with its window capped at
+2 × the delivery rate × the least round trip, let go after 20 rounds of a round trip above twice the least; derived jump
+914 → 215 ms at the cellular median, the fill unchanged (theory). *Decides:* whether that cap ships as the release's queue
+fix, is retired, or goes to the owner with its cost. *Plan.* The page's §5 predictions 1–5 become the protocol, arms
+`cubic-restart` against the cap at g = 2 and g = 3 (the phone study's λ), interleaved in a seeded order on the relay:
+R1D, R2D, the retired bound's neighbour cell (20 and 500 packets), a base-RTT step ×3, a rate step ×10 up, and the
+release's policer, after-a-quiet and random-loss cells; what refutes each and what each outcome leads to written first.
+Builds nothing. If the review of the page changes the candidate, the protocol follows the review.
+
+### CUBIC-QUEUE-CAP-BUILD and CUBIC-QUEUE-CAP-RUN
+
+*Plan.* BUILD: a wrapper beside `server/src/transport/restart.rs` on quinn's public trait only (the page's §1 rule:
+round counter, 10-sample max filter, let-go counter, app-limited pass-through), a `lab-levers` arm, tests stated as
+claims and each mutated; the gate run. RUN: the protocol as written, no rewriting; misses reported; fixtures and the
+host's saturation named; the verdict with its scope, the page and `design.md`'s one line corrected in place; it appends
+its review row, and a fix row if a prediction fails. Each ends with the plain-prose explanation for the owner.
 
 ### DEFECT-HUNT-SERVER-2 (the coordinating session, 2026-12-26)
 
