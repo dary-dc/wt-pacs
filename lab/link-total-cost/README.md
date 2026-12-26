@@ -13,6 +13,7 @@ python3 -I lab/link-total-cost/read.py OUT SERIES.sbnd > rows.jsonl 2> verdict.j
 python3 -I lab/link-total-cost/wakes.py OUT SERIES.sbnd > wakes.jsonl 2> wakes-verdict.json   # main threads apart, posts, asks
 python3 -I lab/link-total-cost/losses.py OUT > losses.jsonl 2> losses-verdict.json  # each asked frame's losses at both ends
 CONGESTION_ROUNDS=5 lab/link-total-cost/android.sh KIT x86_64   # then `port` under the server's bbr and bbr-bound, OUT/congestion/
+CONGESTION_ARMS="bbr bbr-bound cubic-restart" ROUNDS=0 CONGESTION_ROUNDS=5 lab/link-total-cost/android.sh KIT x86_64   # those controllers only
 python3 -B lab/link-total-cost/read_test.py && python3 -B lab/link-total-cost/wakes_test.py && python3 -B lab/link-total-cost/losses_test.py
 ```
 

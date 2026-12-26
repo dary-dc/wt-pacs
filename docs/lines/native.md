@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (a lost wake; the asked frame's hops; the Rust client's drain), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, earlier in git. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (a lost wake; the asked frame: hops, drain, `cubic-restart`), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, earlier in git. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -24,7 +24,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
-  closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
+  closes after the new one is up; the aarch64 client built in CI with its sha256.
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
@@ -33,10 +33,10 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Android's shared memory read in place** (2026-12-25, draft #910): one copy after QUIC
   ([`shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)); fixes in, their review owed. Its
   journal, draft #940, leads on both counts with the server's `bbr-bound`; on `bbr` a lone frame is late, the server
-  overrunning the Rust client; under the bound it still sends 1.13–1.21× (sums, corrected 12-26:
-  [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); a wake lost as a session ends fixed 12-26,
-  review owed; owed: the default. No client-side fix (#967,
-  [`rust-client-drain.md`](../native/evidence/rust-client-drain.md)).
+  overrunning the Rust client ([`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); a wake lost as a session ends fixed 12-26,
+  review owed. No client-side fix (#967, [`rust-client-drain.md`](../native/evidence/rust-client-drain.md)); 
+  `cubic-restart` removes the steps too (#982, review owed:
+  [`asked-frame-under-cubic.md`](../native/evidence/asked-frame-under-cubic.md)).
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
   [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`
