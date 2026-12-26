@@ -1297,10 +1297,11 @@ mod tests {
         [initial, before, after]
     }
 
-    /// ACKs a quinn client sends while it receives 8 MiB from a server built with `peer_ack_every`.
+    /// ACKs a quinn client sends while it receives 8 MiB from a `bbr` server built with `peer_ack_every`.
     async fn client_acks_over_8_mib(peer_ack_every: Option<u64>) -> u64 {
         let fx = Fixture::new(1);
-        let tuning = TransportTuning { peer_ack_every, ..TransportTuning::default() };
+        let congestion = crate::transport::Congestion::Bbr;
+        let tuning = TransportTuning { peer_ack_every, congestion, ..TransportTuning::default() };
         let config = ServeConfig { raw_quic: true, tuning, bind: Some(LOOPBACK_V4), ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
@@ -1323,8 +1324,9 @@ mod tests {
         acks
     }
 
-    /// `peer_ack_every: 10` reaches a quinn peer as ACK_FREQUENCY: it ACKs at most a third as often as at its
-    /// default of one ACK in 2 (one in 10 would be a fifth).
+    /// `peer_ack_every: 10` reaches a quinn peer as ACK_FREQUENCY: under a paced sender (`bbr`) it ACKs at most a
+    /// third as often as at its default of one ACK in 2 (one in 10 would be a fifth). Under the default `cubic-restart`
+    /// the client already ACKs about once in 10 on loopback, so the claim is not testable there.
     #[tokio::test]
     async fn peer_ack_every_ten_cuts_a_quinn_client_s_acks() {
         let (every_two, every_ten) = (client_acks_over_8_mib(None).await, client_acks_over_8_mib(Some(10)).await);

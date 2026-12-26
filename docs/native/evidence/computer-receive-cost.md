@@ -205,6 +205,16 @@ also counted `quinn-apple`'s 54, 42 and 32 (medians 120 and 81) and Linux `loop-
   the flag's effect on Chrome is not separated from the runner's there. *Sourced* (the review's QUICHE line): Chromium
   sends `min_ack_delay` only when something sets it. On no system does the move cross the 125 × 10⁶ B/s bar.
 
+### 5.5 The flag under `cubic-restart`, the default controller since PR 959 (2026-12-26)
+
+§5.1 to §5.4 ran the server's loopback cells under `bbr`. Under `cubic-restart` a quinn client receiving 8 MiB on loopback
+already ACKs about once in 10, so `--peer-ack-every 10` changes almost nothing there (*measured*, the server's
+`client_acks_over_8_mib`, one 4-core cloud container, debug build, loopback only, 2026-12-26): client ACKs at its default
+1 145–1 744 under `bbr` and 68–99 under `cubic-restart`; at `--peer-ack-every 10`, 73–93 under either (6 rounds, the two
+trees interleaved, plus 3 runs under `bbr`: 1 251–1 702 against 89–92). *Theory, not checked:* unpaced Cubic sends in
+bursts that the client reads many to a read and ACKs once a read; BBR paces. The server's test of the flag therefore names
+`bbr`. Nothing here is measured off loopback or on a phone.
+
 ## 6 · Verdict, with its scope
 
 By §4's rule, system by system:
