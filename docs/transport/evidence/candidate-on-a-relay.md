@@ -100,6 +100,48 @@ gain; a candidate median ≥ 1.5 × `cubic-restart`'s refutes that prediction (a
 is then the first suspect). The host saturates where the relay's own thread does: `docs/rig-limits.md` §3 calibrates
 it at 20 Mbit/s; nothing is claimed above that rate or for any other round trip or queue.
 
-## 5 · Results
+## 5 · Results (measured, 2026-12-26 04:05–04:28 UTC, an agent container: 4 vCPU, no root)
 
-*Pending: the run started 2026-12-26 04:05 UTC.*
+Medians of five, Mbit/s read in the 30 s dwell, and the to-client queue's sojourn (p50 · p99, ms); the ratio is the
+candidate's over `cubic-restart`'s in the same round:
+
+| loss | `cubic-restart` | `cubic-classify-bound` | ratio per round | predicted (D) | verdict |
+| --- | --- | --- | --- | --- | --- |
+| 0 % | 19.40 · 17.7 · 28.2 | 19.40 · 17.2 · 28.2 | 1.00 × 5 | the same, queue standing | holds |
+| 0.1 % | 8.88 [8.41–11.27] · 0.6 · 27.7 | **17.90** [12.27–18.61] · 1.1 · 22.9 | 2.10 2.02 1.22 2.07 1.60 | 9.5 · ≈ 20 | holds: the rule works |
+| 1 % | 2.71 [2.55–2.97] · 0.6 · 2.9 | 3.08 [2.39–3.37] · 0.6 · 3.6 | 0.94 1.13 0.99 1.12 1.22 | 2.9 · 2.9 | holds: **no gain**, ×1.14 against the 1.5 that refutes |
+| 3 % | 1.45 [1.31–1.56] · 0.6 · 2.1 | 1.50 [1.42–1.80] · 0.6 · 2.3 | 1.08 1.15 1.05 1.10 0.99 | 1.6 · 1.6 | holds: Cubic again |
+
+The clean cell's 19.40 is the relay's 20 Mbit/s less the packets' headers; each arm's bytes are the same to the frame,
+so both sit on the link. Cubic's measured 1 % and 3 % cells are within 5 % and 12 % of the Mathis rate (2.83, 1.64).
+
+**Verdict, with its scope.** On one relay at 20 Mbit/s, 50 ms and a 50-packet tail-drop queue, iid loss, the candidate
+settles where its rule says in every cell: the same as `cubic-restart` clean and over the bound, twice its rate at
+0.1 % random loss. **At 1 % it gains nothing**, as the model predicted: with fewer than 50 packets in flight one loss
+is already over 2 % of the round, so once the window falls there every random loss cuts and the window stays at
+Cubic's own rate (derived; the run agrees). The decision's table marks the candidate's random-loss cell "✔ by design
+under the bound"; on this link that holds at 0.1 % and not at 1 %. What decides the bound's bite is the window in
+packets, so a longer or faster path (more in flight) moves the line (theory, not run). The candidate also brings back
+the standing queue a clean Cubic keeps (p50 1.1 against 0.6 ms at 0.1 %), as designed: it stops cutting for a loss
+that is not the queue's, so it fills the queue until the queue drops.
+
+**Not covered:** a real phone link, a queue other than tail drop (K4's CoDel), a fall of the rate, reordering, a
+round trip other than 50 ms, a rate above 20 Mbit/s, bursty loss, the page; a debug server build (the send path is
+not the bottleneck at 20 Mbit/s: both arms sit on the link clean).
+
+**An option, not built (derived):** the same model with the bound never under one packet (`max(2 % × in flight, one
+packet)`) gives 7.7 Mbit/s at 1 % but also 3.8 at 3 %, 2.3 × Cubic's: it buys the 1 % cell by giving up "over 2 % it
+is Cubic again" on small windows. Which matters more is the owner's question; K3's links decide it.
+
+Raw rows: [`lab/candidate-relay/rows/2026-12-26.tsv`](../../../lab/candidate-relay/rows/2026-12-26.tsv). The 8 s smoke
+rounds are not kept.
+
+## For the owner, in plain words
+
+The candidate is built and switched on only in lab builds. It is our own code (about 115 lines), since nobody has
+published this exact controller. It does what it promises on a link that loses one packet in a thousand: about twice
+as fast as today's Cubic. On a link that loses one in a hundred, it is no faster, because its safety limit of "at
+most 2 % lost per round trip" trips on a single lost packet once few packets are in flight. Loosening that limit
+would fix the one-in-a-hundred case but would also make it pushier on links that lose more, which is what the limit
+is there to prevent. Moving to a newer quinn would cost this code about six lines; the real cost of that move is
+elsewhere.
