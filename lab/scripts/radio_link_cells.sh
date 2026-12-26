@@ -4,10 +4,12 @@
 #               packet-threshold variants went with their flag: `git show archive/arms-2026-10-03:lab/scripts/radio_link_cells.sh`.
 #   outage      S33 — a blackout that drops against one that holds, Cubic and BBR.
 #   two-blinks  S33's prediction — a second blink 3 s after the first, on both models.
+#   thresholds  quinn's loss thresholds as they are against raised, on reordering and on true loss, Cubic and BBR.
+#               docs/transport/evidence/reordering-on-quinn.md
 # Variants are interleaved inside every round in a Williams order (lab/scripts/order.py), and the relay
 # takes the round as its seed, so every variant of a round meets the same draw. Results: docs/transport/transport-conclusions.md §3.
 #
-#   lab/scripts/radio_link_cells.sh jitter|outage|two-blinks [rounds]
+#   lab/scripts/radio_link_cells.sh jitter|outage|two-blinks|thresholds [rounds]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -27,14 +29,14 @@ case "$CELL" in
   jitter)
     FILL="${FILL:-40}"
     VARIANTS=(
-      "cubic j0|--jitter-ms 0||"
+      "cubic j0|--jitter-ms 0|--congestion cubic|"
       "bbr j0|--jitter-ms 0|--congestion bbr|"
-      "cubic j2 reorder|--jitter-ms 2 --jitter-mode reorder||"
-      "cubic j2 ordered|--jitter-ms 2 --jitter-mode ordered||"
+      "cubic j2 reorder|--jitter-ms 2 --jitter-mode reorder|--congestion cubic|"
+      "cubic j2 ordered|--jitter-ms 2 --jitter-mode ordered|--congestion cubic|"
       "bbr j2 reorder|--jitter-ms 2 --jitter-mode reorder|--congestion bbr|"
       "bbr j2 ordered|--jitter-ms 2 --jitter-mode ordered|--congestion bbr|"
-      "cubic j10 reorder|--jitter-ms 10 --jitter-mode reorder||"
-      "cubic j10 ordered|--jitter-ms 10 --jitter-mode ordered||"
+      "cubic j10 reorder|--jitter-ms 10 --jitter-mode reorder|--congestion cubic|"
+      "cubic j10 ordered|--jitter-ms 10 --jitter-mode ordered|--congestion cubic|"
       "bbr j10 reorder|--jitter-ms 10 --jitter-mode reorder|--congestion bbr|"
       "bbr j10 ordered|--jitter-ms 10 --jitter-mode ordered|--congestion bbr|"
     )
@@ -45,7 +47,7 @@ case "$CELL" in
     FILL="${FILL:-40}"
     VARIANTS=()
     for ms in 500 1000 2000; do
-      for variant in "cubic:" "bbr:--congestion bbr"; do
+      for variant in "cubic:--congestion cubic" "bbr:--congestion bbr"; do
         for mode in drop hold; do
           VARIANTS+=("${variant%%:*} $mode $ms|--blackout-mode $mode|${variant#*:}|--blackout-ms $ms")
         done
@@ -57,20 +59,41 @@ case "$CELL" in
   two-blinks)
     FILL="${FILL:-200}"
     VARIANTS=(
-      "cubic drop x1|--blackout-mode drop||--blackout-ms 1000"
-      "cubic drop x2 +3s|--blackout-mode drop||--blackout-ms 1000 --blackout-again-after-ms 3000"
-      "cubic drop x2 +0.2s|--blackout-mode drop||--blackout-ms 1000 --blackout-again-after-ms 1200"
-      "cubic hold x1|--blackout-mode hold||--blackout-ms 1000"
-      "cubic hold x2 +3s|--blackout-mode hold||--blackout-ms 1000 --blackout-again-after-ms 3000"
-      "cubic hold x2 +0.2s|--blackout-mode hold||--blackout-ms 1000 --blackout-again-after-ms 1200"
+      "cubic drop x1|--blackout-mode drop|--congestion cubic|--blackout-ms 1000"
+      "cubic drop x2 +3s|--blackout-mode drop|--congestion cubic|--blackout-ms 1000 --blackout-again-after-ms 3000"
+      "cubic drop x2 +0.2s|--blackout-mode drop|--congestion cubic|--blackout-ms 1000 --blackout-again-after-ms 1200"
+      "cubic hold x1|--blackout-mode hold|--congestion cubic|--blackout-ms 1000"
+      "cubic hold x2 +3s|--blackout-mode hold|--congestion cubic|--blackout-ms 1000 --blackout-again-after-ms 3000"
+      "cubic hold x2 +0.2s|--blackout-mode hold|--congestion cubic|--blackout-ms 1000 --blackout-again-after-ms 1200"
     )
     STATE=lossy
     PAIRS="cubic drop x2 +3s>cubic drop x1;cubic drop x2 +0.2s>cubic drop x1;cubic hold x2 +3s>cubic hold x1;cubic hold x2 +0.2s>cubic hold x1"
     ;;
-  *) echo "usage: $0 jitter|outage|two-blinks [rounds]"; exit 2 ;;
+  thresholds)
+    FILL="${FILL:-40}"
+    VARIANTS=()
+    for link in "j0:--jitter-ms 0" "r2:--jitter-ms 2 --jitter-mode reorder" "r10:--jitter-ms 10 --jitter-mode reorder" "loss1:--loss 1"; do
+      for cc in cubic bbr; do
+        for th in "stock:" "p12:--packet-threshold 12" "p12t5/4:--packet-threshold 12 --time-threshold 1.25"; do
+          VARIANTS+=("$cc ${th%%:*} ${link%%:*}|${link#*:}|--congestion $cc ${th#*:}|")
+        done
+      done
+    done
+    STATE=filled
+    SERVER_FEATURES=lab-levers
+    PAIRS=""
+    for link in j0 r2 r10 loss1; do
+      for cc in cubic bbr; do
+        PAIRS+="$cc p12 $link>$cc stock $link;$cc p12t5/4 $link>$cc stock $link;"
+        [[ $link == j0 ]] || PAIRS+="$cc stock $link>$cc stock j0;"
+      done
+    done
+    PAIRS="${PAIRS%;}"
+    ;;
+  *) echo "usage: $0 jitter|outage|two-blinks|thresholds [rounds]"; exit 2 ;;
 esac
 
-cargo build -q -p series-server -p pack-series
+cargo build -q -p series-server -p pack-series ${SERVER_FEATURES:+--features "series-server/$SERVER_FEATURES"}
 (cd lab && cargo build -q -p window-harness)
 BIN="${CARGO_TARGET_DIR:-target}/debug"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$T/key.pem" \
