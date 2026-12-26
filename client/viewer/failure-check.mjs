@@ -3,8 +3,9 @@
  * the decoder refuses and a frame whose check fails are each named in words on the status line, counting frames from 1,
  * the fill ends saying one failed, their slice shows no picture under a mark over it that says why (NOT SHOWN, NOT EXACT)
  * and a number that is final, and the next slice is shown; the painter's context lost names the loss, which leaves once
- * the picture is back exact; an AV1 view whose exact series is not found names it and shows no lossless button; a
- * dialling link to a series the host does not serve names the metadata's refusal, with no page error.
+ * the picture is back exact; an AV1 view whose exact series is not found, before or after its first picture, names it,
+ * shows no lossless button and its label, seen, says no lossless copy is to come; a dialling link to a series the host does not serve names the
+ * metadata's refusal, and the mark over the picture, seen, says that series is not on this server, with no page error.
  * docs/client/evidence/what-the-page-shows-on-failure.md
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/failure-check.mjs
@@ -157,16 +158,26 @@ for (const screen of SCREENS) {
     say(label, (await tab.ahead)?.status() === 404, "the transport file was not asked, or not refused");
     const status = await statusOnce(tab, /^error: refused: .*\/series\/absent\/metadata answered 404$/);
     say(label, /^error: refused: .*\/series\/absent\/metadata answered 404$/.test(status), `the status line does not name the metadata's refusal: ${status}`);
+    if (process.env.SHOTS) await tab.screenshot({ path: `${process.env.SHOTS}/${label.replace(/\W+/g, "-")}.png` });
+    const mark = await seen(tab, "mark");
+    say(label, mark === "NOT SHOWN — series absent is not on this server", `the refusal is not seen over the picture in a reader's words: "${mark ?? `unseen: ${await text(tab, "mark")}`}"`);
     await new Promise((r) => setTimeout(r, 1000));
     say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);
     await tab.context().close();
   }
-  {
-    const label = on("an AV1 view whose exact series is not found");
-    const tab = await tabOn(view.url, screen);
+  // The pair's refusal comes before the first picture, or is held until it is painted.
+  for (const late of [false, true]) {
+    const label = on(`an AV1 view whose exact series is not found${late ? " after its first picture" : ""}`);
+    const tab = await tabOn(view.url, screen, (t) => late && t.route("**/series/cut/metadata", async (r) => {
+      await t.waitForFunction(() => document.getElementById("quality").textContent === "AV1 view", null, { timeout: 20_000 }).catch(() => {});
+      await r.continue();
+    }));
     const status = await statusOnce(tab, /error: refused: \/series\/cut\/metadata answered 404/);
     say(label, /error: refused: \/series\/cut\/metadata answered 404/.test(status), `the status line does not name the missing pair: ${status}`);
     say(label, await tab.$eval("#lossless", (el) => el.hidden), "the lossless button shows with no pair");
+    if (process.env.SHOTS) await tab.screenshot({ path: `${process.env.SHOTS}/${label.replace(/\W+/g, "-")}.png` });
+    const quality = await seen(tab, "quality");
+    say(label, quality === "AV1 view · no lossless copy to come", `the label does not say no lossless copy is to come: "${quality ?? `unseen: ${await text(tab, "quality")}`}"`);
     say(label, !tab.errors.length, `page errors: ${tab.errors.join("; ")}`);
     await tab.context().close();
   }
@@ -177,5 +188,5 @@ if (failures.length) {
   console.error(`failure-check: FAIL\n  ${failures.join("\n  ")}`);
   process.exit(1);
 }
-console.log("failure-check, at 412 px with touch and at 800 px: a refused frame and a failed check named in words from frame 1, the fill ended counting them, their slice marked over the picture with a final number and the next one shown; a lost painter named and its error gone once its picture is back exact; a missing pair named; a dialling link to an unserved series refused by name, with no page error");
+console.log("failure-check, at 412 px with touch and at 800 px: a refused frame and a failed check named in words from frame 1, the fill ended counting them, their slice marked over the picture with a final number and the next one shown; a lost painter named and its error gone once its picture is back exact; a missing pair named and its label saying no lossless copy is to come; a dialling link to an unserved series refused by name, over the picture too, with no page error");
 process.exit(0);

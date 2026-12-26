@@ -95,10 +95,24 @@ Mutants: one per change, each failing its test (`failure-check.mjs`, `screen.tes
 log is `claude/work-ledger:docs/queue/PAGE-FAILURES-SHOWN-FIX/mutants.log`. (3)'s level arm, a level series' whole refused,
 has its own controller test since (2026-12-25): with `#progress`'s whole-withheld check removed, that fill never ends.
 
-**Still not seen on a phone (measured, 412 px with touch):** a refusal before the first picture (5) leaves the screen
-black, its reason on the status line, which a touch screen shows only on a tap; a missing pair reads `AV1 view`, its
-reason on the status line, hidden there and past the cut at 800 px. Each is owed a fix with its review: the refusal's
-reason where a withheld slice's shows, the missing pair's in the quality label.
+**Not seen on a phone until the fix below (measured, 412 px with touch):** a refusal before the first picture (5) left the screen
+black, its reason on the status line, which a touch screen shows only on a tap; a missing pair read `AV1 view`, its
+reason on the status line, hidden there and past the cut at 800 px.
+
+## Fixed: a refusal before the picture, a missing pair (2026-12-25, measured)
+
+Checked by `failure-check.mjs` at 412 px with touch and at 800 px, the text read where it is drawn whole; on
+`claude/page-failures-shown-fix` `24f4441d7` its six new readings fail, 6 of 6 (the mark unseen, the label `AV1 view`), and every other passes. Same fixtures and limits as §Method.
+
+| # | now | where; what it removes |
+| --- | --- | --- |
+| 8 | the mark over the picture: `NOT SHOWN — series absent is not on this server`; the status line keeps `error: refused: …/series/absent/metadata answered 404` | `viewer.js` `refuse` writes `screen.js` `refusalMark`, the mark a withheld slice already uses; any other refusal reads as written, `refused: ` dropped. Removes the black screen with nothing on it |
+| 9 | the label: `AV1 view · no lossless copy to come`, grey, no button, whether the pair is refused before or after the first picture | `labelOf`'s one entry, chosen in `showQuality` while the pair is refused and the view is painted; the label is redrawn when the refusal comes after a picture. Removes a label promising nothing different from a working view |
+
+Mutants (2026-12-25): `refusalMark` giving the reason as written fails `screen.test.mjs`; the label's entry removed
+fails it; the redraw on a late refusal removed fails `failure-check.mjs`'s late arm at both widths (the arm holds
+the exact series' metadata until `AV1 view` is painted). Scope: Chromium only; a refusal of the link's own fields or of the
+transport file reads as its reason over the picture, not reworded, and is checked by unit test only.
 
 **The downloader test's one failure in 24 (measured).** `downloader.test.mjs` failed once beside a release build, its
 line lost. Under 8 busy loops on the 4 cores it failed 2 runs in 20, each time `both down` reading the failure of an earlier test's

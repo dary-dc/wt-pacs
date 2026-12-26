@@ -15,6 +15,13 @@ export const markOf = (s) =>
 
 export const withheldMark = (w) => (w.exact === false ? markOf(w) : { className: "refused", text: `NOT SHOWN — ${w.reason}` });
 
+/** The mark over a page that does not open, `why` its refusal: a series the host does not serve is named in a reader's words. */
+export function refusalMark(why) {
+  const absent = /\/series\/(?:([\w-]+)\/)?metadata answered 404$/.exec(why);
+  const text = !absent ? why.replace(/^refused: /, "") : `${absent[1] ? `series ${absent[1]}` : "the series"} is not on this server`;
+  return { className: "refused", text: `NOT SHOWN — ${text}` };
+}
+
 /** The overlay's line: the route, the wire bytes and the decode time of `about`, then, on its own frames, the optimal-quality series `lossy`'s parameters. */
 export function overlayText(about, quality, lossy) {
   const kb = about.wireBytes === undefined ? "?" : (about.wireBytes / 1024).toFixed(1);
@@ -38,6 +45,7 @@ const LABELS = {
   lossless: "✓ Lossless",
   failed: `Lossless check failed · ${VIEW} shown`,
   waiting: "Not ready · lossless asked again when connected",
+  unpaired: `${VIEW} · no lossless copy to come`,
 };
 /** The quality label of what is painted, `{ className, text }`: the class gives its colour, the text says the same. */
 export const labelOf = (quality) => ({ className: quality ?? "", text: LABELS[quality] ?? "" });
