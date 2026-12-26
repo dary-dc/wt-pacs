@@ -38,38 +38,50 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
+| LINKS-AND-NEEDS-REVIEW | 12-26 01:20 | LINKS-AND-NEEDS done | blind, §Reviews | 12-28 04:00 |
+| CONTROLLERS-BY-THEIR-SPEC-FIX (appended by CONTROLLERS-BY-THEIR-SPEC-REVIEW, 12-26) | 12-26 01:35 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-REVIEW/findings.md` B1–B3, m1–m8 | 12-27 16:00 |
+| CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW | 12-26 01:35 | CONTROLLERS-BY-THEIR-SPEC-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
+| SERVER-QUIC-STACK-FIX | 12-26 01:35 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
+| SERVER-QUIC-STACK-FIX-REVIEW | 12-26 01:35 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
+| CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
+| ORDER-CLAIMS-CHECK-FIX (appended by ORDER-CLAIMS-CHECK-REVIEW, 12-26) | 12-26 02:00 | — | `claude/order-claims-check` and the page on the ledger, by `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md` B1, m1, m2 | 12-27 12:00 |
+| ORDER-CLAIMS-CHECK-FIX-REVIEW | 12-26 02:00 | ORDER-CLAIMS-CHECK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-27 20:00 |
+| LIST-EVERY-GESTURE-THEORY (the whole list at every gesture, against naming only what is new and against what ships, through every gesture and state) | 12-26 01:20 | — | `docs/design/evidence/list-every-gesture.md` and its model, `claude/list-every-gesture` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
+| LIST-EVERY-GESTURE-THEORY-REVIEW | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY done | blind, §Reviews | 12-28 20:00 |
 | LIST-BOUNDED-TRIAL (the coordinating session, 12-25: the list with a small bound on what the server has begun, against the messages we ship) | 12-25 14:05 | SERVER-WRITE-AHEAD-MODEL-REVIEW done | `claude/list-bounded`, lab code and rows | 12-31 12:00 |
 | LIST-BOUNDED-TRIAL-REVIEW | 12-25 14:05 | LIST-BOUNDED-TRIAL done | blind, §Reviews; not merged | 12-30 12:00 |
+| LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
+| LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
+| LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
+| LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
+| CONTROLLER-RELEASE-DEFAULT (the release's new default, ready to merge on the owner's word) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-release-default` from `claude/release-v0`, a draft PR into it, never merged by a session | 12-29 12:00 |
+| CONTROLLER-RELEASE-DEFAULT-REVIEW | 12-26 03:40 | CONTROLLER-RELEASE-DEFAULT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| LINKS-FROM-RECORDINGS (link shapes for the controller tests from open recordings of 5G, LTE on the move and Wi-Fi) | 12-26 03:40 | LINKS-AND-NEEDS-REVIEW done | `claude/links-from-recordings` from `claude/release-v0`, a draft PR into it; lab and `docs/link-conditions.md` | 12-28 20:00 |
+| LINKS-FROM-RECORDINGS-REVIEW | 12-26 03:40 | LINKS-FROM-RECORDINGS done | blind, §Reviews; not merged | 12-29 12:00 |
+| REORDERING-ON-QUINN (a packet late is taken for lost: how often on wireless, what it costs, what the server can set) | 12-26 03:40 | SERVER-QUIC-STACK-FIX-REVIEW done | `docs/transport/evidence/reordering-on-quinn.md`, `claude/reordering-on-quinn` from `claude/release-v0`, a draft PR into it; lab only | 12-28 20:00 |
+| REORDERING-ON-QUINN-REVIEW | 12-26 03:40 | REORDERING-ON-QUINN done | blind, §Reviews; not merged | 12-29 12:00 |
+| CONTROLLER-CANDIDATE-IN-LAB (the controller for the product after, running on our server under a lab flag) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-candidate` from `claude/release-v0`, a draft PR into it; `lab-levers` only | 12-31 12:00 |
+| CONTROLLER-CANDIDATE-IN-LAB-REVIEW | 12-26 03:40 | CONTROLLER-CANDIDATE-IN-LAB done | blind, §Reviews; not merged | 12-31 20:00 |
+| CONTROLLER-TESTS (the few tests CONTROLLER-DECISION names that need no phone) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done, LINKS-FROM-RECORDINGS-REVIEW done | `claude/controller-tests` from `claude/release-v0`, lab code and rows, a draft PR into it | 12-30 12:00 |
+| CONTROLLER-TESTS-REVIEW | 12-26 03:40 | CONTROLLER-TESTS done | blind, §Reviews; not merged | 12-30 20:00 |
+| PHONE-SITTING-C-RESTATED (the phone's controller sitting, its arms from the decision) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `docs/queue/PHONE-SITTING-C.md` on the ledger; no phone touched | 12-29 12:00 |
+| PHONE-SITTING-C-RESTATED-REVIEW | 12-26 03:40 | PHONE-SITTING-C-RESTATED done | blind, §Reviews | 12-29 20:00 |
+| JUMPS-THAT-WAIT-FIX-REVIEW | 12-25 21:18 | JUMPS-THAT-WAIT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 12:00 |
+| ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW | 12-25 21:15 | ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
+| RELEASE-GATHER-11 (the batch after: PRs 905, 911, 915, 903, 844, 913, 914, 902, and those of 916 to 919 and 924 whose review has passed) | 12-26 07:00 | JUMPS-THAT-WAIT-FIX-REVIEW done, ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW done | `claude/release-gather-11`, a draft PR into `claude/release-v0` | 12-29 12:00 |
+| RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
+| LIST-IN-THE-PRODUCT-BRANCH-REVIEW | 12-26 03:40 | LIST-IN-THE-PRODUCT-BRANCH done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 01-02 20:00 |
+| CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
+| CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
 | IPHONE-MEMORY-DOORS (the app-routes session, 12-25: every door by which an app's memory reaches our page's code on iOS, tried) | 12-25 20:30 | — | `claude/iphone-memory-doors` from `claude/app-docs-gather`; one evidence page, a CI job on the simulators; a draft PR into it | 12-28 12:00 |
 | IPHONE-MEMORY-DOORS-REVIEW | 12-25 20:30 | IPHONE-MEMORY-DOORS done | blind, §Reviews; not merged | 12-29 12:00 |
 | RING-FEWER-NOTICES-REVIEW | 12-25 20:30 | RING-FEWER-NOTICES done | blind, §Reviews; not merged | 12-29 20:00 |
 | ASKED-FRAME-STEPS (appended by CARRIER-ASK-WAIT, 12-26: an asked frame's bytes reach the Rust QUIC client in ~30 ms steps, the relay's too, Chromium's far less) | 12-26 01:18 | — | `claude/ring-fewer-notices`, commits on PR 940; a CI run | 12-29 20:00 |
 | ASKED-FRAME-STEPS-REVIEW | 12-26 01:18 | ASKED-FRAME-STEPS done | blind, §Reviews; not merged | 12-29 23:00 |
 | RECONNECT-KEEPS-DEAD-WIFI-REVIEW | 12-25 23:35 | RECONNECT-KEEPS-DEAD-WIFI done | blind, §Reviews; not merged | 12-28 20:00 |
-| CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-CODE-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
-| CONTROLLER-DECISION-REVIEW | 12-25 22:20 | CONTROLLER-DECISION done | blind, §Reviews | 12-28 20:00 |
-| REORDERING-ON-QUINN (a packet late is taken for lost: how often on wireless, what it costs, what the server can set) | 12-26 03:40 | SERVER-QUIC-STACK-FIX-REVIEW done | `docs/transport/evidence/reordering-on-quinn.md`, `claude/reordering-on-quinn` from `claude/release-v0`, a draft PR into it; lab only | 12-28 20:00 |
-| REORDERING-ON-QUINN-REVIEW | 12-26 03:40 | REORDERING-ON-QUINN done | blind, §Reviews; not merged | 12-29 12:00 |
-| LINKS-FROM-RECORDINGS (link shapes for the controller tests from open recordings of 5G, LTE on the move and Wi-Fi) | 12-26 03:40 | LINKS-AND-NEEDS-REVIEW done | `claude/links-from-recordings` from `claude/release-v0`, a draft PR into it; lab and `docs/link-conditions.md` | 12-28 20:00 |
-| LINKS-FROM-RECORDINGS-REVIEW | 12-26 03:40 | LINKS-FROM-RECORDINGS done | blind, §Reviews; not merged | 12-29 12:00 |
-| CONTROLLER-RELEASE-DEFAULT (the release's new default, ready to merge on the owner's word) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-release-default` from `claude/release-v0`, a draft PR into it, never merged by a session | 12-29 12:00 |
-| CONTROLLER-RELEASE-DEFAULT-REVIEW | 12-26 03:40 | CONTROLLER-RELEASE-DEFAULT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
-| CONTROLLER-TESTS (the few tests CONTROLLER-DECISION names that need no phone) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done, LINKS-FROM-RECORDINGS-REVIEW done | `claude/controller-tests` from `claude/release-v0`, lab code and rows, a draft PR into it | 12-30 12:00 |
-| CONTROLLER-TESTS-REVIEW | 12-26 03:40 | CONTROLLER-TESTS done | blind, §Reviews; not merged | 12-30 20:00 |
-| CONTROLLER-CANDIDATE-IN-LAB (the controller for the product after, running on our server under a lab flag) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-candidate` from `claude/release-v0`, a draft PR into it; `lab-levers` only | 12-31 12:00 |
-| CONTROLLER-CANDIDATE-IN-LAB-REVIEW | 12-26 03:40 | CONTROLLER-CANDIDATE-IN-LAB done | blind, §Reviews; not merged | 12-31 20:00 |
-| PHONE-SITTING-C-RESTATED (the phone's controller sitting, its arms from the decision) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `docs/queue/PHONE-SITTING-C.md` on the ledger; no phone touched | 12-29 12:00 |
-| PHONE-SITTING-C-RESTATED-REVIEW | 12-26 03:40 | PHONE-SITTING-C-RESTATED done | blind, §Reviews | 12-29 20:00 |
-| LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
-| LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
-| LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
-| LIST-IN-THE-PRODUCT-BRANCH-REVIEW | 12-26 03:40 | LIST-IN-THE-PRODUCT-BRANCH done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 01-02 20:00 |
-| CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
-| CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
-| LIST-EVERY-GESTURE-THEORY (the whole list at every gesture, against naming only what is new and against what ships, through every gesture and state) | 12-26 01:20 | — | `docs/design/evidence/list-every-gesture.md` and its model, `claude/list-every-gesture` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
-| LIST-EVERY-GESTURE-THEORY-REVIEW | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY done | blind, §Reviews | 12-28 20:00 |
-| LIST-GESTURES-TRIAL (the cells the theory names, run: normal and fast scroll, short jumps, turns) | 12-26 01:20 | LIST-EVERY-GESTURE-THEORY-REVIEW done, LIST-BOUNDED-TRIAL-REVIEW done | `claude/list-every-gesture`, lab code and rows | 12-31 12:00 |
-| LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
 | PAGE-WHOLE-ANDROID-TRIAL (the app-routes session, 12-26: the smallest app that keeps the page whole, built once as a lab trial on Android) | 12-26 04:10 | PAGE-KEPT-WHOLE-FIX-REVIEW done | `lab/` on `claude/page-whole-android` from `claude/page-kept-whole`; a CI job on the emulator, one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-WHOLE-ANDROID-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-IPHONE-TRIAL (the app-routes session, 12-26: the same app on the iPhone simulator, from the same Rust library) | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | `claude/page-whole-iphone` from `claude/page-whole-android`; a CI job on the simulator, the same evidence page; a draft PR into it | 12-29 16:00 |
@@ -1199,8 +1211,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SETTINGS-OWNERS-ENDED-REVIEW | 12-25 16:53 | SETTINGS-OWNERS-ENDED done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | RELEASE-GATHER-10 (the coordinating session, 12-25: the batch after: PRs 887, 894, 895) | 12-25 17:30 | SIMPLIFY-NOW-REST-REVIEW done, SETTINGS-OWNERS-ENDED-REVIEW done | `claude/release-gather-10`, a draft PR into `claude/release-v0` | 12-30 12:00 |
 | RELEASE-GATHER-10-REVIEW | 12-25 17:30 | RELEASE-GATHER-10 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
-| RELEASE-GATHER-11 (the batch after: PRs 905, 911, 915, 903, 844, 913, 914, 902, and those of 916 to 919 and 924 whose review has passed) | 12-26 07:00 | JUMPS-THAT-WAIT-FIX-REVIEW done, ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW done | `claude/release-gather-11`, a draft PR into `claude/release-v0` | 12-29 12:00 |
-| RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | PHONE-CHROME-BY-PACKAGE (the coordinating session, 12-25: the phone session's finding in A3) | 12-25 17:35 | SETTINGS-OWNERS-ENDED-REVIEW done, KEPT-RELAY-AT-LAUNCH-REVIEW done | `claude/phone-chrome-by-package` from `claude/release-gather-9`, or from `claude/release-v0` once PR 892 is in it; a draft PR into `claude/release-v0` | 12-30 12:00 |
 | PHONE-CHROME-BY-PACKAGE-REVIEW | 12-25 17:35 | PHONE-CHROME-BY-PACKAGE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | PHONE-CHROME-BY-PACKAGE-FIX (appended by PHONE-CHROME-BY-PACKAGE-REVIEW, 12-25) | 12-25 20:05 | PHONE-CHROME-BY-PACKAGE-REVIEW done | `claude/phone-chrome-by-package-fix` from `claude/phone-chrome-by-package` `a81df4d24`, or from `claude/release-v0` once PR 913 is in it; a draft PR into `claude/release-v0` | 12-29 20:00 |
@@ -1338,14 +1348,12 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | JUMPS-THAT-WAIT (the coordinating session, 12-25: how often does a reader jump to an image not yet held; write-ahead.md §9 owes it) | 12-25 18:30 | — | `docs/queue/JUMPS-THAT-WAIT/page.md` on this branch; code only if the report lacks it, `claude/jumps-that-wait` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
 | JUMPS-THAT-WAIT-REVIEW | 12-25 18:30 | JUMPS-THAT-WAIT done | blind, §Reviews; not merged | 12-30 12:00 |
 | JUMPS-THAT-WAIT-FIX (appended by JUMPS-THAT-WAIT-REVIEW, 12-25: B1, m1) | 12-25 21:18 | — | `claude/jumps-that-wait`, PR 919 | 12-29 12:00 |
-| JUMPS-THAT-WAIT-FIX-REVIEW | 12-25 21:18 | JUMPS-THAT-WAIT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 12:00 |
 | ADOPTED-GAIN-OR-TRADE-CLIENT (the coordinating session, 12-25: the owner: did we merge trade-offs as if they were gains, and does their evidence still hold) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-CLIENT/page.md` on this branch | 12-28 12:00 |
 | ADOPTED-GAIN-OR-TRADE-SERVER (the coordinating session, 12-25: the same, server, transport, deploy) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-SERVER/page.md` on this branch | 12-28 12:00 |
 | ADOPTED-GAIN-OR-TRADE-REVIEW | 12-25 16:15 | ADOPTED-GAIN-OR-TRADE-CLIENT done, ADOPTED-GAIN-OR-TRADE-SERVER done | blind, §Reviews, both pages | 12-29 12:00 |
 | ADMISSION-PER-ADDRESS-WHEN-CROWDED (appended by ADOPTED-GAIN-OR-TRADE-SERVER, 12-25: 16 sessions an address refuses the 17th reader behind one NAT, a guess) | 12-25 18:00 | — | `claude/admission-when-crowded` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
 | ADMISSION-PER-ADDRESS-WHEN-CROWDED-REVIEW | 12-25 18:00 | ADMISSION-PER-ADDRESS-WHEN-CROWDED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX (appended by ADMISSION-PER-ADDRESS-WHEN-CROWDED-REVIEW, 12-25: blocker B1; m1, m2) | 12-25 21:15 | — | `claude/admission-when-crowded`, PR 918 | 12-29 12:00 |
-| ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW | 12-25 21:15 | ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | SIMPLIFY-BUILD-AND-DEPLOY (the owner's yes, 12-25, to these items of `what-stays-list.md`) | 12-25 16:15 | SIMPLIFY-NOW-REVIEW done | `claude/simplify-build-and-deploy` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | SIMPLIFY-BUILD-AND-DEPLOY-REVIEW | 12-25 16:15 | SIMPLIFY-BUILD-AND-DEPLOY done | blind, §Reviews; not merged | 12-31 20:00 |
 | CHOICES-OWED-A-MEASUREMENT (the coordinating session, 12-25: the owner: what waits for a measurement gets its row) | 12-25 16:15 | — | `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` on this branch, and the rows it appends | 12-28 12:00 |
@@ -1387,22 +1395,14 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SILENT-SESSION-AT-A-MOVE-REVIEW | 12-25 23:50 | SILENT-SESSION-AT-A-MOVE done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | CONTROLLERS-BY-THEIR-SPEC (each congestion controller characterised from its RFC or draft against our traffic and wireless links; first of the controller decision) | 12-25 22:20 | — | theory, `docs/transport/controllers.md` §The specifications, on `claude/controllers-by-spec` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | CONTROLLERS-BY-THEIR-SPEC-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-SPEC done | blind, §Reviews; not merged | 12-27 20:00 |
-| CONTROLLERS-BY-THEIR-SPEC-FIX (appended by CONTROLLERS-BY-THEIR-SPEC-REVIEW, 12-26) | 12-26 01:35 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-REVIEW/findings.md` B1–B3, m1–m8 | 12-27 16:00 |
-| CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW | 12-26 01:35 | CONTROLLERS-BY-THEIR-SPEC-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
 | CONTROLLERS-BY-THEIR-CODE (what quinn, its fork and the other stacks really implement, line by line against the specification) | 12-25 22:20 | — | theory from source, `docs/transport/controllers-in-code.md` on `claude/controllers-by-code` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
-| CONTROLLERS-BY-THEIR-CODE-REVIEW | 12-25 22:20 | CONTROLLERS-BY-THEIR-CODE done | blind, §Reviews; not merged | 12-27 20:00 |
 | SERVER-QUIC-STACK (stay on quinn, patch it, take its fork, or serve from another stack; the controller is the reason to ask) | 12-25 22:20 | — | theory, `docs/transport/server-quic-stack.md` on `claude/server-quic-stack` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | SERVER-QUIC-STACK-REVIEW | 12-25 22:20 | SERVER-QUIC-STACK done | blind, §Reviews; not merged | 12-27 20:00 |
-| SERVER-QUIC-STACK-FIX | 12-26 01:35 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
-| SERVER-QUIC-STACK-FIX-REVIEW | 12-26 01:35 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | ORDER-CLAIMS-CHECK (what the coordinating session told the owner of asks, lists and the server's order, checked against the code by someone else) | 12-25 22:20 | — | `docs/queue/ORDER-CLAIMS-CHECK/page.md` on the ledger; unit tests of the real modules where a claim can be shown, nothing timed | 12-27 12:00 |
 | ORDER-CLAIMS-CHECK-REVIEW | 12-25 22:20 | ORDER-CLAIMS-CHECK done | blind, §Reviews | 12-27 20:00 |
-| ORDER-CLAIMS-CHECK-FIX (appended by ORDER-CLAIMS-CHECK-REVIEW, 12-26) | 12-26 02:00 | — | `claude/order-claims-check` and the page on the ledger, by `docs/queue/ORDER-CLAIMS-CHECK-REVIEW/findings.md` B1, m1, m2 | 12-27 12:00 |
-| ORDER-CLAIMS-CHECK-FIX-REVIEW | 12-26 02:00 | ORDER-CLAIMS-CHECK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-27 20:00 |
 | SERVER-REFILL-WHEN-BUSY (does a busy server or a slow disk leave the link without bytes, once little is written ahead) | 12-26 01:20 | — | `docs/transport/evidence/refill-when-busy.md`, `claude/server-refill-when-busy` from `claude/list-bounded`, a draft PR into it; nothing built in the product | 12-31 12:00 |
 | SERVER-REFILL-WHEN-BUSY-REVIEW | 12-26 01:20 | SERVER-REFILL-WHEN-BUSY done | blind, §Reviews; not merged | 12-31 20:00 |
 | LINKS-AND-NEEDS (what the links do, what this product needs of a controller, and the two put together) | 12-26 01:20 | — | `docs/transport/links-and-needs.md`, `claude/links-and-needs` from `claude/controllers-by-spec`, a draft PR into it | 12-27 20:00 |
-| LINKS-AND-NEEDS-REVIEW | 12-26 01:20 | LINKS-AND-NEEDS done | blind, §Reviews | 12-28 04:00 |
 | CLEAN-UPS-OF-THREE (the owner's yes of 12-25: items 8's range pass and GL start, item 17's `end_stream`) | 12-25 22:20 | — | `claude/clean-ups-of-three` from `claude/release-v0`, a commit an item, a draft PR into it | 12-30 12:00 |
 | CLEAN-UPS-OF-THREE-REVIEW | 12-25 22:20 | CLEAN-UPS-OF-THREE done | blind, §Reviews; not merged | 12-30 20:00 |
 | SERVER-CPUS-BY-LOAD (the limit of two cores a server container is a guess, never loaded) | 12-25 22:20 | — | theory first, then one runner; `deploy/README.md` §Container settings and an evidence page, `claude/server-cpus-by-load` from `claude/release-v0`, a draft PR into it | 12-30 12:00 |

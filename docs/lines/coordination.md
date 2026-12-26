@@ -88,16 +88,20 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
-## Resume 2026-12-26, 01:40 UTC (PR 912 merged; the controller and the whole list studied; cloud coordinators through the night)
+## Resume 2026-12-26, 01:50 UTC (PR 912 merged; the controller and the whole list studied; cloud coordinators through the night)
 
-* **Night:** scheduled cloud runs at 03:40, 06:40, 09:40, 12:40 and 15:40 UTC: `docs/queue/remote-coordinator.md`, log `docs/queue/remote-coordinator-log.md`. They merge nothing and change no default.
+* **Night:** scheduled cloud runs at 03:40, 06:40, 09:40, 12:40 and 15:40 UTC: `docs/queue/remote-coordinator.md`, log `docs/queue/remote-coordinator-log.md`. They merge nothing and change no default. They cannot fire rows: they put ready ones at the top of the Rows table,
+  `start-worker` takes them in that order while fewer than 8 run, and two hourly workers (from 03:45 and 04:15 UTC) take the first ready row. This session watches nothing.
 * **Release:** `claude/release-v0` `2c2fc1849` (PR 912 merged on the owner's word), images built; read `gate (product)` before naming it to anyone. `main` not moved.
 * **Ready for the next gather:** PR 905 `bbb16a357` (one conflict, `docs/lines/release.md`), PR 911 `849cca0fb`, PR 915 `b3362d04d`, PR 903 `24f4441d7`,
   PR 902 `1c6651116` (docs), PR 844 `273c00677`, then PR 913 and PR 914 `0863c6284`. PR 857 when the native client needs it.
   Not ready: PR 916, 917, 918, 919 (fixed, their reviews due), PR 924 (FALLBACK-SWITCH-WITHOUT-TYPE-FIX).
-* **The controller (the owner, 12-26: quinn's BBR as it is is not the product's):** LINKS-AND-NEEDS and the reviews of the three studies (PRs 941, 939, 935) → CONTROLLER-DECISION, whose first line names
-  what the release starts with instead. The change of default is the owner's. Sitting C waits for it; no phone time or port is asked before.
-* **The list (the owner: the whole list at every gesture):** LIST-EVERY-GESTURE-THEORY, LIST-BOUNDED-TRIAL (its second set runs) → LIST-GESTURES-TRIAL → LIST-PROPOSAL, with today's messages beside it. Pausing a begun frame is allowed in the trial only.
+* **The controller (the owner, 12-26: quinn's BBR as it is is not the product's):** the fixes of the studies (PRs 941, 939, 935; 950) → CONTROLLER-DECISION, whose first line names
+  what the release starts with instead. The change of default is the owner's. Behind it: CONTROLLER-RELEASE-DEFAULT (a branch ready for the word), CONTROLLER-TESTS, CONTROLLER-CANDIDATE-IN-LAB, PHONE-SITTING-C-RESTATED; beside it REORDERING-ON-QUINN, LINKS-FROM-RECORDINGS.
+  Sitting C waits for it; no phone time or port is asked before.
+* **The list (the owner: the whole list at every gesture):** LIST-EVERY-GESTURE-THEORY, LIST-BOUNDED-TRIAL (its second set runs) → LIST-GESTURES-TRIAL → LIST-PROPOSAL → LIST-IN-THE-PRODUCT-BRANCH (unmerged), with today's messages beside it. Pausing a begun frame is allowed in the trial only.
+* **Told to the owner and since corrected by the reviews, to say again with the fixes' numbers:** Cubic's jump at the cellular median is up to 914 ms, not 652; the newest ask first is far worse than today at a jump from rest (24 ticks against 1), so "2 against 5" holds only with asks owed.
+* **Morning, first:** the log, then `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` (from 11:30 UTC), RELEASE-GATHER-11's PR.
 * **Also queued:** SERVER-REFILL-WHEN-BUSY (nothing built unless needed), SERVER-CPUS-BY-LOAD, CLEAN-UPS-OF-THREE (the owner's yes to three; `--initial-window-bytes` waits for the controller).
 * **Phone:** A3 and B1 done; B1 read in `docs/queue/SITTING-B1-READING/page.md` (recovery 1.55 s, not 56 ms). W3 waits for HOST-SERVES-THE-PROBE-PAGE.
 * **Dispatch:** past eight running rows the starter starts nothing; ready rows are then fired by hand, once each.
