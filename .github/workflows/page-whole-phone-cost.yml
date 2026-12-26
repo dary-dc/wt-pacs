@@ -118,13 +118,13 @@ jobs:
         if: always()
         run: |
           MUTANT=relay-on-host ARMS=relay OUT=out/mutant-relay-on-host ROUNDS=1 lab/page-whole/cost/run.sh demo/dbts_a1.sbnd \
-            demo/dbts_a1.metadata.json lab/compose-app/app/build/outputs/apk/release/app-release.apk || true
+            demo/dbts_a1.metadata.json lab/compose-app/app/build/outputs/apk/release/app-release.apk
           git diff --exit-code -- lab/page-whole/android
       - name: "Mutant: an arm on another network"
         if: always()
         run: |
           MUTANT=other-network ARM=chrome ARMS=chrome OUT=out/mutant-other-network ROUNDS=1 lab/page-whole/cost/run.sh demo/dbts_a1.sbnd \
-            demo/dbts_a1.metadata.json lab/compose-app/app/build/outputs/apk/release/app-release.apk || true
+            demo/dbts_a1.metadata.json lab/compose-app/app/build/outputs/apk/release/app-release.apk
       - if: always()
         run: |
           cp emulator.log out/ 2> /dev/null || true
