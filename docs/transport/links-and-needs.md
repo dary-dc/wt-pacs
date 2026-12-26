@@ -5,7 +5,9 @@
 (the published distributions) and [`transport-conclusions.md`](transport-conclusions.md) (what was measured here), and does
 not repeat them: a figure already there is pointed to, not copied. Labels as `controllers.md`'s: **(S)** a source's own
 statement or figure, quoted or read from its table; **(D)** arithmetic on sourced figures, shown at its point of use;
-**(M)** a measurement on file here; **theory** a consequence of a specification that no source here measured.*
+**(M)** a measurement on file here; **theory** a consequence of a specification that no source here measured.
+Corrected in place 2026-12-26 after its review: a handover's duration kept apart from its gap (§1 *LTE and 5G*, §3), the
+figures `controllers.md` corrected the same day pointed to, not copied, and the radio's wake split by who sends first.*
 
 ## The question, and the answer short
 
@@ -16,12 +18,16 @@ BBRv1, BBRv3, Copa and Prague does it by its specification; and apart, *is CUBIC
 
 **The answer, short.**
 
-* **Three behaviours of the links threaten the needs; random loss is only the fourth.** A **queue deep enough to hold
-  half a second or more** that a loss-based controller fills (cellular, the reader's own; Wi-Fi and the home router, shared);
-  a **fall of the rate with no loss** (a 5G-to-4G change, a hand in front of a mmWave panel, a handover, a busier Wi-Fi
-  cell); and **the radio's sleep after a read**, which adds a promotion of ~260 ms to the first ask after ~11.5 s of quiet
-  on LTE (S, 2012 measurement). Random loss at IP is rare (`controllers.md` §The links); a **policer** in the path is the
-  one place where heavy loss is the common case, 20–28 % on the flows it polices (S).
+* **Two behaviours of the links threaten what a controller serves; random loss is only the third.** A **queue deep
+  enough to hold half a second or more** that a loss-based controller fills (cellular, the reader's own; Wi-Fi and the
+  home router, shared); and a **fall of the rate with no loss** (a 5G-to-4G change, a hand in front of a mmWave panel, a
+  busier cell). Random loss at IP is rare (`controllers.md` §The links); a **policer** in the path is the one place where
+  heavy loss is the common case, 20–28 % on the flows it polices (S). **The radio's sleep after a read** adds a
+  promotion of ~260 ms to the first ask after ~11.5 s of quiet on LTE (S, 2012 measurement), but on an ask the reader
+  starts no controller sees it: a wake's or a keep-alive's to take off (M, `transport-conclusions.md` §3 *The idle
+  radio*); only a send the server starts after a quiet meets it, and the release starts none (§1 *LTE and 5G*). A
+  **handover** halts the data for ~0.1 s at most on average, under QUIC's persistent-congestion period except in a long
+  tail (§3). (*Corrected 2026-12-26:* this counted the radio's sleep among three threats to the controller.)
 * **No controller of the six meets every need by its specification.** The model-based ones (BBRv1, BBRv3, Copa) meet the
   short queue and the loss tail; only Copa's signal sees a fall within a round trip, and only it is exposed to a radio's
   delay noise; none specifies what a reader's quiet does to the radio below it. Prague is CUBIC unless the bottleneck
@@ -104,19 +110,40 @@ the queue's depth and whose it is; how common the link is among our readers.
   ~8.8× (D: 1 467 ÷ 167); a hand or a body in the line of sight "trigger[s] 5G-to-4G handoffs ... and lead[s] to
   significant performance degradation", where 4G shows none (S, §4). Handovers cost "sometimes ... a ∼2Gbps drop in
   throughput" on mmWave (S, Hassan et al. §4, §6.2).
-* **Handover.** Average 76 ms for LTE, 167 ms for 5G NSA, 110 ms for SA, with high variation (S, Hassan et al. §5.2); one
-  every 0.6 km on LTE, 0.4 km on NSA, 0.9 km on SA, 0.13 km on mmWave (S, §5.1). For a walking reader (1.4 m/s) that is one
+* **Handover.** Its **duration, preparation included**: average 76 ms for LTE, 167 ms for 5G NSA, 110 ms for SA, with
+  high variation (S, Hassan et al. §5.2). The source splits it into "(i) preparation stage (𝑇1) during which the carrier
+  decides a new cell for HO, and (ii) execution stage (𝑇2) in which the actual HO is performed and the UE connects to a new
+  cell"; 𝑇1 "accounts for 41% of the overall HO duration in NSA 5G", and "a long 𝑇1 duration causes the UE to stay in
+  worse network conditions for a prolonged time" (S, §5.2): on the old cell, still carrying data (theory, from that
+  sentence). In 𝑇2, "∼59% of the overall HO duration in NSA 5G", "the data plane operations are completely halted", and
+  in NSA "5G HOs do not affect 4G/LTE data plane" (S, §5.2 and its footnote 1). So **the data's gap** is about 𝑇2: ~99 ms
+  on an average NSA 5G handover, on its 5G leg only (D: 0.59 × 167). The source gives the gap against LTE only as a ratio,
+  "a longer dataplane interruption time (1.4× longer than 4G)" (S, §1): ~34–56 ms over LTE's interruption of 24–40 ms
+  (D, two studies mixed; `link-conditions.md`). The larger, ~99 ms, is the bound used below. (*Corrected 2026-12-26:*
+  this gave the 76–167 ms durations as the gap.) One every 0.6 km on LTE, 0.4 km on NSA, 0.9 km on SA, 0.13 km on mmWave (S, §5.1). For a walking reader (1.4 m/s) that is one
   every ~4.8 minutes on NSA; driving at 50 km/h, one every ~29 s (D: 400 m ÷ 1.4 m/s = 286 s; 400 m ÷ 13.9 m/s = 29 s).
   In NSA's dual mode the 4G leg carries on and the median RTT changes 1–4 % during a 5G handover; in 5G-only mode the RTT
-  "can inflate by up to 37-58% in the median case" (S, §4, under BBR, "Cubic also behaves in a similar" way). LTE handover
-  interruption ~24–40 ms (S, `link-conditions.md`).
+  "can inflate by up to 37-58% in the median case" (S, §4, under BBR, "Cubic also behaves in a similar" way).
 * **Idle to active.** LTE leaves the connected state after `Ttail` ≈ 11.5 s of quiet (11.576 s measured), and the next
   packet pays a **promotion of ~260 ms**; inside the connected state the radio sleeps in DRX after 100 ms of quiet, with a
   short cycle of 20 ms and a long one of 40 ms (S, Huang 2013, Table 2.1 and §3.4, one US LTE network, 2011–2012). So the
   first ask after a read of more than ~11.5 s waits ~260 ms before its first byte moves, and one after 0.1–11.5 s up to a
   DRX cycle (D: a 250 kB ask at the cellular median, 45 ms on an awake radio, becomes ~305 ms; the 2.1 MB frame, 189 →
-  ~449). Theory: the promotion inflates that round trip's sample; it is not congestion. 5G's timers: not known from a
-  source here.
+  ~449). 5G's timers: not known from a source here.
+* **Whose sample the wake inflates: who sends first.** On an ask the reader starts, the promotion holds the ask before
+  it leaves the phone: "The hold delays the client's ask, so the inflated round-trip sample lands on the client; the
+  server, which sends the frame, takes none", and "a wake sent L ahead takes L off it, and a keep-alive at ≤ S keeps it
+  off the ask" (M, `transport-conclusions.md` §3 *The idle radio*, a relay's emulation of one radio's idle state,
+  2026-10-01). That case is a wake's or a keep-alive's, not a controller's. A send the **server** starts after the quiet
+  finds the radio in RRC IDLE, where it "periodically wakes up to check paging messages" (S, Huang §1.4, said of UMTS;
+  "LTE supports DRX for both RRC CONNECTED and RRC IDLE modes"), on an "RRC IDLE DRX cycle" of 1.28 s (S, Table 2.1),
+  and the packet promotes it ("receives/sends one packet, regardless of the packet size, a state promotion from RRC IDLE
+  to RRC CONNECTED occurs", S, §2.2): up to ~1.54 s before it lands (theory, D: 1.28 + 0.26), and that round trip's
+  sample is the server's controller's (theory). **Our server starts no send after a quiet**: every frame answers an ask
+  (`../WIRE.md` §An ask during a fill). The one that would is the server keep-alive, built and off by default
+  ([`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), proposed at 20 s, past `Ttail`): its
+  acknowledgement would carry the paged round trip into the server's smoothed RTT and its variation, not into a
+  minimum-RTT filter, whose minimum it cannot lower (theory, RFC 9002 §5).
 * **Round trip and jitter.** Idle 17 · 26 · 52 ms, loaded 405 · 825 · 1 879 (S, `link-conditions.md`). The scheduler
   serves users in turn and retransmits in the radio, so the delay of a packet moves with the channel even with no queue
   ("When the link layer retransmits ... the link latency momentarily increases", RFC 3819 §8.1, S). Its size per packet:
