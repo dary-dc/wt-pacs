@@ -12,7 +12,7 @@ BUNDLE=net.wtpacs.chosenquicraw
 DEVICE=
 
 source "$HERE/serve.sh"
-trap 'kill "${SERVED[@]}" 2>/dev/null || true; rm -f "$OUT"/host/*-key.pem; [[ -z $DEVICE ]] || xcrun simctl delete "$DEVICE" || true' EXIT
+trap 'kill ${SERVED[@]+"${SERVED[@]}"} 2>/dev/null || true; rm -f "$OUT"/host/*-key.pem; [[ -z $DEVICE ]] || xcrun simctl delete "$DEVICE" || true' EXIT
 serve "$SBND" "$OUT" 127.0.0.1 "$SEED"
 
 DEVICE=$(xcrun simctl create chosen-quic-raw "iPhone 16" "com.apple.CoreSimulator.SimRuntime.$RUNTIME")

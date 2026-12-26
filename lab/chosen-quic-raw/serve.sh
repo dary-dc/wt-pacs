@@ -10,7 +10,7 @@ certificate() {
   [[ $name == product ]] && usage=(-addext 'keyUsage=critical,digitalSignature')
   "${OPENSSL:-openssl}" req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$OUT_HOST/$name-key.pem" \
     -out "$OUT_HOST/$name.pem" -days 2 -nodes -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' \
-    "${usage[@]}" -addext 'extendedKeyUsage=serverAuth' -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:$host" 2>/dev/null
+    ${usage[@]+"${usage[@]}"} -addext 'extendedKeyUsage=serverAuth' -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:$host" 2>/dev/null
 }
 
 serve() {

@@ -12,7 +12,7 @@ PKG=net.wtpacs.chosenquicraw
 SAW=
 
 source "$HERE/serve.sh"
-trap 'kill "${SERVED[@]}" 2>/dev/null || true; [[ -z $SAW ]] || sudo kill "$SAW" || true; rm -f "$OUT"/host/*-key.pem; adb shell svc wifi enable || true' EXIT
+trap 'kill ${SERVED[@]+"${SERVED[@]}"} 2>/dev/null || true; [[ -z $SAW ]] || sudo kill "$SAW" || true; rm -f "$OUT"/host/*-key.pem; adb shell svc wifi enable || true' EXIT
 serve "$SBND" "$OUT" 10.0.2.2 "$SEED"
 adb install -r "$APK" >/dev/null
 adb shell settings put global hide_error_dialogs 1
