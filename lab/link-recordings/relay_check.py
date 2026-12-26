@@ -140,7 +140,7 @@ def run(args):
         "worst_bin_pkts": max(abs(d) for d in diffs), "bins_within_1": sum(1 for d in diffs if abs(d) <= 1),
         "void": any("VOID" in t for t in timing), "timing": timing[-1] if timing else "",
     }
-    row["pass"] = (abs(row["delivered_pkts"] - row["trace_pkts"]) <= row["bins"] and not row["void"]
+    row["pass"] = (row["bins_within_1"] == row["bins"] and not row["void"]
                    and row["send_mbit_got"] >= row["send_mbit_wanted"] * 0.95)
     return row
 
