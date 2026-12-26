@@ -1,0 +1,9 @@
+# Working notes (the findings file supersedes them)
+
+§0: crate SHA-256 0e750cca…befbe matches; tag quinn-proto-0.11.19 → commit 8192ed39 (tag object 983a6096); crate src = tag for the six files read; 0.11.x ae95a333, main 72f03d46, PR heads 3101 e213a9f7, 3102 639b2338, 2968 0fc3030c, 3014 04e4bc4c, 2481 0ebaf7e2: all confirmed.
+§1 (0.11.19): every claim confirmed at its line, but: min_max.rs `window: 10` is :114 (not :25); on_ack call is connection/mod.rs:1618-1624, flag :1622 (not 1615-1621, :1620).
+  Missing from §1/§2.2: ProbeRtt's expiry is 10 s since the last ProbeRtt *start* (mod.rs:213-218), not since the min RTT was last refreshed (v1 §4.3.5): a non-app-limited connection enters ProbeRtt every 10 s even when the min RTT is fresh.
+  Missing: ACKs are not given to the controller while the path is being validated (connection/mod.rs:1617 `self.path.challenge.is_none()`).
+§2.1 Cubic: every cubic.rs line number is wrong for 0.11.19 (app_limited :102, slow start :111-113, t :131, inc :146-147, event :167-182, β :185-195, persistent :201-213). NewReno's are right.
+  Cubic "each ACK adds up to (W_cubic−cwnd)/cwnd·mtu": capped at one MTU per ACK and the remainder dropped (cubic.rs:160-163): the growth after a quiet read is at most slow start's, not a burst.
+§4/§5 PR pages (WebFetch 12-26): 3102's "as Linux's tcp_rate.c does" and "standing queue about 0.5 s" not verbatim; PR 2798 closed 11-22 by a maintainer (page lists it as pending); "unreviewed and conflicted" is a user's on 3017 not verbatim; PR 2481's 12-09 "measured" figures are an LLM-assisted review a maintainer posted; the 2x pacer figure is a poll_transmit loop, not loopback, and a contributor did not see it; policer table omits 95-100 % throughput for all three; old BBR beat BBRv3 on live video at 0.5 % loss (PR 2481, 11-20, a user): omitted.
