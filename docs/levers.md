@@ -144,7 +144,7 @@ Owner: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`decode/README.md`](decode/README.
 | Dispatch: first free + 1, `perDecoder` 2 | lab dispatch bench: a short queue ends 20 % sooner | held; **never** for the value 2 and what an ask waits behind | decode/README.md §Dispatch |
 | Decoder count `min(3, cores)` | downloader-cost: a third decoder wins 7/7 on 4 cores, loses on 2 | held (phones unmeasured) | ARCHITECTURE.md §Resources |
 | Decode paced to the wire (`followQueue`) | row 112: fill ×0.998–1.002, CPU ×0.85–0.98, wake-ups ×0.18–0.47; one cell 12/16 | held (the flag removed by row 224; at `ba408823`) | ARCHITECTURE.md §The decoders |
-| Decoders started on first need (`startOnNeed`) | row 142: fill ×0.994–1.004, CPU ×0.86–0.96, wake-ups ×0.18–0.44; two fill cells and one cold ask miss a fixed bar, no A/A arm | **premise** (net ruling) | decode/README.md §Not yet tried (P-START) |
+| Decoders started on first need (`startOnNeed`) | row 142: fill ×0.994–1.004, CPU ×0.86–0.96, wake-ups ×0.18–0.44; two fill cells and one cold ask miss a fixed bar, no A/A arm | **premise** (net ruling); the flag removed 2026-12-25 at the owner's yes, unrun since | decode/README.md §Not yet tried (P-START) |
 | Zero-copy hand-off: frames packed into a heap the page keeps (P-COPY) | row 134: grey ×0.95–1.05, RGB ×0.866 at 4×, peak memory −5 to −25 MB | **premise** (net ruling: refused by a ≤ ×0.95-everywhere bar, not by a loss) | decode/README.md §Not yet tried (P-COPY) |
 | Helper started after `ready` | rows 108, 113: cold ask ×1.06, ×1.19 | held | [`decode/levers-protocol.md`](decode/levers-protocol.md) §Review |
 | The code-block pool for large series | rows 78, 91, 108, 113: cold ×0.89–0.94, warm ×0.72–0.76, +2.2–2.5 MB a worker | owner (row 113) | decode/README.md §Code-blocks on threads, measured |
@@ -240,7 +240,7 @@ row for the writer (hits and fill −24–32 %, [`disk-layout/README.md`](disk-l
    better in both halves of 24 interleaved rounds, the server on 2 of 4 vCPUs and never past 0.16 of a core
    ([`lab/pgo-relay/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/pgo-relay/README.md)). One paced fill cost ~0.13 core, ~4× the derived share; whether
    that adds up across fills is SCALECORE's.
-4. **STARTAA** — does `startOnNeed` stay inside an A/A arm's spread on every fill and cold ask at 100 and 300 Mbit/s
+4. **STARTAA** (*not to run:* `startOnNeed` removed 2026-12-25) — does `startOnNeed` stay inside an A/A arm's spread on every fill and cold ask at 100 and 300 Mbit/s
    and a 0.7 s loaded RTT? *Basis:* row 142: decoder CPU −4 to −14 % and wake-ups −56 to −82 % in every cell; the
    misses were against a fixed bar with no A/A arm; an unused decoder is ~6 MB resident.
 5. **ASKBEHIND** — at the measured rates, what does an ask wait behind in a decoder's queue, and does ask-aware
@@ -278,7 +278,7 @@ row for the writer (hits and fill −24–32 %, [`disk-layout/README.md`](disk-l
     net if inside the spread of a 10–20 ms pack.
 18. **READMINFIX** — can `readMin` name a cut queued before the read, and does 16 KB then hold every dispatch clause?
     Fixing the defect is net; it unblocks a −97 ms CPU, −37 MB a fill default for the owner. *Done 2026-10-22,
-    restored 2026-11-23:* the errored read is the cut (`aTruncatedFrameIsAFailureUnderReadMin`). The default stays the owner's.
+    restored 2026-11-23:* the errored read is the cut (`aTruncatedFrameIsAFailureUnderReadMin`). The default stays the owner's; *removed 2026-12-25* at the owner's yes.
 19. **GATEPAR** — how much faster is the gate, warm and cold, with the three server test builds and the browser
     steps run concurrently? Tooling; row 118's step times suggest ~106 → ~60 s.
 20. Small, each one question: **FIRSTREADY** (does dispatching to the first ready decoder ever move frame 0 or a cold

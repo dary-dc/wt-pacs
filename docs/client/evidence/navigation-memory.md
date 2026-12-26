@@ -157,7 +157,7 @@ worker holds goes with the worker.
   so on the phone it is not shown to release anything. Which view is the product's is the view-target page's question
   (`claude/reviews-2026-11-28:docs/decisions/view-target.md`, row VIEW-PAGE), not this row's.
 * **Transferred buffers on the page view.** Measured flat in the cloud (§2), but the page's painter posts each frame to its paint
-  worker with no transfer list (`client/paint/painter.js`), so an `ArrayBuffer` there is copied on every paint
+  worker with no transfer list (`lab/painter/painter.js` since 2026-12-25), so an `ArrayBuffer` there is copied on every paint
   (`lab/viewer/levers.js`: "Settings the page view would ignore, or under `pixels` copy each paint"); and
   `transfer` as a default is what [`transferred-buffer-per-frame.md`](transferred-buffer-per-frame.md)'s pre-registered
   cells T and W decide, not yet run.
