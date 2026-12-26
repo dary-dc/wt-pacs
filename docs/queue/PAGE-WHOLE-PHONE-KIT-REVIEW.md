@@ -4,6 +4,17 @@ heartbeat: 2026-12-26 16:37 UTC
 by: rVMfwfUA
 outputs: (none yet)
 
+## Plan
+
+Review PR 1000 (`claude/page-whole-phone-kit` 35379e6c1 against `claude/page-whole-android` 40e64284f), blind (this session wrote none of it), by §Reviews and the brief:
+1. The protocol page pushed (5179eac59) before the first counted run (51969303718, 51972366658): commit and run times compared.
+2. Where the QUIC client runs, read in the built kit: the APK's libraries and the code path transport=quic vs transport=page in the shell, not the page's words.
+3. The two mutants redone: what run.sh changes for each, and visits.py on the mutants' rows recomputed here; each must void, and the counted rows must count.
+4. The same network for all arms: what run.sh points each arm at, and each visit's server-session peer.
+5. Rows vs page: the ratios recomputed from the rows. Tests rerun and mutated (visits_test.py, the server's session log test).
+6. Nothing outside the brief changed; the simpler form looked for.
+Ends "ready to merge: branch, commit" or fix rows plus their reviews appended to the queue file. Not merged.
+
 ## Resume
 
 2026-12-26 16:37 UTC: claimed. Next: the brief.
