@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 20:16 UTC
-heartbeat: 2026-12-26 20:19 UTC
+heartbeat: 2026-12-26 20:21 UTC
 by: DgMK2RkJ
-outputs: (none yet)
+outputs: claude/work-ledger 7266ef4ac (findings); reviewed claude/list-small-jump 336701659, PR 1027
 
 ## Plan
 Blind review (§Reviews of queue-measure-2026-12-22.md) of claude/list-small-jump 336701659, PR 1027, the row's own commits aedff3378..336701659.
@@ -20,3 +20,11 @@ Findings to docs/queue/LIST-SMALL-JUMP-CAUSE-REVIEW/findings.md; blockers append
 2026-12-26 20:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+done: ready to merge: `claude/list-small-jump`, `336701659` (PR 1027 into `claude/list-bounded`; not merged). Findings `docs/queue/LIST-SMALL-JUMP-CAUSE-REVIEW/findings.md`.
+Checked: both pages pushed before their first counted rows (15b75448a 18:37 < 18:40 row; 87cb6748a 19:08 < 19:09 row); arms rotated each round; every median and ratio recomputed by an independent script equals the page's (r150 LR/LR-before 0.780, 0.677-0.930; r40 0.542, 0.480-0.702).
+Code: server lib tests 234 pass; the old rank rule restored makes the renamed test fail; stamps lab-only; comment budget ok; merges cleanly into the base, line docs within size.
+F1 (rule's action): the begin is 75-1 090 ms past the one way at r150 in every arm, today's included, unexplained: rows LIST-JUMP-BEGIN-CAUSE and its review appended (not before 12-26 21:00).
+Minors for the gathering row: m1 the unplaced-frame branch untested (a mutant survives; a simpler form drops `unplaced`); m2 "ties today at r150" where the interval is 0.83-1.54; m3 the r150 extension was decided after its interval was read (the verdict does not move); m4 rows labelled `dbts_b1` for the synthetic series.
+Not run: the gate past its prerequisites (no WASM toolchain here), CI (does not run into `claude/list-bounded`); PR 1027 also carries PR 951's commits.
+No line doc changed: a review has no output branch of its own.
