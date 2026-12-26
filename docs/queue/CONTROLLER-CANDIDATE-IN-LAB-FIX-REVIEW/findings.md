@@ -53,8 +53,13 @@ None: a `clamp` in place of a `max` is the simplest form of the ceiling, and it 
 
 ## CI
 
-On `75e913092` when read (05:0x UTC): gate (native), gate (lab), deploy, parts green; gate (product) still running.
-The full `scripts/gate.sh` was not run here (a review that does not merge).
+On `75e913092` (read 05:01 UTC): gate (native), gate (lab), deploy, parts green; **gate (product) red** on one test,
+`transport::server::tests::quic_and_the_websocket_present_one_certificate`, panicked at `server.rs:617` binding its
+WebSocket port: "Address already in use (os error 98)" (job 160457307857). Not this change: the file is untouched, the
+product build does not compile `bounded_classify.rs`, and the same test passed here in the default build (194 passed).
+It is the race SERVER-TEST-PORT-PAIR fixes (PR 946, `claude/server-test-port-pair`, reviewed, not yet in
+`claude/release-v0`), so no fix row is appended. The job was not rerun (this row's instructions allow none); the merge
+wants gate (product) green on a rerun or after PR 946. The full `scripts/gate.sh` was not run here (a review that does not merge).
 
 ## Verdict
 
