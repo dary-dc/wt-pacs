@@ -105,7 +105,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 ## Owed runs
 
-* Platform clients at a network change, Android emulator: row NATIVE-TRANSPORT-ARMS-CHANGE.
+* The platform's own clients (HttpEngine, OkHttp) at a network change, on the Android emulator (`native-transport-arms.md` §9).
 * The congestion controller on real links (T1); a device trace for survival (T8); the stall on an iPhone (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * A network change split on a phone (network-change.md §6, measurements 1–3) with #583's tools, driven by `switches.py`

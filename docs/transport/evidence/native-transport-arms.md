@@ -52,10 +52,10 @@ good as. Its comparison is reported (§8, the second reading), and makes no outc
 
 | phone | client | HTTP/3 | HTTP/2 | WebSocket | at a change of network, as documented |
 | --- | --- | --- | --- | --- | --- |
-| Android 14+ | **HttpEngine** (`android.net.http`, API 34) | yes | yes | no class for it (`connection-migration.md`: "The package's classes (`HttpEngine`, `UrlRequest`, `BidirectionalStream`, …) include no WebTransport") | `setDefaultNetworkMigration`: "If enabled, active QUIC connections will be migrated onto the new network when the platform indicates that the default network is changing."; the default is "platform default value", not stated (*document*, quoted in `connection-migration.md`) |
+| Android 14+ | **HttpEngine** (`android.net.http`, API 34) | yes | yes | no class for it (`connection-migration.md`: "The package's classes (`HttpEngine`, `UrlRequest`, `BidirectionalStream`, …) include no WebTransport") | `setDefaultNetworkMigration`: "If enabled, active QUIC connections will be migrated onto the new network when the platform indicates that the default network is changing."; the default is "platform default value", not stated (*document*, quoted in `migration-mechanics.md`) |
 | Android | **Cronet** (the same stack as a library) | yes | yes | no | the same options; "// Explicitly disable network-change migration on Cronet." (`url_request_context_config.cc`, tag `160.0.8195.60`, *source code*, quoted there) |
 | Android | **OkHttp** (`square/okhttp` README, master, read 2026-12-25) | **no**: its list of specifications names "HTTP/1.1 - RFC 9112", "HTTP/2 - RFC 9113", "Websockets - RFC 6455", and no HTTP/3 | yes | yes | "OkHttp perseveres when the network is troublesome: it will silently recover from common connection problems." A recovery is a new connection (*theory*: no migration over TCP) |
-| iOS | **URLSession** | yes (WWDC22 10078's code, "Enable connection migration on URLSessionConfiguration for HTTP/3") | yes | `URLSessionWebSocketTask`, "A URL session task that communicates over the WebSockets protocol standard.", iOS 13.0 (Apple's reference, read 2026-12-25) | `multipathServiceType = .handover`: "Using connection migration eliminates those stalls." (WWDC22, quoted in `connection-migration.md`); for TCP, Multipath TCP, which "requires the destination server to have Multipath TCP enabled" (`candidate-discovery.md`); whether `URLSessionWebSocketTask` honours it is *not found* there |
+| iOS | **URLSession** | yes (WWDC22 10078's code, "Enable connection migration on URLSessionConfiguration for HTTP/3") | yes | `URLSessionWebSocketTask`, "A URL session task that communicates over the WebSockets protocol standard.", iOS 13.0 (Apple's reference, read 2026-12-25) | `multipathServiceType = .handover`: "Using connection migration eliminates those stalls." (WWDC22, quoted in `apple-network-change.md`); for TCP, Multipath TCP, which "requires the destination server to have Multipath TCP enabled" (`candidate-discovery.md`); whether `URLSessionWebSocketTask` honours it is *not found* there |
 | iOS | **Network.framework** | QUIC (`NWProtocolQUIC`) | — | yes | `NWParameters.MultipathServiceType.handover`: "Enable multipath, but only use other interfaces when the primary interface is lost." |
 
 **What the Linux arms stand for (theory).** HttpEngine and Cronet are Chromium's network stack, the one that carried the
@@ -87,7 +87,7 @@ the driver's two cores.
 | **NQ′** | NQ again | the same | the A/A arm |
 | **NQS** | NQ, and an ask stops (`STOP_SENDING`) every media stream open before it and any opened after it but the asked frame's, until the next fill; the remainder re-asked on frame 40's last byte from its first frame not whole | the same | our wire with the HTTP arms' abort: what the server had written for the fill is not sent. Not a standard arm (§1) |
 | **NH3** | hyperium `h3` 0.0.8 on quinn, the fill shape of `fetch-session.ts`: one ranged `GET` of the fill; a jump aborts it (the request stream dropped, so `STOP_SENDING`), `GET`s frame 40, and on 40's last byte `GET`s the rest from the first byte not received | the `lab-get` path: HTTP/3 on its own quinn endpoint from the same `TransportTuning`, so `bbr` | the fill shape measured fastest for an ask during a fill (§2); the server's own controller |
-| **NH2** | the `h2` crate 0.4 over tokio-rustls, TLS 1.3, `TCP_NODELAY`, the stream window 6 MB and the connection window 15 MB; the fill shape | nginx, HTTP/2, TLS 1.3, `tcp_nodelay on`, kernel `bbr`, `tcp_notsent_lowat` 16384 (as §5 on file) | a stock server tuned for priorities; the client's windows the browser's QUIC ones (*not read*: Chromium's HTTP/2 windows) |
+| **NH2** | the `h2` crate 0.4 over tokio-rustls, TLS 1.3, `TCP_NODELAY`, the stream window 6 MB and the connection window 15 MB; the fill shape | nginx, HTTP/2, TLS 1.3, `tcp_nodelay on`, kernel `bbr`, `tcp_notsent_lowat` 16384 (as §5 on file) | a stock server tuned for priorities; the client's windows Chromium's own HTTP/2 ones: `net/http/http_network_session.cc`, tag `158.0.8127.88` (read 2026-12-25 and 2026-12-26), "const int32_t kSpdySessionMaxRecvWindowSize = 15 * 1024 * 1024;  // 15 MB", "const int32_t kSpdyStreamMaxRecvWindowSize = 6 * 1024 * 1024;    //  6 MB" (*source code*) |
 | **NWS** | tungstenite 0.28 over tokio-rustls, `TCP_NODELAY`; FoD as text messages, envelopes as binary messages; the remainder re-asked on 40's head from its first frame with no byte yet | `--websocket`, kernel `bbr` and `tcp_notsent_lowat` as NH2 | the product's own fallback without the browser |
 | **WT**, **WT′** | the page, the release's downloader in headless Chrome, as on file | as NQ but for `--raw-quic`, not given | the bar; its own A/A |
 
@@ -229,16 +229,16 @@ conclusive). From `summary.md`:
 
 | form | F: NH3 · NH2 · NWS | G: NH3 · NH2 · NWS | J: NH3 · NH2 · NWS | J: NQS | outcome |
 | --- | --- | --- | --- | --- | --- |
-| `b3-150` | 1.00 T · 1.10 W · 1.11 W | 0.85/1.09 n · 0.80/0.86 n · 0.74/0.85 B | 0.35 B · 0.33 B · 0.47/0.49 B | 0.53/0.55 B | C |
-| `r3-150` | 1.00 T · 1.10/1.13 W · 1.10/1.11 W | 1.12/1.06 n · 0.83/0.89 n · 0.80/0.82 B | 0.36/0.42 B · 0.32/0.37 B · 0.47/0.54 B | 0.50/0.64 B | C |
-| `b1-150` | 1.00 T · 1.07 W · 1.08/1.09 W | 1.13/0.93 n · 0.89/0.77 n · 0.92/0.77 B | 0.36/0.37 B · 0.31/0.33 B · 0.46/0.53 B | 0.55/0.60 B | C |
-| `r1-150` | 1.00 T · 1.07/1.08 W · 1.08/1.09 W | 0.98/1.07 n · 0.86/0.90 n · 0.87/0.92 n | 0.42 B · 0.36/0.38 B · 0.54/0.56 B | 0.57/0.64 B | C |
-| `c150` | 1.00/1.01 T · 1.05 W · 1.06 W | 0.99/1.11 n · 0.94/0.99 n · 0.97/1.01 n | 0.42/0.45 B · 0.38/0.39 B · 0.63/0.65 B | 0.71/0.73 B | (control) |
-| `b3-40` | 1.00 T · 1.05 W · 1.05 W | 0.96/1.01 n · 1.11/1.16 n · 1.12/1.16 n | 0.53/0.54 B · 0.52/0.53 B · 0.97 n | 0.62 B | C |
-| `r3-40` | 1.00 T · 1.04/1.05 T · 1.04/1.05 T | 0.95/1.01 n · 1.14 W · 1.13/1.15 W | 0.52/0.54 B · 0.52/0.60 B · 0.94/0.95 n | 0.59/0.61 B | C |
+| `b3-150` | 1.00 T · 1.10 W · 1.11/1.12 W | 0.85/1.09 n · 0.80/0.86 n · 0.74/0.85 B | 0.35/0.36 B · 0.33 B · 0.47/0.49 B | 0.53/0.55 B | C |
+| `r3-150` | 0.99/1.00 T · 1.10/1.13 W · 1.10/1.11 W | 1.12/1.06 n · 0.83/0.89 n · 0.80/0.81 B | 0.36/0.42 B · 0.32/0.37 B · 0.47/0.54 B | 0.50/0.64 B | C |
+| `b1-150` | 1.00 T · 1.07 W · 1.09/1.08 W | 1.13/0.93 n · 0.89/0.77 n · 0.92/0.77 B | 0.36/0.37 B · 0.31/0.33 B · 0.46/0.53 B | 0.55/0.60 B | C |
+| `r1-150` | 1.00 T · 1.08/1.07 W · 1.09/1.08 W | 0.98/1.07 n · 0.86/0.90 n · 0.87/0.92 n | 0.42 B · 0.36/0.38 B · 0.54/0.56 B | 0.57/0.64 B | C |
+| `c150` | 1.01/1.00 T · 1.05 W · 1.06 W | 0.99/1.11 n · 0.94/0.99 n · 0.97/1.01 n | 0.42/0.45 B · 0.38/0.39 B · 0.63/0.65 B | 0.73/0.71 B | (control) |
+| `b3-40` | 1.00 T · 1.05 W · 1.05 W | 0.96/1.01 n · 1.11/1.16 n · 1.12/1.16 n | 0.53/0.54 B · 0.53/0.52 B · 0.97 n | 0.62 B | C |
+| `r3-40` | 1.00 T · 1.05/1.04 T · 1.04 T | 0.95/1.01 n · 1.14 W · 1.13/1.15 W | 0.54/0.52 B · 0.60/0.52 B · 0.95/0.94 n | 0.61/0.59 B | C |
 | `b1-40` | 1.00 T · 1.02 W · 1.02 W | 1.04/1.01 n · 1.16 W · 1.16 W | 0.55 B · 0.53/0.54 B · 0.98/0.99 T | 0.60 B | C |
-| `r1-40` | 1.00 T · 1.02 W · 1.02 W | 0.98 n · 1.15/1.18 n · 1.12/1.14 n | 0.52/0.53 B · 0.50/0.53 B · 0.95/0.96 T | 0.59/0.63 B | C |
-| `c40` | 1.00 T · 1.01 W · 1.02 W | 1.01/1.02 T · 1.19 W · 1.19 W | 0.55 B · 0.53 B · 0.99 B | 0.60/0.61 B | (control: B-NH3) |
+| `r1-40` | 1.00 T · 1.02 W · 1.02 W | 0.98 n · 1.18/1.15 n · 1.14/1.12 n | 0.53/0.52 B · 0.53/0.50 B · 0.96/0.94 T | 0.63/0.59 B | C |
+| `c40` | 1.00 T · 1.01 W · 1.02/1.01 W | 1.02/1.01 T · 1.19 W · 1.18/1.19 W | 0.55 B · 0.53 B · 0.99 B | 0.61/0.60 B | (control: B-NH3) |
 
 **Outcome C on every lossy form** (§1): not A, since no metric has every standard arm `worse` (NH3 ties F everywhere
 and is never `worse` on G; NH3 and NH2 are `better` on J everywhere); not B for any arm, since NH2 and NWS are `worse`
