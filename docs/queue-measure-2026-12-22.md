@@ -65,8 +65,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-TESTS-REVIEW | 12-26 03:40 | CONTROLLER-TESTS done | blind, §Reviews; not merged | 12-30 20:00 |
 | PHONE-SITTING-C-RESTATED (the phone's controller sitting, its arms from the decision) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `docs/queue/PHONE-SITTING-C.md` on the ledger; no phone touched | 12-29 12:00 |
 | PHONE-SITTING-C-RESTATED-REVIEW | 12-26 03:40 | PHONE-SITTING-C-RESTATED done | blind, §Reviews | 12-29 20:00 |
-| PHONE-SITTING-C-RESTATED-FIX (B1, B2, m1–m5 of its review) | 12-26 05:10 | — | `docs/queue/PHONE-SITTING-C.md` on the ledger, corrected in place; no phone touched | 12-29 12:00 |
-| PHONE-SITTING-C-RESTATED-FIX-REVIEW | 12-26 05:10 | PHONE-SITTING-C-RESTATED-FIX done | blind, §Reviews | 12-29 20:00 |
+| PHONE-SITTING-C-RESTATED-FIX (B1, B2, m1–m5 of its review) | 12-26 04:50 | — | `docs/queue/PHONE-SITTING-C.md` on the ledger, corrected in place; no phone touched | 12-29 12:00 |
+| PHONE-SITTING-C-RESTATED-FIX-REVIEW | 12-26 04:50 | PHONE-SITTING-C-RESTATED-FIX done | blind, §Reviews | 12-29 20:00 |
 | SITTING-C-TOOLS (sitting C's records and its read arm, from PHONE-SITTING-C-RESTATED) | 12-26 04:40 | — | `claude/sitting-c-tools` from `claude/release-v0`, a draft PR into it; B14 built by CI from it | 12-29 12:00 |
 | SITTING-C-TOOLS-REVIEW | 12-26 04:40 | SITTING-C-TOOLS done, PHONE-SITTING-C-RESTATED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | RELEASE-GATHER-11 (the batch after: PRs 905, 911, 915, 903, 844, 913, 914, 902, and those of 916 to 919 and 924 whose review has passed) | 12-26 07:00 | JUMPS-THAT-WAIT-FIX-REVIEW done, ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW done | `claude/release-gather-11`, a draft PR into `claude/release-v0` | 12-29 12:00 |
