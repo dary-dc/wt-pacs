@@ -77,7 +77,7 @@ impl Planner {
 
     fn is_exact(&self, ask: &Command) -> bool {
         let Command::Frame(f) = ask else { return false };
-        self.exact_from.is_some_and(|n| *f >= n)
+        self.exact_from.is_some_and(|n| *f >= n) && *f < self.frames
     }
 
     /// An exact ask counts apart from `ASKS_AHEAD` and is held once per frame, so view asks behind any number of them are read.
@@ -440,6 +440,30 @@ mod tests {
             plan.push(Command::Frame(frame));
         }
         assert_eq!(plan.next(false, || None).unwrap(), Step::Serve { frame: 1, next: tiles(&[2]) });
+    }
+
+    /// Asks out of range past `exact_from`, made while there is no exact room, count toward `ASKS_AHEAD`: the asks read
+    /// ahead stay bounded however many such asks arrive.
+    #[test]
+    fn without_exact_room_out_of_range_asks_are_not_held_without_bound() {
+        let mut plan = Planner::new(16).exact_from(Some(8));
+        let mut arriving = (0..10_000u32).map(|i| Command::Frame(16 + i));
+        for _ in 0..100 {
+            let _ = plan.next(false, || arriving.next());
+        }
+        assert!(plan.in_hand_len() <= ASKS_AHEAD + 8, "{} asks held", plan.in_hand_len());
+    }
+
+    /// An ask out of range past `exact_from` is refused while exact asks wait for room, not held behind them.
+    #[test]
+    fn without_exact_room_an_out_of_range_ask_is_refused_past_held_exact_asks() {
+        let mut plan = Planner::new(16).exact_from(Some(8));
+        for frame in [8, 9, 16] {
+            plan.push(Command::Frame(frame));
+        }
+        assert!(matches!(plan.next(false, || None).unwrap(), Step::Refuse { frame: 16, .. }), "the out-of-range ask was held");
+        assert_eq!(plan.next(false, || None).unwrap(), Step::Wait);
+        assert_eq!(plan.in_hand_len(), 2);
     }
 
     /// An `Err` in hand makes `next` return it.

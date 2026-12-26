@@ -171,7 +171,7 @@ impl Media {
         let mut uni = connection.open_uni().await?;
         let priority = self.rank(idx, ask);
         let _ = uni.quic().set_priority(priority);
-        // Beside an exact file an ask's write leaves the loop, so the next ask's stream opens while this one waits for room.
+        // Beside an exact file an ask's write leaves the loop, so the next ask's stream opens while this one waits for its acknowledgement.
         if let (true, Some(n)) = (ask, self.exact_from) {
             let writes = if idx >= n { &mut self.exact_writes } else { &mut self.acks };
             writes.spawn(async move {
