@@ -89,6 +89,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RECONNECT-MOVE-BY-CASE-REVIEW | 12-26 04:10 | RECONNECT-MOVE-BY-CASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-ANDROID-TRIAL (the app-routes session, 12-26: the smallest app that keeps the page whole, built once as a lab trial on Android) | 12-26 04:10 | PAGE-KEPT-WHOLE-FIX-REVIEW done | `lab/` on `claude/page-whole-android` from `claude/page-kept-whole`; a CI job on the emulator, one evidence page; a draft PR into it | 12-29 12:00 |
 | PAGE-WHOLE-ANDROID-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
+| PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26: after 60 s in the background the relay's QUIC had died while the app was frozen, and the reader's first ask paid the re-dial, 1.5 to 2.1 s against 0.16 to 0.47 s) | 12-26 06:30 | PAGE-WHOLE-IN-BACKGROUND done | `claude/page-whole-android`, a commit on PR 966; the workflow's background visit | 12-29 20:00 |
+| PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 12-26) | 12-26 06:30 | PAGE-WHOLE-RETURN-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | PAGE-WHOLE-IPHONE-TRIAL (the app-routes session, 12-26: the same app on the iPhone simulator, from the same Rust library) | 12-26 04:10 | PAGE-WHOLE-ANDROID-TRIAL done | `claude/page-whole-iphone` from `claude/page-whole-android`; a CI job on the simulator, the same evidence page; a draft PR into it | 12-29 16:00 |
 | PAGE-WHOLE-IPHONE-TRIAL-REVIEW | 12-26 04:10 | PAGE-WHOLE-IPHONE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | PAGE-WHOLE-IN-BACKGROUND (the app-routes session, 12-26: what happens to the connection and to the socket inside the phone when the app leaves the screen and returns) | 12-26 04:10 | — | a section of `docs/app/evidence/page-kept-whole.md` on `claude/page-whole-background` from `claude/page-kept-whole`; a draft PR into it | 12-28 20:00 |
@@ -10972,6 +10974,26 @@ As §Reviews.
 ### PAGE-WHOLE-ANDROID-TRIAL-REVIEW
 
 As §Reviews; also run the doors' check and the mutants yourself, and recount the lines.
+
+### PAGE-WHOLE-RETURN-FIX (appended by PAGE-WHOLE-ANDROID-TRIAL, 2026-12-26)
+
+*Plan.* Found (*measured*, CI 51905674466 at `9eac7216b`, `docs/app/evidence/page-whole-android.md` §The app on the
+emulator, background row): the app sent home for 60 s, the relay's QUIC ended by its idle timeout while the process was
+frozen (its 15 s ping cannot run then), and the relay read it only when the page's first ask after the return failed on
+it; the page then re-dialled, so that ask painted at 1544, 2126 and 2073 ms against 156 to 465 ms for other asks.
+Decided: how the relay hands the page a live session at the return. Options, simplest first: (1) the relay ends the
+page's session as soon as its QUIC connection closes (`connection.closed()` beside the page's loop in `over_quic`), so
+the page re-dials at the thaw before the reader asks; (2) the shell's `onResume` calls the relay to end every session
+(one JNI call, the change's path with the same network); (3) whatever PAGE-WHOLE-IN-BACKGROUND names as the return's
+work, if smaller. Each is ruled out by what the emulator shows: (1) if quinn's timer is not read at the thaw before the
+first ask; (2) if `onResume` comes after that ask. *Checked by:* the workflow's background visit, parent and fix
+interleaved, 3 rounds each, the first ask's time and the relay's log order; the mutant is the rule taken out. What it
+gives the reader: the first ask after a return without a dial in front of it (behaviour on the emulator; a phone's time
+owed).
+
+### PAGE-WHOLE-RETURN-FIX-REVIEW (appended by PAGE-WHOLE-ANDROID-TRIAL, 2026-12-26)
+
+As §Reviews.
 
 ### PAGE-WHOLE-IPHONE-TRIAL
 
