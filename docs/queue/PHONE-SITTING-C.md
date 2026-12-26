@@ -132,15 +132,16 @@ woken one, past its first row (*theory*, not separable here). `app_limited` is r
   its reader takes q* clamped 4–16 ms and the upper bound's exclusions above, and `lab/phone/losses.py`'s q* (line 63 on
   `claude/release-v0`, "`max(4000, e["min_rtt_us"] / 8)`", no 16 ms ceiling, persistent and no-byte events counted) is
   fixed to the same rule.
-  *Built 2026-12-26 by SITTING-C-TOOLS* (draft PR 965 into `claude/release-v0`, not yet reviewed): **B14** is the dev server
+  *Built 2026-12-26 by SITTING-C-TOOLS, rebuilt the same day by SITTING-C-TOOLS-FIX* (draft PR 965 into `claude/release-v0`, its
+  fix not yet reviewed; `9ffb88d6b`'s ids replaced here): **B14** is the dev server
   image (`SERVER_FEATURES="telemetry lab-levers lab-classify lab-frame-cache"`, `image.yml`'s dev set) of
-  `claude/sitting-c-tools` `9ffb88d6b0d0b4a5ec8f8fa592bd0c55c77ba896`, built by that branch's own workflow
-  `sitting-c-server.yml`, run 51902358764, and kept as an artifact, not in the registry: tag
-  `wt-pacs-server:9ffb88d6b0d0b4a5ec8f8fa592bd0c55c77ba896-dev`; image id amd64
-  `sha256:5b7dd0dbffe1568d9412d6bfac85d41f136418997dbeca0ef9076a1ece3af28e` (artifact `server-dev-image-amd64`, tarball
-  sha256 `a8f41dfc340beb14acab45239867025c22b304910cb3037d4ab609da038988ae`), arm64
-  `sha256:979606f84fcbf93f09eac7fdd7704e65560b27c6cc2df2943f75a53c11e23791` (`server-dev-image-arm64`, tarball
-  `345af5fc6d43844ec92a73ddaee7681f6b490b63f2e900cea200a04ad9badd63`); artifacts kept to 2027-03-26. *Measured* from a cloud
+  `claude/sitting-c-tools` `7fe193cac679250ca4f0dd66fdc920f9af729ad2`, built by that branch's own workflow
+  `sitting-c-server.yml`, run 51911433721, and kept as an artifact, not in the registry: tag
+  `wt-pacs-server:7fe193cac679250ca4f0dd66fdc920f9af729ad2-dev`; image id amd64
+  `sha256:905bdc1368abf5320e22838b101e2936bc48f3ed8a000badd3b1b78b06a89c69` (artifact `server-dev-image-amd64`, tarball
+  sha256 `c83a5ec3f1f5cecea32d9e6634094fcc81d21b397cadae5c6c66d77ac5b092c2`), arm64
+  `sha256:0de815028113b62d43adf631397ecc3fe2007b7461a65d58c8c2065058fc0900` (`server-dev-image-arm64`, tarball
+  `d15d0d1638c5c01298f167eefa26c2e4a19c12d14e21cef02a794d1ea8369cbf`); artifacts kept to 2027-03-26. *Measured* from a cloud
   container: both tarballs pass their `SHA256SUMS`, and each one's `manifest.json` names that id as its config. On the host:
   `gunzip -c wt-pacs-server-dev-$ARCH.tar.gz | docker load`, then `docker image inspect -f '{{.Id}}'` equals the id for
   the host's arch, else stop. A change in review rebuilds it; the review row records the id it holds.
