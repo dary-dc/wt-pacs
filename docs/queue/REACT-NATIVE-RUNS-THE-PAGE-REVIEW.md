@@ -4,6 +4,15 @@ heartbeat: 2026-12-26 17:54 UTC
 by: GoAzUxg5
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of PR 1011 (`claude/react-native-runs-the-page` 00fd1fae9, `docs/app/evidence/react-native-runs-the-page.md`) by §Reviews and its brief; nothing merged.
+1. Every row of §1 checked at `client/` 2c2fc1849: the line count recomputed by the page's rule, each browser call it names found (or not) by grep, any browser call it misses named.
+2. Every React Native claim (S1, S2, S4, S6) opened in react-native 0.89.1's npm package and Hermes' tree.
+3. Every library named as the answer (worklets, Nitro, Polygen, react-native-webassembly, expo-gl, react-native-webgpu, Skia, React Strict DOM) opened at its latest npm release: version, date, and what it says of Android and iOS.
+4. §7's two drawings followed step by step against the code (`client/` workers and ports; `client/native` threads).
+5. Sums and §The answer recomputed. Findings to `docs/queue/REACT-NATIVE-RUNS-THE-PAGE-REVIEW/findings.md` (B blocker, m minor); blockers append a fix row and its review; otherwise "ready to merge: branch, commit".
+
 ## Resume
 
 2026-12-26 17:54 UTC: claimed. Next: the brief.
