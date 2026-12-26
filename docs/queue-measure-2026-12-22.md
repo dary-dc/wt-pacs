@@ -46,8 +46,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINKS-AND-NEEDS-FIX-REVIEW | 12-26 02:15 | LINKS-AND-NEEDS-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
 | CONTROLLERS-BY-THEIR-SPEC-FIX (appended by CONTROLLERS-BY-THEIR-SPEC-REVIEW, 12-26) | 12-26 01:35 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-REVIEW/findings.md` B1–B3, m1–m8 | 12-27 16:00 |
 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW | 12-26 01:35 | CONTROLLERS-BY-THEIR-SPEC-FIX done | blind, §Reviews; not merged | 12-28 08:00 |
-| CONTROLLERS-BY-THEIR-SPEC-FIX-2 (appended by CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW, 12-26) | 12-26 02:50 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW/findings.md` B1, m1, m2 | 12-27 16:00 |
-| CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW | 12-26 02:50 | CONTROLLERS-BY-THEIR-SPEC-FIX-2 done | blind, §Reviews; not merged | 12-28 08:00 |
+| CONTROLLERS-BY-THEIR-SPEC-FIX-2 (appended by CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW, 12-26) | 12-26 02:35 | — | theory, the page corrected in place on `claude/controllers-by-spec`, PR 941, by `docs/queue/CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW/findings.md` B1, m1, m2 | 12-27 16:00 |
+| CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW | 12-26 02:35 | CONTROLLERS-BY-THEIR-SPEC-FIX-2 done | blind, §Reviews; not merged | 12-28 08:00 |
 | SERVER-QUIC-STACK-FIX | 12-26 01:35 | — | theory, the page corrected in place on `claude/server-quic-stack`, PR 935 | 12-27 12:00 |
 | SERVER-QUIC-STACK-FIX-REVIEW | 12-26 01:35 | SERVER-QUIC-STACK-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | CONTROLLER-DECISION (the options in one frame, for the release now and for the product after, and the fewest tests that settle what theory cannot) | 12-25 22:20 | LINKS-AND-NEEDS-REVIEW done, LINKS-AND-NEEDS-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, CONTROLLERS-BY-THEIR-CODE-FIX-REVIEW done, SERVER-QUIC-STACK-FIX-REVIEW done | `docs/queue/CONTROLLER-DECISION/page.md` on the ledger | 12-28 12:00 |
