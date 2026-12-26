@@ -25,7 +25,7 @@ task waits to run. Meanwhile quinn sends what it holds: the unsent bytes U at th
 **The time allowed, T = U ÷ s**, U the unsent bytes when the bound opens and s the rate they leave at.
 
 * Under the bound U is just under cwnd. When the sender is cwnd-limited, s ≈ cwnd ÷ RTT, so **T ≈ one round trip**.
-  Under quinn's BBR (the default controller) in ProbeBW, cwnd = 2 × bandwidth × min RTT
+  Under quinn's BBR (the server's default controller, `--congestion` in `server/src/main.rs`; quinn's own default is Cubic) in ProbeBW, cwnd = 2 × bandwidth × min RTT
   (`quinn-proto` 0.11.19 `congestion/bbr/mod.rs`: `self.cwnd_gain = K_DERIVED_HIGH_CWNDGAIN;` with
   `const K_DERIVED_HIGH_CWNDGAIN: f32 = 2.0;`, and `get_target_cwnd`: `let bdp = self.min_rtt.as_micros() as u64 * bw;`)
   and s is the paced bandwidth, so **T ≈ 2 × min RTT**, 1.6 × in the cycle's 1.25 probing phase. *Derived.*
@@ -38,7 +38,7 @@ task waits to run. Meanwhile quinn sends what it holds: the unsent bytes U at th
 | --- | --- | --- |
 | the bound's poll | up to 1 ms (tokio's timer resolution) | `begin_after`; **the lab bound's build**: a product bound would be woken by quinn as its unsent bytes fall, an API quinn does not offer (a patch) |
 | a page-cache hit, inline | 60.9 µs a frame, warm | [`../../adr/disk-access.md`](../../adr/disk-access.md) §2, *Numbers that are safe to quote* |
-| a read that misses the page cache | a 2.15 MB frame at the device's ~840 MB/s: 2.6 ms (*derived*); a fill's `WILLNEED` read-ahead keeps 99 % of its reads hits ("0.7–1.1 %" misses after `FILL_WINDOW`) | the same, §2 |
+| a read that misses the page cache | a 2.15 MB frame at ~840 MB/s: 2.6 ms (*derived*; ~840 MB/s is the ADR's workstation saturated at ~64 reads in flight, not one read's rate, so one read alone may take longer); a fill's `WILLNEED` read-ahead keeps 99 % of its reads hits ("0.7–1.1 %" misses after `FILL_WINDOW`, measured on a cold 250 kB fill) | the same, §2 |
 | the pool's queue | none until 512 blocking reads are in flight ("pool 125–135 at 64 readers, capped at 512 by tokio") | the same, §2 |
 | the scheduler at many sessions | not known from theory: each session's task must run once per frame, and under the bound once per ms while it waits | §4 measures it |
 | the container's CPU quota | a throttled server stands still until its period ends; **this stops quinn's sending as well**, since the bytes written ahead sit in the same process, so today's 10 MB does not help either (*theory*); how long it stands still is not yet measured (`deploy/README.md` §Container settings, *A CPU limit*) | — |
@@ -110,16 +110,19 @@ failed session is void in the rule; and one cell added, the one §2 says is like
 
 ## 5 · Results (**measured**, run 2: CI run 51953111858 at `d37f0185e`, 96 of 96 visits valid)
 
+Run 2's own push of its rows started a third run (CI run 51955122941 at `c3f224bec`, the workflow's `paths` match
+`lab/refill-load/**`); it was cancelled after 16 s with no artifact and counts for nothing.
+
 Fixtures: one GitHub `ubuntu-24.04` runner (4 vCPU AMD EPYC 9V45, kernel 7.0.0-1020-azure, 16 GB); the server on 2 of
 them, the client on the other 2; loopback shaped by HTB and netem per session, no loss, acks unshaped; dbts_b1's 50
 sizes padded; every read a pool read of cached bytes; four rounds. Rows: `lab/refill-load/rows/run-2/` (`summary.txt`
-is the rule's output). Idle share: the share of a fill its link carried none of its bytes, QUIC's overhead (about 5 %)
+is the rule's output; a row's `cwnd` is the client's own connection's, quinn's initial window, read by nothing). Idle share: the share of a fill its link carried none of its bytes, QUIC's overhead (about 5 %)
 included in both arms. Δ: the bound's less today's, paired by round, median of four.
 
 | cell | N | idle, today | idle, bound | Δ | frames begun with nothing unsent, bound / today | goodput a session, today | server cores |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| lan 1 000 Mbit/s, 1 ms | 1 | 0.154 | 0.142 | −0.012 | 0.12 / 0.06 | 846 Mbit/s | 1.19 |
-| | 2 | 0.099 | 0.105 | +0.006 | 0.13 / 0.00 | 901 | 1.72 |
+| lan 1 000 Mbit/s, 1 ms *(past the edge)* | 1 | 0.154 | 0.142 | −0.012 | 0.12 / 0.06 | 846 Mbit/s | 1.19 |
+| | 2 *(past the edge)* | 0.099 | 0.105 | +0.006 | 0.13 / 0.00 | 901 | 1.72 |
 | nearby 200 Mbit/s, 2 ms | 1 | 0.065 | 0.057 | −0.005 | 0.17 / 0.00 | 187 | 0.21 |
 | | 2 | 0.055 | 0.060 | +0.006 | 0.01 / 0.00 | 189 | 0.39 |
 | | 4 | 0.054 | 0.053 | −0.000 | 0.00 / 0.01 | 189 | 0.87 |
@@ -131,16 +134,18 @@ included in both arms. Δ: the bound's less today's, paired by round, median of 
 | | 64 | 0.067 | 0.068 | +0.002 | 0 / 0 | 18.7 | 1.67 |
 | | 128 *(the edge)* | 0.397 | 0.381 | −0.035 | 0 / 0 | 12.1 | 1.23 |
 
-* **No bite anywhere below the host's edge**: every |Δ| ≤ 0.012, against the rule's 0.02; no cell has Δ ≥ 0.02 in more
+* **No bite anywhere below the host's edge**: every |Δ| ≤ 0.006, against the rule's 0.02; no cell has Δ ≥ 0.02 in more
   than two of its four rounds.
 * **The host's edge**: *nearby* at 16 sessions (3.2 Gbit/s offered, 1.9 carried, the server's two cores busy); *common*
   at 128 (2.56 Gbit/s offered): goodput fell to 12.1 Mbit/s a session with the server at 1.23 cores, so there the
   limit is the rig (the client's two cores, or the kernel's shaping), not the server; nothing is claimed at either.
   Below them the server carried 1.5 Gbit/s (nearby, 8) and 1.2 Gbit/s (common, 64) at about 1.7 cores.
-* ***lan* is host-bound at one session**: one connection carried 846 Mbit/s of 1 000 on 1.19 cores (each datagram its
-  own send, `--segmentation-offload false`), so its idle share holds the host's limit in both arms; Δ still ties.
-* **The sender did run out, and the link did not idle**: under the bound, 12–17 % of the frames on *lan* and *nearby* at
-  one session were handed to quinn with nothing unsent, yet Δ ties. *Theory, read after the run:* the bytes in flight
+* ***lan* is past the host's edge at one session, and nothing is claimed for it**: one connection carried 846 Mbit/s of
+  1 000 on 1.19 cores (each datagram its own send, `--segmentation-offload false`), so the sender, not the link, is the
+  bottleneck, and a refill stall cannot show as idle link time past what the CPU already leaves. The rule's edge test
+  cannot catch it, since it compares with N = 1, itself host-bound. Its rows are shown, not read.
+* **The sender did run out, and the link did not idle**: under the bound, 17 % of the frames on *nearby* at one session
+  were handed to quinn with nothing unsent, yet Δ ties. *Theory, read after the run:* the bytes in flight
   (BBR keeps about 2 × the path's BDP) leave a queue at the bottleneck, so the link has that queue's time as well as
   the unsent bytes' before it idles; §1's T = U ÷ s is a lower bound on the time allowed, by about one round trip.
 * **Run 1** (`lab/refill-load/rows/run-1/`, another runner, Intel Xeon 6973P-C): its valid cells (*nearby* 1–16,
@@ -153,25 +158,27 @@ asks during them; the bound polled every 1 ms as the lab builds it.
 
 ## 6 · Verdict and its scope
 
-**Not needed below the host's edge.** On shaped links of 1–40 ms and 20–1 000 Mbit/s, up to 8 sessions at 200 Mbit/s and
+**Not needed below the host's edge.** On shaped links of 2–40 ms and 20–200 Mbit/s, up to 8 sessions at 200 Mbit/s and
 64 at 20 Mbit/s on two server cores, with every read through the pool, the small bound leaves the link idle no more
-than today's 10 MB does (|Δ| ≤ 1.2 % of a fill). §2's theory holds where it was tested, and is conservative by about a
-round trip. Nothing is designed for refilling now. **Open, theory only:** a device miss on a link of 1–2 ms (§2's ratio
-0.89–1.78); if the bound goes into the product for readers on the server's own network, a bound in time (§3) is the
-simplest answer, and a run with a forced device delay (a lever the store does not have) decides it. A CPU quota's
+than today's 10 MB does (|Δ| ≤ 0.6 % of a fill). §2's theory holds where it was tested, and is conservative by about a
+round trip. Nothing is designed for refilling now. **Open, theory only:** the 1 ms link (§2's ratio 0.53 on a hit), which this host could
+not drive at one session, and a device miss on a link of 1–2 ms (§2's ratio 0.89–1.78); if the bound goes into the
+product for readers on the server's own network, a bound in time (§3) is the simplest answer. A host that drives 1 Gbit/s
+a session (or segmentation offload on in both arms) decides the first; a run with a forced device delay (a lever the
+store does not have) the second. A CPU quota's
 stall stops today's sending too (§1), so it is no argument between the two.
 
 ## 7 · For the owner, in plain words
 
 *Refill* is the server topping up what QUIC has to send. The server keeps a pile of bytes written but not yet sent; the
 link takes from the pile; the server adds the next picture before the pile is gone. Today the pile can be 10 MB, which
-lasts seconds. With the small bound the pile is under one congestion window, which lasts about two round trips: 2 ms
+lasts a tenth of a second to seconds. With the small bound the pile is under one congestion window, which lasts about two round trips: 2 ms
 on a fast local network, 80 ms on a phone 40 ms away. The drawing at the top shows both.
 
 The worry was that a busy server, or a disk that is slow to give the next picture, would take longer than that, and
 the link would stand idle. The arithmetic says the round trip decides, not the speed: on any link of 10 ms or more the
 server needs under a fifth of the time it has, and only on a 1–2 ms local network with a picture not in memory might it
-be late. The run on a test machine raised the readers until the server's two cores were full (16 readers at 200 Mbit/s,
+be late. The run on a test machine (on links of 2 ms and more; the 1 ms one was faster than the machine could send) raised the readers until the server's two cores were full (16 readers at 200 Mbit/s,
 or 64 at 20 Mbit/s): the link was idle as often with the small pile as with the big one, within about 1 % of the
 download's time. Even when the pile did run empty for an instant, the bytes already on their way kept the link busy.
 
