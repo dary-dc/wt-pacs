@@ -125,10 +125,15 @@ sourced numbers. The measurements that would decide are §Re-measured, proposed.
    carries over unchanged; its one losing cell was a 10-packet queue at 10 Mbit/s, 12 ms of buffer. A 38 400-byte
    burst is under 3 ms at 103 Mbit/s (D), and the loaded RTTs imply buffers of hundreds of ms on both cellular and
    Wi-Fi, so that cell is far from the measured common case — but no measured buffer distribution says how far. The
-   evidence now leans toward the wider window, and the call stays the owner's; decided by IWDEEP. *Decided since
-   (row 181, §Re-measured, proposed: IWDEEP): 38 400 is the better start — the ask −26 to −38 % at 18 and 103 Mbit/s,
-   worse only behind a 10-packet buffer; *proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's
-   12 000.*
+   evidence now leans toward the wider window, and the call stays the owner's; decided by IWDEEP. *Was, under Cubic
+   (row 181, §Re-measured, proposed: IWDEEP, every arm `congestion=cubic-restart`): 38 400 is the better start than
+   Cubic's 12 000 — the ask −26 to −38 % at 18 and 103 Mbit/s, worse only behind a 10-packet buffer; *proposed, opt-in*
+   since row 191 (the owner, 2026-10-13): the default is quinn's 12 000.* *Corrected 2026-12-25:* the 12 000 and the
+   proposal are Cubic's. Under `bbr`, the default since 2026-12-11 ([`design.md`](design.md) §Decided), quinn-proto
+   0.11.19 starts at 240 000 B (*source*: `congestion/bbr/mod.rs:534` `initial_window: K_MAX_INITIAL_CONGESTION_WINDOW *
+   BASE_DATAGRAM_SIZE`, `:648` `K_MAX_INITIAL_CONGESTION_WINDOW: u64 = 200`), so the proposed 38 400 would cut the start
+   to 0.16 of it (*derived*); the proposal does not carry to `bbr` (*theory*), and no start other than 240 000 B has run
+   under it.
 4. **Flow-control windows** (quinn's defaults; [`../native/quic.md`](../native/quic.md) §7: "no candidate is
    flow-control-bound at 5–50 Mbit/s"): quinn's 1.25 MB stream window caps one stream at 1.25 MB ÷ RTT, so at the
    cellular median of 103 Mbit/s it binds above 97 ms, and at the p90 of 309 above 32 ms (D). The loaded RTTs above
@@ -411,7 +416,8 @@ frame checked against the encoder's input, each arm's full settings printed and 
   no cell but the 10-packet ones is worse beyond its spread and those are disclosed as the shallow-buffer price; otherwise it stays
   the owner's call with these numbers.
 
-  **Measured (row 181, 2026-10-13): the rule adopts 38 400 — *proposed, opt-in* since row 191** (the owner, 2026-10-13:
+  **Measured (row 181, 2026-10-13), under Cubic: the rule adopts 38 400 — *proposed, opt-in* since row 191** (scoped to
+  Cubic 2026-12-25: `bbr` starts at 240 000 B, item 3 of §Verdicts that rest on the band) (the owner, 2026-10-13:
   promising, kept as an experimental proposal, not merged). Row 181 made it `series-server`'s default; row 191 put the
   default back to quinn's 12 000, and `--initial-window-bytes 38400` runs the proposal. The fresh ask is **−26 to −38 %** in every cell
   outside the 10-packet queue, and nothing there is worse; behind 10 packets the 250 KB ask is worse, which is the

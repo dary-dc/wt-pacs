@@ -828,7 +828,7 @@ That band is wide because only the denominator's ends are known; M3 measures it.
   the mask is the study's mask exactly.
 * **The product is untouched.** The ingest's own wiring (T1) is built only after the owner's yes on the ingest page.
 * **The golden test.** A unit test pins σ for 12 synthetic frames (3 sizes; noise σ 0.3, 3 and 30; masked and not).
-  It runs inside `cargo test -p noise-ingest` and needs no fixture. Each mutant below must fail it.
+  It runs inside `cd lab && cargo test -p noise-ingest` and needs no fixture. Each mutant below must fail it.
 
 **Fixtures.** `lab/av1/fetch_data.sh` for the three sets, each checked against `frames_sha256` in
 `lab/av1/data.json`, then `ingest/from-parser/mirror.py` for each. If the cloud cannot fetch them, the row records the

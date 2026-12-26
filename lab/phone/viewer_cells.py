@@ -4,7 +4,7 @@ measures read from the page itself, hosts and series interleaved within each pai
 cells. Standard library only.
 
   viewer_cells.py --origin NAME=URL [--origin ...] --out rows.jsonl [--cells T,D,J] [--pairs 6] [--seed S]
-                  [--series ID[,ID...]] [--most-mb 2000] [--adb ADB | --desktop] [--port 9222] [--wifi]
+                  [--series ID[,ID...]] [--most-mb 2000] [--adb ADB --package PKG | --desktop] [--port 9222] [--wifi]
   viewer_cells.py --read rows.jsonl
 """
 import argparse
@@ -36,7 +36,6 @@ OPEN_S = 240
 GAP_S = 5
 FAILED_IN_A_ROW = 4
 UNAVAILABLE = 2147483647
-CHROME = "com.android.chrome"
 HOT_C, COOL_C, COOL_POLL_S = 40, 38, 30
 # docs/client/evidence/exact-decode-and-frame-memory-on-a-phone.md: §3's frame sizes by the fixtures' names; §2's refutation bounds.
 MEGAPIXELS = {"dbts_a1": 1142 * 1785 / 1e6, "dbts_c1": 976 * 2513 / 1e6, "dbts_b1": 2560 * 3328 / 1e6}
@@ -300,8 +299,9 @@ def total_pss_kib(dumps):
 
 
 # Chrome's own renderers, its `sandboxed_process` services by the NAME column: another app's WebView renderers are not counted.
-RENDERERS_PSS_SH = ("for p in $(ps -A -o PID,NAME | awk '$2 ~ /^com[.]android[.]chrome:sandboxed_process/ {print $1}'); "
-                    "do echo \"pid $p\"; dumpsys meminfo $p; done")
+def renderers_pss_sh(package):
+    return (f"for p in $(ps -A -o PID,NAME | awk -v pre={shlex.quote(package + ':sandboxed_process')} 'index($2, pre) == 1 {{print $1}}'); "
+            "do echo \"pid $p\"; dumpsys meminfo $p; done")
 
 
 def sampling(pss, every_s=1.0):
@@ -335,15 +335,16 @@ def radio(registry):
 class Phone:
     """Chrome on the phone over adb: each open a new tab by `am start`, its DevTools over a forwarded port."""
 
-    def __init__(self, adb, port):
+    def __init__(self, adb, port, package):
         self.adb, self.port = shlex.split(adb), port
-        subprocess.run(self.adb + ["forward", f"tcp:{port}", "localabstract:chrome_devtools_remote"], check=True, stdout=subprocess.DEVNULL)
+        self.package = devtools.browser_package(self.adb, package)
+        devtools.forward(self.adb, port, self.package)
 
     def shell(self, *args):
         return subprocess.run(self.adb + ["shell", shlex.join(args)], capture_output=True, text=True, timeout=60).stdout
 
     def open(self, url):
-        self.shell("am", "start", "-a", "android.intent.action.VIEW", "-d", url, CHROME)
+        self.shell("am", "start", "-a", "android.intent.action.VIEW", "-d", url, self.package)
 
     def switch_wifi(self, what):
         self.shell("svc", "wifi", what)
@@ -359,11 +360,11 @@ class Phone:
                 "wifi": "Wifi is enabled" in self.shell("cmd", "wifi", "status"), **radio(self.shell("dumpsys", "telephony.registry"))}
 
     def version(self):
-        m = re.search(r"versionName=([\d.]+)", self.shell("dumpsys", "package", CHROME))
+        m = re.search(r"versionName=([\d.]+)", self.shell("dumpsys", "package", self.package))
         return m and m[1]
 
     def pss(self):
-        return total_pss_kib(subprocess.run(self.adb + ["shell", RENDERERS_PSS_SH], capture_output=True, text=True, timeout=30).stdout)
+        return total_pss_kib(subprocess.run(self.adb + ["shell", renderers_pss_sh(self.package)], capture_output=True, text=True, timeout=30).stdout)
 
     def log_network(self, path):
         self.network_log = path
@@ -645,7 +646,7 @@ def no_devtools(port, error):
 
 def drive(a):
     origins = dict(parse_origin(o) for o in a.origin)
-    browser = Desktop(a.port) if a.desktop else Phone(a.adb, a.port)
+    browser = Desktop(a.port) if a.desktop else Phone(a.adb, a.port, a.package)
     for cell in {"S", "O"} & set(a.cells.split(",")):
         if not (a.wifi and a.cells == cell):
             raise SystemExit(f"refused: cell {cell} switches the phone's Wi-Fi itself, starting each open on it: --cells {cell} --wifi, alone")
@@ -1046,6 +1047,7 @@ def main(argv=None):
     ap.add_argument("--series", help="series ids of the hosts' list, by commas, each a place of every pair; a host of one series needs none, one of several refuses the start without it")
     ap.add_argument("--most-mb", type=float, default=2000, help="no open starts past this many MB on the wire")
     ap.add_argument("--adb", default="adb")
+    ap.add_argument("--package", help="the browser under test, on a phone a channel of its own (com.chrome.beta)")
     ap.add_argument("--desktop", action="store_true", help="a desktop Chromium on --port, not a phone")
     ap.add_argument("--port", type=int, default=9222)
     ap.add_argument("--wifi", action="store_true", help="run with the phone's Wi-Fi on")

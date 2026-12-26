@@ -6,6 +6,7 @@
  *   ?variant=htj2k|av1|webcodecs|EXT[@T][/D]&fill=N&wt=URL&hash=CERT_SHA256[&wc=av01…]
  */
 import { DownloaderClient } from "/client/transport/consumer.js";
+import { threadedGlue } from "/lab/decode-threads/loader.js";
 
 const q = new URLSearchParams(location.search);
 const VARIANT = q.get("variant");
@@ -22,8 +23,9 @@ const DECODER = {
 function dav1d(variant) {
   const [, t, d] = variant.match(/^[^@/]+(?:@(\d+))?(?:\/(\d+))?$/);
   const build = t ? "simd-mt" : "simd";
-  return { decoders: Number(d ?? 3), decoder: { codec: "av1", glue: `/lab/.av1-build/out/${build}.js`,
-    wasm: `/lab/.av1-build/out/${build}.wasm`, dir: "/lab/.av1-build/out", threads: Number(t ?? 1) } };
+  const glue = `/lab/.av1-build/out/${build}.js`;
+  return { decoders: Number(d ?? 3), decoder: { codec: "av1", glue: t ? threadedGlue({ glue, name: "Dav1dModule", threads: Number(t) }) : glue,
+    wasm: `/lab/.av1-build/out/${build}.wasm`, dir: "/lab/.av1-build/out" } };
 }
 
 const at = () => performance.timeOrigin + performance.now();

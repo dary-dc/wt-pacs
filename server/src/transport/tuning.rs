@@ -19,9 +19,6 @@ pub enum Congestion {
     CubicRestart,
     /// BBR under BBRv3's loss bound. `loss_bound.rs`.
     BbrBound,
-    /// Lab only: `cubic-restart` that skips the cut on a loss that met no queue. lab/cc-classify.
-    #[cfg(feature = "lab-classify")]
-    CubicClassify,
 }
 
 impl Congestion {
@@ -37,8 +34,6 @@ impl Congestion {
             Self::Bbr => bbr,
             Self::CubicRestart => Arc::new(SlowStartRestartConfig::new(cubic)),
             Self::BbrBound => Arc::new(LossBoundConfig::new(bbr)),
-            #[cfg(feature = "lab-classify")]
-            Self::CubicClassify => Arc::new(cc_classify::LossClassifyConfig::new(Arc::new(SlowStartRestartConfig::new(cubic)))),
         }
     }
 
@@ -48,8 +43,6 @@ impl Congestion {
             Self::Bbr => "bbr",
             Self::CubicRestart => "cubic-restart",
             Self::BbrBound => "bbr-bound",
-            #[cfg(feature = "lab-classify")]
-            Self::CubicClassify => "cubic-classify",
         }
     }
 }
@@ -68,8 +61,7 @@ pub struct TransportTuning {
     pub keep_alive_interval_ms: Option<u64>,
     #[arg(long, value_enum, default_value_t)]
     pub congestion: Congestion,
-    /// Bytes the controller may send before the first ACK; quinn's own is 12 000. 38 400 is proposed,
-    /// opt-in: docs/transport/link-conditions.md §Re-measured, proposed, the window behind deep buffers.
+    /// Bytes the controller may send before the first ACK; unset, each controller's own: docs/defaults.md.
     #[arg(long = "initial-window-bytes")]
     pub initial_window: Option<u64>,
     /// Lab only: set by `--initial-rtt-ms`, a flag of the `lab-levers` build.
@@ -246,16 +238,5 @@ mod tests {
         t.to_transport_config().expect("builds");
         let built = Congestion::BbrBound.factory(None).build(std::time::Instant::now(), 1200);
         assert!(built.into_any().downcast::<crate::transport::loss_bound::LossBound>().is_ok());
-    }
-
-    /// `cubic-classify` wraps `cubic-restart`, so the two arms differ in the classifier alone, and the
-    /// initial window reaches it.
-    #[cfg(feature = "lab-classify")]
-    #[test]
-    fn cubic_classify_wraps_cubic_restart() {
-        let built = Congestion::CubicClassify.factory(Some(38_400)).build(std::time::Instant::now(), 1200);
-        assert_eq!(built.initial_window(), 38_400);
-        let classify = built.into_any().downcast::<cc_classify::LossClassify>().expect("a LossClassify");
-        assert!(classify.into_inner().into_any().downcast::<crate::transport::restart::SlowStartRestart>().is_ok());
     }
 }

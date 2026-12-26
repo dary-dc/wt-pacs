@@ -106,7 +106,7 @@ const say = (ok, why) => ok || failures.push(why);
 /** The page at `query`: its status line once filled or refused, its telemetry once every frame is kept, its way back. */
 async function load(query, kept = 0, at = base, ctx = context) {
   const tab = await ctx.newPage();
-  tab.on("pageerror", (e) => /^refused:/.test(e.message) || failures.push(`${query} page error: ${e.message}`));
+  tab.on("pageerror", (e) => failures.push(`${query} page error: ${e.message}`));
   await tab.goto(`${at}?telemetry=1${query}`);
   await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
   await tab.waitForFunction(async (want) => {

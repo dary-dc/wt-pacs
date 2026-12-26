@@ -46,7 +46,10 @@ class MainActivity : Activity() {
         visit = intent.getStringExtra("visit") ?: "check"
         for (v in listOf("check", "before", "return", "progress", "channels")) File(filesDir, "$v.json").delete()
         WebView.setWebContentsDebuggingEnabled(true)
-        server = AssetServer(assets, PORT, headers(serverOrigins())).also { it.start() }
+        // `transport`: the whole transport file of the server started at the visit, served in place of the APK's own.
+        val transport = intent.getStringExtra("transport")?.toByteArray()
+            ?: runCatching { assets.open(TRANSPORT_FILE).use { it.readBytes() } }.getOrNull()
+        server = AssetServer(assets, PORT, headers(serverOrigins(transport)), TRANSPORT_FILE to transport).also { it.start() }
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.keepScreenOn = true
@@ -98,8 +101,8 @@ class MainActivity : Activity() {
     }
 
     /** The server the `ts` client dials, WebTransport and its WebSocket fallback: serve.sh's `LINK=fallback` alone. */
-    private fun serverOrigins(): String {
-        val t = runCatching { JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText()) }.getOrNull()
+    private fun serverOrigins(transport: ByteArray?): String {
+        val t = transport?.let { runCatching { JSONObject(it.decodeToString()) }.getOrNull() }
         if (t?.optString("client") != "ts") return ""
         return listOf("wt_url", "ws_url").joinToString("") { k -> Uri.parse(t.getString(k)).let { " ${it.scheme}://${it.authority}" } }
     }
@@ -119,6 +122,8 @@ class MainActivity : Activity() {
         } else SharedArrayBuffer.allocate("carrier", Carrier.RING_BYTES).also {
             WebViewCompat.postWebMessage(webView, WebMessageCompat(it), Uri.parse(ORIGIN))
         }
+        val relay = intent.getStringExtra("relay") ?: Carrier.RELAY
+        native.put("relay", relay)
         var current: Carrier? = null
         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
@@ -132,7 +137,7 @@ class MainActivity : Activity() {
                         return session.postMessage(WebMessageCompat(m.toString()))
                     }
                     current?.close()
-                    current = Carrier(session, m.getString("url"), ring, ::note)
+                    current = Carrier(session, relay, m.getString("url"), ring, ::note)
                 }
             }
         })
@@ -236,6 +241,7 @@ class MainActivity : Activity() {
     companion object {
         const val PORT = 47200
         const val ORIGIN = "http://127.0.0.1:$PORT"
+        const val TRANSPORT_FILE = "wt/dev-transport.json"
 
         /** Before the page's own scripts: the shared memory and the port the app posts once the page has loaded. */
         const val PORT_SCRIPT = "{ let ring = null; globalThis.viewerApp = new Promise((r) => addEventListener('message', (e) => {" +

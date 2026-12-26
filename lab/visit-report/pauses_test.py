@@ -46,6 +46,9 @@ claim(found[1] == (41000, 79000, True, 900), f"the 79 s pause holds the hide at 
 claim(pauses.pauses(by_visit["b"], 30000)[0][2], "a hide at the pause's first step was not inside it")
 claim(pauses.hides(by_visit["a"]) == [100000, 200000], "the fill's report was counted as a hide")
 claim(pauses.pauses(by_visit["a"], 38000) == [found[1]], "a gap equal to the bound was counted as a pause")
+seven = pauses.visits([json.dumps({"at": "x", "report": json.dumps({"schema": 7, "visit": "c", "sent": 0, "openMs": 50000,
+                                                                    "steps": [[1000, 0, 5, 0], [40000, 1, 7, 2]]})})])
+claim(pauses.pauses(seven["c"], 30000) == [(1000, 39000, False, 7)], "steps of four, schema 7, were not read")
 
 out = subprocess.run([sys.executable, str(Path(__file__).with_name("pauses.py")), "/dev/stdin"], input="\n".join(LINES),
                      capture_output=True, text=True, check=True)

@@ -249,9 +249,14 @@ jobs:
           spki=$(openssl x509 -in "$T/cert.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
           CHROME_ARGS="--ignore-certificate-errors-spki-list=$spki" NODE_PATH="$(npm root -g)" \
             node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey&client=ws" --decoder htj2k --client ws
-      # deploy/README.md §The WebSocket on 443: through the tunnel each reader is bounded by its own address, not nginx's.
+      # deploy/README.md §The WebSocket on 443: through the tunnel each reader is bounded by its own address, not nginx's,
+      # once half of the bound in all is taken: 16 of --max-sessions 32 (docs/WIRE.md §How many sessions a server admits).
       - name: Through nginx, one reader's 17th WebSocket refused and another reader's first admitted
         run: |
+          crowded="$RUNNER_TEMP/crowded.yml"
+          printf '%s\n' 'services:' '  server:' '    command: ["--websocket", "--websocket-behind-proxy", "--max-sessions", "32"]' >"$crowded"
+          STUDIES="$RUNNER_TEMP/studies" SERIES=grey EVERY_SERIES=1 VISIT_REPORTS=0 TLS_DIR="$RUNNER_TEMP/tls" \
+            docker compose -f deploy/compose.yml -f "$crowded" up -d --wait
           export NODE_TLS_REJECT_UNAUTHORIZED=0
           url=wss://127.0.0.1/id/67726579 held="$RUNNER_TEMP/held.txt"
           node deploy/websocket_readers.mjs "$url" 16 >"$held" < <(sleep 120) &

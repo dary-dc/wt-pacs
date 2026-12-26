@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # CLASSIFY's rounds: per round the deep-overflow cells, the neighbour's FIFO cells and the browser grid, in an
 # order that rotates by round; rows appended under OUT. README.md.
+# Runs at 9c7399ff8 only: series-server lost its lab-classify feature after it (README.md).
 #
 #   lab/cc-classify/run.sh OUT FIRST LAST
 set -euo pipefail

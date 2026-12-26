@@ -5,7 +5,6 @@
 # SERIES is served as the exact series of an optimal-quality series made from its metadata, both by id from the one
 # server's `--root` tree as EVERY_SERIES writes it, so the pair's paths are checked too.
 # usage: deploy/check_equivalence.sh [--local] [STUDIES_DIR SERIES]   (default: the smoke series)
-#        deploy/check_equivalence.sh --cert [PEM]        the PEM check alone
 # IMAGE names the web image; RUNTIME is podman, else docker.
 # --local runs nginx on this host from the template, so the config is checked without a
 # container runtime; the image itself is not.
@@ -34,7 +33,6 @@ cert_chain() {  # pem named
 }
 
 LOCAL=0
-if [ "${1:-}" = "--cert" ]; then cert_chain "${2:-$ROOT/server/dev-cert/cert.pem}" "$(( $# > 1 ))"; exit; fi
 if [ "${1:-}" = "--local" ]; then LOCAL=1; shift; fi
 STUDIES="$(cd "${1:-$ROOT/fixtures/us_cine_smoke}" && pwd)"
 SERIES="${2:-us_cine_smoke}"

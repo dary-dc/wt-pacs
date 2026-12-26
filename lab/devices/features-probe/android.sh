@@ -23,8 +23,8 @@ url_of() {
 launch() {
   local route=$1 url=$2
   if [[ $route == chrome ]]; then
-    adb shell am force-stop com.android.chrome
-    adb shell am start -a android.intent.action.VIEW -d "'$url'" com.android.chrome >/dev/null
+    adb shell am force-stop "$BROWSER"
+    adb shell am start -a android.intent.action.VIEW -d "'$url'" "$BROWSER" >/dev/null
   else
     adb shell am force-stop "$APP"
     adb shell am start -W -n "$APP/.MainActivity" --es url "'$url'" --ez fullscreen "$([[ $route == A-app-fullscreen ]] && echo true || echo false)" >/dev/null
@@ -56,9 +56,12 @@ run_route() {
 
 adb shell "echo '$FLAGS' > /data/local/tmp/webview-command-line"
 ROUTES=(A-app A-app-fullscreen A-net)
-if [[ -n ${CHROME:-} ]] && adb shell pm path com.android.chrome | grep -q package:; then
-  adb shell "echo '_ --ignore-certificate-errors --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
-  ROUTES+=(chrome)
+if [[ -n ${CHROME:-} ]]; then
+  BROWSER=$(python3 -I "$(dirname "$0")/../../phone/devtools.py" --adb adb package)
+  if adb shell pm path "$BROWSER" | grep -q package:; then
+    adb shell "echo '_ --ignore-certificate-errors --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
+    ROUTES+=(chrome)
+  fi
 fi
 for round in $(seq "$ROUNDS"); do
   for route in $(python3 -I -c 'import random, sys; c = sys.argv[2:]; random.Random(int(sys.argv[1])).shuffle(c); print(*c)' \
