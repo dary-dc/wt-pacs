@@ -43,16 +43,16 @@ if (ownPaint?.error) await handler.postMessage({ mark: "ready", page: { error: o
 /** The app's decoded samples painted by the product's painter in this page, the app's picture taken away. */
 async function pagePainter() {
   const metadata = await (await fetch("/series/metadata")).json();
-  const Buffer = crossOriginIsolated ? SharedArrayBuffer : ArrayBuffer;
+  const shared = crossOriginIsolated;
   const frames = [];
   for (let i = 0; i < count; i++) {
     const answer = await fetch(`/frames/${i}`);
     if (!answer.ok) throw new Error(`frame ${i}: ${answer.status}`);
     let pixels = await answer.arrayBuffer();
-    if (Buffer === SharedArrayBuffer) {
-      const shared = new SharedArrayBuffer(pixels.byteLength);
-      new Uint8Array(shared).set(new Uint8Array(pixels));
-      pixels = shared;
+    if (shared) {
+      const into = new SharedArrayBuffer(pixels.byteLength);
+      new Uint8Array(into).set(new Uint8Array(pixels));
+      pixels = into;
     }
     frames.push({ pixels, width: metadata.width, height: metadata.height, bits: metadata.bitsStored, components: metadata.channels ?? 1,
       signed: metadata.signed ?? false });
@@ -63,7 +63,7 @@ async function pagePainter() {
   const renderer = await painter.renderer;
   await handler.postMessage({ under: false });
   const display = displayOf(metadata, frames[0]);
-  return { paint: (i) => painter.paint(frames[i], display), renderer, shared: Buffer === SharedArrayBuffer };
+  return { paint: (i) => painter.paint(frames[i], display), renderer, shared };
 }
 
 /** As the app's painter opens a series (lab/app-painter `display`): the metadata's first window, else the frame's range. */

@@ -102,10 +102,10 @@ def picture_layer(arm, stats):
 
 def swipe(width, height, dpr):
     x, y = width // 2, height // 3
-    script = [f"input motionevent DOWN {x} {y}", f"input motionevent MOVE {x} {y + round(SLOP_CSS_PX * dpr)}", "sleep 0.5"]
+    script = [f"input motionevent DOWN {x} {y}", f"input motionevent MOVE {x} {y + round(SLOP_CSS_PX * dpr)}", "sleep 2"]
     for k in range(1, STEPS + 1):
         script.append(f"input motionevent MOVE {x} {y + round((SLOP_CSS_PX + k * SLICE_CSS_PX) * dpr)}")
-        script.append("sleep 0.2")
+        script.append("sleep 0.6")
     script.append(f"input motionevent UP {x} {y + round((SLOP_CSS_PX + STEPS * SLICE_CSS_PX) * dpr)}")
     shell("; ".join(script))
 

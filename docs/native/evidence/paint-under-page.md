@@ -348,8 +348,8 @@ In both, `touch.js` is the product's, unchanged, and the slider, the number and 
 **Each visit** (`lab/viewer-shell/android/phone.py`): the app started with `--ez timed true --es arm <arm>`; wait for
 `ready.json` (every frame held; in arm `page` every frame handed over and the painter's renderer named); clear the
 layers' stats; one finger: down at a third of the screen's height, one move of 40 CSS px (past any slop, 5 slices,
-not counted), 0.5 s, then **24 counted moves of 8 CSS px** (one slice each in `touch.js`), each its own `input`
-command and 0.2 s apart, then up; wait for `timed.json`; read every layer's `--latency`; a screenshot.
+not counted), 2 s, then **24 counted moves of 8 CSS px** (one slice each in `touch.js`), each its own `input`
+command and 0.6 s apart, then up; wait for `timed.json`; read every layer's `--latency`; a screenshot.
 
 **Counts and interleaving.** A part is **8 visits**, `app page page app` twice (ABBA, so neither arm always goes first
 or follows the other), 96 counted steps an arm; a part takes about 8–10 minutes (*theory*: the rehearsal's time
