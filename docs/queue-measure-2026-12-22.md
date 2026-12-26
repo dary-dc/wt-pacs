@@ -1257,6 +1257,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RING-FEWER-NOTICES-REVIEW | 12-25 20:30 | RING-FEWER-NOTICES done | blind, §Reviews; not merged | 12-29 20:00 |
 | CARRIER-ASK-WAIT (appended by RING-FEWER-NOTICES, 12-25: a frame asked alone comes 55–71 ms through the app's Rust carrier against the local socket's 24, decode off) | 12-25 23:40 | RING-FEWER-NOTICES done | `claude/ring-fewer-notices`, commits on PR 940; a CI run | 12-29 12:00 |
 | CARRIER-ASK-WAIT-REVIEW | 12-25 23:40 | CARRIER-ASK-WAIT done | blind, §Reviews; not merged | 12-29 20:00 |
+| ASKED-FRAME-STEPS (appended by CARRIER-ASK-WAIT, 12-26: an asked frame's bytes reach the Rust QUIC client in ~30 ms steps, the relay's too, Chromium's far less) | 12-26 01:18 | — | `claude/ring-fewer-notices`, commits on PR 940; a CI run | 12-29 20:00 |
+| ASKED-FRAME-STEPS-REVIEW | 12-26 01:18 | ASKED-FRAME-STEPS done | blind, §Reviews; not merged | 12-29 23:00 |
 | COMPUTER-NATIVE-REASONS (the app-routes session, 12-25: every reason for, and against, a native transport and an app on computers, each checked) | 12-25 20:30 | — | `claude/computer-native-reasons` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-28 12:00 |
 | COMPUTER-NATIVE-REASONS-REVIEW | 12-25 20:30 | COMPUTER-NATIVE-REASONS done | blind, §Reviews; not merged | 12-29 12:00 |
 | COMPUTER-NATIVE-REASONS-FIX (appended by COMPUTER-NATIVE-REASONS-REVIEW, 12-25: B1) | 12-25 22:20 | — | `claude/computer-native-reasons`, PR 926; reading only | 12-29 12:00 |
@@ -10083,6 +10085,14 @@ As §Reviews.
 ### CARRIER-ASK-WAIT-REVIEW
 
 As §Reviews; also check from the rows that the stamps sum to the asked frame's wait, and that the rerun's arms and order are the protocol's.
+
+### ASKED-FRAME-STEPS (appended by CARRIER-ASK-WAIT, 2026-12-26)
+
+*Found* (`docs/native/evidence/carrier-ask-wait.md` §Results and §Verdict, run 51869147039, one emulator): of a frame asked alone after 300 ms idle, every hop of the app's carrier is under 1 ms but the post back (2.8 ms on the port); the wait is the frame's bytes arriving after its first (5→6), 17–28 ms decode off, in steps of about 30 ms. The relay behind `ws` (the same Rust client) steps as often (46 of 100 asks over 25 ms against 44–55), Chromium's client seldom (5 of 100); a visit mostly keeps one mode, so five visits do not separate the arms. Chromium's 1 MiB receive buffer is capped at 256 KiB there (`rmem_max` 262 144) and did not remove it. *Plan.* *Decides:* | the steps are datagrams the Rust client's socket drops, recovered at the server's probe timeout | the simplest change that stops them (the server's sends to a receiver behind, RECEIVER-OVERRUN-SENDS's `bbr-bound` first; else the client's read: its batch, its thread), measured by `ring-fewer-notices.md`'s protocol | ; | they are not | the step named at its source from the server's own counts, and its change |. Simplest first: (1) per ask, the carrier's own socket's drops (`SO_MEMINFO`'s drop count, read at hops 4 and 6) and the server's for that connection (quinn's lost packets, probe timeouts, congestion events, read before and after each ask), a `[setup]` run, arms `wt`, `ws`, `port`, `journal`, 20 asks; why Chromium's client steps less, from those counts. (2) The simplest change that removes the step, tested and mutated, and what it removes. (3) The protocol rerun as written, its results a dated section of both pages, the journal's verdict corrected in place. A visit's mode is the unit: say how many visits each arm spends in steps.
+
+### ASKED-FRAME-STEPS-REVIEW
+
+As §Reviews; also check that the per-ask counts are each ask's own (inside its window), and that the change was not judged against a run on another runner.
 
 ### COMPUTER-NATIVE-REASONS (the app-routes session, 2026-12-25)
 
