@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 12-26 (#891, #951); 12-25 (#904, #826, #850, #856, #859); 12-23/24 (#750, #763, #779, #781, #812); 12-22 (#668, #624, #627, #673, #681; WebSocket fallback); the rest
+Last verified 12-26 (#891, #951, #1027); 12-25 (#904, #826, #850, #856, #859); 12-23/24 (#750, #763, #779, #781, #812); 12-22 (#668, #624, #627, #673, #681; WebSocket fallback); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`71550b59b`, `f09556301`, `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number, which
 T1–T11 rest on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -72,6 +72,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
   Write-ahead (#904): rank, not buffer, by the requeue patch; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
   At every gesture (#951): run and fixed 12-26 ([§11](../design/evidence/list-every-gesture.md)); owed: §7 cell 3, the WebSocket set.
+  Small-frame jump (#1027, 12-26): the lab rank put the head under the frames its want raised; ranked by place, ties today; ~0.55 s of every arm's is loss recovery under `bbr-bound` ([list-small-jump](../design/evidence/list-small-jump.md)).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
