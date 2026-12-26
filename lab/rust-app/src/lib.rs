@@ -66,8 +66,7 @@ struct State {
     painted: Option<(u32, u32)>,
     first_paint: Option<Instant>,
     touched: bool,
-    /// The row count and layout `rows.json` holds: a layout the window changes with no row is written too.
-    saved: Option<(usize, Value)>,
+    dirty: bool,
     kept: Option<[i32; 4]>,
 }
 
@@ -75,16 +74,17 @@ impl State {
     fn row(&mut self, mut row: Value, at: f64) {
         row["at"] = json!(at);
         self.rows.push(row);
+        self.dirty = true;
     }
 
     fn save(&mut self, layout: Value) {
-        if self.saved.as_ref().is_some_and(|(n, l)| *n == self.rows.len() && *l == layout) {
+        if !self.dirty {
             return;
         }
-        let all = json!({ "alter": self.visit.alter, "deaf": self.visit.deaf, "layout": &layout, "rows": self.rows });
+        let all = json!({ "alter": self.visit.alter, "deaf": self.visit.deaf, "layout": layout, "rows": self.rows });
         let tmp = self.files.join("rows.json.tmp");
         if std::fs::write(&tmp, all.to_string()).and_then(|_| std::fs::rename(&tmp, self.files.join("rows.json"))).is_ok() {
-            self.saved = Some((self.rows.len(), layout));
+            self.dirty = false;
         }
     }
 }
@@ -97,7 +97,7 @@ pub fn run(files: PathBuf) -> Result<()> {
     let ui = Viewer::new()?;
     ui.set_last(core.shape.count.saturating_sub(1) as f32);
     ui.set_label("Waiting for the first frame".into());
-    let state = Rc::new(RefCell::new(State { files, visit, rows: vec![], painted: None, first_paint: None, touched: false, saved: None, kept: None }));
+    let state = Rc::new(RefCell::new(State { files, visit, rows: vec![], painted: None, first_paint: None, touched: false, dirty: true, kept: None }));
     state.borrow_mut().row(json!({ "renderer": painter.renderer }), core.ms());
 
     let (c, s) = (core.clone(), state.clone());
