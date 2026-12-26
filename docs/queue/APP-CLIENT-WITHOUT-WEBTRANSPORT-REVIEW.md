@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:08 UTC
-heartbeat: 2026-12-26 12:08 UTC
+heartbeat: 2026-12-26 12:13 UTC
 by: JmbRnfBE
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-26 12:13 UTC: 12:25 crafted.mjs at c97fdedb3: passes; parent head.js (152c8c9a3): the app case fails alone; mutants (any file client kept; app -> ts) fail 3 each. Next: read rows of runs 51921662678/51926435707, merge onto page-whole-android tip 40e64284f, gate.
 2026-12-26 12:08 UTC: claimed. Next: the brief.
 
 ## Result
