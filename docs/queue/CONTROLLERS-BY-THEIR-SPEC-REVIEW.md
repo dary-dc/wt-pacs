@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 01:28 UTC
-heartbeat: 2026-12-26 01:31 UTC
+heartbeat: 2026-12-26 01:36 UTC
 by: LqnorPL1
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked by: each finding names its line, its source and the fix it asks.
 
 ## Resume
 
+2026-12-26 01:36 UTC: 02:20 UTC: quotes checked (all verbatim in their sources at the pinned hashes), derivations redone; three blockers found (in-flight cap, HyStart++ queue, v3 probe-crossing chance); next: findings.md, fix rows, done
 2026-12-26 01:31 UTC: 01:45 UTC: plan pushed; page and script read, controllers.py run (check passes); next: fetch sources to scratchpad src/, check quotes and equations, own recompute
 2026-12-26 01:28 UTC: claimed. Next: the brief.
 
