@@ -1,0 +1,28 @@
+diff --git a/lab/viewer-shell/ios/run.sh b/lab/viewer-shell/ios/run.sh
+index a7221453f..585eaa6fd 100755
+--- a/lab/viewer-shell/ios/run.sh
++++ b/lab/viewer-shell/ios/run.sh
+@@ -66,6 +66,7 @@ visit() {
+   xcrun simctl launch --terminate-running-process "$d" "$BUNDLE" --page "$page" --visit "$kind" >/dev/null
+   if [[ $kind == check ]]; then
+     result=$(wait_for "$d" check 420)
++    xcrun simctl io "$d" screenshot "$OUT/shown-$runtime-$round-$name.png" >/dev/null 2>&1 || true
+     sleep "$LINGER"
+   else
+     local before away
+@@ -74,6 +75,7 @@ visit() {
+     sleep 15
+     away=$(xcrun simctl launch "$d" "$BUNDLE" 2>&1 || true)
+     result=$(printf '{"before": %s, "relaunch": %s, "return": %s}' "$before" "$(python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$away")" "$(wait_for "$d" return 60)")
++    xcrun simctl io "$d" screenshot "$OUT/shown-$runtime-$round-$name.png" >/dev/null 2>&1 || true
+   fi
+   xcrun simctl terminate "$d" "$BUNDLE" || true
+   printf '{"system": "ios", "runtime": "%s", "link": "%s", "round": %s, "visit": "%s", "start": %s, "end": %s, "result": %s}\n' \
+@@ -88,6 +90,7 @@ for round in $(seq "$ROUNDS"); do
+     fresh "$d"
+     visit "$d" "$r" "$round" first check "$CHECK"
+     visit "$d" "$r" "$round" again check "$CHECK"
++    visit "$d" "$r" "$round" cine check "${CHECK/check=1/check=cine}"
+     fresh "$d"
+     visit "$d" "$r" "$round" return return "/client/viewer/index.html?fill=0"
+   done
