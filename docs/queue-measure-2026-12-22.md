@@ -140,6 +140,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW | 12-26 03:40 | LIST-IN-THE-PRODUCT-BRANCH done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 01-02 20:00 |
 | CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
 | CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
+| CONTROLLER-AND-LIST-PAGE-FIX (appended by CONTROLLER-AND-LIST-PAGE-REVIEW, 12-26: B1 two reviewed rows called open; B2 decision 4 against its source) | 12-26 11:55 | — | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger, by `docs/queue/CONTROLLER-AND-LIST-PAGE-REVIEW/findings.md` B1, B2, M1, M2 | 12-27 20:00 |
+| CONTROLLER-AND-LIST-PAGE-FIX-REVIEW | 12-26 11:55 | CONTROLLER-AND-LIST-PAGE-FIX done | blind, §Reviews | 12-28 08:00 |
 | ASKED-FRAME-STEPS-REVIEW | 12-26 01:18 | ASKED-FRAME-STEPS done | blind, §Reviews; not merged | 12-29 23:00 |
 | ASKED-FRAME-STEPS-FIX (appended by ASKED-FRAME-STEPS-REVIEW, 12-26: B1 bytes sent quoted as a median, not the sums; B2 the device's socket drops read late) | 12-26 05:41 | — | `claude/ring-fewer-notices` at its tip, commits on PR 940; no run | 12-29 12:00 |
 | ASKED-FRAME-STEPS-FIX-REVIEW | 12-26 05:41 | ASKED-FRAME-STEPS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
@@ -11050,6 +11052,21 @@ unless the proposal keeps the old one for old pages. A begun frame is not paused
 
 One page for a reader who has read none of the rows, from what is reviewed by its start; what is not reviewed yet is named as such. (1) The links, what we need, and what each controller does with them, with one small drawn example of a queue and a jump; what the release should start with and what is proposed after. (2) The list, gesture by gesture, against today; where it loses. (3) What was said before and is now corrected, with both numbers.
 (4) The decisions waiting, each with a recommendation and what happens if nothing is chosen. Plain words, each number labelled measured, derived or theory, whole links to the official sources. No new claim.
+
+### CONTROLLER-AND-LIST-PAGE-FIX (appended by CONTROLLER-AND-LIST-PAGE-REVIEW, 2026-12-26)
+
+*Plan.* Decided: the page only, `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger, corrected in place and dated, no new claim; each finding of
+`docs/queue/CONTROLLER-AND-LIST-PAGE-REVIEW/findings.md` answered there with its source. B1: carry RUST-CLIENT-UNDER-CUBIC's reviewed Result (PR 982) and
+K1–K3's (PR 964; CONTROLLER-CANDIDATE-TESTS, K3 missed, no K4), each with its fixture; set the relay page's "gained nothing at 1 in 100" beside K3's
+4 629 against 10 900 ms, both measured on their own rigs; decision 3 restated on them; the Result's not-run list corrected. B2: decision 4 as
+`list-every-gesture.md` §6–§8 put it (the owner's question, a run settles it; the source's tie-break "not raised is the one with less code" as the
+provisional recommendation, and that under it less arriving stays rejected). M1: PR 959's "what gets worse" whole. M2: "deprecated" linked to quinn PR 3014.
+m1–m6 as written, or left to the gathering row with a word why. Checked by: the review reads each answer against the source and the commit.
+A session that wrote neither the page (JRivkuV2) nor this review (PXgR2eFZ).
+
+### CONTROLLER-AND-LIST-PAGE-FIX-REVIEW
+
+As §Reviews: each finding answered against its source, nothing else changed, no new claim. Ends "ready: the ledger commit" or fix rows.
 
 ### LIST-EVERY-GESTURE-THEORY (appended 2026-12-26)
 
