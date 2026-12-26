@@ -10,13 +10,13 @@ Reviewed: `claude/stale-ack-rtt` at `453d084cb` (PR 998, draft into `claude/rele
   conditions: * the largest acknowledged packet number is newly acknowledged, and * at least one of the newly
   acknowledged packets was ack-eliciting." No MUST or SHOULD in that sentence; the section's normative words rule
   samples out ("SHOULD NOT be used", "MUST NOT be generated"), never in.
-* §5.3, lines 430–436: "After the handshake is confirmed, any acknowledgment delays reported by the peer that are
+* §5.3, lines 426–432: "After the handshake is confirmed, any acknowledgment delays reported by the peer that are
   greater than the peer's max_ack_delay are attributed to unintentional but potentially repeating delays, such as
   scheduler latency at the peer or loss of previous acknowledgments. Excess delays could also be due to a noncompliant
   receiver. Therefore, these extra delays are considered effectively part of path delay and incorporated into the RTT
-  estimate." Its MUSTs (lines 446–450, the lesser of the delay and max_ack_delay; no subtraction below min_rtt) govern a
+  estimate." Its MUSTs (lines 444–449, the lesser of the delay and max_ack_delay; no subtraction below min_rtt) govern a
   sample that is taken, and the patch leaves them as they were (`cmp::min(peer_max_ack_delay, reported_delay)`).
-* §6.2.1: "PTO = smoothed_rtt + max(4*rttvar, kGranularity) + max_ack_delay".
+* §6.2.1, line 629: "PTO = smoothed_rtt + max(4*rttvar, kGranularity) + max_ack_delay".
 
 The patch, read in quinn-proto 0.11.19 with the four patches applied (`scripts/patch_crate.sh quinn-proto`):
 `held = space == Data && reported_delay > self.pto(space)`, where `pto(Data)` is `rtt.pto_base() +
