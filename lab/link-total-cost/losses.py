@@ -1,6 +1,6 @@
 """Each asked frame's losses at both ends, inside its own window: docs/native/evidence/asked-frame-steps.md §What is read.
 
-  python3 -I losses.py OUT > losses.jsonl 2> losses-verdict.json
+  python3 -I losses.py OUT > losses.jsonl 2> losses-verdict.json   OUT/gro too: its arms `port-gro0`, `port-gro1`
 """
 import gzip
 import json
@@ -53,9 +53,10 @@ def drops_in(series: list, start: float, end: float) -> int | None:
 
 
 def server_rows(out: Path) -> dict:
-    path = out / "path.jsonl.gz"
+    """The server's path samples by session, from OUT or, for OUT/gro, the folder above."""
+    path = next((p for p in (out / "path.jsonl.gz", out.parent / "path.jsonl.gz") if p.exists()), None)
     rows = {}
-    if path.exists():
+    if path:
         for line in gzip.open(path, "rt"):
             r = json.loads(line)
             rows.setdefault(r["session_id"], []).append(r)
@@ -99,7 +100,7 @@ def visit_rows(d: Path, sessions: dict) -> list:
     conn = busiest(sessions, spans[0][0], spans[-1][1]) if spans else []
     rows = []
     for k, (ask, (start, end)) in enumerate(zip(asks, spans)):
-        row = {"visit": d.name, "arm": page.get("arm"), "decode": page.get("decode"), "ask": k, "ms": ask["ms"],
+        row = {"visit": d.name, "arm": d.name.split("-", 1)[1].rsplit("-d", 1)[0], "decode": page.get("decode"), "ask": k, "ms": ask["ms"],
                "bytes": ask["bytes"], "server": server_in(conn, start, end), "carrier_drops": carrier_drops(stamps, start, end),
                "socket_drops": {c: drops_in(s, start, end) for c, s in sorted(sockets.items())}}
         rows.append(row)

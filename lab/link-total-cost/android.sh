@@ -3,13 +3,14 @@
 # off then on, each visit's samples and result in OUT/<round>-<arm>-d<decode>/; the series' server and the relay run on
 # the device itself.
 #   lab/link-total-cost/android.sh KIT ABI   adb on PATH; KIT: kit.sh's, ABI: x86_64 or aarch64, the device's;
-#   ROUNDS= (5); BYTES= a visit's (1 GiB); ARMS=
+#   ROUNDS= (5); BYTES= a visit's (1 GiB); ARMS=; GRO_ROUNDS= (0): then `port` with the carrier's GRO off and on,
+#   interleaved, into OUT/gro/ (docs/native/evidence/asked-frame-steps.md)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 KIT="$(realpath "$1")" ABI=$2
 SBND=$(ls "$KIT"/series/*.sbnd) BINS="$KIT/bin/$ABI" C="$KIT/cert"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
-ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared journal}
+ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared journal} GRO_ROUNDS=${GRO_ROUNDS:-0}
 PKG=net.wtpacs.viewershell DIR=/data/local/tmp/link-total-cost RELAY=ws://127.0.0.1:47100/ DEADLINE=900 SEED=20261225
 
 WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\([a-z][a-z0-9_]*(\.[a-z0-9_]+)+' | head -1 | tr -d '(')
@@ -81,7 +82,7 @@ socket_drops() {
 battery() { adb shell dumpsys battery | grep -E '^ *(level|temperature):' | tr -d '\r ' | paste -sd' '; }
 
 visit() {
-  local round=$1 arm=$2 decode=$3 dir="$OUT/$1-$2-d$3" link t0 got
+  local round=$1 arm=$2 decode=$3 dir=${4:-"$OUT/$1-$2-d$3"} link t0 got
   mkdir -p "$dir"
   link=$([[ $arm == shared || $arm == journal ]] && echo "$arm" || echo messages)
   adb shell am force-stop "$PKG"
@@ -109,14 +110,27 @@ visit() {
   echo "round $round $arm decode $decode: $(head -c 260 "$dir/visit.json")"
 }
 
+# The arms $3.. in the seeded order of round $1, decode $2.
+order() {
+  python3 -I -c "import random, sys; a = sys.argv[3:]; random.Random(int(sys.argv[1]) + 10 * int(sys.argv[2])).shuffle(a); print(' '.join(a))" "$@"
+}
 for round in $(seq "$ROUNDS"); do
   for decode in 0 1; do
     # shellcheck disable=SC2086
-    ORDER=$(python3 -I -c "import random, sys; a = sys.argv[3:]; random.Random(int(sys.argv[1]) + 10 * int(sys.argv[2])).shuffle(a); print(' '.join(a))" \
-      "$((SEED + round))" "$decode" $ARMS)
+    ORDER=$(order "$((SEED + round))" "$decode" $ARMS)
     for arm in $ORDER; do visit "$round" "$arm" "$decode"; done
   done
 done
+for round in $(seq "$GRO_ROUNDS"); do
+  for decode in 0 1; do
+    ORDER=$(order "$((SEED + 100 + round))" "$decode" 0 1)
+    for gro in $ORDER; do
+      adb shell setprop debug.wtpacs.gro "$gro"
+      visit "$round" port "$decode" "$OUT/gro/$round-port-gro$gro-d$decode"
+    done
+  done
+done
+adb shell setprop debug.wtpacs.gro 0
 adb shell cat "$DIR/server.log" | tail -20 >"$OUT/server.log" || true
 adb shell cat "$DIR/relay.log" | tail -20 >"$OUT/relay.log" || true
 adb exec-out cat "$DIR/path.jsonl" | gzip >"$OUT/path.jsonl.gz" || true

@@ -302,8 +302,12 @@ async fn run(
         .next()
         .context("no address for the server")?;
     let socket = native_client::transport::client_socket(addr)?;
-    stamps::watch(std::os::fd::AsRawFd::as_raw_fd(&socket));
+    let fd = std::os::fd::AsRawFd::as_raw_fd(&socket);
+    stamps::watch(fd);
     let endpoint = native_client::transport::endpoint_on(socket)?;
+    if gro_asked() {
+        native_client::transport::set_gro(fd, true)?;
+    }
     let connection = endpoint
         .connect_with(client_config(pin)?, addr, "localhost")?
         .await
@@ -343,6 +347,23 @@ async fn run(
     // Every reader stopped, so nothing is told after the close: a place not told whole has gone back with its reader.
     readers.shutdown().await;
     ended
+}
+
+/// Lab only: the system property `debug.wtpacs.gro` at `1` gives the socket its GRO back, one arm of
+/// `docs/native/evidence/asked-frame-steps.md`.
+fn gro_asked() -> bool {
+    #[cfg(target_os = "android")]
+    {
+        // PROP_VALUE_MAX, bionic's `sys/system_properties.h`.
+        let mut value = [0 as libc::c_char; 92];
+        // SAFETY: the name is NUL-terminated and `value` holds PROP_VALUE_MAX bytes, all the call writes.
+        let n = unsafe {
+            libc::__system_property_get(c"debug.wtpacs.gro".as_ptr(), value.as_mut_ptr())
+        };
+        n == 1 && value[0] == b'1' as libc::c_char
+    }
+    #[cfg(not(target_os = "android"))]
+    false
 }
 
 /// The receive windows are native-client's, which are Chromium's: the same credit as the page's own WebTransport.

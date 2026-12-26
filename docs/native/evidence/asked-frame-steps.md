@@ -89,3 +89,29 @@ splits the batch and drops datagram by datagram. *Hypothesis, the next run's:* 2
 frame's tail with them more often, and a tail lost has no later packet to reveal it, so it waits for the probe
 timeout (~25 ms of `max_ack_delay` and the RTT, RFC 9002 §6.2.1): the step. The simplest change it names is the
 client's read, its batch: the client socket without GRO, as Chromium's.
+
+## The change (this branch's)
+
+The client's read, its batch: `native_client::transport::endpoint_on` takes back the UDP GRO quinn-udp asks for
+(`set_gro`), so the kernel gives the Rust client's socket a sender's segments datagram by datagram, as Chromium's. It
+holds for the three that make a client endpoint there: native-client's dial, the carrier and the relay. It removes
+nothing and adds no flag to the product; the carrier alone keeps a lab switch, the property `debug.wtpacs.gro`, which
+gives GRO back for the A/B below. *Tested:* the endpoint's socket reads GRO off after quinn-udp's setup
+(`the_client_socket_takes_datagrams_one_by_one`); without the call it reads on (mutant caught). The server, its
+sends and its congestion controller are unchanged: the brief's first candidate, the server's loss bound, is not tried
+first because run 1 shows the same drops costing Chromium no step (*derived*, run 1's table).
+
+## Predictions for the next runs (*theory*, pushed with the change, before the counted run)
+
+* Q1: the Rust clients lose about one packet a drop (under 2), as Chromium's. *Refuted* if over 5.
+* Q2: the carrier arms and `ws` have no more asks in a step than `wt`, decode off (the median over visits); a
+  carrier visit spends no more of its visits in steps than `wt`'s. *Refuted* if over twice `wt`'s.
+* Q3: in the A/B (`port`, GRO off against on, interleaved, `GRO_ROUNDS` rounds), GRO off has fewer asks in a step
+  and a lower median wait, decode off, in each round. *Refuted* if not in most rounds.
+* Q4: `journal`'s asked frame then meets [`ring-fewer-notices.md`](ring-fewer-notices.md)'s rule against `ws`.
+  *Refuted* if later.
+* Q5: a GiB's fill costs the carrier's process under 10 % more processor time with GRO off (more datagrams read, one
+  by one), from the A/B's samples. *Refuted* if more.
+
+The counted run is `ring-fewer-notices.md`'s protocol as written (five arms interleaved by its seed, five rounds,
+1 GiB a visit, decode off then on), then the A/B on the same runner, five rounds, into `out/gro/`.
