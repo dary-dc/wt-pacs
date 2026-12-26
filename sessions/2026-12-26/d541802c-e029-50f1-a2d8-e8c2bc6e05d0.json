@@ -1,0 +1,28 @@
+{
+ "input": 188,
+ "read": 12100772,
+ "w5m": 0,
+ "w1h": 164708,
+ "out": 52011,
+ "requests": 99,
+ "side_requests": 0,
+ "start_load": 44245,
+ "peak_context": 194119,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.7788,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T17:38:32.332Z",
+ "through": "2026-12-26T17:50:37.989Z",
+ "session_id": "d541802c-e029-50f1-a2d8-e8c2bc6e05d0",
+ "line": "usage: 99 requests (0 subagent), read 12101k, write 0 5m + 165k 1h, input 188, output 52k, start load 44k, peak context 194k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$4.78 at list price, claude-opus-5-5, through 2026-12-26 17:50 UTC",
+ "branch": "claude/react-native-runs-the-page",
+ "remote_session": "cse_01BSzJmwRjJnWm5GemE3p6uC",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
