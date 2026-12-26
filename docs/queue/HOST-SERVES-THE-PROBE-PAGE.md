@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 11:15 UTC
-heartbeat: 2026-12-26 11:19 UTC
+heartbeat: 2026-12-26 11:22 UTC
 by: 9v2RB5x6
-outputs: claude/host-serves-probe-page 14f3589ce
+outputs: claude/host-serves-probe-page b53bdc700, PR 986
 
 ## Plan
 
@@ -21,6 +21,7 @@ outputs: claude/host-serves-probe-page 14f3589ce
 
 ## Resume
 
+2026-12-26 11:22 UTC: 2026-12-26 12:00 UTC: draft PR 986 into claude/release-v0 (claude/host-serves-probe-page, line doc pushed). Running: scripts/gate.sh --quick --parts lab --brief (wasm-pack missing, product part cannot start). Next: commit the gate log, ledger.py done.
 2026-12-26 11:19 UTC: 2026-12-26 11:45 UTC: probe-page.sh, serve.py --for, probe_page_test.py (3 claims, 4 mutants killed), lab-host.md §5, README W3 line pushed at 14f3589ce on claude/host-serves-probe-page. Next: line doc, gate --brief, draft PR into claude/release-v0.
 2026-12-26 11:15 UTC: claimed. Next: the brief.
 
