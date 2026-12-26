@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 23:43 UTC
-heartbeat: 2026-12-26 23:49 UTC
+heartbeat: 2026-12-26 23:50 UTC
 by: XMwSL65j
 outputs: claude/list-in-the-product, 24bef4c60, PR 1039
 
 ## Resume
 
+2026-12-26 23:50 UTC: B1 24bef4c60, B2 pushed (no list under keepMs>0; test aKeepPresetAsksAsToday, 2 mutants killed). Next M1: dial list=default, server tells only list=1 or list=default under --list-default; test with the base FodMsg.
 2026-12-26 23:49 UTC: B1 pushed at 24bef4c60 (Served::Walk ranks; test a_later_lists_head_outranks_what_earlier_lists_began + planner place test, 3 mutants killed). Next B2: no list under keepMs>0 in downloader.js listed()/offer; then M1 dial list=default.
 2026-12-26 23:45 UTC: Claimed; on claude/list-in-the-product at 9efbea46d. Doing B1 (Next::Walk carrying want/place, ranked in a band per want), B2 (no list under keepMs>0), M1 (dial list=default; old dials never told), M2, M3 in that order; nothing pushed yet.
 2026-12-26 23:43 UTC: claimed. Next: the brief.
