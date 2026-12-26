@@ -363,6 +363,39 @@ relay refuses a bare `ws_url` (not run here: no kit is built by this row).
 If E1 to E4 hold, the joined relay keeps `native_client`'s endpoint; if any fails, `Endpoint::client` is tried on the
 same checks, and if both fail both failures are named here and the trials stay apart.
 
+### Results (measured, run 51964006947 at `21e2436b6`, 2026-12-26; behaviour only)
+
+Fixtures: `dbts_a1` (56 frames); the API 36 x86_64 emulator, WebView 133.0.6943.137, on `ubuntu-24.04`; one `macos-15`
+runner for each iOS job (Xcode 16.4), the iOS 18.6 and 26.2 simulators; this container for the relay's host checks
+(Linux, root, loopback, `rmem_default` 212 992, `rmem_max` 4 194 304). Rows:
+[`page-whole-android/relay-one-endpoint/`](page-whole-android/relay-one-endpoint/).
+
+| check | got |
+| --- | --- |
+| E1, Android: 21 visits, three rounds | every frame exact: fill 56 of 56, first, on demand, the change's slices, the return's 8, 3 of 3 each; mutants as before (the cookie: 403, nothing drawn; noticing: the slices painted on the one session) |
+| E1 and E2, the iPhone page kept whole (26.2): 18 visits | every frame exact, 3 of 3; the lost session (`connection lost: timed out`) read 0.26 to 0.59 s before the app's `active`, the return's ask on a new session, 3 of 3; the key's mutant: 403, nothing drawn |
+| E1, the iOS scheme link, 18.6 | first and second visit 56 of 56 exact; the return's 8 painted |
+| E1, the iOS scheme link, 26.2 | **first visit: 52 of 56 received, all exact, frame 55 never arrived before the check ended**; second visit 56 from the cache; the return painted. The mutant: 403 eighteen times, nothing drawn |
+| E3: `relay_checks.sh`, here and on the runner | 9 of 9 both; its five mutants here (the key not checked, the deadline at 30 s, the network not remembered, no ping, the loss not read) each fail their own checks and no other |
+| E3: `serve_checks.sh`, here | 8 frames over TCP with the server's UDP dropped |
+| E4: `the_client_socket_holds_what_chromium_s_does` | passes; with a buffer of 0 asked it fails |
+
+*E1 refuted on one visit.* On 26.2's first visit the relay's QUIC sessions to the server brought frames about 1 s
+apart (session 6: frames 0 to 8, median gap 1.0 s), the page ended and re-dialled four sessions, the fifth missed the
+1 s deadline and went over the server's WebSocket, and the check ended with 52. The 18.6 visits on the same runner
+filled at a median gap of 0.098 s. That simulator took 245 s to boot (the visit's start to its `load`); the server
+and relay were alive throughout (`served.log`). The run before at the parent's relay (`viewer-without-socket.md`,
+run 51957011027) missed QUIC at once on that visit and filled over the WebSocket. Whether this miss is the endpoint's
+or the loaded runner's is not shown by one run on one machine (*theory*: the socket's buffer can only hold more).
+
+*Decided next, pre-registered here before its run:* the `ab` job, a commit with `[ab]`: the scheme link's visits on
+iOS 26.2, `LINK=scheme ROUNDS=1`, the relay on `native_client`'s endpoint against the same relay on `Endpoint::client`
+(the only change, made by `sed` in the job), two rounds an arm in a seeded order (20261226 + round: native, client;
+client, native), one `macos-15` runner; the runner's `net.inet.udp.recvspace` and `kern.ipc.maxsockbuf` read. *If*
+`native` misses a frame where `client` does not, in both rounds, the join keeps `Endpoint::client`; *if* both arms
+fill alike (exact or both short), the miss is the runner's and the join keeps `native_client`'s; anything between is
+named as not decided.
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
