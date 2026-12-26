@@ -1,0 +1,37 @@
+wt_url=https://127.0.0.1:46374/
+cert_sha256=6ed7f80abd3b11360891d68d063cb8dfcb850f6cdea9f5a3294b537960c37ccf
+series=target/g2048x24.sbnd
+frames=24
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-26T12:38:05.154973Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:46374/ [3mseries[0m[2m=[0mtarget/g2048x24.sbnd
+[2m2026-12-26T12:38:06.160742Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:06.196111Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:06.265448Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:06.403221Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:06.677872Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:07.226724Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:08.323177Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:09.161175Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:09.168829Z[0m [34mDEBUG[0m [2mrustls::server::hs[0m[2m:[0m decided upon suite TLS13_AES_128_GCM_SHA256
+[2m2026-12-26T12:38:09.168992Z[0m [34mDEBUG[0m [2mrustls::server::hs[0m[2m:[0m Chosen ALPN protocol ProtocolName(6833)
+[2m2026-12-26T12:38:09.169223Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Started
+[2m2026-12-26T12:38:09.170010Z[0m [34mDEBUG[0m [1mdrive[0m[1m{[0m[3mid[0m[2m=[0m0[1m}[0m[2m:[0m [2mquinn_proto::connection[0m[2m:[0m ECN not acknowledged by peer
+[2m2026-12-26T12:38:09.170177Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming uni stream (2)
+[2m2026-12-26T12:38:09.170194Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=2[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Type: Control
+[2m2026-12-26T12:38:09.170206Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming uni stream (6)
+[2m2026-12-26T12:38:09.170210Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming uni stream (10)
+[2m2026-12-26T12:38:09.170221Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming bi stream (0)
+[2m2026-12-26T12:38:09.170226Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Received: Settings({H3Datagram: 1, QPackBlockedStreams: 100, QPackMaxTableCapacity: 65536, Exercise(55933890583): 3525900989, MaxFieldSectionSize: 16384, EnableWebTransport: 1})
+[2m2026-12-26T12:38:09.170234Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=0[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Frame kind: Headers
+[2m2026-12-26T12:38:09.170236Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=0[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m First frame: Frame { kind: Headers, payload: [0, 0, 215, 207, 80, 139, 8, 157, 92, 11, 129, 112, 220, 105, 198, 93, 107, 193, 47, 0, 185, 93, 135, 73, 200, 122, 63, 137, 240, 88, 211, 96, 234, 69, 103, 177, 63, 47, 14, 65, 72, 183, 130, 198, 155, 7, 82, 43, 61, 137, 90, 116, 166, 182, 86, 146, 193, 202, 144, 11, 1, 49, 95, 75, 144, 157, 41, 174, 227, 12, 4, 78, 174, 5, 192, 184, 110, 52, 203, 111, 179], session_id: None }
+[2m2026-12-26T12:38:09.170247Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=10[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Type: QPackEncoder
+[2m2026-12-26T12:38:09.170264Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m[1mStream[0m[1m{[0m[3mid[0m[2m=[0m0[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Headers: Headers({"sec-webtransport-http3-draft02": "1", "origin": "http://127.0.0.1:43593", ":protocol": "webtransport", ":path": "/", ":authority": "127.0.0.1:46374", ":scheme": "https", ":method": "CONNECT"})
+[2m2026-12-26T12:38:09.170505Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m [2mwtransport::driver::streams::connect[0m[2m:[0m Unknown capsule of kind Data of 36B
+[2m2026-12-26T12:38:09.171147Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming bi stream (4)
+[2m2026-12-26T12:38:09.171174Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=4[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Frame kind: WebTransport
+[2m2026-12-26T12:38:09.171178Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140235849641632[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=4[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m First frame: Frame { kind: WebTransport, payload: [], session_id: Some(0) }
+[2m2026-12-26T12:38:09.199534Z[0m [34mDEBUG[0m [1mdrive[0m[1m{[0m[3mid[0m[2m=[0m0[1m}[0m[2m:[0m [2mquinn_proto::connection::packet_builder[0m[2m:[0m routine key update due to phase exhaustion

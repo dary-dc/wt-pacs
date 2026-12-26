@@ -1,0 +1,73 @@
+wt_url=https://127.0.0.1:48488/
+cert_sha256=856153a581107fc4a86efca52bff565f29962aff17386c2e1a931058b107fe72
+series=target/g2048x24.sbnd
+frames=24
+read_fast_path=preadv2
+[2m2026-12-26T12:38:46.407627Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.407897Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.408199Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.408360Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+read_ring=available
+bind=127.0.0.1
+transport=congestion=bbr
+[2m2026-12-26T12:38:46.408590Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+telemetry=absent
+[2m2026-12-26T12:38:46.408751Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:48488/ [3mseries[0m[2m=[0mtarget/g2048x24.sbnd
+[2m2026-12-26T12:38:46.408826Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.409619Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.409627Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.409746Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.409905Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.410110Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.410411Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.410566Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.410728Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.410976Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.411739Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.411745Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.411747Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.412089Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.412194Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.413385Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.413601Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.413827Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.414119Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.414169Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.414220Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.414270Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.414499Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.414933Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.415328Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.415512Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.415684Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.416043Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.416264Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.416435Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.416882Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.417491Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.450999Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.559369Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:46.775107Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:47.205836Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:48.067325Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:49.420141Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID
+[2m2026-12-26T12:38:49.428479Z[0m [34mDEBUG[0m [2mrustls::server::hs[0m[2m:[0m decided upon suite TLS13_AES_128_GCM_SHA256
+[2m2026-12-26T12:38:49.428582Z[0m [34mDEBUG[0m [2mrustls::server::hs[0m[2m:[0m Chosen ALPN protocol ProtocolName(6833)
+[2m2026-12-26T12:38:49.428766Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Started
+[2m2026-12-26T12:38:49.429976Z[0m [34mDEBUG[0m [1mdrive[0m[1m{[0m[3mid[0m[2m=[0m0[1m}[0m[2m:[0m [2mquinn_proto::connection[0m[2m:[0m ECN not acknowledged by peer
+[2m2026-12-26T12:38:49.430091Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming uni stream (2)
+[2m2026-12-26T12:38:49.430110Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=2[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Type: Control
+[2m2026-12-26T12:38:49.430128Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Received: Settings({H3Datagram: 1, QPackMaxTableCapacity: 65536, QPackBlockedStreams: 100, EnableWebTransport: 1, Exercise(23041540037): 3792451025, MaxFieldSectionSize: 16384})
+[2m2026-12-26T12:38:49.430319Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming uni stream (6)
+[2m2026-12-26T12:38:49.430351Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming uni stream (10)
+[2m2026-12-26T12:38:49.430360Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming bi stream (0)
+[2m2026-12-26T12:38:49.430371Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=10[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Type: QPackEncoder
+[2m2026-12-26T12:38:49.430374Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=0[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Frame kind: Headers
+[2m2026-12-26T12:38:49.430381Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=0[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m First frame: Frame { kind: Headers, payload: [0, 0, 215, 207, 80, 139, 8, 157, 92, 11, 129, 112, 220, 105, 230, 158, 123, 81, 140, 99, 252, 26, 58, 193, 41, 168, 162, 227, 43, 9, 159, 47, 0, 185, 93, 135, 73, 200, 122, 63, 137, 240, 88, 211, 96, 234, 69, 103, 177, 63, 47, 14, 65, 72, 183, 130, 198, 155, 7, 82, 43, 61, 137, 90, 116, 166, 182, 86, 146, 193, 202, 144, 11, 1, 49, 95, 75, 144, 157, 41, 174, 227, 12, 4, 78, 174, 5, 192, 184, 110, 50, 235, 141, 55], session_id: None }
+[2m2026-12-26T12:38:49.430409Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m[1mStream[0m[1m{[0m[3mid[0m[2m=[0m0[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Headers: Headers({":method": "CONNECT", ":protocol": "webtransport", "sec-webtransport-http3-draft02": "1", "origin": "http://127.0.0.1:37645", ":scheme": "https", ":path": "/?ask=fill:3-23", ":authority": "127.0.0.1:48488"})
+[2m2026-12-26T12:38:49.430491Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m [2mwtransport::driver::streams::connect[0m[2m:[0m Unknown capsule of kind Data of 9B
+[2m2026-12-26T12:38:49.433554Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming bi stream (4)
+[2m2026-12-26T12:38:49.433577Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=4[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Frame kind: WebTransport
+[2m2026-12-26T12:38:49.433580Z[0m [34mDEBUG[0m [1mDriver[0m[1m{[0m[3mquic_id[0m[2m=[0m140252358422816[1m}[0m[2m:[0m[1mStream[0m[1m{[0mid=4[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m First frame: Frame { kind: WebTransport, payload: [], session_id: Some(0) }
+[2m2026-12-26T12:38:49.438730Z[0m [34mDEBUG[0m [1mdrive[0m[1m{[0m[3mid[0m[2m=[0m0[1m}[0m[2m:[0m [2mquinn_proto::connection::packet_builder[0m[2m:[0m routine key update due to phase exhaustion
+[2m2026-12-26T12:38:51.139303Z[0m [34mDEBUG[0m [2mquinn_proto::endpoint[0m[2m:[0m dropping packet with invalid CID

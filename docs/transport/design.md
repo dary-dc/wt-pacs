@@ -39,6 +39,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 * A dial past the admission bound (sessions in all, per client address) is refused before its handshake.
 * Past half of either bound, a dial whose address is not proved is asked to retry before it takes a place.
 * A client's goodbye (close, a stop or FIN on the control stream, WebSocket Close) is a normal end, never a WARN.
+* A server restarted on the same key file resets its predecessor's sessions: its connection-ID and stateless-reset keys come from the TLS key ([`evidence/server-restart.md`](evidence/server-restart.md)).
 * A stop on a media stream ends that stream only: the server drops the rest of that frame and the session serves on.
 * Beside an exact file an ask's write runs off the session's loop, so its write error is dropped there: a lost session is ended by the read side instead (read, not tested alone; the paired page check's reconnects pass; `link.rs` `send`; [`../WIRE.md`](../WIRE.md) `?exact=`).
 * A WebSocket peer silent 30 s, written to or probed, ends its session, as QUIC's idle timeout does ([`../WIRE.md`](../WIRE.md) §The WebSocket mapping).
