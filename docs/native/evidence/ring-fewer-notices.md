@@ -41,19 +41,29 @@ session left is given back if whole rather than read by the next (`app-session.t
 | side | does |
 | --- | --- |
 | the app (`carrier` `Journal::try_tell`) | under one lock: waits while `written − read` is the journal's size, writes the record, stores `written`, then swaps `asleep` to 0; posts `{"link":"wake"}` only if it was 1 |
-| the page (`app-session.ts` `Journal.wake`) | reads every record to `written`, storing `read` after each; stores `asleep` = 1; reads `written` once more; if it moved, stores `asleep` = 0 and reads again |
+| the page (`app-session.ts` `Journal.wake`) | on a wake and at each dial's `open` and `close`, before acting on them: reads every record to `written`, storing `read` after each; stores `asleep` = 1; reads `written` once more; if it moved, stores `asleep` = 0 and reads again |
 
 *Why no wake is lost (derived):* every access is sequentially consistent. The page stores `asleep` then loads
 `written`; the app stores `written` then swaps `asleep`. In any single order of the four, either the page's load comes
 after the app's store, and it reads the record, or the app's swap comes after the page's store, and it posts a wake.
-Order with the port's other messages is kept: while `asleep` is 0 either a wake is already queued ahead of the app's
-next message, or the page is inside `wake`, which does not return while `written` has moved. The text notices, the
-port's bytes and the places are unchanged.
+*Corrected 2026-12-26* (a review found it; the probe is a carrier test now): that argument covers memory order, not a
+reader stopped between its swap and its post. A session's end stops its readers (`readers.shutdown()`), so a reader
+waiting to post its wake on a full port can be stopped with `asleep` already 0: the page was then never woken again,
+and every later session of the page hung. The wake also rides the writing dial's port, so with two dials alive a dial's
+`close` could be read before its records, its wake queued on the other port. Order is kept per dial, and a lost wake
+recovered, by the page reading the journal at each dial's `open` and `close` before acting on them: the app posts a
+dial's `close` only after every one of its readers has stopped, on every end (*derived*). A wake lost mid-session
+is recovered at the next dial's edge, its own or another's. The text notices, the port's bytes and the places are
+unchanged.
 
 *Tested:* the contract runs every clause over the journal (`transport-app-journal`), and two of its own: a record
 written while the reader reads the one before is read before it sleeps, and five records to a sleeping reader bring
-one wake. The first fails, by name ("hung"), with the second look removed. Rust: a wake only for a reader asleep and
-once; a full journal waits for the reader; an envelope's notices as records and one wake. Mutants caught: §Results.
+one wake. The first fails, by name ("hung"), with the second look removed. A wake lost as a session ends (the record
+written, the wake never posted, the dial's `close`): the next dial's frame arrives, and a session alive beside it gets
+its frame, the page having closed the first; both hung before the edge reads, the second with the read at `open` only
+or after the ended dial's check. Rust: a wake only for a reader asleep and once; a full journal waits for the reader;
+an envelope's notices as records and one wake; a reader stopped before its wake leaves its record written and the
+page taken as woken. Mutants caught: §Results.
 
 ## The arms (interleaved, `link-total-cost.yml`'s form)
 
@@ -117,15 +127,16 @@ rounds; ratios round by round, their range in brackets.
 | `ws` | 27.98 (1) | 0.08 | 0.70 | 0 | 62.1 | 358 |
 | `port` | 24.35 (0.87 [0.85–0.90]) | 0.97 | 0.71 | 2 | 64.9 | 425 |
 | `shared` | 21.66 (0.78 [0.77–0.79]) | 0.57 | 0.72 | 3 518 | 57.6 | 320 |
-| `journal` | 21.46 (0.78 [0.76–0.79]) | 0.51 | 0.71 | 864 | 57.7 | 318 |
+| `journal` | 21.46 (0.78 [0.76–0.79]) | 0.505 | 0.71 | 864 | 57.7 | 318 |
 
 `journal` against `shared`, round by round: processor 0.57–0.93 (decode off), 0.98–1.00 (on); texts 0.16–0.25 and
 0.23–0.31; the UI thread 0.41–0.73 and 0.86–1.00. The asked frames' waits are wide in every arm (decode off, p10–p90:
 `ws` 14.6–71.6 ms, `journal` 34.4–121.2, `port` 12.6–99.5, `wt` 15.3–31.2).
 
 *Where the host saturates:* the counted processes used 0.47–1.04 of the emulator's four processors during the fills,
-in every arm; the emulator's own load on the runner was not sampled, so the runner's saturation is not known and no
-ratio is claimed beyond this runner.
+in every arm, the series server not counted though it shares the emulator (6.3 s beside the counted 8.4 s in round 1's
+`journal` visit, decode off); neither the emulator's total nor its own load on the runner was sampled, so neither's
+saturation is known and no ratio is claimed beyond this runner.
 
 Mutants (this branch): the page's reader without its second look (the clause fails as "hung"), the ended dial's whole
 envelope not given back, the wake ignored: caught; the dial left in the reader's table after its end: survives, as
@@ -134,9 +145,10 @@ a wake always, a full journal off by one, a wake posted for every record: caught
 apart, the ratio not round by round, a short ask count not a miss: caught.
 
 Predictions: **P1 refuted** (`journal` posts 0.16–0.31 of `shared`'s texts, not under a tenth: the page's reader keeps
-up with the network, so most records find it asleep). **P2 refuted** (the UI thread 0.41–1.00 of `shared`'s, not under
+up with the network, so most records find it asleep: *theory*, not measured). **P2 refuted** (the UI thread 0.41–1.00 of `shared`'s, not under
 half). **P3 held** (0.42 and 0.78 × `ws`). **P4 refuted with decode off** (66.6 ms against the bound 25.9), held with it
-on (57.7 against 68.3); `port` and `shared` are as late, so the wait is the app's carrier's, not the notices'. **P5
+on (57.7 against 68.3); `port` (55.1 ms) and `shared` (71.2) are also later than the socket, so the wait is the app's
+carrier's, not the notices'. **P5
 held.**
 
 ## Rerun, 2026-12-26 (*measured*: ratios between arms interleaved on one runner)
@@ -203,7 +215,8 @@ shared by every arm through the app's Rust carrier (`port` 55 ms, `shared` 71 ms
 2026-12-26:* this said the lateness was the carrier's to remove. It is not its hand-overs, each under 1 ms: it is the
 frame's bytes arriving at the Rust QUIC client in steps of about 30 ms, the relay behind `ws` included, Chromium's
 client far less (`carrier-ask-wait.md` §Verdict). The rerun (§Rerun) gives the same outcome on a faster runner. Against the ring notice by notice, the journal posts a fifth of the texts, takes a
-third less of the UI thread with decode off, and costs the same or less, with no frame later: it replaces it.
+third less of the UI thread with decode off, and costs the same or less, with no frame later: it replaces it (a
+choice outside the pre-registered rule, which compares with `ws` only).
 *Corrected 2026-12-26:* this was provisional until the asked frame through the Rust client was no later than the
 socket's. That lateness is the server's sends under `bbr` to a Rust client behind on the loopback
 (`asked-frame-steps.md` §Verdict); with the server's loss bound the journal meets both halves of the rule (§Rerun 3):
@@ -222,3 +235,6 @@ behind the local socket), not in this change nor in the app's hand-overs, and th
 *Corrected 2026-12-26:* the next row found it: the server sent the frame faster than the network code could take it in,
 and the server's existing mode that slows down on loss fixes it here, after which the journal wins on both counts.
 Whether that mode becomes the server's default is decided elsewhere.
+*Corrected 2026-12-26:* a review found a narrow moment, as a connection closes, where the app could mark the page as
+woken and be stopped before the wake left; the page then slept for good and every later connection stalled. The page
+now also reads the shared notes whenever a connection opens or closes, so a lost wake is picked up at the next one.

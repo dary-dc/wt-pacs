@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (the asked frame's hops and losses), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, 2026-12-23, 2026-12-22, earlier in git. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (a lost wake; the asked frame's hops), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, 2026-12-23, 2026-12-22, earlier in git. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -28,13 +28,14 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
-  `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
+  `claude/truncated-frame-owed-port` (`6204ea562`); the visit rerun on `claude/truncated-frame-owed-run`.
 
 * **Android's shared memory read in place** (2026-12-25, draft #910): one copy after QUIC
   ([`shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)); fixes in, their review owed. Its
   journal, draft #940, leads on both counts with the server's `bbr-bound`; on `bbr` a lone frame is late, the server
   overrunning the Rust client; under the bound it still sends 1.13–1.21× (sums, corrected 12-26:
-  [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); owed: the default.
+  [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); a wake lost as a session ends fixed 12-26,
+  review owed; owed: the default.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
   [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`
