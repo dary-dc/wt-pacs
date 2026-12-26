@@ -120,6 +120,11 @@ not counted. **Measured.**
 `rows/bounded-second.jsonl`) and 1.7 % at r150 (5 323), W's 60 a link against A4. If the repair did nothing, 159 visits with none at the mutants'
 rate of 24 % has a chance of about 10⁻¹⁹ (derived, 0.76¹⁵⁹).
 
+**The test.** `under_ranked_frames_the_session_is_answered_first` (`server/src/transport/server.rs`, lab levers): a relay at
+2 Mbit/s towards the client loses the server's sends for 50 ms after the CONNECT, so the 200 is resent beside 1.3 MB of
+frames ranked above 0; the session must be answered within 2 s, three dials. With the repair, 5 runs of 5 pass; built
+without the patch (the mutant), it fails at the first dial (2.0 s).
+
 **r150, corrected.** `list-with-a-bound.md` §8 found no second dial at r150; here the mutants dialled twice there 7 times
 in 39. The cause is one (§2); why those rows had none at r150 is not shown (the arms there were the same flags; no row
 records the race's sides).

@@ -3,6 +3,7 @@
 # why each patch exists: docs/ARCHITECTURE.md §Early SETTINGS and §What early SETTINGS cost, and for quinn
 # docs/transport/transport-conclusions.md §4; quinn-proto's port-only-mapped docs/transport/evidence/port-only-change.md,
 # its requeue-on-priority docs/transport/evidence/ask-behind-fill-headers.md. Both crates' unsent-stream-bytes and unsent-by-priority: docs/design/evidence/list-with-a-bound.md §3, §5.
+# wtransport's response-first: docs/design/evidence/list-opening-redials.md §3.
 #
 #   scripts/patch_crate.sh CRATE DIR [--copy-src SRC]   SRC receives the patched modules
 #   scripts/patch_crate.sh CRATE --check                 apply in a temp dir (gate.sh)
