@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:41 UTC
-heartbeat: 2026-12-26 10:41 UTC
+heartbeat: 2026-12-26 10:43 UTC
 by: e8dng3u6
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows plus their reviews appended to
 
 ## Resume
 
+2026-12-26 10:43 UTC: Checked: page at 0a0e873df pushed 09:57:39 before run 51931368091 (09:57:43), predictions unchanged since; orders and banners match in all 30 visits; losses.py over visits.tar.gz reproduces cc-losses.jsonl and verdict byte for byte; table recomputed. Next: scope, design line, gate, findings, done
 2026-12-26 10:41 UTC: claimed. Next: the brief.
 
 ## Result
