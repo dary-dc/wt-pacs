@@ -99,7 +99,7 @@ check() {
   curl -fsS "https://$NAME/series/metadata" | cmp - "/srv/wt-pacs-studies/$SERIES.metadata.json" &&
   reports_url=$(sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p' <<< "$transport") &&
   if [ "$VISIT_REPORTS" = 1 ]; then
-    curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"automated"}' "${reports_url:-https://$NAME/visit-report}" | grep -x 204
+    curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"automated","visit":"check"}' "${reports_url:-https://$NAME/visit-report}" | grep -x 204
   else
     [ -z "$reports_url" ] && echo "no reports_url"
   fi
