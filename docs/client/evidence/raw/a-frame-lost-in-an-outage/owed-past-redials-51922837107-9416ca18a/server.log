@@ -1,13 +1,13 @@
 wt_url=https://127.0.0.1:4434/
 cert_sha256=74ac08b487fa1639a4b7a0f7ef3cb4c5fe89dd9437c263c2ba755b82be6f22fc
-series=/home/runner/work/wt-pacs/wt-pacs/srv/cell.sbnd
+series=$GITHUB_WORKSPACE/srv/cell.sbnd
 frames=60
 read_fast_path=preadv2
 read_ring=available
 bind=127.0.0.1
 transport=congestion=bbr
 telemetry=absent
-[2m2026-12-26T08:45:59.391142Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4434/ [3mseries[0m[2m=[0m/home/runner/work/wt-pacs/wt-pacs/srv/cell.sbnd
+[2m2026-12-26T08:45:59.391142Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4434/ [3mseries[0m[2m=[0m$GITHUB_WORKSPACE/srv/cell.sbnd
 [2m2026-12-26T08:47:02.801972Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m8 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m8 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m0
 [2m2026-12-26T08:47:02.802023Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m17270 [3mcwnd[0m[2m=[0m45645 [3msent[0m[2m=[0m3419 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m3418 [3msendmsg[0m[2m=[0m635
 [2m2026-12-26T08:47:02.802054Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
