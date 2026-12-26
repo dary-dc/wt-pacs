@@ -84,3 +84,40 @@ offer (each macOS image, Safari Technology Preview, the iOS simulators), to say 
 *Fixtures and limits*: GitHub's macOS virtual machines and their virtual GPU; no real Apple device; Safari driven by
 `safaridriver`; a screenshot read by WebDriver, which earlier rows found shows a worker's WebGL canvas
 (`lab/safari-draws/probe.html`).
+
+## 4. Result, run 51989198761
+
+Rig `4c5a21888` (the protocol at `4b00dfce7`), 2026-12-26 18:22–18:34 UTC, `macos-26` (26.7.3) and `macos-15` (15.8.3),
+both arm64; Safari 27.2 (20625.2.8.18.4) on both; Chrome 159.0.8154.59; 15 rounds an image, one void (`macos-15`
+`smallest` order 0: `safaridriver` timed out creating the session). *Measured*, rows
+[`lab/safari-hold-whose-fault/rows/run-1/`](../../../lab/safari-hold-whose-fault/rows/run-1/): `rounds.jsonl`,
+`summary.txt`, `headers.txt`, `where.txt`, each Safari round's `stacks/<arm>-<order>-log.txt` and `stacks-summary.txt`
+per image; the full `spindump`s only in the run's artifacts. Delays are from each step's send.
+
+| arm | `macos-26` | `macos-15` | steps 2–7 answered | WebKit log in the round |
+|---|---|---|---|---|
+| `transferred` (control) | held 3 of 3 | held 3 of 3 | 12.1–14.6 s late, every round | a failed `FlushContextSync`, the GPU process terminated, 6 of 6 |
+| `smallest` (a) | held 3 of 3 | held 2 of 2 | 13.0–15.0 s late, every round | the same, 5 of 5 |
+| `three` (b) | held 3 of 3 | held 3 of 3 | (no steps) | the same, 2 or 3 times a round, 6 of 6 |
+| Chrome `smallest`, `three` | 0 of 6 | 0 of 6 | `smallest` within 0.19 s | (not read) |
+
+**Verdict, as pre-registered: (a) holds and (b) holds on both images.** The control held in every round, so neither image
+is void.
+
+* **The fault is not ours.** A page with no line of ours, served by Python's own server with no header of ours, a worker
+  clearing a transferred WebGL2 canvas outside any animation frame, holds exactly as the stand-in does: steps 0 and 1
+  answered at once, step 2 about 14.5 s after it was sent, the five after it queued behind it, the context lost once.
+  three.js's own example, unmodified, painting from the worker's `requestAnimationFrame`, holds as well, so painting
+  outside an animation frame is not the cause.
+* **The same call holds, in the same place.** In every held Safari round of (a) and (b) whose stacks were sampled (9 of 9
+  with a worker thread in the commit, both images), the worker's thread waits in
+  `OffscreenCanvas::scheduleCommitToPlaceholderCanvas` → `WebGLRenderingContextBase::surfaceBufferToImageBuffer` →
+  `RemoteImageBufferProxy::flushDrawingContext` → `semaphore_timedwait_trap`, "blocked by semaphore owned by
+  com.apple.WebKit.GPU", as §15 found for the stand-in. The log, each held round: "RemoteGraphicsContextProxy::sendSync -
+  failed, name:RemoteImageBuffer_FlushContextSync, error:FailedToAcquireReplyBufferSpan", then within 3 ms
+  "GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID … became unresponsive, terminating it".
+* **Not read: the screen.** Safari's WebDriver screenshots of a canvas are blank on these runners whatever draws it (as
+  [`safari-draws-the-release.md`](safari-draws-the-release.md) found with its probe, 2D included), so "shown" and "moving"
+  are read in Chrome only; Safari's verdict rests on the log and, for (a) and the control, the reply times, both
+  pre-registered. Chrome's screenshots showed the last colour and moving spheres in every round.
+* *Scope*: Safari 27.2 on two macOS virtual machines and their virtual GPU; not a real Apple GPU, not an iPhone.
