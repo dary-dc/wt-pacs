@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:30 UTC
-heartbeat: 2026-12-26 13:13 UTC
+heartbeat: 2026-12-26 13:42 UTC
 by: 6ViPwRaH
 outputs: claude/list-every-gesture ab5992449
 
@@ -17,6 +17,7 @@ Order: merge claude/list-bounded (done); build; pilot uncounted; pre-register as
 run, rows pushed as they land; §11 results, verdict with scope, plain prose for the owner; line doc; gate (CI not run); draft PR into claude/list-bounded.
 ## Resume
 
+2026-12-26 13:42 UTC: Set 1 running, rows pushed as they land (lab/want-message/rows/gestures.jsonl). Next: set 2 (ARMS=S,W,LA CELLS=NORMAL,TURN LINKS=r40,r150 RUNS=4 OUT=lab/want-message/rows/gestures-normal.jsonl), set 3 (ARMS=S,W CELLS=FLICK LINKS=r40,r40-thin RUNS=4 OUT=lab/want-message/rows/gestures-thin.jsonl), then gestures.py and §11.
 2026-12-26 13:13 UTC: Set 1 at 31/120 rows (13:13), ends ~14:15. Server's written tally misattributed when arms share a server (a left session ends inside the next visit): frames twice from page landings (gestures.py). Next sets 2, 3, §11.
 2026-12-26 13:02 UTC: Set 1 running (started 12:52, ~36 s a visit, 120 visits, rows pushed as they land in lab/want-message/rows/gestures.jsonl). Seen: W's server tally is one session's (W dials twice?): check sessions per visit in target/want-message/server-open-bound-cwnd-rank.log. Next sets 2, 3, then gestures.py, §11.
 2026-12-26 12:52 UTC: §10 pre-registered at 9920ce10d (amended ab5992449 before any counted row: WS withdrawn). Set 1 running since 12:53 (120 visits, ~100 min) → lab/want-message/rows/gestures.jsonl; push rows as they land. Next sets 2, 3 per §10, then summary, §11, line doc, PR.
