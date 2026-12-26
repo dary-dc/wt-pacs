@@ -3164,16 +3164,14 @@ mod tests {
 
     /// **A stream ranked after its first bytes are queued is sent at its rank**, as `Media::send` ranks a frame's
     /// stream after wtransport has queued its header at quinn's default: with the server's datagrams lost while 48
-    /// fill streams and then an ask are queued, the ask arrives whole before most fill streams have a byte.
+    /// fill streams and then an ask are queued, the ask arrives whole before most fill streams have a byte, through
+    /// a relay that forwards the server's datagrams at a fixed rate, as a path's bottleneck does.
     /// `docs/transport/evidence/ask-behind-fill-headers.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_stream_ranked_after_its_header_is_queued_is_sent_at_its_rank() {
         let fills = 48usize;
         let fx = Fixture::new(1);
-        // The evidence's controller: under `cubic-restart` slow start overflows this loopback relay, and the
-        // losses, not the rank, hold the ask. docs/transport/evidence/ask-behind-fill-headers.md.
-        let congestion = crate::transport::Congestion::Bbr;
-        let tuning = TransportTuning { send_window: Some(64 << 20), congestion, ..TransportTuning::default() };
+        let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
         let config = ServeConfig { raw_quic: true, tuning, ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
@@ -3190,6 +3188,18 @@ mod tests {
         back.connect(("127.0.0.1", port)).await.expect("relay upstream");
         let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let darkened = dark.clone();
+        let (queue, mut queued) = tokio::sync::mpsc::unbounded_channel::<(Vec<u8>, SocketAddr)>();
+        let bottleneck = front.clone();
+        // One datagram per 20 µs; unpaced, the window behind the ask lands with it. docs/transport/evidence/ask-behind-fill-headers.md.
+        let pacing = tokio::spawn(async move {
+            let mut next = tokio::time::Instant::now();
+            while let Some((datagram, to)) = queued.recv().await {
+                next = next.max(tokio::time::Instant::now());
+                tokio::time::sleep_until(next).await;
+                next += Duration::from_micros(20);
+                bottleneck.send_to(&datagram, to).await.ok();
+            }
+        });
         let relaying = tokio::spawn(async move {
             let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
             let mut client = None;
@@ -3201,7 +3211,7 @@ mod tests {
                     }
                     Ok(n) = back.recv(&mut down) => {
                         if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
-                            front.send_to(&down[..n], to).await.ok();
+                            queue.send((down[..n].to_vec(), to)).ok();
                         }
                     }
                 }
@@ -3243,6 +3253,7 @@ mod tests {
         assert!(begun < fills / 4, "{begun} of {fills} fill streams had bytes when the ask ended");
         drop(streams);
         relaying.abort();
+        pacing.abort();
     }
 
     /// A data request during a fill ends the fill and is then served.
