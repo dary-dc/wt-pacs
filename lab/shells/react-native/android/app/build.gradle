@@ -1,0 +1,44 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+react {
+    autolinkLibrariesWithApp()
+}
+
+// The plain shell's relay, page server, visits and constants (lab/page-whole/android); its activity is compiled, not declared.
+def plain = "../../../../page-whole/android/app/src/main/kotlin"
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+    namespace "net.wtpacs.rnshell"
+    defaultConfig {
+        applicationId "net.wtpacs.rnshell"
+        minSdkVersion 26
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+    }
+    sourceSets.main {
+        java.srcDir(plain)
+        // SITE: the page's tree and its transport file; LAB: the lab's scripts (../run.sh).
+        assets.srcDirs(System.getenv("SITE") ?: "site", System.getenv("LAB") ?: "lab")
+        jniLibs.srcDirs("jniLibs")
+    }
+    androidResources { noCompress += ["wasm"] }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            debuggable true
+        }
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
+    implementation("androidx.webkit:webkit:1.19.0-alpha04")
+}
