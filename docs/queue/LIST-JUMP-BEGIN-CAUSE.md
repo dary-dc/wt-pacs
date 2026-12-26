@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 20:34 UTC
-heartbeat: 2026-12-26 21:13 UTC
+heartbeat: 2026-12-26 21:22 UTC
 by: We7fGLQA
-outputs: claude/list-jump-begin 8456fe2c0
+outputs: claude/list-jump-begin, 49b87d215, PR 1031
 
 ## Resume
 
@@ -16,3 +16,11 @@ outputs: claude/list-jump-begin 8456fe2c0
 2026-12-26 20:34 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Branch `claude/list-jump-begin` at `49b87d215`, draft PR 1031 into `claude/list-bounded`; page `docs/design/evidence/list-jump-begin.md` (§1 line `fbffc5a69` and §2 protocol `09773e50f` were pushed before the first counted run; §3 protocol `8456fe2c0` before the repair's run).
+Found (measured, one 4-core container, headless Chromium, userspace relay 20 Mbit/s 170-packet queue, `bbr-bound`, 600 x 50 000 B, SMALL, r150 8 rounds): the page writes the message 2-6 ms after the gesture and the server reads it one way later (0 packets lost up). Then the walk holds it: A4 in a fill frame's stream open, waiting for the page's stream credit (8 of 8); LR in the bound's wait until the old want's bytes drain (7 of 8).
+Repair (lab server, `server.rs` `steps`): a message ends the bound's wait. It removes a `continue` and adds no flag. Its test fails with the `continue` restored. r150 jump 806 -> 269 ms, ratio 0.334 (0.297-0.636); r40 0.945 (0.743-1.485); the head is begun 0-1 ms after the read in every visit. The r150 gain is larger than predicted: an association with the relay's queue, whose cause is theory. The fill counted from the page's start tripped the pre-registered 10 % at r40 because of the opening's re-dials (another row's); counted from the first picture it is 11.5 s in both arms.
+No fix row for A4's wait: it comes from a fill with no bound using up the page's streams, and the list's bound removes it (LR waited for stream credit once, for 51 ms).
+`list-small-jump.md`'s "not explained" is corrected in place. Gate: it stops at its prerequisites here (no WASM build, nothing installed). Ran instead: server lib tests 234 passed, comment budget ok, line docs within size on the merged tree. CI does not run on PRs into this base.
+Not run: B, BURST, JUMP on `dbts_b1`, `cubic-restart`, a phone.
+For the owner, in plain words: your jump request reached the server on time and then sat there. Today's server was waiting for your browser to let it open one more stream. The proposed design's test server was waiting for older images to leave. The second wait is fixed: on the slow test link the jump now takes about a quarter of a second instead of eight tenths. The first wait goes away with the proposed design.
