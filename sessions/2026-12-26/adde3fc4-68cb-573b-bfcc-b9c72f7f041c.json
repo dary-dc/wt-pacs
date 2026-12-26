@@ -1,0 +1,28 @@
+{
+ "input": 50,
+ "read": 1731805,
+ "w5m": 0,
+ "w1h": 55609,
+ "out": 13016,
+ "requests": 26,
+ "side_requests": 0,
+ "start_load": 44338,
+ "peak_context": 85020,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.0518,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T18:22:05.310Z",
+ "through": "2026-12-26T18:25:37.032Z",
+ "session_id": "adde3fc4-68cb-573b-bfcc-b9c72f7f041c",
+ "line": "usage: 26 requests (0 subagent), read 1732k, write 0 5m + 56k 1h, input 50, output 13k, start load 44k, peak context 85k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.05 at list price, claude-opus-5-5, through 2026-12-26 18:25 UTC",
+ "branch": "claude/relay-first-picture",
+ "remote_session": "cse_01BSzJmwhLQRi11xhUNDeMtV",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
