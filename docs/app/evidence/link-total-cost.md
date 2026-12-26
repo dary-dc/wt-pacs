@@ -125,6 +125,9 @@ From the copies counted in `local-link-cost.md` §2:
 
 ## On a phone: the kit and the commands (pre-registered 2026-12-25, before any phone run)
 
+*Superseded 2026-12-26, before any phone run:* the sitting is §The S23 sitting below (its kit carries the journal, the
+app's own QUIC carrier and a resumable command). The kit and command here were never run on a phone.
+
 The kit is the workflow's artifact `link-total-cost-kit` (`lab/link-total-cost/kit.sh`): the shell's APK (no native
 code, so one APK for both ABIs), `series-server` and `loopback-relay` for `aarch64` and `x86_64`, the certificate the
 APK's transport file names by its hash (valid 13 days from the build), the series and `SHA256SUMS`. The frames are
@@ -141,6 +144,82 @@ the round's `wt` and its range, peak PSS, the UI thread and the renderer's main 
 read by `dumpsys battery` above 40 °C at a visit's start, or a visit that ran past 15 minutes is void and rerun once;
 a second void ends the sitting with what was counted. The phone's own WebView must be 159 or later for `shared`
 (read in `phone/device-arms.txt`); below it `shared` is a miss by name.
+
+## The S23 sitting (pre-registered 2026-12-26, before any phone run)
+
+Written by the session that built the kit, from the brief the app-routes session gave it (the decision and the arms
+are the brief's; the pass bar, the budget and the predictions are this section's). Pushed before the phone's run; its
+commit is cited in the result.
+
+| outcome | leads to |
+| --- | --- |
+| `ws`, the socket inside the phone, stays on the bar, decode off and on | the first version keeps it |
+| it does not | the port or the journal (the shared memory with few notices), whichever costs less in total |
+
+**The bar** (fixed here, `lab/link-total-cost/table.py`): `ws` stays on it when, with decode off and with decode on,
+both hold: its processor time a GiB over the fills' window is at most 1.10 × the page's own WebTransport's (`wt`; the
+median of each round's ratio to that round's `wt`), and its asked frame (the median over visits of each visit's median
+of 20 frames asked alone after 300 ms idle) is at most `wt`'s × 1.10, or + 1 ms where that is more. **The total** that
+names the leader otherwise: processor time a GiB with decode on, the lower of `port` and `journal`. `shared` (the ring
+notice by notice) is read and shown, not a candidate: the journal replaces it
+([`../../native/evidence/ring-fewer-notices.md`](../../native/evidence/ring-fewer-notices.md) §Verdict). Peak memory and
+each main thread are shown beside, not judged.
+
+**Arms and order.** `wt`, `ws`, `port`, `shared`, `journal`; 2 rounds; in each, decode off then on, the arms in the
+seeded order of §Order and counting; 1 GiB a visit. The series' server and the relay run on the phone itself; `port`,
+`shared` and `journal` use the app's own QUIC carrier (`lab/viewer-shell/android/carrier`), `ws` the relay. The server
+keeps its default controller (`bbr`). A first visit of 256 MiB over `wt` is not counted: a sitting's first visit
+found the sampler slow and opened its window before the app was seen (run 51858124745: its first two visits; run
+51829363867: its first), a miss by name.
+
+**Counted.** A visit counts unless it is a miss (`read.py`, `wakes.py`: an error, a failed or short fill, a byte not
+exact, fewer than 20 asks, the window opening before the app is seen), its battery read above 40 °C at its start, or it
+ran past 15 minutes. Under two counted rounds of `wt`, `ws`, `port` or `journal` in either decode: **not decided**, the
+missing ones named. Nothing is rerun inside the sitting.
+
+**Budget: 25 minutes with the screen on.** 21 visits. *Derived, not a phone's:* the emulator's 1 GiB visits ran 33–60 s
+(run 51887324138), about 15 minutes for 20; the phone's are not known. `BUDGET_S=1380`: no visit starts that the
+longest so far would carry past 23 minutes of the command; the same command again does what is left.
+
+**Wi-Fi only, no mobile data.** No frame leaves the phone; the command refuses to start while mobile data is on
+(`settings get global mobile_data`, and `mobile_data1`, `mobile_data2`). Wi-Fi on or off as it is; recorded in
+`device-arms.txt`.
+
+**Battery off the charger: not in this sitting.** The cable that carries adb charges the phone, and the level's 1 %
+is about the whole sitting's draw (*theory*); each visit's level and temperature are recorded, not judged.
+
+**Resumable.** A visit counts once its `visit.json` is written, and only then. If the cable comes out or the command
+stops, the same command again keeps the visits done, redoes the one cut and goes on; the app, the server and the relay
+are started afresh. Lost on a resume: the server's path samples before it (no verdict reads them).
+
+**Predictions** (*theory*, from the emulator's runs 51858124745 and 51887324138, ratios on one runner, not a phone's):
+
+* **Q1.** `ws`'s processor within the bar, decode off and on (emulator 0.95 and 0.96 × `wt`, run 51858124745 read by `table.py`). Refuted if above 1.10.
+* **Q2.** `ws`'s asked frame off the bar (emulator 23.6 ms against 19.9 decode off, 62 against 39 on): the relay's Rust
+  QUIC client under the server's `bbr` steps where the web view's client seldom does
+  ([`../../native/evidence/asked-frame-steps.md`](../../native/evidence/asked-frame-steps.md) §Verdict). So the
+  expected outcome is the second. Refuted if within.
+* **Q3.** `journal` under `port` in processor a GiB decode on (emulator 0.75 against 0.84 × `wt`): `journal` leads.
+  Refuted if `port` is lower.
+
+**Fixtures and limits.** One S23 (its own WebView: `shared` and `journal` need 159 or later, read in
+`device-arms.txt`; below it they fail as misses), on its cable, screen kept on; the series `dbts_a1`; two rounds, so a
+range of two. Its times are one phone's on one day, its heat included. No time from the dry run is a phone's.
+
+**The steps, for whoever holds the phone.**
+
+1. On a laptop with `adb`, `python3` and `openssl`: this branch at the kit's commit (the result names it), and the
+   kit, the artifact `links-phone-kit` of that run, unpacked to `./kit`: `gh run download RUN -n links-phone-kit -D kit`.
+2. The phone: developer options and USB debugging on, mobile data off, plugged in, the laptop allowed.
+3. The one command, from the repository's root:
+
+   ```bash
+   ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit aarch64
+   ```
+
+4. If it stops (the cable, a key, the budget): plug in again and run the same command.
+5. It prints the table and the outcome at the end; again at any time:
+   `python3 -I lab/link-total-cost/table.py phone kit/series/*.sbnd`. Bring back `phone/`.
 
 ## Setup runs (before the counted run)
 
@@ -283,7 +362,7 @@ run does not show it.
 **iOS, on the simulator: the scheme is within 1.2 × the loopback socket** (1.07 and 1.03): the two cost alike there.
 The page's own WebTransport is not an arm on iOS (§The arms), so the bar itself is not tested on iOS.
 
-What decides the open part: the kit on the S23 (§On a phone), whose ratios are a phone's; until then, no number here
+What decides the open part: the kit on the S23 (§The S23 sitting), whose ratios are a phone's; until then, no number here
 is quoted as a phone's.
 
 ## Defects found, and their action
@@ -366,7 +445,7 @@ Chromium's. The ring's remaining share is its one notice a write, which RING-FEW
 
 ## Owed
 
-* The kit on the S23 (§On a phone), from a run at or after `aeadd76c2` (the carrier off the main looper; `3ab256512` the ring fixed) (the kit of run 51829363867 carries the ring's
+* The kit on the S23 (§The S23 sitting; §On a phone superseded), from a run at or after `aeadd76c2` (the carrier off the main looper; `3ab256512` the ring fixed) (the kit of run 51829363867 carries the ring's
   defect). Nothing here ran on a phone.
 * Android's scheme carrier, if `port` and `shared` both fail the bar on the phone.
 * iOS's own WebTransport as an arm once a runner has iOS 26.4.

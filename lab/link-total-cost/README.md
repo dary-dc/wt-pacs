@@ -13,7 +13,9 @@ python3 -I lab/link-total-cost/read.py OUT SERIES.sbnd > rows.jsonl 2> verdict.j
 python3 -I lab/link-total-cost/wakes.py OUT SERIES.sbnd > wakes.jsonl 2> wakes-verdict.json   # main threads apart, posts, asks
 python3 -I lab/link-total-cost/losses.py OUT > losses.jsonl 2> losses-verdict.json  # each asked frame's losses at both ends
 CONGESTION_ROUNDS=5 lab/link-total-cost/android.sh KIT x86_64   # then `port` under the server's bbr and bbr-bound, OUT/congestion/
-python3 -B lab/link-total-cost/read_test.py && python3 -B lab/link-total-cost/wakes_test.py && python3 -B lab/link-total-cost/losses_test.py
+ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit aarch64   # the S23 sitting; again to resume
+python3 -I lab/link-total-cost/table.py OUT SERIES.sbnd                  # the verdict table and the pass bar
+python3 -B lab/link-total-cost/read_test.py && python3 -B lab/link-total-cost/wakes_test.py && python3 -B lab/link-total-cost/losses_test.py && python3 -B lab/link-total-cost/table_test.py
 ```
 
 The arm `journal` (`ARMS=`) is the shared memory with a wake only for a reader asleep:
@@ -22,3 +24,7 @@ The arm `journal` (`ARMS=`) is the shared memory with a wake only for a reader a
 
 The workflow `.github/workflows/link-total-cost.yml` runs all of it on a push to `claude/link-total-cost` (`[setup]`:
 one round of 256 MiB; `[android]` or `[ios]`: one system).
+
+The S23 sitting's kit and its dry run on an emulator from the kit alone: `.github/workflows/links-phone-kit.yml`, on a
+push to `claude/links-phone-kit`; its steps, bar and budget:
+[`docs/app/evidence/link-total-cost.md`](../../docs/app/evidence/link-total-cost.md) §The S23 sitting.
