@@ -1,0 +1,13 @@
+--- a/lab/app-painter/src/whole.rs
++++ b/lab/app-painter/src/whole.rs
+@@ -363,9 +363,7 @@
+                 Some(Ask::View(i)) => {
+                     pending.insert(i);
+                     if let Some(s) = vs.as_mut() {
+-                        if let Err(e) = s.ask(i).await {
+-                            (vs = None, note(format!("view ended: {e:#}"))).1
+-                        }
++                        s.ask(i).await?;
+                     }
+                 }
+                 Some(Ask::ExactSeries(spec)) => {

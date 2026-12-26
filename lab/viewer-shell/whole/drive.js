@@ -91,7 +91,8 @@ const panel = () => $("bar").classList.add("shown");
 
 async function filled() {
   const t0 = performance.now();
-  const done = await until(() => log().some((m) => m.kind === "progress") && /fill \d+ ms|on demand/.test($("status").textContent), 300_000);
+  const ended = () => log().some((m) => m.way === "received" && m.kind === "failed");
+  const done = await until(() => ended() || (log().some((m) => m.kind === "progress") && /fill \d+ ms|on demand/.test($("status").textContent)), 300_000);
   return { done, waitedMs: Math.round(performance.now() - t0), status: $("status").textContent };
 }
 
@@ -113,8 +114,11 @@ async function mark(name, record) {
 }
 
 if (q.get("drive") === "1") {
-  // The network change's visit: the host is told once the first frame has landed, and turns Wi-Fi off.
-  if (q.has("change") && await until(() => /received [1-9]/.test($("status").textContent), 120_000)) app({ mark: "filling" });
+  // The network change's and the server's end's visits: the host is told once the first frame has landed, and turns Wi-Fi off
+  // or ends the view's server.
+  if ((q.has("change") || q.has("ended")) && await until(() => /received [1-9]/.test($("status").textContent), 120_000)) app({ mark: "filling" });
+  // The server's end: slices the fill has not reached are asked, the last first, one each 50 ms, so an ask meets the ended session.
+  if (q.has("ended")) for (let k = 0, n = Number($("slice").max) + 1; k < 40; k++) (jump(n - 1 - k), await sleep(50));
   const fill = await filled();
   const n = Number($("slice").max) + 1;
   const steps = [];
