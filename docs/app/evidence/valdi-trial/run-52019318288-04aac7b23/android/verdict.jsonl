@@ -1,0 +1,8 @@
+{"system":"android","check":"read-back","file":"paint-1-0.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"slider","applied":1,"paintedSlices":1,"last":0}
+{"system":"android","check":"painter touch","rows":0,"on":[],"pointers":0}
+{"system":"android","check":"leave and return","viewsCreated":1,"outOfWindow":0,"detachedWithSurface":0,"attached":1,"attachFailed":[],"paintFailed":0}
+{"system":"android","check":"rotation","asked":[],"refused":[],"sizes":["788x788"]}
+{"system":"android","check":"threads","view created":["main"],"slice applied":["main"],"view in window":["main"],"surface created":["main"],"surface changed":["main"],"attached":["painter"],"painted":["painter"]}
+{"system":"android","check":"renderer","renderer":"SwiftShader Device (Subzero) (Vulkan, SwiftShader driver )","format":"Rgba8Unorm"}
+{"system":"android","check":"screen","error":"no screenshot, kept paint or placement"}

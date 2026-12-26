@@ -24,6 +24,8 @@ at() {
   for _ in 1 2 3 4 5; do
     adb shell uiautomator dump /sdcard/ui.xml > /dev/null && adb shell cat /sdcard/ui.xml > "$OUT/ui.xml" &&
       python3 "$HERE/../at.py" android "$@" < "$OUT/ui.xml" && return
+    # The emulator's own "System UI isn't responding" dialog, seen once over the app: wait it out.
+    w=$(python3 "$HERE/../at.py" android Wait < "$OUT/ui.xml" 2> /dev/null) && adb shell input tap $w
     sleep 2
   done
   return 1

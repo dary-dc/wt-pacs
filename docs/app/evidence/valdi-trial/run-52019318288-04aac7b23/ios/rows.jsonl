@@ -1,0 +1,83 @@
+{"detail":{"on":"main","view":4473120832},"event":"view created","ms":1.672042,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","slice":0},"event":"slice applied","ms":3.706667,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4473120832},"event":"view in window","ms":4.236041999999999,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"on":"main","screenHeight":300,"screenWidth":300,"screenX":51,"screenY":208,"width":900},"event":"layout","ms":4.481458,"thread":"ThreadId(1)"}
+{"detail":{"format":"Bgra8Unorm","height":900,"renderer":"Apple iOS simulator GPU (Metal,  )","width":900},"event":"attached","ms":2587.9471249999997,"thread":"painter"}
+{"detail":{"height":900,"kept":{"file":"paint-1-0.rgba","from":"surface"},"slice":0,"width":900},"event":"painted","ms":2646.671583,"thread":"painter"}
+{"detail":{"height":900,"slice":0,"width":900},"event":"painted","ms":2654.32325,"thread":"painter"}
+{"detail":{"on":"main","slice":1},"event":"slice applied","ms":37375.916957999994,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-1.rgba","from":"surface"},"slice":1,"width":900},"event":"painted","ms":37417.397833,"thread":"painter"}
+{"detail":{"on":"main","slice":2},"event":"slice applied","ms":37471.860792,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-2.rgba","from":"surface"},"slice":2,"width":900},"event":"painted","ms":37540.130832999996,"thread":"painter"}
+{"detail":{"on":"main","slice":3},"event":"slice applied","ms":37701.356542,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-3.rgba","from":"surface"},"slice":3,"width":900},"event":"painted","ms":37721.03975,"thread":"painter"}
+{"detail":{"on":"main","slice":4},"event":"slice applied","ms":37812.470833,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-4.rgba","from":"surface"},"slice":4,"width":900},"event":"painted","ms":37826.826042,"thread":"painter"}
+{"detail":{"on":"main","slice":5},"event":"slice applied","ms":37918.2285,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-5.rgba","from":"surface"},"slice":5,"width":900},"event":"painted","ms":37930.928167,"thread":"painter"}
+{"detail":{"on":"main","slice":6},"event":"slice applied","ms":38040.87425,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-6.rgba","from":"surface"},"slice":6,"width":900},"event":"painted","ms":38054.822958000004,"thread":"painter"}
+{"detail":{"on":"main","slice":7},"event":"slice applied","ms":38152.91175,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-7.rgba","from":"surface"},"slice":7,"width":900},"event":"painted","ms":38166.44275,"thread":"painter"}
+{"detail":{"on":"main","slice":8},"event":"slice applied","ms":38332.60725,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-8.rgba","from":"surface"},"slice":8,"width":900},"event":"painted","ms":38343.831833000004,"thread":"painter"}
+{"detail":{"on":"main","slice":10},"event":"slice applied","ms":38512.789667,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-10.rgba","from":"surface"},"slice":10,"width":900},"event":"painted","ms":38523.429208,"thread":"painter"}
+{"detail":{"on":"main","slice":11},"event":"slice applied","ms":38683.07,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-11.rgba","from":"surface"},"slice":11,"width":900},"event":"painted","ms":38693.678792,"thread":"painter"}
+{"detail":{"on":"main","slice":12},"event":"slice applied","ms":38863.395,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"kept":{"file":"paint-1-12.rgba","from":"surface"},"slice":12,"width":900},"event":"painted","ms":38878.624707999996,"thread":"painter"}
+{"detail":{"on":"main","slice":13},"event":"slice applied","ms":38971.940208,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":13,"width":900},"event":"painted","ms":38973.816917000004,"thread":"painter"}
+{"detail":{"on":"main","slice":14},"event":"slice applied","ms":39092.870708,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":14,"width":900},"event":"painted","ms":39094.267083,"thread":"painter"}
+{"detail":{"on":"main","slice":15},"event":"slice applied","ms":39202.633125,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":15,"width":900},"event":"painted","ms":39205.188417000005,"thread":"painter"}
+{"detail":{"on":"main","slice":16},"event":"slice applied","ms":39337.753833,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":16,"width":900},"event":"painted","ms":39340.020458,"thread":"painter"}
+{"detail":{"on":"main","slice":17},"event":"slice applied","ms":39445.577542,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":17,"width":900},"event":"painted","ms":39448.134125000004,"thread":"painter"}
+{"detail":{"on":"main","slice":18},"event":"slice applied","ms":39562.504167,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":18,"width":900},"event":"painted","ms":39565.067125,"thread":"painter"}
+{"detail":{"on":"main","slice":19},"event":"slice applied","ms":39746.108958,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":19,"width":900},"event":"painted","ms":39748.833957999996,"thread":"painter"}
+{"detail":{"on":"main","slice":20},"event":"slice applied","ms":40014.705542,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":20,"width":900},"event":"painted","ms":40053.559583,"thread":"painter"}
+{"detail":{"on":"main","slice":21},"event":"slice applied","ms":40195.958374999995,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":21,"width":900},"event":"painted","ms":40198.539292,"thread":"painter"}
+{"detail":{"on":"main","slice":23},"event":"slice applied","ms":40332.449250000005,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":23,"width":900},"event":"painted","ms":40334.166000000005,"thread":"painter"}
+{"detail":{"on":"main","slice":24},"event":"slice applied","ms":40437.959042,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":24,"width":900},"event":"painted","ms":40440.31675,"thread":"painter"}
+{"detail":{"on":"main","slice":25},"event":"slice applied","ms":40533.812957999995,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":25,"width":900},"event":"painted","ms":40535.957792,"thread":"painter"}
+{"detail":{"on":"main","slice":26},"event":"slice applied","ms":40649.128249999994,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":26,"width":900},"event":"painted","ms":40654.157374999995,"thread":"painter"}
+{"detail":{"on":"main","slice":27},"event":"slice applied","ms":40783.825375,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":27,"width":900},"event":"painted","ms":40786.026,"thread":"painter"}
+{"detail":{"on":"main","slice":28},"event":"slice applied","ms":40953.193583,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":28,"width":900},"event":"painted","ms":40956.665917000006,"thread":"painter"}
+{"detail":{"on":"main","slice":29},"event":"slice applied","ms":41019.752292,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":29,"width":900},"event":"painted","ms":41023.540792,"thread":"painter"}
+{"detail":{"on":"main","slice":30},"event":"slice applied","ms":41172.328625,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":30,"width":900},"event":"painted","ms":41180.605042,"thread":"painter"}
+{"detail":{"on":"main","slice":31},"event":"slice applied","ms":41355.543458,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"slice":31,"width":900},"event":"painted","ms":41357.947042,"thread":"painter"}
+{"detail":{"on":"main","phase":"began","pointers":1,"x":150,"y":150},"event":"touch","ms":51832.706042,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","phase":"ended","pointers":1,"x":210,"y":180},"event":"touch","ms":53034.697833000006,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4473120832},"event":"view out of window","ms":56968.686333,"thread":"ThreadId(1)"}
+{"detail":{"had_surface":true},"event":"detached","ms":56969.699499999995,"thread":"painter"}
+{"detail":{"on":"main","slice":0},"event":"slice applied","ms":56978.113958,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4473120832},"event":"view freed","ms":56980.173792,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4542414848},"event":"view created","ms":65629.27583299999,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","slice":31},"event":"slice applied","ms":65630.78525,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4542414848},"event":"view in window","ms":65631.702917,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"on":"main","screenHeight":300,"screenWidth":300,"screenX":51,"screenY":208,"width":900},"event":"layout","ms":65632.023542,"thread":"ThreadId(1)"}
+{"detail":{"format":"Bgra8Unorm","height":900,"renderer":"Apple iOS simulator GPU (Metal,  )","width":900},"event":"attached","ms":65781.73516699999,"thread":"painter"}
+{"detail":{"height":900,"kept":{"file":"paint-2-31.rgba","from":"surface"},"slice":31,"width":900},"event":"painted","ms":65826.543375,"thread":"painter"}
+{"detail":{"height":900,"slice":31,"width":900},"event":"painted","ms":65831.88716700001,"thread":"painter"}
+{"detail":{"landscape":true,"on":"main"},"event":"orientation asked","ms":70997.05625,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"on":"main","screenHeight":300,"screenWidth":300,"screenX":287,"screenY":208,"width":900},"event":"layout","ms":72021.80124999999,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"width":900},"event":"resized","ms":72087.22691699999,"thread":"painter"}
+{"detail":{"height":900,"slice":31,"width":900},"event":"painted","ms":72120.575583,"thread":"painter"}
+{"detail":{"height":900,"slice":31,"width":900},"event":"painted","ms":72137.880917,"thread":"painter"}

@@ -1,0 +1,8 @@
+{"detail":{"on":"main","view":214100381},"event":"view created","ms":0.435049,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","slice":0},"event":"slice applied","ms":16.71567,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":214100381},"event":"view in window","ms":17.294463,"thread":"ThreadId(1)"}
+{"detail":{"on":"main"},"event":"surface created","ms":30.731728999999998,"thread":"ThreadId(1)"}
+{"detail":{"height":788,"on":"main","screenX":146,"screenY":676,"width":788},"event":"surface changed","ms":30.955863,"thread":"ThreadId(1)"}
+{"detail":{"format":"Rgba8Unorm","height":788,"renderer":"SwiftShader Device (Subzero) (Vulkan, SwiftShader driver )","width":788},"event":"attached","ms":1316.3843370000002,"thread":"painter"}
+{"detail":{"height":788,"kept":{"file":"paint-1-0.rgba","from":"surface"},"slice":0,"width":788},"event":"painted","ms":1425.849998,"thread":"painter"}
+{"detail":{"height":788,"slice":0,"width":788},"event":"painted","ms":1430.799081,"thread":"painter"}
