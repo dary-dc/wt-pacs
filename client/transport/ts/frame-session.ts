@@ -104,8 +104,8 @@ export abstract class FrameSession {
   private fill: Fill | null = null;
   /** Lab only: frames whose head is read and whose body is not. docs/transport/evidence/want-on-the-wire.md */
   readonly arriving = new Set<number>();
-  /** Lab only: a frame whose stream the server reset after its head arrived: not landed, owed again by the next want. */
-  notLanded: (frameIndex: number) => void = () => {};
+  /** Lab only: a frame whose stream the server reset after its head arrived: not landed, owed again by the next want. Unset, the fill keeps it owed. */
+  notLanded?: (frameIndex: number) => void;
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   private lastByteAt = 0;
   private reads = 0;
@@ -243,7 +243,7 @@ export abstract class FrameSession {
       }
     } catch {
       // A reset after the head: the frame neither landed nor is it lost. docs/transport/evidence/write-ahead.md §7 item 11
-      if (this.arriving.delete(headed) && !this.waiters.has(headed)) {
+      if (this.notLanded && this.arriving.delete(headed) && !this.waiters.has(headed)) {
         this.fill?.pending.delete(headed);
         this.notLanded(headed);
       }
