@@ -4,6 +4,18 @@ heartbeat: 2026-12-26 08:06 UTC
 by: AyVgBmJh
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of `claude/reconnect-move-by-case` at e7ea56ac5 (PR 968), §Reviews for a measurement and for code.
+1. Page before the run: the protocol commits (85b270efd, 929c1bea2, 419da1416) are ancestors of 773c7936c, the counted
+   run's head, and the run's created_at is after them; the run's rows are those the page names (kinds, 15 rounds, arms).
+2. Recompute: an independent reader of the committed raw rows gives each kind x cycle's paired difference, against §9.
+3. Page arm: the run's log and the harness show `claude/page-dials-at-change` (a115ef76b) merged into the page build.
+4. Interleaving: the rows' order is the seeded shuffle across arms and cycles, not blocks.
+5. Arms at their best: the two in-a-fill gaps (back +0.20, both -0.42) read for a cause in the harness, not the arm.
+6. §7 corrections checked at the cited lines; harness tests run, one mutant each redone; nothing outside the brief.
+7. Line-doc size on a scratch merge into the PR's base. Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-26 08:06 UTC: claimed. Next: the brief.
