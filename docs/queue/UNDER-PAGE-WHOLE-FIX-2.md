@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 00:13 UTC
-heartbeat: 2026-12-26 00:22 UTC
+heartbeat: 2026-12-26 00:23 UTC
 by: goHfhcHP
-outputs: claude/under-page-whole-fix-2 88fe143dc
+outputs: claude/under-page-whole-fix-2 88fe143dc, draft PR 947, CI 51870236459
 
 ## Resume
 
+2026-12-26 00:23 UTC: Draft PR 947 (into claude/under-page-whole-fix) at 88fe143dc; CI 51870236459 running; gate stopped at prerequisites (no WASM build here), log committed; next: read the run's android verdict.json, commit rows under docs/native/evidence/under-page-whole/, results, line doc, append the dial-holds-the-view fix row
 2026-12-26 00:22 UTC: Fix and visit pushed (a9fccb026 protocol, 88fe143dc code) on claude/under-page-whole-fix-2; next: CI under-page-whole-fix-2 run, read its android verdict; then results, PR, line doc
 2026-12-26 00:13 UTC: claimed. Next: the brief.
 
