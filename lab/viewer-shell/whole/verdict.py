@@ -155,10 +155,10 @@ def restart(row):
     end = ch["serverEndMs"] - state["connectedEpochMs"]
     up = ch.get("serverUpMs", ch["serverEndMs"]) - state["connectedEpochMs"]
     sessions = state.get("sessions") or []
-    heard = min((t for t, what in sessions if t > end and what.startswith("view ended")), default=None)
+    heard, why = min(((t, what) for t, what in sessions if t > end and what.startswith("view ended")), default=(None, None))
     heard_ms = None if heard is None else round(heard - end)
     return {"endAtMs": round(end), "upAtMs": round(up), "heardMs": heard_ms, "fillMs": state["fillMs"], "sessions": sessions,
-            "endedBy": None if heard is None else "close" if heard < up else "reset",
+            "endedBy": why and why.removeprefix("view ended: ").removeprefix("connection lost: "),
             "failed": state["failed"], "ended": state["ended"],
             "ok": heard is not None and heard - up <= 1000 and state["fillMs"] is not None and state["fillMs"] - up <= 5000
                   and not state["failed"] and state["ended"] is None}

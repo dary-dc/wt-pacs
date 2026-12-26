@@ -279,8 +279,9 @@ above (`random.Random("restart-<round>")`):
 * `killed-gap`: the gap run's arm, kept as the control.
 * `restarted-gap`: the server ended by SIGTERM once the first frame has landed, the new server started 2 s later.
 
-*Checks:* `verdict.py` `restart` as above; it now also reports `endedBy`: `close` when the session ended before
-the new server's start, `reset` after it. A lost close cannot be forced on loopback, so a `restarted-gap` round whose close is heard is reported,
+*Checks:* `verdict.py` `restart` as above; it now also reports `endedBy`, the native client's own reason for the
+session's end (`closed by peer`, `reset by peer`, `timed out`; first written at `719339d7f` as a time against `serverUpMs`,
+which mislabels `killed`'s resets, and changed to the reason before any row was read; the checks are unchanged). A lost close cannot be forced on loopback, so a `restarted-gap` round whose close is heard is reported,
 not judged; only a round whose close is lost counts toward *Yes* or *No*. Each restarted server's log read per process.
 
 *Predictions (theory):* on loopback the close is heard in every `restarted-gap` round (the session ends within the
