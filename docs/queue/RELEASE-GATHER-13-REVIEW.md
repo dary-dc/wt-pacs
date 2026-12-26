@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 16:26 UTC
-heartbeat: 2026-12-26 16:37 UTC
+heartbeat: 2026-12-26 16:44 UTC
 by: 4Z9PEeLH
-outputs: (none yet)
+outputs: review of claude/release-gather-13 af62f4ee5, PR 999: not ready, B1; findings af0c9fe28; fix row RELEASE-GATHER-13-FIX appended
 
 ## Plan
 
@@ -23,3 +23,12 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-26 16:26 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind, one blocker. PR 999 (`claude/release-gather-13` at `af62f4ee5`, draft into `claude/release-v0`) reviewed; not merged, not ready.
+History as the brief asks: each merge's second parent is its named commit (979 `10d57a15f`, 992 `db9ba4fe2`, 991 `89ff64769`, 986 `1a96ec486`, 987 `1e09c1d15`, 917 `dc9d70a05`), each PR's head too.
+979 wholly back: against `10d57a15f`, every line 979 adds is in the tip or traced (budget trim, #921's removed key, minors, line docs); the other differences are #921's and #924's.
+Conflicts only where merge-tree names them; every side's lines kept, no default or result changed. Minors' two numbers match SERVER-CPUS-BY-LOAD-REVIEW m3 and m5. Nothing of 959 or clean-ups-of-three in the tree.
+Reruns (measured, 4-core cloud container): cargo tests (native-client, series-server with and without telemetry), the 30 client tests, budget, line-doc sizes pass; both mutants fail 2 checks each. CI run 51972206087 green on `af62f4ee5`. TS contract suites not run here (no npm install).
+B1 (measured): "a refused re-dial reads once and dials the new pair" fails at random since 979: 14 of 124 suite runs under load at the tip, 1 of 7 one at a time; 0 of 44 at `e26bc7383`; 0 of 48 with `resume`'s `if (wait > 0)` guard off, interleaved. Cause (theory): the test's 1 ms `redialMs` lets the next dial start before the unawaited transport-file read lands; product behaviour unchanged.
+Fix row RELEASE-GATHER-13-FIX and its review appended. Findings: docs/queue/RELEASE-GATHER-13-REVIEW/findings.md (af0c9fe28).
+For the owner: the batch holds exactly the six reviewed changes, joined without changing any setting or measured number, and the held-back reconnect change is fully back. One of its tests passes or fails depending on how busy the machine is, so CI could go red for no real fault; a small fix row is queued, and the batch is ready once its review passes.
