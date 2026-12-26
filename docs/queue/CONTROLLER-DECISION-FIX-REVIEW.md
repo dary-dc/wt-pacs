@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 03:47 UTC
-heartbeat: 2026-12-26 03:47 UTC
+heartbeat: 2026-12-26 03:49 UTC
 by: Wi7KvKj7
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Ends "ready to merge: claude/controller-decision, <commit>" or fix rows appended
 
 ## Resume
 
+2026-12-26 03:49 UTC: page diff 4b061a6d6..f3b0c56d9 and PR 955 a00a8d076..b7ebe7a2f read: every hunk maps to B1,B2,m1-m4; figures recomputed (3.05 s; AB/A inverses 2.6-3.7, 1.5-1.7; 8 of 12; Fig.6 187 pkts 21.8); quotes re-read at PR comment and gist. Next: link check, line-doc size on merge into controllers-by-spec, gate --brief, findings.md
 2026-12-26 03:47 UTC: claimed. Next: the brief.
 
 ## Result
