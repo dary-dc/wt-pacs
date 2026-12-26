@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 14:56 UTC
-heartbeat: 2026-12-26 16:14 UTC
+heartbeat: 2026-12-26 16:33 UTC
 by: rGoUAxSW
-outputs: claude/page-whole-phone-kit 80228d518, PR 1000
+outputs: claude/page-whole-phone-kit 35379e6c1, PR 1000
 
 ## Resume
 
@@ -16,3 +16,12 @@ outputs: claude/page-whole-phone-kit 80228d518, PR 1000
 2026-12-26 14:56 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/page-whole-phone-kit` 35379e6c1, draft PR 1000 into `claude/page-whole-android`.
+Protocol pre-registered at 5179eac59 (`docs/app/evidence/page-whole-phone-cost.md`) before the dry run: four arms on one server and one Wi-Fi (the app with our Rust QUIC in its own process; the same shell on the web view's own WebTransport; Chrome; Compose), theory and the bounds that refute route A (a kill; above 2.5 x Compose; above 1.5 x Chrome).
+Kit: `lab/page-whole/cost/run.sh` (one command), `visits.py` (each visit proves its arm or is void) with 10 tests, each mutated; `libs.sh` (arm64-v8a and x86_64, every LOAD aligned 0x4000); `series-server` logs each session's peer and ALPN (tested, mutated).
+Emulator dry run 51972366658 (measured, behaviour only, 2 rounds): 8 of 8 visits counted; both mutants void (relay on the laptop: lines 2-4; another network: line 2). (a)/(b) PSS peak 1.015 x, (a)/(c) 0.94 x, (a)/(d) 1.79 x: theory holds, decides nothing (an emulator). Bytes: (a) 1.07-1.12 x over Wi-Fi plus 1.03-1.04 x over loopback (each frame crosses the device twice).
+Brief corrected: the web view's WebTransport also holds a UDP socket in the app's process (source and measured); the proof uses the server's ALPN and the relay.
+Found: (a)'s first picture 0.8-1.0 s behind (b); RELAY-FIRST-PICTURE-CAUSE and its review appended.
+Gate: `scripts/gate.sh` stops at its prerequisites here (no wasm-pack, not installed); server transport tests 128 pass; CI's gate did not run (PR not into the release).
+Owner: the S23 run with this kit (about 20 minutes and 2.3 GB on the laptop's Wi-Fi, derived) needs Compose's arm64 APK built.
