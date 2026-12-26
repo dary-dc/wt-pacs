@@ -1,0 +1,279 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=280762630846
+2863	dial	-	-	conn=0 socket=0 src=10.0.2.16@net101 bound=10.0.2.16@net101
+16764	handshake	-	-	conn=0 1rtt
+16216	answered	-	-	socket=0
+1016770	due	0	-	-
+17941	ask	0	-	conn=0
+25552	first_byte	0	-	-
+135525	half	0	304671	-
+271060	last_byte	0	607240	-
+1000778	cpu	-	-	us=91690
+2016770	due	1	-	-
+1018384	ask	1	-	conn=0
+1019770	first_byte	1	-	-
+1117591	half	1	303876	-
+1246041	last_byte	1	607240	-
+2000719	cpu	-	-	us=32391
+3016770	due	2	-	-
+2018483	ask	2	-	conn=0
+2019761	first_byte	2	-	-
+2118837	half	2	305284	-
+2246108	last_byte	2	607240	-
+3001176	cpu	-	-	us=35390
+4016770	due	3	-	-
+3017593	ask	3	-	conn=0
+3018876	first_byte	3	-	-
+3116147	half	3	305290	-
+3244463	last_byte	3	607240	-
+4000615	cpu	-	-	us=31892
+5016770	due	4	-	-
+4018115	ask	4	-	conn=0
+4019322	first_byte	4	-	-
+4117151	half	4	305290	-
+4244968	last_byte	4	607240	-
+5001251	cpu	-	-	us=35527
+6016770	due	5	-	-
+5017659	ask	5	-	conn=0
+5018700	first_byte	5	-	-
+5116901	half	5	303870	-
+5244723	last_byte	5	607240	-
+6000620	cpu	-	-	us=33773
+7016770	due	6	-	-
+6018340	ask	6	-	conn=0
+6019598	first_byte	6	-	-
+6117364	half	6	303864	-
+6245288	last_byte	6	607240	-
+7000561	cpu	-	-	us=36051
+8016770	due	7	-	-
+7017915	ask	7	-	conn=0
+7019257	first_byte	7	-	-
+7116156	half	7	305290	-
+7245402	last_byte	7	607240	-
+7907743	switch	-	-	'/data/local/tmp/cut' '/data/local/tmp/cuts.txt' 'now' 'sh' '-c' 'for t in iptables ip6tables; do $t -w -I OUTPUT -o wlan0 -j DROP && $t -w -I INPUT -i wlan0 -j DROP; done'
+7938303	switch_exit	-	-	exit status: 0
+8000503	cpu	-	-	us=34485
+9016770	due	8	-	-
+8018069	ask	8	-	conn=0
+8018183	send_error	-	-	socket=0 Operation not permitted (os error 1)
+8070183	send_error	-	-	socket=0 Operation not permitted (os error 1)
+8070190	send_error	-	-	socket=0 Operation not permitted (os error 1)
+8173117	send_error	-	-	socket=0 Operation not permitted (os error 1)
+8173124	send_error	-	-	socket=0 Operation not permitted (os error 1)
+8377005	send_error	-	-	socket=0 Operation not permitted (os error 1)
+8377011	send_error	-	-	socket=0 Operation not permitted (os error 1)
+8783147	send_error	-	-	socket=0 Operation not permitted (os error 1)
+8783152	send_error	-	-	socket=0 Operation not permitted (os error 1)
+9001365	cpu	-	-	us=10121
+10016770	due	9	-	-
+9017877	ask	9	-	conn=0
+9018030	send_error	-	-	socket=0 Operation not permitted (os error 1)
+9828654	send_error	-	-	socket=0 Operation not permitted (os error 1)
+9828665	send_error	-	-	socket=0 Operation not permitted (os error 1)
+10000439	cpu	-	-	us=10036
+11016770	due	10	-	-
+10017940	ask	10	-	conn=0
+10018315	send_error	-	-	socket=0 Operation not permitted (os error 1)
+11000815	cpu	-	-	us=9580
+12016770	due	11	-	-
+11018449	ask	11	-	conn=0
+11018567	send_error	-	-	socket=0 Operation not permitted (os error 1)
+12000780	cpu	-	-	us=9124
+13016770	due	12	-	-
+12018223	ask	12	-	conn=0
+12018397	send_error	-	-	socket=0 Operation not permitted (os error 1)
+13000677	cpu	-	-	us=10906
+14016770	due	13	-	-
+13018088	ask	13	-	conn=0
+13018216	send_error	-	-	socket=0 Operation not permitted (os error 1)
+14001355	cpu	-	-	us=10733
+15016770	due	14	-	-
+14017770	ask	14	-	conn=0
+14017898	send_error	-	-	socket=0 Operation not permitted (os error 1)
+15000846	cpu	-	-	us=10084
+16016770	due	15	-	-
+15018367	ask	15	-	conn=0
+15018485	send_error	-	-	socket=0 Operation not permitted (os error 1)
+16000969	cpu	-	-	us=8868
+17016770	due	16	-	-
+16018397	ask	16	-	conn=0
+16018517	send_error	-	-	socket=0 Operation not permitted (os error 1)
+17001418	cpu	-	-	us=9909
+18016770	due	17	-	-
+17017779	ask	17	-	conn=0
+17017867	send_error	-	-	socket=0 Operation not permitted (os error 1)
+18000498	cpu	-	-	us=9119
+19016770	due	18	-	-
+18018036	ask	18	-	conn=0
+18018135	send_error	-	-	socket=0 Operation not permitted (os error 1)
+19000796	cpu	-	-	us=10448
+20016770	due	19	-	-
+19018366	ask	19	-	conn=0
+19018742	send_error	-	-	socket=0 Operation not permitted (os error 1)
+20000741	cpu	-	-	us=9876
+21016770	due	20	-	-
+20018264	ask	20	-	conn=0
+20018400	send_error	-	-	socket=0 Operation not permitted (os error 1)
+21000492	cpu	-	-	us=10310
+22016770	due	21	-	-
+21017971	ask	21	-	conn=0
+21018261	send_error	-	-	socket=0 Operation not permitted (os error 1)
+22001257	cpu	-	-	us=9607
+23016770	due	22	-	-
+22017976	ask	22	-	conn=0
+22018090	send_error	-	-	socket=0 Operation not permitted (os error 1)
+23000453	cpu	-	-	us=10114
+24016770	due	23	-	-
+23017921	ask	23	-	conn=0
+23018014	send_error	-	-	socket=0 Operation not permitted (os error 1)
+24001420	cpu	-	-	us=8863
+25016770	due	24	-	-
+24017820	ask	24	-	conn=0
+24017925	send_error	-	-	socket=0 Operation not permitted (os error 1)
+25001225	cpu	-	-	us=11071
+26016770	due	25	-	-
+25017755	ask	25	-	conn=0
+25017822	send_error	-	-	socket=0 Operation not permitted (os error 1)
+26000682	cpu	-	-	us=9555
+27016770	due	26	-	-
+26017977	ask	26	-	conn=0
+26018065	send_error	-	-	socket=0 Operation not permitted (os error 1)
+27000989	cpu	-	-	us=10519
+28016770	due	27	-	-
+27017728	ask	27	-	conn=0
+27018043	send_error	-	-	socket=0 Operation not permitted (os error 1)
+27908264	switch	-	-	'/data/local/tmp/cut' '/data/local/tmp/cuts.txt' 'now' 'sh' '-c' 'for t in iptables ip6tables; do $t -w -D OUTPUT -o wlan0 -j DROP; $t -w -D INPUT -i wlan0 -j DROP; done; true'
+27938176	switch_exit	-	-	exit status: 0
+28000523	cpu	-	-	us=11853
+29016770	due	28	-	-
+28017915	ask	28	-	conn=0
+28020920	first_byte	8	-	-
+28121892	half	8	305284	-
+28249216	last_byte	8	607240	-
+28249231	first_byte	9	-	-
+28377069	half	9	304320	-
+28505588	last_byte	9	607240	-
+28505598	first_byte	10	-	-
+28632871	half	10	306168	-
+28760760	last_byte	10	607240	-
+28760771	first_byte	11	-	-
+28888052	half	11	305184	-
+29000866	cpu	-	-	us=115839
+29015261	last_byte	11	607240	-
+29015269	first_byte	12	-	-
+30016770	due	29	-	-
+29017474	ask	29	-	conn=0
+29144385	half	12	305616	-
+29272282	last_byte	12	607240	-
+29272304	first_byte	13	-	-
+29398976	half	13	306052	-
+29528053	last_byte	13	607240	-
+29528061	first_byte	14	-	-
+29655352	half	14	306488	-
+29783339	last_byte	14	607240	-
+29783348	first_byte	15	-	-
+29910447	half	15	304086	-
+30000506	cpu	-	-	us=114287
+31016770	due	30	-	-
+30018064	ask	30	-	conn=0
+30038436	last_byte	15	607240	-
+30038443	first_byte	16	-	-
+30166245	half	16	304291	-
+30294187	last_byte	16	607240	-
+30294195	first_byte	17	-	-
+30422066	half	17	304280	-
+30550047	last_byte	17	607240	-
+30550055	first_byte	18	-	-
+30677759	half	18	304271	-
+30805887	last_byte	18	607240	-
+30805896	first_byte	19	-	-
+30933551	half	19	304268	-
+31000390	cpu	-	-	us=126917
+32016770	due	31	-	-
+31017575	ask	31	-	conn=0
+31061461	last_byte	19	607240	-
+31061468	first_byte	20	-	-
+31189313	half	20	304259	-
+31317187	last_byte	20	607240	-
+31317196	first_byte	21	-	-
+31445174	half	21	304256	-
+31572975	last_byte	21	607240	-
+31572983	first_byte	22	-	-
+31700922	half	22	304247	-
+31828823	last_byte	22	607240	-
+31828831	first_byte	23	-	-
+31956636	half	23	304244	-
+32000831	cpu	-	-	us=123790
+33016770	due	32	-	-
+32017588	ask	32	-	conn=0
+32084546	last_byte	23	607240	-
+32084554	first_byte	24	-	-
+32212407	half	24	304241	-
+32340904	last_byte	24	607240	-
+32340912	first_byte	25	-	-
+32468208	half	25	304242	-
+32596663	last_byte	25	607240	-
+32596696	first_byte	26	-	-
+32724041	half	26	304245	-
+32851183	last_byte	26	607240	-
+32851191	first_byte	27	-	-
+32980487	half	27	308505	-
+33000437	cpu	-	-	us=122699
+34016770	due	33	-	-
+33018012	ask	33	-	conn=0
+33107140	last_byte	27	607240	-
+33107148	first_byte	28	-	-
+33235607	half	28	304263	-
+33363063	last_byte	28	607240	-
+33363070	first_byte	29	-	-
+33491906	half	29	307110	-
+33619227	last_byte	29	607240	-
+33619234	first_byte	30	-	-
+33747669	half	30	307119	-
+33873536	last_byte	30	607240	-
+33873545	first_byte	31	-	-
+34000922	cpu	-	-	us=114531
+34003362	half	31	305703	-
+35016770	due	34	-	-
+34017472	ask	34	-	conn=0
+34130743	last_byte	31	607240	-
+34130751	first_byte	32	-	-
+34259193	half	32	305706	-
+34387110	last_byte	32	607240	-
+34387118	first_byte	33	-	-
+34514423	half	33	305715	-
+34642274	last_byte	33	607240	-
+34642289	first_byte	34	-	-
+34770731	half	34	305724	-
+34898521	last_byte	34	607240	-
+35001363	cpu	-	-	us=105983
+36016770	due	35	-	-
+35018225	ask	35	-	conn=0
+35019274	first_byte	35	-	-
+35117279	half	35	303644	-
+35244415	last_byte	35	607240	-
+36001032	cpu	-	-	us=34140
+37016770	due	36	-	-
+36018576	ask	36	-	conn=0
+36019697	first_byte	36	-	-
+36118270	half	36	306494	-
+36245597	last_byte	36	607240	-
+37000967	cpu	-	-	us=33434
+38016770	due	37	-	-
+37018361	ask	37	-	conn=0
+37019439	first_byte	37	-	-
+37116854	half	37	303638	-
+37245726	last_byte	37	607240	-
+38000893	cpu	-	-	us=37313
+39016770	due	38	-	-
+38018356	ask	38	-	conn=0
+38019592	first_byte	38	-	-
+38118022	half	38	306482	-
+38244715	last_byte	38	607240	-
+39000944	cpu	-	-	us=31781
+40016770	due	39	-	-
+39018366	ask	39	-	conn=0
+39019787	first_byte	39	-	-
+39117578	half	39	305075	-
+39245520	last_byte	39	607240	-
+39245571	end	-	-	done twice=0 udp_rx=24858551 conns=1

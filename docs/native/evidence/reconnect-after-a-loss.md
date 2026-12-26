@@ -215,8 +215,14 @@ two cycles) in an order fixed by seed 20261226. Kinds are not compared with each
 longest gap before the change. Its **bytes sent for each byte needed** are counted from the Rust arms' frames whole
 twice (`again` rows): a frame begun on an old path and left is not counted, so this is a floor. The page's are not counted.
 
-**Void.** A try is void when its start was not reached in 90 s, its client failed or did not finish in 120 s, the page
-started on another network than the kind's, a cut is missing or failed, or a frame is missing. Voids are reported.
+**Void and failed** (amended 2026-12-26 after the dry run, before any counted run). A try is **void**, a fault of the
+harness, when its start was not reached in 90 s, the page was never ready or started on another network than the
+kind's, the Rust client exited for any reason but its own 120 s limit, or a cut is missing or failed. A try is
+**failed**, an outcome of the change, when its client did not end its frames in 120 s or ended with a frame missing.
+A failed try counts as an endless wait: it is longer than any finished try, and two failed tries in one pair are the
+same outcome (difference 0). Voids and failures are reported per arm. The dry run's page failed at `silent` (its
+re-dial on the silent Wi-Fi failed, "the session was lost and could not be re-dialled"), and so did the move in a
+fill. Voiding those would have hidden them: the first draft of this paragraph did.
 
 **Rule**, for each kind and cycle, on the pairs of one round (move less reconnect; page less reconnect, ms): with n
 pairs, n ≥ 8, it takes max(6, ⌈3n/4⌉) of them. That many within ±100 ms (exactly 100 is not within) give **within
@@ -248,3 +254,8 @@ saves at a change (derived).
 image, rooted for `silent`'s `iptables`; the series and link above; behaviour and the difference between interleaved
 arms on one runner only, **no time a phone's**. Workflow `.github/workflows/reconnect-move-by-case.yml`, run when
 `lab/reconnect-by-case/mode.json` reads `dry` (2 rounds, not counted) or `counted` (15).
+
+**Dry run** (2 rounds a kind, run 51902293982 at `9490e7c02`, not counted): every kind's change was seen in the rows.
+The cuts all succeeded, the relay rebound once a try, and `iptables` worked as root. `both` stopped at its fourth try,
+on a page opened before it had a context (fixed: the wait for it). Rows:
+[`reconnect-after-a-loss/by-case-dry-51902293982/`](reconnect-after-a-loss/by-case-dry-51902293982/).
