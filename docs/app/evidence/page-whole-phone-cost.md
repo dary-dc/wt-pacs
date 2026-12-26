@@ -41,7 +41,7 @@ Nothing goes through `adb reverse`; no relay runs on the laptop.
 
 ## Every visit proves its arm
 
-Read per visit by `lab/page-whole/cost/proof.py` from files the kit keeps; a visit failing any line is void, the line named.
+Read per visit by `lab/page-whole/cost/visits.py` from files the kit keeps; a visit failing any line is void, the line named.
 
 1. **The server saw the arm.** The server's log names each session it opens with its peer and ALPN (`session opened`,
    added for this row; `WebSocket session opened` for the fallback). In the visit's window: (a) and (d) at least one

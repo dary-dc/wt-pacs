@@ -125,6 +125,20 @@ jobs:
         run: |
           MUTANT=other-network ARM=chrome ARMS=chrome OUT=out/mutant-other-network ROUNDS=1 lab/page-whole/cost/run.sh demo/dbts_a1.sbnd \
             demo/dbts_a1.metadata.json lab/compose-app/app/build/outputs/apk/release/app-release.apk
+      - name: Every mutant's visit void
+        if: always()
+        run: |
+          python3 -I - out <<'PY'
+          import json, pathlib, sys
+          bad = []
+          for name in ("mutant-relay-on-host", "mutant-other-network"):
+              f = pathlib.Path(sys.argv[1]) / name / "rows.jsonl"
+              rows = [json.loads(l) for l in f.read_text().splitlines() if l.startswith("{")] if f.exists() else []
+              print(name, [(r["arm"], r["void"]) for r in rows])
+              if not rows or any(r["counted"] or not r["void"] for r in rows):
+                  bad.append(name)
+          sys.exit(f"a mutant not void: {bad}" if bad else 0)
+          PY
       - if: always()
         run: |
           cp emulator.log out/ 2> /dev/null || true

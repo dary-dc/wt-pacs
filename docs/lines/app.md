@@ -67,7 +67,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   `lab/page-whole/cost` (one command: the app with our QUIC in its process, the same shell on the web view's own
   WebTransport, Chrome, Compose; one server, one network, each visit proving its arm), workflow `page-whole-phone-cost`;
   `claude/page-whole-phone-kit`, draft PR 1000 into `claude/page-whole-android`. Dry run 51972366658: 8 of 8 counted, both
-  mutants void, nothing decided (an emulator). Owed: the blind review; the S23's run; the first picture's 0.8 s (queued).
+  mutants void, nothing decided (an emulator). Reviewed 12-26: the proof's five untested lines now each a test, each mutated; the
+  workflow asserts every mutant void. Owed: that fix's review; the S23's run; the first picture's 0.8 s (queued).
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
