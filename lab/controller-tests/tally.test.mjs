@@ -27,3 +27,8 @@ test("the queue is the server-to-client udp flow's", () => {
 test("no tally, no fields", () => {
   assert.equal(readTally("READY"), null);
 });
+
+/** Packets CoDel dropped are sent bytes too. */
+test("sent bytes count codel's drops", () => {
+  assert.equal(readTally(exit.replace("overflowed 90 codel 0", "overflowed 90 codel 50")).sentBytes, 1380000);
+});

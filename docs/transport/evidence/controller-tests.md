@@ -43,12 +43,13 @@ DEEP18 and K2's links are constant; each runs beside the recorded ones, never al
 **Cells.** **J**: frame 0 shown, then 300 ms, then a jump to the last frame (`#slice`): the jump's wait is input to
 that frame shown; then the fill (the controller's `fillMs`, the view held whole). **P**: the fill, a 12 s pause (past
 the radio's 11.5 s tail), then the exact frame of the slice on view (`l`): the wait after a pause is the key to that
-frame shown exact. **F**: the fill alone. Every visit also reads, from the relay's exit tally (`lab/controller-tests/tally.mjs`):
+frame shown exact, not a jump's (*named 2026-12-26*: the decision asked for the wait at a jump after a pause). **F**: the fill alone. Every visit also reads, from the relay's exit tally (`lab/controller-tests/tally.mjs`):
 **bytes sent ÷ bytes needed**, the server-to-client bytes offered to the link (delivered, and lost, overflowed or
 dropped, at the delivered packets' mean size, D) over the frame bytes the view needed: the window's frames (`total`, 10 in
 J, 16 in P and F), plus frame 0 in J, at the visit's mean received frame size (`arrivals.bytes ÷ arrivals.frames`, D),
 the same need for both arms of a cell, so the floor is QUIC's and WebTransport's framing; the frames received beyond it
-are reported per arm (*corrected 2026-12-26 after the run, from the rows, at a review's finding: the denominator was the
+are reported per arm. In P the exact frame fetched after the pause is sent but is not in the need nor in `arrivals.frames`
+(16), so R1I's and R2I's sent ÷ needed run high for both arms by that frame (*named 2026-12-26*, on review) (*corrected 2026-12-26 after the run, from the rows, at a review's finding: the denominator was the
 frame bytes the viewer received, which counts frames that arrive after a jump made them stale as need, and so differs
 between arms*); and **the bottleneck's queue**, the server-to-client sojourn p50 and p99 over
 the visit.
@@ -77,7 +78,8 @@ fill at the same 37–38 Mbit/s (D, received bytes × 8 ÷ fill). **K0**, one co
 `--queue-ms 725`, no loss, cell F, both arms, six rounds in `run.mjs`'s order (`LINKS=K0`), on a fresh 4-core container
 of the same kind (not the run's own). Prediction: both arms' median fill sits at 30–46 Mbit/s (38 ± 20 %): that rate is
 the host's ceiling, and K2's 0.1 % tie and `B` at 1 % are read as bounds at it. Refuted by a median above 46 Mbit/s: the
-ceiling was then the loss, not the host.*
+ceiling was then the loss, not the host. Its rows were pushed with the verdict (05:43:29), not as they landed; the run
+took a minute.*
 
 ## Predictions, and what refutes each
 
