@@ -58,7 +58,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   named lines; noticing in the first version). Owed: the fix's review; the S23's kit for the loopback link.
 * **The first picture over the app's relay** (2026-12-26): [`../app/evidence/relay-first-picture.md`](../app/evidence/relay-first-picture.md),
   theory from the source, then one traced run (job `relay-first-picture.yml`, one emulator, 4 rounds); the dry run's gap
-  not reproduced, the relay's store-and-forward of frame 0 its one cost (29 to 145 ms here); `claude/relay-first-picture`,
+  not reproduced, dial to last byte (a) − (b) +2 to +94 ms both signs, the relay's whole-envelope read 25 to 46 ms (corrected after review); `claude/relay-first-picture`,
   draft PR 1002 into `claude/page-whole-phone-kit`. The relay now forwards frame 0 64 KiB at a time as it lands (12-26,
   `claude/relay-forward-as-read`, draft PR 1017 into `claude/relay-first-picture`; job `relay-forward-as-read.yml`, run
   51991858629): the tail after its last read 4 to 13 ms; a message per read was worse (run 51989314751). Owed: its review.
