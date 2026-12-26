@@ -209,6 +209,54 @@ dial and a first frame on a fresh connection, about 1.5 s here, with either rela
 connection ready before the ask (dialled at the return, or kept alive in the background); both are a fix of their own
 and a phone's measurement, not this one's.
 
+## The return's dial (pre-registered 2026-12-26, before its counted run)
+
+*The decision.* How a connection is ready before the reader's first ask after a return. Options, simplest first:
+(1) the page dials at the return: `consumer.js` already forwards `visible` to the downloader as `check`; a session closed
+by then is re-dialled idle (`lost(false, { idle: true })`), no relay line; (2) the relay dials at the loss and hands the
+new connection to the page's next session; (3) the connection kept alive in the background.
+
+*Why the backgrounded app's pings went unanswered (sources, read 2026-12-26).* AOSP at tag `android-16.0.0_r1`, the
+image's release (API 36), `services/core/java/com/android/server/net/NetworkPolicyManagerService.java`, at the service's
+start, unconditionally:
+
+> `enableFirewallChainUL(FIREWALL_CHAIN_BACKGROUND, true);`
+
+and the delay before a uid loses the network:
+
+> "Delay after which a uid going into a process state greater than or equal to
+> {@link NetworkPolicyManager#BACKGROUND_THRESHOLD_STATE} will lose network access. [...] Note that there is no delay
+> while granting network access." (`mBackgroundRestrictionDelayMs = TimeUnit.SECONDS.toMillis(5)`; with the flag
+> `useDifferentDelaysForBackgroundChain`, 20 s for `PROCESS_STATE_TOP_SLEEPING` and `PROCESS_STATE_LAST_ACTIVITY`,
+> 2 s below them)
+
+`core/java/android/net/NetworkPolicyManager.java`, same tag:
+
+> `public static final int BACKGROUND_THRESHOLD_STATE = ActivityManager.PROCESS_STATE_TOP_SLEEPING;`
+> [...] `return uidState.procState < BACKGROUND_THRESHOLD_STATE || (uidState.capability & PROCESS_CAPABILITY_POWER_RESTRICTED_NETWORK) != 0;`
+
+*Theory, from those lines.* An app sent home falls to `LAST_ACTIVITY` or below, past the threshold, and its uid is
+blocked from every network 5 to 20 s later unless it holds the power-restricted network capability (a foreground
+service, or a power-save allowlist). The relay runs in the app's uid, so its pings and anything it dials in the
+background are dropped: (2) and (3) are ruled out without a foreground service, which this page does not weigh as the
+smallest app. At the return the block lifts with no delay, so (1) is the form. This run reads `dumpsys netpolicy` for the
+app's uid in front and 30 s after home to confirm the block on the emulator.
+
+*Predictions.* (D0) The netpolicy line for the uid at home names a background block (`APP_BACKGROUND`), not in front.
+(D1) With the dial at the return (*fix*), the relay's log has the new session opened **before** the return's
+`request_frame` when the reader asks 2 s after the return; asked at the return itself (gap 0), the ask waits on that
+dial (`live` awaits `resuming`) and no ask goes out on the old session. (D2) At gap 2 s, the fix's ask paints faster than
+its round's parent's (the dial and the first frame no longer in front of it); at gap 0, no faster. *Refuted* if, in any
+fix round at gap 2, the new session opens after the ask (the page did not see the closed session at `visible`: the
+shell's `onResume` is the next form), or the fix's time at gap 2 is not below its round's parent's.
+
+*Protocol.* The workflow's `[return]` run: the `return` visit only (60 s at home, slice 28 asked), the page with the
+dial (*fix*) and without it (*parent*: `2f5a990f4`'s page, made by `sed` taking out the one line; the same edit is the
+mutant), each asked at the return (gap 0) and 2 s after it (gap 2), the four in an order seeded per round
+(`20261228 + round`), three rounds, one APK built per visit, the relay of `2f5a990f4` in all. The 2 s is an assumption
+for a reader's first touch after a return, not measured. The client's own test (`aReturnRedialsAClosedSession` in
+`client/transport/downloader.test.mjs`) and its mutant (the line taken out: it fails) ran in this container.
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
