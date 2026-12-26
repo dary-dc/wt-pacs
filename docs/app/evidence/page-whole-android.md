@@ -142,3 +142,40 @@ Rust: `git show 9eac7216b:<path> | sed '/^#\[cfg(test)\]$/,$d' | grep -vcE '^\s*
 | Kotlin: `MainActivity.kt` 74, `AssetServer.kt` 59, `Relay.kt` 9 | about 120 | **142** (1.18 ×) | the page server 59 against 36 + 3: its MIME table (13) moved in from the shell, and the made transport file and the cookie's parse (10); the shell 74 against 62 + 5 + 15 |
 | Kotlin, the lab's visits: `Lab.kt` | not in the app | 82 | |
 | the page (`client/`) | 0 | **0** | `git diff e97022228..9eac7216b -- client/` is empty |
+
+## Verdict, with its scope
+
+**The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
+Built as lab code, steps 2 to 5 of `page-kept-whole.md` §6 do what that page lists on one emulator and one runner:
+every frame exact in a fill and on demand, both doors closed to another user, UDP dropped carried over TCP after 1 s
+and remembered, a lost Wi-Fi re-dialled on mobile data and back, a return from 60 s in the background painted. The page
+changed in no line. The step that grew is the relay's start/stop entry (about 10 lines estimated, 94 built: the runtime,
+the state the network's change needs, the accept loop and the address parsing it took over from the old `main`); the
+JNI is 54 against about 20. Neither is the link, and the page must change nothing. Two defects were found and acted on:
+the quiet session's 30 s idle death (fixed here, the ping, with its mutant) and the return's re-dial at the first ask
+(PAGE-WHOLE-RETURN-FIX, appended). *Scope:* the emulator's two networks share one NAT to the runner, so a change there
+is not a phone's change of address; no time here is a phone's; isolation did not take on this WebView; step 1 (the
+series named on a raw connection) and the CA path against a real certificate are not built or run.
+
+## Fixtures and limits
+
+The series `dbts_a1` (56 HTJ2K frames) from `scripts/demo-series.sh`; one API 36 x86_64 Google APIs emulator, its
+WebView 133.0.6943.137, on GitHub's `ubuntu-24.04`; the relay's host checks in this container and on that runner, with
+`gen_live_cell_fixture.sh`'s 64 frames of 256 KiB, loopback. Three rounds; times only between arms interleaved on that
+runner. The doors were tried by uid 2000 (`adb shell`), not by a second app. Counts at `9eac7216b`.
+
+## In plain words, for the owner
+
+We built the small app that keeps our viewer page as it is and makes only the network part native, as a lab trial on
+the Android emulator. It works as the plan said: every picture arrives exact, a network that blocks the fast
+connection falls back to an ordinary one after one second (and remembers that network), losing Wi-Fi with mobile data
+up keeps the viewer going, and coming back from the background works. Other users on the phone cannot read from the
+two small servers inside the app: each start makes a fresh secret that only the app's own page holds. Not one line of
+the page changed.
+
+It is a little bigger than counted: about 370 lines of shared Rust instead of 285, and about 140 of Kotlin instead of
+120. The extra Rust is the part that starts, stops and watches the network, not the connection itself.
+
+Two things were wrong and are dealt with. A connection left quiet for 30 seconds died; it now sends a small ping every
+15 seconds. And after the app sat in the background, the first picture asked for waited about 1.5 to 2 seconds for a
+new connection; a fix for that is queued. Nothing ran on a real phone: the S23 is next.
