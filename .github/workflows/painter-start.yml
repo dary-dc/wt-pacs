@@ -52,6 +52,7 @@ jobs:
           git diff --stat "$PARENT" "$CHANGE" -- client | tee -a commits.txt
       - name: The series
         run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q python3-numpy >/dev/null
           (cd client/decode/wasm && bash fetch_xxh3.sh)
           lab/painter-start/make_series.sh "$RUNNER_TEMP/series" 600
       - name: The interleaved run
