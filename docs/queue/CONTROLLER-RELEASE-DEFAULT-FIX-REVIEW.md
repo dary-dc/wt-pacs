@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 04:16 UTC
-heartbeat: 2026-12-26 04:20 UTC
+heartbeat: 2026-12-26 04:22 UTC
 by: sepn5Ur7
-outputs: (none yet)
+outputs: findings.md on claude/work-ledger 2516fc36b; PR 959 not ready (B1)
 
 ## Plan
 
@@ -18,3 +18,10 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-26 04:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 959 (`claude/controller-release-default` `9a6a006bc`): one blocker, not ready to merge. Findings: `docs/queue/CONTROLLER-RELEASE-DEFAULT-FIX-REVIEW/findings.md` on claude/work-ledger.
+The fix's own claims hold (measured, behaviour; one 4-core cloud container, loopback): the ranked test on the default passes 5 of 5; the mutant (rank never set) fails 3 of 3, 48 of 48; the relay unpaced again fails 3 of 3 (29-36 of 48), so the fixture's unpaced relay is the cause; rows.tsv matches the evidence table; B1's 2.6-3.7x and 1.5-1.7x recomputed from the decision page (derived); m1, m2 closed; comment budget and line-doc size pass on the merged tree.
+B1 (new): CI's gate (product) on 9a6a006bc is red: "LINK docs/transport/design.md:54: controllers.md -> missing docs/transport/controllers.md". That page is only in PR 955, unmerged. The gate stops there, so CI ran none of its later steps on this PR. Present since acfda0d47.
+Minors: n1 "(one provisional)" dropped beside the 8 of 12; n2 a Generated-by footer in the PR body; n3 an unrelated test, one_session_past_the_bound_is_refused_on_either_carrier, failed 1 of 3 full-suite runs (passes alone 3 of 3).
+Fix rows appended: CONTROLLER-RELEASE-DEFAULT-FIX-2 and its review. Gate here not run (no code changed by a review; the WASM prerequisite missing in this container); CI read.
+For the owner, plainly: the switch to Cubic and the repaired test are right, and I could reproduce every claim the fix made. But the automatic check on the pull request fails because one design page links to a document that only exists in another, unmerged pull request. It is a one-line fix; once it is made and the check is green, this can go to you for the merge.
