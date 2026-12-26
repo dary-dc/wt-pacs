@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 07:41 UTC
-heartbeat: 2026-12-26 07:49 UTC
+heartbeat: 2026-12-26 07:50 UTC
 by: J1oDvg7q
 outputs: claude/controller-studies-gather, PR 975
 
 ## Resume
 
+2026-12-26 07:50 UTC: 09:50 963 m1 tests (90be42281, 3 mutants fail), n1-n3 page, n4 ledger; 965 done; ledger M1-M4 done; next: 964 m1-m9 on controller-tests.md, then 960, 935, 939, 955, 950, 941
 2026-12-26 07:49 UTC: 09:30 965 m1 m2 closed (8907d25b5, mutant < fails the new test); next: 963 m1 tests (on_end_acks, clone_box), n1-n4; then 964, 960, 935, 939, 955, 950, 941 pages
 2026-12-26 07:48 UTC: 09:20 ledger M1-M4 on PHONE-SITTING-C.md closed (f54c4208c); next: 965 m1 README, m2 test; then pages' minors
 2026-12-26 07:47 UTC: 09:00 merges + line doc pushed, draft PR 975 opened; cargo test ok (197 default, 220 lab-levers); next: minors page by page (941 n1 controllers.py docstring; 950 n1-n3; 955 n1-n3; 939 n1-n3; 935 n1-n4; 960 n1-n2; 963 m1 tests, n1-n4; 964 m1-m9; 965 m1-m2; ledger PHONE-SITTING-C M1-M4)
