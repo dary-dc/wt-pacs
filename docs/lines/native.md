@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (the trial's native libraries on 16 KB pages), 2026-12-25 (the gather, §In flight; the app in Rust alone, its fix); 2026-12-24 (reconnect-only cases, the memory rule, phones first, which phone first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615's make-before-break), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (16 KB pages), 2026-12-25 (the gather, §In flight; the app in Rust alone, its fix); 2026-12-24, 12-23, 12-22, 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -20,8 +20,7 @@ measurement.
 ## In flight
 
 Finished entries leave; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **On 16 KB pages** (2026-12-26, `claude/rust-app-trial-16k`, draft #984 into `claude/rust-app-trial`): `lab/devices/aligned_16k.py`
-  before the install; run 51939736118 (NDK 30.0) reads both libraries aligned, Skia's part linked into `librust_app.so`.
+* **On 16 KB pages** (2026-12-26, draft #984): `lab/devices/aligned_16k.py` before install; run 51939736118 reads every library aligned.
 * **The app in Rust alone** (2026-12-25, `claude/rust-app-trial`, PR 901): `lab/rust-app/`, one Slint window, its own
   lock; on CI's emulator and simulator the 1:1 crop exact, the fitted paint reported, the drag not followed
   on Android ([`../native/evidence/rust-app.md`](../native/evidence/rust-app.md)). Owed: the drag's cause, the fix's review.
