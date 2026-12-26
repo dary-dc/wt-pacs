@@ -103,3 +103,18 @@ Mutants (`mutants/summary.txt`), each one line, each failing the check named: th
 `key-none` and `key-wrong`; the deadline at 30 s fails both UDP-dropped fills and the once-asked count; the network
 not remembered fails the second fill and the count. The CA path is shown only refusing; a server with a real
 certificate is step 1's (the deployment), not run here.
+
+### Counts (derived, at `9eac7216b`)
+
+By `page-kept-whole.md` §4's rule and commands, the Rust after `rustfmt`'s defaults as the estimate's 220 was. For
+Rust: `git show 9eac7216b:<path> | sed '/^#\[cfg(test)\]$/,$d' | grep -vcE '^\s*$|^\s*//'`; for Kotlin:
+`grep -vcE '^\s*$|^\s*(//|/\*|\*)'`.
+
+| part | estimated | built | where it grew |
+| --- | --- | --- | --- |
+| Rust, shared: `lab/loopback-relay/src/lib.rs` | about 285 | **368** (1.29 ×) | the start/stop entry: about 10 estimated, 94 built (`Relay`, its state, `start`, `network_changed`, `stop`, the accept loop and the address parsing moved from the old `main`, whose 36 of CLI and loop the 220 held); the TCP path 43 against about 30 (its TLS and the web's roots share one 12-line `tls`); the deadline, the memory, the key and the change in `relay` 33 against about 23; the ping 2, the close-on-drop guard 6, the 403 5 |
+| Rust, per system: `src/android.rs` (JNI) | about 20 | **54** | three entry points after `rustfmt`; the start's string arguments and its error path take 30 |
+| Rust, the lab's: `src/main.rs` (the CLI) | in the 220 | 26 | |
+| Kotlin: `MainActivity.kt` 74, `AssetServer.kt` 59, `Relay.kt` 9 | about 120 | **142** (1.18 ×) | the page server 59 against 36 + 3: its MIME table (13) moved in from the shell, and the made transport file and the cookie's parse (10); the shell 74 against 62 + 5 + 15 |
+| Kotlin, the lab's visits: `Lab.kt` | not in the app | 82 | |
+| the page (`client/`) | 0 | **0** | `git diff e97022228..9eac7216b -- client/` is empty |
