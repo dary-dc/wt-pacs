@@ -38,7 +38,18 @@ Brief: as §Reviews; rerun the mutants; check every dial of `serve` reaches the 
   the peer's close has already arrived, so "closed before its first write" is a race on any server, not a state a test
   can set without a seam in `serve`.
 
-RERUN
+* **The mutants rerun** (*measured*, behaviour only): the same visits, unchanged, from a copy of the row's workflow
+  triggered by `claude/under-page-whole-fix-3-review` `8155feee5` (the copy is that commit's only change), CI 51947881387,
+  3 rounds; one Android 36 emulator (WebView 133) on a standard Linux runner, loopback servers, the same 56-frame series;
+  a runner's times, never a phone's. Rows and the verdict (recomputed by `verdict.py` from the artifact's rows and shots,
+  equal to CI's) on that branch at `9c49eda1e`: `docs/native/evidence/under-page-whole/android-review-rerun-51947881387-8155feee5/`.
+  `whole`, `on-demand`, `change`, `exact-down` 3 of 3; `opaque`, `drop` killed; `dial-awaited` killed (its fourth step
+  27.0 s, the lossless frame alone failed); `ended` failed 3 of 3 (`serverEnd`, no ask met the ended session) and
+  `dead-ask` survived, as in every run before; **`unwired` survived** (m3). The moved wait seen: `ended` round 1 and
+  `dead-ask`, `view dial failed` (the restarting server refused) then `view dialled` 1 025 ms and 1 057 ms later; `change`
+  rounds 1–3, `view ended: the network changed` then `view dialled` 3.7, 3.5, 2.6 ms later (a network change dials at
+  once). `ended` rounds 2 and 3 never heard the close (`timed out` at 32 s, fill whole at 32.9 s and 33.2 s), the row
+  UNDER-PAGE-WHOLE-RESTART-UNHEARD's case. The fix's own path (first asks failing) was reached by no visit, as the row said.
 
 ## Finding (not a blocker of this change; its fix row appended)
 
@@ -59,5 +70,24 @@ redial an ended session at once the same way); outside B1, so not this row's blo
 * m1. `(vs, view_wait) = match … Err(e) => (None, (note(…), Duration::from_secs(1)).1)`: the tuple-index trick hides
   a side effect in an expression; a block (`{ note(…); (None, Duration::from_secs(1)) }`) says it plainly. The file's
   older `(vs = None, note(…)).1` arms are the same style.
+* m3. `unwired` survived this rerun with Wi-Fi off **inside** the fill (`inFill` true, off at 1 988 ms, fill whole at
+  2 949 ms, the longest gap 224 ms, no session ended until the idle timeout at 32.9 s): the mutant's session kept
+  carrying frames after Wi-Fi went off. It was killed in the row's run and survived at `bacb00c37` (off after the fill),
+  so the `change` visit kills its mutant by chance, not only by timing; the network-change fix's evidence (UNDER-PAGE-WHOLE-FIX)
+  rests on `change`'s 0.2 s, not on this kill. Not this row's code (`unwired` sends no network news, so `view_wait`'s reset
+  there is not reached). For whoever next touches the `change` visit.
 * m2. The rerun of this review ran this branch's tip, so `exact-down` is the older visit (DIAL-ASIDE-FIX-2 made it land
   a view frame during the exact dial at `e250c7723`); on the merged tree `dial-awaited` meets the stronger check.
+
+## Verdict
+
+B1 of UNDER-PAGE-WHOLE-FIX-2-REVIEW is closed at both dials, by reading; the rerun shows nothing else moved, but
+`unwired`'s kill (m3). No blocker in this change. F1 is older than it and has its fix row,
+UNDER-PAGE-WHOLE-ACCEPT-CLOSE-FIX, with its review. Ready to merge: `claude/under-page-whole-fix-3`, `797112c8f` (into
+`claude/under-page-whole-dial-aside`; three docs conflict with its tip `4c51f7292`, the code does not).
+
+**For the owner, in plain words.** The fix does what it says: if the app's very first request on a new connection
+fails, it now waits a second and connects again, instead of sitting idle until the reader does something. Rerunning the
+whole emulator check gave the same picture as before. Reading the code turned up an older, related gap: a server that
+accepts a connection and then hangs up straight away (ours does that when it cannot find the series) makes the app
+reconnect over and over with no pause. That was not caused by this fix, and a fix for it is now queued.
