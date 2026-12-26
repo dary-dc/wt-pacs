@@ -43,18 +43,18 @@ one run.
 | | Android | iPhone |
 | --- | --- | --- |
 | Wi-Fi lost, mobile up | **+** 0.08–0.09 s median, not decided at 15 pairs (*measured*, emulator, the page with PR 921's dial at a change) | **+** the noticing: WebKit handles no path event (*read*); Apple's system told our QUIC client at its first send, under 0.1 s (*measured*, macOS runners). On an iPhone: not known |
-| Wi-Fi back | **=** within 0.1 s (*measured*, emulator); moving the connection would gain 0.20 s in a fill, the first version does not move | not known |
-| Wi-Fi silent (up, carrying nothing) | **+** the page gives up its owed frames after six re-dials to the silent Wi-Fi: 12 of 14 fills not done in 120 s, against 5 of 13 for ours; on demand +7.96 s. Both wait for Android to take Wi-Fi off, 10–12 s in or never (*measured*, emulator). Both defects have fixes in flight; the product's native client no longer gives up (reviewed, tests only) | not known |
+| Wi-Fi back | **=** within 0.1 s on demand, not decided in a fill (+0.04 s; *measured*, emulator); moving the connection would gain 0.20 s in a fill, the first version does not move | not known |
+| Wi-Fi silent (up, carrying nothing) | **+** the page gives up its owed frames after six re-dials to the silent Wi-Fi: 12 of 14 fills not done in 120 s, against 5 of 13 for ours; on demand +7.96 s. Both wait for Android to take Wi-Fi off, 10–12 s in or never (*measured*, emulator). Both defects have fixes reviewed ready to merge, not gathered here (PR 979 the page, PR 976 the switch client); the product's native client no longer gives up (reviewed, tests only) | not known |
 | both networks down 5 s | **+** 0.14–0.19 s (*measured*, emulator) | not known |
 | the address's port changes | **=** no arm waited (*measured*, emulator) | not known |
 | a session the web view keeps dead | **+** 0.7–2.8 s in 3 of 16 losses before PR 921, which takes it back (*measured*, emulator; that review is owed) | not known |
 | a lossy link | **=** our QUIC without a browser is at least as good as the page's WebTransport (*measured*, Linux runners, 20 Mbit/s, Chrome 158, no change). On a phone: not known | not known |
 | a sender faster than the client drains | **−** our Rust QUIC client loses 4.4× Chromium's packets at the same 256 KiB socket under the server's default `bbr`, and is sent 1.44× each byte needed against 1.11×; the server's loss bound brings it to 1.16–1.21× (*measured*, emulator, loopback) | not known |
-| a frame asked alone | **=** with the server's loss bound, 21.4 against 21.7 ms decode off, 47.0 against 48.7 on; under `bbr` ours waits in ~30 ms steps (43.6 ms against 14.3 with the bound) (*measured*, emulator) | **−** every way into the page waits for its main thread, +18 to +35 ms p50 (*measured*, simulators); the page's own WebTransport there: not timed |
+| a frame asked alone | **=** with the server's loss bound, 21.4 against 21.7 ms decode off, 47.0 against 48.7 on; under `bbr` ours waits in ~30 ms steps (43.6 ms against 14.3 with the bound) (*measured*, emulator) | **−** every way tried from the app into the page waits for its main thread, +18 to +35 ms p50 (*measured*, simulators); the page's own WebTransport there: not timed |
 | processor | **=** 0.96 and 1.02 × the baseline's seconds a GiB decode off, 0.94 and 1.00 on (*measured*, two runs, emulator) | the scheme 1.07 and 1.03 × the loopback (*measured*, simulator); against the baseline: not known |
 | memory | **−** the app's peak (PSS) with the loopback 286 MiB against 234 with the page's own WebTransport decode off, 358 against 306 on (*measured*, one run, emulator, the server on `bbr`; a two-round dry run on its loss bound: 289 against 225, 342 against 299); the web view is kept either way | not known |
 | UDP dropped | **+** our relay gives up QUIC at 1 s: first picture 2 529 ms median against 1 268 with UDP (*measured*, emulator, 3 rounds). The page alone waits out Chromium's handshake: 4 148 ms (*measured*, headless Chromium 159, one run; another rig) | **+** 2 593 against 2 175 ms (*measured*, simulator); the page's own fallback there: not timed |
-| the app away and back | **=** the loopback socket kept through 600 s frozen; the server's session ends after 60 s either way, as in a browser; Android cuts a backgrounded app's network after 5 s (*source*, AOSP; *measured* 12 of 12). **−** about 12 lines of Rust and 8 of Kotlin for the return (*theory*) | **−** the app may lose its sockets at each suspension (*source*, Apple TN2277) and re-listens: about 9 lines of Swift (*theory*); the first ask after 60 s away re-dials, 467–691 ms against 100–410 (*measured*, simulator; its fix is in flight) |
+| the app away and back | **=** the loopback socket kept through 600 s frozen; the server's session ends after 30 s of silence either way, as in a browser; Android cuts a backgrounded app's network after 5 s (*source*, AOSP; *measured* 12 of 12). **−** about 12 lines of Rust and 8 of Kotlin for the return (*theory*) | **−** the app may lose its sockets at each suspension (*source*, Apple TN2277) and re-listens: about 9 lines of Swift (*theory*); the first ask after 60 s away re-dials, 467–691 ms against 100–410 (*measured*, simulator; its fix is in flight) |
 | app size | not known | not known |
 | code to keep | **−** shared Rust 368 lines, JNI 54, Kotlin 142; the page 0 (*counted*, the lab trial; its review left one blocker, on the iPhone shell) | **−** the same Rust 370, its C entry 39, Swift 88; the page 0 (*counted*, the lab trial) |
 | stores and signing | **=** both are apps: Google Play 25 USD once (*source*); its key as a CI secret is the owner's to allow | **=** Apple 99 USD a year (*source*); the certificate made without a Mac is not sourced |
@@ -62,14 +62,15 @@ one run.
 Sources, by line: the network changes, [`reconnect-after-a-loss.md`](https://github.com/dary-dc/wt-pacs/blob/claude/reconnect-move-by-case/docs/native/evidence/reconnect-after-a-loss.md)
 §9 (Android 16 emulator, WebView 162, one NAT for both networks, 20 Mbit/s, 15 rounds a kind) and
 [`native-gain-android.md`](evidence/native-gain-android.md); Apple's noticing,
-[`native-change-on-apple.md`](https://github.com/dary-dc/wt-pacs/blob/claude/native-change-on-apple/docs/transport/evidence/native-change-on-apple.md);
+[`native-change-on-apple.md`](https://github.com/dary-dc/wt-pacs/blob/claude/native-change-on-apple/docs/transport/evidence/native-change-on-apple.md),
+WebKit's path events [`ways-into-an-app.md`](evidence/ways-into-an-app.md) (O65, O66);
 the lossy link, [`native-transport-arms.md`](https://github.com/dary-dc/wt-pacs/blob/claude/native-transport-arms/docs/transport/evidence/native-transport-arms.md);
-the fast sender and the lone frame, [`asked-frame-steps.md`](https://github.com/dary-dc/wt-pacs/blob/claude/ring-fewer-notices/docs/native/evidence/asked-frame-steps.md),
-[`rust-client-drain.md`](https://github.com/dary-dc/wt-pacs/blob/claude/rust-client-drain/docs/native/evidence/rust-client-drain.md)
+the fast sender and the lone frame, [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md),
+[`rust-client-drain.md`](../native/evidence/rust-client-drain.md)
 and the phone kit's dry run ([`links-phone-kit`](https://github.com/dary-dc/wt-pacs/tree/claude/links-phone-kit)), android-36 emulator, WebView 162,
-`rmem_max` 256 KiB; the processor, §A's link table; the memory, [`ring-fewer-notices.md`](https://github.com/dary-dc/wt-pacs/blob/claude/ring-fewer-notices/docs/native/evidence/ring-fewer-notices.md) §Results 2026-12-25; UDP, the trials' pages below and
+`rmem_max` 256 KiB; the processor, §A's link table; the memory, [`ring-fewer-notices.md`](../native/evidence/ring-fewer-notices.md) §Results 2026-12-25; UDP, the trials' pages below and
 [`websocket-fallback.md`](../transport/evidence/websocket-fallback.md); away and back,
-[`page-kept-whole.md` §8](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-background/docs/app/evidence/page-kept-whole.md)
+[`page-kept-whole.md` §8](evidence/page-kept-whole.md)
 (API 36 emulator, WebView 133) and the trials; stores, [`page-kept-whole.md`](evidence/page-kept-whole.md) §5.
 
 ## A: the page kept whole over our transport
@@ -107,10 +108,10 @@ iOS 26.5 simulator, the web view's own setting: [`features-by-route/probe.md`](e
 | a WebRTC data channel | not tried | the one door that reaches our worker past the page's main thread: 1 MiB exact during a held main thread, 10 of 10 (*measured*, iOS 26.2 and 26.5 simulators, between two peers in the page; the app's own peer is not built) |
 | copies, from engine source | the port ties the page's WebTransport above 64 KiB and costs one copy more at or below; shared memory two fewer (*derived*) | the scheme ties it within one copy (*derived*, floors: closed libraries not read) |
 
-Sources: the totals, [`link-total-cost.md`](https://github.com/dary-dc/wt-pacs/blob/claude/link-total-cost/docs/app/evidence/link-total-cost.md)
+Sources: the totals, [`link-total-cost.md`](evidence/link-total-cost.md)
 (android-36 x86_64 emulator, WebView 162, ubuntu-24.04; iPhone 16 simulator, iOS 26.2, macos-15; ratios only); the
 counts, [`link-share-or-pass.md`](evidence/link-share-or-pass.md) (Chromium 162.0.8239.0, WebKit-7626.1.17.10.8, nothing
-run); the iPhone's doors, [`iphone-memory-doors.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-memory-doors/docs/app/evidence/iphone-memory-doors.md)
+run); the iPhone's doors, [`iphone-memory-doors.md`](evidence/iphone-memory-doors.md)
 (iOS 27's named buffer stays read only: its simulators wrote no row, cause unknown). What the totals mean: on one
 runner a copy of the coded frame costs about 1 % of the decode, so a link's extra lies in its hand-overs, not its
 copies. A fresh 4 MB buffer per frame, an allocation, is 12 % of the decode (*measured*, Chromium 141 headless, one
@@ -120,10 +121,10 @@ Shared memory with a wake only for a reader that is asleep costs 0.42 and 0.78 o
 and 0.87 in the same run. Its asked frame came later, 67 ms against 24 decode off, and that lateness was not the
 carrier's: it was the server sending faster than the Rust QUIC client drains. Under the server's loss bound the shared
 memory's asked frame is 10.2 ms against the loopback's 15.6 decode off (*measured*, one emulator, provisional:
-[`ring-fewer-notices.md`](https://github.com/dary-dc/wt-pacs/blob/claude/ring-fewer-notices/docs/native/evidence/ring-fewer-notices.md),
-[`carrier-ask-wait.md`](https://github.com/dary-dc/wt-pacs/blob/claude/ring-fewer-notices/docs/native/evidence/carrier-ask-wait.md)).
+[`ring-fewer-notices.md`](../native/evidence/ring-fewer-notices.md),
+[`carrier-ask-wait.md`](../native/evidence/carrier-ask-wait.md)).
 The viewer runs exact over shared memory with one copy after our QUIC (*measured*, behaviour only, WebView 133 and 162:
-[`shared-memory-one-copy.md`](https://github.com/dary-dc/wt-pacs/blob/claude/link-ring-lean/docs/native/evidence/shared-memory-one-copy.md)).
+[`shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)).
 
 **The main thread.** On Android a port handed to our worker carries every frame exact. A main thread held for 50 ms at a
 time does not move its arrivals (p50 within 0.1 ms), where the main thread's port waits +22 to +25 ms (*measured*,
@@ -154,7 +155,7 @@ WebSocket (*measured*, behaviour only; no change run on iOS, no relay inside an 
 core pass every check the Compose trial did, with one binding written by hand and an app under a quarter of the
 Compose app's size (8.3 MB against 37.9). Their price is the screens written twice: 243 lines of Swift beside 231 of
 Kotlin for one screen (*measured*, iOS 18.6, 26.2, 26.5 simulators, behaviour only:
-[`swift-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/swift-screens-trial/docs/native/evidence/swift-app.md)).
+[`swift-app.md`](../native/evidence/swift-app.md)).
 Rust alone is possible: a Slint window paints the series exact on both systems, re-dials on the system's word on
 Android with 14 lines of Java of ours, and takes a tap, a drag kept from Android's back gesture, and a 200 ms flick
 15 of 15 from seeded starts; only swipes faster than that still fall short (*measured*, one emulator and one simulator,
@@ -165,7 +166,7 @@ Kotlin or Swift of ours is a must on any route (*derived* on the iPhone, *theory
 run ([`routes-wide-search.md`](evidence/routes-wide-search.md) §7).
 **Pros.** No frame enters a script or a web engine, and the engine's memory goes. On Neoverse-N2 the app's exact decode
 is 1.38–1.79 × faster than the product's WebAssembly with no SIMD port (*measured*, runners,
-[`arm-native-simd.md`](https://github.com/dary-dc/wt-pacs/blob/claude/arm-decode-simd-review/docs/decode/evidence/arm-native-simd.md)).
+[`arm-native-simd.md`](../decode/evidence/arm-native-simd.md)).
 **Cons.** It is a second client beside the browser's. To equal today's viewer it needs about 530 lines of Rust plus about
 860 of screens per toolkit (*estimate*, [`features-native-routes.md`](evidence/features-native-routes.md); its count for
 Rust alone predates the Rust window's trial). The Rust's planner differs from the browser's in cases a reader meets
@@ -204,7 +205,7 @@ from 1121–1134 ms to 208–290 ms as built, and to 0–249 and 188–253 ms in
 (*measured*, one emulator, WebView 162, behaviour only:
 [`redial-after-a-drop.md`](../transport/evidence/redial-after-a-drop.md) §5). PR 921 then dials on every change of
 network type, and 16 of 16 losses re-dialled at once (review owed). Against that page, by kind of change (§What our
-transport brings): 0.08–0.09 s at a Wi-Fi loss, not decided; a tie at Wi-Fi's return and at a port change; 0.14–0.19 s
+transport brings): 0.08–0.09 s at a Wi-Fi loss, not decided; a tie at Wi-Fi's return (within 0.1 s on demand, not decided in a fill) and at a port change; 0.14–0.19 s
 when both networks drop; and, at a Wi-Fi that goes silent, the page gives up its owed frames, which ours keeps asking
 (*measured*, emulator). When the web view keeps a dead session (3 of 16 losses before PR 921) ours gains 0.7 to 2.8 s
 ([`native-gain-android.md`](evidence/native-gain-android.md)). Moving the connection against reconnecting: a tie
@@ -235,7 +236,7 @@ scheme once the server lists its origin. Like every way, it re-dials: WebKit han
 **Computers.** No reason other than the network stands for an app on computers today, and the browser there is free
 only while the phones keep the page whole: with native screens or a native decoder and painter it becomes a second
 viewer of about 20 000 lines (*read*:
-[`computer-native-reasons.md`](https://github.com/dary-dc/wt-pacs/blob/claude/computer-native-reasons/docs/app/evidence/computer-native-reasons.md);
+[`computer-native-reasons.md`](evidence/computer-native-reasons.md);
 its fix's review owed). On a macOS runner Chrome receives 99 × 10⁶ B/s on loopback and our QUIC client 143–152
 (1.44–1.54 ×, the server bound, so a lower bound); on Linux 189 against 430; Windows showed no case (*measured*,
 GitHub runners: [`computer-receive-cost.md`](https://github.com/dary-dc/wt-pacs/blob/claude/computer-receive-cost/docs/native/evidence/computer-receive-cost.md);
@@ -296,12 +297,13 @@ default (the server's evidence decides it).
 ## What is not in yet
 
 Not done, or done with a review owed; named here, not taken in (the work ledger holds their rows):
-* in flight: the page kept at a silent Wi-Fi, the iPhone's return after the app was away, the Android trial's key
-  for the older iPhone rig, the copies on the painted frame's wait, the page keeping its controls' third fix, and
+* reviewed, not gathered here: the page kept at a silent Wi-Fi (PR 979) and the switch client's (PR 976); the Android
+  trial's key and its return (PR 966) and the iPhone's return after the app was away (PR 974), left out of this gathering
+  because their relay and this branch's each changed its QUIC endpoint;
+* in flight: the copies on the painted frame's wait, the page keeping its controls' third fix, and
   Valdi's trial;
 * reviews owed: the page's dial at every change (PR 921), Android's gain's fix, the features by route's fix, the
-  16 KB pages, the native client's long read, the server restart's reset, the receive cost on computers, the reasons on
-  computers' fix, and the painter under the page made ready for the S23;
+  16 KB pages, the native client's long read, the server restart's reset, the receive cost on computers, and the painter under the page made ready for the S23;
 * not merged into this branch, linked on their own: every page above on another branch.
 
 The way-by-way table, its sources and the other routes: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md),
