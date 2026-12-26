@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 20:03 UTC
-heartbeat: 2026-12-26 20:48 UTC
+heartbeat: 2026-12-26 20:55 UTC
 by: rSYE4g9T
-outputs: claude/deploy-by-hand-proof e341c5da2, PR 1028 (draft)
+outputs: claude/deploy-by-hand-proof e341c5da2, PR 1028 (draft into claude/release-next); docs/queue/DEPLOY-BY-HAND-PROOF/; rows REPORTS-FOLDER-WRITABLE(-REVIEW) appended
 
 ## Plan
 
@@ -30,3 +30,12 @@ If the push of the workflow file is refused: blocked, refusal quoted.
 2026-12-26 20:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+**Done: `deploy/BY-HAND.md` holds for the candidate on ten kinds of host once two faults it had are fixed.** Branch `claude/deploy-by-hand-proof` `e341c5da2`, draft PR 1028 into `claude/release-next`. The commit check passed: `1a5f52324` holds `f85ee6319` and `50aacdd88` (*read from git*).
+1. *Measured* (by-hand runs 52004986547 and 52006604672 at the final `e341c5da2`, all ten cells green in each; `docs/queue/DEPLOY-BY-HAND-PROOF/result.md`, raw rows `run-52004986547/`). The cells: x86-64 nginx 1.24.0; ARM64 nginx.org 1.31.11; 1.28.0, and 1.28.2 on ARM64, built without HTTP/2; updates from `8d8f81d40` and `f893d7743`, each host first set up by its own page; this page from `2c2fc1849`; `VISIT_REPORTS=0`; `LISTEN="443 http2"` with `--congestion bbr` (banner `congestion=bbr`, every site served over h2 throughout); one core half filled by a load; an nginx only another program may change (the site handed over, `cmp`-equal, no signal sent).
+2. Faults found and fixed on the page. (a) On a host set up when nginx kept the reports, the folder is uid 33 `0700`: after the update the server answered 204 and kept nothing. One `chown` before the first update fixes it. (b) The way back's `check` failed on an empty `reports_url`, and the old nginx kept its automated report. Fix rows REPORTS-FOLDER-WRITABLE and its review are appended, so the server refuses an unwritable folder instead of answering 204.
+3. Step 1 is now read only: equal snapshots before and after, every cell. An update's gap is 4.1–4.3 s. The other site answered the same throughout and every host ended as found.
+4. One loaded core against two, interleaved: every frame exact, fill 397 vs 409 ms and 669 vs 670 ms. No difference, but the browser saturates first, so nothing is claimed past it.
+5. Log: `json-file` with no limit, 3.7 kB after a start and two visits (*derived*: under 1 MB a day at 1 000 visits). Nothing to be done: Docker's `log-opts` caps it, and the page names that.
+Limits: GitHub's runners, loopback, the run's own CA, one series, Chromium only, no firewall or reboot, a stand-in for the managing program. The gate could not run here (WASM package missing); CI's gate on PR 1028 is not read. Line doc not touched: the outputs are two files. `server-alone.md` §Run by hand is owed a dated section.
+**For the owner, in plain words.** I ran your by-hand install page on ten kinds of server: other chip types, other nginx versions, a busy single core, and a server whose web config another tool manages. It works on all of them now. Two real problems turned up and are fixed on the page. First, a server set up before 12-24 would have silently thrown away users' visit reports after updating, until one folder-ownership command is run; the page now gives it. Second, rolling back to such an old version failed its own check.
