@@ -361,3 +361,45 @@ an hour, so moving would save at most a quarter of a second an hour. That is not
 test also found two real faults when Wi-Fi goes silent without the phone noticing. Our test client gives up its
 download if the old connection times out. Worse, the shipped web page gives up the pictures it was fetching after
 about ten seconds, even though mobile data was there all along. Both are now queued for a fix.
+
+## 10 · The test client after a silent drop outlasts its connection (pre-registered 2026-12-26, before any counted run)
+
+**Found** (§9, measured): in `silent` in a fill, both Rust arms failed 6 tries with the same rows. The drop ends at
+20 s, the connection does not resume, quinn's idle timeout closes it 30 s after its last packet, and the client
+neither re-dials nor ends until its 120 s limit. Under the system's word (`--trigger os`) a close changed nothing.
+
+**Two remedies, by reading** (quinn-proto 0.11.19, `connection/mod.rs`, read 2026-12-26):
+
+* *Why 10 s with a live path did not resume it* (theory, not checked: no try logged its round-trip estimate). A probe
+  is sent `pto_base · 2^k` after the last one, `pto_base` being `srtt + max(4·rttvar, 1 ms)` plus the peer's 25 ms
+  ack delay (`pto_time_and_space`, `MAX_BACKOFF_EXPONENT = 16`). In a fill only the server has packets in flight;
+  the client sends acks alone, which arm no probe, so nothing leaves it. The server's probes fall at P·(1, 3, 7, 15,
+  31, 63, 127…) after the drop starts. None falls between the drop's end (20 s) and the idle close (30 s) when P is in
+  0.24–0.32 s, 0.48–0.65 s or 0.97–1.33 s, a few round trips of a queued 20 Mbit/s link: the next probe comes after
+  the close. Outside those P a probe lands in the window and the connection resumes, which would explain why only
+  some tries failed.
+* *(1) A close with frames owed is a loss whatever the network says*: re-dial on the default network and ask every
+  owed frame there. A closed connection has nothing to move or to finish beside a new one, so the move re-dials too.
+  This is `client/native/src/redial.rs`'s rule at the session's end. Built: `lab/switch-client/src/run.rs`, 11 lines
+  changed, and a loopback test (the path dark until the client's 1 s idle timeout closes it, no network word) that
+  fails today and with the rule taken out.
+* *(2) A client keep-alive under the idle timeout*: two lines (`TransportConfig::keep_alive_interval`). It saves the
+  connection when the drop ends before the close, and does nothing for one that outlasts it, so (1) is needed either
+  way. Cost (derived): at an interval K a connection with nothing to send sends one PING and draws one ACK each K,
+  2 × 3600 / K packets an hour, 720 at K = 10 s (needed to be heard within 10 s of the drop's end), about 36 kB an
+  hour at ~50 B a packet, on every idle connection, and it keeps the server's session alive for as long as the reader
+  stays. Not built: (1) is the fix.
+
+**The decision.** If after a close with frames owed the client re-dials and ends the fill, the fix merges and the
+phone sitting's `D1` runs on it. If it does not, the rows name the line that stops it.
+
+**Protocol.** §8 and its void and failed rules as written, kind `silent` only, all three arms (the page unchanged,
+a control), 15 rounds, seed 20261226, the client this branch's. Its own workflow,
+`.github/workflows/quiet-wifi-switch-client-redial.yml`, on the same CI image, server, series and shaping as §9.
+
+**Predictions** (theory). In a fill, no Rust try fails. Each Rust try whose rows close the current connection
+(`closed conn=N timed out`) with frames owed has, after it, a `change closed`, a dial and `end done`, every frame
+whole; such a try's added wait is near 30 s (the close, then one dial), not the 120 s limit. On demand nothing
+changes from §9. **Refuted** by any Rust fill failed with a close of the current connection and no dial after it, or
+with a dial after it and frames still missing: either names the line. Tries that close nothing are counted and are
+not evidence either way. The §8 cell verdicts are reported and decide nothing here (§9: the system's timing sets them).
