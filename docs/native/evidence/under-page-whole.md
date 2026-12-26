@@ -267,3 +267,31 @@ reconnects as soon as the phone tells it the network changed, instead of sitting
 emulator the longest pause in the frames fell from 30 seconds to under half a second, the study still loaded whole, and
 switching the fix off brought the 30 seconds back. iPhone gets the same fix, but its simulator cannot switch networks, so
 it is built, not yet shown working. These are emulator times, not a phone's.
+
+## An ask on an ended session (2026-12-26)
+
+**Decision.** Does a session that dies without the system's news (its server ended, an idle timeout, a path lost with no
+new default network) still end the app's view for the visit when an ask or a fill is written into it? At `ba2b8b87c`
+every `ask` and `fill` of `serve` returned on its error (*theory*, from the code: `Session::ask` and `fill` are
+`write_all` on the control stream, which fails once quinn has the connection lost, while the view's `next()` may still
+hand on frames read before it). Yes: the view's loop is fixed again before form B is judged. No: the view dials again.
+
+**The way** (`whole.rs`). A failed `ask` or `fill` drops that session, as its end already does, and leaves the frame in its
+set of asked and not landed, so the loop's head dials again; a fresh session that fails its first asks is dropped the
+same way. The exact series' decoder now lives with its series, not with its session, so dropping a session is one
+assignment. No flag; the six early returns go.
+
+**Protocol** (pre-registered here, before the first counted run; CI `under-page-whole-fix-2.yml` on this branch, the same
+jobs and fixtures as §Protocol). A visit `ended` on Android, each round, filled (not on demand): once the first frame has
+landed the host ends the view's server (SIGTERM, which closes its connections) and starts it again at once on the same
+port and certificate, while the page asks the slices the fill has not reached, the last first, one each 50 ms for 2 s
+(`drive.js`, `&ended=1`), so an ask meets the ended session while the view still hands on the frames read before the
+end. *Passes* when an ask met the ended session (a `view ended: write FoD` note among the view's sessions: otherwise
+the visit did not exercise the path and fails), a frame landed after the end, the fill ended whole, nothing failed, the
+view did not end, and every check of §Protocol passed. Mutant in round 1, `dead-ask`: the same visit with the view's
+`ask` returning on its error again (`lab/viewer-shell/whole/dead-ask.patch`, built and installed after the rounds);
+*killed* when the view ended. The `change` visit's check 8 and `unwired` as §The network change, 3 rounds; iOS as there
+(built and run through its visits; no `ended` visit). **Prediction** (*theory*): `ended` passes in 3 of 3 with the fill
+whole a second or two after the end (the old server's 250 ms drain, the new one's start, a dial); `dead-ask` ends the view.
+Refuted if `ended` fails a check, or if no ask meets the ended session (then the visit cannot tell, and the result says
+so: the window is the frames read and not yet decoded, at most 8, about 45 ms each on the emulator, *derived* from a 2.5 s fill of 56 frames at `2d284cedd`).
