@@ -1,0 +1,6 @@
+# 2026-12-26, this container: verdict.py's exact_down with no "exact dial failed" note (review m2 of PR 953).
+# Rows: android-dialaside-fix2-run-51941100638-e250c7723 with that note removed from each dial-awaited row.
+# Before (verdict.py at bbe93878c): the missing note counted as a kill. After (0d756a8e2): NOT RUN.
+before: android-36 1 dial-awaited: killed | 2: killed | 3: killed
+after:  android-36 1 dial-awaited: NOT RUN | 2: NOT RUN | 3: NOT RUN
+# Unmutated rows of CI 51941100638 and CI 51931034432: exactDown's ok and each dial-awaited state equal before and after.
