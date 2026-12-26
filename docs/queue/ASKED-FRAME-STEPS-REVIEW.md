@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 05:34 UTC
-heartbeat: 2026-12-26 05:34 UTC
+heartbeat: 2026-12-26 05:35 UTC
 by: xu8jEk7J
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Outcome: "ready to merge: branch, commit" or fix rows (-FIX, -FIX-REVIEW) append
 
 ## Resume
 
+2026-12-26 05:35 UTC: pre-registration checked (every prediction set pushed in the commit its run ran on, none changed after); next: losses.py rerun on the two counted runs' visits, windows, runner
 2026-12-26 05:34 UTC: claimed. Next: the brief.
 
 ## Result
