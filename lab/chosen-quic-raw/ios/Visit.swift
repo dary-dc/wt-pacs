@@ -1,0 +1,171 @@
+// One visit of docs/app/evidence/chosen-quic-raw.md over Network.framework's QUIC, its record in the app's Documents as
+// <arm>.json, then done-<arm>.json.
+import CryptoKit
+import Foundation
+import Network
+
+private let queue = DispatchQueue(label: "visit")
+private let dialSeconds = 10.0
+private let frameSeconds = 60.0
+
+struct Server: Decodable {
+    let port: UInt16
+    let sha256: String
+}
+
+struct Plan: Decodable {
+    let ip: String
+    let count: Int
+    let order: [Int]
+    let servers: [String: Server]
+}
+
+struct SessionNote: Codable {
+    var opened: Bool
+    var state: String
+    var port: UInt16
+    var peerCertSha256: String
+    var checked: Int
+
+    enum CodingKeys: String, CodingKey {
+        case opened, state, port, checked
+        case peerCertSha256 = "peer_cert_sha256"
+    }
+}
+
+struct FrameNote: Codable {
+    let bytes: Int
+    let sha256: String
+}
+
+struct Report: Codable {
+    let arm: String
+    var sessions: [SessionNote] = []
+    var events: [String] = []
+    var failures: [String] = []
+    var refusals: [String] = []
+    var frames: [String: FrameNote] = [:]
+}
+
+func hex(_ bytes: some Sequence<UInt8>) -> String { bytes.map { String(format: "%02x", $0) }.joined() }
+
+/// Every field is touched on `queue` only.
+final class Visit {
+    var report: Report
+    var checks: [String] = []
+    var peerCert = ""
+    let done = DispatchSemaphore(value: 0)
+    var wanted = 0
+
+    init(_ arm: String) { report = Report(arm: arm) }
+
+    /// `[4B BE envelope_len][4B BE display_index][coded frame]`, docs/WIRE.md §The envelope; one frame a stream.
+    func take(_ bytes: [UInt8]) {
+        guard bytes.count >= 8 else { return report.failures.append("stream of \(bytes.count) bytes") }
+        let envelopeLen = bytes[0..<4].reduce(0) { $0 << 8 | Int($1) }
+        let index = bytes[4..<8].reduce(0) { $0 << 8 | Int($1) }
+        if envelopeLen + 4 != bytes.count { report.failures.append("frame \(index): envelope_len \(envelopeLen), stream \(bytes.count)") }
+        if report.frames[String(index)] != nil { report.events.append("frame \(index) arrived twice") }
+        report.frames[String(index)] = FrameNote(bytes: bytes.count - 8, sha256: hex(SHA256.hash(data: bytes[8...])))
+        if report.frames.count >= wanted { done.signal() }
+    }
+}
+
+/// `[4B LE len][JSON]`, docs/WIRE.md §FoD messages.
+func fod(_ json: String) -> Data {
+    let body = Data(json.utf8)
+    return withUnsafeBytes(of: UInt32(body.count).littleEndian) { Data($0) } + body
+}
+
+func fill(_ from: Int, _ to: Int) -> Data { fod("{\"op\":\"stream_frames\",\"from\":\(from),\"to\":\(to)}") }
+func ask(_ frame: Int) -> Data { fod("{\"op\":\"request_frame\",\"frame\":\(frame)}") }
+
+/// QUIC under `wt-pacs/1`, the server's leaf accepted only when its SHA-256 is `pin`: the system's trust is not asked.
+func quic(pin: String, _ visit: Visit) -> NWParameters {
+    let options = NWProtocolQUIC.Options(alpn: ["wt-pacs/1"])
+    options.idleTimeout = 30_000
+    options.initialMaxData = 256 << 20
+    options.initialMaxStreamDataUnidirectional = 64 << 20
+    options.initialMaxStreamDataBidirectionalLocal = 1 << 20
+    options.initialMaxStreamsUnidirectional = 1000
+    sec_protocol_options_set_verify_block(options.securityProtocolOptions, { _, trust, complete in
+        let chain = SecTrustCopyCertificateChain(sec_trust_copy_ref(trust).takeRetainedValue()) as? [SecCertificate] ?? []
+        let leaf = chain.first.map { hex(SHA256.hash(data: SecCertificateCopyData($0) as Data)) } ?? ""
+        visit.peerCert = leaf
+        visit.checks.append(leaf)
+        complete(leaf == pin)
+    }, queue)
+    return NWParameters(quic: options)
+}
+
+/// Reads one server stream to its end, then hands it to `visit`.
+func drain(_ stream: NWConnection, _ visit: Visit, _ bytes: [UInt8] = []) {
+    stream.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { data, _, complete, error in
+        let bytes = bytes + (data.map([UInt8].init) ?? [])
+        if let error { visit.report.failures.append("stream: \(error)"); return stream.cancel() }
+        if complete { visit.take(bytes); return stream.cancel() }
+        drain(stream, visit, bytes)
+    }
+}
+
+func readRefusals(_ control: NWConnection, _ visit: Visit) {
+    control.receive(minimumIncompleteLength: 4, maximumLength: 4) { head, _, _, error in
+        guard let head, error == nil, head.count == 4 else { return }
+        let len = Int(head.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self).littleEndian })
+        control.receive(minimumIncompleteLength: len, maximumLength: len) { body, _, _, _ in
+            visit.report.refusals.append(String(decoding: body ?? Data(), as: UTF8.self))
+            readRefusals(control, visit)
+        }
+    }
+}
+
+func visit(_ arm: String, _ plan: Plan, _ dir: URL) {
+    let visit = Visit(arm)
+    let server = plan.servers["product"]!
+    let pin = arm == "wrong-cert" ? plan.servers["other"]!.sha256 : server.sha256
+    let asks = arm == "asks" ? plan.order.map(ask) : [fill(0, plan.count - 1)]
+    visit.wanted = plan.count
+    let group = NWConnectionGroup(with: NWMultiplexGroup(to: .hostPort(host: NWEndpoint.Host(plan.ip), port: NWEndpoint.Port(rawValue: server.port)!)),
+                                  using: quic(pin: pin, visit))
+    let opened = DispatchSemaphore(value: 0)
+    var state = "setup"
+    group.newConnectionHandler = { stream in
+        stream.start(queue: queue)
+        drain(stream, visit)
+    }
+    group.stateUpdateHandler = { new in
+        state = "\(new)"
+        visit.report.events.append("group: \(new)")
+        switch new {
+        case .ready, .failed, .cancelled: opened.signal()
+        default: break
+        }
+    }
+    group.start(queue: queue)
+    let dialled = opened.wait(timeout: .now() + dialSeconds) == .success
+    var ready = false
+    queue.sync {
+        ready = dialled && state == "ready"
+        visit.report.sessions.append(SessionNote(opened: ready, state: dialled ? state : "no answer in \(dialSeconds) s",
+                                                 port: server.port, peerCertSha256: visit.peerCert, checked: visit.checks.count))
+    }
+    if ready && arm == "wrong-cert" { queue.sync { visit.report.events.append("a session opened under a wrong pin") } }
+    let control: NWConnection? = ready && arm != "wrong-cert" ? NWConnection(from: group) : nil
+    if let control {
+        control.start(queue: queue)
+        readRefusals(control, visit)
+        for message in asks {
+            control.send(content: message, completion: .contentProcessed { error in
+                if let error { visit.report.failures.append("send: \(error)") }
+            })
+        }
+        if visit.done.wait(timeout: .now() + frameSeconds * Double(plan.count) / 8) == .timedOut {
+            queue.sync { visit.report.events.append("carry: \(plan.count - visit.report.frames.count) frames not held") }
+        }
+    }
+    group.cancel()
+    queue.sync {
+        try? JSONEncoder().encode(visit.report).write(to: dir.appendingPathComponent("\(arm).json"))
+        try? Data("{}".utf8).write(to: dir.appendingPathComponent("done-\(arm).json"))
+    }
+}
