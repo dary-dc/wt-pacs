@@ -1,0 +1,21 @@
+bound > to >= | caught | a_new_round_resets_the_count past_two_percent_of_the_round_every_loss_cuts
+no bound | caught | an_older_packet_does_not_end_the_round past_two_percent_of_the_round_every_loss_cuts
+bound 3 % | caught | an_older_packet_does_not_end_the_round past_two_percent_of_the_round_every_loss_cuts
+count not reset | caught | a_new_round_resets_the_count
+any ack ends round | caught | an_older_packet_does_not_end_the_round
+fixed 10 ms q* | caught | the_threshold_is_rfc_9406s
+<= at q* | caught | a_loss_behind_a_queue_cuts_by_beta_cubic the_threshold_is_rfc_9406s
+persistent may skip | caught | persistent_congestion_always_cuts
+CE may skip | caught | a_ce_mark_always_cuts
+skip before sample | caught | no_sample_no_skip
+losses not counted | caught | an_older_packet_does_not_end_the_round past_two_percent_of_the_round_every_loss_cuts
+never skip | caught | a_loss_that_met_no_queue_keeps_the_window a_new_round_resets_the_count past_two_percent_of_the_round_every_loss_cuts the_threshold_is_rfc_9406s
+NEW: no 4 ms floor | caught | the_threshold_is_rfc_9406s
+NEW: q* = min/4 | caught | a_loss_behind_a_queue_cuts_by_beta_cubic the_threshold_is_rfc_9406s
+NEW: count after the decision | caught | an_older_packet_does_not_end_the_round past_two_percent_of_the_round_every_loss_cuts
+NEW: in-flight not taken at round start | caught | a_loss_that_met_no_queue_keeps_the_window a_new_round_resets_the_count past_two_percent_of_the_round_every_loss_cuts the_threshold_is_rfc_9406s
+NEW: sent > start | caught | a_new_round_resets_the_count
+NEW: on_ack not noted | SURVIVED | 
+NEW: on_end_acks not noted | SURVIVED | 
+NEW: on_ack not forwarded | SURVIVED | 
+NEW: clone_box resets round_lost | SURVIVED | 

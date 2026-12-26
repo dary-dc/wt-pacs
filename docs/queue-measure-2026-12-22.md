@@ -59,6 +59,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINKS-FROM-RECORDINGS-FIX-REVIEW | 12-26 04:34 | LINKS-FROM-RECORDINGS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | CONTROLLER-CANDIDATE-IN-LAB (the controller for the product after, running on our server under a lab flag) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-candidate` from `claude/release-v0`, a draft PR into it; `lab-levers` only | 12-31 12:00 |
 | CONTROLLER-CANDIDATE-IN-LAB-REVIEW | 12-26 03:40 | CONTROLLER-CANDIDATE-IN-LAB done | blind, §Reviews; not merged | 12-31 20:00 |
+| CONTROLLER-CANDIDATE-IN-LAB-FIX (appended by CONTROLLER-CANDIDATE-IN-LAB-REVIEW, 12-26: q* without RFC 9406's ceiling; verdicts against unregistered predictions) | 12-26 05:00 | — | on `claude/controller-candidate`, PR 963 updated; no new run | 12-31 12:00 |
+| CONTROLLER-CANDIDATE-IN-LAB-FIX-REVIEW | 12-26 05:00 | CONTROLLER-CANDIDATE-IN-LAB-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | CONTROLLER-TESTS (the few tests CONTROLLER-DECISION names that need no phone) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done, LINKS-FROM-RECORDINGS-REVIEW done | `claude/controller-tests` from `claude/release-v0`, lab code and rows, a draft PR into it | 12-30 12:00 |
 | CONTROLLER-TESTS-REVIEW | 12-26 03:40 | CONTROLLER-TESTS done | blind, §Reviews; not merged | 12-30 20:00 |
 | PHONE-SITTING-C-RESTATED (the phone's controller sitting, its arms from the decision) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `docs/queue/PHONE-SITTING-C.md` on the ledger; no phone touched | 12-29 12:00 |
@@ -10979,3 +10981,21 @@ Plan: sitting C restated (`docs/queue/PHONE-SITTING-C.md` on the ledger) reads t
 ### SITTING-C-TOOLS-REVIEW
 
 As §Reviews: the reader's definitions against `PHONE-SITTING-C.md` word for word, the trace fields against the wrapper's sources, the mutants, B14's ids.
+
+### CONTROLLER-CANDIDATE-IN-LAB-FIX (appended 2026-12-26, from CONTROLLER-CANDIDATE-IN-LAB-REVIEW)
+
+*Plan.* From `docs/queue/CONTROLLER-CANDIDATE-IN-LAB-REVIEW/findings.md`, B1 and B2 on `claude/controller-candidate` at
+`cf33ad156`; no new run. Decided: (1) B1, `queue_threshold` becomes RFC 9406 §4.2's `RttThresh`, clamped to 4–16 ms
+(the simplest form, the safe side); `the_threshold_is_rfc_9406s` gains the ceiling's case (200 ms minimum: 216 ms), and
+the ceiling's removal is mutated and must fail. Ruled out only if CONTROLLER-DECISION's page asks for no ceiling (it does
+not say): then the name and the test stop citing the RFC, with the reason in the evidence. `lab/cc-classify` is not
+touched. (2) B2, in `docs/transport/evidence/candidate-on-a-relay.md` §5 and the row's own words: the plan's 1 %
+prediction (pushed 03:54) refuted; the model's agreement labelled after the fact; the 0.1 % queue sentence corrected in
+place from the rows (p50 1.1 against clean 17.2; p99 22.9 against 27.7). §2's line count and §3's table follow (1).
+Checked by: `cargo test` with and without `lab-levers`, the mutants' log extended, the rows recomputed for any figure
+that changes, and the gate (or its steps by hand, said so). m1–m3 are left for the gathering row.
+
+### CONTROLLER-CANDIDATE-IN-LAB-FIX-REVIEW
+
+As §Reviews: B1's ceiling against RFC 9406's text, its mutant redone; B2's sentences against the rows and the commit
+times; nothing else changed.
