@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the phone's kit for the page kept over our transport, `claude/page-whole-phone-kit`; the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -63,6 +63,11 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   (12-26, run 51924264368): the system cuts a backgrounded app's network; a dial at the return gained nothing and sent a
   frame twice, withdrawn. The iOS shell's scheme link carries the relay's key (12-26, run 51932889018, the job's `[ios]`):
   56 of 56 exact on iOS 18.6 and 26.2, the mutant 403. Owed: the blind reviews; the S23.
+* **The page kept over our transport inside the app, the phone's kit** (2026-12-26): [`../app/evidence/page-whole-phone-cost.md`](../app/evidence/page-whole-phone-cost.md),
+  `lab/page-whole/cost` (one command: the app with our QUIC in its process, the same shell on the web view's own
+  WebTransport, Chrome, Compose; one server, one network, each visit proving its arm), workflow `page-whole-phone-cost`;
+  `claude/page-whole-phone-kit`, draft PR 1000 into `claude/page-whole-android`. Dry run 51972366658: 8 of 8 counted, both
+  mutants void, nothing decided (an emulator). Owed: the blind review; the S23's run; the first picture's 0.8 s (queued).
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
