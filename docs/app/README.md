@@ -141,7 +141,9 @@ toolkit cannot give exact. Each differs in its screens:
 No toolkit with its own script engine runs more of our page than the planner: workers, WebAssembly, WebGL2, WebCodecs,
 WebTransport and the private files are replaced natively in each, so each is a C route; the rest only pack the page in
 a web view (*read*, not run, [`which-toolkits-run-our-page.md`](evidence/which-toolkits-run-our-page.md)). WebF, its own
-HTML and CSS on Flutter, is the one exception read: a study and a trial are queued.
+HTML and CSS on Flutter, runs our screens' HTML and part of their CSS, none of P2 to P5, and a Flutter texture can sit
+in its DOM: route B's form with a second engine, below route B in the web view, GPL-3.0 unless bought (*read* in its
+0.24.27 source, not run, [`webf-runs-the-page.md`](evidence/webf-runs-the-page.md)); its trial is queued.
 
 ### Ruled out, each by its source
 
