@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 11:09 UTC
-heartbeat: 2026-12-26 11:09 UTC
+heartbeat: 2026-12-26 11:11 UTC
 by: Gf7KrCDu
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews. N
 
 ## Resume
 
+2026-12-26 11:11 UTC: Rows = run 51923870451's artifacts (0fa0becdc, both green); found: s1/s16 numbers swapped between hosts in the 12-26 section, threads medians vs rows max 122-270 at s256. Next: build, rerun run.sh --quick SESSIONS='1 64', refused cell + trap mutant; findings.md in docs/queue/DISK-READERS-ADMISSION-FIX-REVIEW/.
 2026-12-26 11:09 UTC: claimed. Next: the brief.
 
 ## Result
