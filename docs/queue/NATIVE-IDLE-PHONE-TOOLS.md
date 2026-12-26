@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 13:17 UTC
-heartbeat: 2026-12-26 13:39 UTC
+heartbeat: 2026-12-26 14:00 UTC
 by: dp46jd8k
-outputs: claude/keep-alive-idle-cell 2cd240213, PR 917
+outputs: claude/keep-alive-idle-cell aeb70bfc3, PR 917
 
 ## Resume
 
+2026-12-26 14:00 UTC: aeb70bfc3: second run built both arms (a 65ea6d2b, b a5454269) and passed the tests, but idle.sh ended at the uid read (grep -m1 + pipefail); fixed, test reproduces it. Waiting on run 51957905070.
 2026-12-26 13:39 UTC: 2cd240213: first run failed at the arm64 decoders (script copied to /tmp lost its root); fixed. Waiting on run 51955648054. Next as before.
 2026-12-26 13:27 UTC: 38a1556d4 docs §5 and line doc. Waiting on run 51953754248 (compose job). Local gate cannot run (no WASM build in container); CI gate on the branch. Next: fetch artifact, commit rows to docs/transport/evidence/keep-alive-on-a-phone/emulator-2026-12-26/, §5 one line, PR 917 body, done.
 2026-12-26 13:22 UTC: d6cb52461 tools (idle.sh SERVER_URL/SERVER_CERT, radio.py, charger reset trap, Visit.kt waitMs from event + polledMs), tests mutated; cd7343af2 workflow keep-alive-idle-cell.yml (run 51953754248). Next: wait for the run, commit its rows under docs/transport/evidence/keep-alive-on-a-phone/, update §5 and the line doc, gate, PR 917 body, done.
