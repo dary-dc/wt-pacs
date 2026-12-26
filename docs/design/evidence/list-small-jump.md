@@ -119,3 +119,18 @@ for A4 and B a median past 0.89 s (some read only from a later copy, the frames 
 So the list's 1.36 × over today here (1.49 × in §9) is the rank's: LR's head ranked under the frames its want raised.
 Today's 862 ms is the loss's: about 550 ms of it is loss recovery under `bbr-bound` that a frame sent on a quiet queue
 does not pay.
+
+## 3 · The smallest repair: a frame's rank is its place in the want
+
+*The repair* (`lab_levers.rs`, `Ranks::take`): a want ranks each frame at its place in the want's order, whether it is
+raised or begun, and a frame it does not name below every one it names. It replaces the count of frames begun in the
+want (`begun_in_want`) with the want's places; it adds no flag. The test that pinned the old order (a raised frame above
+the head begun after it) now pins the new one, and fails on the old rule.
+
+*Predictions, pushed before the run* (theory, from §2): the head is sent within about 50 ms of its begin, as an ask is,
+and then meets what A4's and B's frame meets. **r150:** LR about A4's 862 ms (within 0.9–1.1 ×), LR ÷ LR-before about
+0.73; frames begun before it and sent once after its write: 0. **r40:** cwnd about 0.26 MB, so the rank cost LR-before
+about 0.26 MB ÷ 2.5 MB/s ≈ 105 ms, the 248 − 146 of §9; LR about B (within 0.9–1.1 ×). *Refuted* if LR is not under
+0.9 × LR-before at either link, or its head still has frames sent ahead of it. *Run:* LR-before (the binary at
+`76acc8122`), LR (this tree) and A4 at r150, LR-before, LR and B at r40; 6 rounds interleaved, the rig under
+`taskset -c 0-2`, rows `small-jump-repair.jsonl`.
