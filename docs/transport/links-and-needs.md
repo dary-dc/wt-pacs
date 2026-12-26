@@ -43,7 +43,8 @@ BBRv1, BBRv3, Copa and Prague does it by its specification; and apart, *is CUBIC
 ## Read
 
 Fetched 2026-12-26 by this row; SHA-256, first 12 hex. Those already pinned by `controllers.md` (RFC 3819, 9002, 9330,
-9438; draft-ietf-ccwg-bbr-07; Copa; Sprout; Ending the Anomaly) were fetched again and match their pins.
+9438; draft-ietf-ccwg-bbr-07; Copa; Sprout; Ending the Anomaly) were fetched again and match their pins. For the
+correction, Hassan et al., Huang, Flach et al., WireGuard and draft-07 were fetched again the same day and match theirs.
 
 * A. Hassan et al., "Vivisecting Mobility Management in 5G Cellular Networks", SIGCOMM 2022, the authors' copy
   (`0080de099b43`): handovers of LTE, 5G NSA and SA, three US operators, cross-country drives, 2021–2022.
@@ -160,7 +161,8 @@ the queue's depth and whose it is; how common the link is among our readers.
 
 * **Rate.** The access line's plan; one TCP stream to an off-net server, country medians 27–85 Mbit/s (S, M-Lab NDT,
   `link-conditions.md`). It changes little (theory: no radio).
-* **Round trip.** Idle ISP medians 7–34 ms; "significantly higher" under load, most for DSL (S, FCC MBA 2022).
+* **Round trip and jitter.** Idle ISP medians 7–34 ms; "significantly higher" under load, most for DSL (S, FCC MBA 2022).
+  Jitter: not known from a source here.
 * **Loss.** ≥ 1 % at the peak hour for 0–4 % of subscribers (S, FCC MBA); otherwise the buffer's overflow.
 * **Queue.** The modem's or the router's, **shared** by the household (theory; "DSL modem drivers" are among those that
   queue below the qdisc, S, Ending the Anomaly §2.1).
@@ -170,17 +172,24 @@ the queue's depth and whose it is; how common the link is among our readers.
 ### A VPN or a policer in the way
 
 * **A VPN** adds a header to every packet and may add its own queue. WireGuard's example interface has an MTU of 1 420 on a
-  1 500 link (S, the paper §4), so a byte sent carries 1.056 bytes on the wire (D: 1 500 ÷ 1 420); a 1 452 B QUIC packet
+  1 500 link (S, the paper §4). Its transport data message has "exactly 16 bytes of header fields", the inner packet "zero
+  padded" to a multiple of 16 that "should never increase the UDP packet size beyond the maximum transmission unit length",
+  and the AEAD's "Poly1305 authentication tag" of 16 B (S, §5.4.6 and §5.4): 32–47 B a packet, plus UDP's 8 and IP's 20
+  or 40. Per packet, a full 1 420 B one goes out as 1 480 B over IPv4 and 1 500 B over IPv6, 1.042× and 1.056× (D);
+  a small one costs more, a 100 B one 1.72× over IPv4 (D: 112 + 32 + 8 + 20 = 172). (*Corrected 2026-12-26:* this gave
+  1.056× for every byte, the IPv6 full-packet case.) A 1 452 B QUIC packet
   (`controllers.md` §The specifications) does not fit, and the sender must find a smaller size, QUIC's floor being 1 200 B
   ("the smallest allowed maximum datagram size of 1200 bytes", S, RFC 9000 §14). "Some VPN protocols, where the
   encryption processing can require a separate layer of queueing" (S, Ending the Anomaly §2.1). A VPN that carries
   packets over TCP turns the path's loss into delay, retransmitted by the tunnel (theory). A VPN that drops UDP leaves only
   the WebSocket (`design.md` §Decided). Prevalence among readers: not known (a hospital's remote access is the likely case,
   theory).
-* **A policer** drops what exceeds a token rate, with no queue. "Up to 7% of connections are identified to be policed",
-  depending on region; "the average loss rates on policed flows are over 20%", 20.4–28.2 % by region against 1.0–4.1 % on
-  lossy unpoliced flows; policing in "1% of samples overall" (S, Flach et al., 2016, Table 2). Pacing cut a policed flow's
-  loss "from 5.2% to 1.3%" in their lab, and turning it on at servers "consistently caused loss rates to drop by 10 – 20%";
+* **A policer** drops what exceeds a token rate, with no queue. Two bases: "up to 7% of connections are identified to be
+  policed", depending on region (S, the abstract), which Table 2 counts as "% segments policed among lossy segments (≥ 15
+  losses ...)", 2.0–6.8 % by region, and 0.2–1.4 % "overall"; "we detected policing in only 1% of samples overall" (S,
+  §1). Loss on policed segments 20.4–28.2 % by region against 1.0–4.1 % on unpoliced ones (S, Table 2). Pacing cut a
+  policed flow's loss "from 5.2% to 1.3%" in their lab, and turning it on at servers "consistently caused loss rates to
+  drop by 10 – 20%", a relative drop (S, §5, Table 7's base against paced columns);
   a slow start in loss recovery sends "at twice the policed rate" so that "50% of the retransmissions are dropped" (S, §5).
   A policer is the one link here whose **loss is heavy and is the signal** (theory). A mobile ISP is among the five most
   policed (S, Table 4); their share now: not known.
@@ -228,32 +237,37 @@ the fill (`design.md` §Rules), so an ask waits for the link's queue, not the se
 | **random loss under ~1 %** (a radio's residual, a weak signal) | N2, N5 | not halve on it: lose in rate what is lost, not more |
 | **a policer** (heavy loss, no queue) | N5, N2, N6 | pace, and treat loss over a bound as the signal (no delay signal exists there) |
 | **jitter and ACK aggregation** (Wi-Fi bursts, the scheduler, HARQ) | N1 (a misread queue), N2 | read the rate over a window, not one ACK; not take jitter as a queue |
-| **the radio's sleep** (DRX, a ~260 ms promotion after ~11.5 s) | N4, N3 | not take the inflated sample as congestion or as the new base RTT; keep the rate through the quiet |
-| **a handover, a roam** (a 76–167 ms gap; Wi-Fi's longer) | N1, N4 | not collapse on a gap with its packets late or lost; resume at the rate unless the path is new |
+| **the radio's sleep** (DRX, a ~260 ms promotion after ~11.5 s) | N4, N3 | keep the rate through the quiet; the ask's wake is not the controller's to see (§1); a send the server starts after a quiet: not take the paged sample as congestion |
+| **a handover, a roam** (the data halted ~99 ms at most on average, of a 76–167 ms duration; a roam's: not known) | N1, N4 | not collapse on a gap with its packets late or lost; resume at the rate unless the path is new |
 | **a shared server uplink** | N7, N1 | pace each session; rely on a per-flow queue below it; stand no queue of its own there |
 | **a VPN** (overhead, its own queue, maybe TCP) | N5, N1 | find the path's packet size; nothing else a controller can see (theory) |
 
 **A gap and persistent congestion** (theory, RFC 9002 §7.6). QUIC declares persistent congestion after
 `(smoothed_rtt + max(4*rttvar, kGranularity) + max_ack_delay) * kPersistentCongestionThreshold` of losses (S, threshold 3);
 on an awake cellular median (26 ms) with max_ack_delay's default 25 ms that is **156–309 ms** (D: rttvar from ~0 to
-26 ÷ 2, (26 + 1 + 25) × 3 and (26 + 52 + 25) × 3). A 167 ms NSA handover whose packets are lost, not held, falls inside it:
-NewReno and CUBIC would return to the 2-packet minimum (§7.6.2). Under a loaded RTT of ~0.8 s it is ≥ 2.5 s, and a
-handover cannot. Whether a handover's packets are held or dropped: not known from a source here. The BBR drafts' and
-Copa's response to persistent congestion was not read for this page.
+26 ÷ 2, (26 + 1 + 25) × 3 and (26 + 52 + 25) × 3). The data's gap in a handover, ~99 ms on an average NSA 5G handover and
+~34–56 ms on LTE (§1, D), is under its 156 ms floor: **by the sources read, an average handover does not reach persistent
+congestion**. Only a long tail of handovers may, one whose halt runs past the period ("occasionally > 100 ms" on LTE,
+Gimenez, in `link-conditions.md`) at a small rttvar with its packets lost, not held; there NewReno and CUBIC would return
+to the 2-packet minimum (§7.6.2). Under a loaded RTT of ~0.8 s the period is 2.48 s (D: (800 + 1 + 25) × 3, rttvar 0),
+and a handover's gap does not reach it. Whether a handover's packets are held or dropped: not known from a source here.
+The BBR drafts' and Copa's response to persistent congestion was not read for this page. (*Corrected 2026-12-26:* this
+put a 167 ms NSA handover inside the period, its duration read as its gap, and gave ≥ 2.5 s.)
 
 ### What each controller does there, by its specification
 
-Each cell rests on `controllers.md` §The specifications (the queue and loss figures there); what is new here is the
-policer, the radio's sleep, the handover gap and the shared uplink. All theory unless marked.
+Each cell rests on `controllers.md` §The specifications, whose queue and loss figures are pointed to, not copied (a cell's "§… there" is that page's); what is
+new here is the policer, the radio's sleep, the handover gap and the shared uplink. All theory unless marked.
+(*Corrected 2026-12-26:* the deep-buffer, random-loss and jitter cells copied figures `controllers.md` has since corrected.)
 
 | behaviour | NewReno | CUBIC (+HyStart++) | BBRv1 | BBRv3 | Copa | Prague |
 | --- | --- | --- | --- | --- | --- | --- |
-| deep buffer | fills it (463 ms, D) | fills it | ≤ 1 BDP of queue (window-bound) | ~0 between probes | < 2 ms | CUBIC's, unless the queue marks L4S |
+| deep buffer | fills it to the buffer's top (§NewReno there) | CSS's queue during a fill, the buffer's top once its window gets there (§CUBIC there) | up to 1 BDP when the window binds (§BBRv1 there) | ~0 between probes (§BBRv3 there) | a few ms at most (§Copa there) | CUBIC's, unless the queue marks L4S |
 | fall, no loss | fills, then halves at overflow | "reduces more slowly than Reno" (§5.9) | old rate ~10 rounds | old rate 2–6 s | `dq` rises: cut within a round trip | CUBIC's |
 | rise | 1 packet a round | convex, faster than Reno (§5.9) | 5/4 a cycle | at each UP, every 2–3 s | `v` doubles | CUBIC's |
-| random loss < 1 % | collapses (D) | = NewReno at our RTTs (D) | ignores it | ignores it under 2 % a round | ignores it | CUBIC's |
-| a policer | sawtooth at the token rate; drops on each climb | as NewReno, cut 0.7 | sends past the token rate, blind to the drops: heavy loss (theory) | its test A.17: "reaches a stable operating point that conforms to the token rate without excessive continuous packet loss" (S) | no queue, so no `dq`: climbs into the drops, loss not a signal (theory) | CUBIC's |
-| jitter, aggregation | nothing (no delay signal) | HyStart++'s 4 ms exit taken early on jitter; CSS mends it (`controllers.md`) | max filter over 10 rounds | `extra_acked` added to the window (S, §5.5.9) | its one weak signal: a noisy RTT reads as a queue or a competitor | CUBIC's |
+| random loss < 1 % | collapses (§Our traffic there) | = NewReno at our RTTs (§CUBIC there) | ignores it | gives up the loss, its 2 % bound checked per ACK in REFILL and UP (§BBRv3 there) | ignores it | CUBIC's |
+| a policer | sawtooth at the token rate; drops on each climb | as NewReno, cut 0.7 | sends past the token rate, blind to the drops: heavy loss (theory) | the draft's stated goal, not a result: its test procedure A.17's step "4. Ensure BBR eventually reaches a stable operating point that conforms to the token rate without excessive continuous packet loss" (S) | no queue, so no `dq`: climbs into the drops, loss not a signal (theory) | CUBIC's |
+| jitter, aggregation | nothing (no delay signal) | HyStart++ compares each round's minimum, so one sample's jitter does not end slow start; CSS for an early exit (§CUBIC there) | max filter over 10 rounds | `extra_acked` added to the window (S, §5.5.9) | its one weak signal: a noisy RTT reads as a queue or a competitor | CUBIC's |
 | the radio's sleep, then an ask | window kept (§7.8); a restart is a MAY | kept; ours restarts (`cubic-restart`) | rate kept, no ProbeRTT on idle restart | as v1 (S, §5.3.4.2) | not specified | CUBIC's |
 | a handover gap | persistent congestion possible (above) | as NewReno | model kept; ProbeRTT not triggered by a path change | "initiating a ProbeRTT immediately could conceivably speed up the convergence" (S, §5.3.4.2): proposed, not specified | `RTTmin` kept 10 s: a longer new path reads as a queue (theory) | CUBIC's |
 | shared server uplink | fills our own queue | fills it | paces; ≤ 2 BDP each | paces; bounded | paces at its target | CUBIC's |
@@ -274,9 +288,10 @@ policer, the radio's sleep, the handover gap and the shared uplink. All theory u
 
 **Where it is not.**
 
-* **Behind a cellular per-user buffer with no AQM**: it stands the buffer or the receiver's credit, 463 ms at the median
-  (D, `controllers.md`), so N1 fails: a 2.1 MB jump waits 652 ms against 189 (D).
-* **Under a random-loss tail**: at 0.1 % the opening fill takes 15.9 s against 2.7 (D, `controllers.md`): N2 fails.
+* **Behind a cellular per-user buffer with no AQM**: it stands CSS's queue during a fill and the buffer's top once its
+  window gets there, so N1 fails: a jump waits behind that queue (`controllers.md` §CUBIC and §Our traffic, the jump rows).
+* **Under a random-loss tail**: the opening fill takes several times the line rate's time, where BBR and Copa keep to it
+  (`controllers.md` §Our traffic, the random-loss row): N2 fails.
 * **After a fall**: it "reduces more slowly than Reno" (S, §5.9), and with no loss it does not reduce at all until the
   buffer overflows (theory).
 * **An application-limited flow**: a loss in a small flight cuts the window "to a much lower value than necessary" (S,
@@ -294,8 +309,9 @@ policer, the radio's sleep, the handover gap and the shared uplink. All theory u
   (k − 1) RTTs of the base path. With k = 1.25 at the cellular median that is 6.5 ms (D: 0.25 × 26 ms). After a ×4 fall the
   old bound is 5 new BDPs: 419 kB drain in 130 ms at 25.75 Mbit/s, a queue of ~104 ms until the estimate follows (D:
   1.25 × 335 kB ÷ 3.22 MB/s − 26 ms). The bound needs a rate estimate, which is BBR's model; CUBIC bounded so is no longer
-  CUBIC by its specification but a hybrid. The receiver's credit is a bound already: Chromium's 6 MiB is what makes 463 ms
-  the ceiling (`controllers.md`). A bounded BBR was measured and retired here (M, `transport-conclusions.md` §1 *A bounded
+  CUBIC by its specification but a hybrid. The release's own cap on in flight is above every link's buffer here, so it
+  bounds nothing (`controllers.md` §The specifications; *corrected 2026-12-26:* this gave a stream's credit as the bound).
+  A bounded BBR was measured and retired here (M, `transport-conclusions.md` §1 *A bounded
   BBR, retired*): the lesson applies to any bound read from a noisy estimate.
 
 ### The least set
@@ -305,16 +321,18 @@ What a controller must do for the needs on these links, the fewest properties, e
 1. **A standing queue bounded by its own estimate of the path, not by the buffer** (N1, N6, N7): in flight near the BDP
    between probes. Meets it by specification: BBRv1 (≤ 1 BDP), BBRv3, Copa. Not: NewReno, CUBIC, Prague without L4S.
 2. **A response to an isolated loss no larger than the loss, and a bound beyond which loss is the signal** (N2, N5, N6):
-   BBRv3 (2 % a round), and Copa for the first half only; BBRv1 has no bound (a policer's heavy loss); the loss-based ones
+   BBRv3 (its loss bound, `controllers.md` §BBRv3), and Copa for the first half only; BBRv1 has no bound (a policer's heavy loss); the loss-based ones
    fail the first half.
 3. **Pacing at the path's rate** (N5 behind a policer, N7 at our uplink, aggregation): BBRv1, BBRv3 and Copa pace at their
    estimate; in QUIC NewReno and CUBIC are paced too (a SHOULD), but at cwnd ÷ RTT, which is the path's rate only when the
    window is.
 4. **A fall of the rate found in bounded time without loss** (N1, N3): Copa within a round trip; BBRv3 in 2–6 s, BBRv1 in 10
    rounds (theory); the loss-based ones only at the buffer's overflow.
-5. **A validated rate kept through a quiet read, sent paced at the first ask, and no reading of the radio's wake as
-   congestion** (N4, N3): BBRv1 and v3 keep the rate and skip ProbeRTT; RFC 7661 keeps a window "non-validated" for at most
-   "five minutes" (S); none of the six specifies the radio's promotion delay, and Copa specifies nothing after a silence.
+5. **A validated rate kept through a quiet read, sent paced at the first ask** (N4, N3): BBRv1 and v3 keep the rate and
+   skip ProbeRTT; RFC 7661 keeps a window "non-validated" for at most "five minutes" (S); Copa specifies nothing after a
+   silence. The ask's wake is not in it: no controller sees it (§1). Were the server to send first after a quiet (a
+   keep-alive), the paged sample would be the server's, and the property would add: no reading of it as congestion.
+   (*Corrected 2026-12-26:* this asked of every controller no reading of the radio's wake as congestion.)
 
 No specification of the six has all five: BBRv3 lacks a fast answer to 4; Copa lacks 5 and has its jitter risk on 4's
 signal; BBRv1 lacks the bound in 2.
@@ -328,14 +346,16 @@ samples, losses, the quiet between asks):
    loss-based family can stay). Already asked by T1.
 2. **How often, how far and how long the rate falls during a read, and how deep the buffer is behind it** (decides
    property 4: whether BBRv3's 2–6 s is a cost a reader sees, or Copa's round trip is worth its risk).
-3. **A real radio's delay noise when the sender is application-limited**, the wake after a quiet included (decides whether
-   Copa's signal and BBR's minimum-RTT filter hold, and what N4 costs on LTE and 5G now, not in 2012).
+3. **A real radio's delay noise when the sender is application-limited** (decides whether Copa's signal and BBR's
+   minimum-RTT filter hold). The wake after a quiet is measured apart, on the client, by its own question
+   (`design.md` §Open, *The idle radio and keep-alive*): what N4 costs on LTE and 5G now, not in 2012, and what a wake
+   or a keep-alive takes off it.
 
 ## What this changes
 
 Nothing in the product. It gives CONTROLLER-DECISION its frame: each option against each need (§2) on each kind of link
-(§1), and the five properties as the test. `design.md`'s T1 line gains the policer and the radio's sleep as the two cases
-the earlier pages left out, and the three facts above as what decides it.
+(§1), and the five properties as the test. `design.md`'s T1 line gains the policer as the case the earlier pages left
+out, the radio's sleep as a wake's rather than a controller's, and the three facts above as what decides it.
 
 ## For the owner, in plain words
 
@@ -346,8 +366,11 @@ to know what the networks between our server and a reader actually do, and what 
 5G to 4G, or a hand over the phone on the fastest 5G, can make it about nine times slower in an instant. The tower keeps
 a deep queue of packets for each phone, so sending too fast does not lose packets; it just makes them wait, often half a
 second or more. After about eleven seconds of quiet the phone's radio goes to sleep, and the next request waits about a
-quarter of a second for it to wake (measured on an LTE network in 2012; newer networks were not found measured). Moving
-between towers interrupts traffic for about a tenth of a second. Home Wi-Fi is faster and shares its queue with everyone
+quarter of a second for it to wake (measured on an LTE network in 2012; newer networks were not found measured). That
+wait happens on the phone before the request leaves, so the server's sender never sees it: waking the radio a moment
+early, or a regular keep-alive, takes it away; the choice of controller does not. Moving between towers takes about a
+tenth to a sixth of a second, but data stops for only part of it, about a tenth of a second at most on average: too
+short, by the published figures, for the sender to give up its speed, except in rare long cases. Home Wi-Fi is faster and shares its queue with everyone
 in the house; hospital Wi-Fi has never been measured publicly, and moving between its access points causes gaps. Some
 networks have a "policer" that simply throws away whatever exceeds a set speed: there, a fifth of the packets of the
 flows it catches are lost. And when many readers use one server, the server's own connection becomes the bottleneck, and
@@ -358,8 +381,9 @@ near the link's speed; scrolling should keep up; the first request after a long 
 that is most of the time); few bytes should be wasted on a paid data plan; we should not crowd out the reader's other
 traffic; one server should carry many readers. Each of these is a number a controller can be scored on.
 
-**Putting them together.** The worst threats are the deep queue (it delays jumps), the sudden slowdown that loses no
-packet (nothing warns the sender), and the radio's sleep (it slows the first request after a pause). Random packet loss,
+**Putting them together.** The worst threats to the controller are the deep queue (it delays jumps) and the sudden
+slowdown that loses no packet (nothing warns the sender). The radio's sleep slows the first request after a pause, but
+that is the wake's to fix, not the controller's. Random packet loss,
 the usual worry, is rare on these links, except behind a policer. CUBIC, the internet's default, is a reasonable choice on
 a steady Wi-Fi link and wherever the network keeps its queues short, but on a mobile link it fills the phone's queue and
 reacts slowly to a slowdown. None of the six controllers does everything we need: BBRv3 keeps the queue short and shrugs
