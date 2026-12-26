@@ -49,12 +49,10 @@ jobs:
             demo/dbts_a1.sbnd
             demo/dbts_a1.metadata.json
 
-  # The keyed relay behind the iOS shell's scheme link (lab/viewer-shell/serve.sh): every visit, then its mutant, the
   ios:
     needs: series
     runs-on: macos-15
     timeout-minutes: 120
-    steps:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
