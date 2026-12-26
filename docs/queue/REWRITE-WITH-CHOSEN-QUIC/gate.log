@@ -1,0 +1,15 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== the docs steps run alone (the gate stops at its prerequisites: wasm-pack absent, not installed)
+docs/lines/app.md is 12725 bytes, over
+line docs checked
+PATH docs/app/README.md:167: `lab/native-arms`
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 603 files, 5818 links, 7258 backticked paths (466 named beside their commit or removal); 4 unresolved
+check_links exit 0
+lab/page-through-our-proxy/rows/ios-51828565565/series-server.log:12:[2m2026-12-25T18:26:45.872347Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0m/Users/runner/work/wt-pacs/wt-pacs/out/build/series.sbnd
+a personal path above: take it from the environment, or make it relative to the repository
+comment budget ok

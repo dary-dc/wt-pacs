@@ -56,6 +56,10 @@ Starter woken: 2026-12-26 17:35 UTC (a push that changes this line starts the re
 | IPHONE-PAINT-CORRECTED-REVIEW | 12-26 17:05 | IPHONE-PAINT-CORRECTED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | REWRITE-WITH-CHOSEN-QUIC (the app-routes session, 12-26: a complete rewrite can choose its QUIC library, not only the system's) | 12-26 17:05 | — | `docs/app/evidence/rewrite-with-chosen-quic.md` on `claude/rewrite-with-chosen-quic` from `claude/app-docs-gather`, a draft PR into it; reading only | 12-29 12:00 |
 | REWRITE-WITH-CHOSEN-QUIC-REVIEW | 12-26 17:05 | REWRITE-WITH-CHOSEN-QUIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
+| CHOSEN-QUIC-WEBTRANSPORT-TRIAL (appended by REWRITE-WITH-CHOSEN-QUIC, 12-26: its pairing 1) | 12-26 17:35 | REWRITE-WITH-CHOSEN-QUIC-REVIEW done | `docs/app/evidence/chosen-quic-webtransport.md` on `claude/chosen-quic-webtransport` from `claude/rewrite-with-chosen-quic`, a draft PR into `claude/app-docs-gather`; emulator and simulator, behaviour only | 12-29 18:00 |
+| CHOSEN-QUIC-WEBTRANSPORT-TRIAL-REVIEW | 12-26 17:35 | CHOSEN-QUIC-WEBTRANSPORT-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| CHOSEN-QUIC-RAW-TRIAL (appended by REWRITE-WITH-CHOSEN-QUIC, 12-26: its pairing 2) | 12-26 17:35 | REWRITE-WITH-CHOSEN-QUIC-REVIEW done | `docs/app/evidence/chosen-quic-raw.md` on `claude/chosen-quic-raw` from `claude/rewrite-with-chosen-quic`, a draft PR into `claude/app-docs-gather`; emulator and simulator, behaviour only | 12-29 18:00 |
+| CHOSEN-QUIC-RAW-TRIAL-REVIEW | 12-26 17:35 | CHOSEN-QUIC-RAW-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | REACT-NATIVE-AROUND-THE-PAGE (the app-routes session, 12-26: React Native as the app around our page (route A), in depth) | 12-26 17:05 | — | `docs/app/evidence/shell-react-native.md` on `claude/shell-react-native` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-28 12:00 |
 | REACT-NATIVE-AROUND-THE-PAGE-REVIEW | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | REACT-NATIVE-SHELL-TRIAL (the app-routes session, 12-26: our page and our transport inside a React Native app) | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE done, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `lab/shells/react-native` and a Results section on `claude/shell-react-native`, its PR updated; CI on a new workflow | 12-29 20:00 |
@@ -12257,6 +12261,22 @@ End: a table library by toolkit (possible, possible if, no, not documented, each
 ### REWRITE-WITH-CHOSEN-QUIC-REVIEW (2026-12-26)
 
 Blind, §Reviews: every platform, WebTransport and migration cell opened at the library's own page; a library's mobile support never taken from a third party.
+
+### CHOSEN-QUIC-WEBTRANSPORT-TRIAL (appended by REWRITE-WITH-CHOSEN-QUIC, 2026-12-26)
+
+*Plan.* Decided: whether `web-transport-ffi` (moq-dev/web-transport, its Swift and Kotlin packages, quinn under UniFFI) opens our server's WebTransport unchanged and carries a series exact from an app with no Rust of ours, on both systems. Simplest first: the smallest Swift app on the iOS simulator and Kotlin app on the Android emulator, each dialling the server built from the branch (no `--raw-quic`) with the certificate pinned by its raw SHA-256 (`cert_sha256=`), opening the control stream, asking a 56-frame series by `docs/WIRE.md`'s FoD messages and checking every frame's hash against the server's. Rules out: a refused session (settings or `:protocol` against wtransport 0.7.2's draft-02), a wrong certificate accepted (one arm with a wrong pin must fail), a frame not exact, or the 10 MB unread cap reached by a fill. Then once: the network changed on the emulator, which by its sources is a re-dial (no rebind exposed): say what the app saw. Pushed before the first counted run: the page's decision, outcomes and predictions (`docs/app/evidence/rewrite-with-chosen-quic.md` §3 pairing 1). The CI rule of this file; behaviour only, no time from an emulator or a simulator. End: what each part written is for, what had to be worked around, the library's defects met, viability only.
+
+### CHOSEN-QUIC-WEBTRANSPORT-TRIAL-REVIEW (2026-12-26)
+
+Blind, §Reviews: the rows recomputed from the raw artifact; the wrong-pin arm read failing; the app holds no Rust of ours (its build files read).
+
+### CHOSEN-QUIC-RAW-TRIAL (appended by REWRITE-WITH-CHOSEN-QUIC, 2026-12-26)
+
+*Plan.* Decided: whether each phone's best-documented QUIC reaches the server's `wt-pacs/1` path (`--raw-quic`, `docs/WIRE.md` §The raw QUIC mapping) with the certificate checked by its hash: Swift on Apple's Network framework (`NWProtocolQUIC`, the ALPN `wt-pacs/1`, the check in `sec_protocol_options_set_verify_block`) on the iOS simulator; Kotlin on Cloudflare quiche's C API through our JNI on the Android emulator (`verify_peer` on, the certificate loaded as its own root, *theory* to check). Each opens the control stream, asks a 56-frame series and checks every frame's hash. Rules out: a refused handshake, a wrong certificate accepted (one arm each with a wrong certificate must fail), a frame not exact. Then once on the emulator: quiche's `migrate_source` to a socket bound by `Network.bindSocket` after a network change, and what the server saw. Pushed before the first counted run: the page's decision, outcomes and predictions (`rewrite-with-chosen-quic.md` §3 pairing 2). The CI rule of this file; behaviour only. End: what each part is for, what was worked around, the defects met, viability only, and what turning `--raw-quic` on for phones would ask of the server (named, not done).
+
+### CHOSEN-QUIC-RAW-TRIAL-REVIEW (2026-12-26)
+
+Blind, §Reviews: the rows recomputed from the raw artifact; both wrong-certificate arms read failing; quiche's check read turned on in the code.
 
 ### REACT-NATIVE-AROUND-THE-PAGE (the app-routes session, 2026-12-26)
 
