@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# The trial's rounds on the booted emulator, each round's files in OUT/<round>/: docs/app/evidence/react-native-runs-the-page.md §10.
+#   android/run.sh SERIES.sbnd METADATA.json    adb on PATH, the emulator rooted by `adb root`; GRADLE= the gradle command;
+#   series-server built; the native libraries in core/android/{rust,native}/x86_64/; npm ci and nitrogen done
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../../../.." && pwd)"
+SBND=$1 METADATA=$2
+OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
+ROUNDS="${ROUNDS:-2}"
+PKG=net.wtpacs.rnpage
+
+source "$ROOT/lab/rn-app/serve.sh"
+trap 'kill "$SERVED" 2>/dev/null || true' EXIT
+serve "$SBND" "$METADATA" "$OUT/host" 10.0.2.2
+(cd "$HERE" && $GRADLE assembleRelease)
+APK="$HERE/app/build/outputs/apk/release/app-release.apk"
+adb install -r "$APK" >/dev/null
+unzip -l "$APK" >"$OUT/apk-files.txt"
+
+has() { [[ "$(adb shell "run-as $PKG test -e files/$1 && echo yes" 2>/dev/null | tr -d '\r')" == yes ]]; }
+wait_for() {
+  for _ in $(seq "$2"); do has "$1" && return 0; sleep 1; done
+  return 1
+}
+
+# C2: quinn's socket is unconnected, so no far end is listed: the UDP sockets of PID's uid, each held by PID or not
+# (by its inode under /proc/PID/fd), and the bytes that uid received, from the system's own count.
+sockets() {
+  local pid=$1 who=$2 uid inodes
+  uid=$(adb shell stat -c %u "/proc/$pid" | tr -d '\r')
+  inodes=$(adb shell "ls -l /proc/$pid/fd 2>/dev/null" | grep -oE 'socket:\[[0-9]+\]' | grep -oE '[0-9]+' | sort -u | tr '\n' ' ')
+  adb shell cat /proc/net/udp /proc/net/udp6 | awk -v uid="$uid" -v pid="$pid" -v inodes=" $inodes" -v who="$who" '
+    $8 == uid || index(inodes, " "$10" ") { printf "{\"who\":\"%s\",\"pid\":%s,\"uid\":%s,\"local\":\"%s\",\"inode\":%s,\"held\":%s}\n", who, pid, $8, $2, $10, index(inodes, " "$10" ") ? "true" : "false" }'
+  echo "{\"who\":\"$who\",\"pid\":$pid,\"uid\":$uid}"
+}
+
+round() {
+  local round=$1 dir="$OUT/$1" pid
+  mkdir -p "$dir"
+  adb shell am force-stop "$PKG"
+  adb shell pm clear "$PKG" >/dev/null
+  adb shell "am start -W -n $PKG/.MainActivity" >/dev/null
+  if wait_for hold.json 600; then
+    pid=$(adb shell pidof "$PKG" | tr -d '\r')
+    { sockets "$pid" app; sockets "$(adb shell pidof zygote64 | tr -d '\r' | awk '{print $1}')" mutant-zygote; } >"$dir/sockets.jsonl"
+    adb shell "cat /proc/$pid/status" | grep -E '^(Name|Uid|Threads):' >"$dir/process.txt"
+    adb shell dumpsys netstats --poll >/dev/null 2>&1 || true
+    adb shell dumpsys netstats detail | grep -E "uid=$(adb shell stat -c %u "/proc/$pid" | tr -d '\r')( |$)" -A4 >"$dir/netstats.txt" || true
+  else
+    echo "no hold.json within 600 s" >>"$dir/timeout.txt"
+  fi
+  wait_for done.json 1500 || echo "no done.json within 1500 s" >>"$dir/timeout.txt"
+  adb exec-out screencap -p >"$dir/screen.png"
+  for f in done.json $(adb shell "run-as $PKG ls files" | tr -d '\r' | grep -E '^run-.*\.json$'); do
+    adb exec-out run-as "$PKG" cat "files/$f" >"$dir/$f"
+  done
+  timeout 30 adb logcat -d -s ReactNativeJS:V AndroidRuntime:E Worklets:V >"$dir/logcat.txt" 2>&1 || true
+  adb logcat -c || true
+  echo "round $round: $(ls "$dir" | tr '\n' ' ')"
+}
+
+for r in $(seq "$ROUNDS"); do round "$r"; done

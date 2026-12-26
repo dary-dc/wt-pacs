@@ -291,6 +291,53 @@ Native's runtime, was named); if a frame's bytes reach that runtime only by a co
 `R16Uint` frame painted through `react-native-webgpu` differs from the decoded frame. Behaviour only: no time from an
 emulator or a simulator is a phone's.
 
+## 10. The trial, pre-registered (2026-12-26, by the session that builds it)
+
+*Written and pushed before the first counted run; the run that follows cites this commit.* The app is
+[`lab/shells/react-native-page/`](../../../lab/shells/react-native-page/): React Native 0.89.1 (Hermes from
+`hermes-compiler` 260318099.0.9), `react-native-worklets` 0.15.0 in Bundle Mode, Nitro 0.37.2, `react-native-webgpu`
+0.5.17 (Dawn); no web view, no Expo. It takes `client/`'s JavaScript as the release has it (`claude/release-v0`
+`2c2fc1849`, checked out over the branch's by the workflow) and runs it on **one worker runtime**:
+`view/view-worker.js` and what it imports (`controller.js`, `store.js`, `clock.js`, `depth-cut.js`,
+`transport/consumer.js`, `paint/voi.js`). **Written anew** for the trial: the worker's scope (`view-scope.js`: the
+globals a browser worker has and the runtime lacks, each named in the rows as `missing`; the downloader's side of the
+consumer's port over the native object), the page's View role (`App.js`, `worker-scope.js`), a WebGPU painter
+(`painter.js`, taking `client/native/src/paint.wgsl` as it is) to which Metro resolves view-worker's painter import, and
+one Nitro C++ object over a Rust core (`client/native`'s session and decoder, as `lab/rn-app/core`). Metro refuses
+`import(x)` of a name known at run time outside `node_modules` (`metro-transform-worker`, `getDynamicDepsBehavior`), so
+view-worker's two lab-only `import(lab.settle)` and `import(lab.check)` are rewritten at bundle time
+(`transformer.js`): a change, counted as one. The downloader's plan of asks stays in Rust (§2's second form).
+
+One launch makes five runs in turn, each on a fresh worker runtime and session: the counted run, then one mutant per
+check, which must fail it. The workflow `react-native-page.yml` runs two launches per system.
+
+| check | holds when (the counted run) | its mutant, which must fail it |
+| --- | --- | --- |
+| C1 the files | every `client/` file in the bundle (its source map) equals `2c2fc1849`'s | one line appended to `controller.js` |
+| C2 the socket | Android: a UDP socket of the app's uid held by the app's process (inode under `/proc/<pid>/fd`), and that uid's received bytes above 0; iOS: a UDP port the app's process holds is the source port of the packets the loopback carried to the server | the same check against `zygote64` or `launchd_sim` |
+| C3 the visit | 56 of 56 filled; each of the 56 stepped and shown; played at 10 fps for 3 s, at least 15 shown, in order | the port drops every want |
+| C4 the hash | for 56 of 56, XXH3-64 over the buffer the worker holds equals the server's digest | one byte of each frame flipped in Rust after its own check |
+| C5 no copy | for 56 of 56, the buffer's address as the worker hands it back equals Rust's allocation | the C++ object copies each frame into a new buffer |
+| C6 the paint | for 56 of 56, the frame drawn by `paint.wgsl` at 1:1 and read back equals the window table at each sample, every pixel | the shader adds one to every table lookup |
+| C7 no web view (read) | no web view class or library in the APK's files, no WebKit in the iOS binary's links | none: read, not checked |
+
+**Predictions** (*theory*): C1 to C6 hold on both systems; the runtime lacks `performance.timeOrigin` and
+`structuredClone` (review B1) and has `Promise.withResolvers` (Hermes V1). **Refuted** as §9 says: `controller.js`,
+`store.js` or `clock.js` must change, or `consumer.js` or `view-worker.js` beyond its seams (C1; the two rewritten lines
+are a lab option's, counted, not a seam); a stand-in beyond §1's is needed (`missing`); a frame reaches the runtime by a
+copy (C5); or the painted frame differs (C6).
+
+| outcome, per system | leads to |
+| --- | --- |
+| all hold | the page's answer stands there; §1's verdicts corrected to what ran: React Native runs our planner and its consumer, not the browser side |
+| C1, C5 or C6 fails | the page refuted on that point, its cause named |
+| the app cannot be built or booted | nothing learnt on that system, its cause named; the other is still delivered |
+
+Fixtures and limits: the demo's `dbts_a1` (56 HTJ2K frames, `scripts/demo-series.sh`), served by `series-server
+--raw-quic` on the runner; GitHub's `ubuntu-24.04` with the Android 36 `google_apis` x86_64 image under
+`swiftshader_indirect`, and `macos-15` with its newest Xcode and iOS runtime. Behaviour only: no time from an emulator
+or a simulator is a phone's. One series; no screens or controls (§5) are built; nothing on a phone.
+
 ## Fixtures and limits
 
 `client/` at `claude/release-v0` `2c2fc1849`; line counts by `grep -v` of blank and comment lines, so a line holding

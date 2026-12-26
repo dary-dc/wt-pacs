@@ -13,12 +13,11 @@ include(${CMAKE_SOURCE_DIR}/../nitrogen/generated/android/RnPageCore+autolinking
 
 include_directories("src/main/cpp" "../cpp")
 
-# The Rust core and the decoders it calls, built by the workflow into native/<ABI>/.
-set (NATIVE ${CMAKE_SOURCE_DIR}/native/${ANDROID_ABI})
+# Built by the workflow: the Rust core into rust/<ABI>/, the decoders it calls into native/<ABI>/ (packaged).
 add_library(rn_page_core STATIC IMPORTED)
-set_target_properties(rn_page_core PROPERTIES IMPORTED_LOCATION ${NATIVE}/librn_page_core.a)
+set_target_properties(rn_page_core PROPERTIES IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/rust/${ANDROID_ABI}/librn_page_core.a)
 add_library(decode SHARED IMPORTED)
-set_target_properties(decode PROPERTIES IMPORTED_LOCATION ${NATIVE}/libdecode.so)
+set_target_properties(decode PROPERTIES IMPORTED_LOCATION ${CMAKE_SOURCE_DIR}/native/${ANDROID_ABI}/libdecode.so)
 
 find_library(LOG_LIB log)
 

@@ -1,0 +1,66 @@
+// One row per check per round from the runner's files: node verdict.mjs OUT android|ios
+// Checks and mutants: docs/app/evidence/react-native-runs-the-page.md §10.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const [out, system] = process.argv.slice(2);
+const json = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null);
+const lines = (p) => (existsSync(p) ? readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
+const PLAY_MIN = 0.5;
+
+function fill(r) {
+  const n = r?.n ?? 0;
+  const stepped = new Set((r?.shown ?? []).map((s) => s.i));
+  const played = r?.played ?? [];
+  const inOrder = played.every((p, k) => k === 0 || p.i === (played[k - 1].i + 1) % n);
+  return { filled: r?.progress?.have === n && n > 0, stepped: stepped.size === n && n > 0, played: played.length, inOrder };
+}
+
+function frames(r) {
+  const c = r?.checks ?? [];
+  return {
+    checked: c.length,
+    digestEqual: c.filter((x) => x.digestEqual).length,
+    sameMemory: c.filter((x) => x.sameMemory).length,
+    paintedExact: c.filter((x) => x.paintedWrong === 0).length,
+    paintedMaxDelta: Math.max(0, ...c.map((x) => x.paintedMaxDelta ?? 0)),
+  };
+}
+
+function socket(dir) {
+  const rows = lines(join(dir, "sockets.jsonl"));
+  if (system === "android") {
+    const net = existsSync(join(dir, "netstats.txt")) ? readFileSync(join(dir, "netstats.txt"), "utf8") : "";
+    const received = [...net.matchAll(/rb=(\d+)/g)].reduce((s, m) => s + Number(m[1]), 0);
+    const held = (who) => rows.filter((x) => x.who === who && x.held && x.local).length;
+    return { app: held("app"), mutant: held("mutant-zygote"), received };
+  }
+  const packets = existsSync(join(dir, "packets.txt")) ? readFileSync(join(dir, "packets.txt"), "utf8") : "";
+  const ports = new Set([...packets.matchAll(/\.(\d+) > [\d.]+\.\d+:/g)].map((m) => Number(m[1])));
+  const matched = (who) => rows.filter((x) => x.who === who && ports.has(x.port)).length;
+  return { app: matched("app"), mutant: matched("mutant-launchd-sim"), sourcePorts: [...ports] };
+}
+
+const rounds = existsSync(out) ? readdirSync(out).filter((d) => /^\d+$/.test(d)).sort() : [];
+for (const round of rounds) {
+  const dir = join(out, round);
+  const run = (name) => json(join(dir, `run-${name}.json`));
+  const counted = run("counted");
+  const row = (check, holds, mutantFails, detail) => console.log(JSON.stringify({ system, round, check, holds, mutantFails, ...detail }));
+  const f = fill(counted);
+  const fr = frames(counted);
+  const want = fill(run("want"));
+  const flip = frames(run("flip"));
+  const copy = frames(run("copy"));
+  const shader = frames(run("shader"));
+  const s = socket(dir);
+  const n = counted?.n ?? 0;
+  row("C1 runtime", counted?.loaded === true, null, { missing: counted?.missing, thread: counted?.thread, pageThread: counted?.pageThread, renderer: counted?.renderer });
+  row("C2 socket in the app", s.app > 0 && (system === "ios" || s.received > 0), s.mutant === 0, s);
+  row("C3 filled, stepped, played", f.filled && f.stepped && f.played >= PLAY_MIN * 30 && f.inOrder, !want.filled, { ...f, mutant: want });
+  row("C4 hash equals the server's", fr.checked === n && fr.digestEqual === n, flip.checked > 0 && flip.digestEqual < flip.checked, { ...fr, mutant: flip });
+  row("C5 no copy into the runtime", fr.checked === n && fr.sameMemory === n, copy.checked > 0 && copy.sameMemory === 0, { sameMemory: fr.sameMemory, mutant: copy });
+  row("C6 painted equals decoded", fr.checked === n && fr.paintedExact === n, shader.checked > 0 && shader.paintedExact < shader.checked, { paintedExact: fr.paintedExact, maxDelta: fr.paintedMaxDelta, mutant: shader });
+  row("errors", (counted?.errors ?? []).length === 0, null, { errors: counted?.errors, done: json(join(dir, "done.json")) });
+}
+if (!rounds.length) console.log(JSON.stringify({ system, error: "no rounds" }));

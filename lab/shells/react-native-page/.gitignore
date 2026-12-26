@@ -2,6 +2,7 @@ node_modules/
 visit.json
 core/nitrogen/
 core/android/native/
+core/android/rust/
 core/native/
 android/app/build/
 android/build/
