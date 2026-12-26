@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-26 05:06 UTC
-heartbeat: 2026-12-26 05:52 UTC
+heartbeat: 2026-12-26 06:16 UTC
 by: rzU7WoHm
 outputs: claude/sitting-c-tools, 9ffb88d6b, PR 965
 
@@ -18,3 +18,7 @@ outputs: claude/sitting-c-tools, 9ffb88d6b, PR 965
 2026-12-26 05:06 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-26: draft PR 965 (`claude/sitting-c-tools` `9ffb88d6b` into `claude/release-v0`), nothing run on a phone or the lab host. (1) The CC trace's batch row gains `rtt_latest_us` and `in_flight_at_send` of its last acknowledged packet, and `unix_ms`, which the page did not name: neither trace had a wall clock, so no CC or loss row could be placed in an open. Finding (source: quinn-proto 0.11.19 `connection/mod.rs`): `on_sent` gets the send call's buffer length so far, not the packet's; the wrapper allows for it, limits labelled theory in `lab/phone/README.md` §Sitting C's facts. (2) Cell C gains the `read` arm (`f937`, on-demand, no switch) and its warm-up; each open keeps `visibility`; `controllers.py` reads the jump opens alone. (3) `lab/phone/link_facts.py` reads the page's three facts and voids per half; `losses.py` shares its q* (4–16 ms) and leaves persistent and no-byte events out. Tests: 2 Rust, 4 viewer and controllers, 19 reader; 49 mutants fail (`docs/queue/SITTING-C-TOOLS/mutants.md`). (4) B14: branch-only workflow `sitting-c-server.yml`, run 51902358764, image ids amd64 `5b7dd0db…`, arm64 `979606f8…`, recorded on `PHONE-SITTING-C.md` (ledger `65e206f4f`), whose B13 fallback is corrected in place: B13 cannot place trace rows in opens. Gate: the local full run stops at prerequisites (no WASM toolchain, none installed); lab part green locally (139 s, two skips); CI run 51902363518: native and deploy green; product red on `quic_and_the_websocket_present_one_certificate`, EADDRINUSE on the test's own port (this PR changes no `server/src`; passes locally); lab still running after 50 min, cause unread. The review reads that run.
+
+For the owner, in plain words: the server now records two more things for each batch of acknowledgements: how long the newest packet's round trip took, and how much data was already on its way when that packet left. It also records the time of day, which lets each record be matched to the test open it belongs to. The test driver gains the slow, reading-pace kind of open. One new script turns the recordings into the three answers sitting C is for. The server build for the sitting exists, with its fingerprints written down. Nothing was run on your phone, and nothing changes in the product.
