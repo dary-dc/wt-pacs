@@ -122,6 +122,28 @@ session survive, and it is ours. This was measured with an open bidi control str
 shape, and the case Chromium's ping timer covers; a session holding no stream open was not measured.
 Loopback still cannot show NAT rebinding, which is one of the things keep-alive is actually for.
 
+## At the deployed 30 s (2026-12-25)
+
+*Measured*, behaviour only: headless Chromium 159 in a cloud container, loopback, `series-server` built from
+`claude/keep-alive-idle-cell` with no keep-alive and no idle-timeout flag (quinn's 30 s at both ends), the
+`us_cine_smoke` fixture; `lab/scripts/idle_hold.mjs`, the shape above (dial, frame 0 on an open control stream, silence,
+frame 1; alive means frame 1 arrived). One session a row, run in the order 45, 180, 45, the control, 180, 45 s.
+
+| server | hold | alive |
+| --- | --- | --- |
+| no flag (30 s) | 45 s ×3 | yes, 3 of 3 |
+| no flag (30 s) | 180 s ×2 | yes, 2 of 2 |
+| idle 5 s, no keep-alive (the control) | 12 s | no, closed 4.0 s after the dial |
+
+The control shows the tool reads a death. Raw rows:
+[`../transport/evidence/keep-alive-on-a-phone/chromium-hold-2026-12-25.jsonl`](../transport/evidence/keep-alive-on-a-phone/chromium-hold-2026-12-25.jsonl).
+No packet was captured, so the 15 s timer is not re-read here; *source*, QUICHE (`google/quiche` `211fce416`)
+`quic_ping_manager.cc`: "Clients send 15s PINGs to avoid NATs from timing out.", with `kPingTimeoutSecs = 15`, sent
+while `ShouldKeepConnectionAlive()`, which is `GetNumActiveStreams() + pending_streams_size() > 0`. A WebTransport
+session holds its CONNECT stream open, so Chromium pings for the session's life (*derived*). Chrome on Android is not
+measured. The phone question that follows:
+[`../transport/evidence/keep-alive-on-a-phone.md`](../transport/evidence/keep-alive-on-a-phone.md).
+
 ## The native client (2026-12-25)
 
 The native client (`client/native/src/transport.rs`) is a client that does not ping on its own: it started from
