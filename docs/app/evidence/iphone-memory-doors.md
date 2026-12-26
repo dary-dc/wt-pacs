@@ -61,7 +61,7 @@ runtimes of two runners (`macos-26`; `xcode-27`, the label GitHub gives macOS 27
 The bytes: byte *i* of pattern A is (31·*i* + 7) mod 256, of B one more. A run is counted when every runtime reaches
 `done`; earlier runs are setup runs, listed with their commits.
 
-**Amendment, 2026-12-26 03:30 UTC, pushed before the run it governs** (the review of 2026-12-26 found the data channel
+**Amendment, 2026-12-26 03:13 UTC (`c3d3f6823`), pushed before the run it governs** (the review of 2026-12-26 found the data channel
 neither predicted nor in the protocol, the yardstick under the clock, and iOS 27's misses unexplained). The data channel
 was seen in runs 51856917321, 51865418978 and 51880252198 before this was written, so P6 is a prediction for the next
 run only, not a blind one.
