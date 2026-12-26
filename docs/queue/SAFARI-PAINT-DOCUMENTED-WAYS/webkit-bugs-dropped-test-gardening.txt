@@ -1,0 +1,150 @@
+236926|[GPU Process] webrtc/vp8-then-h264-gpu-process-crash.html flaky fails after turning DOM in GPUP on by default
+236931|[GPU Process] Tests with untriaged flaky timeouts
+237166|[ BigSur+ EWS ] webgl/pending/conformance/textures/misc/tex-image-video-repeated.html is a flaky timeout
+237539|[ iPadOS Debug ] 20 Editing/* layout tests are flaky timeouts on iPad Debug.
+237547|[ iOS ] fast/canvas/webgl/gl-teximage-imagebitmap-memory.html is a flaky timeout.
+237564|[ iOS ] http/wpt/service-workers/fetch-service-worker-preload-cache.https.html is a flaky text failure
+237694|REGRESSION(r289402-r289376): [ Debug iOS ] webgl/1.0.3/conformance/uniforms/uniform-samplers-test.html is a constant tim
+239303|REGRESSION(r292365): [ iOS ] TestWebKitAPI.GPUProcess.CanvasBasicCrashHandling is a constant failure on iOS
+239309|[ iOS ] TestWebKitAPI.WebKit2.CrashGPUProcessWhileCapturingAndCalling is a flaky timeout
+239315|[ iOS ] TestWebKitAPI.WebKit2.CrashGPUProcessWhileCapturing is a flaky timeout
+239386|[ Monterey wk2 debug ] WebGL conformance tests are a flaky time out
+239388|[ Monterey wk2 ] WebGL conformance tests are a flaky time out
+239835|[ macOS wk1 ] Fourteen webgl/2.0.0/conformance tests are a flaky timeout
+240735|REGRESSION (r294536): [ macOS Release wk2 ] Twelve webgl/2.0.0/conformance2/textures/image_bitmap_from_image_bitmap/tex 
+240821|REGRESSION (248593@main): [ Monterey wk2 ] webgl/max-active-contexts-webglcontextlost-prevent-default.html is a flaky ti
+240830|REGRESSION (ANGLE update to 2022-04-26?): [ Monterey wk2 ] webgl/2.0.0/conformance/attribs/gl-vertexattribpointer-offset
+241048|[ iOS macOS ] two imported/w3c/web-platform-tests/html/canvas/element/manual/wide-gamut-canvas/canvas-display-p3-drawIma
+241191|REGRESSION (250044@main?): [ Monterey Debug wk2 ] webgl/1.0.3/conformance/attribs/gl-vertexattribpointer-offsets.html is
+241415|TestWebKitAPI.GPUProcess.WebProcessTerminationAfterTooManyGPUProcessCrashes hang (WebKit::RemoteAudioDestinationProxy::s
+242225|[ iOS Release ]  Two http/wpt/service-workers/ tests are a flaky failures
+242864|REGRESSION(252534@main): [ macOS ] TestWebKitAPI.ServiceWorkers.ServiceWorkerAndCacheStorageSpecificDirectories is const
+243547|REGRESSION (252871@main?): [ iOS ] fast/mediastream/getUserMedia-to-canvas-1.html is a flaky timeout
+243558|REGRESSION(252493@main): [ iOS ] fast/canvas/image-object-in-canvas.html is a flaky timeout on iOS
+243589|REGRESSION(253140@main): [ iOS MacOS Debug wk2 ] 5X Web-platform/service-workers (layout-tests) are constant crashes
+244001|REGRESSION(253037@main): [ iOS macOS ] http/tests/workers/service/basic-timeout.https.html is a constant timeout
+244159|REGRESSION (253593@main): [ macOS ] inspector/canvas/updateShader-webgl.html is a consistent failure
+244277|Test addition (248915@main): [ macOS wk1 Debug ] http/tests/webgpu/webgpu/api/validation/createTexture.html is a consist
+244336|REGRESSION (250910@main): [ macOS wk1 ] fast/canvas/canvas-createPattern-video-loading.html is a flaky timeout
+244397|Test addition (249952@main): [ macOS wk1 Debug ] workers/worker-web-lock-released-on-reload.html is a consistent crash
+244499|REGRESSION (253762@main): [ macOS wk1 Debug ] imported/w3c/web-platform-tests/workers/modules/dedicated-worker-import-re
+244501|New Test(253286@main): [ iOS Debug ] webgl/2.0.y/conformance2/state/gl-object-get-calls.html is a constant timeout
+244549|Test addition (243907@main): [ iOS ][ macOS ] imported/w3c/web-platform-tests/html/semantics/scripting-1/the-script-elem
+245009|New Test(250032@main): [ iOS wk2 ] http/wpt/service-workers/controlled-sharedworker.https.html is a flaky failure
+245091|New Test(252267@main): [ iOS wk2 x86_64 Release ] http/wpt/shared-workers/connect-event-ordering.html is a flaky failure
+245688|[ iOS16 ] fast/css/ios/system-color-for-css-value.html is a constant failure
+245727|[ New Test ] (254620@main):  [ Monterey wk2 ] imported/w3c/web-platform-tests/notifications/idlharness.https.any.sharedw
+247938|REGRESSION (Ventura): [ Ventura ] 2X TestWebKitAPI.GPUProcess.ExitsUnderMemoryPressureWebAudio (API-Tests) are consisten
+249367|[ New Test ] (257673@main): [ iOS ] imported/w3c/web-platform-tests/html/canvas/offscreen/manual/the-offscreen-canvas/of
+249780|New test: [iOS macOS] TestIPC.StreamConnectionTest.SendAsyncReplyMessage is timing out
+251533|[ iOS ] imported/w3c/web-platform-tests/workers/baseurl/alpha/import-in-moduleworker.html is a flaky timeout.
+251547|[ Ventura ] 2x http/tests/workers/service/ tests are constant time outs.
+251553|REGRESSION(259108@main): [GStreamer] imported/w3c/web-platform-tests/html/canvas/element/manual/wide-gamut-canvas/canvas
+251671|[WK2] Clean up fixed-length data encoding in Encoder, StreamConnectionEncoder
+252011|[ iOS ] imported/w3c/web-platform-tests/encoding/streams/decode-incomplete-input.any.worker.html is a flaky crash.
+253577|[ iOS 16, macOS ] fast/mediastream/getUserMedia-to-canvas-2.html is a constant time out.
+254277|[ macOS Debug ] ASSERTION FAILED: !hasPendingFlush() on 2x imported/w3c/web-platform-tests/html/canvas/offscreen/ tests,
+254625|[ macOS Debug ] fast/forms/input-placeholder-layout-view.html is a flaky ImageOnly failure.
+254690|REGRESSION(262009@main): [ iOS x86_64 ] 2X webgl/conformance/textures/canvas (layout-tests) are flaky timeouts
+255557|[ macOS Debug ] imported/w3c/web-platform-tests/xhr/idlharness.any.worker.html is a flaky text failure.
+257347|[ macOS ] TestWebKitAPI.ServiceWorkers.ServerTrust is a flaky timeout.
+257395|[ macOS ] imported/w3c/web-platform-tests/html/canvas/element/manual/wide-gamut-canvas/canvas-display-p3-drawImage-Image
+257498|[ Ventura Debug ] TestWebKitAPI.ServiceWorkers.SWProcessConnectionCreation is a flaky timeout.
+259708|[ macOS WK2 ] fast/mediastream/video-rotation-gpu-process-crash.html is a flaky crash/failure/timeout.
+260974|REGRESSION(267119@main): [ macOS wk2 release ] fast/repaint/placeholder-after-caps-lock-hidden.html is a constant timeou
+260986|[ macOS iOS ] 6x imported/w3c/web-platform-tests/html/canvas/offscreen/reset/* (layout-tests) are constant timeouts
+261308|Batch mark expectations for flaky imported/w3c/web-platform-tests
+263977|REGRESSION (269939@main): [ macOS iOS17 Debug ]ASSERTION FAILED: m_compositingResultsNeedUpdating in imported/w3c/web-pl
+265403|REGRESSION (270359@main): [ macOS wk1 ] ASSERTION FAILED: ownerDocument->loader() /Volumes/Data/worker/Apple-Sonoma-Debu
+268581|[iOS] 18 webgl/1.0.3/conformance/textures/* tests are consistently/flakily timing out.
+269321|[ iOS wk2 ] webgl/1.0.3/conformance/uniforms/out-of-bounds-uniform-array-access.html is a flaky/consistent timeout
+269873|NEW TEST (275033@main): [ macOS iOS ] imported/w3c/web-platform-tests/webrtc-extensions/transfer-datachannel-service-wor
+270235|[ MacOS Debug x86_64 ] webgl/pending/conformance/glsl/misc/shader-with-reserved-words-2.html is a consistent time out
+270656|NEW TEST [ Ventura ] imported/w3c/web-platform-tests/html/rendering/widgets/field-sizing-input-text.html is a constant f
+272164|REGRESSION (277031@main?): [ MacOS ] 2X fast/webgpu test are constant crashes
+272657|REGRESSION (277328@main): [ MacOS WK1 ] fast/canvas/offscreen-nested-worker-serialization.html is a constant timeout
+272706|REGRESSION (277494@main): [ MacOS ] inspector/canvas/context-attributes.html is a consistent failure
+273708|REGRESSION (278326@main): [ MacOS  x86_64 WK2 ] 29 fast/webgpu tests are consistent crashes
+274424|REGRESSION(278977@main): [ macOS iOS Debug ] ASSERTION FAILED in StringHasher::computeHashAndMaskTop8Bits are result of 
+274786|NEW TEST (279267@main): [ MacOS iOS Debug ] TestWebKitAPI.AdvancedPrivacyProtections.NoiseInjectionForOffscreenCanvasInS
+275215|[WebGPU] Resolve flaky CTS failures and timeouts on x86_64
+277901|Regression: (246931@main?) [ iOS ] imported/w3c/web-platform-tests/workers/SharedWorker_dataUrl.html is a flaky failure
+277986|[ iOS MacOS ] http/tests/navigation/page-cache-shared-worker.html is a flaky timeout
+279080|REGRESSION (283015@main) : [ macOS wk2 Release ] fast/webgpu/nocrash/fuzz-277642.html is a constant crash.
+282073|REGRESSION(285654@main): [iOS] 4 webgl/1.0.x/conformance/offscreencanvas/context-lost-*.html tests are constantly failin
+283203|REGRESSION (283213@main): [ macOS Debug ] fast/canvas/imageData-consistency.html is a consistent timeout
+284209|Remove duplicate canvas tests in LayoutTests/http/wpt
+284853|REGRESSION(287869@main?): [macOS Debug wk2] ASSERTION FAILED: frame->presentationTime() >= m_lastMuxedSampleStartTime in
+286080|[ macOS Release WK2 ] fast/webgpu/nocrash/fuzz-284937.html never passes
+288043|[ macOS wk2 Release ] inspector/canvas/create-context-bitmaprenderer.html is a flaky failure.
+289284|New Test (281395@main): [ macOS wk2 ] fast/canvas/image-buffer-resource-limits.html is a flaky timeout crash
+289369|[ macOS wk1 ] fast/workers/dedicated-worker-lifecycle.html is a flaky timeout
+289477|REGRESSION(291600@main-291601@main): [ Debug ] TestWebKitAPI.AdvancedPrivacyProtections.VerifyPixelsFromNoisyCanvas2DAPI
+289478|REGRESSION(291600@main-291601@main): [ Debug ] TestWebKitAPI.AdvancedPrivacyProtections.VerifyPixelsFromNoisyCanvas2DAPI
+289487|New Test(284924@main): [ macOS Sequoia wk2 Release x86_64 ] fast/webgpu/nocrash/RenderBundle_WRITE.html is a flaky timeo
+290020|REGRESSION (292320@main): [ Mac OS WK2 Release ] fast/webgpu/nocrash/fuzz-275228.html  is a consistent crash
+290876|New Test(292363@main): [ iOS ] imported/w3c/web-platform-tests/trusted-types/DedicatedWorker-constructor-from-SharedWork
+291966|REGRESSION (292292@main): [ Sequoia+ wk2  ] http/tests/webgpu/webgpu/api/validation/render_pipeline/fragment_state.html 
+292348|REGRESSION(292292@main?): [ macOS Sequoia wk2 Release arm64 ] 2 http/tests/webgpu/webgpu/api/validation/capability_check
+292883|New Test(260891@main): [ macOS wk2 ] http/wpt/service-workers/basic-fetch-with-contentfilter.https.html is a flaky failu
+293764|[ iOS ] imported/w3c/web-platform-tests/trusted-types/SharedWorker-block-eval-function-constructor.html is a flaky failu
+293808|REGRESSION (294307@main): [ Sequoia+ arm64 ] http/tests/webgpu/webgpu/shader/execution/expression/binary/f16_matrix_vect
+295304|[ Sonoma wk2 Debug x86_64 ] webgl/1.0.x/conformance/rendering/many-draw-calls.html is a constant timeout
+295366|[ Sonoma wk2 Debug x86_64 ] webgl/2.0.y/conformance/offscreencanvas/offscreencanvas-transfer-image-bitmap.html is a flak
+296026|[GLIB][WebGL] Gardening some webgl/2.0.y/conformance/texture timeouts and failures
+296300|[ macOS Sequoia wk2 Debug arm64 ] webgl/2.0.y/conformance2/offscreencanvas/offscreencanvas-transfer-image-bitmap.html is
+296339|[ iOS ] fast/mediastream/enumerate-devices-change-event.html is a flakey failure and flakey timeout
+296346|[ macOS Sequoia wk2 Release arm64 ] http/tests/webgpu/webgpu/shader/execution/expression/binary/ai_arithmetic.html is a 
+296469|[GLIB] imported/w3c/web-platform-tests/service-workers/service-worker/windowclient-navigate.https.html is failing
+296571|[ macOS Sequoia wk2 Debug arm64 ] http/tests/webgpu/webgpu/shader/execution/expression/binary/f32_matrix_vector_multipli
+296881|REGRESSION ( 298022@main): [ Sonoma+ X86_64 WK2 ] 2X fast/webgpu/regression/repro tests are consistent crashes
+297614|[ macOS Sequoia wk2 Debug x86_64 ] fast/canvas/hdr/float16-canvas-imagedata.html is a constant timeout
+297649|Fix [ macOS Sequoia wk2 Debug x86_64 ] fast/canvas/hdr/float16-canvas-imagedata.html is a constant timeout (297614)
+298100|[WebGPU] ./LayoutTests/http/tests/webgpu/webgpu/api/validation/render_pipeline/vertex_state.html is a flaky timeout
+298292|REGRESSION (299364@main): [ Sequoia WK2 ] http/tests/webgpu/webgpu/api/operation/sampling/sampler_texture.html is a cons
+298746|NEW TEST(299548@main): [ macOS x86_64 ]  fast/webgpu/nocrash/fuzz-298315.html is constant timeout
+299030|[macOS] TestIPC.StreamServerConnectionTests are flaky failures
+299622|[ews] Extremely long and unreadable build summary in case of too many flaky failures
+300983|Fix and re-enable some IPC LayoutTests
+303551|[GStreamer] media/media-vp8-webm-seek-to-start.html is a flaky timeout
+304202|imported/w3c/web-platform-tests/streams/readable-byte-streams/tee.any.html has timing-dependent behavior in a subtest.
+304406|[WPE][GTK] http/wpt/service-workers/service-worker-process-crashing-between-installed-and-activating.html is flaky
+305673|[Tahoe Debug] inspector/idl-extensions/CanvasRenderingContext2D/setPath.html is a flakey timeout.
+306265|[GStreamer] `imported/w3c/web-platform-tests/html/semantics/embedded-content/media-elements/video_loop_base.html` is a f
+306294|[ MacOS ] http/wpt/offscreen-canvas/transferToImageBitmap-webgl.html is a flaky image failure
+306670|[MacOS Debug]http/tests/webgpu/webgpu/api/validation/render_pipeline/resource_compatibility.html times out due to combin
+307144|[GStreamer][GTK][WPE] media/video-restricted-invisible-autoplay-not-allowed.html is flaky
+307882|REGRESSION(307450@main): [iOS] webgl/lose-context-after-context-lost.html is a constant text failure
+308037|[GTK][WPE][GStreamer] imported/w3c/web-platform-tests/webrtc/simulcast/vp8.https.html and imported/w3c/web-platform-test
+308134|REGRESSION (Sequoia?): [ macOS Debug wk2 arm64 ] http/tests/webgpu/webgpu/api/validation/createView.html is a consistent
+308252|[ macOS Debug wk2 arm64 ] http/tests/webgpu/webgpu/shader/execution/expression/call/builtin/bitcast.html is a consistent
+308848|[macOS Debug] TestWebKitAPI.Badging.SharedWorker is flaky timeout
+309570|[WPE][GTK][GStreamer?] imported/w3c/web-platform-tests/html/semantics/embedded-content/media-elements/autoplay-disabled-
+310823|[macOS release arm64]  imported/w3c/web-platform-tests/html/semantics/embedded-content/the-canvas-element/security.patte
+311207|REGRESSION(310235@main): [macOS iOS] imported/w3c/web-platform-tests/workers/semantics/structured-clone/shared.html is f
+312157|REGRESSION(308531@main): [GStreamer][1.28] Flaky crashes when running test fast/mediastream/error.html
+312931|[GStreamer] fast/webcodecs/resetting-audio-decoder-with-zero-size-crash.html is a constant timeout
+314830|[macOS iOS] imported/w3c/web-platform-tests/IndexedDB/interleaved-cursors-small.any.serviceworker.html is a failure with
+315734|REGRESSION(Sequoia?): [Sequoia] fast/webgpu/image-data-8-bytes-per-pixel.html is a constant TIMEOUT
+315759|[GStreamer][WebRTC] webrtc/getDisplayMedia-pc-resolution.html is flaky crashing
+315877|[Sequoia x86_64] 22 webgl/2.0.y/conformance2/textures tests are constant test failures
+315960|[Sequoia Release x86_64] 3 canvas tests are flaky test failures
+315982|[Sequoia Release x86_64] webgl/pending/conformance/glsl/misc/swizzle-as-lvalue.html is a flaky TIMEOUT
+317010|[GTK][WPE] imported/w3c/web-platform-tests/largest-contentful-paint tests are flaky
+319115|[iOS] TestWebKitAPI.AppPrivacyReport.AppInitiatedRequestWithServiceWorker (api-test) is a flaky timeout.
+320516|[macOS Sequoia+ x86_64] imported/w3c/web-platform-tests/IndexedDB/idbversionchangeevent.any.sharedworker.html (layout-te
+320913|REGRESSION(318278@main?)[macOS]: ASSERTION FAILED: !m_waitingForContentPolicy /Volumes/Data/worker/Apple-Tahoe-Debug-Bui
+321706|[GLIB] imported/w3c/web-platform-tests/web-locks/acquire.https.any.sharedworker.html is a flaky failure
+322961|imported/w3c/web-platform-tests/html/canvas/offscreen/manual/the-offscreen-canvas/offscreencanvas.resize.html fails beca
+323435|[GTK][WPE] Build and run the IPC API tests on Linux
+324797|[macOS] GPU process termination fails with EPERM after unresponsiveness, leaving WKWebView blank
+325020|[ iOS ] imported/w3c/web-platform-tests/html/canvas/offscreen/manual/the-offscreen-canvas/offscreencanvas.resize.html is
+325205|[ macOS Debug ] 4X http/tests/webgpu/webgpu/shader/execution/expression/ (layout-tests) are constant timeouts
+325209|[ macOS Debug ] ASSERTION FAILED: BindGroup.mm(155) : TransferFunctionCV WebGPU::transferFunctionFromString(RetainPtrArc
+326119|[iOS] TestWebKitAPI.ServiceWorker.WindowClientNavigate is a flaky with timeouts
+330045|LayoutTests/fast/canvas/canvas-reset-after-noninvertible-transform.html on Windows: "Can't find variable: OffscreenCanva
+331268|[WPE][ARM64] http/tests/workers/service/fetch-timeout-after-cancel.html is a flaky test
+331854|REGRESSION(313467@main): [ macOS Debug ] http/tests/webgpu/webgpu/shader/execution/robust_access_vertex.html is a freque
+334006|REGRESSION(328246@main): [macOS x86_64] fast/webgpu tests are crashing
+336822|REGRESSION(330705@main): [macOS x86_64 ] fast/webgpu/regression/repro_176812014.html is flaky timeout
+336928|New Test(330260@main): [ macOS Release ] http/tests/security/offscreen-canvas-placeholder-reset-does-not-leak-tainted-bu

@@ -1,0 +1,8 @@
+5a3139cdf 2026-09-24 Cross-thread UAF of GPUProcessConnection in WebMediaStrategy::canDecodeExtendedType via worker MSE changeType probing https://bugs.webkit.org/show_bug.cgi?id=325112 rdar://187952722
+0fddab687 2026-09-22 Revert "[SecurityFlags] Read the security flags from memory the child processes cannot write rdar://186958016" rdar://188035757
+1f5c9bec5 2026-09-14 [SecurityFlags] Read the security flags from memory the child processes cannot write rdar://186958016
+0055ba893 2026-09-08 Cherry-pick 41557f449ef5. rdar://186752983
+598f79827 2026-08-30 Cherry-pick 209e271d944e. rdar://186129483
+dd6215a1b 2026-08-26 [SecurityFlags] Read a flag through SecurityFlags::radarxxxx(), so Swift can read one too rdar://185932723
+25c1a8b0e 2026-08-26 [SecurityFlags] Make the flags readable through a securityFlags() free function rdar://185866998
+b423689fc 2026-08-24 Cherry-pick 722d0b38a97c. rdar://185381972

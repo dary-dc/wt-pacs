@@ -1,0 +1,306 @@
+234920|NEW |2022-01-06|WebGL|ImageBitmap created from a video element has poor performance|longdesc:OffscreenCanvas,longdesc:offscreen canvas,longdesc:transferToImageBitma
+234991|RESOLVED FIXED|2022-01-07|WebKit2|WebKit::AuthenticatorPresenterCoordinator() constructor falls through ASSERT_NOT_REACHED()|longdesc:placeholder
+235182|RESOLVED FIXED|2022-01-13|ANGLE|[GTK][WPE] Share code between NicosiaGCGLLayer+ANGLE and NicosiaImageBufferPipe|longdesc:OffscreenCanvas
+235270|NEW |2022-01-15|Canvas|Non-HTMLCanvasElement based canvas's don't support all the syntax that CSS supports for parsing colors|longdesc:OffscreenCanvas
+236231|NEW |2022-02-07|New Bugs|Regression: Streaming video in Safari (H264) errors in console, IOAccelFenceMachine::fence_timeout|short_desc:timeout,longdesc:timeout
+236296|RESOLVED FIXED|2022-02-08|Canvas|DisplayListRecorder implementations are not able to obtain extra information out of source ImageBuffers|longdesc:offscreen canvas
+236474|RESOLVED FIXED|2022-02-11|New Bugs|[WPE] Several WPT offscreen canvas tests are failing after r287846|short_desc:offscreen canvas,longdesc:offscreen canvas
+236501|RESOLVED FIXED|2022-02-11|WebGL|GPUP WebGL: WTF::RefCountedBase::applyRefDerefThreadingCheck() fails due to RemoteGraphicsContextGL::paintPixelBufferToI|longdesc:StreamConnection
+236927|RESOLVED FIXED|2022-02-20|WebKit Process Model|[GPU Process] Test failures in forms|longdesc:timeout
+236928|NEW |2022-02-20|WebKit Process Model|[GPU Process] Test failures only affecting arm64 GPU Process bot|longdesc:timeout
+236965|RESOLVED FIXED|2022-02-21|WebGL|After losing context due to too many contexts, getError() does not return CONTEXT_LOST_WEBGL|longdesc:lost context
+237034|RESOLVED FIXED|2022-02-22|WebGL|REGRESSION(r290175): Texture upload from video and user media is slower than expected for non-GPUP WebGL|longdesc:timeout
+237313|RESOLVED FIXED|2022-03-01|WebGL|GraphicsContextGLCocoa manages EGL native displays manually|longdesc:OffscreenCanvas
+237422|NEW |2022-03-03|WebGL|[GTK] Multiple WebGL conformance test suite failures after switching to new suite 1.0.x/2.0.y|longdesc:OffscreenCanvas
+237467|NEW |2022-03-04|WebGL|webgl/1.0.x/,  webgl/2.0.y/ video tests timeout frequently|short_desc:timeout,longdesc:timeout
+237674|RESOLVED CONFIGURATION CHANGED|2022-03-09|WebKit Process Model|[GPU Process] window opening tests are intermittently crashing|longdesc:placeholder
+237730|RESOLVED FIXED|2022-03-10|WebKit2|Allow modification of content of StreamClientConnection.streamBuffer in IPCTestingAPI|longdesc:StreamConnection
+237819|RESOLVED FIXED|2022-03-14|New Bugs|[WinCairo][WebGL] Crash in WebKit::WCContentBuffer::platformLayerWillBeDestroyed()|longdesc:StreamConnection
+237891|RESOLVED FIXED|2022-03-15|WebGL|RemoteGraphicsContextGLProxy omits context lost checks for back and front buffer access functions|short_desc:context lost,longdesc:context lost
+237893|NEW |2022-03-15|WebGL|Add WebGL testing hooks to make it possible to test GraphicsContextGL calls that time out during WebGL operation|longdesc:timeout,longdesc:contextlost
+237952|RESOLVED FIXED|2022-03-16|WebGL|WebGL context lost event is not sent again for contexts that are lost and restored|short_desc:context lost,longdesc:context lost
+238007|RESOLVED FIXED|2022-03-17|New Bugs|[JSC] RISCV64 support for WebAssembly|longdesc:placeholder
+238024|RESOLVED FIXED|2022-03-17|WebGL|Recycling a webgl context when it has been lost and restored causes a crash|longdesc:context lost
+238034|NEW |2022-03-17|WebGL|WebGL lost context might be restored if it was lost when recycled|longdesc:context lost,short_desc:lost context,longdesc:lost context
+238073|NEW |2022-03-18|WebGL|WebGL context lost due to recycling while the context has been lost with WEBGL_lose_context.loseContext() causes incorre|short_desc:context lost,longdesc:context lost
+238253|RESOLVED FIXED|2022-03-23|WebKit2|IPC stream connection sends should fail immediately when connection closes|short_desc:stream connection,longdesc:stream connection
+238299|RESOLVED DUPLICATE|2022-03-23|New Bugs|REGRESSION (GPUP?): ASSERTION FAILED: m_table under WebKit::RemoteResourceCache::releaseRemoteResource()|longdesc:StreamConnection
+238515|NEW |2022-03-29|WebKit2|IPC::Connection multithread support metabug|longdesc:offscreen canvas
+238516|RESOLVED FIXED|2022-03-29|Canvas|RemoteRenderingBackend should have dedicated IPC::Connection for out-of-stream messages|longdesc:StreamConnection
+238558|RESOLVED FIXED|2022-03-30|WebKit Process Model|REGRESSION(r288847): GPU Process crash under GPUProcess::canExitUnderMemoryPressure()|longdesc:StreamConnection
+238865|RESOLVED DUPLICATE|2022-04-06|Canvas|Using 'opener' to open a page with more than one canvas element causes the process to hang|longdesc:offscreen canvas,longdesc:flushDrawingContext,longdesc:timeout
+239116|RESOLVED DUPLICATE|2022-04-12|WebGL|webgl2 uniform buffer object size truely support|longdesc:context lost
+239488|RESOLVED DUPLICATE|2022-04-19|New Bugs|REGRESSION(r292803) WinCairo GPU process significant performance drop|longdesc:StreamConnection
+239496|RESOLVED DUPLICATE|2022-04-19|New Bugs|[GPUProcess][Unix] RemoteRenderingBackendProxy::DidCreateWakeUpSemaphoreForDisplayListStream is never sent|longdesc:StreamConnection
+240545|RESOLVED FIXED|2022-05-17|WebKit Process Model|Crash under RemoteDisplayListRecorder::restore()|longdesc:StreamConnection
+240802|RESOLVED FIXED|2022-05-23|Canvas|REGRESSION(r289580): Canvas: putImageData sometimes draws nothing|longdesc:flushDrawingContext,longdesc:StreamConnection
+241185|RESOLVED FIXED|2022-06-01|WebGL|WebGL extensions code cleanup|longdesc:placeholder
+241477|RESOLVED FIXED|2022-06-09|WebGL|Need to check the context wasn't lost in WebGL2RenderingContext::readBuffer()|longdesc:contextlost
+242750|RESOLVED FIXED|2022-07-14|WebKit2|Crash under IPC::StreamConnectionBuffer::decode|short_desc:StreamConnection,longdesc:StreamConnection
+243538|RESOLVED DUPLICATE|2022-08-04|Canvas|placeholderCanvas.setAtttribute(width) messes the CSSOM boxes|longdesc:OffscreenCanvas,longdesc:transferControlToOffscreen,short_desc:placehol
+244480|NEW |2022-08-29|New Bugs|[WPE] webgl/max-active-contexts-webglcontextlost-prevent-default.html is timing out|longdesc:timeout,short_desc:contextlost,longdesc:contextlost
+245476|RESOLVED FIXED|2022-09-21|WebGL|REGRESSION (iOS 16): WebGL 2 crashing on glReadPixels|longdesc:context lost
+246390|RESOLVED FIXED|2022-10-12|WebKit Process Model|StreamConnectionBuffer::Header field alignment isn't great enough|short_desc:StreamConnection,longdesc:StreamConnection
+246777|RESOLVED FIXED|2022-10-19|ANGLE|[ANGLE] Render pipeline descriptor missing causes GPU-process crash|longdesc:StreamConnection
+247030|NEW |2022-10-25|WebGPU|Remove placeholder test shader|short_desc:placeholder,longdesc:placeholder
+247247|RESOLVED FIXED|2022-10-30|Canvas|Handle bitmap allocation failure in OffscreenCanvas::transferToImageBitmap|short_desc:OffscreenCanvas,short_desc:transferToImageBitmap,longdesc:transferToI
+248537|RESOLVED FIXED|2022-11-30|New Bugs|Batch mark expectations for Ventura test failures|longdesc:placeholder,longdesc:timeout
+248611|RESOLVED FIXED|2022-12-01|WebKit2|IPC::Connection per instance async reply handler map is not accessible to stream connections|short_desc:stream connection,longdesc:stream connection
+249449|RESOLVED FIXED|2022-12-16|WebGL|ASSERTION FAILED in ~GraphicsContextGLTextureMapperANGLE|longdesc:StreamConnection
+249630|RESOLVED FIXED|2022-12-20|Canvas|OffscreenCanvas should use the same buffer size checks as HTMLCanvasElement|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+249769|RESOLVED FIXED|2022-12-22|WebKit2|RemoteRenderingBackend, GPU and GraphicsContextGL are opening the stream connection in inconsistent manner|short_desc:stream connection,longdesc:stream connection
+250318|RESOLVED FIXED|2023-01-09|WebKit2|SHOULD NEVER BE REACHED in IPC::StreamClientConnection::trySendDestinationIDIfNeeded|longdesc:timeout
+250532|RESOLVED FIXED|2023-01-12|WebGL|OffscreenCanvas WebGL doesn't fire the context lost event|short_desc:OffscreenCanvas,short_desc:context lost
+251130|RESOLVED FIXED|2023-01-25|Canvas|OffscreenCanvas::transferToImageBitmap doesn't restrict enforce size restrictions|short_desc:OffscreenCanvas,short_desc:transferToImageBitmap,longdesc:transferToI
+252990|RESOLVED FIXED|2023-02-27|Canvas|ImageBuffer flushing is redundant|longdesc:flushDrawingContext
+253431|RESOLVED FIXED|2023-03-06|WebGL|OffscreenCanvas missing WebGL support breaks all Construct 3 content|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+253496|RESOLVED FIXED|2023-03-07|WebGL|[UI-side compositing] fast/canvas/webgl/lose-context-on-timeout.html fails|short_desc:timeout,longdesc:timeout
+253821|RESOLVED FIXED|2023-03-13|Canvas|Offscreen Canvas does not respect size set via CSS|longdesc:OffscreenCanvas,short_desc:offscreen canvas
+253885|RESOLVED FIXED|2023-03-14|WebGL|WebGLRenderingContextBase texImageSource HTMLCanvasElement implementation unable to share code with OffscreenCanvas|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+253886|RESOLVED FIXED|2023-03-14|WebGL|OffscreenCanvas does not work as TexImageSource in WebGL|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+254071|RESOLVED DUPLICATE|2023-03-17|WebGL|Support OffscreenCanvas for WebGL|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+254094|NEW |2023-03-18|WebGL|REGRESSION: Error on camera startup on iOS 16.4 Beta 4|longdesc:OffscreenCanvas,longdesc:offscreen canvas,longdesc:contextlost,longdesc
+254107|RESOLVED DUPLICATE|2023-03-18|WebGL|REGRESSION: Incomplete offscreen canvas implementation causing NPEs|longdesc:OffscreenCanvas,short_desc:offscreen canvas,longdesc:offscreen canvas
+254762|NEW |2023-03-30|Compositing|input::placeholder with opacity is pushed above backdrop-filter|short_desc:placeholder,longdesc:placeholder
+254801|RESOLVED FIXED|2023-03-31|WebGL|Enable new WebGL conformance tests, conformance/{more,misc,offscreencanvas,ogles}|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+254974|RESOLVED DUPLICATE|2023-04-04|Canvas|OffscreenCanvas - draw crashes Safari|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+256151|RESOLVED FIXED|2023-04-30|Canvas|REGRESSION(261130@main): Canvas putImageData draws onto wrong canvas|longdesc:flushDrawingContext
+256200|RESOLVED FIXED|2023-05-02|WebKit2|[Win] StreamServerConnection is leaking Connection in GPU process|longdesc:StreamConnection
+256272|RESOLVED FIXED|2023-05-03|WebGPU|ASSERTION FAILED: isMainRunLoop() under RemoteRenderingBackend::releaseRemoteGPU()|longdesc:StreamConnection
+256479|RESOLVED FIXED|2023-05-08|WebGL|OffscreenCanvas WebGL tests in webgl/2.0.y/conformance/textures/webgl_canvas fail|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+257519|RESOLVED FIXED|2023-05-31|WebGL|RemoteGraphicsContextGLProxy::initializeIPC makes a copy of the StreamServerConnection::Handle|longdesc:timeout
+257956|RESOLVED FIXED|2023-06-12|Canvas|MediaStream from canvas (captureStream) cannot be rendered into a different canvas|longdesc:bitmaprenderer
+258296|NEW |2023-06-20|WebGL|[GTK][WPE] WebGL: test webrtc/canvas-to-peer-connection.html fails when using two textures in WebGL context|longdesc:timeout
+258718|RESOLVED FIXED|2023-06-30|Canvas|RemoteRenderingBackend operations might timeout on when GPUP is paused by the OS|short_desc:timeout,longdesc:timeout
+259170|RESOLVED FIXED|2023-07-13|WebKit Process Model|don't call deferNonVisibleProcessEearlyMemoryCleanupTimer from worker threads|longdesc:OffscreenCanvas
+259306|RESOLVED FIXED|2023-07-18|WebGL|REGRESSION (Safari 17 beta): WebGL contexts drawn into canvas contexts are upside-down when premultipliedAlpha is false|longdesc:OffscreenCanvas,longdesc:bitmaprenderer
+259676|RESOLVED INVALID|2023-08-01|Canvas|safari throw error "Unable to get image data from canvas. Requested size was 640 x 480"|longdesc:OffscreenCanvas
+259879|RESOLVED INVALID|2023-08-07|New Bugs|Safari crashes after safari extension calls Notification.requestPermission() and allows authorization|longdesc:placeholder
+259963|RESOLVED FIXED|2023-08-09|Canvas|Implement createPattern with an ImageBitmap|longdesc:OffscreenCanvas
+260748|NEW |2023-08-25|Canvas|Many failing Canvas2D Layers offscreen canvas tests|short_desc:offscreen canvas,longdesc:timeout,longdesc:transferToImageBitmap
+261069|RESOLVED INVALID|2023-09-02|WebGL|Safari 17 Beta: Output of WebGL Offscreen Canvases vertically mirrored when copying to a BitmapRenderer context when pre|short_desc:offscreen canvas,longdesc:offscreen canvas,short_desc:bitmaprenderer,
+261331|RESOLVED DUPLICATE|2023-09-08|WebGL|REGRESSION (iPadOS 17 Developer Beta 8): "WebGL: context lost." error when backgrounding Safari|short_desc:context lost,longdesc:context lost,longdesc:contextlost
+261400|RESOLVED FIXED|2023-09-11|WebGL|OffscreenCanvas WebGL does not produce console log messages|short_desc:OffscreenCanvas
+262397|RESOLVED FIXED|2023-09-29|WebGPU|[WebGPU] CompositorIntegrationImpl should store WebCore::IOSurface instances not IOSurfaceRef directly|longdesc:offscreen canvas
+262548|NEW |2023-10-03|WebKit2|Stream IPC connection should have  a default timeout|short_desc:timeout,longdesc:timeout
+262610|RESOLVED DUPLICATE|2023-10-04|WebGL|WebGL game prompts WebGL: context lost and crashes in iOS17|short_desc:context lost,longdesc:context lost
+262628|RESOLVED DUPLICATE|2023-10-04|WebGL|WebGL: context lost - iOS 17 Safari|short_desc:context lost,longdesc:context lost
+263010|RESOLVED FIXED|2023-10-11|WebGL|Remove Construct 3 OffscreenCanvas quirk|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+263103|RESOLVED DUPLICATE|2023-10-13|WebGL|WebGL fatal error: context lost and crashes in iOS16.7|short_desc:context lost
+263737|NEW |2023-10-26|WebGL|WebGL app crashes browser tab, displays artefacts, corrupts frame buffer of some external apps|longdesc:context lost
+264612|RESOLVED FIXED|2023-11-10|WebKit2|RELEASE_ASSERT() under GPUProcessConnection::create(IPC::Connection&)|longdesc:StreamConnection
+264683|RESOLVED DUPLICATE|2023-11-11|WebGL|"context lost" when getting WebGL context|short_desc:context lost,longdesc:context lost
+264684|RESOLVED FIXED|2023-11-11|WebGL|"context lost" when getting WebGL context|short_desc:context lost,longdesc:context lost
+265038|NEW |2023-11-17|Canvas|Canvas rendering is janky|longdesc:OffscreenCanvas
+265656|RESOLVED FIXED|2023-12-01|WebGL|WebGL OffscreenCanvas returns previously created WebGL1 context when asking for WebGL2|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+265932|NEW |2023-12-06|WebKit2|[Win] Enable ForceCompositingMode if AC is on to make on-demand AC mode switching unsupported|longdesc:StreamConnection
+266138|RESOLVED FIXED|2023-12-09|WebKit2|REGRESSION(271747@main): [Win] ASSERTION FAILED: canSafelyBeUsed() under WebKit::RemoteImageBufferProxy::streamConnectio|short_desc:StreamConnection,longdesc:StreamConnection
+266181|RESOLVED FIXED|2023-12-10|New Bugs|Advanced tracking and fingerprinting protection performance issues with drawImage|longdesc:offscreen canvas
+266448|RESOLVED FIXED|2023-12-15|WebGPU|[WebGPU] WebGPU is not working correctly in an offscreen canvas|short_desc:offscreen canvas,longdesc:offscreen canvas
+266825|RESOLVED FIXED|2023-12-22|WebGL|WebGL is available in webworker but not available in sub webworker|longdesc:OffscreenCanvas
+266918|RESOLVED FIXED|2023-12-28|Canvas|drawImage(detachedOffscreenCanvas) is supposed to throw|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+267290|NEW |2024-01-09|WebGL|WebGL Offscreen canvas to ImageBitmap is slow|short_desc:offscreen canvas,longdesc:offscreen canvas
+267291|NEW |2024-01-09|Canvas|Umbrella: Using Canvas image sources between different canvases and canvas types is slow|longdesc:OffscreenCanvas,longdesc:offscreen canvas,longdesc:transferToImageBitma
+267294|RESOLVED FIXED|2024-01-09|WebKit2|[Win] REGRESSION(272822@main): StreamClientConnection.h(216,20): error: call to implicitly-deleted copy constructor of '|longdesc:StreamConnection,longdesc:timeout
+267808|NEW |2024-01-20|Canvas|OffscreenCanvas rendered with ImageData on a Web Worker does not resize properly.|short_desc:OffscreenCanvas,longdesc:offscreen canvas,longdesc:transferControlToO
+268071|RESOLVED DUPLICATE|2024-01-25|WebGL|The usage of flat qualifier breaks the WebGL context in Safari|longdesc:context lost
+268613|RESOLVED FIXED|2024-02-02|Canvas|Canvas captureStream produces stuttering with WebGL|longdesc:offscreen canvas
+269544|NEW |2024-02-16|Canvas|imageBitmaps generated from OffscreenCanvas are corrupt if the ImageBitmap has already been requested since the last red|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+269669|RESOLVED DUPLICATE|2024-02-18|Canvas|Unpremultiplied alpha workflow with canvas and transferFromImageBitmap is incorrect|longdesc:bitmaprenderer
+269704|NEW |2024-02-19|Canvas|OffscreenCanvas flickers during rendering|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+270955|NEW |2024-03-14|WebGL|Canvas rendering issue in Safari causing delayed rendering compared to Chrome|longdesc:OffscreenCanvas
+272318|RESOLVED FIXED|2024-04-08|Compositing|REGRESSION (249828@main, 254746@main): Incorrect z-ordering with negative z-index and compositing|longdesc:placeholder
+272320|RESOLVED FIXED|2024-04-08|Canvas|OffscreenCanvas fails to render to placeholder with nested workers|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,short_desc:placeholder,longd
+272322|RESOLVED FIXED|2024-04-08|Canvas|The contents layer of placeholder canvas of OffscreenCanvas is lost when switching off the tab|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,longdesc:transferControlToOf
+272327|NEW |2024-04-08|Canvas|OffscreenCanvas shows a frame and then loses it with nested workers|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+272353|REOPENED |2024-04-08|WebGPU|[WebGPU] Remove semaphore in CommandBuffer::waitForCompletion|longdesc:offscreen canvas
+272511|RESOLVED INVALID|2024-04-11|WebGL|WebGL Context Lost in STP 192|short_desc:context lost,longdesc:context lost
+272591|RESOLVED FIXED|2024-04-12|Canvas|Disable OffscreenCanvasRenderingContext2D's commit() method by default|short_desc:OffscreenCanvas
+272702|RESOLVED DUPLICATE|2024-04-15|WebGPU|[WebGPU] Add support for GPUCanvasToneMapping|longdesc:OffscreenCanvas
+272960|RESOLVED FIXED|2024-04-19|WebGL|OffscreenCanvas.transferToImageBuffer() does not clear WebGL drawing buffer correctly|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+273255|RESOLVED FIXED|2024-04-25|WebGPU|Creating ImageBitmap out of WebGPU OffscreenCanvas context crashes|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+274300|RESOLVED DUPLICATE|2024-05-17|Canvas|render not work in offscreencanvas in some case|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,longdesc:transferControlToOf
+274301|NEW |2024-05-17|Canvas|render not work in offscreencanvas in some case|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,longdesc:transferControlToOf
+274800|NEW |2024-05-28|WebGL|[Win] ASSERTION FAILED: shader in WebCore::GraphicsContextGLANGLE::shaderSource for fast/canvas/webgl/canvas-zero-size.h|longdesc:StreamConnection
+275053|RESOLVED FIXED|2024-06-03|Canvas|PlaceholderRenderingContext is not consistent wrt isGPUBased() accessor|short_desc:placeholder,longdesc:placeholder
+275105|RESOLVED FIXED|2024-06-04|Canvas|OffscreenCanvas transferToImageBitmap() context specific code should exist in the context|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,short_desc:transferToImageBi
+275144|RESOLVED FIXED|2024-06-05|Canvas|Detached OffscreenCanvas should not transfer ImageBuffer|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+275214|RESOLVED DUPLICATE|2024-06-06|WebGPU|[WebGPU] Switch Pass/Failure/Timeout to Pass for consistently passing CTS tests|short_desc:timeout,longdesc:timeout
+275436|NEW |2024-06-13|Canvas|Support OffscreenCanvasRenderingContext2D.filter|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,longdesc:offscreen canvas
+275563|RESOLVED FIXED|2024-06-17|Canvas|PlaceholderRenderingContext uses CanvasBase::buffer() directly|short_desc:placeholder,longdesc:placeholder
+275834|RESOLVED FIXED|2024-06-25|WebKit2|Drop StreamConnectionBuffer::data() in favor of span()|short_desc:StreamConnection,longdesc:StreamConnection
+277158|RESOLVED DUPLICATE|2024-07-26|WebGPU|[WebGPU] Removing the semaphore introduces a race in offscreen canvas when work is not submitted|short_desc:offscreen canvas,longdesc:offscreen canvas
+277159|RESOLVED FIXED|2024-07-26|WebGPU|[WebGPU] Removing the semaphore introduces a race in offscreen canvas when work is not submitted|short_desc:offscreen canvas,longdesc:offscreen canvas
+277752|NEW |2024-08-07|ANGLE|ANGLE_METAL_LOSE_CONTEXT_ON_ERROR guards are unneeded|longdesc:context lost
+277796|RESOLVED FIXED|2024-08-08|WebKit Process Model|[GTK][WPE][GPUProcess] Assertion failure during initialization|longdesc:StreamConnection
+277853|RESOLVED FIXED|2024-08-09|WebKit2|Stream IPC should have per-connection timeout and not per operation timeout|short_desc:timeout,longdesc:timeout
+277937|RESOLVED FIXED|2024-08-12|New Bugs|[Cocoa] Mail sometimes shows placeholder text instead of an adaptive image glyph|short_desc:placeholder
+278688|RESOLVED FIXED|2024-08-27|WebKit Process Model|Make download placeholder URL available to client|short_desc:placeholder,longdesc:placeholder
+278737|RESOLVED FIXED|2024-08-27|WebKit Process Model|The download client should be able to determine if a placeholder should be used|short_desc:placeholder,longdesc:placeholder
+279966|RESOLVED FIXED|2024-09-19|Canvas|Remove OffscreenCanvasRenderingContext2D's commit() method|short_desc:OffscreenCanvas
+280079|REOPENED |2024-09-20|WebKit Process Model|The download should fail if we don't get a placeholder URL|short_desc:placeholder,longdesc:placeholder
+281503|RESOLVED FIXED|2024-10-15|WebKit Process Model|Add WKDownloadDelegate methods related to download placeholder policy|short_desc:placeholder,longdesc:placeholder
+281763|NEW |2024-10-18|WebGL|Webgl via metal on iOS breaks fbo / offscreen canvas on older hardware|longdesc:OffscreenCanvas,short_desc:offscreen canvas
+282031|RESOLVED FIXED|2024-10-24|WebGL|WebGL CTS context loss tests fail due to vertex array extension not taking context loss into account|longdesc:context lost
+282225|RESOLVED FIXED|2024-10-29|WebKit Process Model|Crash under Download::updateResumeDataWithPlaceholderURL|short_desc:placeholder,longdesc:placeholder
+282559|RESOLVED FIXED|2024-11-04|New Bugs|RELEASE_ASSERT(checkedPtrCountWithoutThreadCheck()) is failing for Windows Release builds|longdesc:OffscreenCanvas
+285172|RESOLVED FIXED|2024-12-26|New Bugs|Impossible to use the `WKDownload.PlaceholderPolicy` type in Swift when using the internal SDK|short_desc:placeholder
+285993|RESOLVED FIXED|2025-01-15|New Bugs|Add "lang" IDL attribute to "CanvasTextDrawingStyles"|longdesc:OffscreenCanvas,longdesc:transferControlToOffscreen
+286260|RESOLVED FIXED|2025-01-20|Canvas|OffscreenCanvasRenderingContext2D: Add getContextAttributes support|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+286297|RESOLVED FIXED|2025-01-21|WebGL|"WebGL: context lost." on Unity WebAssembly/WebGL 2 content.|longdesc:timeout,short_desc:context lost,longdesc:context lost
+286648|RESOLVED DUPLICATE|2025-01-28|WebGL|WebGL Context Silently Lost Between Frames|longdesc:context lost,longdesc:contextlost
+286707|NEW |2025-01-29|WebGL|OffscreenCanvas with WebGL goes blank|short_desc:OffscreenCanvas,longdesc:offscreen canvas,longdesc:bitmaprenderer
+286982|RESOLVED FIXED|2025-02-04|New Bugs|Suppress lambda capture warning in StreamConnectionWorkQueue.cpp|short_desc:StreamConnection,longdesc:StreamConnection
+287777|RESOLVED FIXED|2025-02-16|New Bugs|[WebCore] Reduce size of CustomPaintCanvas, HTMLCanvasElement, OffscreenCanvas by 8 bytes each|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,longdesc:placeholder
+288146|NEW |2025-02-20|New Bugs|[Win] Received invalid message GPUConnectionToWebProcess_CreateRenderingBackend for destination 0|longdesc:became unresponsive
+288682|RESOLVED FIXED|2025-02-27|New Bugs|IndexedDB in Worker commits when thread is terminated|longdesc:timeout
+289147|RESOLVED FIXED|2025-03-05|WebGPU|[WebGPU] Memory barriers in vertex shader validation routines are problematic on M1|longdesc:context lost
+289359|RESOLVED DUPLICATE|2025-03-07|New Bugs|iOS 18.4 crashes with exception at WebCore::VideoPresentationInterfaceIOS::setupFullscreen|longdesc:placeholder
+289522|RESOLVED FIXED|2025-03-11|New Bugs|Import lang WPTs for <canvas> and offscreen canvas|short_desc:offscreen canvas
+289601|RESOLVED DUPLICATE|2025-03-12|WebGL|WebGL context suddenly lost on buffers upload (iOS 18)|longdesc:context lost
+289623|RESOLVED FIXED|2025-03-12|New Bugs|[ResourceMonitor] Cannot go back to previous page by Back button after unloading of iframe.|longdesc:placeholder
+289695|RESOLVED FIXED|2025-03-13|New Bugs|Move `CanvasRenderingContext2DBase::drawText` to `OffscreenCanvasRenderingContext2D`|short_desc:OffscreenCanvas
+289956|NEW |2025-03-18|New Bugs|Locally executed reftest with `font-face` has test-scenario-independent differences but passes on EWS|longdesc:offscreen canvas
+290042|RESOLVED FIXED|2025-03-19|Canvas|`fillText` after `transferControlToScreen` for canvas doesn't draw|longdesc:OffscreenCanvas,longdesc:placeholder
+290076|RESOLVED FIXED|2025-03-20|ANGLE|[Fuzz Blocker][CoreIPC][GPU] `RemoteGraphicsContextGL::reshape` makes Metal.framework crashing|longdesc:timeout
+290201|RESOLVED FIXED|2025-03-21|WebGL|[Fuzz Blocker][CoreIPC][GPU] WTF::Vector initial capacity isn't validated in RemoteGraphicsContextGL|longdesc:timeout
+290401|RESOLVED FIXED|2025-03-25|New Bugs|Networking process crash in WebKit:  extractResolutionReport|longdesc:placeholder
+290620|NEW |2025-03-28|WebGL|WebGL context lost on https://3d.sprie.io/dita_diamonds/|longdesc:timeout,short_desc:context lost,longdesc:context lost
+290752|RESOLVED CONFIGURATION CHANGED|2025-03-31|WebGL|REGRESSION (iOS 17.x-18.2): WebGL context loss on flightradar24.com after CesiumJS initializes the 3D scene|longdesc:context lost
+291191|RESOLVED FIXED|2025-04-07|Canvas|Move `CanvasRenderingContext2DBase::drawText` to `OffscreenCanvasRenderingContext2D` and include rationale in the commit|short_desc:OffscreenCanvas
+291530|RESOLVED FIXED|2025-04-14|WebGPU|[WebGPU] Enable CTS in Debug, skipping tests which timeout|short_desc:timeout,longdesc:timeout
+291587|NEW |2025-04-15|New Bugs|[Win] Crash under WebPasteboardProxy::addWebProcessProxy for http/tests/workers/service/service-worker-gc-event.html|longdesc:timeout
+292055|RESOLVED FIXED|2025-04-25|WebGL|Enable newer WebGL CTS conformance/offscreencanvas tests|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+292670|RESOLVED FIXED|2025-05-07|WebKit2|Stream IPC spends time constructing StreamConnectionEncoder|short_desc:StreamConnection,longdesc:StreamConnection
+292717|RESOLVED FIXED|2025-05-08|WebKit2|Stream IPC spends time in StreamConnectionEncoder::encodeSpan|short_desc:StreamConnection,longdesc:StreamConnection
+292951|NEW |2025-05-13|WebGL|[WPE][GStreamer][WebGL] Many video webgl tests timing out with "no valid frames" vorbis error|longdesc:timeout
+292958|RESOLVED FIXED|2025-05-13|WebGPU|[WGSL] Argument buffer placeholders should use index instead of binding|short_desc:placeholder
+294654|REOPENED |2025-06-18|WebGPU|[WebGPU] OffscreenCanvas may not reflect the display the OffscreenCanvas is displayed on during background / resume|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+295095|RESOLVED FIXED|2025-06-27|Canvas|Placeholder canvas does not always propagate HDR content format correctly to the layer|short_desc:placeholder,longdesc:placeholder
+295278|RESOLVED DUPLICATE|2025-07-01|New Bugs|REGRESSION(296804@main-296811@main): Causes many assertions on iOS Debug|longdesc:StreamConnection
+295418|NEW |2025-07-03|New Bugs|[IGNORE] Test bug, please ignore|longdesc:placeholder
+296697|NEW |2025-07-30|New Bugs|Use of MESSAGE_CHECK for stream connection messages is invalid|short_desc:stream connection,longdesc:stream connection
+296804|NEW |2025-08-01|New Bugs|Improve RemoteRenderingBackend's ASSERT and WeakPtr usage|longdesc:stream connection
+297946|RESOLVED FIXED|2025-08-27|New Bugs|Enable format string attributes in Objective-C++ sources|longdesc:placeholder
+299046|RESOLVED FIXED|2025-09-17|WebGPU|Offscreen canvas renders to the back buffer|short_desc:offscreen canvas,longdesc:offscreen canvas
+299089|RESOLVED FIXED|2025-09-18|New Bugs|[GTK][2.50.0] build fails if VIDEO is disabled|longdesc:placeholder
+300412|RESOLVED FIXED|2025-10-08|New Bugs|[Win] Regression - crashing while drawing text blob|longdesc:placeholder
+300457|RESOLVED FIXED|2025-10-09|New Bugs|[Win] Regression - WebGL context lost during navigation|short_desc:context lost
+300579|RESOLVED FIXED|2025-10-12|Canvas|Construction of VideoFrame from OffscreenCanvas consumes a lot more CPU than construction VideoFrame from from canvas.|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+300709|NEW |2025-10-14|New Bugs|[css-anchor-position] Behaviour of `::placeholder` anchored elements when the placeholder text disappears|short_desc:placeholder,longdesc:placeholder
+300782|NEW |2025-10-15|WebGL|iOS Safari reload loop under memory pressure with WebGL/texture‑heavy pages|longdesc:contextlost
+301039|NEW |2025-10-18|Canvas|transferFromImageBitmap could be more efficient by doing what drawImage does|longdesc:bitmaprenderer
+301307|RESOLVED FIXED|2025-10-22|WebGPU|Offscreen canvas flickers during screen resize|short_desc:offscreen canvas,longdesc:offscreen canvas
+301343|RESOLVED FIXED|2025-10-23|Canvas|Simplify CanvasBase::setSize|longdesc:OffscreenCanvas
+301800|RESOLVED MOVED|2025-11-01|WebGL|WebGL completely broken in iOS/Safari 18.7.2 — “WebGL: context lost” error on all WebGL content|short_desc:context lost,longdesc:context lost
+301942|NEW |2025-11-04|New Bugs|REGRESSION(302495@main): Broke TestIPC.ArgumentCoderTest/ArgumentCoderDecodingMoveCounterTest/* tests|longdesc:StreamConnection
+302674|RESOLVED FIXED|2025-11-18|WebGPU|fast/webgpu/nocrash/fuzz-279542.html appears to cause other tests to timeout|short_desc:timeout,longdesc:timeout
+303809|NEW |2025-12-09|Canvas|Return `inherit` for Canvas Direction as `inherit` for Offscreen Canvas|longdesc:OffscreenCanvas,short_desc:offscreen canvas,longdesc:offscreen canvas
+303827|NEW |2025-12-09|WebGL|Webkit: Context lost error on iOS 26.1 Safari|short_desc:context lost,longdesc:context lost
+304731|NEW |2025-12-27|New Bugs|Gmail inbox rows disappear / render as blank boxes when scrolling in Safari|longdesc:placeholder
+305014|RESOLVED FIXED|2026-01-06|New Bugs|REGRESSION(304987@main): Broke http/tests/webgpu/webgpu/web_platform/copyToTexture/video.html|longdesc:timeout
+305355|NEW |2026-01-13|WebGL|[GLIB][WebGL] webgl/max-active-contexts-webglcontextlost-prevent-default.html is failing|short_desc:contextlost,longdesc:contextlost
+306118|RESOLVED FIXED|2026-01-23|New Bugs|Rename placeholder prefixed names in <model>|short_desc:placeholder
+306608|RESOLVED FIXED|2026-01-30|Canvas|Move memory cost reporting to canvas rendering contexts|longdesc:offscreen canvas
+308025|NEW |2026-02-17|WebGL|[GTK][WPE] webgl/2.0.y/conformance2/query/occlusion-query-scissor.html fails|longdesc:timeout
+308283|RESOLVED FIXED|2026-02-20|New Bugs|[GStreamer][WebAudio] Fix garbage sound|longdesc:timeout
+309561|NEW |2026-03-10|New Bugs|REGRESSION(WPE 2.50): [WPE][Skia][!GPU_PROCESS] Worker-created ImageBitmap transferred via postMessage is blank when upl|longdesc:flushDrawingContext
+309777|RESOLVED FIXED|2026-03-12|WebGL|REGRESSION(307450@main): Crash resizing canvas for after webglcontextlost event|short_desc:contextlost,longdesc:contextlost
+309816|NEW |2026-03-12|New Bugs|IOSurface VM_ALLOCATE regression: flush pending GPU work before buffer swap|longdesc:flushDrawingContext
+309817|NEW |2026-03-12|New Bugs|CPLT regression due to delayed DisplayDidRefresh in refactored canSendDisplayDidRefresh|longdesc:OffscreenCanvas
+309828|RESOLVED FIXED|2026-03-12|New Bugs|OffscreenCanvas.transferToImageBitmap() crashes after navigation when WebGL context is lost|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,short_desc:transferToImageBi
+310766|RESOLVED FIXED|2026-03-26|WebKit2|Fix copy/paste mistake in StreamConnectionBuffer::maximumSize()|short_desc:StreamConnection,longdesc:StreamConnection
+312228|RESOLVED FIXED|2026-04-14|Compositing|GPU process leaks RemoteRenderingBackend due to retain cycle with RemoteDisplayListRecorder and RemoteSnapshotRecorder m|longdesc:StreamConnection
+312248|NEW |2026-04-14|New Bugs|NetworkProcess commits partial HTTP response as success on silent network failure, causing permanent cache poisoning (Co|longdesc:timeout,longdesc:became unresponsive
+313953|RESOLVED FIXED|2026-05-04|WebKit Process Model|MessageChannel transfer of OffscreenCanvas and other non-IPC-serializable types fails with Site Isolation enabled|short_desc:OffscreenCanvas
+314188|NEW |2026-05-06|WebGL|WebGL: Remove obsolete expectations related to offscreencanvas and others|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+314214|RESOLVED FIXED|2026-05-06|New Bugs|CSS `field-sizing: content` clips the placeholder value on a number input|short_desc:placeholder,longdesc:placeholder
+314526|RESOLVED FIXED|2026-05-11|WebGL|REGRESSION (312740@main): [ASan/TSan] `angle::PoolAllocator` has inconsistent layout across translation units, crashing |longdesc:timeout
+315216|RESOLVED FIXED|2026-05-20|New Bugs|[Site Isolation] Don't seed new RemoteFrame with the dying LocalFrame's stale FrameTreeSyncData|longdesc:placeholder
+315664|RESOLVED FIXED|2026-05-27|WebKit Process Model|[Site Isolation] iframe monitor tests are failing|longdesc:placeholder
+316246|NEW |2026-06-03|Canvas|[HTML-in-Canvas] Implement ElementImage and HTMLCanvasElement.captureElementImage()|longdesc:OffscreenCanvas
+316538|RESOLVED FIXED|2026-06-08|WebGPU|WebGPU: Capturing the canvas via toDataURL/toBlob while rendering produces incorrect results|longdesc:timeout
+316777|NEW |2026-06-10|Canvas|Canvas 2D font matching resolves user-installed fonts only on document-connected canvases; detached canvas / OffscreenCa|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,longdesc:timeout
+316978|RESOLVED FIXED|2026-06-12|New Bugs|PlaceholderModelPlayer::setPlaybackRate()/setPaused() do not call their completion handler on early return|short_desc:placeholder
+317342|RESOLVED FIXED|2026-06-17|New Bugs|Potential null dereference in `WebExtensionLocalization::stringByReplacingNamedPlaceholdersInString`|short_desc:placeholder
+318403|RESOLVED FIXED|2026-07-02|Canvas|StabilityTracer: com.apple.WebKit.WebContent at com.apple.QuartzCore:  CA::OGL::MetalContext::create_fragment_shader (in|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+318726|RESOLVED FIXED|2026-07-06|WebGPU|[WebGPU] RGBA16Float offscreen canvas appears opaque|short_desc:offscreen canvas
+318820|RESOLVED FIXED|2026-07-07|New Bugs|PlaceholderModelPlayer camera and animation methods do not call their completion handlers|short_desc:placeholder,longdesc:placeholder
+319153|NEW |2026-07-11|New Bugs|navigator.share: share sheet header shows generic icon for web-initiated shares (URL and file payloads), iOS|longdesc:placeholder
+319339|NEW |2026-07-14|WebKit2|Every WKWebView create/destroy cycle leaks a LogStream IPC::StreamServerConnection and its 144 KB shared-memory mapping |longdesc:stream connection
+319542|RESOLVED DUPLICATE|2026-07-16|New Bugs|fetch() response body strands received bytes forever when the stream goes quiet (ReadableByteStream path never drains th|longdesc:timeout
+319571|NEW |2026-07-16|New Bugs|[Scroll anchoring] Scrolling up is jumping back toward the bottom when a virtualized list re-materializes content above |longdesc:placeholder
+320294|NEW |2026-07-25|Canvas|OffscreenCanvas 2D putImageData → getImageData round-trip alters pixel values (±3 per channel, including alpha on opaque|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+320321|RESOLVED FIXED|2026-07-26|WebKit Process Model|IPC::MessageLog::add() has a data race on the ring buffer element store|longdesc:StreamConnection
+320490|RESOLVED FIXED|2026-07-28|WebGPU|executeBundles re-replays bundles containing indirect draws and reconstructs ICBs every call — 30× frame-rate collapse v|longdesc:OffscreenCanvas,longdesc:StreamConnection
+321676|RESOLVED FIXED|2026-08-13|WebGPU|GPUDevice lost within seconds when a Web Worker combines OffscreenCanvas presentation, per-frame writeBuffer traffic, an|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,longdesc:timeout
+321876|RESOLVED FIXED|2026-08-16|WebGPU|GPU hangs unrecoverably when a render pass issues repeated indirect draws through `clampIndirectBufferToValidValues`, su|longdesc:timeout
+322259|RESOLVED FIXED|2026-08-21|WebKit2|Avoid constructing a Timeout on the common stream IPC send path|short_desc:timeout,longdesc:timeout
+322260|RESOLVED FIXED|2026-08-21|WebKit2|Stream IPC send path pays an out-of-line call per message to check whether signposts are enabled|longdesc:timeout
+322812|NEW |2026-08-28|Canvas|Add tests for getting pixels out from ImageBitmapRenderer|longdesc:transferToImageBitmap,short_desc:bitmaprenderer
+323110|RESOLVED FIXED|2026-09-01|New Bugs|Require origins reaching the UI process to be declared IPC::Untrusted|longdesc:placeholder
+323902|NEW |2026-09-10|New Bugs|http/tests/webgpu/webgpu/shader/execution/zero_init.html periodically crashes on x86|longdesc:timeout
+323953|NEW |2026-09-11|Canvas|PlaceholderCanvas should be able to attach NativeImage to the layer tree|short_desc:placeholder,longdesc:placeholder
+324936|NEW |2026-09-23|Canvas|WKWebView WebContent becomes permanently unresponsive after RemoteImageBuffer_GetShareableBitmap timeouts during a canva|longdesc:flushDrawingContext,short_desc:timeout,longdesc:timeout
+324989|RESOLVED FIXED|2026-09-23|WebKit Process Model|Swift StreamServerConnection support|longdesc:stream connection
+325214|RESOLVED FIXED|2026-09-24|Canvas|[Site-isolation] OffscreenCanvas fails to be transferred through postMessage to a remote iframe|short_desc:OffscreenCanvas
+325295|RESOLVED FIXED|2026-09-25|Canvas|[HTML-in-Canvas] Import the new IDL changes in the HTML-in-Canvas|longdesc:OffscreenCanvas
+325367|NEW |2026-09-26|WebGL|REGRESSION (Safari 27): OffscreenCanvas WebGL returns null in a worker-only process after cross-site redirect|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+325466|RESOLVED FIXED|2026-09-28|New Bugs|[Site Isolation] Dictation alternatives and placeholders don't work in cross-site iframes|short_desc:placeholder,longdesc:placeholder
+325822|RESOLVED FIXED|2026-09-30|New Bugs|Atomics.waitAsync in a dedicated worker can stay unresolved after Atomics.notify until an unrelated event wakes the work|longdesc:timeout
+326058|RESOLVED FIXED|2026-10-02|New Bugs|[Site Isolation] _willBeginTextInteractionInTextInputContext does not hide the placeholder for elements in cross-site if|short_desc:placeholder,longdesc:placeholder
+326828|RESOLVED FIXED|2026-10-08|WebGPU|[WebGPU] Reading back offscreen canvas is slow|short_desc:offscreen canvas,longdesc:offscreen canvas
+327093|RESOLVED FIXED|2026-10-10|WebGPU|[WebGPU] Crash in InspectorInstrumentation::instrumentingAgents from GPUDevice::contextDestroyed during dedicated worker|longdesc:timeout
+327520|NEW |2026-10-14|Canvas|Canvas measureText(): actualBoundingBoxAscent/Descent are clamped at the baseline, so ink boxes that do not cross the ba|longdesc:offscreen canvas
+327942|NEW |2026-10-17|Canvas|OffscreenCanvasRenderingContext2D::setFont() should only store the font once it has been resolved|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+327955|RESOLVED FIXED|2026-10-17|WebKit Process Model|[ASan] Name the invalid IPC message when a process is killed for a failed message check|longdesc:placeholder
+328002|NEW |2026-10-18|WebGPU|[WebGPU] Unity WebGPU game (littleprince.dev) causes undetected GPU stall and whole-machine freeze on M4 Max; same conte|longdesc:timeout
+328071|RESOLVED FIXED|2026-10-19|WebKit Process Model|Web processes that exit on memory pressure are reported as crashes|longdesc:placeholder
+328158|RESOLVED FIXED|2026-10-20|WebGL|REGRESSION (iOS 26.5-26.6): WebGL2: an ambient occlusion pass chain costs a fixed ~3.6 ms a frame on iPhone, whatever ar|longdesc:transferControlToOffscreen
+328294|NEW |2026-10-21|New Bugs|[Remote Snapshotting] Remember the frame of a DrawPlaceholder in remote snapshots|short_desc:placeholder
+329084|NEW |2026-10-27|WebKit2|Assert that work is not dispatched to a stopped StreamConnectionWorkQueue|short_desc:StreamConnection,longdesc:StreamConnection,longdesc:stream connection
+329530|NEW |2026-10-30|Canvas|[HTML-in-Canvas] GTK and WPE reftest failures|longdesc:timeout
+329533|NEW |2026-10-30|Canvas|[HTML-in-Canvas] WebGL methods-2 conformance tests fail because texElementSubImage2D is exposed|longdesc:OffscreenCanvas
+329535|NEW |2026-10-30|Canvas|[HTML-in-Canvas] Remaining WPT timeouts: workers, scroll, video, scale, and fullscreen|short_desc:timeout,longdesc:timeout
+329549|RESOLVED FIXED|2026-10-30|WebKit2|Make stream messages deferred instead of waiting for the resources|longdesc:timeout
+329786|NEW |2026-11-02|Canvas|drawImage() and createImageBitmap() draw a VideoFrame whole, ignoring its visibleRect and the source rectangle|longdesc:OffscreenCanvas
+330094|RESOLVED FIXED|2026-11-04|New Bugs|[Site Isolation] Dropped image placeholders are not inserted in cross-site iframe on iOS|short_desc:placeholder
+330786|RESOLVED FIXED|2026-11-09|WebGPU|Regression(323834@main): offscreen canvas flickers occasionally|longdesc:OffscreenCanvas,short_desc:offscreen canvas,longdesc:offscreen canvas,l
+330826|NEW |2026-11-10|New Bugs|Consider implementing Connection Allowlists|longdesc:placeholder
+331017|RESOLVED FIXED|2026-11-10|WebKit Process Model|GPU process is terminated as unresponsive while it is still starting up|longdesc:became unresponsive
+331283|NEW |2026-11-12|WebKit Process Model|Invalidate receivers when stream connections invalidated|short_desc:stream connection,longdesc:stream connection
+332559|RESOLVED FIXED|2026-11-20|WebGPU|WebGPU: Give the C++ API and the C API futures that do not depend on Metal|longdesc:timeout
+332746|RESOLVED FIXED|2026-11-22|WebKit2|IPC: Add a way to wait for and dispatch any async reply|longdesc:StreamConnection,longdesc:stream connection,longdesc:timeout
+332766|NEW |2026-11-23|WebGPU|http/tests/webgpu/webgpu/shader/execution/expression/binary/bitwise.html times out in macOS Debug builds|longdesc:timeout
+332834|NEW |2026-11-23|WebKit2|GPUP: On a timeout, mark GPUProcessConnection failed and report it unresponsive instead of invalidating it|short_desc:timeout,longdesc:timeout
+332851|NEW |2026-11-23|Canvas|GPUP: Read back shared NativeImages from RemoteSharedResourceCache on any thread|longdesc:placeholder,longdesc:timeout
+332852|NEW |2026-11-23|Canvas|GPUP: Make every RemoteNativeImageProxy a shared NativeImage and read it back from any thread|longdesc:placeholder
+333164|RESOLVED FIXED|2026-11-26|ANGLE|ANGLE: The WebGPU backend advertises context robustness without reporting device loss|longdesc:lost context
+333165|RESOLVED FIXED|2026-11-26|WebGPU|WebGPU: The C API does not implement wgpuDeviceGetLostFuture|longdesc:timeout
+333421|NEW |2026-11-28|Canvas|[HTML-in-Canvas] Implement getElementImageDefaultSize()|longdesc:OffscreenCanvas
+333439|NEW |2026-11-29|Canvas|REGRESSION(305273@main): [Skia] drawImage() from one accelerated 2D canvas into another keeps a copy of the source for e|longdesc:OffscreenCanvas
+333442|NEW |2026-11-29|New Bugs|REGRESSION(305273@main): [Skia] Accelerated 2D canvas sends all the drawing it recorded to the GPU in one job, which blo|longdesc:OffscreenCanvas,longdesc:timeout
+333664|RESOLVED FIXED|2026-12-01|ANGLE|[ANGLE] WebGPU backend generates invalid WGSL for matrix negation and division, and matrix and struct equality|longdesc:placeholder
+333714|RESOLVED FIXED|2026-12-01|WebGL|WebGL: The GStreamer VideoFrame of a premultiplied WebGL canvas draws premultiplied colors as straight alpha|longdesc:OffscreenCanvas
+334031|RESOLVED FIXED|2026-12-02|Canvas|Use the standard's getContext() IDL|longdesc:OffscreenCanvas
+334767|ASSIGNED |2026-12-07|Canvas|Rec. 2100 color space support in all canvas types|longdesc:OffscreenCanvas
+335127|RESOLVED FIXED|2026-12-09|ANGLE|ANGLE: WebGPU shaders that use a construct the WGSL translator doesn't support crash or produce invalid WGSL|longdesc:placeholder
+335369|RESOLVED FIXED|2026-12-10|WebKit2|Add IPC::Connection::close()|longdesc:stream connection
+335370|RESOLVED FIXED|2026-12-10|WebKit2|Stream sends wait for buffer space of a closed connection|longdesc:stream connection,longdesc:timeout,longdesc:GPU process unresponsive
+335611|NEW |2026-12-11|WebKit2|Add StreamClientConnection::close()|longdesc:stream connection
+335617|NEW |2026-12-11|Canvas|REGRESSION (iOS 27): toBlob() and OffscreenCanvas.convertToBlob() return image/png when image/jpeg is requested|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+335619|NEW |2026-12-11|Canvas|Six canvas/WebGL readback paths bypass CanvasNoiseInjection and/or ScriptTrackingPrivacyCategory::Canvas|longdesc:OffscreenCanvas,longdesc:transferToImageBitmap
+335674|RESOLVED FIXED|2026-12-11|New Bugs|[EWS] Toolchain accepts Xcode's placeholder metal, so builds fail|short_desc:placeholder,longdesc:placeholder
+335809|RESOLVED DUPLICATE|2026-12-12|Canvas|Support encoding 'image/webp' in OffscreenCanvas.convertToBlob() and HTMLCanvasElement.toBlob() — how many more years of|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+336049|RESOLVED FIXED|2026-12-14|Canvas|Restrict OffscreenCanvas to the same agent cluster|short_desc:OffscreenCanvas
+336085|RESOLVED FIXED|2026-12-14|WebGPU|Missing canvas-backing check in WebGPU Texture::createView: a placeholder-backed view of a destroyed canvas texture beco|short_desc:placeholder
+336131|RESOLVED FIXED|2026-12-14|Canvas|Placeholder canvas becomes origin-clean unexpectedly in some cases|short_desc:placeholder
+336418|RESOLVED FIXED|2026-12-16|Canvas|Remove cross-process OffscreenCanvas placeholder support|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,short_desc:placeholder,longd
+336633|RESOLVED FIXED|2026-12-18|Canvas|Support offscreen canvas filter on the main thread|short_desc:offscreen canvas,longdesc:offscreen canvas
+336700|RESOLVED FIXED|2026-12-18|Compositing|The layer tree mirror misses frames an OffscreenCanvas in a worker commits while the main thread is busy|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+336701|RESOLVED FIXED|2026-12-18|Canvas|Fold LocalPlaceholderRenderingContextSource into PlaceholderRenderingContextSource|short_desc:placeholder,longdesc:placeholder
+337169|NEW |2026-12-22|New Bugs|REGRESSION(326159@main): Quirk style sheets don't apply to user agent parts such as ::placeholder|short_desc:placeholder,longdesc:placeholder
+337233|NEW |2026-12-22|WebGL|WebGL2 ANGLE Metal shader cache lacks partition key and is readable as a zero-timer boolean via KHR_parallel_shader_comp|longdesc:OffscreenCanvas
+337343|NEW |2026-12-23|Canvas|[HTML-in-Canvas] Implement OffscreenCanvas::updateElementGeometry() and clearElementGeometry()|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas
+337399|RESOLVED FIXED|2026-12-23|Canvas|[HTML-in-Canvas] Implement ElementGeometryUpdateEvent|longdesc:OffscreenCanvas
+337491|NEW |2026-12-24|WebGPU|WebGPU on a transferred OffscreenCanvas reports a canvas-sized allocation to the worker's JS heap every frame, causing s|short_desc:OffscreenCanvas,longdesc:OffscreenCanvas,longdesc:transferControlToOf
