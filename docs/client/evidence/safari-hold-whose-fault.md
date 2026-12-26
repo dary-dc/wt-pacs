@@ -109,8 +109,8 @@ is void.
   answered at once, step 2 about 14.5 s after it was sent, the five after it queued behind it, the context lost once.
   three.js's own example, unmodified, painting from the worker's `requestAnimationFrame`, holds as well, so painting
   outside an animation frame is not the cause.
-* **The same call holds, in the same place.** In every held Safari round of (a) and (b) whose stacks were sampled (9 of 9
-  with a worker thread in the commit, both images), the worker's thread waits in
+* **The same call holds, in the same place.** In 9 of the 11 held rounds of (a) and (b) (every `smallest` round, 4 of 6 `three`
+  rounds; in the other two the 4 s sample, taken at a fixed time, found no worker thread there), the worker's thread waits in
   `OffscreenCanvas::scheduleCommitToPlaceholderCanvas` → `WebGLRenderingContextBase::surfaceBufferToImageBuffer` →
   `RemoteImageBufferProxy::flushDrawingContext` → `semaphore_timedwait_trap`, "blocked by semaphore owned by
   com.apple.WebKit.GPU", as §15 found for the stand-in. The log, each held round: "RemoteGraphicsContextProxy::sendSync -
