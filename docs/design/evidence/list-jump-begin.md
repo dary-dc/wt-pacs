@@ -116,7 +116,7 @@ Rig at `8456fe2c0` (the repair; LR-before the release binary of `09773e50f`), fi
 
 | link | arm | n | jump | read | begun (range) | sent once | read by the page | relay queue at the begin | sent ahead of it | steps back | every frame viewable, from the first picture |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| r150 | LR-before | 8 | 806 | 80 | 174 (130–456) | 187 | 802 | 247 kB (full in 7 of 8) | 0 | 4.0 | 10.0 s |
+| r150 | LR-before | 8 | 806 | 80 | 174 (130–456) | 187 | 802 | 247 kB (full in 8 of 8) | 0 | 4.0 | 10.0 s |
 | r150 | **LR** | 8 | **269** | 79 | **79 (78–86)** | 96 | 264 | 213 kB | 0 | 4.0 | 10.0 s |
 | r40 | LR-before | 6 | 154 | 25 | 38 (26–62) | 60 | 150 | 177 kB | 0 | 4.0 | 11.5 s |
 | r40 | **LR** | 6 | **146** | 24 | 24 (22–25) | 48 | 142 | 189 kB | 0 | 4.0 | 11.5 s |
@@ -124,11 +124,11 @@ Rig at `8456fe2c0` (the repair; LR-before the release binary of `09773e50f`), fi
 Ratios of medians (95 %, 20 000 resampled medians, seed 1): **r150 LR ÷ LR-before 0.334 (0.297–0.636)**; r40 0.945
 (0.743–1.485).
 
-**Against the predictions.** *Held:* the head is begun 0–7 ms after the read in 8 of 8 visits at r150 (6 of 6 at r40),
+**Against the predictions.** *Held:* the head is begun 0–1 ms after the read in 8 of 8 visits at r150 and 6 of 6 at r40 (LR-before 49–376 and 0–37),
 nothing sent ahead of it; r40 does not move; the steps back's median does not move (the slowest step back at r150 is
 279 ms against 125). *Not predicted:* the r150 jump falls by 537 ms, not about 100: from its last byte sent once to
-its read, LR's head takes 98–626 ms (median 168) against 144–673 (median 615) for LR-before. LR-before's head is begun
-when the bound lets go, which is when quinn has just filled cwnd, and the relay's queue was full at that begin in 7 of
+its read, LR's head takes 98–626 ms (median 159) against 144–673 (median 520) for LR-before. LR-before's head is begun
+when the bound lets go, which is when quinn has just filled cwnd, and the relay's queue was full at that begin in 8 of
 8 visits; begun at the read, LR's met a full queue in 2 of 8 (**measured**). That the full queue is what costs the
 loss recovery is **theory**, not shown by these rows. *Tripped as written:* "every frame viewable" counted from the
 page's start grows 20 % at r40 (15.8 → 19.0 s), because 4 of 6 LR visits and 3 of 6 LR-before visits re-dialled their
