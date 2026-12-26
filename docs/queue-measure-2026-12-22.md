@@ -51,6 +51,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-DIALS-AT-CHANGE-REVIEW | 12-25 16:40 | PAGE-DIALS-AT-CHANGE done | blind, §Reviews; not merged | 12-29 20:00 |
+| PAGE-DIALS-AT-CHANGE-FIX (appended by PAGE-DIALS-AT-CHANGE-REVIEW, 12-26: B1 a lab cell still passes `change=`, B2 the recycle path left with no caller at the release's tip) | 12-26 10:40 | PAGE-DIALS-AT-CHANGE-REVIEW done | on `claude/page-dials-at-change`, PR 921 updated | 12-29 20:00 |
+| PAGE-DIALS-AT-CHANGE-FIX-REVIEW | 12-26 10:40 | PAGE-DIALS-AT-CHANGE-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | NATIVE-GAIN-ANDROID-FIX-REVIEW | 12-25 17:40 | NATIVE-GAIN-ANDROID-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-CHANGE-ON-APPLE-SEND-ERROR-REVIEW | 12-25 19:00 | NATIVE-CHANGE-ON-APPLE-SEND-ERROR done | blind, §Reviews; not merged | 12-29 23:00 |
 | FEATURES-NATIVE-ROUTES-FIX-REVIEW | 12-25 18:00 | FEATURES-NATIVE-ROUTES-FIX done | blind, §Reviews; PR 888, not merged | 12-29 20:00 |
@@ -9564,6 +9566,26 @@ same workflow, the page's arm), pushed before it. Behaviour on an emulator; no t
 ### PAGE-DIALS-AT-CHANGE-REVIEW
 
 As §Reviews; also check the removed option has no other caller (lab cells included) and recompute the rerun's waits from its rows.
+
+### PAGE-DIALS-AT-CHANGE-FIX (appended by PAGE-DIALS-AT-CHANGE-REVIEW, 2026-12-26)
+
+*Plan.* Decides: nothing new; the branch made mergeable and complete by its own design. Found
+(`docs/queue/PAGE-DIALS-AT-CHANGE-REVIEW/findings.md`): B1,
+`lab/session-survival/switches_dry.sh` still passes `change=redial` (now ignored, so its arms are mislabelled) and its
+README documents `change=`; B2, at `claude/release-v0`'s tip `recycleAtBytes` is gone, so with the `recycle` arm gone
+`recycle()`, `startRecycle()`, `recycling` and `recycledAt` have no caller, and the branch conflicts with the tip in four
+files. Simplest form, what it removes: (1) merge the tip into the branch (no rebase, no force-push), resolving as the
+findings' scratch merge did; (2) remove the recycle path and what only it feeds (`recycledAt` in the telemetry reply and
+its readers, the tip's `aRecycleAsksOnlyWhatIsOwed`), keep `reaskOwed`; (3) drop or rename the dry run's two arms, the
+README in place; (4) §6's "stays for `recycleAtBytes`" sentence and minors m1 corrected in place. Ruled out: keeping
+`recycle()` for a future trigger (none is queued: CLAUDE.md §Code). Checked: the unit tests, a mutant per removed
+reader where a test reads telemetry, the gate's steps this container runs, CI's gate on PR 921 read. No rerun: no
+behaviour at a network change moves.
+
+### PAGE-DIALS-AT-CHANGE-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: B1 and B2 closed, no caller of `change=`, `networkChange` or `recycle()` left (lab cells included), the
+merge's resolution against the tip, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### NATIVE-GAIN-ANDROID-FIX (NATIVE-GAIN-ANDROID-REVIEW B1, 2026-12-25)
 

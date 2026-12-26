@@ -1,0 +1,14 @@
+Mutants redone 2026-12-26 on claude/page-dials-at-change a115ef76b, `node client/transport/downloader.test.mjs`, each on
+client/transport/downloader.js `networkChanged()`, the file restored after each. Unmutated: exit 0 (ok).
+
+M1 the dial on a new type dropped (`if (moved) lost(true, { idle: true });` removed): exit 1
+   FAIL the change to cellular dials NaN ms after it, under 50 (1 dials)
+   FAIL the owed ask lands on the new session, the kept one closed ([])
+M2 a dial only once the session closed (`if (moved && !session) lost(...)`): exit 1
+   FAIL the change to cellular dials NaN ms after it, under 50 (1 dials)
+M3 an unknown type counted as a network (`type === undefined || (...)`): exit 1
+   FAIL no dial on an unknown type's change or online (2 dials)
+   FAIL type undefined: an estimate's change leaves the silence on the WebSocket (quic,quic,tcp)
+M4 `none` counted as a network (`moved = type !== linkType`): exit 1
+   FAIL a change to none, and online with it, dial nothing (2 dials)
+   FAIL the change to a new network dials once, its online nothing more (3 dials)

@@ -1,0 +1,27 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== merged tree: release-v0 2c2fc1849 + page-dials-at-change a115ef76b, conflicts resolved (scratch, not pushed)
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== scripts/unset_settings.sh
+exit 0
+== bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); (( n > 12288 )) && echo $f $n; done; echo line-docs-checked'
+line-docs-checked
+exit 0
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 577 files, 5648 links, 7092 backticked paths (464 named beside their commit or removal); 3 unresolved
+exit 1
+== node client/transport/downloader.test.mjs
+(node:22659) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 change listeners added to EventTarget. MaxListeners is 10. Use events.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a d
+exit 0
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's r
+exit 0
+== the same check_links.py on claude/release-v0 2c2fc1849 alone: 3 unresolved, the same three (not this change). The whole gate stops at its prerequisite here (no WASM build in this container; nothing installed); CI's gate on PR 921 at a115ef76b: run 51850832637 success (merge ref of 12-25, before the tip moved).
