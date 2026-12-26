@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 07:12 UTC
-heartbeat: 2026-12-26 07:25 UTC
+heartbeat: 2026-12-26 07:37 UTC
 by: QWMaEZPD
 outputs: claude/page-whole-android d77f849d8, PR 966
 
 ## Resume
 
+2026-12-26 07:37 UTC: aaa2e37f0: run 51915220881's ios job running. Next: its artifact page-whole-ios, verdict.py, rows under docs/app/evidence/page-whole-android/, page section, line doc.
 2026-12-26 07:25 UTC: aaa2e37f0: waiting on run 51915220881 (ios job). The branch is shared with PAGE-WHOLE-RETURN-FIX: a non-docs push queues a run that cancels a pending one, so this row's rows go under docs/app/evidence/page-whole-android/ (paths-ignore). Next: artifact page-whole-ios of 51915220881, verdict.py, page section, line doc.
 2026-12-26 07:24 UTC: aaa2e37f0: run 51914104130's iOS job failed to compile (run.sh built Shell.swift without Channels.swift, pre-existing); fixed and pushed [ios]. Next: wait on that push's page-whole-android ios job, read rows (artifact page-whole-ios), commit rows, page section, line doc.
 2026-12-26 07:20 UTC: b5df6ef45: relay_checks rerun 9/9 and its no-keep-alive mutant 9 rows (only quiet-session-held fails). Waiting on run 51914104130's ios job (d77f849d8). Next: download artifact page-whole-ios, commit rows, evidence page section, line doc, gate.
