@@ -277,8 +277,8 @@ every `ask` and `fill` of `serve` returned on its error (*theory*, from the code
 hand on frames read before it). Yes: the view's loop is fixed again before form B is judged. No: the view dials again.
 
 **The way** (`whole.rs`). A failed `ask` or `fill` drops that session, as its end already does, and leaves the frame in its
-set of asked and not landed, so the loop's head dials again; a fresh session that fails its first asks is dropped the
-same way. The exact series' decoder now lives with its series, not with its session, so dropping a session is one
+set of asked and not landed, so the loop's head dials again. *Corrected* (§A session that fails its first asks): a
+fresh session that failed its first asks was dropped but not dialled again until the next ask; it is now a failed dial. The exact series' decoder now lives with its series, not with its session, so dropping a session is one
 assignment. No flag; the six early returns go.
 
 **Protocol** (pre-registered here, before the first counted run; CI `under-page-whole-fix-2.yml` on this branch, the same
@@ -342,7 +342,7 @@ and network news up to 30 s. Yes: the loop never awaits a dial. No: nothing chan
 
 **The way** (`whole.rs`). Each dial runs as its own task (`dial_aside`), and the session comes back through the loop's
 `select!` as one more branch; the first asks are written there, as before. A failed view dial still pauses 1 s, now inside
-its task. A network change aborts the dials in flight, so they start again on the new network. Removes the wait; no
+its task (since §A session that fails its first asks: before the next dial). A network change aborts the dials in flight, so they start again on the new network. Removes the wait; no
 timeout and no flag added.
 
 **Protocol** (pre-registered here, before the first counted run; CI `under-page-whole-dial-aside.yml` on this branch, the
@@ -390,3 +390,55 @@ ordinary picture froze too, for up to half a minute, because the app waited for 
 anything else. Now the app connects in the background: in the test, with the lossless server switched off, every
 slice step still showed in about a second, and only the lossless request failed, once, after half a minute. A copy of
 the app with the old behaviour put back froze a step for 27 seconds, so the test does tell the two apart.
+
+## A session that fails its first asks (2026-12-26)
+
+**Decision.** Does a session that dials and then fails its first `fill` or asks leave the view's frames owed? At
+`313cd92b1` that failure only noted the end (*theory*, from the code): the loop's head dialled again at once, with no
+pause, so a server that accepts and closes is dialled in a loop; and the exact series' frames asked of it were kept
+and asked again, where a failed dial fails them. Yes: the two are one failure. No: nothing changes.
+
+**The way** (`whole.rs`). Each dial branch of the `select!` opens its session in one step, the dial and its first asks;
+its one `Err` arm is the failed dial's: the view notes `view dial failed`, and its next dial waits 1 s (`dial_aside` now
+waits before it dials, not after it fails; a network change dials at once); the exact series fails the frames asked.
+The second `match` of each branch goes. *Checked by reading*, not by a test: a session closed before its first write
+cannot be staged in `lab/app-painter` (the native core's test servers are its own `cfg(test)` helpers, and a write after
+the peer's close is accepted into quinn's send buffer until the close arrives, a race), and no visit reaches the window
+between the handshake and the first write.
+
+**Protocol** (pre-registered here, before the first counted run). The run is §A dial that cannot end's, as written: CI
+`under-page-whole-fix-3.yml` on this branch, a copy of `under-page-whole-dial-aside.yml` with only its name, branch and
+artifact changed; the same visits, mutants and fixtures, 3 rounds; `dial-awaited.patch` gets the view's new dial line as
+context. **Prediction** (*theory*): each visit's verdict as at `bacb00c37` (`whole`, `on-demand`, `change`, `exact-down`
+3 of 3; `opaque`, `drop`, `dial-awaited` killed; `ended`, `dead-ask` and `unwired` not exercising their paths as there).
+Refuted if a visit that passed there fails, or a mutant killed there survives.
+
+**Results** (*measured*, behaviour only), CI 51931034432 at `1ef30245d` (the code `9049a1025`'s), 3 rounds; protocol
+pushed at `9049a1025`, before it. Rows: [`under-page-whole/android-fix3-run-51931034432-1ef30245d/`](under-page-whole/android-fix3-run-51931034432-1ef30245d/).
+Fixtures and their limits as §Results: the same series (56 frames), one Android 36 emulator on a standard Linux runner,
+loopback servers; a runner's times, never a phone's.
+
+| Android visit | at `bacb00c37` | here |
+| --- | --- | --- |
+| `whole`, `on-demand`, `exact-down` | 3 of 3 | 3 of 3; `exact-down`'s steps 1.00–1.21 s, the lossless frame alone failed (`handshake: timed out`) |
+| `change` | 3 of 3 | 2 of 3: round 2's fill ended at 2.57 s, 0.55 s **before** Wi-Fi went off (`inFill` false), so nothing was owed and nothing dialled: the visit did not exercise its path |
+| `ended` | failed 3 of 3, no ask met the ended session | the same; rounds 2 and 3: `view dial failed` (the restarting server refused) and `view dialled` 1.00 s and 1.01 s later, the fill whole at 4.4 s and 4.2 s; round 1 the close unheard, fill whole at 33 s on the idle timeout |
+| `opaque`, `drop`, `dial-awaited` (mutants) | killed | killed (`dial-awaited`'s second step 29.6 s) |
+| `unwired` (mutant) | survived, Wi-Fi off after its fill | killed |
+| `dead-ask` (mutant) | survived, no ask met the ended session | the same |
+
+**The prediction holds** but for one round that did not reach its path: no visit that passed at `bacb00c37` failed on
+what it checks, no mutant killed there survived; `change` round 2 is the timing `unwired` met there (the fill ended
+before the network change). The fix's own path, a session failing its first asks, was reached by no visit; the wait
+it moved (a failed view dial, then 1 s, then the next dial) is seen in `ended` rounds 2 and 3, as long as before.
+
+**Verdict** (scope as above): by reading, a session that fails its first `fill` or asks is a failed dial: the view dials
+again after 1 s, the exact series fails the frames asked of it; the rerun shows nothing else changed. *Not shown*: that
+path by a run or a test; iOS (no run, the same `whole.rs`).
+
+**For the owner, in plain words.** If the app connected to a server and the very first request on that connection
+failed, the app used to forget that connection without trying again until the reader did something, so a filling
+series could stop. Now that case counts as a failed connection: the app waits a second and connects again, and a
+lossless request on it fails the way it would if the connection had not come up at all. No test could stage that
+moment, so the change is checked by reading the code; the whole emulator run was repeated to show nothing else moved,
+and the one round that differs is a timing of the test (the series had finished before the network was switched).

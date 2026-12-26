@@ -1,7 +1,7 @@
 --- a/lab/app-painter/src/whole.rs
 +++ b/lab/app-painter/src/whole.rs
 @@ -323,7 +323,11 @@
-             view_dial = Some(dial_aside(&view.0, view.1, Duration::from_secs(1)));
+             view_dial = Some(dial_aside(&view.0, view.1, view_wait));
          }
          if let (None, None, Some(((url, cert, _), ..)), false) = (&es, &exact_dial, &exact_series, exact_pending.is_empty()) {
 -            exact_dial = Some(dial_aside(url, *cert, Duration::ZERO));
