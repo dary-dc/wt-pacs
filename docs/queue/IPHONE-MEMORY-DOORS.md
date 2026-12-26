@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 21:09 UTC
-heartbeat: 2026-12-26 03:01 UTC
+heartbeat: 2026-12-26 03:02 UTC
 by: WzBSobzR
-outputs: claude/iphone-memory-doors, 4f3fc3aa7
+outputs: claude/iphone-memory-doors, 5e21bf46f, PR 954
 
 ## Resume
 
@@ -27,3 +27,13 @@ outputs: claude/iphone-memory-doors, 4f3fc3aa7
 2026-12-25 21:09 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Branch claude/iphone-memory-doors at 5e21bf46f, draft PR 954 into claude/app-docs-gather; page docs/app/evidence/iphone-memory-doors.md (protocol pushed 12d9d110f before any counted run); job iphone-memory-doors.yml, app lab/devices/memory-doors/.
+Counted run 51865418978 at 76922e98e, repeated 51880252198 at c8138500d: iOS 26.2 and 26.5 simulators, iPhone 17, behaviour only; rows under the page's runs/.
+Measured: a WebRTC data channel with both ends in our worker carried 1 MiB exact during a held page main thread 18 of 20 (derived from WebKit: packets and channel messages go to the worker's context directly): the one door past the main thread. The file the app hands through runOpenPanel (iOS 18.4) is exact, copied whole at each pick (a snapshot), and the worker's read waits for the main thread, as the scheme's fetch (0 of 20 each). JavaScriptCore in the app: no-copy ArrayBuffer, live both ways, WebAssembly yes, no Worker/fetch/document. encodeInto not exact; loop and wasm string builtins exact, 2.5-20x a plain copy (runner, interleaved).
+Read only (WebKit-7626.1.17.10.8, Apple pages): IOSurface/WebGPU/video frames, data stores (restoreData: local storage only), extension messages (text), private channels, BrowserEngineKit (own engine only, EU/Japan): no door.
+Not measured: iOS 27's named buffer. The xcode-27 runner (macOS 27, iOS 27.0-27.2 simulators, found this row) stopped answering in 3 of 5 jobs and the app wrote no row in 2; the named buffer stays source-read (0 copies for a read-only page-aligned map, then a script pass on the main thread).
+Two mutants (app fill, page converter) fail every exact check they touch.
+Nothing in the product to fix: no defect or waste a reader pays found; the data channel goes to the total-cost trial's iPhone arm (the app's own WebRTC peer is not built: owed there).
+Gate: stopped at prerequisites (WASM client not built in the container); links (3 unresolved, as the base), personal paths, comment budget, line-doc size pass by hand. CI's gate did not run (PR not into the release).
+Owner: none asked by this row.
