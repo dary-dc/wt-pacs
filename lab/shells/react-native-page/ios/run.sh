@@ -59,6 +59,7 @@ round() {
   xcrun simctl io "$DEVICE" screenshot "$dir/screen.png" >/dev/null 2>&1 || true
   cp "$docs"/*.json "$dir/" 2>/dev/null || true
   xcrun simctl spawn "$DEVICE" log show --last 30m --predicate 'process == "RnPage"' --style compact >"$dir/log.txt" 2>&1 || true
+  find "$HOME/Library/Logs/DiagnosticReports" -name 'RnPage*' -newer "$dir" -exec cp {} "$dir/" \; 2>/dev/null || true
   xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
   echo "round $round: $(ls "$dir" | tr '\n' ' ')"
 }

@@ -60,7 +60,8 @@ round() {
   for f in $(adb shell "run-as $PKG ls files" | tr -d '\r' | grep -E '\.json$'); do
     adb exec-out run-as "$PKG" cat "files/$f" >"$dir/$f"
   done
-  timeout 30 adb logcat -d -s ReactNativeJS:V AndroidRuntime:E Worklets:V >"$dir/logcat.txt" 2>&1 || true
+  timeout 60 adb logcat -d -b main,system,crash >"$dir/logcat.txt" 2>&1 || true
+  adb shell "ls -t /data/tombstones | head -1" | tr -d '\r' | while read -r t; do [[ -z $t ]] || adb shell cat "/data/tombstones/$t" >"$dir/tombstone.txt"; done
   adb logcat -c || true
   echo "round $round: $(ls "$dir" | tr '\n' ' ')"
 }

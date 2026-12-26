@@ -41,7 +41,11 @@ async function runOne(core, canvas, run) {
   const n = meta.frameCount;
   const dpr = PixelRatio.get();
   const rows = { run: run.name, mutant: run.mutant ?? null, breaks: run.breaks ?? null, n, pageThread: getCurrentThreadId(), steps: [], shown: [], played: [], errors: [], progress: null };
-  const step = (name, extra = {}) => rows.steps.push({ name, at: now(), ...extra });
+  const step = (name, extra = {}) => {
+    rows.steps.push({ name, at: now(), ...extra });
+    console.log(`rn-page ${run.name}: ${name}`);
+    core.write(`run-${run.name}.json`, JSON.stringify(rows));
+  };
   const replies = new Map();
   let next = 0;
   let playing = false;
@@ -64,7 +68,6 @@ async function runOne(core, canvas, run) {
       post({ kind, id, ...args });
     });
   const scope = () => new Promise((resolve) => (replies.set("scope", resolve), post({ kind: "scope" })));
-  const save = () => core.write(`run-${run.name}.json`, JSON.stringify(rows));
   try {
     step("start");
     post({ kind: "start", canvas, meta, decode: n, keepMs: 0, size: { width: SIDE / dpr, height: SIDE / dpr, dpr } });
@@ -97,7 +100,6 @@ async function runOne(core, canvas, run) {
   delete rows.kind;
   await call("close").catch((e) => rows.errors.push({ type: "close", reason: e.message }));
   step("closed");
-  save();
 }
 
 async function runAll(canvas) {
@@ -122,7 +124,10 @@ export default function App() {
       };
       const renderer = [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(" ");
       await runAll({ device, context, format: navigator.gpu.getPreferredCanvasFormat(), renderer, usage });
-    })().catch((e) => createCore().write("done.json", JSON.stringify({ error: String(e?.message ?? e) })));
+    })().catch((e) => {
+      console.log(`rn-page: ${e?.stack ?? e}`);
+      createCore().write("done.json", JSON.stringify({ error: String(e?.message ?? e) }));
+    });
   }, []);
   const side = SIDE / PixelRatio.get();
   return (
