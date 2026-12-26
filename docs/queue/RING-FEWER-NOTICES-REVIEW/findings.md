@@ -58,4 +58,4 @@ tested by the probe's scenario through the contract (a wake swallowed, then the 
 * m3: P4's "`port` and `shared` are as late": `port` is 55 ms against `journal`'s 67; "also later than the socket".
 * m4: decode-on UI thread a GiB for `journal`: 0.50 recomputed (median of the visits), 0.51 on the page.
 * m5: §Where the host saturates counts 0.47–1.04 processors without the series server, which shares the emulator
-  (about 6 s of a visit's 8 s here in round 1); say the emulator's total is not known either.
+  (6.3 s beside the counted 8.4 s in round 1's `journal` visit, decode off); say the emulator's total is not known either.
