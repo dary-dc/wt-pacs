@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 03:52 UTC
-heartbeat: 2026-12-26 04:27 UTC
+heartbeat: 2026-12-26 04:29 UTC
 by: QSTD4FBj
-outputs: claude/controller-candidate e0be09c23
+outputs: claude/controller-candidate cf33ad156, draft PR 963 into claude/release-v0
 
 ## Plan
 Decided by CONTROLLER-DECISION §5 (page.md): `cubic-restart` + skip the cut on a loss that met no queue (RFC 9406's q*), unless the round's loss exceeds 2 %. No upstream or fork implements it (none cited by the page), so it is written by us; Cubic paces at its window in quinn, so no pacer.
@@ -22,3 +22,12 @@ Count the lines carried; quinn upgrade cost read from the trait's diff 0.11 → 
 2026-12-26 03:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26. The candidate the decision names (§5) is built under `lab-levers` as `--congestion cubic-classify-bound`: `cubic-restart`, skipping the cut on a loss that met no queue (RFC 9406's q*), unless the round lost over 2 % of what was in flight when it began (draft-ietf-ccwg-bbr-04 `IsInflightTooHigh`, quoted). No upstream or fork exists, so we wrote it. Cubic paces at its window, so there is no pacer. No default changes.
+Carried: 114 code lines (`bounded_classify.rs`) plus 37 in `tuning.rs`, `main.rs` and `mod.rs`; no new dependency. quinn `main` (0.12.0, unreleased) costs about six lines here (`is_ecn`, `on_spurious_congestion_event`, metrics). The real cost of an upgrade is wtransport (0.7.2 is on 0.11) and our four patches.
+Tests: ten, from the sources' equations (q* at 20 and 200 ms, `>` at exactly 2 %, the round reset, β = 0.7); twelve mutants, all caught (one only after the test was strengthened).
+Relay (measured: 20 Mbit/s, 50 ms, 50-packet tail drop, iid, 5 interleaved rounds): clean 19.40 against 19.40; 0.1 % 17.90 against 8.88 (×2.0); 1 % 3.08 against 2.71 (×1.14, no gain); 3 % 1.50 against 1.45. Every cell matched the derived round model.
+Finding: at 1 % the 2 % bound trips on a single loss once fewer than 50 packets are in flight, so the decision's "✔ by design under the bound" holds at 0.1 % and not at 1 % on this link. A one-packet floor would give 7.7 at 1 % but 2.3 × Cubic at 3 % (derived, not built).
+Outputs: `claude/controller-candidate` cf33ad156, draft PR 963 into `claude/release-v0`; `docs/transport/evidence/candidate-on-a-relay.md`; raw rows `lab/candidate-relay/rows/2026-12-26.tsv`.
+Limits: one relay link, a debug server, no phone, no CoDel, no fall of the rate. The protocol was written 5 minutes after the run began. The gate stops at its WASM prerequisite (log on the ledger); the server tests pass with and without `lab-levers`. CI did not run.
+For the owner: the candidate works as designed when one packet in a thousand is lost, at about twice today's speed. When one in a hundred is lost it gains nothing, because its 2 % safety limit trips on a single lost packet. Loosening the limit is your call, since it trades that case against pushiness on worse links.
