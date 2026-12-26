@@ -11,7 +11,7 @@ cd "$ROOT"
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
 ROUNDS="${2:-10}"
 PACE="${3:-1000}"
-BROWSER="${BROWSER:-com.android.chrome}"
+BROWSER=$(python3 -I lab/phone/devtools.py --adb adb ${BROWSER:+--package "$BROWSER"} package)
 HERE=lab/session-survival
 T="$(mktemp -d)"
 PIDS=()

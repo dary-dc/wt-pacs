@@ -266,7 +266,7 @@ three frame changes and one *Lossless* press, then the ending at fill end + 6 s,
 | --- | --- | --- |
 | R1 screen locked | the phone session's to choose and check | none quoted here |
 | R2 app switched (Chrome to the background) | the phone session's | none quoted here |
-| R3 Chrome stopped | `adb shell am force-stop com.android.chrome` | developer.android.com/tools/adb: "force-stop package Force-stop everything associated with package." Not the same as a swipe from recents (I) |
+| R3 Chrome stopped | `adb shell am force-stop "$BROWSER"`, the channel under test (`lab/phone/README.md` §Which browser DevTools reaches) | developer.android.com/tools/adb: "force-stop package Force-stop everything associated with package." Not the same as a swipe from recents (I) |
 | R4 Wi-Fi dropped before hide | the phone session's | none quoted here |
 
 Recorded per load: the fill record, each delta and the safety report at the sink, or not. **No bar**: the phone cells

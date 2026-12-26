@@ -21,10 +21,11 @@ class Verdict(unittest.TestCase):
         self.assertEqual(verdict(load({"1": 51, "2": 29, "3": 30}, 3), CHROME)["outcome"], "gap")
 
     def test_past_the_band_elsewhere_or_faster_is_undecided_not_a_gap(self):
-        """Slower past the band only at a count that is not the saturation count, or faster past it anywhere, is
-        neither the page's tie nor its gap."""
+        """Slower past the band only at a count that is not the saturation count, or faster past it anywhere, the
+        saturation count included, is neither the page's tie nor its gap."""
         self.assertEqual(verdict(load({"1": 60, "2": 29, "3": 30}, 2), CHROME)["outcome"], "undecided")
         self.assertEqual(verdict(load({"1": 40, "2": 29, "3": 30}, 2), CHROME)["outcome"], "undecided")
+        self.assertEqual(verdict(load({"1": 51, "2": 20, "3": 30}, 2), CHROME)["outcome"], "undecided")
 
     def test_one_codecs_gap_is_the_loads_and_an_undecided_codec_keeps_it_from_a_tie(self):
         """The load is a gap when any codec is; a tie only when every codec is."""
