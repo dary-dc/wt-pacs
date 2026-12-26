@@ -24,7 +24,7 @@ much of `client/` runs in it with no web view, module by module, and what is wri
 
 ## The answer
 
-**The second** (*derived*, provisional until the trial runs). Of the 5 274 code lines of `client/`'s product modules
+**The second** (*derived*; its trial, §11, *measured* the parts it says run, on an emulator and a simulator: they run). Of the 5 274 code lines of `client/`'s product modules
 (§1), **767 or 738 run unchanged** (*corrected*: this said 884), with stand-ins installed at their runtime's start and
 not counted as changes: the planner (`controller.js`, `store.js`, `clock.js`, `presets.js`), the window table
 (`voi.js`) and a few helpers. What else runs depends on where the **plan of asks** runs (§2), so it is counted for
@@ -339,6 +339,69 @@ Fixtures and limits: the demo's `dbts_a1` (56 HTJ2K frames, `scripts/demo-series
 --raw-quic` on the runner; GitHub's `ubuntu-24.04` with the Android 36 `google_apis` x86_64 image under
 `swiftshader_indirect`, and `macos-15` with its newest Xcode and iOS runtime. Behaviour only: no time from an emulator
 or a simulator is a phone's. One series; no screens or controls (§5) are built; nothing on a phone.
+
+## 11. Results (2026-12-26, run as §10 registers it)
+
+**Runs.** The protocol was pushed at `70e6fffa2` before any run. The counted run is workflow run 52020444626 at
+`334706678`, both systems, two launches each, every launch the counted run and its four mutants; its raw rows are in
+[`react-native-runs-the-page/run-52020444626-334706678/`](react-native-runs-the-page/run-52020444626-334706678/). The
+first full run, 52015946694 at `06cd5cf79` (Android only reached the end; rows in
+[`run-52015946694-06cd5cf79/`](react-native-runs-the-page/run-52015946694-06cd5cf79/)), gave the same verdicts but C5,
+2 of 56, from the check's first form (§10's correction). Every build before them is in §11's list of what the build
+corrected; none reached a visit. **Behaviour only** (*measured* on GitHub's runners: the Android 36 `google_apis`
+x86_64 image under SwiftShader's Vulkan; an iPhone 11 simulator on iOS 26.2, Xcode 26.3, Metal): no time here is a phone's.
+
+| check | Android, launch 1 / 2 | iOS, launch 1 / 2 | its mutant |
+| --- | --- | --- | --- |
+| C1 the files | the 8 `client/` files in the bundle equal `2c2fc1849`'s (`unchanged.jsonl`, checked once, in the Android job) | the same tree, checked out the same way | fails: `controller.js` named changed |
+| C1 the runtime | view-worker.js and its imports loaded on the worker runtime, its own thread; `missing`: `performance.timeOrigin`, `structuredClone` | the same | — |
+| C2 the socket | the app's process holds its uid's one UDP socket; the uid received 70.7 MB by the hold (the series is 67.8 MB coded: 1.04×) | the app's UDP port (58001, 57406) is the source port of the packets to the server | fails: `zygote64` holds none; `SpringBoard` holds no such port |
+| C3 the visit | 56 of 56 filled; 56 stepped; 31 shown in 3 s at 10 fps, in order | 56; 56; 30 | fails: nothing filled |
+| C4 the hash | 56 of 56 equal to the server's | 56 of 56 | fails: 0 of 56 |
+| C5 no copy | 56 of 56 lent buffers | 56 of 56 | fails: 0 of 56 |
+| C6 the paint | 56 of 56 equal at every sample, max \|Δ\| 0 | 56 of 56, max \|Δ\| 0 | fails: 0 of 56, max \|Δ\| 1 |
+| C7 no web view (*read*) | no web view library in the APK's file list (`apk-files.txt`); its classes not read | no WebKit in the binary's links (`app-links.txt`) | — |
+
+**A waste found** (*measured*): every frame was **delivered about 4 times** (224, 224, 224, 209 deliveries in the four
+counted runs). The server's log shows each session ending idle by timeout after the fill, about 32 s apart, and the
+next one asking the whole series again: `client/native`'s `sessions` dials again with the view's last want, which the
+page's store does not resend as frames arrive. The trial's core now drops what it holds from that want
+(`e0e8a17df`; its run below), and the fix where it belongs, in `sessions`, is the queued row NATIVE-REDIAL-ASKS-OWED-FIX.
+
+**What the build corrected** (each a change from §1 to §10, *measured* by the build or the run):
+
+* `consumer.js` **ran unchanged**, not "changed: its port and its page watch": a port is any object with
+  `postMessage` and `onmessage`, and the page watch returns at once with no `document`.
+* `view-worker.js` **ran with two lines rewritten**, not "changed: its messages and its painter": the worker's scope
+  gives it `postMessage` and `onmessage` as a browser worker has them, and its painter import is resolved to ours by
+  Metro, its text untouched. The two lines are lab options' `import(lab.settle)` and `import(lab.check)`, which Metro
+  refuses outside `node_modules`.
+* Bundle Mode gives a worklet the app's relative imports **only when the app's path is listed** in the plugin's
+  `importForwarding.relativePaths`; without it the worker runtime aborts ("Tried to synchronously call a Remote
+  Function"). §2's "load there as they are" holds with that one setting.
+* `react-native-webgpu` 0.30.0 needs Android 26 or later (`AHardwareBuffer`), and on iOS two of its headers,
+  `ArrayBuffer.h` and `Promise.h`, are found after React Native 0.89.1's prebuilt headers of the same names: the
+  workflow names its own by path (`ios/patch-webgpu.sh`). Its device and canvas context cross to the worker runtime
+  and paint there; `mapAsync` settles there.
+* The decoders' library has no SONAME, so the C++ object links it by name (`IMPORTED_NO_SONAME`).
+
+**The list the brief asks for**, `client/` as the release has it:
+
+* **Ran unchanged**, byte for byte: `view/controller.js`, `view/store.js`, `view/clock.js`, `decode/depth-cut.js`,
+  `transport/consumer.js`, `paint/voi.js`, and `native/src/paint.wgsl`; on the runtime, two stand-ins
+  (`performance.timeOrigin`, `structuredClone`), as §1 counts them.
+* **Ran changed**: `view/view-worker.js`, two lab-only lines rewritten at bundle time, its painter import resolved to ours.
+* **Written anew** (code lines, *read*): the worker's scope and the downloader's port (`view-scope.js`, 92;
+  `worker-scope.js`, 22), the WebGPU painter (`painter.js`, 137, of which the trial's checks are 37), the page's View
+  role with the trial's visit (`App.js`, 147), the native object (C++ 78, its spec 14) and its Rust core (173), and the
+  bundler's settings (45). Not built: the screens (§5), the decoder glue (native here, as §3 says).
+
+**Verdict, scoped.** On one Android emulator image and one iOS simulator, with one 56-frame HTJ2K series: React Native
+0.89.1 runs the page's planner and its consumer **unchanged** on a worker runtime, a frame reaches that runtime from
+Rust's memory **with no copy**, and `paint.wgsl` through `react-native-webgpu` paints it **equal to the decoded
+frame**. §9 is not refuted on any count. React Native's class in the owner's table: **runs our planner, not the
+browser side** — a new app that shares the page's planning code, its screens and painter kept apart. Not shown: a
+phone, any time, memory, the screens, a series of another kind.
 
 ## Fixtures and limits
 
