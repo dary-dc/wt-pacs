@@ -68,6 +68,8 @@ Starter woken: 2026-12-26 17:35 UTC (a push that changes this line starts the re
 | CHOSEN-QUIC-RAW-TRIAL-REVIEW | 12-26 17:35 | CHOSEN-QUIC-RAW-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | REACT-NATIVE-AROUND-THE-PAGE (the app-routes session, 12-26: React Native as the app around our page (route A), in depth) | 12-26 17:05 | — | `docs/app/evidence/shell-react-native.md` on `claude/shell-react-native` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-28 12:00 |
 | REACT-NATIVE-AROUND-THE-PAGE-REVIEW | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
+| REACT-NATIVE-AROUND-THE-PAGE-FIX (appended by REACT-NATIVE-AROUND-THE-PAGE-REVIEW, 12-26: B1 the iOS proxy open with the library, B2 Apple's agreement on downloaded code, B3 five unresolved paths; m1–m6) | 12-26 18:25 | — | `claude/shell-react-native`, a commit on PR 1006; theory, nothing run | 12-28 12:00 |
+| REACT-NATIVE-AROUND-THE-PAGE-FIX-REVIEW | 12-26 18:25 | REACT-NATIVE-AROUND-THE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | REACT-NATIVE-SHELL-TRIAL (the app-routes session, 12-26: our page and our transport inside a React Native app) | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE done, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `lab/shells/react-native` and a Results section on `claude/shell-react-native`, its PR updated; CI on a new workflow | 12-29 20:00 |
 | REACT-NATIVE-SHELL-TRIAL-REVIEW | 12-26 17:05 | REACT-NATIVE-SHELL-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | FLUTTER-SHELL (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) (the app-routes session, 12-26: our page and our transport inside a Flutter app) | 12-26 17:05 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/shell-flutter.md` and `lab/shells/flutter` on `claude/flutter-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
@@ -12296,6 +12298,14 @@ one language, its libraries, updates over the air and what the stores allow; wha
 ### REACT-NATIVE-AROUND-THE-PAGE-REVIEW (2026-12-26)
 
 Blind, §Reviews: each statement of how React Native works opened at its documents or source; the frame's way checked step by step; a term used before it is explained is a finding.
+
+### REACT-NATIVE-AROUND-THE-PAGE-FIX (appended by REACT-NATIVE-AROUND-THE-PAGE-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/REACT-NATIVE-AROUND-THE-PAGE-REVIEW/findings.md`. Decided: the page's text only, on its branch, corrected in place as `docs/adr/disk-access.md` §2 corrects (the claim, what refutes it, the corrected claim). Simplest first: (1) B1: the iOS proxy cell of §2 read (`RNCWebViewImpl.m` 449–453, `cacheEnabled`'s default; `WKWebsiteDataStore.h` 125–132) and the short answer, §4's last row, §6 item 4 and the `docs/app/README.md` line corrected where it moves them: the library on iOS by the proxy link, the WebSocket only, with no patch (*theory*). (2) B2: §5's Apple sentence with the Developer Program License Agreement §3.3.1 B, quoted. (3) B3: the five paths named beside their repository and commit as `scripts/check_links.py` accepts; its count back to the base's. (4) m1–m6 as listed, m1 first (each term in plain words at its first use). Checked by: `check_links.py` on the merged tree; the line doc at most 12 288 bytes there. REACT-NATIVE-SHELL-TRIAL, if running, is told by the corrected §6, not by this row.
+
+### REACT-NATIVE-AROUND-THE-PAGE-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: each finding's fix opened at its source; nothing else of the page changed; the link check's count recomputed on the merged tree.
 
 ### REACT-NATIVE-SHELL-TRIAL (the app-routes session, 2026-12-26)
 
