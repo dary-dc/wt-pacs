@@ -63,6 +63,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-CLIENT-UNDER-CUBIC-REVIEW | 12-26 09:50 | RUST-CLIENT-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | COPIES-SOCKET-TO-SCREEN-FIX (appended by COPIES-SOCKET-TO-SCREEN-REVIEW, 12-26: the verdict weighs half its rule) | 12-26 01:30 | — | on `claude/copies-socket-to-screen`, PR 931 updated; no new run | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-FIX-3 (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26: a session that fails its first asks after its dial waits for the next ask) | 12-26 02:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | `claude/under-page-whole-fix-3` from `claude/under-page-whole-dial-aside`; a draft PR into it | 12-31 20:00 |
+| UNDER-PAGE-WHOLE-ACCEPT-CLOSE-FIX (appended by UNDER-PAGE-WHOLE-FIX-3-REVIEW, 12-26: a server that accepts and closes is dialled again at once, view and exact series) | 12-26 13:30 | UNDER-PAGE-WHOLE-FIX-3-REVIEW done | `claude/under-page-whole-accept-close` from `claude/under-page-whole-fix-3`; a draft PR into it | 12-31 23:00 |
+| UNDER-PAGE-WHOLE-ACCEPT-CLOSE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-3-REVIEW, 12-26) | 12-26 13:30 | UNDER-PAGE-WHOLE-ACCEPT-CLOSE-FIX done | blind, §Reviews; also rerun the mutants; not merged | 12-31 23:00 |
 | SWITCH-CLIENT-KEEP-ON-LOST-FIX (appended by SWITCH-CLIENT-KEEP-ON-LOST-REVIEW, 12-26: B1 CI gate red on PR 949, M1 the rtnetlink line untested) | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-REVIEW done, RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `claude/switch-client-keep-on-lost`, PR 949, pushed on; only if the choosing review keeps this branch | 12-29 12:00 |
 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26) | 12-26 02:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD done | blind, §Reviews; not merged | 12-31 23:00 |
 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX (appended by UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW, 12-26: B1, the reset rides one packet sent at the restart) | 12-26 10:20 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW done | on `claude/under-page-whole-restart-unheard`, PR 956 updated; a dated section in `docs/transport/evidence/server-restart.md` | 12-31 20:00 |
@@ -9536,6 +9538,14 @@ As §Reviews; also rerun the mutant.
 ### UNDER-PAGE-WHOLE-FIX-3-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 2026-12-26)
 
 As §Reviews; also rerun the mutants, and check every dial of `serve` reaches the loop's head again after its first asks fail.
+
+### UNDER-PAGE-WHOLE-ACCEPT-CLOSE-FIX (appended by UNDER-PAGE-WHOLE-FIX-3-REVIEW, 2026-12-26)
+
+*Plan.* Decided (*theory*, from the code at `claude/under-page-whole-fix-3` `797112c8f`, not run): F1 of `docs/queue/UNDER-PAGE-WHOLE-FIX-3-REVIEW/findings.md`. A session whose first writes are buffered and succeed sets `view_wait` to zero; when the server then closes it (the product's server does so at a series it cannot find, `server/src/transport/server.rs` 348–353, 393–399), its end sends `serve` back to the loop's head, which dials again with no wait while frames are owed, the exact series the same: a dial loop at handshake rate. The comment at `whole.rs` 321 and the evidence's *Decision* (§A session that fails its first asks) claim the opposite. *Options, simplest first.* (1) The wait is reset by a frame landed (and a network change), not by the first writes: a session that ends having landed nothing waits 1 s before the next dial, as a failed dial does; the exact series gets the same wait. Removes the claim's gap; no new state beyond the exact series' wait. (2) Every dial after the first waits 1 s but a network change's, if (1)'s reset needs more than the two frame arms: it costs a heard restart 1 s. *Checked by:* an Android CI visit, as the row's workflow, where the view's series is one the server refuses after accepting (a missing series name), 10 s, counting `view dialled` notes: the fix at most 11, its mutant (the wait reset on the first writes again) many more; the run's other visits as before, 3 rounds; the comment and the *Decision* corrected in place. Names the simplest form and what it removes.
+
+### UNDER-PAGE-WHOLE-ACCEPT-CLOSE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-3-REVIEW, 2026-12-26)
+
+As §Reviews; also rerun the mutants, and check every end of a session that landed nothing waits before its next dial.
 
 ### UNDER-PAGE-WHOLE-RESTART-UNHEARD (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 2026-12-26)
 
