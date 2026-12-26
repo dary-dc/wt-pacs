@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 14:56 UTC
-heartbeat: 2026-12-26 15:08 UTC
+heartbeat: 2026-12-26 15:11 UTC
 by: rGoUAxSW
 outputs: claude/page-whole-phone-kit f3e68e94a
 
 ## Resume
 
+2026-12-26 15:11 UTC: waiting on run 51965837113 (dry run) at f3e68e94a; server transport tests 128 pass; gate stops at its prerequisites: no wasm-pack in this container (not installed, per the procedure)
 2026-12-26 15:08 UTC: kit pushed f3e68e94a (lab/page-whole/cost, server session-opened log 7f834b058, protocol 5179eac59); dry run = workflow page-whole-phone-cost on push; next: read the run, fix, commit rows under docs/app/evidence/page-whole-phone-cost/, write results, PR into claude/page-whole-android
 2026-12-26 15:01 UTC: protocol pushed at 5179eac59 (docs/app/evidence/page-whole-phone-cost.md) on claude/page-whole-phone-kit; next: the server's session-opened log line, lab/page-whole/cost/ (run.sh, proof.py + test), the app's transport=page start, a workflow for the emulator dry run
 2026-12-26 14:56 UTC: claimed. Next: the brief.
