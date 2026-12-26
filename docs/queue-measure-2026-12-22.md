@@ -86,6 +86,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
 | IPHONE-MEMORY-DOORS (the app-routes session, 12-25: every door by which an app's memory reaches our page's code on iOS, tried) | 12-25 20:30 | — | `claude/iphone-memory-doors` from `claude/app-docs-gather`; one evidence page, a CI job on the simulators; a draft PR into it | 12-28 12:00 |
 | IPHONE-MEMORY-DOORS-REVIEW | 12-25 20:30 | IPHONE-MEMORY-DOORS done | blind, §Reviews; not merged | 12-29 12:00 |
+| IPHONE-MEMORY-DOORS-FIX (appended by IPHONE-MEMORY-DOORS-REVIEW, 12-26) | 12-26 03:05 | — | `claude/iphone-memory-doors`, commits on PR 954, by `docs/queue/IPHONE-MEMORY-DOORS-REVIEW/findings.md` B1, B2, M1, M2, m1, m2; one CI run | 12-29 12:00 |
+| IPHONE-MEMORY-DOORS-FIX-REVIEW | 12-26 03:05 | IPHONE-MEMORY-DOORS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | RING-FEWER-NOTICES-REVIEW | 12-25 20:30 | RING-FEWER-NOTICES done | blind, §Reviews; not merged | 12-29 20:00 |
 | ASKED-FRAME-STEPS (appended by CARRIER-ASK-WAIT, 12-26: an asked frame's bytes reach the Rust QUIC client in ~30 ms steps, the relay's too, Chromium's far less) | 12-26 01:18 | — | `claude/ring-fewer-notices`, commits on PR 940; a CI run | 12-29 20:00 |
 | ASKED-FRAME-STEPS-REVIEW | 12-26 01:18 | ASKED-FRAME-STEPS done | blind, §Reviews; not merged | 12-29 23:00 |
@@ -10173,6 +10175,25 @@ As §Reviews.
 ### IPHONE-MEMORY-DOORS-REVIEW
 
 As §Reviews.
+
+### IPHONE-MEMORY-DOORS-FIX (appended by IPHONE-MEMORY-DOORS-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/IPHONE-MEMORY-DOORS-REVIEW/findings.md`. Decided: the page's one passing door and its iOS 27 account
+are fixed before anything is built on them; no new door. Simplest first: (1) B1: the data channel's prediction, what refutes it
+and its protocol line, the `page` mutant's channel byte named, written as a dated amendment and pushed before the run; (2) M2:
+`runArm` times the 16 copies of the yardstick as one interval (nothing else in the arms changes); (3) one counted run of the
+`macos-26` job only, reported beside 51865418978 and 51880252198, P3 restated from it; (4) B2: run 51856917321's
+`memory-doors-27` artifact committed, the account corrected in place (dated, as `docs/adr/disk-access.md` §2; m2's times and
+Xcode), and where the app stops on iOS 27 looked for once, simplest first (a row written first thing at launch, before the scene
+and the web view; the launch's stdout) in a run of the `xcode-27` job; if it still writes nothing, the cause is stated unknown and
+owed, not put on the runner; (5) M1: 26.5's `webkit.buffers` reported, the app side on 26.4+ read (SPI: private, verdict
+unchanged; a public name: say so and owe P1 on `macos-26`); (6) m1: P2 labelled derived. Ruled out: any change to the verdict's
+other doors. Checked by the rows recomputing, both mutants failing as before, the gate's line-doc and comment steps.
+
+### IPHONE-MEMORY-DOORS-FIX-REVIEW
+
+Blind, §Reviews: B1, B2, M1, M2, m1, m2 closed as the findings ask, the amendment pushed before the new counted run, its rows the
+artifact's and recomputed, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### RING-FEWER-NOTICES (the app-routes session, 2026-12-25)
 
