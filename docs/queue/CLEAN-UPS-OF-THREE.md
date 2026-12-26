@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 11:36 UTC
-heartbeat: 2026-12-26 11:45 UTC
+heartbeat: 2026-12-26 11:50 UTC
 by: hnNactmb
-outputs: claude/clean-ups-of-three 15c589ce7
+outputs: claude/clean-ups-of-three 0513e20f3
 
 ## Plan
 
@@ -14,6 +14,7 @@ Then gate (`--quick` as the container allows), line doc, PR, result.
 
 ## Resume
 
+2026-12-26 11:50 UTC: item 3 pushed 0513e20f3 (server 192 tests green, new test mutated); gate --quick stops at its prerequisite (no WASM pkg: wasm-pack not here), steps run by hand green; timing run 51942971326 in progress; next: draft PR, item 1 record, line doc, read run
 2026-12-26 11:45 UTC: run 51942566833 failed at the series (numpy), fixed 15c589ce7, run 51942971326 going; item 3 code edited locally (fod, planner, server test, both transports, clauses, fakes), server tests building; next: TS dist rebuild, docs, commit item 3
 2026-12-26 11:41 UTC: protocol 22efae1f7 pushed before the run; painter-start.yml 002d4258f pushed (run on runner: gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/clean-ups-of-three); next: item 3 end_stream while it runs
 2026-12-26 11:39 UTC: item 2 code cb08329de pushed; item 1 stopped (in use: contract rig's package arm, two lab benches); next: timing workflow (parent 2c2fc1849 vs change) on a runner, then item 3
