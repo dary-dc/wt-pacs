@@ -530,11 +530,18 @@ function sendWant(wire) {
   if (!session || session.stats().closed) return;
   const owed = wantSent.frames.filter((i) => wanted.has(i));
   if (wantSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
-  const { order, onFrame, onError } = bookWant(wire, cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i)) : wire);
+  if (named.session !== session) named = { session, frames: new Set() };
+  const sent = cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i))
+    : cfg.wantOnWire === "newOnly" ? wire.filter((i) => !named.frames.has(i)) : wire;
+  const { order, onFrame, onError } = bookWant(wire, sent);
   session.notLanded = (i) => wanted.has(i) && ((wantSent.frames = []), serveWant());
-  session.want(order, onFrame, onError);
+  if (cfg.wantOnWire === "newOnly" && !sent.length && wire.length) return;
+  for (const i of sent) named.frames.add(i);
+  session.want(order, (f) => (named.frames.delete(f.frameIndex), onFrame(f)), onError);
   watch();
 }
+/** Lab key `wantOnWire: "newOnly"`: the frames this session's lists named and have not landed. docs/design/evidence/list-every-gesture.md §2 */
+let named = { session: null, frames: new Set() };
 
 /** The want before the session opens, to ride the dial as `?want=`; `null` when nothing is owed. */
 function openingWant() {
