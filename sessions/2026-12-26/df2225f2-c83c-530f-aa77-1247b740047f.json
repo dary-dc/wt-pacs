@@ -1,0 +1,28 @@
+{
+ "input": 70,
+ "read": 3244220,
+ "w5m": 0,
+ "w1h": 55434,
+ "out": 13747,
+ "requests": 36,
+ "side_requests": 0,
+ "start_load": 71990,
+ "peak_context": 105624,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.3675,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T22:06:57.960Z",
+ "through": "2026-12-26T22:15:35.954Z",
+ "session_id": "df2225f2-c83c-530f-aa77-1247b740047f",
+ "line": "usage: 36 requests (0 subagent), read 3244k, write 0 5m + 55k 1h, input 70, output 14k, start load 72k, peak context 106k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.37 at list price, claude-opus-5-5, through 2026-12-26 22:15 UTC",
+ "branch": "claude/exact-decoder-hang",
+ "remote_session": "cse_01BSzJmzxb24DgbPafffdrGh",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
