@@ -83,6 +83,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | EXACT-WRITES-BOUNDED-FIX-REVIEW | 12-26 20:15 | EXACT-WRITES-BOUNDED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | ADMISSION-CROWDED-BY-SESSIONS (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: A1 with F2) | 12-26 19:30 | — | `claude/admission-crowded-by-sessions` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
 | ADMISSION-CROWDED-BY-SESSIONS-REVIEW | 12-26 19:30 | ADMISSION-CROWDED-BY-SESSIONS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| ADMISSION-CROWDED-BY-SESSIONS-FIX (appended by ADMISSION-CROWDED-BY-SESSIONS-REVIEW, 12-26: B1) | 12-27 00:15 | ADMISSION-CROWDED-BY-SESSIONS-REVIEW done | on `claude/admission-crowded-by-sessions` from `d9cc37c2d`; PR 1029 updated | 12-29 12:00 |
+| ADMISSION-CROWDED-BY-SESSIONS-FIX-REVIEW | 12-27 00:15 | ADMISSION-CROWDED-BY-SESSIONS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | INGEST-DEFECTS-2-FIX (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: I5, I7, D1 with F3, I6, I8) | 12-26 19:30 | — | `claude/ingest-defects-2-fix` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
 | INGEST-DEFECTS-2-FIX-REVIEW | 12-26 19:30 | INGEST-DEFECTS-2-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | DEFECT-HUNT-PAGE-2 (the coordinating session, 12-26: what changed in the page since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-PAGE-2/page.md` on the ledger; failing tests on `claude/defect-hunt-page-2` from `claude/release-gather-13` | 12-28 12:00 |
@@ -12788,6 +12790,14 @@ Blind, §Reviews: the probe rerun on the fix and on `bf428ac6f`, the three mutan
 ### ADMISSION-CROWDED-BY-SESSIONS-REVIEW
 
 Blind, §Reviews: both tests rerun and their mutants redone, a place given back on every path (handshake failed, refused, dropped), `crowded()` unchanged. Ends "ready to merge: branch, commit" or fix rows.
+
+### ADMISSION-CROWDED-BY-SESSIONS-FIX (appended by ADMISSION-CROWDED-BY-SESSIONS-REVIEW, 2026-12-26: B1)
+
+*Plan.* From `docs/queue/ADMISSION-CROWDED-BY-SESSIONS-REVIEW/findings.md` B1, m1 to m3. Decided: tests only, and one doc comment; no product code changes. Simplest form: `docs/queue/ADMISSION-CROWDED-BY-SESSIONS-REVIEW/probe.rs` kept as a named server test (an established place given back after an origin refusal and after a close); a unit test that a place marked twice and dropped leaves `established` at zero (m2); a raw-QUIC variant of one existing admission test if it is a few lines, else m1 stays a named gap in the evidence file (m1); `crowded()`'s doc comment gets its `docs/WIRE.md` pointer back (m3). Ruled out: any change to `admission.rs`'s logic; a test that waits on a fixed sleep longer than the probe's 500 ms. Checked by: each new test seen failing under its mutant (M7: `Drop` keeps `established`; M8: the guard removed; M3 if covered); the admission tests green; `docs/transport/evidence/admission.md` §2026-12-26 names the tests; `scripts/gate.sh` (or its server steps by hand, saying why). What it removes: nothing.
+
+### ADMISSION-CROWDED-BY-SESSIONS-FIX-REVIEW
+
+Blind, §Reviews: each new test rerun and its mutant redone, no product logic changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### INGEST-DEFECTS-2-FIX (appended by DEFECT-HUNT-SERVER-2-REVIEW, 2026-12-26: I5, I7, D1 with F3, I6, I8)
 
