@@ -1,0 +1,13 @@
+round	tree	default_acks	every10_acks	result
+1	g13	1616	87	pass
+1	next	79	73	fail
+2	g13	1473	93	pass
+2	next	71	80	fail
+3	g13	1502	89	pass
+3	next	99	74	fail
+4	g13	1730	93	pass
+4	next	70	75	fail
+5	g13	1744	87	pass
+5	next	74	76	fail
+6	g13	1145	89	pass
+6	next	68	75	fail
