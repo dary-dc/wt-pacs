@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 17:03 UTC
-heartbeat: 2026-12-26 17:06 UTC
+heartbeat: 2026-12-26 17:13 UTC
 by: YTNXYugH
-outputs: (none yet)
+outputs: claude/view-dials-while-hidden 481ca70c8; CI 51980770255
 
 ## Resume
 
+2026-12-26 17:13 UTC: Prediction pushed e420424a9 (docs/native/evidence/view-while-hidden.md); code 481ca70c8; counted CI run 51980770255 (view-dials-while-hidden.yml) started 17:12. Next: draft PR into claude/under-page-whole-together; wait on the run (gh api repos/dary-dc/wt-pacs/actions/runs/51980770255), download artifact view-dials-while-hidden-android, commit rows to docs/native/evidence/view-while-hidden/, results section, design lines, line doc.
 2026-12-26 17:06 UTC: Reading done (whole.rs dials only while frames owed or asks pending; AOSP: home = cached, frozen after 10 s; screen off = top-sleeping, adj 0, not frozen, network cut). Next: page docs/native/evidence/view-while-hidden.md with prediction, pushed before the run; then workflow view-dials-while-hidden.yml on claude/view-dials-while-hidden (arms home, screen-off, each filled and owed).
 2026-12-26 17:03 UTC: claimed. Next: the brief.
 
