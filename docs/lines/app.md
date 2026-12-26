@@ -62,7 +62,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   review; the S23.
 * **The app's client without WebTransport** (2026-12-26): `viewer/head.js` obeys a transport file's `app`, the iOS scripts'
   `client=app` removed; [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md) §Rerun
-  2026-12-26, run 51921662678: `app` on every visit, 2 of 6 visits exact, the series' server lost from the third;
+  2026-12-26, runs 51921662678 and 51926435707: `app` on every visit, 2 and 1 of 6 visits exact, the series' server lost from the third in both;
   `claude/app-client-without-webtransport`, draft PR 977 into `claude/page-whole-android`. Owed: its blind review; why the
   server stops answering.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),

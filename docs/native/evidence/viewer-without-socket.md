@@ -212,7 +212,14 @@ the scheme link (the relay's log opens a session for each). The frames are not: 
 to the series' server gets no QUIC answer in 1 s and then `Connection refused` on TCP (1 260 sessions so, relay log
 line 231 on), so nothing arrives. The server's stderr is empty and its stdout was not kept; why it stopped answering is
 not known. The 12-23 counted run above had 3 of 3 on both runtimes on the same script's form, so this is new since, or
-a flake; a row of its own finds it. The parent's own iOS run at `b8a3152c9` (run 51919220334, `client=app` in its links)
+a flake.
+
+**Second run**: 51926435707 at `c2fe91544` (docs and a workflow line only since `7dfce4bb3`), same fixtures, rows
+[`viewer-without-socket/ios-51926435707-c2fe91544/`](viewer-without-socket/ios-51926435707-c2fe91544/). Client `app` on
+every visit again; iOS 18.6 again 56 of 56 exact; 18.6 first 45 of 56 exact and 11 never arrived, the scheme link's
+session ending every 13–17 s and the page re-dialling five times (relay log, sessions 1 to 6); from 18.6's return on the
+same loss of the server, no QUIC answer then `Connection refused` (1 259 sessions). So the loss repeats, at the same
+visit: not a flake. A row of its own finds why. The parent's own iOS run at `b8a3152c9` (run 51919220334, `client=app` in its links)
 drew nothing for a third reason: its workflow built the transports with `--product`, which leaves out
 `dist/app-session.js` ("Importing a module script failed", 6 of 6); `page-whole-android.yml` now builds them all.
 
