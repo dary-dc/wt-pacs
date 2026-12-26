@@ -47,6 +47,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
 | CONTROLLER-RELEASE-DEFAULT (the release's new default, ready to merge on the owner's word) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-release-default` from `claude/release-v0`, a draft PR into it, never merged by a session | 12-29 12:00 |
 | CONTROLLER-RELEASE-DEFAULT-REVIEW | 12-26 03:40 | CONTROLLER-RELEASE-DEFAULT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| CONTROLLER-RELEASE-DEFAULT-FIX (blockers B1, B2 of its review) | 12-26 04:20 | CONTROLLER-RELEASE-DEFAULT-REVIEW done | `claude/controller-release-default`, PR 959 updated, never merged by a session | 12-29 12:00 |
+| CONTROLLER-RELEASE-DEFAULT-FIX-REVIEW | 12-26 04:20 | CONTROLLER-RELEASE-DEFAULT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | REORDERING-ON-QUINN (a packet late is taken for lost: how often on wireless, what it costs, what the server can set) | 12-26 03:40 | SERVER-QUIC-STACK-FIX-REVIEW done | `docs/transport/evidence/reordering-on-quinn.md`, `claude/reordering-on-quinn` from `claude/release-v0`, a draft PR into it; lab only | 12-28 20:00 |
 | REORDERING-ON-QUINN-REVIEW | 12-26 03:40 | REORDERING-ON-QUINN done | blind, §Reviews; not merged | 12-29 12:00 |
 | LINKS-FROM-RECORDINGS (link shapes for the controller tests from open recordings of 5G, LTE on the move and Wi-Fi) | 12-26 03:40 | LINKS-AND-NEEDS-REVIEW done | `claude/links-from-recordings` from `claude/release-v0`, a draft PR into it; lab and `docs/link-conditions.md` | 12-28 20:00 |
@@ -10623,6 +10625,20 @@ No controller is judged here. Ends with the plain-prose explanation for the owne
 
 The first line of CONTROLLER-DECISION, as its review left it, made into the smallest change: the default, its initial window and every setting that was right only under `bbr`; `docs/defaults.md`, `docs/transport/design.md`, the line doc, and any test that pins the old one. `bbr` stays selectable unless the decision says to remove it. The PR's first lines say what a reader and an operator see change, what gets worse, and how to go back
 (one flag). If the decision names no change, end the row saying so. **The merge is the owner's.** Ends with the plain-prose explanation for the owner.
+
+### CONTROLLER-RELEASE-DEFAULT-FIX (appended by CONTROLLER-RELEASE-DEFAULT-REVIEW, 2026-12-26: B1, B2; m1, m2)
+
+*Plan.* Decided: `docs/queue/CONTROLLER-RELEASE-DEFAULT-REVIEW/findings.md` holds each finding and the fix it asks; on
+`claude/controller-release-default` (pulled first), PR 959 updated. Simplest first: (1) B1, documents and the PR body only: DEEP18's
+~2.6–3.7× jump and ~1.5–1.7× fill after it, `bbr` ahead in 8 of 12 random-loss readings, ×1.06–1.08 for the shipped arm, in the PR's
+"what gets worse", `docs/defaults.md:35` and `docs/transport/design.md:54`; "on every measured cell" corrected in place; the decision
+cited at ledger `f3b0c56d9` / `4795028d3`. (2) B2: find why `a_stream_ranked_after_its_header_is_queued_is_sent_at_its_rank` fails under
+`cubic-restart` (28–36 of 48 begun, with or without 4 MiB relay buffers; `cubic` and `bbr` pass): count drops at each socket and
+the window after the silence, rows pushed. If one fixture cause is shown, remove only it and run the test on the default; if the
+ask waits behind fills under the default with no fixture cause, it is a product defect: name it in "what gets worse" and append its
+fix row and that row's review. Rules out: pinning the test to another controller without a shown cause. Checked by: the test's
+mutant (rank removed) still fails it; `cargo test`; the line-doc size step on the merged tree. m1, m2 with it. Ends with the
+plain-prose explanation for the owner. **The merge is the owner's.**
 
 ### CONTROLLER-TESTS (appended 2026-12-26)
 

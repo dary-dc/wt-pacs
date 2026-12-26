@@ -1,0 +1,26 @@
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 4c46e0202..4b720aba1 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -3172,7 +3172,7 @@ mod tests {
+         let fx = Fixture::new(1);
+         // The evidence's controller: under `cubic-restart` slow start overflows this loopback relay, and the
+         // losses, not the rank, hold the ask. docs/transport/evidence/ask-behind-fill-headers.md.
+-        let congestion = crate::transport::Congestion::Bbr;
++        let congestion = crate::transport::Congestion::CubicRestart;
+         let tuning = TransportTuning { send_window: Some(64 << 20), congestion, ..TransportTuning::default() };
+         let config = ServeConfig { raw_quic: true, tuning, ..fx.config() };
+         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+@@ -3184,9 +3184,10 @@ mod tests {
+         });
+ 
+         // The server's datagrams are dropped while `dark`; the client's always pass.
+-        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
++        let big = || { let s = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None).unwrap(); s.set_recv_buffer_size(4<<20).unwrap(); s.set_send_buffer_size(4<<20).unwrap(); s.bind(&"127.0.0.1:0".parse::<std::net::SocketAddr>().unwrap().into()).unwrap(); s.set_nonblocking(true).unwrap(); tokio::net::UdpSocket::from_std(s.into()).unwrap() };
++        let front = Arc::new(big());
+         let relay = front.local_addr().expect("relay addr");
+-        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
++        let back = big();
+         back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+         let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+         let darkened = dark.clone();
