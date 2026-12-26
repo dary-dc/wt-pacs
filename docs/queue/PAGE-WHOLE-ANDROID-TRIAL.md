@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 05:12 UTC
-heartbeat: 2026-12-26 06:20 UTC
+heartbeat: 2026-12-26 06:46 UTC
 by: MqbExCbd
-outputs: claude/page-whole-android 391cd450b, PR 966
+outputs: claude/page-whole-android 648b31d0e, draft PR 966 into claude/page-kept-whole; appended PAGE-WHOLE-RETURN-FIX and its review
 
 ## Resume
 
@@ -17,3 +17,10 @@ outputs: claude/page-whole-android 391cd450b, PR 966
 2026-12-26 05:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+Built steps 2–5 of page-kept-whole.md §6 as lab code (claude/page-whole-android 648b31d0e, draft PR 966 into claude/page-kept-whole); page docs/app/evidence/page-whole-android.md, protocol pushed at 2531bcf82 before any counted run.
+Emulator (API 36, WebView 133, run 51905674466, 3 rounds, behaviour only): fill 56/56 exact and on demand exact, 3 of 3; both doors 403 to uid 2000 (no cookie / no key / wrong), the page itself loaded; UDP dropped → exact over the server's WebSocket after the 1 s deadline, first picture median 2529 vs 1268 ms; Wi-Fi lost with mobile up and back: slices painted, the relay re-dialled at each change; 60 s background: painted.
+Host checks (container and runner): lab/loopback-relay's own run unchanged (checksums equal), key 403/403/101, UDP dropped 1033 ms then 31 ms remembered, roots refuse the lab cert, a 40 s quiet session held; 4 relay mutants and the cookie mutant each fail their check.
+Counts at 9eac7216b: shared Rust 368 vs ~285 (1.29×, over the 1.25× set: the start/stop entry 94 vs ~10), JNI 54 vs ~20, Kotlin 142 vs ~120 (1.18×), the page 0 lines.
+Found and acted on: the quiet session's 30 s idle death (fixed: 15 s ping, mutant); the return from background pays a re-dial at the first ask (1.5–2.1 s vs 0.16–0.47 s): PAGE-WHOLE-RETURN-FIX and its review appended. Noticing has no visible effect on the emulator (one NAT): a phone's to show.
+Limits: no phone; isolation did not take on this WebView; step 1 and a real certificate not run. Gate: --quick --no-browser --parts lab,native OK (product part and browser not run here); CI's gate did not run on PR 966.
