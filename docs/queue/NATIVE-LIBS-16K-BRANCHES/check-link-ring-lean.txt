@@ -1,0 +1,4 @@
+# run 51939733116, link-ring-lean.yml at 24bdfe796, job 160588601883 (NDK 28.2.13676358, x86_64)
+2026-12-26T11:26:26.1002995Z aligned /home/runner/work/wt-pacs/wt-pacs/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk:lib/x86_64/libviewer_shell_carrier.so
+2026-12-26T11:28:01.2964338Z aligned /home/runner/work/wt-pacs/wt-pacs/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk:lib/x86_64/libviewer_shell_carrier.so
+2026-12-26T11:29:33.5433760Z aligned /home/runner/work/wt-pacs/wt-pacs/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk:lib/x86_64/libviewer_shell_carrier.so
