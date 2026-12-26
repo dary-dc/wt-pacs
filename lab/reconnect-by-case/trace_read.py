@@ -172,6 +172,11 @@ def added_wait(arrivals, change):
     return max(after, default=float("inf")) - max(before, default=0.0)
 
 
+def change_at(switch_lines):
+    """The monotonic second of the switch's first step: both networks down, or Wi-Fi appearing."""
+    return next(int(x.split("\t")[0]) / 1e9 for x in switch_lines if x.rstrip().endswith(("both_down", "wifi_appears")))
+
+
 def waits(directory):
     for order in sorted(Path(directory).glob("*/order.tsv")):
         for n, arm, _, code in (x.split("\t") for x in open(order) if x[0].isdigit()):
@@ -179,7 +184,7 @@ def waits(directory):
             rows = [x.rstrip("\n").split("\t") for x in open(d / "rows.tsv")][1:]
             zero = int(rows[0][4].split("=")[1]) / 1e9
             arrivals = [zero + int(r[0]) / 1e6 for r in rows if r[1] == "last_byte"]
-            change = next(int(x.split("\t")[0]) / 1e9 for x in open(d / "switch.tsv") if x.rstrip().endswith("both_down"))
+            change = change_at(open(d / "switch.tsv"))
             print(json.dumps({"try": f"{n} {arm}", "exit": int(code), "frames": len(arrivals),
                               "wait_ms": round(added_wait(arrivals, change) * 1000, 1)}))
 

@@ -209,3 +209,46 @@ sees the same address afterwards, which our emulator always produced because bot
 On a real phone, mobile data has another address, the server starts fresh, and the two variants tie, as they did in
 our second test. So that half second was a fault of the test rig and of the network library, not a cost of moving. It
 can still hit a connection that survives a short outage on the same network, which is why a fix is queued.
+
+## 4 · Wi-Fi back in a fill with a new address (pre-registered 2026-12-26, before any counted try)
+
+**The decision.** [`reconnect-after-a-loss.md`](reconnect-after-a-loss.md) §9's one gain of moving, Wi-Fi back in a fill
+(the move 0.20 s shorter, 15 of 15 pairs), was taken with one address at the server, the kept branch (§1). With a new
+address, is the move still shorter? **Shorter** by §8's rule: the gain stands, and it is the price of building the move
+later. **Within 0.1 s or not decided** with its median within ±0.1 s: no measured case is left for the move, and the first
+version's "reconnect first" rests on that. The control must come out **shorter**, §9's sign; if it does not, this rig does
+not stand for §9's case, and the new address's verdict is not read as the answer.
+
+**Theory** (quinn-proto 0.11.19 patched, as §1; *read* is quoted, *derived* computed from it):
+
+* Both branches start the new path unvalidated, `validated: false,` (`paths.rs` 83 and 126), so until the
+  PATH_RESPONSE, one Wi-Fi round trip, both send at most three times what came from the new address
+  (`paths.rs` 160), and "the congestion window will not grow until validation terminates" (`mod.rs` 3074–3075).
+* **Kept** (masqueraded): `rtt: prev.rtt,` and the controller cloned from cellular's path. No outage, so no stale sample.
+* **New**: `rtt: RttEstimator::new(config.initial_rtt),` (333 ms) and `congestion.initial_window()` (240 kB, §1). The
+  PATH_CHALLENGE's round trip sets smoothed outright (§1 step 8), so after one round trip the pacer runs at 1.25 × 240 kB
+  / 40 ms ≈ 60 Mbit/s, above the 20 Mbit/s link, and 240 kB is above Wi-Fi's 100 kB BDP (*derived*). The new branch's extra
+  cost over the kept one is at most the first round trip's pacing at 333 ms, under the 3× bound either way: **under
+  0.05 s** (*derived*).
+* **The frame in flight.** The move goes on with it; the reconnect asks it again whole on a new connection after its
+  handshake (§9: 0.23 s against 0.02 s, one frame's time X(F) = 607 232 B × 8 / 20 Mbit/s = 0.24 s, *derived*). Neither
+  branch changes that.
+
+**Predictions.** Both cells **shorter**, medians between −0.35 and −0.15 s; the new address's median within 0.05 s of the
+control's. Refuted: the new address not *shorter* (the reset costs more than derived), or its median above the control's
+by more than 0.05 s.
+
+**The run.** `.github/workflows/move-at-wifi-back.yml` on `claude/reconnect-move-by-case`, one job, one `ubuntu-24.04`
+runner: `lab/switch-client/emulated.py`'s namespaces, cell `appears` (on cellular alone, then Wi-Fi added and made the
+default, cellular kept 5 s: both paths up), `--ask fill`, §9's series (60 frames of 607 232 B of random bytes, frames
+0–55 asked), every link's netem at 20 Mbit/s (`--rate-mbit 20`; 20 ms each way on Wi-Fi, 40 ms on cellular, no loss),
+the switch a seeded uniform 0–243 ms after the 8th frame (`--fill-settle-ms 243`) so it lands inside a frame; arms D1
+(reconnect) and E-os (move), 8 rounds in seed 20261226's order; first plain (`10.2.0.2` → `10.1.0.2` at the server: the
+new branch), then on the same runner with the router masquerading both networks (`10.9.1.1`, a new port: the kept
+branch, the control). The server traced (`--trace`); its `migration initiated` lines name the address. Read: each try's
+added wait by `trace_read.py waits` (§8's metric), pairs by round, the verdict by `by_case.py`'s `verdict`.
+
+**Void and failed** as §8: a client that ends with a frame missing or not in 120 s failed (an endless wait); a harness
+error that stops the job voids it, named, and the job is run once again unchanged. No time here is a phone's; the
+times are compared only between arms interleaved on one runner. Not made: a radio, a carrier's NAT, Wi-Fi's own round
+trip on a phone, iOS. Bytes for each byte needed are not counted here (§9: at most 1.017× for the reconnect, a floor).

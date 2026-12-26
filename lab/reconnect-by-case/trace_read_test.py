@@ -41,5 +41,18 @@ class Estimator(unittest.TestCase):
         self.assertAlmostEqual(smoothed, (7 * 0.03 + 5.03 - 0.025) / 8)
 
 
+
+class Change(unittest.TestCase):
+    def test_wifi_s_return_is_the_change_as_both_down_is_and_a_later_step_is_not(self):
+        start = "1000000000\t5\tstart appears E-os fill settle_ms=0\n"
+        back = [start, "2500000000\t6\twifi_appears\n", "7500000000\t7\tcell_default_removed\n"]
+        down = [start, "3000000000\t6\tboth_down\n", "8000000000\t7\tcell_back\n"]
+        self.assertEqual(tr.change_at(back), 2.5)
+        self.assertEqual(tr.change_at(down), 3.0)
+
+    def test_a_wait_is_the_longest_gap_from_the_change_less_the_longest_before(self):
+        self.assertAlmostEqual(tr.added_wait([0.0, 0.24, 0.48, 0.72, 1.20, 1.44], 0.50), 0.48 - 0.24)
+
+
 if __name__ == "__main__":
     unittest.main()
