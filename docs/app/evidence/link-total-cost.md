@@ -185,7 +185,7 @@ found the sampler slow and opened its window before the app was seen (run 518581
 **Counted.** A visit counts unless it is a miss (`read.py`, `wakes.py`: an error, a failed or short fill, a byte not
 exact, fewer than 20 asks, the window opening before the app is seen), its battery read above 40 °C at its start, it
 ran past 15 minutes, or its server ran another controller than `bbr-bound`. Under two counted rounds of `wt`, `ws`, `port` or `journal` in either decode: **not decided**, the
-missing ones named, with the controller a visit needs. Each `visit.json`'s `congestion` is the script's word that
+missing ones named (and, since 2026-12-26, the controller a visit needs; the rule unchanged). Each `visit.json`'s `congestion` is the script's word that
 started the server, not the server's own report (its `server.out` line is not kept): it holds by reading. Nothing is
 rerun inside the sitting.
 
