@@ -1,0 +1,22 @@
+127.0.0.1 - - [26/Dec/2026 18:40:31] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:40:31] "HEAD /lab/safari-hold-whose-fault/smallest.html HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:40:46] "GET /lab/safari-hold-whose-fault/smallest.html HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:40:48] "GET /lab/safari-hold-whose-fault/smallest-worker.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:40:48] code 404, message File not found
+127.0.0.1 - - [26/Dec/2026 18:40:48] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [26/Dec/2026 18:44:55] "GET /lab/safari-hold-whose-fault/smallest.html HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:44:56] "GET /lab/safari-hold-whose-fault/smallest-worker.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:44:56] code 404, message File not found
+127.0.0.1 - - [26/Dec/2026 18:44:56] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [26/Dec/2026 18:46:12] "GET /lab/safari-hold-whose-fault/smallest.html HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:46:12] code 404, message File not found
+127.0.0.1 - - [26/Dec/2026 18:46:12] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [26/Dec/2026 18:46:12] "GET /lab/safari-hold-whose-fault/smallest-worker.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:46:49] "GET /lab/safari-hold-whose-fault/smallest.html HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:46:49] "GET /lab/safari-hold-whose-fault/smallest-worker.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:47:26] "GET /lab/safari-hold-whose-fault/smallest.html HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:47:26] "GET /lab/safari-hold-whose-fault/smallest-worker.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:48:43] "GET /lab/safari-hold-whose-fault/smallest.html HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:48:43] "GET /lab/safari-hold-whose-fault/smallest-worker.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 18:48:43] code 404, message File not found
+127.0.0.1 - - [26/Dec/2026 18:48:43] "GET /favicon.ico HTTP/1.1" 404 -

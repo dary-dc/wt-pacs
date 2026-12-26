@@ -1,0 +1,5 @@
+2026-12-26 18:49:57.019 Df com.apple.WebKit.WebContent[19529:dd0a] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-26 18:49:57.049 Df com.apple.WebKit.Networking[2506:296a] [com.apple.WebKit:Network] 0x12c293800 - [pageProxyID=194, webPageID=195, frameID=4294967311, resourceID=87, isMainResource=0, destination=0, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:49:57.739 Df Safari[2432:2782] [com.apple.WebKit:ProcessSuspension] 0x11915c180 - ~ProcessAssertion: Releasing process assertion 'GPUProcess Background Assertion' for process with PID=2694
+2026-12-26 18:50:01.601 E  com.apple.WebKit.Networking[2506:dc52] [com.apple.WebKit:PrivateClickMeasurement] 0x12b220160 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-26 18:50:26.210 Df Safari[2432:2782] [com.apple.WebKit:ProcessSuspension] 0x11915c300 - ~ProcessAssertion: Releasing process assertion 'XPCConnectionTerminationWatchdog' for process with PID=13251

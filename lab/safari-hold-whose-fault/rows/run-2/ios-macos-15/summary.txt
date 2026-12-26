@@ -1,0 +1,4 @@
+ios-18.5 smallest-0: {"logged": false, "colours": [7, 7, 7, 7], "shown": true, "prompt": false, "held": false}
+ios-18.5 three-1: {"logged": false, "moved": [0.9442, 0.4438], "prompt": true, "held": false}
+ios-18.5 smallest: unclear: fewer than 2 rounds read
+ios-18.5 three: unclear: fewer than 2 rounds read

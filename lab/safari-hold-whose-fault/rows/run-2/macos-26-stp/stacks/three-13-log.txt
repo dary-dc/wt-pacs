@@ -1,0 +1,42 @@
+2026-12-26 18:52:47.757 E  com.apple.WebKit.Networking[3312:f3b1] [com.apple.WebKit:PrivateClickMeasurement] 0x108170640 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-26 18:52:47.772 Df Safari Technology Preview[3295:f347] [com.apple.WebKit:ProcessSuspension] 0x1151e8300 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Foreground Assertion' for process with PID=3326
+2026-12-26 18:52:47.774 Df Safari Technology Preview[3295:f347] [com.apple.WebKit:ProcessSuspension] 0x1151e8300 - ProcessAssertion::acquireSync Successfully took RBS assertion 'GPUProcess Foreground Assertion' for process with PID=3326
+2026-12-26 18:52:47.776 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x1080c4750 - PreconnectTask::start() timeout=10
+2026-12-26 18:52:47.776 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<1> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:52:47.790 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x1080c47e0 - PreconnectTask::start() timeout=60
+2026-12-26 18:52:47.790 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<2> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:52:47.983 Df Safari Technology Preview[3295:386a] [com.apple.WebKit:Process] WebContent[16979]: GPUProcessConnection::create(16)
+2026-12-26 18:52:47.983 Df Safari Technology Preview[3295:3707] [com.apple.WebKit:ProcessSuspension] 0x115e44190 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-26 18:52:47.983 Df com.apple.WebKit.GPU[3326:3897] [com.apple.WebKit:Process] 0x1090441e0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=27
+2026-12-26 18:52:47.991 Df Safari Technology Preview[3295:386a] [com.apple.WebKit:Process] WebContent[16979]: GPUProcessConnection::didInitialize(16)
+2026-12-26 18:52:47.997 Df Safari Technology Preview[3295:3707] [com.apple.WebKit:Process] 0x1150940e0 - [PID=16979] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, frameProcessCount=1, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-26 18:52:48.001 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a381800 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=21, isMainResource=1, destination=3, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:52:48.001 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<3> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(C82337C0-84EF-44FC-AD82-8D57722031D0)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:52:48.040 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a384800 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=25, isMainResource=0, destination=19, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:52:48.040 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<4> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(9A10BCFE-46AB-40E7-8A48-AA16D26DBD3F)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:52:48.059 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a386000 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=26, isMainResource=0, destination=15, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:52:48.060 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<5> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(50EED799-849E-46A4-BA5C-9D2434786A55)
+2026-12-26 18:52:48.060 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a387800 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=27, isMainResource=0, destination=15, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:52:48.060 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<6> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(BB4FF486-589F-476B-A9FA-CAE2AC336A5C)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:52:48.092 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a389000 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=28, isMainResource=0, destination=15, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:52:48.092 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<7> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:52:48.148 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a38a800 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=64, isMainResource=0, destination=15, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:52:48.148 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<8> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:52:48.212 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a38c000 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=65, isMainResource=0, destination=0, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:52:48.213 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<9> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-26 18:52:48.247 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a38d800 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=66, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:52:48.247 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.network:url] Task <3D2A131C-ED95-4E49-9079-3E921AB464C3>.<10> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:52:48.264 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a38f000 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=69, isMainResource=0, destination=0, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-26 18:52:48.462 Df com.apple.WebKit.Networking[3312:37d6] [com.apple.WebKit:Network] 0x12a38f000 - [pageProxyID=467, webPageID=468, frameID=4294967310, resourceID=111, isMainResource=0, destination=0, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-26 18:52:48.771 Df Safari Technology Preview[3295:3707] [com.apple.WebKit:ProcessSuspension] 0x1151e8180 - ~ProcessAssertion: Releasing process assertion 'GPUProcess Background Assertion' for process with PID=3326
+2026-12-26 18:52:52.679 E  com.apple.WebKit.Networking[3312:f3b8] [com.apple.WebKit:PrivateClickMeasurement] 0x10834c210 - DatabaseUtilities::setBusyTimeout failed, error message: <private>

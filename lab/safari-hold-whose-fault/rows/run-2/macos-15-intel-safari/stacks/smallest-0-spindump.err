@@ -1,0 +1,20 @@
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [2705]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [2494]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.GPU [1879]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.GPU [1886]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.GPU [2694]
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-0-WebContent-2705.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-0-GPU-2694.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-0-WebContent-2494.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-0-GPU-1879.txt
+Spindump analysis written to file lab/safari-hold-whose-fault/run/stacks/smallest-0-GPU-1886.txt
