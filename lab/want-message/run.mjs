@@ -131,7 +131,7 @@ const servers = Object.entries(SERVERS).filter(([key]) => KEYS.has(key)).map(([k
   writeFileSync(serverLog(key), "");
   const lever = LEVERS[key] ?? (key ? ["--send-window-bytes", String(WINDOW[key])] : []);
   return run("taskset", ["-c", CPU, key.endsWith("-before") ? env.BEFORE_BIN : path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
-    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "info,series_server::transport::link=debug" });
+    "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "info,series_server::transport::link=debug,series_server::transport::server=debug" });
 });
 const host = run("taskset", ["-c", CPU, "python3", "server/dev-server.py", "--port", "8765", "--metadata", path.join(DIR, "metadata.json"),
   "--transport", path.join(RUN, "transport.json")], BASE, path.join(RUN, "host.log"));
@@ -167,7 +167,18 @@ for (const [o, k] of [[MessagePort.prototype, "postMessage"], [globalThis, "post
   };
 }
 `;
+// Each message the page writes up, as its write is asked (epoch ms, bytes): docs/design/evidence/list-jump-begin.md §2.
+const UP = `if (!globalThis.__up) {
+  globalThis.__up = [];
+  const write = WritableStreamDefaultWriter.prototype.write;
+  WritableStreamDefaultWriter.prototype.write = function (chunk) {
+    if (chunk?.byteLength < 4096) globalThis.__up.push([Math.round(performance.timeOrigin + performance.now()), chunk.byteLength]);
+    return write.call(this, chunk);
+  };
+}
+`;
 const HANDS_ON = /\/(downloader|decoder)\.js/;
+const messagesUp = async (page) => (await Promise.all([page, ...page.workers()].map((w) => w.evaluate(() => globalThis.__up).catch(() => null)))).flat().filter(Boolean);
 const landed = async (page) => (await Promise.all(page.workers().filter((w) => HANDS_ON.test(w.url())).map((w) => w.evaluate(() => globalThis.__landed).catch(() => null)))).flat();
 
 /** The server's asks as it began writing each, and its path line, from its log past `from`. */
@@ -181,7 +192,7 @@ function serverSide(log, from) {
   const passedDelivered = lines.filter((l) => l.includes("want skipped a frame delivered")).map((l) => field(l, "frame"));
   const begins = lines.filter((l) => l.includes("frame begun")).map((l) => [Date.parse(l.split(" ")[0]), field(l, "frame"), field(l, "unsent"), field(l, "cwnd")]);
   // Each frame's line of time `[t, kind, frame, priority]`: docs/design/evidence/list-small-jump.md §2.
-  const KINDS = { "frame opened": "o", "frame written": "w", "frame sent once": "s", "frame acked": "a" };
+  const KINDS = { "frame opened": "o", "frame written": "w", "frame sent once": "s", "frame acked": "a", "message read": "m", "bound wait began": "q", "bound wait ended": "e" };
   const stamps = lines.flatMap((l) => {
     const kind = Object.entries(KINDS).find(([text]) => l.includes(text))?.[1];
     if (!kind) return [];
@@ -260,7 +271,11 @@ async function visit(arm, link, cell) {
     // CONSOLE=path keeps the page's console, a visit after another, for a debug visit; no counted row needs it.
     if (env.CONSOLE) page.on("console", (m) => appendFileSync(env.CONSOLE, `${new Date().toISOString()} ${arm} ${m.text()}\n`));
     await page.addInitScript(watch);
-    page.on("worker", (w) => HANDS_ON.test(w.url()) && w.evaluate(LANDED).catch(() => {}));
+    await page.addInitScript(UP);
+    page.on("worker", (w) => {
+      w.evaluate(UP).catch(() => {});
+      if (HANDS_ON.test(w.url())) w.evaluate(LANDED).catch(() => {});
+    });
     // `opts` on every arm, `{}` included, so every arm pays the lab levers' load: docs/design/evidence/list-with-a-bound.md §9.
     await page.goto(`http://127.0.0.1:9700/?view=worker${opts(lab)}`, { waitUntil: "commit" });
     const started = await page.waitForFunction((fromFirst) => {
@@ -318,6 +333,7 @@ async function visit(arm, link, cell) {
     row.telemetry = await telemetry(page);
     row.shown = await page.evaluate(() => [...new Set(globalThis.__events.filter((e) => e.type === "shown").map((e) => e.i))]);
     row.events = await page.evaluate(() => globalThis.__events.reduce((n, e) => ((n[e.type] = (n[e.type] ?? 0) + 1), n), {}));
+    row.up = await messagesUp(page);
     row.landed = (await landed(page)).map((f) => ({ ...f, ask: f.ask && Math.round(f.ask), lastByte: f.lastByte ? Math.round(f.lastByte) : null }));
   } catch (e) {
     row.error = e.message.split("\n")[0];

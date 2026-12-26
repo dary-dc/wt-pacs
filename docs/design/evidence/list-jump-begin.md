@@ -53,3 +53,14 @@ one way and a few ms.
 and 599 is begun ≤ 2 ms after it returns; LR's walk is in the bound's wait at the read in at least 6 of 8, and 599 is
 begun ≤ 2 ms after the first check that finds the old want's `U` under cwnd. *Refuted* if the read is later than
 95 ms after the gesture in more than 2 of 8 (the page or the way up), or the walk is in neither wait at the read.
+
+## 2 · Stamps, one cell, A4 and LR interleaved
+
+*Protocol, pushed before the first counted run.* Debug lines, lab only: the server's read of each message
+(`message read`, `server.rs` `read_asks`), the bound's wait as it begins and ends (`bound wait began`/`ended`,
+`steps`); with the stamps that exist (`frame begun` before the stream's open, `frame opened` after it); on the page,
+each write of under 4 KiB asked of a stream's writer, in every worker (`run.mjs` `UP`). The relay's drops as before
+(`QUEUED=1`; the client→server direction's tally in `relayTally`). Arms A4 and LR in `lab/order.mjs`'s order; r150
+SMALL; 8 rounds; the rig under `taskset -c 0-2`; rows `lab/want-message/rows/jump-begin.jsonl`, table by
+`lab/want-message/begin_line.py`. A voided visit is reported, not counted. A pilot of one visit an arm (not counted)
+checked that every stamp lands. *What decides:* §1's predictions and refutations, read on the 8 visits an arm.

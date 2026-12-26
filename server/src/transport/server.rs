@@ -23,6 +23,8 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
 use tracing::{info, warn};
+#[cfg(feature = "lab-levers")]
+use tracing::debug;
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::{quinn, Identity, VarInt};
 
@@ -589,15 +591,25 @@ pub(super) async fn drive<P: FramePipeline>(
 }
 
 async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Command>, mut plan: Planner) -> Result<()> {
+    #[cfg(feature = "lab-levers")]
+    let mut bound_held = false;
     loop {
         // Waited out before the planner chooses, so an ask arriving meanwhile decides the next frame.
         #[cfg(feature = "lab-levers")]
         if let Some(wait) = pipeline.begin_after() {
+            if !bound_held {
+                debug!(frame = u32::MAX, "bound wait began");
+                bound_held = true;
+            }
             tokio::select! {
                 Some(ask) = asks.recv() => plan.push(ask),
                 () = tokio::time::sleep(wait) => {}
             }
             continue;
+        }
+        #[cfg(feature = "lab-levers")]
+        if std::mem::take(&mut bound_held) {
+            debug!(frame = u32::MAX, "bound wait ended");
         }
         match plan.next(|| asks.try_recv().ok())? {
             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
@@ -612,7 +624,22 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
 }
 
 async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &mpsc::Sender<Command>) -> ControlFlow<()> {
-    forward(read_fod_msg(control_recv).await, tx).await
+    let msg = read_fod_msg(control_recv).await;
+    #[cfg(feature = "lab-levers")]
+    stamp_read(&msg);
+    forward(msg, tx).await
+}
+
+/// Lab only: each message as the server reads it; docs/design/evidence/list-jump-begin.md §2.
+#[cfg(feature = "lab-levers")]
+fn stamp_read(msg: &Result<Option<FodMsg>>) {
+    let frame = match msg {
+        Ok(Some(FodMsg::RequestFrame { frame })) => *frame,
+        Ok(Some(FodMsg::StreamFrames { from, .. })) => *from,
+        Ok(Some(FodMsg::Want { order })) => order.first().map_or(u32::MAX, |&[a, _]| a),
+        _ => return,
+    };
+    debug!(frame, "message read");
 }
 
 /// One FoD message as the loop's asks; `Break` once the reader should stop. `None` is the peer's
