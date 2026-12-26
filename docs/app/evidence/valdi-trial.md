@@ -101,6 +101,7 @@ Behaviour only; fixtures as §Fixtures. Raw rows: [`valdi-trial/`](valdi-trial/)
 | 51991437182, `98876815c` | the painter's app built: Bazel 3 080 s, Cargo 91 s | built: Bazel 3 834 s, Cargo 157 s, output base 11 GB |
 | 52000521707, `93b602313` | neither app: two `valdi_application` in one package generate the same `StartActivity.kt` | the painter's built (4 214 s); the second app not (same clash on `main_ios.m`, `Info.plist`) |
 | 52011607670, `375074328` | the painter's app built: 3 240 s, Cargo 88 s, output base 26 GB | built: 3 163 s, Cargo 105 s, 12 GB |
+| 52019318288, `04aac7b23` | both apps built: 3 888 s, Cargo 92 s, 26 GB | both built: 2 655 s, Cargo 131 s, 12 GB |
 
 **What the build asks of ours** (*measured* by `wc -l` at `04aac7b23`): 1 305 lines we wrote and keep (the module's
 TypeScript 92, Kotlin 132, Objective-C 170, Bazel 79, the Rust core 340 with the Rust module 17, the visits, verdict and
@@ -134,3 +135,19 @@ first "Unexpected character '#'" (the private members), then, with those renamed
 the file also has `??`). So §7 item 4's "load as JavaScript once their module syntax is CommonJS" is **refuted** for
 this file (*measured*): it needs lowering to ES2019 as well. `commonjs.sh` now runs esbuild 0.28.2
 (`--format=cjs --target=es2019`), and the result keeps 15, 16, 17, 18 under Node as the source does.
+
+Run 52019318288 (*measured*): **passes on both phones.** Android's log, from the JavaScript thread: "valdi-trial: Rust
+want 16,17,15,18,14,19; the JavaScript store holds 15,16,17,18"; the iOS screen shows the same line
+([`planner.png`](valdi-trial/run-52019318288-04aac7b23/ios/planner.png); the simulator's log stream did not catch the
+line, the screen did). A call from TypeScript reached a Rust function through `valdi_rust_module` on QuickJS and on
+JavaScriptCore, and our store ran once lowered.
+
+### The painter's app, run 52019318288 (*measured*)
+
+iOS, every check: 13 of 13 read-backs exact (`count` 0, from the surface); one drag on the slider applied 32 `slice`
+attributes and painted 30 slices, the last 31; the painter's touch on the main thread; Remove and Add as before, the old
+view freed; rotation to landscape laid the view out again and painted; **the screen after Add, at the painter's
+rectangle, equals the kept paint of slice 31 byte for byte** (`count` 0, 900 × 900 of a 1206 × 2622 screenshot). The
+tap meant to rotate back missed (idb's points after the turn), so one rotation, not two, is shown. Android: the
+emulator raised its own "System UI isn't responding" dialog over the app at launch and the visit found nothing to
+touch ([`1-launched.png`](valdi-trial/run-52019318288-04aac7b23/android/1-launched.png)); the first paint was exact.
