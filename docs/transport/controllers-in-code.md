@@ -192,8 +192,9 @@ ProbeRTT as "every 5 s"; that was the draft of the day (draft-06 and before carr
 * **Jitter.** The sample is one packet over an inter-ACK gap; jitter or aggregation shortens some gaps, and the lifetime
   maximum keeps the shortest. *k* grows with the connection's exposure and never falls. The window is 2 *k* BDP +
   aggregation, so the standing queue is about (2 *k* − 1) BDP: at *k* = 2.9 on 1 MB/s × 100 ms, (590 − 100) kB / 1 MB/s ≈
-  0.49 s. *Beside it:* PR 3102's author, a simulated 1 MB/s, 100 ms path: estimate 2.9 MB/s, window 590 kB, about 0.5 s
-  of queue (our arithmetic on its figures) before; 1.0 MB/s, 209 kB, 0.11 s after (**measured**, simulation). Issue 3017's reporter, 10
+  0.49 s. *Beside it:* PR 3102's author, a simulated 1 MB/s, 100 ms path: estimate 2.9 MB/s, window 590 kB, "standing
+  queue 0.5 s before, 0.11 s after" (its description); 1.0 MB/s, 209 kB after (**measured**, simulation, by that author;
+  *corrected 2026-12-26*: this called the 0.5 s our arithmetic). Issue 3017's reporter, 10
   Mbit/s, 10 ms, two namespaces: pacing 4–14 × the link, a 64-byte request's p95 0.4–2.4 s against ≈ 0.15 s
   (**measured**). Ours: at 150 ms quinn's `bbr` sent about twice what the path holds (sent-bytes ratio 2.1 through the
   relay, 2.05 through a kernel qdisc; the kernel's `bbr` 1.07: [`evidence/sent-bytes.md`](evidence/sent-bytes.md),
@@ -205,7 +206,7 @@ ProbeRTT as "every 5 s"; that was the draft of the day (draft-06 and before carr
   none ([`../client/evidence/far-jump-two-modes.md`](../client/evidence/far-jump-two-modes.md), **measured**; the 240 kB first flight is quinn's, the queue the relay's).
 * **A policer.** Drops above the policed rate do not lower the estimate or, after a round, the window: the sender keeps
   sending at the old rate and the policer keeps dropping. *Beside it:* PR 2481's thread, a shaped lab, 5 runs, a 50
-  Mbit/s policer (token bucket, 4 MB burst, 20 ms): loss at the sender 50.6 % for quinn's current BBR ("it sends at about 2x
+  Mbit/s policer (token bucket, 4 MB burst, 20 ms RTT): loss at the sender 50.6 % for quinn's current BBR ("it sends at about 2x
   the limit"), 17.0 % for the PR's BBRv3, 0.23 % for Cubic; and the same post: "All three get 95–100% of the limit."
   (**measured** by a user of the PR, not a maintainer, who writes that an AI assistant helped run it and that they checked
   the numbers). So the reader's throughput is the same; the cost is the bytes resent: the sent-bytes ratio is
@@ -223,7 +224,7 @@ ProbeRTT as "every 5 s"; that was the draft of the day (draft-06 and before carr
 does not move it, so on the lab's 1 % iid links quinn's `bbr` filled in 0.11–0.12 of Cubic's time
 (`transport-conclusions.md` §1, **measured**, our relay's iid loss, exogenous by construction). That is the same line
 of code that keeps a policer dropping: §1's "loss does not move the model" is the gain and the defect at once. In PR
-2481's thread (11-20, a user, live video at 15 Mbit/s over 40 ms, 40 Mbit/s, 0.5 % loss) the old BBR beat the PR's BBRv3:
+2481's thread (11-20, a user, "40 ms RTT, 40 Mbit/s, 0.5% loss, video 15 Mbit/s, 60 fps", a synthetic video stream) the old BBR beat the PR's BBRv3:
 frame latency p99 128–142 ms against 245–299 ms, and 0 frames later than 200 ms in 25 s against 119–207; the user writes
 "Probably because of the rule that cuts the window when loss is above 2% per round" (**measured**, by that user). Ours,
 the release's adoption ([`../adr/stream-shape.md`](../adr/stream-shape.md) §Adopted, at `f238db91`): the release with
