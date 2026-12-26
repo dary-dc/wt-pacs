@@ -92,7 +92,6 @@ struct Traced {
     in_flight: u64,
     /// One entry per send time not yet acknowledged, oldest first: the bytes in flight after it.
     sends: VecDeque<(Instant, u64)>,
-    call_bytes: u64,
     batch_last: Option<(Duration, Option<u64>)>,
 }
 
@@ -136,12 +135,9 @@ impl Traced {
         self.batch_last = Some((self.rtt_latest, at_send));
     }
 
-    /// quinn passes the length of the send call's buffer so far, every packet of one call at one `now`:
-    /// a length that grew at the same `now` is the same call's.
+    /// quinn calls this once a send call, with that call's whole length.
     fn note_sent(&mut self, now: Instant, call_len: u64) {
-        let same_call = self.sends.back().is_some_and(|&(t, _)| t == now) && call_len > self.call_bytes;
-        self.in_flight += if same_call { call_len - self.call_bytes } else { call_len };
-        self.call_bytes = call_len;
+        self.in_flight += call_len;
         match self.sends.back_mut() {
             Some((t, b)) if *t == now => *b = self.in_flight,
             _ => self.sends.push_back((now, self.in_flight)),
@@ -221,7 +217,6 @@ impl Controller for Traced {
             rtt_latest: self.rtt_latest,
             in_flight: self.in_flight,
             sends: self.sends.clone(),
-            call_bytes: self.call_bytes,
             batch_last: self.batch_last,
         })
     }
@@ -259,7 +254,6 @@ impl ControllerFactory for TracedConfig {
             rtt_latest: Duration::ZERO,
             in_flight: 0,
             sends: VecDeque::new(),
-            call_bytes: 0,
             batch_last: None,
         })
     }
@@ -387,17 +381,17 @@ mod tests {
         let rows: Vec<serde_json::Value> =
             std::fs::read_to_string(&path).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
         assert_eq!(rows[0]["rtt_latest_us"], 40_000);
-        assert_eq!(rows[0]["in_flight_at_send"], 3600);
+        assert_eq!(rows[0]["in_flight_at_send"], 4800);
         assert!(rows[1]["rtt_latest_us"].is_null() && rows[1]["in_flight_at_send"].is_null());
         let unix_ms = rows[0]["unix_ms"].as_u64().unwrap() as u128;
         assert!(unix_ms >= before && unix_ms < before + 60_000);
         std::fs::remove_file(&path).unwrap();
     }
 
-    /// Two send calls at one `now` add both calls' bytes, the second's length starting again from its own
-    /// first packet; and quinn's in-flight at a batch's end, less what was lost, is where the count resumes.
+    /// Each send call adds its whole length, three calls at one `now` included (quinn-proto 0.11.19 makes
+    /// one `on_sent` a call); and quinn's in-flight at a batch's end, less what was lost, is where the count resumes.
     #[test]
-    fn in_flight_at_send_adds_each_send_call_and_resumes_from_quinns_count() {
+    fn in_flight_at_send_adds_each_send_calls_whole_length_and_resumes_from_quinns_count() {
         let mut traced = traced_cubic(None);
         let t0 = traced.started;
         let ms = Duration::from_millis;
@@ -405,7 +399,7 @@ mod tests {
         traced.on_sent(t0, 2400, 1);
         traced.on_sent(t0, 1200, 2);
         traced.note_ack(t0 + ms(40), t0, 1200, ms(40), ms(40));
-        assert_eq!(traced.batch_last.unwrap().1, Some(3600));
+        assert_eq!(traced.batch_last.unwrap().1, Some(4800));
         traced.on_end_acks(t0 + ms(40), 1000, false, Some(0));
         traced.on_congestion_event(t0 + ms(40), t0, false, 400);
         traced.on_sent(t0 + ms(50), 1200, 3);

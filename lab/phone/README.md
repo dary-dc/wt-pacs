@@ -270,12 +270,13 @@ a connection's start is its first CC row's `unix_ms`, its loss rows follow it by
 batch's last acknowledged packet's `now − sent`, and `in_flight_at_send`, the bytes in flight once that packet's send
 call was made, itself included, both absent when the batch acknowledged nothing; and `unix_ms`, the host's wall clock.
 `in_flight_at_send` is kept by the wrapper: quinn's `in_flight` at each batch's end, plus each send since, less each
-loss since. quinn hands `on_sent` the length of the send call's buffer so far (`connection/mod.rs`, quinn-proto
-0.11.19), not the packet's, and one drive of the endpoint makes several calls at one `now`: a length that grew at the
-same `now` is counted as the same call's. Its limits (theory): every packet of one call shares one send time, so a
-packet carries the call's in-flight after its last packet, never less; ack-only packets are counted though quinn does
-not count them in flight; and a new call whose first packet is longer than the previous call's whole buffer at the same
-`now` is undercounted by that buffer. Each errs toward a larger in-flight, so toward fewer quiet samples, but the last.
+loss since. quinn-proto 0.11.19 calls `on_sent` once a `poll_transmit`, after its last packet, with that call's whole
+buffer (`connection/mod.rs` 934–937), and no call makes two: each is added whole, one send time kept a `now`. Its
+limits (theory, from that source): every packet of one call shares one send time, so a packet carries the in-flight
+after its call's last packet, never less; ack-only packets are counted though quinn counts them in flight as 0 bytes
+(`packet_builder.rs` 221–224); and a lost MTU probe is taken off quinn's count without a congestion event (`mod.rs`
+1734–1737, 1825–1828), so not off the wrapper's until the next batch's resync. All three err high: toward a larger
+in-flight, so toward fewer quiet samples.
 B13's CC rows have no `unix_ms`: their connections cannot be placed in an open, and `link_facts.py` refuses them.
 
 Checked by `link_facts_test.py` on made rows, each definition broken on purpose once (`claude/work-ledger:docs/queue/SITTING-C-TOOLS/mutants.md`
