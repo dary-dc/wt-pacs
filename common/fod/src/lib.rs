@@ -18,11 +18,10 @@ pub enum FodMsg {
         to: u32,
     },
     EndStream,
-    /// The page's list: inclusive ranges in the order wanted, each frame once; replaces the last. `docs/WIRE.md` §The list
     Want {
         order: Vec<[u32; 2]>,
     },
-    /// Server to page, once, on a WebTransport session: this server takes `want`, the page may send it.
+    /// Server to page, once: this server takes `want`, the page's list of inclusive ranges. `docs/WIRE.md` §The list
     List,
     FrameError {
         frame_index: u32,
