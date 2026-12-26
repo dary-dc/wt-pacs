@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:54 UTC
-heartbeat: 2026-12-26 12:54 UTC
+heartbeat: 2026-12-26 12:57 UTC
 by: AJonpZym
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-26 12:57 UTC: tests rerun green at 9f6cd1d66; found: serve.py on the public 4434 allocates /frame/<n> unbounded (MemoryError at 2 GB under ulimit), TLS handshake in the accept thread (one idle TCP peer stalls every client and delays --for's end). Next: mutants, merged-tree gate, findings, fix rows.
 2026-12-26 12:54 UTC: claimed. Next: the brief.
 
 ## Result
