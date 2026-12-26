@@ -135,3 +135,57 @@ about 0.26 MB ÷ 2.5 MB/s ≈ 105 ms, the 248 − 146 of §9; LR about B (within
 `76acc8122`), LR (this tree) and A4 at r150, LR-before, LR and B at r40; 6 rounds interleaved, the rig under
 `taskset -c 0-2`, rows `small-jump-repair.jsonl`. *Amended 2026-12-26 19:30, before any ratio was read as a verdict:* r150's interval
 after 6 rounds straddled 0.9 (0.59–1.07), so r150 gets 6 more rounds, interleaved the same way; the verdict reads all 12.
+
+### Results (measured, 2026-12-26)
+
+Rig at `03eded9a5` (the repair built at `f256c7a9d`; LR-before the binary of `76acc8122`), fixture and host as above,
+the rig under `taskset -c 0-2`; r150 12 rounds, r40 6. Rows
+[`small-jump-repair.jsonl`](../../../lab/want-message/rows/small-jump-repair.jsonl); `jump_line.py --ratio`.
+**0 of 54 visits voided** (relay lateness p99 at most 0.87 ms).
+
+| link | arm | n | jump, median ms | head begun → sent once | sent ahead of it | slowest step back | every frame viewable |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r150 | A4 | 12 | 787 | 11 | 0 | 126 | 26.0 s |
+| r150 | LR-before | 12 | 1 134 | 829 | 26 | 5.5 | 13.5 s |
+| r150 | **LR** | 12 | **884** | 22 | 0 | 5.5 | 13.5 s |
+| r40 | B | 6 | 156 | 25 | 0 | 36 | 12.6 s |
+| r40 | LR-before | 6 | 265 | 133 | 6 | 5.0 | 19.1 s |
+| r40 | **LR** | 6 | **144** | 22 | 0 | 5.5 | 19.1 s |
+
+Ratios of medians (95 %, 20 000 resampled medians, seed 1): **r150 LR ÷ LR-before 0.780 (0.677–0.930)**, LR ÷ A4
+1.124 (0.830–1.542); **r40 LR ÷ LR-before 0.542 (0.480–0.702)**, LR ÷ B 0.917 (0.831–1.173). At r40, 9 of the 12 LR and
+LR-before visits re-dialled their opening (first picture 7.4–13.6 s; the list's loss 1, the other cause row's), so
+their jump ran on the second session and their fill reads 19 s; B none. The re-dial is the same in both LR arms and
+the repair does not touch it.
+
+**Against the predictions.** *Held:* the head is sent 22 ms after its begin with nothing sent ahead of it, at both
+links; the r40 gain, 121 ms, is the rank's derived 105 ms; LR ties B at r40; the steps back and the fill do not move.
+*Partly held:* r150 LR ÷ LR-before 0.78 against 0.73 predicted, its interval's top at 0.93; LR ÷ A4 1.12 against
+0.9–1.1, its interval 0.83–1.54 wide enough to hold both. The loss recovery the head now meets is A4's and B's.
+
+## Verdict, and its scope
+
+**Where the jumped frame waited** (measured, this container, headless Chromium, the userspace relay at 20 Mbit/s with a
+170-packet queue, no loss on the link, `bbr-bound`, 600 frames of 50 kB, r150 and r40): under the list, in quinn,
+behind the frames its want had raised, because the lab's rank was taken in the order raised and begun, not in the
+want's order; that was the list's loss over today, and **ranking each frame at its place in the want repairs it**
+(r150 1.13 → 0.88 s, r40 0.27 → 0.14 s). It is not the unsent bytes as such: with the head on top, `U` near cwnd costs
+it nothing. In every arm about half a second of the r150 jump is **loss recovery**: the frame's packets meet the
+relay's tail-drop bursts under `bbr-bound`, whose cwnd is 3 to 3.5 times the path's; that is the controller's against
+this queue, not the list's, and the release's controller (`cubic-restart`) changes it. *Not explained:* the begin,
+100–300 ms after the gesture in every arm, past the one way. *Not run:* BURST, JUMP on `dbts_b1`, the turn; the
+proposed server rule that raises nothing (this repair changes only the order of what LR raises); a phone.
+
+**What follows.** The repair is in the lab server on this branch; the proposal's server is to rank by place, and its
+step 3 test is LIST-UNDER-CUBIC's. The loss recovery is that row's to show under `cubic-restart`, with these stamps
+(`jump_line.py`). The rig runs under `taskset -c 0-2` from here: it removed the relay's voided visits.
+
+## For the owner, in plain words
+
+When you jumped to the end of a series of small images, the list made you wait longer than today because of a
+mistake in how our test server ordered its outgoing images: it put the images it was already sending ahead of the
+one you had just jumped to. Ordering images by where they stand in what you want fixed it: the jump now takes about
+what it takes today (0.88 s against 0.79 s, a difference the runs cannot tell apart) on the slow link, and half as long
+as before on the fast one (0.14 s). Much of the remaining wait on the slow link is not the list's at all: the
+network controller we tested with sends faster than the test link can carry, packets are dropped and sent again,
+and every design pays that. The release uses a different controller, and the next test runs under it.
