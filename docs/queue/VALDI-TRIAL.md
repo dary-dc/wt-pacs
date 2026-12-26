@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 21:28 UTC
+heartbeat: 2026-12-26 21:31 UTC
 by: Q9A4W4cf
-outputs: claude/valdi-trial, 53bd5e90d
+outputs: claude/valdi-trial, e14b8a8a3
 
 ## Plan
 
@@ -19,6 +19,7 @@ If a stage's build does not stand in CI within the row: the result says what sto
 
 ## Resume
 
+2026-12-26 21:31 UTC: 2026-12-26 21:31 UTC: run 52011607670 (375074328) queued: both apps, idb on 3.12, store.js lowered; protocol amendment e14b8a8a3 for the planner's check. Next: read it; results into the evidence page.
 2026-12-26 21:28 UTC: 2026-12-26 21:28 UTC: run 52000521707: two apps in one package conflict (main_ios.m, StartActivity.kt), so neither built on Android; Valdi's minifier refuses store.js's #private members; idb 1.1.7 fails on Python 3.15. Pushed 53bd5e90d with the three fixed. Next: read its run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/valdi-trial), results into the evidence page.
 2026-12-26 20:27 UTC: 2026-12-26 20:27 UTC: run 52000521707 (93b602313) building. Next: read it; results into docs/app/evidence/valdi-trial.md.
 2026-12-26 19:57 UTC: 2026-12-26 19:57 UTC: run 51991437182 (98876815c): both apps built in CI (Bazel cold 3080 s Android, 3834 s iOS; Cargo 91/157 s); Android lost the APK path, iOS asked an incompatible simulator. Pushed 93b602313: fixes, and modules/planner_check as a second app. Next: read its run; results into docs/app/evidence/valdi-trial.md.
