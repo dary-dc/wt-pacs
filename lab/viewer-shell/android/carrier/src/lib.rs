@@ -235,6 +235,39 @@ pub fn runtime() -> &'static tokio::runtime::Runtime {
     })
 }
 
+/// How the carrier's endpoint takes in its datagrams: the arms of docs/native/evidence/rust-client-drain.md.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Drain {
+    /// quinn's own: on the readers' runtime, 50 µs of reads a wake.
+    Quinn,
+    /// The endpoint and its connection driven on a runtime of their own.
+    OwnRuntime,
+    /// Each wake reads until the socket is empty.
+    UntilEmpty,
+}
+
+impl Drain {
+    pub fn named(name: &str) -> Self {
+        match name {
+            "own-runtime" => Self::OwnRuntime,
+            "until-empty" => Self::UntilEmpty,
+            _ => Self::Quinn,
+        }
+    }
+}
+
+fn endpoint_runtime() -> &'static tokio::runtime::Runtime {
+    static RT: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+    RT.get_or_init(|| {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .thread_name("quic-endpoint")
+            .enable_all()
+            .build()
+            .unwrap()
+    })
+}
+
 impl Session {
     /// Dials `server` (`https://host:port/`) pinned to `cert`; `query` is the page's dial (`?ask=…`), `ring` the
     /// shared memory, absent for the messages link, `dial` the page's number for it, which its journal records carry.
@@ -244,6 +277,7 @@ impl Session {
         query: &str,
         ring: Option<Arc<Ring>>,
         dial: u32,
+        drain: Drain,
     ) -> Result<Self> {
         let pin = cert_hash(cert)?;
         let opening = opening_ask(query);
@@ -256,6 +290,7 @@ impl Session {
                 opening,
                 ring,
                 dial,
+                drain,
                 from_page,
                 to_page.clone(),
             )
@@ -293,6 +328,7 @@ async fn run(
     opening: Option<String>,
     ring: Option<Arc<Ring>>,
     dial: u32,
+    drain: Drain,
     mut from_page: mpsc::UnboundedReceiver<Option<String>>,
     to_page: mpsc::Sender<ToPage>,
 ) -> Result<()> {
@@ -303,11 +339,8 @@ async fn run(
         .context("no address for the server")?;
     let socket = native_client::transport::client_socket(addr)?;
     stamps::watch(std::os::fd::AsRawFd::as_raw_fd(&socket));
-    let endpoint = native_client::transport::endpoint_on(socket)?;
-    let connection = endpoint
-        .connect_with(client_config(pin)?, addr, "localhost")?
-        .await
-        .context("QUIC handshake")?;
+    let (_endpoint, connecting) = connect(socket, drain, client_config(pin)?, addr)?;
+    let connection = connecting.await.context("QUIC handshake")?;
     let (mut control, control_rx) = connection.open_bi().await?;
     if let Some(json) = opening {
         control.write_all(&fod_framed(&json)).await?;
@@ -343,6 +376,21 @@ async fn run(
     // Every reader stopped, so nothing is told after the close: a place not told whole has gone back with its reader.
     readers.shutdown().await;
     ended
+}
+
+fn connect(
+    socket: std::net::UdpSocket,
+    drain: Drain,
+    config: quinn::ClientConfig,
+    server: std::net::SocketAddr,
+) -> Result<(quinn::Endpoint, quinn::Connecting)> {
+    if drain == Drain::UntilEmpty {
+        quinn::set_recv_time_bound(std::time::Duration::from_secs(1));
+    }
+    let _on = (drain == Drain::OwnRuntime).then(|| endpoint_runtime().enter());
+    let endpoint = native_client::transport::endpoint_on(socket)?;
+    let connecting = endpoint.connect_with(config, server, "localhost")?;
+    Ok((endpoint, connecting))
 }
 
 /// The receive windows are native-client's, which are Chromium's: the same credit as the page's own WebTransport.
@@ -758,6 +806,18 @@ mod tests {
     }
 
     /// The dial's opening ask becomes the FoD message raw QUIC sends behind its handshake.
+    /// On its own runtime the endpoint sends its first flight while the dialling runtime's one thread is blocked.
+    #[tokio::test(flavor = "current_thread")]
+    async fn an_endpoint_on_its_own_runtime_runs_while_the_readers_runtime_is_blocked() {
+        let server = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        server.set_read_timeout(Some(std::time::Duration::from_secs(2))).unwrap();
+        let addr = server.local_addr().unwrap();
+        let socket = native_client::transport::client_socket(addr).unwrap();
+        let (_endpoint, _connecting) = connect(socket, Drain::OwnRuntime, client_config([0; 32]).unwrap(), addr).unwrap();
+        let mut datagram = [0u8; 2048];
+        assert!(server.recv(&mut datagram).unwrap() >= 1200, "the client's Initial, padded");
+    }
+
     #[test]
     fn the_opening_ask_is_a_fod_message() {
         assert_eq!(

@@ -1,0 +1,37 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -134,3 +134,14 @@
+ /// Going much lower does not yield any noticeable difference, since a single `recvmmsg`
+ /// batch of size 32 was observed to take 30us on some systems.
+ const RECV_TIME_BOUND: Duration = Duration::from_micros(50);
++
++static RECV_TIME_BOUND_MICROS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(RECV_TIME_BOUND.as_micros() as u64);
++
++/// `RECV_TIME_BOUND` for the endpoints made after the call: docs/native/evidence/rust-client-drain.md's arm.
++pub fn set_recv_time_bound(bound: Duration) {
++    RECV_TIME_BOUND_MICROS.store(bound.as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
++}
++
++fn recv_time_bound() -> Duration {
++    Duration::from_micros(RECV_TIME_BOUND_MICROS.load(std::sync::atomic::Ordering::Relaxed))
++}
+--- a/src/endpoint.rs
++++ b/src/endpoint.rs
+@@ -36,7 +36,7 @@
+ use udp::{BATCH_SIZE, RecvMeta};
+ 
+ use crate::{
+-    ConnectionEvent, EndpointConfig, IO_LOOP_BOUND, RECV_TIME_BOUND, VarInt,
++    ConnectionEvent, EndpointConfig, IO_LOOP_BOUND, VarInt,
+     connection::Connecting, incoming::Incoming, work_limiter::WorkLimiter,
+ };
+ 
+@@ -765,7 +765,7 @@
+             },
+             incoming: VecDeque::new(),
+             recv_buf: recv_buf.into(),
+-            recv_limiter: WorkLimiter::new(RECV_TIME_BOUND),
++            recv_limiter: WorkLimiter::new(crate::recv_time_bound()),
+         }
+     }
+ 

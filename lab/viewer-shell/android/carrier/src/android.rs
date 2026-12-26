@@ -1,5 +1,5 @@
 //! JNI entry points for `net.wtpacs.viewershell.Native`; a ring or a session crosses as its `Arc`'s raw pointer.
-use crate::{runtime, Journal, Ring, Session, ToPage};
+use crate::{runtime, Drain, Journal, Ring, Session, ToPage};
 use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::{JByteBuffer, JClass, JObject, JString};
 use jni::sys::{jboolean, jint, jlong};
@@ -92,6 +92,19 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_giveBack<'a>(
     })
 }
 
+/// The A/B's arm: the system property `debug.wtpacs.drain`, which `adb shell setprop` sets.
+fn drain() -> Drain {
+    #[cfg(target_os = "android")]
+    {
+        let mut value = [0u8; 92]; // PROP_VALUE_MAX
+        // SAFETY: the name is NUL-terminated and `value` holds PROP_VALUE_MAX bytes, the most the call writes.
+        let n = unsafe { libc::__system_property_get(c"debug.wtpacs.drain".as_ptr(), value.as_mut_ptr().cast()) };
+        Drain::named(std::str::from_utf8(&value[..n.max(0) as usize]).unwrap_or(""))
+    }
+    #[cfg(not(target_os = "android"))]
+    Drain::Quinn
+}
+
 /// `ring` 0 is the messages link: every envelope comes back from `next` as a byte array.
 #[no_mangle]
 pub extern "system" fn Java_net_wtpacs_viewershell_Native_dial<'a>(
@@ -113,6 +126,7 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_dial<'a>(
             &arg(env, &query),
             ring,
             dial as u32,
+            drain(),
         )?;
         Ok(Arc::into_raw(Arc::new(session)) as jlong)
     })

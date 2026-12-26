@@ -66,6 +66,13 @@ class Losses(unittest.TestCase):
         self.assertEqual((got["stepped_with_server_loss"], got["stepped_with_carrier_drops"]), ("1 of 1", "1 of 1"))
         self.assertEqual(got["sent_per_byte_needed_median"], 1.0, "101, 100 and 0 packets of 1200 B for 120 000")
 
+    def test_an_arm_s_sums_are_over_its_asks(self):
+        """Bytes sent for each byte needed is the asks' sent bytes over their bytes, not a median; losses and drops add."""
+        losses.mark_steps(self.rows)
+        got = losses.summary(self.rows)["port d0"]
+        self.assertEqual(got["sent_per_byte_needed_sum"], 0.67, "201 packets of 1200 B for three asks of 120 000")
+        self.assertEqual((got["server_lost_packets"], got["carrier_drops_in_asks"]), (4, 3))
+
 
 if __name__ == "__main__":
     unittest.main()

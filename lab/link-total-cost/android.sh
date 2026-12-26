@@ -5,13 +5,14 @@
 #   lab/link-total-cost/android.sh KIT ABI   adb on PATH; KIT: kit.sh's, ABI: x86_64 or aarch64, the device's;
 #   ROUNDS= (5); BYTES= a visit's (1 GiB); ARMS=; CONGESTION= the server's controller (bbr); CONGESTION_ROUNDS= (0):
 #   then `port` with the server's controller
-#   `bbr` and `bbr-bound`, interleaved, into OUT/congestion/ (docs/native/evidence/asked-frame-steps.md)
+#   `bbr` and `bbr-bound`, interleaved, into OUT/congestion/ (docs/native/evidence/asked-frame-steps.md); DRAIN_ROUNDS=
+#   (0): then `wt` and `port` on each of the carrier's drains, decode off, into OUT/drain/ (rust-client-drain.md there)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 KIT="$(realpath "$1")" ABI=$2
 SBND=$(ls "$KIT"/series/*.sbnd) BINS="$KIT/bin/$ABI" C="$KIT/cert"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
-ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared journal} CONGESTION=${CONGESTION:-bbr} CONGESTION_ROUNDS=${CONGESTION_ROUNDS:-0}
+ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared journal} CONGESTION=${CONGESTION:-bbr} CONGESTION_ROUNDS=${CONGESTION_ROUNDS:-0} DRAIN_ROUNDS=${DRAIN_ROUNDS:-0}
 PKG=net.wtpacs.viewershell DIR=/data/local/tmp/link-total-cost RELAY=ws://127.0.0.1:47100/ DEADLINE=900 SEED=20261225
 
 WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\([a-z][a-z0-9_]*(\.[a-z0-9_]+)+' | head -1 | tr -d '(')
@@ -140,6 +141,14 @@ for round in $(seq "$CONGESTION_ROUNDS"); do
     done
   done
 done
+for round in $(seq "$DRAIN_ROUNDS"); do
+  ORDER=$(order "$((SEED + 200 + round))" 0 wt quinn own-runtime until-empty)
+  for arm in $ORDER; do
+    adb shell setprop debug.wtpacs.drain "$arm"
+    if [[ $arm == wt ]]; then visit "$round" wt 0 "$OUT/drain/$round-wt-d0"; else visit "$round" port 0 "$OUT/drain/$round-port-$arm-d0"; fi
+  done
+done
+adb shell setprop debug.wtpacs.drain "''"
 adb shell cat "$DIR/server.log" | tail -20 >"$OUT/server.log" || true
 adb shell cat "$DIR/relay.log" | tail -20 >"$OUT/relay.log" || true
 adb exec-out cat "$DIR/path.jsonl" | gzip >"$OUT/path.jsonl.gz" || true
