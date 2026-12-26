@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 08:06 UTC
-heartbeat: 2026-12-26 08:11 UTC
+heartbeat: 2026-12-26 08:16 UTC
 by: AyVgBmJh
-outputs: (none yet)
+outputs: PR 968 reviewed at e7ea56ac5, not merged; docs/queue/RECONNECT-MOVE-BY-CASE-REVIEW/findings.md
 
 ## Plan
 
@@ -23,3 +23,14 @@ Decided: a blind review of `claude/reconnect-move-by-case` at e7ea56ac5 (PR 968)
 2026-12-26 08:06 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker: PR 968 (`claude/reconnect-move-by-case` e7ea56ac5, into `claude/reconnect-keeps-dead-wifi`), not merged. Findings: `docs/queue/RECONNECT-MOVE-BY-CASE-REVIEW/findings.md`.
+Checked: §8 was pushed before counted run 51906920666, which was created 06:06:05Z after the 06:06:01 push. The page arm's patch matches `claude/page-dials-at-change`'s product change line for line, and the job log shows it applied. In every kind the rows run in the seed's interleaved order.
+Recomputed: `read.jsonl` reproduces byte for byte. An independent reader matches all 287 finished Rust tries within 15 ms. Every n, count, verdict, median and failure count in §9 matches, and so do the derived figures. §7's numbers are at their cited lines.
+Code: 13 harness tests pass, and 7 mutants redone each fail one. The merge onto the base is clean, the line doc is within size, and nothing is outside the brief.
+Gate on the scratch merge: `--quick --no-browser --parts lab,native` OK (`gate.log`). The product part and CI's gate were not run.
+M1 (not blocking): §9 explains the move's 0.42 s loss when both networks drop in a fill by quinn's 333 ms initial RTT on the new path. Quinn's own code keeps the RTT for a same-address change, which this rig's single NAT makes. So the loss has no cause on file. The verdict stands without it, but the recommendation should rest on the saving alone.
+m1–m3 are wording: a median that is the lower median, two queue-row names in `docs/`, and "no cell decides" at silent. Left for the minors row.
+No line doc was changed: a review here has no output branch.
+For the owner: the comparison was run as registered, and its numbers hold when recomputed. Reconnecting first is supported. The only caveat is that the one case where moving looked worse has no explanation yet.
+ready to merge: claude/reconnect-move-by-case, e7ea56ac5
