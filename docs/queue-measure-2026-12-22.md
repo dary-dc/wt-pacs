@@ -12752,7 +12752,7 @@ Blind, §Reviews: the diff of each module against `client/`; no web view in the 
 
 *Found* (*measured*, run 52020444626 at `334706678` on `claude/react-native-runs-the-page`, both systems, rows under
 `docs/app/evidence/react-native-runs-the-page/`): with the page's store giving `client/native::view::sessions` its want,
-each of the 56 frames was delivered 4 times (224, 209 and 224 deliveries in three counted runs). The server's log shows
+each of the 56 frames was delivered about 4 times (224, 224, 224 and 209 deliveries in the four counted runs; the first fill took 70.7 MB for the series' 67.8 MB, 1.04×). The server's log shows
 why: a session idle after the fill ends by timeout ("connection lost: timed out", about 32 s apart), `sessions` dials
 again because the want is not empty, and the new session's `download` asks every frame of the view's last want, which
 the store does not resend as frames arrive (its contract: what is owed stays owed; the page's `downloader.js` drops
