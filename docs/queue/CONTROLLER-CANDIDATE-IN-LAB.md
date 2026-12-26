@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 03:52 UTC
-heartbeat: 2026-12-26 04:05 UTC
+heartbeat: 2026-12-26 04:07 UTC
 by: QSTD4FBj
-outputs: claude/controller-candidate 8c27709a7
+outputs: claude/controller-candidate c79b022a2
 
 ## Plan
 Decided by CONTROLLER-DECISION §5 (page.md): `cubic-restart` + skip the cut on a loss that met no queue (RFC 9406's q*), unless the round's loss exceeds 2 %. No upstream or fork implements it (none cited by the page), so it is written by us; Cubic paces at its window in quinn, so no pacer.
@@ -14,6 +14,7 @@ Count the lines carried; quinn upgrade cost read from the trait's diff 0.11 → 
 
 ## Resume
 
+2026-12-26 04:07 UTC: 04:07 UTC: claude/controller-candidate c79b022a2: evidence file with protocol. Relay run in progress (5 rounds, ~25 min from 04:05) into lab/candidate-relay/rows/2026-12-26.tsv (local, not yet committed). Next: results, design.md line, line doc, gate, draft PR into claude/release-v0
 2026-12-26 04:05 UTC: 04:05 UTC: claude/controller-candidate 8c27709a7 (controller, tests, run.sh, round_model.py). Relay run started 04:05 (5 rounds, seed 1, ~25 min) to lab/candidate-relay/rows/2026-12-26.tsv. Next: evidence docs/transport/evidence/candidate-on-a-relay.md with the protocol, then results, controllers.md, line doc, draft PR into claude/release-v0
 2026-12-26 03:57 UTC: 04:15 UTC: claude/controller-candidate 8cce97b97: bounded_classify.rs + 12 mutations (log in scratch, to land in the evidence). Next: relay check with lab/scripts/link_impair.py, then evidence + docs + draft PR
 2026-12-26 03:52 UTC: claimed. Next: the brief.
