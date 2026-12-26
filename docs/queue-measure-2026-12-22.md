@@ -42,6 +42,10 @@ Starter woken: 2026-12-26 17:35 UTC (a push that changes this line starts the re
 | PAGE-WHOLE-PHONE-PREBUILT-REVIEW | 12-26 17:30 | PAGE-WHOLE-PHONE-PREBUILT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-27 12:00 |
 | WHICH-TOOLKITS-RUN-OUR-PAGE (the app-routes session, 12-26: which toolkits run the page's own browser code, and which only pack it) | 12-26 17:20 | — | `docs/app/evidence/which-toolkits-run-our-page.md` on `claude/which-toolkits-run-our-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-27 20:00 |
 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW | 12-26 17:20 | WHICH-TOOLKITS-RUN-OUR-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 04:00 |
+| WEBF-RUNS-THE-PAGE (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 12-26: WebF, its own HTML and CSS on Flutter, against the page's ten asks) | 12-26 17:45 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/webf-runs-the-page.md` on `claude/webf-runs-the-page` from `claude/which-toolkits-run-our-page`, a draft PR into `claude/app-docs-gather`; theory, nothing run | 12-28 20:00 |
+| WEBF-RUNS-THE-PAGE-REVIEW | 12-26 17:45 | WEBF-RUNS-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 04:00 |
+| WEBF-RUNS-THE-PAGE-TRIAL (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 12-26: the viewer's page in WebF, no web view) | 12-26 17:45 | WEBF-RUNS-THE-PAGE-REVIEW done | `lab/shells/webf-page` and a Results section on `claude/webf-runs-the-page`, its PR updated; CI on a new workflow, emulator and simulator, behaviour only | 12-29 18:00 |
+| WEBF-RUNS-THE-PAGE-TRIAL-REVIEW | 12-26 17:45 | WEBF-RUNS-THE-PAGE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | REACT-NATIVE-RUNS-THE-PAGE (the app-routes session, 12-26: React Native running the page's browser side itself, no web view) | 12-26 17:20 | — | `docs/app/evidence/react-native-runs-the-page.md` on `claude/react-native-runs-the-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-28 04:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-REVIEW | 12-26 17:20 | REACT-NATIVE-RUNS-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL (the app-routes session, 12-26: the page's own modules inside React Native, no web view) | 12-26 17:20 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done, REACT-NATIVE-RUNS-THE-PAGE-REVIEW done | `lab/shells/react-native-page` and a Results section on `claude/react-native-runs-the-page`, its PR updated; CI on a new workflow | 12-30 04:00 |
@@ -12369,6 +12373,23 @@ Blind, §Reviews: every cell of the README traced to its page; no line count lef
 ### WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW (2026-12-26)
 
 Blind, §Reviews: every "runs as it is" and every "cannot" opened at its source; the list of what the page asks checked against `client/`; an own search for a candidate it missed; a class that rests on a web view hidden inside a toolkit's component is a finding. It says in one line which of FLUTTER-SHELL, CAPACITOR-SHELL, COMPOSE-SHELL and MAUI-SHELL still decide something, and writes `(**held**: reason)` after the names of those that do not, and takes their reviews out of APP-ROUTES-JOINED's needs.
+
+### WEBF-RUNS-THE-PAGE (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 2026-12-26)
+
+*Found:* `docs/app/evidence/which-toolkits-run-our-page.md` (§3.1, §6): WebF is the one toolkit read that runs HTML, CSS, the DOM, `fetch` and WebSockets itself on both phones with no web view (QuickJS on Flutter); its pages do not document Workers, WebGL or WebAssembly.
+*Plan.* Decided: which of that page's P1 to P10 WebF runs, read in its source at a named tag (not only its pages), Android and iPhone apart. Simplest first: (1) its source for `Worker`, `OffscreenCanvas`, WebGL, `WebAssembly`, `VideoDecoder`, `WebTransport`, OPFS, pointer capture, `ResizeObserver`, `requestAnimationFrame`, and the CSS of P6 (`writing-mode` on a range input, `env(safe-area-inset-*)`, `@starting-style`); (2) how bytes from Dart or native code reach its script (a copy or an `ArrayBuffer` over native memory) and whether a Flutter texture can sit under its DOM, for our Rust painter (route B's form); (3) its licence (GPL-3.0 with an exception, or commercial) against shipping it in our app, quoted. Rules out: no Worker and no texture under the DOM (then it keeps only screens and is ranked below route B in the web view, said so); a licence that forbids our use. Ends with what of `client/` runs unchanged, by file, and the trial's pass and fail cases.
+
+### WEBF-RUNS-THE-PAGE-REVIEW (2026-12-26)
+
+Blind, §Reviews: every cell read again at the tag cited; the licence quoted in full where it decides; the count of `client/` lines that run recomputed.
+
+### WEBF-RUNS-THE-PAGE-TRIAL (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 2026-12-26)
+
+*Plan.* Decided: whether `client/viewer/index.html` and its modules load and run in WebF with no web view, on the Android emulator and the iOS simulator, as the study predicts. Simplest first: a Flutter app with WebF loading the viewer from the app's files, its console and each module's load logged; then the study's pass and fail cases (a worker started or refused, a WebGL2 context or none, `WebAssembly` defined or not, the slice slider dragged, the bar placed). Rules out: the page not loading; a predicted case reversed. Behaviour only, no time quoted; CI on a new workflow by this file's §CI machines.
+
+### WEBF-RUNS-THE-PAGE-TRIAL-REVIEW (2026-12-26)
+
+Blind, §Reviews: the rows recomputed from the raw artifact; each predicted case read against its log line; the app holds no web view (its build files read).
 
 ### REACT-NATIVE-RUNS-THE-PAGE (the app-routes session, 2026-12-26)
 
