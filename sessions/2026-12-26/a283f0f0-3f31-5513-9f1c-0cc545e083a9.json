@@ -1,0 +1,28 @@
+{
+ "input": 126,
+ "read": 5642933,
+ "w5m": 0,
+ "w1h": 89227,
+ "out": 27399,
+ "requests": 66,
+ "side_requests": 0,
+ "start_load": 44260,
+ "peak_context": 118638,
+ "idle_over_5m": 4,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.3909,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T12:15:11.002Z",
+ "through": "2026-12-26T13:06:22.965Z",
+ "session_id": "a283f0f0-3f31-5513-9f1c-0cc545e083a9",
+ "line": "usage: 66 requests (0 subagent), read 5643k, write 0 5m + 89k 1h, input 126, output 27k, start load 44k, peak context 119k, 0 misses (0 rewritten), 4 waits over 5 min, 0 compactions, ~$2.39 at list price, claude-opus-5-5, through 2026-12-26 13:06 UTC",
+ "branch": "claude/under-page-whole-dial-aside-fix-2-review",
+ "remote_session": "cse_01BSzJmw9JqGfz7wcRydoLZB",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
