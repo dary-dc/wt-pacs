@@ -1,0 +1,15 @@
+webtransport on udp 8444, settings SessionsH3
+quic [4bfded3bc186e571] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [4bfded3bc186e571] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0x1a3a8f2a92': 1145386115, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+request {':method': 'CONNECT', ':scheme': 'https', ':authority': 'probe-host.test:8444', ':path': '/wt', ':protocol': 'webtransport', 'origin': 'https://probe-host.test:8443', 'wt-available-protocols': ''}
+closed, code 0x1, frame 0, reason 'Idle timeout'
+quic [f70927dd63acb4f1] Negotiated protocol version 0x00000001 (VERSION_1)
+alpn chosen, h3
+quic [f70927dd63acb4f1] ALPN negotiated protocol h3
+handshake completed, the client's Finished verified
+client settings {'0x1': 16383, '0x7': 100, '0x33': 1, '0xb7dc2cf63': 2903399072, '0xc671706a': 1, '0x14e9cd29': 1, '0x2b61': 8388608, '0x2b64': 100, '0x2b65': 100}
+request {':method': 'CONNECT', ':scheme': 'https', ':authority': 'probe-host.test:8444', ':path': '/wt', ':protocol': 'webtransport', 'origin': 'https://probe-host.test:8443', 'wt-available-protocols': ''}
+closed, code 0x1, frame 0, reason 'Idle timeout'

@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ConformantSession, ConnectOptions } from "./clauses.ts";
+import { type AppLinkKind, appOptions, installAppScheme } from "./fake-app.ts";
 
 export type { ConformantFrame, ConformantSession } from "./clauses.ts";
 
@@ -39,6 +40,17 @@ export async function typescriptImpl(): Promise<Implementation> {
 
 export async function websocketImpl(): Promise<Implementation> {
   return { ...(await sessionImpl("transport-ws", "client/transport/ts/dist/ws-session.js")), overWebSocket: true };
+}
+
+/** The app shells' links, their native side fake-app.ts's: docs/native/evidence/viewer-without-socket.md. */
+export async function appImpl(kind: AppLinkKind): Promise<Implementation> {
+  const { TransportSession } = await load("client/transport/ts/dist/app-session.js");
+  if (kind === "scheme") installAppScheme();
+  return {
+    name: `transport-app-${kind}`,
+    overWebSocket: true,
+    connect: (url, certHash, options) => TransportSession.connect(url, certHash, appOptions(kind, options)),
+  };
 }
 
 async function sessionImpl(name: string, bundle: string): Promise<Implementation> {
