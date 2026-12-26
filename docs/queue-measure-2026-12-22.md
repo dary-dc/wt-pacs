@@ -46,6 +46,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNDER-PAGE-WHOLE-FIX-3 (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26: a session that fails its first asks after its dial waits for the next ask) | 12-26 02:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | `claude/under-page-whole-fix-3` from `claude/under-page-whole-dial-aside`; a draft PR into it | 12-31 20:00 |
 | SWITCH-CLIENT-KEEP-ON-LOST-FIX (appended by SWITCH-CLIENT-KEEP-ON-LOST-REVIEW, 12-26: B1 CI gate red on PR 949, M1 the rtnetlink line untested) | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-REVIEW done, RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `claude/switch-client-keep-on-lost`, PR 949, pushed on; only if the choosing review keeps this branch | 12-29 12:00 |
 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26) | 12-26 02:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD done | blind, §Reviews; not merged | 12-31 23:00 |
+| UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX (appended by UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW, 12-26: B1, the reset rides one packet sent at the restart) | 12-26 10:20 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW done | on `claude/under-page-whole-restart-unheard`, PR 956 updated; a dated section in `docs/transport/evidence/server-restart.md` | 12-31 20:00 |
+| UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX-REVIEW | 12-26 10:20 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX done | blind, §Reviews; not merged | 12-31 23:00 |
 | NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-DIALS-AT-CHANGE-REVIEW | 12-25 16:40 | PAGE-DIALS-AT-CHANGE done | blind, §Reviews; not merged | 12-29 20:00 |
@@ -9489,6 +9491,30 @@ As §Reviews; also rerun the mutants, and check every dial of `serve` reaches th
 ### UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 2026-12-26)
 
 As §Reviews; also rerun the mutant, and check the cause is shown, not assumed.
+
+### UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX (appended by UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW, 2026-12-26)
+
+*Found* (`docs/queue/UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW/findings.md` B1): per process, the restarted server got no
+packet in 30 s in round 1 `unkeyed-restarted` (a lost close mid-fill), and every reset answered one burst of the client's
+packets 16 to 58 ms after the new process was up, then nothing. The restart was immediate in the run and in the test. A
+client with no ask in flight sends nothing more, so a restart with a gap may leave the reader the 30 s even with the keys.
+*Question, one:* with both keys from the TLS key, does the native client's session end at once when the new server comes
+up 2 s after the old one's end, mid-fill, with no ask after it? *Leads to:* yes: the page's verdict is kept, with the gap
+in its scope. No (prediction, theory: nothing sent, the 30 s back): the simplest form that makes the client send while a
+session is open, quinn's keep-alive on the native client's transport config (one setting, a value under the idle timeout,
+named and priced in bytes a second), with its restart test, a gap in it, and a mutant (the setting removed). *Plan,
+simplest first.* (1) The page's prediction and what refutes it, pushed before the first counted run. (2) A gap arm in
+`whole.sh`'s `VISITS` (`killed-gap`: SIGKILL, the new server started 2 s later), keyed only, interleaved with `killed` in a
+seeded order, 3 rounds, the same workflow on this branch; each restarted server's log read per process (the table in the
+findings is the form). (3) If the gap holds: the keep-alive, the test with a 2 s gap and no ask, its mutant, the arms rerun.
+(4) Correct the page's verdict, the line doc's line and the owner's paragraph in place to what the rows show, and the
+minors m1 to m3. *Limits:* one emulator on loopback, behaviour not time; no other client changed; no deployment.
+SERVER-RESTART-RESET-ON-RELEASE carries only the server's keys and is not held by this row.
+
+### UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: B1 closed by the rows, per process; the gap arm's page pushed before its run; the mutant redone; nothing
+else changed.
 
 ### SERVER-RESTART-RESET-ON-RELEASE (the remote coordinator, 2026-12-26)
 

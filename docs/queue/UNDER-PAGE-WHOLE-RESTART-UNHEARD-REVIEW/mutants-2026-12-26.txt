@@ -1,0 +1,12 @@
+# 2026-12-26 10:03 UTC, review container (Linux, loopback), cargo test --release -p native-client --lib a_restarted, one run each
+M1 unkeyed.patch
+the held session outlived the restart by 5.003081933s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out; finished in 7.01s
+M2 reset key kept, CID key per process
+the held session outlived the restart by 5.001596628s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out; finished in 6.01s
+M3 CID key kept, reset key per process
+the held session outlived the restart by 5.003098225s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out; finished in 6.01s
+FIX
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 2.01s
