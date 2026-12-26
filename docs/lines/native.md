@@ -53,8 +53,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   again (PR 947, by reading, CI 51870236459); dials beside the view's loop, each step asking a slice not held (PR 953, CI
   51941100638, its mutant killed 3 of 3; owed: iOS); a session that fails its first asks is a failed dial (PR 981, by
   reading, CI 51931034432); a server's restart, QUIC keys from the TLS key and a 1 s keep-alive (PR 956,
-  [`server-restart.md`](../transport/evidence/server-restart.md); the interval, the owner). Each reviewed alone; joined on
-  `claude/under-page-whole-together`: its run owed.
+  [`server-restart.md`](../transport/evidence/server-restart.md); the interval, the owner). Joined on
+  `claude/under-page-whole-together`, each visit as alone (CI 51954748487). Owed: iOS; its review.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two

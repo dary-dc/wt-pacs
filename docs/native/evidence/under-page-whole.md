@@ -535,3 +535,46 @@ of `ended` whose close is lost (fix-3's round 1, fill whole at 33 s on the idle 
 the restarted server by its reset, so `ended`'s fill is predicted whole within 5 s of the end in 3 of 3; and the
 redialled session no longer closes by its idle timeout ~31 s after the fill. *Refuted* if a visit that passed on its
 branch fails what it checks, a mutant killed there survives, or `ended` holds 25 s or more.
+
+**Results** (*measured*, behaviour only), CI 51954748487 at `0d756a8e2`, 3 rounds. The protocol above is in that commit,
+pushed with the workflow that started the run (commit 13:31:09 UTC, run created 13:31:13): one push, not an earlier
+one. Rows: [`together-run-51954748487-0d756a8e2/`](under-page-whole/together-run-51954748487-0d756a8e2/) (`visits/`,
+`restart/`). Fixtures and their limits as §Protocol: one Android 36 emulator per set on a standard Linux runner,
+loopback servers, the 56-frame view; a runner's times, never a phone's.
+
+| visit | on its own branch | joined |
+| --- | --- | --- |
+| `whole`, `on-demand`, `change` | 3 of 3 (fix-3: `change` 2 of 3, its fill ended before Wi-Fi went off) | 3 of 3; `change` redialled 2–4 ms after the news in rounds 2 and 3, 1.0 s in round 1, as once in each of PR 953's runs |
+| `exact-down` | 3 of 3 | 3 of 3: steps 0.90–1.01 s, frames 26–30 landed during the dial, the lossless frame alone failed 32.7–33.0 s after the end |
+| `dial-awaited` (mutant) | killed | killed 3 of 3: `after-1` held 30.07–30.09 s, nothing landed |
+| `opaque`, `drop` (mutants) | killed | killed |
+| `unwired` (mutant) | killed or survived by timing | survived: Wi-Fi off inside the fill, the longest gap 270 ms (fix-3 review m3) |
+| `ended` | failed 3 of 3, no ask met the ended session; round 1's close unheard, fill whole at 33 s | the same verdict; every close heard 21–130 ms after the end, `view dial failed` (refused) then `view dialled` 1.0 s later, fill whole 1.9–2.1 s after the end; no idle close after the fill |
+| `dead-ask` (mutant) | survived | survived, as `ended` |
+| `killed-gap`, `restarted-gap` | 6 of 6 by `restart` | 6 of 6 by `restart`: ended 9–738 ms after the new server's start (reset) or before it (close heard, 2 of 3 `restarted-gap`), fill whole 0.5–2.6 s after it; `restarted-gap` round 1's close lost and reset 0.74 s after the new server |
+| `unkeyed-killed` (mutant) | held 3 of 3 (first restart run, no keep-alive) | held 3 of 3, 30.7–30.8 s, `timed out`; 113 `invalid CID` lines, no reset |
+| keep-alive's mutant (Linux loopback, this container) | fails 3 of 3 | fails 3 of 3, the fix passes 3 of 3, interleaved ([`keep-alive-mutant-local.txt`](under-page-whole/together/keep-alive-mutant-local.txt)) |
+
+`killed-gap` round 2 fails `before.step` (3 `shown` for one show): the late answers to the page's asking shows that
+`&ended=1` drives, named in §An ask on an ended session, and seen on PR 956's own runs in 4 of its 21 gap rounds and 8 of the first run's 12; the
+restart arms are judged by `restart` there and here. The joined workflow's exit is non-zero by those clauses, as each
+branch's was.
+
+**The prediction holds**, each part: no visit that passed on its branch failed what it checks, no mutant killed there
+survived, `ended` held under 25 s. What the keep-alive moved: no `ended` close was lost this time, so the 33 s round is
+not repeated by chance rather than shown fixed here (the reset after a lost close is shown in `restarted-gap` round 1);
+and the redialled view session no longer closes by its idle timeout after the fill (every `ended` and `whole` visit).
+
+**Verdict** (scope as above): joined, each fix does what its own page says, and no visit moved but by the keep-alive's
+named effects. *Not shown*: iOS (no run); a phone; the 15 s keep-alive of PR 932 (this tree keeps 956's 1 s: the
+release will meet both, the interval is the owner's). PR 961 (the phone kit) is not joined: it conflicts in the
+painter's code (`lab/app-painter/src/android.rs`, `lib.rs`, `Painter.kt`: each side adds its JNI entry points, `App`
+gains `whole` here and `checking` there, `open` and `draw` change on both), so joining it takes one painter API for
+both, a rebuild of its kit and its rehearsal again.
+
+**For the owner, in plain words.** The three fixes to the app's view of the study, each tested alone, now sit on one
+branch and were tested together on the emulator. Every check came out as it did alone: steps keep working while the
+lossless server is down, a restarted server is noticed within about a second, and each deliberately broken copy is
+still caught. The one-second ping changes one thing you will see in logs: the connection no longer closes itself 30
+seconds after the study has loaded. Its price (about 73 bytes a second while a view is open) and whether to use 1 s or
+another PR's 15 s is your choice.
