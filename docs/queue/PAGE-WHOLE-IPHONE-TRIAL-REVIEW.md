@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 08:27 UTC
-heartbeat: 2026-12-26 08:27 UTC
+heartbeat: 2026-12-26 08:28 UTC
 by: f82fMUGP
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows plus their reviews. Not merged
 
 ## Resume
 
+2026-12-26 08:28 UTC: rows byte-identical to run 51917097087's artifact; table, medians, counts recomputed and match; protocol 1cd548f7f before counted run; next: run.sh order/seed, Lab.swift, workflow, time quotes, gate
 2026-12-26 08:27 UTC: claimed. Next: the brief.
 
 ## Result
