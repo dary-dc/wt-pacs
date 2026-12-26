@@ -107,6 +107,46 @@ for data in flight), and the restarted server's log shows `sending stateless res
 3 of 3 about 30 s with `dropping packet with invalid CID` in the log. *Refuted* if `killed` holds: then the client sent
 nothing to reset, and the fix does not reach the reader's case on its own.
 
-## Results
+## Results: the restart on the emulator (*measured*, behaviour only, 2026-12-26)
 
-Owed: the run above.
+CI 51887692332 at `8975becde` (the protocol at `ab8209136`, pushed before it), Android 36 emulator (`sdk_gphone64_x86_64`,
+SwiftShader) on one standard Linux runner, loopback servers, `dbts_a1`'s 56-frame AV1 view; a runner's times, not a
+phone's. Rows, the verdict and every server process's log:
+[`server-restart/android-51887692332-8975becde/`](server-restart/android-51887692332-8975becde/). The verdict there is
+recomputed from the rows and shots by `verdict.py` at the tip: the run's own counted the restart's informational `held`
+flag as a check and failed every keyed round on it (fixed, nothing else changed). Times from the server's end, the
+view's session end, then the fill whole, all from the page's connect:
+
+| round | `restarted` (keyed, TERM) | `killed` (keyed, KILL) | `unkeyed-restarted` | `unkeyed-killed` |
+| --- | --- | --- | --- | --- |
+| 1 | close heard 169 ms; fill 4.4 s | reset 145 ms; fill 3.8 s | timed out 30.0 s; fill 32.4 s | timed out 30.0 s; fill 32.3 s |
+| 2 | reset 369 ms (the close lost); fill 3.6 s | reset 95 ms; fill 3.0 s | timed out 30.2 s; fill 32.7 s | timed out 29.9 s (the fill whole at 2.2 s, before the end) |
+| 3 | close heard 33 ms; fill 4.7 s | reset 47 ms; fill 4.2 s | close heard 8 ms; fill 4.2 s | timed out 30.0 s; fill 32.6 s |
+
+* **The fix**: 6 of 6 keyed rounds ended the view's session within 0.4 s of the server's end and the fill whole within
+  3.4 s of it, nothing failed, the view kept. The view read `reset by peer` in all 3 `killed` rounds and in `restarted`
+  round 2, whose close was lost as in the rerun; the restarted servers logged `sending stateless reset` 4 times, once for
+  each.
+* **The mutant**: `unkeyed-killed` held 3 of 3, about 30 s each, and `unkeyed-restarted` 2 of 3 (its close lost in 2
+  rounds, as in the rerun). The restarted unkeyed servers logged `dropping packet with invalid CID` 14 times and sent no
+  reset. Both mutant arms are killed.
+* **Not this fix's**: the page's *step* mark counted more than one `shown` for its one show in 5 of 6 keyed rounds and 2
+  unkeyed rounds (5 to 26 answers, `differing` 0 in each). These are the late answers to the page's asking shows that
+  [`../../native/evidence/under-page-whole.md`](../../native/evidence/under-page-whole.md) names a visit fault. It
+  follows a fast fill, not the restart: `unkeyed-killed` round 2 showed 26 with no redial at all.
+* **Still not shown**: why a SIGTERM close goes unheard. Every SIGTERM round logged `shutdown signal received`, so the
+  close was attempted. No packet capture says whether it left the host.
+
+**Verdict** (scope: the native client in one Android emulator on loopback, a restart on the same port and key file,
+behaviour not time): the predictions held. A restarted server's packets carried new keys, so the old session was
+dropped as an invalid CID and left to quinn's 30 s idle timeout. With both keys taken from the TLS key, the old session
+ends at the client's first packet to the restarted server: 47–369 ms here, whether the close is lost or never sent.
+Option (2), a surer close, is not needed for this case, and a close alone could not cover a crash. Option (3), a
+shorter idle timeout, stays for what a reset cannot reach: a lost path, or a client that sends nothing.
+
+*For the owner, in plain words:* when the server restarts, a phone that was mid-download used to wait 30 seconds
+before it noticed, because the new server process did not recognise the old connection and stayed silent. The server
+now derives its connection keys from its certificate's private key, so the new process recognises the old connection
+and tells the phone at once that it is over. The phone then reconnects within about half a second. Nothing is added to
+configure. This holds while the key file stays the same across the restart. A server that makes a new certificate at
+each start, or a certificate renewed with a new key, behaves as before.
