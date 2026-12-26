@@ -1,0 +1,26 @@
+== v_fix
+r1.jsonl 1 exact-down ok False during [] held 1105
+r1.jsonl 2 exact-down ok True during [46] held 1205
+r1.jsonl 3 exact-down ok True during [45, 46, 47, 48] held 1110
+r1.jsonl 1 dial-awaited ok False during [] held 27070
+r2.jsonl 1 exact-down ok True during [45, 46, 47, 48] held 1203
+r2.jsonl 1 dial-awaited ok False during [] held 1007
+rows2.jsonl 1 exact-down ok True during [26, 27, 28, 29, 30] held 1108
+rows2.jsonl 1 dial-awaited ok False during [] held 30097
+rows2.jsonl 2 exact-down ok True during [26, 27, 28, 29, 30] held 1010
+rows2.jsonl 2 dial-awaited ok False during [] held 30084
+rows2.jsonl 3 exact-down ok True during [26, 27, 28, 29, 30] held 1008
+rows2.jsonl 3 dial-awaited ok False during [] held 30090
+== v_mut
+r1.jsonl 1 exact-down ok True during [] held 1105
+r1.jsonl 2 exact-down ok True during [46] held 1205
+r1.jsonl 3 exact-down ok True during [45, 46, 47, 48] held 1110
+r1.jsonl 1 dial-awaited ok False during [] held 27070
+r2.jsonl 1 exact-down ok True during [45, 46, 47, 48] held 1203
+r2.jsonl 1 dial-awaited ok True during [] held 1007
+rows2.jsonl 1 exact-down ok True during [26, 27, 28, 29, 30] held 1108
+rows2.jsonl 1 dial-awaited ok False during [] held 30097
+rows2.jsonl 2 exact-down ok True during [26, 27, 28, 29, 30] held 1010
+rows2.jsonl 2 dial-awaited ok False during [] held 30084
+rows2.jsonl 3 exact-down ok True during [26, 27, 28, 29, 30] held 1008
+rows2.jsonl 3 dial-awaited ok False during [] held 30090
