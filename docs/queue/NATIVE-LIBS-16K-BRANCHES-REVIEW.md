@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:46 UTC
-heartbeat: 2026-12-26 12:46 UTC
+heartbeat: 2026-12-26 12:48 UTC
 by: gSRmTmWw
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review of PRs 983 and 984 (NATIVE-LIBS-16K-BRANCHES), against its brief an
 
 ## Resume
 
+2026-12-26 12:48 UTC: 12:58 UTC: diffs read (only brief's files; aligned_16k.py/test = PR 938's), CI runs 51939733116/51939736118 read (aligned lines confirmed), script mutants 6/7 killed, real 4 KB .so and stored-unaligned APK fail, set -e stops install. Next: grep stray NDK 27, line-doc size merged on bases, gate, then result.
 2026-12-26 12:46 UTC: claimed. Next: the brief.
 
 ## Result
