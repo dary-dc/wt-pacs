@@ -1,5 +1,7 @@
 # SITTING-C-TOOLS: mutants, each broken once (2026-12-26)
 
+Python runs with bytecode off (`python3 -B`): a first round reused a stale `.pyc` of a same-size mutant and is replaced by these.
+
 ## cc_trace.rs (cargo test -p server-telemetry cc_trace), at 55adf6eb4
 
 * every call at one now is one call: FAILED
@@ -11,15 +13,15 @@
 * no wall clock (unix_ms 0): FAILED
 * acks taken off: survived, so removed: quinn's on_ack and on_end_acks run in one on_ack_received with no send between, and the resync sets the count
 
-## viewer_cells.py, controllers.py, at 1e2beaeb6
+## viewer_cells.py, controllers.py (python3 -B -m unittest viewer_cells_test controllers_test), at 1e2beaeb6
 
-* read arm preset nearby: FAILED
-* no read arm: FAILED
-* no visibility kept: FAILED
-* visibility always "visible": FAILED
-* controllers.py reads read opens too: FAILED
+* read arm preset nearby: FAILED (failures=1)
+* no read arm: FAILED (failures=2, errors=1)
+* no visibility kept: FAILED (errors=1)
+* visibility always visible: FAILED (failures=1)
+* controllers.py reads read opens too: FAILED (failures=1)
 
-## link_facts.py (python3 lab/phone/link_facts_test.py), at dcea25725
+## link_facts.py (python3 -B lab/phone/link_facts_test.py), at bc0c30949
 
 * q* no ceiling: FAILED (failures=2)
 * q* no floor: FAILED (failures=1)
@@ -34,7 +36,7 @@
 * event joins the row after: FAILED (failures=1)
 * event in the round before: FAILED (failures=1)
 * rounds not reset: FAILED (failures=1)
-* first row's in-flight: OK
+* first row's in-flight: FAILED (failures=1)
 * standing strict: FAILED (failures=1)
 * rate over two srtt: FAILED (failures=1)
 * fall at 52 %: FAILED (failures=1)
@@ -53,11 +55,8 @@
 * void wifi up: FAILED (failures=1)
 * void address: FAILED (failures=1)
 * void hidden: FAILED (failures=1)
-* offset sign: OK
+* offset sign: FAILED (errors=1)
 * withheld not counted: FAILED (failures=1)
 * estimate not withheld: FAILED (failures=1)
 * B13 not refused: FAILED (errors=1)
 * B13 fact 3 not owed: FAILED (errors=1)
-* first row's in-flight (rerun): FAILED (failures=1)
-* rounds not reset (rerun): FAILED (failures=1)
-* offset sign (rerun): FAILED (errors=1)
