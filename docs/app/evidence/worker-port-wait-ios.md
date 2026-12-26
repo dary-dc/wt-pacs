@@ -14,7 +14,7 @@ page waits longer than messages a window posts to itself, even on an empty page.
 ## Theory, before the run
 
 Sources read 2026-12-26 from WebKit's repository: `main` at `e3a486c029c5` and `safari-7626-branch` (the newest Safari
-branch; which branch each iOS 26 simulator runs is not known: the run records each runtime's WebKit build).
+branch); the run records each runtime's WebKit build, and §Setup runs reads the branches those builds name.
 
 * **A port posted from a worker goes to the main thread.** `Source/WebCore/dom/messageports/WorkerMessagePortChannelProvider.cpp`,
   both trees: "`callOnMainThread([message = WTF::move(message), remoteTarget]() mutable { MessagePortChannelProvider::singleton().postMessageToRemote(WTF::move(message), remoteTarget); });`".
@@ -56,10 +56,11 @@ it has (iOS 27 if any), iPhone 16, each runtime's WebKit `CFBundleVersion` in `w
 builds the shell (`Shell.swift`, its `check` visit) around `lab/viewer-shell/port-wait/`, served on the app's scheme with
 the product host's headers; read by `lab/viewer-shell/port_wait_read.py`.
 
-**The page.** A sending worker and a receiving worker. Every 33 ms the sender posts an ask (a small object) and then a
-frame of 1 200 000 bytes moved by transfer, 60 of each per phase, then an end mark. The receiver stamps each message's wait
-as `performance.timeOrigin + performance.now()` at receipt minus the same at the send, on the sender's clock
-(both from one wall clock, *theory*, as `leanest-link-on-the-iphone.md` §Protocol takes it).
+**The page.** A sending worker and a receiving worker. *Amended after the first setup run* (one-way stamps read whole
+milliseconds and two workers' clocks differed by 1 ms): the sender times **turns** on its own clock alone. A turn is one
+message to the receiver and the receiver's reply on the same join, sent as soon as it lands; an ask turn sends a small
+object, a frame turn 1 200 000 bytes moved by transfer, the reply small both times. 500 turns of each kind a phase, in 10
+blocks of 50, each block's time over its 50 turns. *Derived:* a message's wait is about half a turn.
 
 **Joins** (the arms): `port`, a `MessageChannel` with one end in each worker; `page`, each worker's `postMessage` to the
 page, which relays it, the frame by transfer; `nested`, the receiver started by the sender, each to the other by
@@ -71,16 +72,27 @@ scrolls itself 40 px, dispatches a wheel event and holds its main thread 1.3 ms,
 while scrolling (free about 0.92, `viewer-scroll-hold.md` §For the owner). Their order `random.Random(20261227 + round·10 +
 runtime index)`, the same for each join of that round and runtime.
 
-**Read**, per runtime, phase, kind and join: the median wait of each round, and the median of the rounds with their
-range. **Beyond noise**: the port's median of the rounds exceeds the page's by more than the larger of 0.5 ms and either
-arm's range of round medians. **Verdict**: the port adds a wait when frames are beyond noise in both phases on at least two
-runtimes; else no difference. Every visit short of 60 messages of a kind, or with no result, is a miss and listed.
+**Read**, per runtime, phase, kind and join: each round's median block over its 50 turns (ms a turn), and the median of
+the rounds with their range. **Beyond noise**: the port's median of the rounds exceeds the page's by more than the larger
+of 0.1 ms a turn and either arm's range of round medians. **Verdict**: the port adds a wait when frame turns are beyond
+noise in both phases on at least two runtimes; else no difference. Every visit with no result, or short of a block, is a
+miss and listed.
 
 **Limits.** Simulators on a shared runner, the Mac's processor: behaviour and order only, no time here is a phone's. The
-scroll is scripted and its hold a stand-in, not the viewer: a viewer's own wait is not measured here. Two contexts' clocks:
-an offset between their time origins is in every wait (*theory*: under 0.1 ms; a negative wait would show one).
+scroll is scripted and its hold a stand-in, not the viewer: a viewer's own wait is not measured here. The page's clock reads
+whole milliseconds on the app's scheme (not cross-origin isolated, first setup run): a block of 50 turns is the unit, and a
+turn's own spread is not read.
 
 ## Setup runs
+
+* **51873345576** at `8e30b9d04`, one round, the first protocol (one-way stamps every 33 ms, 60 of each kind): iOS 26.2,
+  26.4, 26.5 (no iOS 27); their WebKit builds `8623.1.14.10.9`, `8624.1.16.10.6`, `8624.2.5.10.4` (`webkit.txt`). Their
+  branches by number (*derived*: the 8 of an iOS build read as the 7 of a branch's name), `safari-7623.1.14.10-branch`,
+  `safari-7624.1.16.10-branch` and `safari-7624.2.5.10-branch`, read 2026-12-26: each has the take on the main thread and
+  the networking process's reply quoted above, and none has `MessagePortDirectDelivery.h` (HTTP 404). Every visit
+  answered, no miss. `crossOriginIsolated` false on the app's scheme and every wait a whole millisecond, nested waits of
+  −1 ms (the two clocks' offset): the one-way stamp cannot resolve the question, so the page was amended (above). Read as
+  behaviour only: the port's median wait was 0–2 ms over the page's at rest and 1–6.5 ms under the scroll stand-in.
 
 ## Results
 

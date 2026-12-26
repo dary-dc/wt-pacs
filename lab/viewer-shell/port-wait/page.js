@@ -2,8 +2,8 @@
 const query = new URLSearchParams(location.search);
 const join = query.get("join");
 const order = query.get("order").split(",");
-const COUNT = 60;
-const EVERY_MS = 33;
+const TURNS = 500;
+const BLOCKS = 10;
 // The viewer's measured hold while scrolling, about 0.08 of the main thread: viewer-scroll-hold.md §Results.
 const HOLD_MS = 1.3;
 const TICK_MS = 16;
@@ -28,10 +28,10 @@ if (join === "port") {
   sender.postMessage({ kind: "join" });
   receiver.postMessage({ kind: "join" });
   sender.onmessage = (e) => onReport(e) || receiver.postMessage(e.data, e.data.bytes ? [e.data.bytes] : []);
+  receiver.onmessage = (e) => sender.postMessage(e.data);
 } else {
   sender.postMessage({ kind: "join", nested: true });
 }
-if (receiver) receiver.onmessage = onReport;
 if (join !== "page") sender.onmessage = onReport;
 
 function scrolling() {
@@ -51,7 +51,7 @@ async function phase(name) {
   const done = new Promise((r) => (reported = r));
   const stop = name === "scrolled" ? scrolling() : () => {};
   const t0 = performance.now();
-  sender.postMessage({ kind: "send", phase: name, count: COUNT, everyMs: EVERY_MS });
+  sender.postMessage({ kind: "send", phase: name, turns: TURNS, blocks: BLOCKS });
   await done;
   stop();
   return { name, ms: Math.round(performance.now() - t0), ...reports.at(-1) };
@@ -66,5 +66,5 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     phases.push(await phase(name));
   }
   status("done");
-  globalThis.__viewerResult = { join, order, count: COUNT, everyMs: EVERY_MS, holdMs: HOLD_MS, phases, isolated: crossOriginIsolated };
+  globalThis.__viewerResult = { join, order, turns: TURNS, blocks: BLOCKS, holdMs: HOLD_MS, phases, isolated: crossOriginIsolated };
 })();

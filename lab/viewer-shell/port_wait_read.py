@@ -8,7 +8,7 @@ import statistics
 import sys
 
 JOINS = ("port", "page", "nested")
-FLOOR_MS = 0.5
+FLOOR_MS = 0.1
 
 
 def quantile(values: list[float], q: float) -> float:
@@ -17,7 +17,8 @@ def quantile(values: list[float], q: float) -> float:
 
 
 def cells(rows: list[dict]) -> tuple[dict, list[str]]:
-    """{(runtime, phase, kind, join): [one median a round]} and every visit that gave no rows or lost a message."""
+    """{(runtime, phase, kind, join): [one ms per turn a round, the median of its blocks]} and every visit with no result
+    or a block missing."""
     out: dict[tuple, list[float]] = {}
     misses = []
     for row in rows:
@@ -26,15 +27,16 @@ def cells(rows: list[dict]) -> tuple[dict, list[str]]:
         if not page:
             misses.append(f"{row['runtime']} round {row['round']} {row['join']}: {result if not isinstance(result, dict) else 'no page result'}")
             continue
+        per_block = page["turns"] / page["blocks"]
         for phase in page["phases"]:
             if phase["name"] == "warm":
                 continue
             for kind in ("ask", "frame"):
-                waits = [ms for k, _, ms, _ in phase["rows"] if k == kind]
-                if len(waits) != page["count"]:
-                    misses.append(f"{row['runtime']} round {row['round']} {row['join']} {phase['name']} {kind}: {len(waits)} of {page['count']}")
-                if waits:
-                    out.setdefault((row["runtime"], phase["name"], kind, row["join"]), []).append(statistics.median(waits))
+                blocks = phase["blocks"][kind]
+                if len(blocks) != page["blocks"]:
+                    misses.append(f"{row['runtime']} round {row['round']} {row['join']} {phase['name']} {kind}: {len(blocks)} of {page['blocks']} blocks")
+                if blocks:
+                    out.setdefault((row["runtime"], phase["name"], kind, row["join"]), []).append(statistics.median(blocks) / per_block)
     return out, misses
 
 
@@ -56,7 +58,7 @@ def read(rows: list[dict]) -> tuple[list[str], list[str]]:
         medians = {j: by.get((runtime, phase, kind, j)) for j in JOINS}
         shown = "  ".join(f"{j} {statistics.median(m):.3f} [{min(m):.3f}–{max(m):.3f}]" if m else f"{j} —" for j, m in medians.items())
         v = verdict(by, runtime, phase, kind)
-        lines.append(f"{runtime} {phase:8} {kind:5} ms: {shown}  port−page {v['excess']} noise {v['noise']} beyond {v['beyond']}")
+        lines.append(f"{runtime} {phase:8} {kind:5} ms a turn: {shown}  port−page {v['excess']} noise {v['noise']} beyond {v['beyond']}")
     return lines, misses
 
 
