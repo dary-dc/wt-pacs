@@ -25,3 +25,5 @@ recycleAtBytes RELEASE-GATHER-10
 refuseWebCodecs RELEASE-GATHER-10
 startOnNeed RELEASE-GATHER-10
 transportFileOnFailure RELEASE-GATHER-10
+--lab-get-port lab/htj2k-transports/run.mjs
+--lab-get-file lab/htj2k-transports/run.mjs
