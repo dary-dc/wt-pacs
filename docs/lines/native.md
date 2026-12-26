@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the gathers; threads on one frame; the Tauri stall); 12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (the switch client's loss after a make-before-break); 12-25 (the gathers; threads on one frame; the Tauri stall); 12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -20,6 +20,9 @@ measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
+* **The switch client's reconnect at a Wi-Fi loss** (12-26, `claude/switch-client-keep-on-lost`, draft PR into the release): a
+  kept old connection whose path stops routing is closed and its frames asked on the new one (`lab/switch-client/README.md`
+  §Run); review owed; owed: the emulator's reconnect arm rerun once `native-transport-change.yml` is on the branch.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
