@@ -71,7 +71,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes; the bounded one's
   trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
   Write-ahead (#904): rank, not buffer, by the requeue patch; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
-  At every gesture (#951): run and fixed 12-26 ([§11](../design/evidence/list-every-gesture.md)); owed: §7 cell 3, the WebSocket set.
+  At every gesture (#951): run and fixed 12-26 ([§11](../design/evidence/list-every-gesture.md)); owed: §7 cell 3, the WebSocket set; re-dial fixed: #1038 ([redials](../design/evidence/list-opening-redials.md)).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
@@ -126,11 +126,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
-* A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
+* A GET path in the product (`stacks.md` §5.5 on `claude/transport-design`).
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
-* Whether to post `apple-network-change.md` §6's question to WebKit or Apple; who wrote forum thread 795547's "No." (§6; a browser only).
+* Who wrote forum thread 795547's "No." (`apple-network-change.md` §6; a browser only).
 * The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: built and checked on loopback in headless
   Chromium only ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
 
