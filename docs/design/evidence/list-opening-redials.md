@@ -116,8 +116,8 @@ not counted. **Measured.**
 | R-before, the mutant, r150 | 20 | **4** (11.5–12.1 s) | 5 298 (5 104–5 463) |
 
 **Predictions.** (a) holds: no second dial with the repair in 159 visits, W's 60 a link (the proposal's bar) and R's 39. (b) holds: the mutants dialled twice in
-19 of 79, at both links. (c) holds: with the repair, one dial's first picture is within 1.2 % of A4's at r40 (median 1 906,
-`rows/bounded-second.jsonl`) and 2.2 % at r150 (5 323), W against A4. If the repair did nothing, 159 visits with none at the mutants'
+19 of 79, at both links. (c) holds: with the repair, one dial's first picture is within 1.4 % of A4's at r40 (median 1 906,
+`rows/bounded-second.jsonl`) and 1.7 % at r150 (5 323), W's 60 a link against A4. If the repair did nothing, 159 visits with none at the mutants'
 rate of 24 % has a chance of about 10⁻¹⁹ (derived, 0.76¹⁵⁹).
 
 **r150, corrected.** `list-with-a-bound.md` §8 found no second dial at r150; here the mutants dialled twice there 7 times
