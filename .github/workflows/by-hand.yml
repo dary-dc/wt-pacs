@@ -327,10 +327,10 @@ jobs:
           npm i -g "playwright@$PLAYWRIGHT_VERSION" >/dev/null
           npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium >/dev/null
           echo browser > /tmp/by-hand/phase
-          kept=$(sudo sh -c 'cat /var/lib/wt-pacs-reports/visits*.log 2>/dev/null' | wc -l)
+          kept=$(sudo sh -c 'cat /var/lib/wt-pacs-reports/visits*.log 2>/dev/null || :' | wc -l)
           NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey" --decoder htj2k | tee /tmp/browser.log
           NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey&client=ws" --decoder htj2k --client ws | tee -a /tmp/browser.log
-          [ "$(sudo sh -c 'cat /var/lib/wt-pacs-reports/visits*.log 2>/dev/null' | wc -l)" = "$kept" ]
+          [ "$(sudo sh -c 'cat /var/lib/wt-pacs-reports/visits*.log 2>/dev/null || :' | wc -l)" = "$kept" ]
 
       # One pinned core half filled by the load (A) against two cores, the load still on the first (B), interleaved; Chromium off both.
       - name: One core loaded against two, 300 frames, interleaved
