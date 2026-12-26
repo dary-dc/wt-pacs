@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 21:26 UTC
-heartbeat: 2026-12-26 21:29 UTC
+heartbeat: 2026-12-26 21:32 UTC
 by: a8V4Euhn
-outputs: (none yet)
+outputs: docs/queue/LIST-JUMP-BEGIN-CAUSE-REVIEW/findings.md; ready to merge: claude/list-jump-begin, 49b87d215 (PR 1031)
 
 ## Plan
 
@@ -20,3 +20,14 @@ Blind review of `claude/list-jump-begin` at `49b87d215` (PR 1031), §Reviews, ag
 2026-12-26 21:26 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Blind review of `claude/list-jump-begin` at `49b87d215` (draft PR 1031 into `claude/list-bounded`): no blocker.
+Each section's protocol was pushed before its first counted rows and left unedited; every figure in §2 and §3 recomputed from `jump-begin.jsonl` and `jump-begin-repair.jsonl` reproduces but one (m1: 76 for 77 ms).
+The new test passes 10 of 10 and fails on three mutants (the `continue` restored, the bound removed, the ask dropped). The repair is the simplest form, lab-levers only. Nothing outside the brief changed.
+Gate: not run whole (no `wasm-pack` in this container, not installed); `cargo test` with and without lab-levers green, comment budget ok; CI did not run on a PR into `claude/list-bounded`; the branch merges into it without conflict.
+Findings, none blocking (`docs/queue/LIST-JUMP-BEGIN-CAUSE-REVIEW/findings.md`): M1, today's product (A4) still holds a jump up to 0.8 s at r150 in a fill frame's stream open. The page leaves it to the list's bound, which is still a lab lever, so if LIST-UNDER-CUBIC ends "not in", it should append the fix row. m2, the README lacks §3's run command. m3, `list-small-jump.md`'s "so not the list's" was dropped where it should have been corrected. m4, PR 1031 carries PR 1027's commits.
+No line doc changed: the transport line doc is on the reviewed branch, which this row does not push to.
+
+For the owner, in plain words: the diagnosis and the fix check out. On the slow test link, your jump request reached the server on time and then waited there. The test server's fix starts the image as soon as the request arrives. Today's server has a second wait of its own, which goes away only if the proposed design ships. If it doesn't, that wait needs its own fix.
+
+ready to merge: claude/list-jump-begin, 49b87d215
