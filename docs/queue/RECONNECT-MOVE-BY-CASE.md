@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 05:10 UTC
-heartbeat: 2026-12-26 07:48 UTC
+heartbeat: 2026-12-26 08:00 UTC
 by: USYqsSDd
-outputs: claude/reconnect-move-by-case 773c7936c, PR 968
+outputs: claude/reconnect-move-by-case, PR 968
 
 ## Plan
 
@@ -22,6 +22,7 @@ Checked by: the harness's tests (each kind's step, the reader), a mutant each; t
 
 ## Resume
 
+2026-12-26 08:00 UTC: §9 results pushed (see git log). Next: append fix rows + reviews to docs/queue-measure-2026-12-22.md on claude/work-ledger (switch-client idle close with no re-dial; the page failing frames at a silent Wi-Fi), line doc, line-doc size on a scratch merge, result, done.
 2026-12-26 07:48 UTC: silent still running in counted run 51906920666 (its failed tries take 120 s each). Next: its rows, §9, fix rows.
 2026-12-26 07:18 UTC: counted rows of lost, back, both, port pushed 3a4fd62fc; silent still running. Seen: back in a fill the move is 0.2 s shorter (the reconnect resends the frame in flight); both down 5 s in a fill the move is 0.4 s longer. Next: silent's rows, §9, fix rows.
 2026-12-26 07:07 UTC: counted run 51906920666: port, back, both done; lost and silent running. Next: copy artifacts, read, §9.
