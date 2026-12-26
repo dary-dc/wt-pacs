@@ -124,6 +124,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   cell later (**measured**, 2026-12-22, [`../client/evidence/far-jump-two-modes.md`](../client/evidence/far-jump-two-modes.md)).
   *Theory from the specifications (2026-12-25):* on a phone's links the queue and a fall of the rate part the
   controllers more than random loss, which the radio's own retransmission keeps rare ([`controllers.md`](controllers.md)).
+  *Theory, the links against the needs (2026-12-26):* a policer and the radio's sleep after a quiet read are the two cases
+  the loss mix leaves out; no controller of six has the five properties the needs ask for ([`links-and-needs.md`](links-and-needs.md)).
   *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
   phone round's rule. *Evidence:* [`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md),
   [`transport-conclusions.md`](transport-conclusions.md) §1, §9 item 2; a real-link protocol on
