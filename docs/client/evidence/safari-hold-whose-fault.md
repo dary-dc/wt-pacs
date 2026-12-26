@@ -198,3 +198,94 @@ process logged; **prompt**, every step within 2 s and the last screenshot in ste
 unchanged on its first and last pairs. Runtimes: the oldest and newest of each line the images hold (iOS 18.5 and 18.6
 on `macos-15`; 26.0.1 and 26.5 on `macos-26`), each line its own job. *Amended again before its second run*: the first (run 51994213325) stopped after its first round on iOS 18.5, as `ios.sh` read a page report after a three.js round, which sends none (fixed); its `macos-26` runner held 26.2, 26.4.1 and 26.5 only, so 26.2 replaces 26.0.1. `ios_summary_test.py`: 10 claims, 10 mutants each
 caught.
+
+### 5.3 Result on the iOS simulators, runs 51994213325 and 51995717425
+
+Rig `370a8c4c2` (amended at `6c0c39068`, then `370a8c4c2`), 2026-12-26 19:20–20:35 UTC; `macos-15` with Xcode 16.4,
+`macos-26` with Xcode 26.6; iPhone 16 Pro (iOS 18) and iPhone 17 Pro (iOS 26) simulators. *Measured*, rows
+[`lab/safari-hold-whose-fault/rows/run-3/`, `run-4/`](../../../lab/safari-hold-whose-fault/rows/run-4/), each
+runtime's `summary.txt`; every screenshot kept for iOS 18.5, the last of each round for the others.
+
+| runtime | `smallest` | `three` |
+|---|---|---|
+| iOS 18.5 | **does not hold**, 3 of 3: every step answered within 0.02 s of its send, step 7's violet on screen | **does not hold**, 3 of 3: the worker's half moving early and late |
+| iOS 18.6 | **does not hold**, 3 of 3: within 0.02 s | **does not hold**, 3 of 3 |
+| iOS 26.2 | 1 round read: answered within 0.02 s, shown; then the simulator shut down ("Unable to lookup in current state: Shutdown") | void |
+| iOS 26.5 | 2 rounds read (one a run): within 0.02 s, shown; the simulator shut down after the first three.js round | 1 round read: moving |
+
+* **No simulator held in any of the 19 rounds read on four runtimes (16 in run 51995717425, the rest in the two before it), and no log named a failed flush or an unresponsive GPU
+  process**, though each simulator ran WebKit's GPU process (its launch is in every round's log). By the pre-registered
+  rule iOS 18.5 and 18.6 do not hold; 26.2 and 26.5 are *unclear* (fewer than 2 rounds a run).
+* The screen was read, not only the page: in every `smallest` round read the simulator's own screenshot showed step 7's
+  violet at the end.
+* *Not read*: why the iOS 26 simulators shut down mid-run (once a three.js round or a Safari ended); an iPhone's GPU
+  (the simulator draws through the Mac's, here a virtual one). So the simulators say only that iOS WebKit, as simulated,
+  does not take the held path on these machines; they do not say an iPhone is spared.
+
+## 6. A report ready to file (not filed: the owner's)
+
+**Title**: A dedicated worker's WebGL2 `OffscreenCanvas`, transferred from a `<canvas>`, stalls the worker for 15 s at
+its third frame; the GPU process is then killed as unresponsive and the context lost.
+
+**Component**: Canvas (or WebGL). **Versions**: Safari 27.2 (20625.2.8.18.4 on macOS 15.8.3; 21625.2.8.18.4 on macOS
+26.7.3), arm64 virtual machines (GitHub-hosted runners, virtual GPU). Not reproduced in Safari Technology Preview 27.0
+(21627.1.9.19.2) on macOS 26.7.3, in the iOS 18.5 and 18.6 simulators, or in Chrome 159.
+
+**Steps**: open `smallest.html` (below, with `smallest-worker.js` beside it, any static server, no special headers) and
+press *run*: the worker clears the canvas in a new colour on each of eight messages, the first, then seven 500 ms apart.
+
+**Expected**: each message answered at once, the canvas showing each colour.
+
+**Actual**: the first two answered at once; the third answered about 14.5 s after it was sent, the rest queued behind
+it; a `webglcontextlost` event on the `OffscreenCanvas`. 5 of 5 rounds on two machines.
+
+**Log** (`log show`, each held round):
+
+```
+com.apple.WebKit.WebContent [com.apple.WebKit:RemoteLayerBuffers] RemoteGraphicsContextProxy::sendSync - failed, name:RemoteImageBuffer_FlushContextSync, error:FailedToAcquireReplyBufferSpan
+Safari [com.apple.WebKit:Process] GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID … became unresponsive, terminating it
+Safari [com.apple.WebKit:Process] GPUProcessProxy::gpuProcessExited: reason=Unresponsive
+```
+
+**Stack** of the worker's thread during the stall (`spindump`), while the GPU process's "RemoteGraphicsContextGL work
+queue" and "RemoteRenderingBackend work queue" threads sit idle in `semaphore_wait_trap`:
+
+```
+WebCore::WorkerDedicatedRunLoop::Task::performTask
+WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0
+WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(SurfaceBuffer)
+WebKit::RemoteImageBufferProxy::flushDrawingContext()
+semaphore_timedwait_trap  (blocked by semaphore owned by com.apple.WebKit.GPU)
+```
+
+**Also**: three.js r188's own `webgl_worker_offscreencanvas.html`, unmodified, stalls the same way in the same frame
+(6 of 6 rounds). Transferring each frame as an `ImageBitmap` to a `bitmaprenderer` context does not stall
+(`where-safari-holds-the-asks.md` §10, §17).
+
+**Attach**: `smallest.html`, `smallest-worker.js` (lab/safari-hold-whose-fault/, 45 lines together), one round's log and
+`spindump` from run 51989198761's artifacts.
+
+**The page for a borrowed browser**: small enough, two static files with no header needed and the reply times printed
+on the page, to open by a link on any browser.
+
+## 7. For the owner
+
+**Verdict, with its scope.** The hold is WebKit's, not ours. On Safari 27.2, on both macOS runner images, a page with
+no line of our code, served with no header of ours, holds exactly as our viewer does: a worker clearing a transferred
+WebGL2 canvas stalls about 15 s at its third frame, in the same WebKit call, until Safari kills its GPU process; so does
+three.js's own unmodified example, which paints in the worker's animation frame. Painting outside an animation frame,
+our textures, our fences, our headers and `beat.js` are all absent from those pages, so none of them is the cause
+(§4). Safari Technology Preview 27.0, a newer WebKit, held in no round, our own stand-in's included, which suggests
+WebKit has already changed this after Safari 27.2 (*derived*: the change itself was not found here) (§5.1). The iOS 18.5
+and 18.6 simulators do not hold; the iOS 26 simulators held in none of the few rounds they ran before shutting down
+(§5.3). All of it on virtual machines with a virtual GPU; no real Mac or iPhone.
+
+**In plain words.** We asked whether we were doing something wrong. We are not: the smallest page anyone could write
+for this, and the most used 3D library's own example, freeze Safari the same way ours does. The freeze looks fixed in
+Apple's preview build, which means a future Safari will probably not need a way round it, but today's Safari 27.2 does.
+So PR 796's hand-off is a way round a WebKit fault, not a correction of ours; whether it is the best documented way is
+the other open question's (the documented ways' page), and whether it is needed at all on an iPhone is still unmeasured:
+the simulators did not freeze, but they draw through the Mac's GPU, not an iPhone's.
+
+**The owner's**: whether to file §6's report (with the two files and one round's log and stack attached); whether PR
+796 is merged as a way round until a fixed Safari ships.
