@@ -4,7 +4,7 @@ name: link-ring-lean
 
 on:
   push:
-    branches: [claude/link-ring-lean]
+    branches: [claude/link-ring-lean, claude/link-ring-lean-16k]
     paths-ignore: ['docs/**']
 
 permissions:
@@ -61,7 +61,7 @@ jobs:
       IMAGE: system-images;android-36;google_apis;x86_64
       GRADLE_DIST: gradle-8.14.3
       SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
-      NDK_VERSION: 27.1.12297006
+      NDK_VERSION: 28.2.13676358
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
