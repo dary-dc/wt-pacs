@@ -19,8 +19,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
 their minors. Its review's fixes (12-26): the summary's computer clause, the carrier's refused-write test, two wordings.
 
-* **A rewrite with a QUIC library we choose** (2026-12-26): [`rewrite-with-chosen-quic.md`](../app/evidence/rewrite-with-chosen-quic.md);
-  read; its review next; two trials owed.
+* **A rewrite with a QUIC library we choose** (2026-12-26): [`rewrite-with-chosen-quic.md`](../app/evidence/rewrite-with-chosen-quic.md)
+  (PR 1008); its WebTransport trial held, [`chosen-quic-webtransport.md`](../app/evidence/chosen-quic-webtransport.md) (PR 1014); `wt-pacs/1` owed.
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
 * **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md); read, not run;

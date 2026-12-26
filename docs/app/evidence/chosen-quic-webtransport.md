@@ -63,6 +63,57 @@ reads (it accepts one bidirectional stream a session, `server/src/transport/serv
 after QUIC's 30 s; the app now opens one per session. A
 loopback JVM is not a phone: nothing of it enters the verdict.
 
-## Results
+## Results, 2026-12-26 (measured, behaviour only)
 
-*To be written from the run's artifact.*
+Run 51989315224 at `c7e52f8b2`, after the protocol's commit `cfed45664`; the raw rows in
+[`chosen-quic-webtransport/`](chosen-quic-webtransport/) (`android/`, `ios/`: each visit's record, `verdict.jsonl`,
+`order.txt`, `mutants.txt`, the server's log). Run 51988448274 at `19ef16602` stopped before any visit: the macOS runner
+lacked GNU `sha256sum` for the server's patched crates (`scripts/patch_crate.sh`), added as the other macOS jobs do.
+
+| | Android 16 emulator (API 36, x86_64) | iOS 26.5 simulator (Xcode 26.6, iPhone 16) |
+| --- | --- | --- |
+| Sessions opened, fill and asks | 6 of 6, plus the change arm's | 6 of 6 |
+| Frames exact (SHA-256 against the `.sbnd`) | 56 of 56 in each of 7 visits | 56 of 56 in each of 6 visits |
+| Refusals, failures, a frame twice | none | none |
+| Wrong pin | refused 3 of 3: "invalid peer certificate: UnknownIssuer" | refused 3 of 3, the same words |
+| The change | the default network moved (100 to 101, Wi-Fi off); frames 28–55 came on **the same session**, no re-dial | not run (the brief: emulator only) |
+| The verdict's own check | frame 0's digest altered in `1-fill`: exit 1, that visit `wrong: [0]` | the same |
+
+Every prediction held (1 to 4). The 56 codestreams total 67 812 443 bytes, over six times the 10 MB unread cap, and no
+fill stopped: reading each stream as it is accepted is enough (*measured*, both systems). Prediction 5: the move was carried
+by quinn without a rebind; the emulator's two networks both leave through its own NAT to the runner, so whether the
+server saw a new address is not shown, and a phone's move between two real networks is not tested by it (*scope*).
+
+**What was written, and what for** (580 lines, none of it Rust): the session, `Visit.swift` (129) and `Visit.kt` with
+`Arms.kt` (164): one control stream, FoD framing, envelope check, digest; the app shells, `App.swift` and
+`MainActivity.kt` (41); the build, `ios/build.sh` and three Gradle files (65): `swiftc` over the package's generated Swift
+and its prebuilt simulator library, Gradle over Maven's AAR; the runner, `serve.sh`, `run-android.sh`, `run-ios.sh` and
+`verdict.py` (181).
+
+**Worked around:** none in the library. Ours: a second control stream per session was the pilot's defect (above). The
+Swift package has no Xcode project; `swiftc` with the XCFramework slice's headers was enough. Kotlin 2.5.0 is needed (the
+library: "consumers compile with Kotlin 2.4 or newer"); the repository's other Android trials pin 2.2.21.
+
+**The library's defects met:** none that changed a frame. Seen: the first session of each run, and the change arm's,
+ended at the server as "connection lost: closed", without the app's close code (2 of 7 on Android, 1 of 6 on iOS; the
+rest "closed by peer: done (code 0)"); our server logs both at INFO, a normal end ([`../../WIRE.md`](../../WIRE.md)
+§FoD messages). One compiler warning in the generated Swift (an escaped `protocol`).
+
+**What the app holds:** the Android debug APK 12 623 161 bytes, of which `libweb_transport_ffi.so` 10 786 864 and
+JNA's `libjnidispatch.so` 126 912 (x86_64 only); the iOS simulator app 13 180 KiB, its executable 13 487 136 bytes
+(unstripped). Sizes of debug and simulator builds, not of a shipped app.
+
+**Verdict, viability only:** `web-transport-ffi` 0.4.0, as published, opens our server's WebTransport unchanged on both
+systems, refuses a wrong pin, carries a 56-frame series exact by a fill and by asks, and on the emulator kept its session
+across the default network's change. Scope: one emulator image and one simulator runtime on GitHub's runners, loopback
+or the emulator's NAT, one series, three rounds, behaviour only; no phone, no time, no real network move, and a library
+one day old on Maven with one version (the review's m1), so its upkeep is not shown.
+
+## In plain words, for the owner
+
+A library someone else maintains can be our phone apps' whole connection to the server, with nothing changed on the
+server: on an Android emulator and an iPhone simulator, tiny apps using it fetched every picture of the test series
+correctly, every time, and refused a server with the wrong certificate. When the emulator's Wi-Fi was turned off midway, the
+connection carried on by itself. That makes the "complete rewrite" route possible without our Rust in the app. It does not
+yet show how it behaves on a real phone moving between real networks, how fast it is, or whether the library, one day old
+in its Android form, will be kept up.

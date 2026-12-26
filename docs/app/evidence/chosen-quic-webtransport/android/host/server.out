@@ -1,0 +1,35 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=584574101b30ca60e7a7a3e1a0d685630a8bb22d8dd4c20fc0226c4dc60b2407
+series=demo/dbts_a1.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-26T18:33:49.188157Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-26T18:33:59.932685Z  INFO series_server::transport::pipeline: session reads hits=1 misses=55 miss_rate=0.9821428571428571 fill_hits=1 fill_misses=55 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-26T18:33:59.932720Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=15158 cwnd=253091 sent=58632 lost=10771 congestion_events=68 datagrams_tx=58632 sendmsg=8336
+2026-12-26T18:33:59.932728Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-26T18:34:03.927525Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+2026-12-26T18:34:13.872577Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=56 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T18:34:13.872613Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=18565 cwnd=322764 sent=48061 lost=216 congestion_events=8 datagrams_tx=48061 sendmsg=11141
+2026-12-26T18:34:13.872619Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-26T18:34:24.375551Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=56 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T18:34:24.375600Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=6231 cwnd=84504 sent=47806 lost=3 congestion_events=1 datagrams_tx=47806 sendmsg=12199
+2026-12-26T18:34:24.375610Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-26T18:34:28.063628Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+2026-12-26T18:34:38.316067Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T18:34:38.316115Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=18328 cwnd=230887 sent=47973 lost=160 congestion_events=8 datagrams_tx=47973 sendmsg=11548
+2026-12-26T18:34:38.316124Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-26T18:34:48.537881Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-26T18:34:48.537919Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=15259 cwnd=214627 sent=47829 lost=7 congestion_events=1 datagrams_tx=47829 sendmsg=11910
+2026-12-26T18:34:48.537925Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-26T18:34:52.629348Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+2026-12-26T18:35:03.150838Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=56 tile_misses=0 named=4 in_flight=0 ring=false fills=0
+2026-12-26T18:35:03.150885Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=11101 cwnd=165191 sent=48254 lost=449 congestion_events=28 datagrams_tx=48254 sendmsg=8331
+2026-12-26T18:35:03.150894Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-26T18:35:14.953821Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=2
+2026-12-26T18:35:14.953869Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1182 cwnd=208690 sent=51300 lost=3477 congestion_events=71 datagrams_tx=51301 sendmsg=7967
+2026-12-26T18:35:14.953879Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-26T18:35:34.152455Z  INFO series_server: shutdown signal received

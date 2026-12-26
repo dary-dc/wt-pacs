@@ -1,0 +1,1 @@
+{"failures":[],"frames":{},"sessions":[{"opened":false,"error":"Connect(\"connection error: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer\")"}],"events":[],"arm":"wrong-pin","refusals":[]}
