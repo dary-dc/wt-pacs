@@ -4,9 +4,9 @@
 # the device itself.
 #   lab/link-total-cost/android.sh KIT ABI   adb on PATH; KIT: kit.sh's, ABI: x86_64 or aarch64, the device's;
 #   ROUNDS= (5); BYTES= a visit's (1 GiB); ARMS=; CONGESTION= the server's controller (bbr); CONGESTION_ROUNDS= (0):
-#   then `port` with the server's controller
-#   `bbr` and `bbr-bound`, interleaved, into OUT/congestion/ (docs/native/evidence/asked-frame-steps.md);
-#   BUDGET_S= (none): no visit starts that the longest so far would carry past it.
+#   then `port` with the server's controller each of CONGESTION_ARMS (`bbr bbr-bound`), interleaved, into
+#   OUT/congestion/ (docs/native/evidence/asked-frame-steps.md); BUDGET_S= (none): no visit starts that the longest so far
+#   would carry past it.
 # Run again with the same OUT, it keeps the visits done and does the rest: docs/app/evidence/link-total-cost.md §The S23 sitting.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -17,6 +17,7 @@ ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared jo
 BUDGET_S=${BUDGET_S:-} START=$SECONDS LONGEST=0 RUN=$(date +%s)
 (cd "$KIT" && sha256sum -c --quiet SHA256SUMS)
 openssl x509 -in "$C/cert.pem" -noout -checkend 0 >/dev/null || { echo "the kit's certificate has expired: a new kit" >&2; exit 2; }
+CONGESTION_ARMS=${CONGESTION_ARMS:-bbr bbr-bound}
 PKG=net.wtpacs.viewershell DIR=/data/local/tmp/link-total-cost RELAY=ws://127.0.0.1:47100/ DEADLINE=900 SEED=20261225
 
 WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\([a-z][a-z0-9_]*(\.[a-z0-9_]+)+' | head -1 | tr -d '(')
@@ -166,7 +167,8 @@ for round in $(seq "$ROUNDS"); do
 done
 for round in $(seq "$CONGESTION_ROUNDS"); do
   for decode in 0 1; do
-    ORDER=$(order "$((SEED + 100 + round))" "$decode" bbr bbr-bound)
+    # shellcheck disable=SC2086
+    ORDER=$(order "$((SEED + 100 + round))" "$decode" $CONGESTION_ARMS)
     for cc in $ORDER; do
       dir="$OUT/congestion/$round-port-$cc-d$decode"
       adb shell pkill -x series-server; wait "${HELD[0]}" 2>/dev/null || true
@@ -174,6 +176,7 @@ for round in $(seq "$CONGESTION_ROUNDS"); do
       HELD[0]=$SERVER
       CONGESTION=$cc visit "$round" port "$decode" "$dir"
       adb exec-out "cat $DIR/path-ab.jsonl; rm $DIR/path-ab.jsonl" | gzip >"$dir/path.jsonl.gz"
+      adb shell cat "$DIR/server.out" >"$dir/server.out" || true
     done
   done
 done

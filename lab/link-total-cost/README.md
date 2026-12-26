@@ -15,6 +15,7 @@ python3 -I lab/link-total-cost/losses.py OUT > losses.jsonl 2> losses-verdict.js
 CONGESTION_ROUNDS=5 lab/link-total-cost/android.sh KIT x86_64   # then `port` under the server's bbr and bbr-bound, OUT/congestion/
 ROUNDS=2 BUDGET_S=1380 OUT=phone lab/link-total-cost/android.sh kit aarch64   # the S23 sitting; again to resume
 python3 -I lab/link-total-cost/table.py OUT SERIES.sbnd                  # the verdict table and the pass bar
+CONGESTION_ARMS="bbr bbr-bound cubic-restart" ROUNDS=0 CONGESTION_ROUNDS=5 lab/link-total-cost/android.sh KIT x86_64   # those controllers only
 python3 -B lab/link-total-cost/read_test.py && python3 -B lab/link-total-cost/wakes_test.py && python3 -B lab/link-total-cost/losses_test.py && python3 -B lab/link-total-cost/table_test.py
 ```
 
