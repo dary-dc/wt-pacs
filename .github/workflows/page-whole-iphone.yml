@@ -23,6 +23,8 @@ env:
   RUST_VERSION: 1.97.0
   # "[setup]" in the commit's message: one round, a setup run.
   ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '3' }}
+  # "[return]" in the commit's message: only the return, the parent's relay and this one interleaved.
+  RETURN_ONLY: ${{ contains(github.event.head_commit.message, '[return]') }}
   CARGO_TERM_COLOR: never
 
 jobs:
@@ -78,6 +80,16 @@ jobs:
           cargo build -q --release --no-default-features -p series-server
           (cd lab && IPHONEOS_DEPLOYMENT_TARGET=17.0 cargo rustc -q --release -p loopback-relay --lib --target aarch64-apple-ios-sim --crate-type staticlib)
           echo "LIB=$PWD/target/aarch64-apple-ios-sim/release" >> "$GITHUB_ENV"
+          if [[ $RETURN_ONLY == true ]]; then
+            mkdir -p out/arms/fix out/arms/parent && cp target/aarch64-apple-ios-sim/release/libloopback_relay.a out/arms/fix/
+            # The parent: this relay with the connection's loss taken out of the page's session, the only change.
+            F=lab/loopback-relay/src/lib.rs
+            sed -i 's|^        lost = connection.closed() => .*$||' "$F"
+            git diff --stat -- "$F" | grep -q '1 file changed' || { echo "the parent's edit did not apply"; exit 1; }
+            (cd lab && IPHONEOS_DEPLOYMENT_TARGET=17.0 cargo rustc -q --release -p loopback-relay --lib --target aarch64-apple-ios-sim --crate-type staticlib)
+            cp target/aarch64-apple-ios-sim/release/libloopback_relay.a out/arms/parent/
+            git checkout -- "$F"
+          fi
           echo "OPENSSL=$(brew --prefix openssl@3)/bin/openssl" >> "$GITHUB_ENV"
       - name: The page's transports
         run: bash client/transport/ts/build.sh --product
@@ -85,9 +97,18 @@ jobs:
           mkdir -p out
           { xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/device.txt
       - name: The app's visits
+        if: env.RETURN_ONLY != 'true'
         run: OUT=out/app lab/page-whole/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$RUNTIME"
+      - name: The return, the parent's relay and this one interleaved in a seeded order
+        if: env.RETURN_ONLY == 'true'
+        run: |
+          for round in $(seq "$ROUNDS"); do
+            for arm in $(python3 -I -c "import random, sys; print(*random.Random(20261227 + int(sys.argv[1])).sample(['parent', 'fix'], 2))" "$round"); do
+              LIB="$PWD/out/arms/$arm" VISITS=return OUT="out/return-$round-$arm" lab/page-whole/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$RUNTIME"
+            done
+          done
       - name: "Mutant: the key left out of the page's ws_url"
-        if: always()
+        if: always() && env.RETURN_ONLY != 'true'
         run: |
           F=lab/page-whole/ios/App.swift
           git checkout -- "$F"
