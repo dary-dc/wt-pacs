@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 07:16 UTC
-heartbeat: 2026-12-26 08:04 UTC
+heartbeat: 2026-12-26 08:20 UTC
 by: ArATyjHw
-outputs: claude/page-whole-iphone 611e3e8e1, draft PR 974
+outputs: claude/page-whole-iphone 0609db250, draft PR 974 into claude/page-whole-android; appended PAGE-WHOLE-IPHONE-RETURN-FIX and its review
 
 ## Plan
 
@@ -29,3 +29,11 @@ or memory: listed as owed. Checked by the visits' exact flags and the mutant; th
 2026-12-26 07:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Built page-kept-whole.md §6 step 6 as lab code (claude/page-whole-iphone 0609db250, draft PR 974 into claude/page-whole-android); page docs/app/evidence/page-whole-iphone.md, protocol pushed at 1cd548f7f before the counted run.
+The library as it is: lab/loopback-relay built for aarch64-apple-ios-sim as a static library with one edit, `mod ios;` under its cfg, and ios.rs, a C entry of the same three calls as android.rs; Swift linked it with no extra flag.
+Simulator (iOS 26.2, Xcode 16.4, macos-15, run 51917097087 at 611e3e8e1, 3 rounds, behaviour only): fill 56/56 exact 3 of 3, on demand exact, with UDP dropped (pf) each session went over the server's WebSocket after the 1 s deadline, exact; first picture median 2593 vs 2175 ms passing (interleaved, the simulator's, not a phone's); the relay's door 403/403 to curl without and with a wrong key; mutant (key left out of ws_url) drew nothing, six 403s.
+Found: the return after 60 s away pays a re-dial at the first ask (467-691 ms vs 100-410), the QUIC having died while the simulator suspended the app, as on Android: appended PAGE-WHOLE-IPHONE-RETURN-FIX (merge PAGE-WHOLE-RETURN-FIX's shared change and check iOS) and its review.
+Counts: shared Rust 370 (Android's 368 + the module line); ios.rs 39 vs ~20; App.swift 88 vs ~70 (1.26 x, just past the 1.25 set): the scheme 33 (est. ~50), monitor and C calls 19, key and transport file 17 and the app's entry 19 not estimated; the page 0.
+Verdict: one Rust library serves both systems; Swift slightly over the estimate, by parts the estimate left out. iOS's own: the scheme in place of a page server and cookie, a network named by the shell (iOS gives no handle), the relay started on the monitor's first path.
+Limits: one simulator runtime, loopback only; owed to an iPhone: a real network change, a phone's suspension, memory, any time; no real certificate; step 1 not built. Gate: --quick --no-browser --parts lab,native OK (ledger gate.log); product part and browser not run here; CI's gate did not run on PR 974.
