@@ -1,0 +1,1 @@
+{"wrong":"rejected: Opening handshake failed.","right":"ready","wss":"error"}

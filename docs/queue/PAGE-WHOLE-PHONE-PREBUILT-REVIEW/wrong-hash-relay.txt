@@ -1,0 +1,7 @@
+== wrong: open close 1006 messages 0 
+session 1 opened, opening ask none
+session 1 QUIC refused: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+session 1 ended: the server's TLS over TCP: invalid peer certificate: UnknownIssuer
+== right: open still open after 8 s, messages 0 
+session 1 opened, opening ask none
+session 1 ended: WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake
