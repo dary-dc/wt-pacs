@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 06:08 UTC
-heartbeat: 2026-12-26 06:10 UTC
+heartbeat: 2026-12-26 06:11 UTC
 by: wgo4A52V
-outputs: (none yet)
+outputs: claude/controller-tests, 624044379, PR 964 (reviewed, ready to merge)
 
 ## Plan
 
@@ -20,3 +20,10 @@ or fix rows.
 2026-12-26 06:08 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-26: ready to merge: claude/controller-tests, 624044379 (draft PR 964 into `claude/release-v0`). No blocker. Findings: `docs/queue/CONTROLLER-TESTS-FIX-REVIEW/findings.md`.
+B1 closed: the summary divides sent bytes by the frames the view needed (the window, plus frame 0 in a jump), the same for both arms. Rerun, it matches both committed summaries byte for byte. An independent recompute from the rows gives the same figures: B sent 1.07–1.73× C's bytes behind 100 ms queues, C 1.17–1.19× B's behind 725 ms, and 1.81× on DEEP18. The fix's three mutants were redone and each was caught.
+B2 closed: K0's prediction was pushed at 05:33:32, before its first row at 05:41:56. The fill recomputes to 39.9–43.5 Mbit/s, inside the predicted 30–46. The 0.1 % tie and the ×7.6 are restated as bounds at that ceiling.
+Nothing outside the brief changed. CI is green on 624044379. A scratch merge onto release-v0 has no conflict, the same 3 links as before, and the line docs are within size.
+Minors m6–m9 go to the gathering row: two mutants survive in the new code, the K0 rows were pushed with the verdict, the progress label was renamed, and the ceiling was read across two containers.
+For the owner: the corrected page now compares both controllers against the same need. It also says plainly that this test machine tops out near 41 Mbit/s, so the fast-link comparisons are limits, not results. It can merge.
