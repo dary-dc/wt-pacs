@@ -2,8 +2,7 @@
  * Each copy a frame takes past the socket, timed against a plain copy of the same bytes, every arm on each frame in a
  * seeded order; the decode, the hash and the upload are the product's own code. docs/app/evidence/copies-socket-to-screen.md
  */
-import { built } from "/client/decode/wasm-glue.js";
-import { instantiate } from "/client/decode/wasm-glue.js";
+import { built, instantiate } from "/client/decode/wasm-glue.js";
 import { frameBuffer } from "/client/decode/frame-buffer.js";
 import { hasher } from "/client/decode/xxh3.js";
 

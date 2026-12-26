@@ -126,6 +126,7 @@ memory-control proposal quotes it, `proposals/memory-control/mappable.md`, `WebA
 | --- | --- | --- | --- |
 | Multiple memories | "Phase 5 - The Feature is Standardized", in Wasm 3.0 (`WebAssembly/proposals` `finished-proposals.md` at `d53053c70666`) | Chrome 120, Firefox 125, Safari none (`WebAssembly/website` `features.json` at `3d28b947a988`) | no: a second memory is still one the engine made; the bytes from the link are a JavaScript buffer, not a memory |
 | Memory control (`maplength`, `memory.map`, `virtual` mode) | "Phase 1 - Feature Proposal (CG)" (`WebAssembly/proposals` `README.md`); its motivation names this case: "getting data from Web APIs into WebAssembly memory often requires copying through an intermediate buffer, instead of writing data into memory directly", WebTransport cited (`Overview.md`) | none | yes, if a link's bytes could be mapped into the decoder's memory; it says "Sub-proposals are expected to change, merge, and/or disappear before moving to phase 2" |
+| BYOB (and friends) for WebAssembly.Memory, memory control's sub-proposal (`proposals/memory-control/byob.md`) | with its parent, "Phase 1 - Feature Proposal (CG)"; the parent's `Overview.md`: "This would enable various Web APIs like `fetch`, `Blob`, and OPFS to write directly into WebAssembly memory without intermediate copies", on **shared** memories only (as the review read it at `62fac131de7e`; not re-read here) | none | yes for the page's own WebTransport, with a shared decoder memory: its BYOB read would land in the decoder's memory, D gone; today the engine refuses it (§Results, probes) |
 | A `WebAssembly.Memory` over a given buffer | none: the constructor takes none; the proposal notes "Multiple ArrayBuffers cannot alias the same backing store unless a SharedArrayBuffer is being used" (`Overview.md`) | none | yes, the same |
 | A shared memory (`shared: true`) the link writes into | standard; needs cross-origin isolation | both | **no for the app's shared memory**: Android's `SharedArrayBuffer` is made by the app's library, not by the engine as a memory; **no for the page's WebTransport**: a BYOB read cannot take a view of WebAssembly memory (§Results, probes) |
 | Decoding outside the page (the app's native decoder) | ours to build | — | D goes and the coded copies with it, but the **decoded** pixels then cross the link: 3.37 × the bytes of every coded copy saved (*derived*), and a second decoder to keep, against the route's one decoder |
@@ -186,38 +187,72 @@ floor.
 * **P3 refuted**, narrowly: `clone` 2.14 × `copy-out`.
 * **P4 holds**: `upload-wasm` 0.99 × `upload`.
 * **P5 split**: no copy as a copy shows (D 1.1 %, the plain copy out 2.7 %, the hash's copies 1.4 %, the upload's floor
-  3.1 %); **the fresh frame buffer of row 12 shows**: 1.09 s a coded GiB over the plain copy, 12 % of the decode.
+  3.1 %); **the fresh frame buffer of row 12 shows**: 1.09 s a coded GiB over the plain copy, 12 % of the decode. P5
+  weighed only the rule's first clause; by its second, rows 6 and 12 show (next section).
+
+## The rule's second clause: what is on the wait for a frame painted at once
+
+*Added 2026-12-26, after the review found the verdict weighed the 5 % clause alone; no new run, the rule as
+pre-registered.* A step is on the wait when it runs between the frame's bytes reaching the transport and its picture
+reaching the paint, in line, not beside it (*source*, the client at `aa62b4f8d`, read at the lines given). Times are
+*derived* from the committed rows: each arm's milliseconds a frame, each round's median over its 56 frames, the median of
+the 5 rounds and their range, beside the decode's 10.553 ms (10.547–10.695) on the same runner. One runner's
+milliseconds, a ratio's ground only, never a phone's wait.
+
+| # | on the wait, read at | ms a frame (range) | % of the decode | removable by us | action |
+| --- | --- | --- | --- | --- | --- |
+| 1–5 | yes: before the bytes reach script | not timed here | — | no; the link's floor is the shared memory, reached (§4) | none of ours |
+| 6 | yes: `downloader.js:230`, in `dispatch`, before the post to the decoder at `:231-234`, for every frame not yet in the cache | 0.478 (0.473–0.492) | 4.5 | yes: the decoder hands the wire buffer back after posting the picture (`decoder.js:67-69`, `downloader.js:858`), so the cache's copy can be taken there, off the wait | **queued**, second by gain: the cache's copy taken once the picture is posted (`claude/cache-copy-off-wait`) |
+| 9 | yes: `htj2k.js:57`, before the decode | 0.105 (0.100–0.155) | 1.0 | no: an engine's only (§3) | none of ours |
+| 10–11 | yes: the decode | 10.553 | 100 | no | — |
+| 12 | yes: `htj2k.js:71-72`, before the check and the post (`decoder.js:65-67`) | 1.505 (1.465–1.557): the fresh buffer 1.205, the copy 0.275 (*derived*: the paired median over 280 frames of `copy-out` − `copy-kept`, and `copy-kept`) | 14.3: 11.4 and 2.6 | the buffer: yes, once a frame is let go; the copy: no, since every exact frame the view is given goes into the store (`client/view/controller.js:187`) and the decoder's memory is the next decode's | the buffer: **queued**, first by gain: when reusing a frame's buffer helps a reader (`frame-memory-ownership.md`, extended on `claude/frame-buffer-reuse`); the copy: none |
+| 13, its copies | yes: `decoder.js:33`, inside `checked`, before the post at `:67` | 0.145 (0.140–0.175) | 1.4 | by a build change only (*theory*): the hash linked into each decoder's build would read the pixels in place | **not queued**, *derived* and *theory*: 0.145 ms a frame is inside the plain copy's own spread across rounds (`copy-kept` 0.270–0.382), and the removal turns the one check of both codecs into a copy of it in OpenJPH's build and in dav1d's, more code for a gain this runner cannot tell from noise |
+| 13, the hash | yes | 1.957 (1.918–2.040) | 18.6 | no: the check itself ([`../../adr/exactness-in-production.md`](../../adr/exactness-in-production.md)) | — |
+| 15 | the transfer | 0 | — | — | — |
+| 16–17 | yes: in the paint | 0.323 (0.315–0.477), a floor (§Results) | 3.1 | no: the engine's | none of ours |
+| 18 | yes | not timed | — | no | — |
+
+So by the second clause rows 6 and 12 show: both are on the wait and removable by us; row 12 also passes the first. Row
+13's copies pass too and are not queued, for the reason in the table. D is on the wait and only an engine can take it
+away.
 
 ## Verdict (scope: one runner, one series, Chromium on SwiftShader; never a phone's time)
 
-**The copies themselves do not show.** Each copy of the coded frame costs what a plain copy does, about 1 % of the
-decode a GiB on this runner; D is one of them. Taking D away (zero copies past our QUIC) would save that 1 %, and needs
-an engine that does not exist yet (§3); the hunt for D is closed at the least count reached, one copy after our QUIC on
-Android's shared memory, demonstrated on `claude/link-ring-lean` (§4).
+**By the rule's first clause no copy shows; by its second, two do** (the section above). Each copy of the coded frame
+costs what a plain copy does, about 1 % of the decode a GiB on this runner; D is one of them. Taking D away (zero copies
+past our QUIC) would save that 1 %, and needs an engine that does not exist yet (§3); the hunt for D is closed at the
+least count reached, one copy after our QUIC on Android's shared memory, demonstrated on `claude/link-ring-lean` (§4).
+On the wait for a frame painted at once, two of ours show and are queued by their gain: the decoder's fresh frame buffer
+(row 12, 1.2 ms a frame here, 11 % of the decode), to the question of when its reuse helps a reader; the cache's copy
+(row 6, 0.48 ms a frame, 4.5 %), to be taken once the picture is posted. The hash's 16 KiB copies (row 13, 0.145 ms) are on the wait
+too and are left, for the reason in the table.
 
-**So the links' extra is in the hand-overs, not the copies.** `link-total-cost.md`'s port and shared memory cost 2.3 and
-4.6 s a GiB more than the page's own WebTransport on its runner; a copy here is 0.097 s a GiB, so those extras are 24
-and 47 copies' worth (*derived*, across two runners: an order of size, not a ratio). Where they go is the messages and
-the threads (the app's UI thread, the notices and credits), which the carrier's move off the UI thread, queued from that page, takes up.
+**So the links' extra is not in the copies.** `link-total-cost.md`'s port and shared memory cost 2.3 and 4.6 s a GiB
+more than the page's own WebTransport on its runner; a copy here is 0.097 s a GiB, so those extras are 24 and 47 copies'
+worth (*derived*, across two runners: an order of size, not a ratio). *Theory*, reached by elimination across those two
+runners and not measured: where they go is the messages and the threads (the app's UI thread, the notices and credits),
+which the carrier's move off the UI thread, queued from that page, takes up.
 
-**What does show is an allocation, not a copy**: the decoder's copy out takes a fresh 4 MB buffer a frame, which costs
-4.5 plain copies more than the copy (12 % of the decode on this runner, *measured*). The copy itself cannot go for a
-frame the store keeps (§4); the fresh buffer can, by writing into one given back. The cache's `slice` (row 6) is the
-same kind, 4.7 %, just under the bar. Uploading straight from the decoder's memory is exact and costs the same as from
-the frame's own buffer: it saves only the copy out, for a frame painted at once and never kept.
+**What shows on the processor is an allocation, not a copy**: the decoder's copy out takes a fresh 4 MB buffer a frame,
+which costs 4.5 plain copies more than the copy (12 % of the decode on this runner, *measured*). The copy itself cannot
+go for a frame the store keeps, and every exact frame is kept (§4, and the section above); the fresh buffer can, once a
+frame is let go. The cache's `slice` (row 6) is the same kind, 4.7 %, just under the first clause's bar and over its
+second. Of what was timed (row 16 and the staging, by §Results' reading of row 17, not the texture's write), uploading
+straight from the decoder's memory is exact and costs the same as from the frame's own buffer: it would save only the
+copy out, for a frame painted at once and never kept, which today is none.
 
 ## Defects found, and their action
 
-* **A fresh frame buffer a decode** (row 12): 12 % of the decode here. The remedy is already designed and waits on the
-  owner: M5's ring of frame slots, which reuses decoded frames' memory ([`../../client/design.md`](../../client/design.md)
-  "Not built: M5's ring of frame slots, proposed for the owner";
-  [`../../client/evidence/frame-memory-ownership.md`](../../client/evidence/frame-memory-ownership.md), the ring
-  qualifying on memory on both engines). This row adds its processor price; no fix row of its own, since building a
-  second pool beside a proposal the owner has not closed would be one more mechanism, not a simpler one.
-* **The cache's copy of a frame** (row 6): under the bar (4.7 %), nothing to do.
+* **A fresh frame buffer a decode** (row 12): 12 % of the decode here, on the wait. The ring of frame slots this page
+  first pointed to is out: the owner ruled that decoded frames' memory follows the device's free memory and our own use,
+  never a constant, so a ring of a fixed size goes. The question is now when reusing a let-go frame's buffer would help a
+  reader at all, [`../../client/evidence/frame-memory-ownership.md`](../../client/evidence/frame-memory-ownership.md) as
+  extended on `claude/frame-buffer-reuse` (queued 2026-12-25); no fix here before it answers.
+* **The cache's copy of a frame** (row 6): under the first clause's bar (4.7 %), on the wait by the second: queued, to
+  be taken from the wire buffer the decoder hands back after the picture is posted (`claude/cache-copy-off-wait`).
 * **The frame check's hash** (row 13) is 19 % of the decode here, but its copies are 1.4 %: the cost is the hashing,
   a deliberate check ([`../../adr/exactness-in-production.md`](../../adr/exactness-in-production.md)), not a waste this
-  row may remove.
+  row may remove; its copies are left (§The rule's second clause).
 
 ## Owed
 
@@ -227,9 +262,12 @@ the frame's own buffer: it saves only the copy out, for a frame painted at once 
 
 ## In plain words, for the owner
 
-A frame is copied about ten times between the network and the screen. Each copy is cheap: on the test machine one copy
-of a frame costs about a hundredth of what decoding it does, so even removing every copy we control would hardly show.
-That is why the app's cheaper-looking links did not cost less: their extra work is in passing messages between parts of
-the app, not in copying bytes. The one thing that did show is that we take fresh memory for every decoded picture, which
-costs about an eighth of the decoding. Reusing that memory is the ring of frame slots already proposed to you; this run
-gives it a second reason, processor time on top of memory.
+Past our QUIC, a frame is copied 7 times on its way to the screen through the app's shared memory, and 10 times through
+the page's own WebTransport on Android (§1: 0 or 3 in the link, then the cache's, the decoder's input, the decoder's own,
+the copy out, the check's, and two in the upload). Each copy is cheap: on the test machine one copy of a frame costs
+about a hundredth of what decoding it does. That is why the app's cheaper-looking links did not cost less: their extra
+work is most likely in passing messages between parts of the app, not in copying bytes (reasoned, not measured). Two
+things do show, because they delay the picture the reader is waiting for: we take fresh memory for every decoded
+picture, about an eighth of the decoding, and we copy each new frame for the disk cache before decoding it, about a
+twentieth. The second is easy to move after the picture is shown, and a row is queued to do it. Whether reusing the
+memory would help a reader you would notice is a question already queued, now that a fixed ring of slots is out.

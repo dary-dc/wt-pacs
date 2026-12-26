@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the copies priced; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the copies priced, the rule's second clause weighed; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -53,8 +53,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **Every copy of a frame from the socket to the screen** (2026-12-25): [`../app/evidence/copies-socket-to-screen.md`](../app/evidence/copies-socket-to-screen.md),
   the copies read at their lines, each priced on one runner beside a plain copy, workflow `copies-socket-to-screen`; on
-  `claude/copies-socket-to-screen`, a draft PR into `claude/app-docs-gather`. Owed: the upload with the texture's write
-  timed, a phone's ratios.
+  `claude/copies-socket-to-screen`, PR 931, a draft into `claude/app-docs-gather`. On the wait: the fresh frame buffer and
+  the cache's copy show, each queued. Owed: the upload with the texture's write timed, a phone's ratios.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
