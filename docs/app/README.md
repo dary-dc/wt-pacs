@@ -234,10 +234,10 @@ The page's own WebTransport runs in WKWebView on iOS 26.5 (26.4 by MDN, not run;
 scheme once the server lists its origin. Like every way, it re-dials: WebKit handles no path event (*read*). No iPhone has run anything.
 
 **Computers.** No reason other than the network stands for an app on computers today, and the browser there is free
-only while the phones keep the page whole: with native screens or a native decoder and painter it becomes a second
-viewer of about 20 000 lines (*read*:
-[`computer-native-reasons.md`](evidence/computer-native-reasons.md);
-its fix's review owed). On a macOS runner Chrome receives 99 × 10⁶ B/s on loopback and our QUIC client 143–152
+only while the phones keep the page whole: with native screens it becomes a second viewer of about 20 000 lines; with
+native decoders only, a second decoder of about 3 300, about 5 000 with the painter (*read*:
+[`computer-native-reasons.md`](evidence/computer-native-reasons.md); corrected 2026-12-26: it gave
+the 20 000 lines for native decoders and painter too). On a macOS runner Chrome receives 99 × 10⁶ B/s on loopback and our QUIC client 143–152
 (1.44–1.54 ×, the server bound, so a lower bound); on Linux 189 against 430; Windows showed no case (*measured*,
 GitHub runners: [`computer-receive-cost.md`](https://github.com/dary-dc/wt-pacs/blob/claude/computer-receive-cost/docs/native/evidence/computer-receive-cost.md);
 review owed). That helps only on a link faster than about 0.8 Gbit/s (*derived*). Read from a published study, 2023's Chrome
