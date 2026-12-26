@@ -10997,6 +10997,7 @@ Plan: sitting C restated (`docs/queue/PHONE-SITTING-C.md` on the ledger) reads t
 (2) `lab/phone/viewer_cells.py` cell C gains a second arm `read` (`f937`, preset on-demand, no switch) and its warm-up, and records `document.visibilityState` at each open's end;
 (3) one reader, `lab/phone/link_facts.py`, of the page's three facts from `loss.jsonl`, `cc.jsonl` and the path rows by `controllers.py`'s clock rule, its definitions exactly the page's (q*, a fall, the buffer, the noise percentiles, the voids), tests on made rows, each broken once;
 (4) B14: the dev image from the branch by the release's own image workflow or a branch-only one (§CI machines), its tag and image ids recorded on `PHONE-SITTING-C.md` §What each fact is read from. No phone, no lab host. Ends with the plain-prose explanation for the owner.
+*Amended 2026-12-26 by PHONE-SITTING-C-RESTATED-FIX (the page's B1, B2):* item (1)'s fields are `rtt_latest_us` and `in_flight_at_send` of the batch's last acknowledged packet; `app_limited` is read by no fact and is not added. Item (3) follows the page's q* (clamped 4–16 ms), fact 1's two counts and its round, and the quiet sample and the wake; `lab/phone/losses.py` line 63's q* is fixed to the same rule.
 
 ### SITTING-C-TOOLS-REVIEW
 

@@ -21,12 +21,14 @@ outside the repository, one per sitting.
 | 4. The fill across a switch (measurement 4); decode and memory (cells E, M); the probe's typed URL (W3) | 100 | 1.8 | a fill's longest silence at a switch; which links bind the exact series on the wire and which on the phone's decode; whether the shared frame path is removed |
 | 5. The viewer cells on both hosts (T, D, J) | 105 typical, up to 6 h | 5.0 | which delivery is the default on a mobile network; whether an ask during the fill needs its own lane there |
 | 6. HTTP/3 fetch across a switch, only if HTTP3-SWITCH-EMULATED keeps it | 60 | 0.3 | whether HTTP/3's `fetch` survives a switch on a phone |
-| C. The server's congestion controller, Wi-Fi then mobile (added 2026-12-22, §Sitting C) | 90 | 3.5 | which controller the server ships as its default: `bbr`, `cubic-restart` or `bbr-bound` |
+| C. The server's congestion controller, Wi-Fi then mobile (added 2026-12-22, §Sitting C; *replaced 2026-12-26* by the row below, not run, not in the total) | 90 | 3.5 | which controller the server ships as its default: `bbr`, `cubic-restart` or `bbr-bound` |
 | C, *replaced 2026-12-26* by `../PHONE-SITTING-C.md`: `cubic-restart` alone, mobile then Wi-Fi | 60, at most 75 | 1.4 | the three facts of the phone's links (loss mix, rate falls, quiet-time delay noise) |
-| **all seven** | **about 10.8 h** | **13.9** | |
+| **all seven** | **about 10.3 h** (*corrected 2026-12-26*: 10.8 − 1.5 + 1.0, D) | **11.8** (*corrected 2026-12-26*: 13.9 − 3.5 + 1.4, D) | |
 
 **The 25 GB, derived.** *Corrected 2026-12-22 (PHONE-CONTROLLER-CELL):* with sitting C the seven sum to 13.9 GB; its
 own rerun opens only what has no passing row, inside its `--most-mb`; with the reruns below, about 19.3 GB, under the 25.
+*Corrected 2026-12-26 (PHONE-SITTING-C-RESTATED-FIX):* with C replaced the seven sum to 11.8 GB, with the reruns about
+17.2 (D: 11.8 + 5.4).
 As first written: the six sittings' upper ends sum to 10.4 GB. One rerun of each sitting but 5 adds 5.4 GB; sitting 5
 reruns only what has no passing row, inside its own `--most-mb`. That is about 16 GB, 9 GB under the allowance, which also
 holds STAND-IN-AUDIT's case 1 (`bbr` against `cubic-restart` on the phone, about 0.8 GB of mobile by its review's m1) if the
@@ -423,7 +425,8 @@ the form.
 4. The native test is cut from three hours to about one, keeping the only comparisons its rule decides with; it waits on a
    fix just made to the test program and on its review.
 5. The second and fourth sittings need the page served securely from the lab host: built in this row, reviewed next.
-6. *Added 2026-12-22.* A seventh sitting, second in order, about an hour and a half and at most 3.5 GB: whether the
+6. *Added 2026-12-22; replaced 2026-12-26 by `../PHONE-SITTING-C.md` §For the owner (Cubic alone, about an hour, about
+   1.4 GB), kept as written:* a seventh sitting, second in order, about an hour and a half and at most 3.5 GB: whether the
    server's way of pacing its sending (its "congestion controller") should change. It was chosen on a simulated link; the
    one evening on your own Wi-Fi pointed the other way. Three copies of the server, one setting each, are opened in turn
    from your phone, first on Wi-Fi, then on mobile data; the time to fill, the wait for a far slice and the bytes sent
