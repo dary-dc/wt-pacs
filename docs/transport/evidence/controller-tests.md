@@ -5,7 +5,7 @@
 here; **theory** a consequence nothing here measured.*
 
 **The decision.** Whether the release's start with `cubic-restart` in place of `bbr` (the controller decision's first
-line, `docs/queue/CONTROLLER-DECISION/page.md` §6 on the work ledger) holds on recorded links, and what it costs at
+line, `claude/work-ledger:docs/queue/CONTROLLER-DECISION/page.md` §6) holds on recorded links, and what it costs at
 random loss. Outcomes: *K1 holds and K2 holds* — the first line stands as it is written, its costs measured; *K1
 refuted on a shallow recorded link* — the first line is provisional and goes back to the owner with the cell; *K1's
 deep-buffer form refuted* — the deep-FIFO cost on file is not what it was taken to be, and the owner's weighing of
