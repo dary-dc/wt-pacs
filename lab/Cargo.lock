@@ -2345,6 +2345,7 @@ dependencies = [
  "io-uring",
  "libc",
  "quinn-proto",
+ "ring",
  "rustls",
  "serde",
  "serde_json",

@@ -15,7 +15,12 @@ quinn-proto 0.11.19, `src/config/mod.rs`, `EndpointConfig`'s `Default`, which th
 ```
 
 `src/cid_generator.rs`, `HashedConnectionIdGenerator::new`: "Create a generator with a random key"; `from_key`:
-"Allows [`validate`](ConnectionIdGenerator::validate) to recognize a consistent set of connection IDs across restarts".
+
+```rust
+    /// Allows [`validate`](ConnectionIdGenerator::validate) to recognize a consistent set of
+    /// connection IDs across restarts
+```
+
 `src/endpoint.rs`: a short-header packet whose connection ID fails `validate` is dropped (`debug!("dropping packet with
 invalid CID")`); only past that check "Send a stateless reset if possible."
 
@@ -78,7 +83,7 @@ packet that reaches the new server (about 3 s in the pilot). *Refuted* if `rest`
 Run at `7e4d6690f` (the protocol pushed in that commit, before the run), seed 26, 12 visits, no miss. Rows, each
 visit's `#status` changes, its net log closes and both servers' logs:
 [`server-restart/chromium-2026-12-26/`](server-restart/chromium-2026-12-26/) (`rows.jsonl`). Milliseconds from the kill;
-the restarted server was up 5–10 ms after it in every visit.
+the restarted server was up 6–10 ms after it in every visit.
 
 | state | arm | the reader's wait (`rest`: the step; `fill`: whole) | the old session closed, as Chromium logged it | restarted server |
 | --- | --- | --- | --- | --- |
