@@ -1,0 +1,60 @@
+diff --git a/client/transport/consumer.js b/client/transport/consumer.js
+index b7c70a7ec..d29c99965 100644
+--- a/client/transport/consumer.js
++++ b/client/transport/consumer.js
+@@ -29,7 +29,6 @@ export const PRODUCT_KEYS = {
+ export const LAB_KEYS = {
+   decode: "false: frames delivered coded",
+   survival: "false, or deadlines in ms and a re-dial count",
+-  networkChange: '"redial" or "recycle": a session dialled at a network change',
+   transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",
+   decoderWorker: "URL of a worker in place of decode/decoder.js",
+   pixels: '"shared"',
+diff --git a/client/transport/downloader.js b/client/transport/downloader.js
+index 8f259db35..8b8b2887f 100644
+--- a/client/transport/downloader.js
++++ b/client/transport/downloader.js
+@@ -692,16 +692,15 @@ let networkMoved = false;
+ /** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
+ let linkType = navigator.connection?.type;
+ 
+-/** The lab's answers to a network change (`cfg.networkChange`), off unless asked: claude/network-change-theory:docs/transport/evidence/network-change.md §6 */
++/** A new type, not `none`, is a network to dial on: a session open on the old one may be dead, the web view keeping it (docs/app/evidence/native-gain-android.md §Results).
++ *  An unknown type (desktop Chromium) only ends a dial's wait: its `change` is mostly a new estimate. */
+ function networkChanged() {
+   const type = navigator.connection?.type;
++  const moved = type !== linkType && type !== "none";
+   if (type !== linkType) networkMoved = true;
+-  // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
+-  const moved = type === undefined || (type !== linkType && type !== "none");
+   linkType = type;
+-  if (moved) networkArrived();
+-  if (moved && cfg.networkChange === "redial") lost(true, { idle: true });
+-  if (moved && cfg.networkChange === "recycle" && session) startRecycle();
++  if (moved || type === undefined) networkArrived();
++  if (moved) lost(true, { idle: true });
+   watch();
+ }
+ 
+diff --git a/lab/session-survival/page.js b/lab/session-survival/page.js
+index f0443dda7..418319282 100644
+--- a/lab/session-survival/page.js
++++ b/lab/session-survival/page.js
+@@ -25,8 +25,7 @@ function option(key, allowed) {
+   if (value !== null && !allowed.includes(value)) throw new Error(`${key}=${value} is not one of ${allowed.join(", ")}`);
+   return value ?? undefined;
+ }
+-/** `change=redial|recycle` dials at a network change; `follow=always|failure` reads the transport file before each re-dial, or only after a failed one. Absent, the client as it is. */
+-const CHANGE = option("change", ["redial", "recycle"]);
++/** `follow=always|failure` reads the transport file before each re-dial, or only after a failed one. Absent, the client as it is. */
+ const FOLLOW = option("follow", ["always", "failure"]);
+ const bodies = new Map();
+ 
+@@ -104,7 +103,6 @@ client = await DownloaderClient.connect(cfg.wt_url, cfg.cert_sha256, {
+   decode: false,
+   decoders: 0,
+   survival: SURVIVAL[variant],
+-  networkChange: CHANGE,
+   transportFile: FOLLOW ? new URL("/wt/dev-transport.json", location.href).href : undefined,
+   transportFileOnFailure: FOLLOW === "failure" || undefined,
+   onFrame: (f) => {

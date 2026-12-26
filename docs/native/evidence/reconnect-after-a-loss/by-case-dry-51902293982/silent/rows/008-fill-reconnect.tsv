@@ -1,0 +1,246 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=792409657859
+1419	dial	-	-	conn=0 socket=0 src=10.0.2.16@net101 bound=10.0.2.16@net101
+3271	fill	0	-	conn=0
+3250	handshake	-	-	conn=0 1rtt
+2803	answered	-	-	socket=0
+4963	first_byte	0	-	-
+103194	half	0	305049	-
+233908	last_byte	0	607240	-
+233920	first_byte	1	-	-
+361258	half	1	304507	-
+489667	last_byte	1	607240	-
+489678	first_byte	2	-	-
+618141	half	2	307801	-
+744845	last_byte	2	607240	-
+744857	first_byte	3	-	-
+872180	half	3	303983	-
+1000482	cpu	-	-	us=156379
+1000572	last_byte	3	607240	-
+1000584	first_byte	4	-	-
+1128452	half	4	304411	-
+1256350	last_byte	4	607240	-
+1256361	first_byte	5	-	-
+1384876	half	5	306273	-
+1510967	last_byte	5	607240	-
+1512620	first_byte	6	-	-
+1640038	half	6	306692	-
+1768003	last_byte	6	607240	-
+1768014	first_byte	7	-	-
+1895740	half	7	305710	-
+2000905	cpu	-	-	us=113172
+2023611	last_byte	7	607240	-
+2023652	first_byte	8	-	-
+2150958	half	8	304720	-
+2278822	last_byte	8	607240	-
+2278834	first_byte	9	-	-
+2406783	half	9	306576	-
+2534634	last_byte	9	607240	-
+2534659	first_byte	10	-	-
+2661310	half	10	304166	-
+2788907	last_byte	10	607240	-
+2788920	first_byte	11	-	-
+2917644	half	11	306022	-
+3000479	cpu	-	-	us=114384
+3003432	switch	-	-	'/data/local/tmp/cut' '/data/local/tmp/cuts.txt' 'now' 'sh' '-c' 'for t in iptables ip6tables; do $t -w -I OUTPUT -o wlan0 -j DROP && $t -w -I INPUT -i wlan0 -j DROP; done'
+3025159	send_error	-	-	socket=0 Operation not permitted (os error 1)
+3026488	send_error	-	-	socket=0 Operation not permitted (os error 1)
+3027595	send_error	-	-	socket=0 Operation not permitted (os error 1)
+3028778	send_error	-	-	socket=0 Operation not permitted (os error 1)
+3038773	switch_exit	-	-	exit status: 0
+3078600	send_error	-	-	socket=0 Operation not permitted (os error 1)
+3078608	send_error	-	-	socket=0 Operation not permitted (os error 1)
+3255897	send_error	-	-	socket=0 Operation not permitted (os error 1)
+3255905	send_error	-	-	socket=0 Operation not permitted (os error 1)
+3608656	send_error	-	-	socket=0 Operation not permitted (os error 1)
+3608663	send_error	-	-	socket=0 Operation not permitted (os error 1)
+4000643	cpu	-	-	us=15142
+4315468	send_error	-	-	socket=0 Operation not permitted (os error 1)
+4315475	send_error	-	-	socket=0 Operation not permitted (os error 1)
+5000900	cpu	-	-	us=10166
+5725879	send_error	-	-	socket=0 Operation not permitted (os error 1)
+5725887	send_error	-	-	socket=0 Operation not permitted (os error 1)
+6001274	cpu	-	-	us=10508
+7000500	cpu	-	-	us=9911
+8000506	cpu	-	-	us=10759
+8545661	send_error	-	-	socket=0 Operation not permitted (os error 1)
+8545667	send_error	-	-	socket=0 Operation not permitted (os error 1)
+9000844	cpu	-	-	us=10047
+10000993	cpu	-	-	us=10169
+11000666	cpu	-	-	us=9642
+12000565	cpu	-	-	us=10082
+13001139	cpu	-	-	us=10299
+14001433	cpu	-	-	us=11086
+14184839	send_error	-	-	socket=0 Operation not permitted (os error 1)
+14184848	send_error	-	-	socket=0 Operation not permitted (os error 1)
+15001061	cpu	-	-	us=9661
+16001005	cpu	-	-	us=9627
+17001060	cpu	-	-	us=9978
+18001346	cpu	-	-	us=10181
+19000943	cpu	-	-	us=9390
+20001026	cpu	-	-	us=10897
+21001304	cpu	-	-	us=9930
+22001373	cpu	-	-	us=10390
+23000945	cpu	-	-	us=9721
+23004238	switch	-	-	'/data/local/tmp/cut' '/data/local/tmp/cuts.txt' 'now' 'sh' '-c' 'for t in iptables ip6tables; do $t -w -D OUTPUT -o wlan0 -j DROP; $t -w -D INPUT -i wlan0 -j DROP; done; true'
+23035353	switch_exit	-	-	exit status: 0
+24001399	cpu	-	-	us=11943
+25000732	cpu	-	-	us=10564
+25070821	first_byte	12	-	-
+25070937	last_byte	11	607240	-
+25170447	half	12	304529	-
+25297214	last_byte	12	607240	-
+25297251	first_byte	13	-	-
+25425109	half	13	306409	-
+25553519	last_byte	13	607240	-
+25553532	first_byte	14	-	-
+25681920	half	14	305433	-
+25809234	last_byte	14	607240	-
+25809246	first_byte	15	-	-
+25937124	half	15	304447	-
+26000434	cpu	-	-	us=105370
+26065473	last_byte	15	607240	-
+26065487	first_byte	16	-	-
+26193480	half	16	306087	-
+26320754	last_byte	16	607240	-
+26320767	first_byte	17	-	-
+26448584	half	17	304675	-
+26577170	last_byte	17	607240	-
+26577198	first_byte	18	-	-
+26704790	half	18	306101	-
+26832900	last_byte	18	607240	-
+26832912	first_byte	19	-	-
+26960780	half	19	306114	-
+27000583	cpu	-	-	us=113127
+27088097	last_byte	19	607240	-
+27088110	first_byte	20	-	-
+27215921	half	20	304702	-
+27344406	last_byte	20	607240	-
+27344418	first_byte	21	-	-
+27472278	half	21	306128	-
+27599590	last_byte	21	607240	-
+27599603	first_byte	22	-	-
+27727545	half	22	304710	-
+27855985	last_byte	22	607240	-
+27855998	first_byte	23	-	-
+27983921	half	23	306124	-
+28000495	cpu	-	-	us=119104
+28111163	last_byte	23	607240	-
+28111176	first_byte	24	-	-
+28239024	half	24	304700	-
+28367530	last_byte	24	607240	-
+28367542	first_byte	25	-	-
+28495432	half	25	306114	-
+28622807	last_byte	25	607240	-
+28622893	first_byte	26	-	-
+28750568	half	26	304690	-
+28879016	last_byte	26	607240	-
+28879028	first_byte	27	-	-
+29000898	cpu	-	-	us=118771
+29006381	half	27	306116	-
+29134857	last_byte	27	607240	-
+29134870	first_byte	28	-	-
+29262692	half	28	306123	-
+29390582	last_byte	28	607240	-
+29390592	first_byte	29	-	-
+29518474	half	29	306124	-
+29646470	last_byte	29	607240	-
+29646482	first_byte	30	-	-
+29774180	half	30	304700	-
+29902179	last_byte	30	607240	-
+29902191	first_byte	31	-	-
+30000430	cpu	-	-	us=118936
+30030026	half	31	306120	-
+30157898	last_byte	31	607240	-
+30157912	first_byte	32	-	-
+30285875	half	32	306115	-
+30413739	last_byte	32	607240	-
+30413751	first_byte	33	-	-
+30541544	half	33	306116	-
+30669478	last_byte	33	607240	-
+30669491	first_byte	34	-	-
+30797334	half	34	306111	-
+30925228	last_byte	34	607240	-
+30925241	first_byte	35	-	-
+31000948	cpu	-	-	us=120037
+31053125	half	35	306112	-
+31181003	last_byte	35	607240	-
+31181018	first_byte	36	-	-
+31308866	half	36	306103	-
+31436230	last_byte	36	607240	-
+31436247	first_byte	37	-	-
+31564672	half	37	306104	-
+31692581	last_byte	37	607240	-
+31692594	first_byte	38	-	-
+31819802	half	38	304680	-
+31948311	last_byte	38	607240	-
+31948353	first_byte	39	-	-
+32000811	cpu	-	-	us=123835
+32076152	half	39	306100	-
+32203487	last_byte	39	607240	-
+32203500	first_byte	40	-	-
+32331939	half	40	306095	-
+32459858	last_byte	40	607240	-
+32459872	first_byte	41	-	-
+32587131	half	41	304677	-
+32715606	last_byte	41	607240	-
+32715627	first_byte	42	-	-
+32843072	half	42	306097	-
+32971402	last_byte	42	607240	-
+32971416	first_byte	43	-	-
+33000814	cpu	-	-	us=116756
+33099341	half	43	306110	-
+33226532	last_byte	43	607240	-
+33226546	first_byte	44	-	-
+33353938	half	44	304698	-
+33482984	last_byte	44	607240	-
+33482999	first_byte	45	-	-
+33609647	half	45	304705	-
+33738636	last_byte	45	607240	-
+33738648	first_byte	46	-	-
+33865468	half	46	304712	-
+33993829	last_byte	46	607240	-
+33993843	first_byte	47	-	-
+34000386	cpu	-	-	us=117488
+34121746	half	47	304721	-
+34249013	last_byte	47	607240	-
+34249026	first_byte	48	-	-
+34378225	half	48	306153	-
+34505384	last_byte	48	607240	-
+34505398	first_byte	49	-	-
+34634005	half	49	308998	-
+34761784	last_byte	49	607240	-
+34761795	first_byte	50	-	-
+34890592	half	50	307580	-
+35000753	cpu	-	-	us=109930
+35016412	last_byte	50	607240	-
+35016426	first_byte	51	-	-
+35144828	half	51	306168	-
+35272856	last_byte	51	607240	-
+35272907	first_byte	52	-	-
+35399663	half	52	304780	-
+35529163	last_byte	52	607240	-
+35529177	first_byte	53	-	-
+35656368	half	53	304781	-
+35784819	last_byte	53	607240	-
+35784834	first_byte	54	-	-
+35912102	half	54	304782	-
+36000383	cpu	-	-	us=113955
+36040676	last_byte	54	607240	-
+36040690	first_byte	55	-	-
+36168221	half	55	304783	-
+36296380	last_byte	55	607240	-
+36296394	first_byte	56	-	-
+36423675	half	56	304778	-
+36552164	last_byte	56	607240	-
+36552185	first_byte	57	-	-
+36679463	half	57	304773	-
+36807982	last_byte	57	607240	-
+36807996	first_byte	58	-	-
+36935543	half	58	304774	-
+37000979	cpu	-	-	us=126435
+37063704	last_byte	58	607240	-
+37063717	first_byte	59	-	-
+37191643	half	59	306194	-
+37318851	last_byte	59	607240	-
+37318932	end	-	-	done twice=0 udp_rx=37288553 conns=1

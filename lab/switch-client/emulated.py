@@ -2,9 +2,15 @@
 """The emulated switch of docs/native/evidence/migration-arms-emulated.md: three network namespaces, the arms in a
 seeded order, one directory of rows per run.
 
-  emulated.py OUT --sizes sizes.tsv round --cell lost-0|lost-500|appears --loss 0|1 --ask pace|fill --rounds 20 --seed N
+  emulated.py OUT --sizes sizes.tsv round --cell lost-0|lost-500|appears|both --loss 0|1 --ask pace|fill --rounds 20 --seed N
+      [--arms D1,E-os] [--nat] [--trace] [--rate-mbit 20] [--fill-settle-ms 243]
   emulated.py OUT --sizes sizes.tsv once --cell lost-0 --arm C0 [--bind 10.9.0.1] [--zero-rtt] [--port-change]
   --no-netem   the links unshaped, for a kernel without sch_netem (a dry run: no wait from it is read)
+  --nat        the router masquerades both networks to its own address: a move is a port change at the server
+  --trace      the server's whole quinn trace kept beside its filtered log
+  --rate-mbit  every link's netem rate (50 unless set)
+  --fill-settle-ms  a fill's switch a seeded uniform 0..N ms after its warm frames, so it lands inside a frame
+  both         both networks down BOTH_DOWN_S, then cellular back as the default (move-after-an-outage.md §2)
 
 Root, iproute2, nftables, tcpdump and openssl; series-server, pack-series and switch-client built in --bin first.
 """
@@ -21,6 +27,7 @@ WIFI, CELL = "10.1.0.2", "10.2.0.2"
 WIFI_GW, CELL_GW = "10.1.0.1", "10.2.0.1"
 WIFI_TABLE, CELL_TABLE = 101, 102
 OLD_PATH_KEPT_S = 5.0
+BOTH_DOWN_S = 5.0
 WARM_FRAMES = 8
 PACE_MS = 937
 FRAMES = "0-55"
@@ -55,7 +62,7 @@ neigh replace {CELL_GW} lladdr {mac("sw-rt", "r-cell")} dev cell nud permanent""
 neigh replace {CELL} lladdr {mac("sw-cli", "cell")} dev r-cell nud permanent""")
 
 
-def topology(loss, netem):
+def topology(loss, netem, nat=False, rate_mbit=50):
     for ns in ("sw-cli", "sw-rt", "sw-srv"):
         subprocess.run(["ip", "netns", "del", ns], capture_output=True)
         sh("ip", "netns", "add", ns)
@@ -71,6 +78,13 @@ link set r-cell up
 link set r-srv up
 route add {SERVER}/32 via 10.9.1.2""")
     sh("ip", "netns", "exec", "sw-rt", "sysctl", "-qw", "net.ipv4.ip_forward=1")
+    if nat:
+        rules = """table ip nat {
+  chain post { type nat hook postrouting priority 100;
+    oifname "r-srv" masquerade
+  }
+}"""
+        subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "-f", "-"], input=rules, check=True, text=True)
     ip("sw-srv", f"""addr add {SERVER}/32 dev lo
 addr add 10.9.1.2/24 dev s-rt
 link set lo up
@@ -90,7 +104,7 @@ rule add pref 32001 from {CELL} unreachable""")
                                    ("sw-rt", "r-cell", 40, True), ("sw-cli", "cell", 40, True)):
             extra = ["loss", f"{loss}%"] if lossy and loss else []
             sh("ip", "netns", "exec", ns, "tc", "qdisc", "add", "dev", dev, "root", "netem",
-               "delay", f"{ms}ms", "rate", "50mbit", "limit", "10000", *extra)
+               "delay", f"{ms}ms", "rate", f"{rate_mbit}mbit", "limit", "10000", *extra)
 
 
 def before(cell):
@@ -102,7 +116,7 @@ route del default
 addr replace {CELL}/24 dev cell
 route add default via {CELL_GW} dev cell table {CELL_TABLE}""")
     neighbours()
-    if cell.startswith("lost"):
+    if cell.startswith("lost") or cell == "both":
         ip("sw-cli", f"""addr add {WIFI}/24 dev wifi
 route add default via {WIFI_GW} dev wifi table {WIFI_TABLE}
 route add default via {WIFI_GW} dev wifi""")
@@ -122,6 +136,17 @@ def switch(cell, log):
         step("wifi_lost", f"addr flush dev wifi\nroute flush table {WIFI_TABLE}\nroute del default")
         time.sleep(s_emul)
         step("default_cell", f"route add default via {CELL_GW} dev cell")
+    elif cell == "both":
+        step("both_down", f"""addr flush dev cell
+route flush table {CELL_TABLE}
+addr flush dev wifi
+route flush table {WIFI_TABLE}
+route del default""")
+        time.sleep(BOTH_DOWN_S)
+        step("cell_back", f"""addr replace {CELL}/24 dev cell
+route add default via {CELL_GW} dev cell table {CELL_TABLE}
+route add default via {CELL_GW} dev cell
+neigh replace {CELL_GW} lladdr {mac("sw-rt", "r-cell")} dev cell nud permanent""")
     else:
         step("wifi_appears", f"""addr add {WIFI}/24 dev wifi
 route add default via {WIFI_GW} dev wifi table {WIFI_TABLE}
@@ -190,7 +215,7 @@ class Bench:
         return subprocess.run(["openssl", "dgst", "-sha256"], input=der, capture_output=True,
                               check=True).stdout.split()[-1].decode()
 
-    def start_server(self, log, bind=None, server_bin=None):
+    def start_server(self, log, bind=None, server_bin=None, trace=None):
         """The product with its defaults (the dual-stack bind unless `bind`); its path rows filtered into `log`."""
         self.stop_server()
         cmd = (f"RUST_LOG=series_server::transport::link=debug,quinn_proto=trace "
@@ -198,7 +223,8 @@ class Bench:
                f"--series {self.series}/s.sbnd --raw-quic --cert-pem {self.out}/cert.pem --key-pem {self.out}/key.pem"
                + (f" --bind {bind}" if bind else ""))
         self.server = subprocess.Popen(
-            f"({cmd}) 2>&1 | grep --line-buffered -E '{SERVER_LOG}' >{log}", shell=True, start_new_session=True)
+            f"({cmd}) 2>&1 | {f'tee {trace} | ' if trace else ''}grep --line-buffered -E '{SERVER_LOG}' >{log}",
+            shell=True, start_new_session=True)
         deadline = time.monotonic() + 30
         while "cert_sha256" not in (log.read_text() if log.exists() else ""):
             if time.monotonic() > deadline:
@@ -260,13 +286,18 @@ def main():
     p.add_argument("--sizes", type=Path, required=True)
     p.add_argument("--bin", type=Path, default=Path(__file__).resolve().parents[2] / "target/release")
     p.add_argument("--no-netem", action="store_true")
+    p.add_argument("--nat", action="store_true")
+    p.add_argument("--trace", action="store_true")
+    p.add_argument("--rate-mbit", type=int, default=50)
     sub = p.add_subparsers(dest="what", required=True)
     r = sub.add_parser("round")
-    r.add_argument("--cell", required=True, choices=["lost-0", "lost-500", "appears"])
+    r.add_argument("--cell", required=True, choices=["lost-0", "lost-500", "appears", "both"])
     r.add_argument("--loss", type=int, default=0)
     r.add_argument("--ask", default="pace", choices=["pace", "fill"])
     r.add_argument("--rounds", type=int, default=20)
     r.add_argument("--seed", type=int, required=True)
+    r.add_argument("--arms", type=lambda v: v.split(","), default=list(ARMS))
+    r.add_argument("--fill-settle-ms", type=int, default=0)
     o = sub.add_parser("once")
     o.add_argument("--cell", default="lost-0", choices=["lost-0", "lost-500", "appears"])
     o.add_argument("--arm", required=True, choices=list(ARMS))
@@ -280,7 +311,7 @@ def main():
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     bench = Bench(a.out.resolve(), a.bin.resolve(), a.sizes)
-    topology(a.loss, not a.no_netem)
+    topology(a.loss, not a.no_netem, a.nat, a.rate_mbit)
     stop = threading.Event()
     threading.Thread(target=cpu_sampler, args=(a.out / "cpu.tsv", stop), daemon=True).start()
     failed = 0
@@ -295,15 +326,16 @@ def main():
             cell = f"{a.cell}-loss{a.loss}-{a.ask}"
             d = a.out / cell
             d.mkdir(parents=True, exist_ok=True)
-            bench.start_server(d / "server.log")
+            bench.start_server(d / "server.log", trace=d / "server-trace.log" if a.trace else None)
             rng = random.Random(a.seed)
             with open(d / "order.tsv", "a") as order:
                 order.write(f"# seed {a.seed}\n")
                 for n in range(a.rounds):
-                    arms = list(ARMS)
+                    arms = [x for x in ARMS if x in a.arms]
                     rng.shuffle(arms)
                     for arm in arms:
-                        settle_s = rng.uniform(0, PACE_MS / 1000) if a.ask == "pace" else 0.0
+                        settle_ms = PACE_MS if a.ask == "pace" else a.fill_settle_ms
+                        settle_s = rng.uniform(0, settle_ms / 1000) if settle_ms else 0.0
                         code = bench.run(d / f"{n:02d}-{arm}", a.cell, arm, a.ask, settle_s)
                         order.write(f"{n}\t{arm}\t{settle_s * 1000:.0f}\t{code}\n")
                         order.flush()

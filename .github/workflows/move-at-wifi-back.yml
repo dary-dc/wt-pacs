@@ -1,0 +1,69 @@
+# docs/native/evidence/move-after-an-outage.md §4: Wi-Fi back in a fill, reconnect against move, with a new address at
+# the server and with the router masquerading to one address as the control. Namespaces only; no phone time.
+name: move-at-wifi-back
+
+on:
+  push:
+    branches: [claude/reconnect-move-by-case]
+    paths: [.github/workflows/move-at-wifi-back.yml]  # a run is asked by changing this file
+
+permissions:
+  contents: read
+
+concurrency:
+  group: move-at-wifi-back-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  SEED: '20261226'
+  ROUNDS: '8'
+
+jobs:
+  namespaces:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          cargo build -q --release -p series-server -p pack-series
+          (cd lab && cargo build -q --release -p switch-client)
+          mkdir bin && cp target/release/{series-server,pack-series} bin/
+          cp lab/target/release/switch-client bin/ 2> /dev/null || cp target/release/switch-client bin/
+          sha256sum bin/* | tee binaries.sha256
+          git log -1 --format='server and client at %H' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The host
+        run: |
+          sudo apt-get install -y -q iproute2 nftables tcpdump >/dev/null
+          sudo modprobe sch_netem
+          { uname -a; nproc; grep -m1 'model name' /proc/cpuinfo; } | tee host.txt
+          { echo -e 'frame\tbytes'; for i in $(seq 0 59); do echo -e "$i\t607232"; done; } > sizes.tsv
+      - name: Wi-Fi back in a fill, reconnect and move, a new address then masqueraded
+        run: |
+          for address in new nat; do
+            nat=() && [[ "$address" == nat ]] && nat=(--nat)
+            mkdir -p "out/$address"
+            sudo python3 lab/switch-client/emulated.py "out/$address" --sizes sizes.tsv --bin bin --rate-mbit 20 \
+              "${nat[@]}" --trace round --cell appears --ask fill --rounds "$ROUNDS" --seed "$SEED" --arms D1,E-os \
+              --fill-settle-ms 243 || echo "exit $?" >> "out/$address/failed"
+            sudo chown -R "$USER" out
+            rm -rf "out/$address/series"
+            gzip "out/$address"/*/server-trace.log || true
+            python3 lab/reconnect-by-case/trace_read.py waits "out/$address" | tee "out/$address/waits.jsonl"
+          done
+          cp host.txt binaries.sha256 out/
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: namespaces-wifi-back
+          path: out/
