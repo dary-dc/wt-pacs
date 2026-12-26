@@ -1,0 +1,76 @@
+"""The jumped frame's line of time, each arm: docs/design/evidence/list-small-jump.md §2.
+
+  python3 lab/want-message/jump_line.py rows.jsonl [--frame 599] [--visits]
+
+ms after the gesture, medians over the counted visits (not void, no error): begun, opened, written, sent once, acked
+(the server's stamps), read (the page's last byte), shown; then what was ahead of it: frames begun before it whose
+last byte was sent once after it was written (`sent ahead`), frames it overtook, the relay's queued bytes at its begin.
+"""
+import json
+import statistics
+import sys
+
+STAMPS = ("o", "w", "s", "a")
+
+
+def line(row, frame):
+    t0 = row["stepAt"][0]
+    after = lambda t: t >= t0 - 5
+    begun = next((b for b in row["begins"] if b[1] == frame and after(b[0])), None)
+    read = min((f["lastByte"] for f in row["landed"] if f["i"] == frame and f["lastByte"] and after(f["lastByte"])), default=None)
+    if not begun or not read:
+        return None
+    first = {}
+    for t, kind, i, *_ in row["stamps"]:
+        if t >= begun[0] - 5 or i != frame:
+            first.setdefault((kind, i), t)
+    at = {k: first.get((k, frame)) for k in STAMPS}
+    priority = next((s[3] for s in row["stamps"] if s[1] == "o" and s[2] == frame and s[0] >= begun[0] - 5), None)
+    began = {}
+    for b in row["begins"]:
+        began.setdefault(b[1], b[0])
+    sent = {}
+    for t, kind, i, *_ in row["stamps"]:
+        if kind == "s":
+            sent.setdefault(i, []).append(t)
+    before = [i for i, t in began.items() if t < begun[0] and i != frame]
+    written = at["w"] or begun[0]
+    ahead = sum(1 for i in before if any(written <= t <= (at["s"] or read) for t in sent.get(i, [])))
+    landed = {}
+    for f in row["landed"]:
+        if f["lastByte"]:
+            landed.setdefault(f["i"], f["lastByte"])
+    overtaken = sum(1 for i in before if landed.get(i, 0) > read)
+    rel = lambda t: None if t is None else t - t0
+    return {
+        "wait": row["steps"][0], "begun": rel(begun[0]), "opened": rel(at["o"]), "written": rel(at["w"]),
+        "sent": rel(at["s"]), "acked": rel(at["a"]), "read": rel(read), "unsent": begun[2], "cwnd": begun[3],
+        "queued": begun[4] if len(begun) > 4 else None, "aheadSent": ahead, "overtaken": overtaken, "priority": priority,
+    }
+
+
+def main():
+    args = sys.argv[1:]
+    frame = int(args[args.index("--frame") + 1]) if "--frame" in args else 599
+    rows = [json.loads(l) for l in open(args[0]) if l.strip()]
+    by = {}
+    voided = {}
+    for r in rows:
+        key = (r["link"], r["arm"])
+        if r.get("void") or r.get("error") or not r.get("steps"):
+            voided[key] = voided.get(key, 0) + 1
+            continue
+        got = line(r, frame)
+        if got:
+            by.setdefault(key, []).append(got)
+            if "--visits" in args:
+                print(*key, r["round"], " ".join(f"{k}={v}" for k, v in got.items()))
+    cols = ["wait", "begun", "opened", "written", "sent", "acked", "read", "unsent", "cwnd", "queued", "aheadSent", "overtaken"]
+    print("link arm n void", *cols)
+    for key in sorted(by):
+        med = lambda c: (lambda v: round(statistics.median(v)) if v else None)([x[c] for x in by[key] if x[c] is not None])
+        print(*key, len(by[key]), voided.get(key, 0), *[med(c) for c in cols])
+
+
+if __name__ == "__main__":
+    main()
