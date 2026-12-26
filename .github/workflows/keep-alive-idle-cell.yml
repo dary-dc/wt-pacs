@@ -109,9 +109,9 @@ jobs:
           # The same script for arm64-v8a, as app-shell-phone-cell.yml makes it: its x86_64 names replaced.
           sed -e 's/x86_64-linux-android24/aarch64-linux-android24/g' -e 's/ANDROID_ABI=x86_64/ANDROID_ABI=arm64-v8a/' \
             -e "s/^cpu_family = 'x86_64'/cpu_family = 'aarch64'/" -e "s/^cpu = 'x86_64'/cpu = 'aarch64'/" \
-            lab/compose-app/core/decoders.sh > /tmp/decoders-arm64.sh
+            lab/compose-app/core/decoders.sh > lab/compose-app/core/decoders-arm64.sh
           PATH="/tmp/venv/bin:$PATH" lab/compose-app/core/decoders.sh android /tmp/decoders-x86_64
-          PATH="/tmp/venv/bin:$PATH" bash /tmp/decoders-arm64.sh android /tmp/decoders-arm64-v8a
+          PATH="/tmp/venv/bin:$PATH" bash lab/compose-app/core/decoders-arm64.sh android /tmp/decoders-arm64-v8a
           curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
           echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
           unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
