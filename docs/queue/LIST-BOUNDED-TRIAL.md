@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-25 23:49 UTC
+heartbeat: 2026-12-26 00:00 UTC
 by: pvQt9vJx
-outputs: claude/list-bounded b0ba0428b (PR 891)
+outputs: claude/list-bounded 0188f9d08 (PR 891)
 
 ## Plan
 
@@ -21,6 +21,7 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 
 ## Resume
 
+2026-12-26 00:00 UTC: 01:05 counted second set running on 0188f9d08 (merged tree): ARMS=A4,A*-bound,L,B,R,LR CELLS=JUMP,BURST LINKS=r40,r150, rounds 0-3 of 10 -> lab/want-message/rows/bounded-second.jsonl, pushed as it lands (~65 s a visit, 96 a block). If the session died: same command with FIRST=<next round> RUNS=<rest>. Then rounds 4-7, 8-9; then SMALL (DIR=/tmp/wm-small, CELLS=SMALL, same arms) -> rows/bounded-small.jsonl; then the L recheck ARMS=A4,A*-bound,L CELLS=RETURN,SCROLL -> rows/bounded-recheck.jsonl; bounded.py, §8 second set.
 2026-12-25 23:49 UTC: 01:00 page keys at 9825299b5 (not landed on a reset; uncountPastAsks), rig arms R, LR at b0ba0428b. Next: setup (cert, clients, /tmp/wm, /tmp/wm-small), one uncounted visit R and LR on r150 JUMP and BURST -> rows/bounded-check2.jsonl, then counted: BASE=$PWD DIR=/tmp/wm RUNS=10 ARMS=A4,A*-bound,L,B,R,LR CELLS=JUMP,BURST LINKS=r40,r150 OUT=lab/want-message/rows/bounded-second.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs (FIRST=<round> to resume).
 2026-12-25 23:46 UTC: 00:35 server R/LR levers at 5ce31edb8 (--rank-by-want, --reset-unwanted; quinn patch unsent-by-priority; 5 unit tests, each mutated). Next: page (frame-session not-landed on a reset; downloader uncountPastAsks for R), rig arms R (asks, uncountPastAsks, --rank-by-want, bbr-bound, no bound) and LR (lessArriving, --want-skips-open --begin-under-cwnd --rank-by-want --reset-unwanted), one uncounted check, then counted set (3) of the stalled Resume.
 2026-12-25 23:22 UTC: 23:30 resumed by a new session from e1e4932ac; reading the planner and link to build R and LR (step 1 of the stalled Resume's NEXT).
