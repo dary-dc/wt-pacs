@@ -4,8 +4,8 @@
 #   lab/page-whole/cost/run.sh SERIES.sbnd METADATA.json COMPOSE_APK
 #   ADDR= the laptop's address the device reaches (a phone: the laptop's on its Wi-Fi; default the emulator's 10.0.2.2);
 #   CHROME= a Chrome channel's package used for nothing else; ROUNDS (7); WIFI= the device's Wi-Fi interface (wlan0);
-#   GRADLE= the gradle command; NDK=; adb, cargo, node on PATH. MUTANT=relay-on-host|other-network, ARM= the arm it hits;
-#   ARMS= the arms run (all four).
+#   PAGE_APK= arms (a) and (b)'s APK from build.sh (else built here: GRADLE=, NDK=); adb, node on PATH, cargo for the
+#   relay-on-host mutant. MUTANT=relay-on-host|other-network, ARM= the arm it hits; ARMS= the arms run (all four).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -48,16 +48,14 @@ until grep -q '^cert_sha256=' "$OUT/server.out"; do kill -0 "${PIDS[-1]}" || { c
 hash=$(sed -n 's/^cert_sha256=//p' "$OUT/server.out")
 printf '{"wt_url": "https://%s:%s/", "cert_sha256": "%s"}\n' "$ADDR" "$SERVER_PORT" "$hash" > "$OUT/transport.json"
 
-# (a) and (b): one APK, the page's tree as lab/page-whole/android/run.sh makes it.
-SITE="$OUT/site"
-rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt" "$OUT/lab"
-{ git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' | grep -vE '^client/(contract|native)/|\.test\.'
-  echo client/transport/ts/dist/ws-session.js; } | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
-cp "$METADATA" "$SITE/series/metadata"
-cp "$OUT/transport.json" "$SITE/wt/dev-transport.json"
-cp "$ROOT/lab/viewer-shell/drive.js" "$OUT/lab/"
-"$HERE/libs.sh" arm64-v8a x86_64 | tee "$OUT/libs.txt"
-F="$ROOT/lab/page-whole/android/app/src/main/kotlin/net/wtpacs/pagewhole/MainActivity.kt"
+# (a) and (b): one APK for the series, the server named at each start (launch).
+if [[ -z ${PAGE_APK:-} ]]; then "$HERE/build.sh" "$METADATA" "$OUT/apk"; PAGE_APK="$OUT/apk/page-whole.apk"; fi
+APK="$(realpath "$PAGE_APK")"
+python3 -I -c 'import sys, zipfile; sys.exit(zipfile.ZipFile(sys.argv[1]).read("assets/series/metadata") != open(sys.argv[2], "rb").read())' \
+  "$APK" "$METADATA" || { echo "$APK carries another series' metadata"; exit 1; }
+cp "$(dirname "$APK")/libs.txt" "$OUT/libs.txt" 2> /dev/null || true
+echo "page_apk_sha256=$(sha256sum "$APK" | cut -d' ' -f1) compose_apk_sha256=$(sha256sum "$COMPOSE_APK" | cut -d' ' -f1)" >> "$OUT/device-arms.txt"
+RELAY_URL=
 if [[ $MUTANT == relay-on-host ]]; then
   # The mutant: the page dials a relay on the laptop through adb reverse; the app's own relay still starts, unused.
   (cd "$ROOT/lab" && cargo build -q --release -p loopback-relay)
@@ -65,15 +63,9 @@ if [[ $MUTANT == relay-on-host ]]; then
     > "$OUT/host-relay.out" 2> "$OUT/host-relay.log" &
   PIDS+=($!)
   until grep -q 'ws_url' "$OUT/host-relay.out"; do kill -0 "${PIDS[-1]}" || { cat "$OUT/host-relay.log"; exit 1; }; sleep 0.2; done
-  url=$(grep -o 'ws://[^" ]*' "$OUT/host-relay.out" | head -1)
-  cp "$F" "$OUT/MainActivity.kt.orig"
-  sed -i "s|.put(\"ws_url\", \"ws://127.0.0.1:\$port/?key=\$key\")|.put(\"ws_url\", \"$url\")|" "$F"
-  grep -q "$url" "$F" || { echo "the mutant's edit did not apply"; exit 1; }
+  RELAY_URL=$(grep -o 'ws://[^" ]*' "$OUT/host-relay.out" | head -1)
   adb reverse "tcp:$HOST_RELAY_PORT" "tcp:$HOST_RELAY_PORT"
 fi
-(cd "$ROOT/lab/page-whole/android" && SITE="$SITE" LAB="$OUT/lab" $GRADLE assembleDebug)
-[[ $MUTANT == relay-on-host ]] && cp "$OUT/MainActivity.kt.orig" "$F"
-APK="$ROOT/lab/page-whole/android/app/build/outputs/apk/debug/app-debug.apk"
 adb install -r "$APK" > /dev/null
 adb install -r "$COMPOSE_APK" > /dev/null
 echo "apk_bytes=$(stat -c %s "$APK") compose_apk_bytes=$(stat -c %s "$COMPOSE_APK") series_bytes=$(stat -c %s "$SBND")" >> "$OUT/device-arms.txt"
@@ -101,9 +93,10 @@ app_file() {
 }
 
 launch() {
+  local app="am start -W -n $APP/.MainActivity --es visit fill --es wt_url https://$ADDR:$SERVER_PORT/ --es cert_sha256 $hash"
   case $1 in
-    relay) adb shell "am start -W -n $APP/.MainActivity --es visit fill" > /dev/null ;;
-    own) adb shell "am start -W -n $APP/.MainActivity --es visit fill --es transport page" > /dev/null ;;
+    relay) adb shell "$app${RELAY_URL:+ --es ws_url '$RELAY_URL'}" > /dev/null ;;
+    own) adb shell "$app --es transport page" > /dev/null ;;
     chrome) adb shell "am start -W -a android.intent.action.VIEW -d 'http://$ADDR:$PAGE_PORT$CHECK' -n $CHROME/com.google.android.apps.chrome.Main" > /dev/null ;;
     compose) adb shell "am start -W -n $COMPOSE/.MainActivity --es visit plain" > /dev/null ;;
   esac

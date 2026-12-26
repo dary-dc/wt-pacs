@@ -64,7 +64,8 @@ Read per visit by `lab/page-whole/cost/visits.py` from files the kit keeps; a vi
    both (a) and (b); what tells them apart is lines 1 and 4.
 
 **Mutants of the proof** (each must void every visit it touches, `run.sh`'s `MUTANT=`): **relay-on-host**, arm (a)'s
-APK built with its transport file pointing at a `loopback-relay` CLI on the laptop through `adb reverse` (lines 1, 3, 4
+app started with `ws_url` naming a `loopback-relay` CLI on the laptop through `adb reverse` (until 2026-12-26 its APK was
+rebuilt with that address; the proof's lines are unchanged) (lines 1, 3, 4
 fail: the server's native session comes from the laptop's relay, the app's own relay opens none); **other-network**, Wi-Fi
 switched off for the arm's visit so its frames come over the phone's (or the emulator's) radio (line 2 fails; on the
 emulator its bytes test, the only part applied there).
@@ -104,12 +105,19 @@ the app's package and the web view's; (c) the Chrome channel's package; (d) Comp
 ## The one command
 
 ```bash
-lab/page-whole/cost/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json COMPOSE_APK   # ADDR=, CHROME=, ROUNDS=
+PAGE_APK=kit/page-whole.apk lab/page-whole/cost/run.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json kit/compose.apk   # ADDR=, CHROME=, ROUNDS=
 ```
 
+`kit/` is the artifact `page-whole-phone-apks` of workflow `page-whole-phone-prebuilt` (check it with
+`sha256sum -c SHA256SUMS`; `COMMIT` names the tree it was built from): the page's APK and Compose's, each for arm64-v8a
+and x86_64, the series, and `libs.txt` (the relay's libraries linked for 16 KB pages, each checked by `readelf`). With
+`PAGE_APK=` the laptop needs adb, the server built, and node; no Gradle, Android SDK or NDK. The app is told the
+server's address and certificate hash at each start (`wt_url`, `cert_sha256`), not at its build, so one APK serves any
+run; `run.sh` refuses an APK built for another series' metadata. Without `PAGE_APK=` it builds the APK itself
+(`build.sh`: `GRADLE=`, `NDK=`).
+
 On a phone: `ADDR` the laptop's Wi-Fi address, `CHROME` an installed Chrome channel used for nothing else, 7 rounds. It
-builds the app for arm64-v8a and x86_64 (libraries linked for 16 KB pages, each checked by `readelf`), starts the one
-server, runs the four arms in a seeded order a round, and writes `OUT/rows.jsonl` and `OUT/verdict.json`. Its minutes and
+starts the one server, runs the four arms in a seeded order a round, and writes `OUT/rows.jsonl` and `OUT/verdict.json`. Its minutes and
 bytes are measured in the dry run below; *theory:* a visit moves `dbts_a1`'s 68 MB once, so 7 rounds × 4 arms move about
 1.9 GB over the laptop's Wi-Fi.
 
@@ -182,14 +190,37 @@ visit moved 1.05 to 1.43 × the series over the device's Wi-Fi. *Derived* for th
 **Libraries:** `libloopback_relay.so` 3 565 080 B for arm64-v8a and 3 721 880 B for x86_64, every `LOAD` segment
 aligned to 0x4000 (`libs.txt`).
 
+### The kit from CI's APKs (measured, 2026-12-26)
+
+*Behaviour only*, the same fixtures and runner as above. Workflow `page-whole-phone-prebuilt`, run **51986699115** at
+`0d1ee9877`: it built the page's APK and Compose's once, each for arm64-v8a and x86_64, uploaded them as the artifact
+**`page-whole-phone-apks`** (90.6 MB zipped, with `dbts_a1`, `COMMIT`, `libs.txt` and `SHA256SUMS`), then ran the dry
+run and both mutants from those files through `PAGE_APK=` with `GRADLE` and `NDK` unset, so a build would have failed.
+Raw rows: [`page-whole-phone-cost/run-51986699115/`](page-whole-phone-cost/run-51986699115/).
+
+| file | SHA-256 | bytes |
+|---|---|---|
+| `page-whole.apk` | `5a4e06c8be300dadfcaff2043a70ffbd4cece9101ef35cc204c9f64dc04f6470` | 9 663 585 |
+| `compose.apk` | `6a127363edb2589d03fc4b4cbfdb708d373c32594c0fbfadd21ad09c17c5f688` | 34 115 492 |
+| `dbts_a1.sbnd` | `7ef50903a859f644664f1a189c9eb538e7fe6bf60ff3781b61dbe938b2f1ac58` | 67 815 143 |
+| `dbts_a1.metadata.json` | `18678d675d43c70c09621fbca21782cd4b206504f05aeb6fea358ed42e501cca` | |
+
+**8 of 8 visits counted**, every visit proving its arm; **both mutants void**: relay-on-host, now started with
+`ws_url` rather than rebuilt, by lines 2, 3 and 4 as before (64 B over Wi-Fi, `adb reverse` and a laptop relay before and
+after, the app's relay carrying 0 sessions to the server's 1); other-network by line 2 (0 B over Wi-Fi, 81.7 MB over
+`eth0`). The kit's run took 5 minutes from its start to its verdict with no build in it (8 with its builds above).
+Compose's APK now carries `libcompose_app_core.so` and `libdecode.so` for arm64-v8a (8 895 656 B, 2 962 512 B) beside
+x86_64's; on arm64 only `unzip -l` saw them, no arm64 device ran them.
+
 ## Verdict, with its scope
 
 **The kit does what the brief asks on the emulator**: one command, four arms on one server and one network, every visit
 proving its arm or void, and both mutants void. Its first counted run on a phone is the S23's (no phone is run by this
 row). Two claims of the brief are corrected: the web view's own WebTransport also holds a UDP socket in the app's
 process, so the proof tells (a) from (b) by the server's ALPN and the app's relay; and the relay-on-host mutant is caught
-by lines 2 to 4, not by the server's ALPN. *Scope:* one emulator, software paint, two rounds; Compose's APK is built for
-x86_64 only here, so a phone needs Compose's arm64 build (its core and `libdecode.so`), which this kit takes as given.
+by lines 2 to 4, not by the server's ALPN. **The kit runs from CI's APKs** (run 51986699115): the laptop needs adb, the
+server and node, no Android build tool; the app learns the server at each start. *Scope:* one emulator, software paint,
+two rounds; the arm64-v8a libraries of both APKs are built and listed, not yet run on any arm64 device.
 
 ## In plain words, for the owner
 
@@ -200,3 +231,8 @@ out any visit that cannot show it really ran the way it says. On the emulator ev
 deliberate cheats were caught. The emulator's numbers say our in-app network code costs about the same as the web view's
 own and a little less than Chrome, but an emulator's numbers decide nothing: the phone's run does. One thing to look at:
 the first picture came about a second later with our in-app network code; a row is queued to find out why.
+
+The laptop at the phone no longer builds anything for Android: GitHub builds both apps once, for the phone's chip and
+the emulator's, and keeps them with their fingerprints. The laptop downloads that bundle, checks the fingerprints, and
+runs one command; the app is told which server to use when it starts, so the same download works on any laptop and
+network. The emulator ran the whole kit from that download and got the same answers as before.
