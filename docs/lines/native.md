@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the gathers; threads on one frame; the Tauri stall); 12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (a reconnect's loss); 12-25 (the gathers; threads on one frame; the Tauri stall); 12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, Apple devices, an app's callbacks), 12-23, 12-22, 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -20,13 +20,15 @@ measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
+* **A reconnect's loss** (12-26, `claude/switch-client-keep-on-lost`, draft PR): `lab/switch-client/README.md`;
+  review owed; the emulator's rerun once `native-transport-change.yml` is there.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
-* **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
-  owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
-  design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
+* **Merged 12-24, owed:** #821 ([`reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md)), the owner's run of
+  `lab/visit-report/pauses.py` on the deployment's reports; #820 ([`memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md)),
+  peak resident memory by part and its §5's phone test.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
-  closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
+  closes after the new one is up; the aarch64 client built in CI (`.github/workflows/switch-client-android.yml`).
 * **In `claude/release-gather-7`** (2026-12-25, draft PR 854, into the release): #830 with its fix #835, when an app hears a network
   change ([`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md); owed: the phone's run);
   #765, `native-fill` closes on every exit (`client/native/tests/exit.rs`); #817 with #819, the server bound before it serves.

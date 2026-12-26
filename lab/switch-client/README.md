@@ -31,9 +31,14 @@ switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnec
 | `--switch` | `sh -c CMD` once, at `MS` on the rows' clock (from the client's start, its dial included) or right after frame `F`'s first byte; repeatable |
 
 A reconnect asks again what it is still owed: a fill from its first frame not yet whole, a pace each frame asked and not
-yet whole. While the old address stays (Wi-Fi appears beside mobile data, `--trigger os`), a reconnect makes before it
-breaks: the new connection dials from its own endpoint, the old one keeps what it owes at the dial (a pace's asks, a
-fill's frames begun) and closes once they are whole; the rest is asked on the new one. A refused frame is owed no more (a refused fill, its whole range). Exit 0 when every frame asked is whole or
+yet whole. While the old path still routes (its address is the host's and, on Android, its network has a route: Wi-Fi
+appears beside mobile data, `--trigger os`), a reconnect makes before it breaks: the new connection dials from its own
+endpoint, the old one keeps what it owes at the dial (a pace's asks, a fill's frames begun) and closes once they are
+whole; the rest is asked on the new one. A change whose old path no longer routes is a loss and breaks before it makes;
+an rtnetlink message after which a kept connection's path no longer routes closes it (`lost`), and what it kept is
+asked on the new one: a pace's frames one by one, a fill again from its first owed frame (an ask ends the server's
+fill, `docs/WIRE.md` §An ask during a fill). On the Android emulator the change can come at a `new_link` before Wi-Fi's
+routes and address go (`docs/transport/evidence/native-transport-arms.md` §12.6, on PR 925's branch). A refused frame is owed no more (a refused fill, its whole range). Exit 0 when every frame asked is whole or
 refused, 1 at `--timeout-s`. The new source is kept only once the move or the dial succeeds, so a failed dial is retried
 at the next trigger; the dial holds the event loop for up to quinn's idle timeout (30 s) on a dead path.
 
@@ -55,7 +60,8 @@ stamp): sort by `t_us`.
 | `netlink` | an rtnetlink message arrived, logged under either trigger | its kind (`new_rule`, `del_rule` among them) |
 | `change` | the change was seen | the trigger, the old and new source |
 | `move` | migrate: the session was moved to the new socket | `socket=N` |
-| `keep`, `close` | reconnect beside a live old address: what the old connection keeps; its close once paid | `conn=N`, `frames=` |
+| `keep`, `close` | reconnect beside a live old path: what the old connection keeps; its close once paid | `conn=N`, `frames=` |
+| `lost` | the kept old connection's path no longer routes; its `close` follows | `conn=N` |
 | `ask`, `fill` | an ask was written, stamped at the write | the connection; `fill` carries its first frame |
 | `first_byte`, `last_byte` | a frame's envelope head was read, and its last byte | `last_byte` carries the envelope's bytes |
 | `again` | a frame already whole arrived whole again | its bytes |

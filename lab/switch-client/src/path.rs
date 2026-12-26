@@ -49,9 +49,16 @@ pub fn route(server: SocketAddr, network: Option<NetId>) -> io::Result<Path> {
     Ok(Path { source: probe.local_addr()?.ip(), network: network.or(marked(&probe)?) })
 }
 
-/// Whether `source` is still one of this host's addresses: false once its network is gone.
-pub fn still_assigned(source: IpAddr) -> bool {
-    UdpSocket::bind((source, 0)).is_ok()
+/// Whether `path` still reaches `server`: false once its address is gone or, on Android, its network has no route.
+pub fn routed(server: SocketAddr, path: Path) -> bool {
+    let probe = || {
+        let probe = UdpSocket::bind((path.source, 0))?;
+        if let Some(n) = path.network {
+            set_network(&probe, n)?;
+        }
+        probe.connect(server)
+    };
+    probe().is_ok()
 }
 
 /// The address that binds a socket to no network, so the OS picks its source per datagram.
@@ -207,10 +214,13 @@ mod tests {
         assert_eq!(Path { source: [10, 0, 0, 2].into(), network: Some(100) }.to_string(), "10.0.0.2@net100");
     }
 
-    /// An address stays while the host still has it: loopback does, a documentation address never does.
+    /// A path routes while the host has its address and its network routes: loopback does; a documentation
+    /// address never does, nor a network with no route (here, any: off Android none can be set).
     #[test]
-    fn an_address_stays_while_the_host_has_it() {
-        assert!(still_assigned([127, 0, 0, 1].into()));
-        assert!(!still_assigned([192, 0, 2, 1].into()));
+    fn a_path_routes_while_its_address_and_network_do() {
+        let server: SocketAddr = "127.0.0.1:9".parse().unwrap();
+        assert!(routed(server, Path { source: [127, 0, 0, 1].into(), network: None }));
+        assert!(!routed(server, Path { source: [192, 0, 2, 1].into(), network: None }));
+        assert!(!routed(server, Path { source: [127, 0, 0, 1].into(), network: Some(100) }));
     }
 }
