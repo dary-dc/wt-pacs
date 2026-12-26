@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 17:03 UTC
-heartbeat: 2026-12-26 18:13 UTC
+heartbeat: 2026-12-26 18:25 UTC
 by: YTNXYugH
-outputs: claude/view-dials-while-hidden 481ca70c8; CI 51980770255
+outputs: claude/view-dials-while-hidden 237adbed7, draft PR 1004; CI 51980770255
 
 ## Resume
 
+2026-12-26 18:25 UTC: Results pushed 237adbed7 (PR 1004). Next: line-doc size on merge onto claude/under-page-whole-together, append fix row + review to the queue file, ledger done.
 2026-12-26 18:13 UTC: Waiting on CI 51980770255 (draft PR 1004), the hidden visits running. Next: download artifact view-dials-while-hidden-android, commit rows, results, design lines, line doc.
 2026-12-26 17:44 UTC: Waiting on CI 51980770255 (draft PR 1004), the hidden visits running. Next: download artifact view-dials-while-hidden-android, commit rows, results, design lines, line doc.
 2026-12-26 17:24 UTC: Waiting on CI 51980770255 (draft PR 1004). Next: download artifact view-dials-while-hidden-android, commit rows to docs/native/evidence/view-while-hidden/run-51980770255-481ca70c8/, results section, design lines, line doc.
