@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-27 (§5.5's ACK count); 2026-12-26 (gather 13: W3's host job; gather 12: receive cost, Wi-Fi, keep-alive, native gain, the app's start in the log); 12-22 to 12-25 (gathers, Tauri, the probe, phones first, callbacks, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 12-27 §5.5; 12-26 (gather 13: W3's host job; gather 12: receive cost, Wi-Fi, keep-alive, native gain, the app's start in the log); 12-22 to 12-25 (gathers, Tauri, the probe, phones first, callbacks, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -21,7 +21,6 @@ measurement.
 
 Finished entries leave; the 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **Gather 12** (12-26, `claude/release-gather-12`): #922 [receive cost](../native/evidence/computer-receive-cost.md), #898 [Wi-Fi](../native/evidence/native-quic-on-wifi.md) (`design.md` §Open 7), #932 keep-alive, #890 the gain, #985 the app's start in the log.
-* **12-27, `claude/release-next` (PR 1021):** receive cost §5.5 and the server's test of `--peer-ack-every` corrected: under `cubic-restart` a quinn client ACKs about one in 74 packets on loopback, not about once in 10; the conclusion stands.
 * **Gather 13** (12-26, `claude/release-gather-13`): #986 W3's host job.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
