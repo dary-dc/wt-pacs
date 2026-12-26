@@ -34,8 +34,8 @@ WebTransport wire whose open choices are each decided by evidence on a real link
  same envelopes over TCP takes over after a failed dial (a day a host) or a silent session (the page). A session silent for 3 s while owed frames is re-dialled.
 ```
 
-*Corrected 12-23* (was "one uni, shared", "cubic-restart"). Sources: [transport/design](../transport/design.md) §What it is, §Rules; [design/wire](../design/wire.md)
-§1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
+Sources: [transport/design](../transport/design.md) §What it is, §Rules; [design/wire](../design/wire.md)
+§1, §2; `deploy/compose.yml`; `client/transport/downloader.js`. Decided, one line each with its evidence:
 [`../transport/design.md`](../transport/design.md) §Decided. Since 2026-12-12 a stop on a media stream ends that stream
 only (the owner; PR 527). A dial deadline that doubles up to 120 s
 (in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
@@ -70,11 +70,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by [`protocol-metrics.md`](../design/protocol-metrics.md) (#826); one form, ranges; r150's
   fours `bbr`'s drops (#850, #859). The unheld list (#856) lost to begun bytes; the bounded one's
   trial (#891): refuted by r150 JUMP's bar (0.95, tie); wins BURST, SMALL; owner's call ([§9](../design/evidence/list-with-a-bound.md)).
-  Write-ahead (#904): rank, not buffer, by the requeue patch; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
+  Write-ahead (#904): rank, not buffer; pausing the owner's ([`write-ahead.md`](../transport/evidence/write-ahead.md)).
   At every gesture (#951): run and fixed 12-26 ([§11](../design/evidence/list-every-gesture.md)); owed: §7 cell 3, the WebSocket set.
-  Small-frame jump (#1027, 12-26): the lab rank put the head under the frames its want raised; ranked by place, ties today; ~0.55 s of every arm's is loss recovery under `bbr-bound` ([list-small-jump](../design/evidence/list-small-jump.md)).
-* **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
-  at 10 Mbit/s or 80 ms, so open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
+  Small jump (#1027): fixed, ranked by place ([list-small-jump](../design/evidence/list-small-jump.md)).
+* **Fill cut cost** (#612): re-asking a cut frame whole or resuming it by offset: over 100 ms on 262 kB–1 MB frames
+  at 10 Mbit/s or 80 ms; open for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
   protocol. Studies: [migration](../transport/evidence/connection-migration.md) §6, [mechanics](../transport/evidence/migration-mechanics.md), [network-change](../transport/evidence/network-change.md),
   [reconnect-0rtt](../transport/evidence/reconnect-0rtt.md), [ranking](../transport/evidence/network-change-ranking.md), [Apple](../transport/evidence/apple-network-change.md),
