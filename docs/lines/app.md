@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (React Native around the page). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (React Native's fix). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -17,7 +17,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 **2026-12-26, `claude/app-studies-gather`** (draft PR 990 into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
 971, 944 and 982 merged at their reviewed commits, their reviews' minors closed or answered (the PR's body); PRs 966 and
 974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
-their minors. Its review's fixes (12-26): the summary's computer clause, the carrier's refused-write test, two wordings.
+their minors. Its review's fixes landed 12-26.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
@@ -97,14 +97,14 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **A view our GPU painter draws in a Valdi screen, and in a Skip one** (2026-12-25): [`routes-wide-search.md`](../app/evidence/routes-wide-search.md) §7;
   PR 878, fix reviewed, no blocker. Owed: Valdi's trial of behaviour (queued).
 * **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md);
-  read, nothing opened; PR 881, fix reviewed, no blocker; its borrowed way closed by the owner's rule (12-25).
+  PR 881, fix reviewed, no blocker; its borrowed way closed by the owner's rule (12-25).
 * **Can the app be Rust completely** (2026-12-25): [`../app/evidence/rust-only-how-far.md`](../app/evidence/rust-only-how-far.md);
   read; PR 889, fix reviewed, no blocker.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
-* **React Native around our page** (2026-12-26): [`shell-react-native.md`](../app/evidence/shell-react-native.md);
-  read, theory; `claude/shell-react-native`, draft PR 1006 into `claude/app-docs-gather`. Its trial (12-26): `lab/shells/react-native`
-  beside the plain shell on CI (`shell-react-native.yml`), protocol at `3ef0df47c`. Owed: its results, its review.
+* **React Native around our page** (2026-12-26): [`shell-react-native.md`](../app/evidence/shell-react-native.md); theory;
+  draft PR 1006 into `claude/app-docs-gather`, fixed at `5663dfefc` (the iOS proxy open with the library), its fix's
+  review owed; trial: `lab/shells/react-native` on CI, protocol `3ef0df47c`, results and review owed.
 
 ## Owed
 
