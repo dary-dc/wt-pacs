@@ -1,0 +1,443 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-26 19:40:40.825 Df ChosenQuicRaw[9361:8567] [com.apple.xpc:connection] [0x10558bde0] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-26 19:40:40.876 Df ChosenQuicRaw[9361:8567] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-26 19:40:40.882 Df ChosenQuicRaw[9361:8567] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-26 19:40:40.883 Df ChosenQuicRaw[9361:8567] [com.apple.xpc:connection] [0x105d2c000] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-26 19:40:40.883 Df ChosenQuicRaw[9361:856d] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-26 19:40:40.890 Df ChosenQuicRaw[9361:856d] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-26 19:40:40.890 Df ChosenQuicRaw[9361:856d] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x105586ed0>
+2026-12-26 19:40:40.890 Df ChosenQuicRaw[9361:856d] [com.apple.runningboard:connection] Initializing connection
+2026-12-26 19:40:40.891 Df ChosenQuicRaw[9361:856d] [com.apple.runningboard:process] Removing all cached process handles
+2026-12-26 19:40:40.891 Df ChosenQuicRaw[9361:856d] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-12-26 19:40:40.891 Df ChosenQuicRaw[9361:856d] [com.apple.xpc:connection] [0x105d2c140] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-26 19:40:40.891 Df ChosenQuicRaw[9361:8571] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-12-26 19:40:40.895 Df ChosenQuicRaw[9361:8571] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-26 19:40:40.895 Df ChosenQuicRaw[9361:8571] [com.apple.runningboard:connection] Identity resolved as app<net.wtpacs.chosenquicraw((null))>
+2026-12-26 19:40:40.895 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-12-26 19:40:40.895 Df ChosenQuicRaw[9361:8567] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-12-26 19:40:40.896 Df ChosenQuicRaw[9361:8567] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-12-26 19:40:40.896 Df ChosenQuicRaw[9361:8567] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-12-26 19:40:40.896 Df ChosenQuicRaw[9361:856d] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x105586ed0>
+2026-12-26 19:40:40.897 Df ChosenQuicRaw[9361:856d] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x105c54d40>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 459 (elapsed = 0).
+2026-12-26 19:40:40.897 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-12-26 19:40:40.897 Df ChosenQuicRaw[9361:8567] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x105d20740; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-12-26 19:40:40.898 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+2026-12-26 19:40:40.898 Df ChosenQuicRaw[9361:8567] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x105cb4960 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-12-26 19:40:40.898 Df ChosenQuicRaw[9361:8567] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x105cb4960 com.apple.frontboard.systemappservices> sent handshake
+2026-12-26 19:40:40.898 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSettings> on FBSSceneSettings
+2026-12-26 19:40:40.899 Df ChosenQuicRaw[9361:8567] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x105d20e60>
+2026-12-26 19:40:40.899 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2026-12-26 19:40:40.900 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2026-12-26 19:40:40.900 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2026-12-26 19:40:40.901 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIHomeAffordanceHostSceneSettings> on FBSSceneSettings
+2026-12-26 19:40:40.901 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-12-26 19:40:40.901 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-12-26 19:40:40.902 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneRenderingEnvironmentClientSettings> on FBSSceneClientSettings
+2026-12-26 19:40:40.903 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-12-26 19:40:40.903 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2026-12-26 19:40:40.904 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationSettingsExtension on FBSSceneSettings
+2026-12-26 19:40:40.904 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x105d2c3c0> for initial
+2026-12-26 19:40:40.904 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationClientSettingsExtension on FBSSceneClientSettings
+2026-12-26 19:40:40.904 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2026-12-26 19:40:40.905 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-12-26 19:40:40.905 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-12-26 19:40:40.905 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x105d2c3c0> for CADisplay KVO
+2026-12-26 19:40:40.907 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-12-26 19:40:40.907 Df ChosenQuicRaw[9361:8567] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 1, category name = (null)
+2026-12-26 19:40:40.908 Df ChosenQuicRaw[9361:8567] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-12-26 19:40:40.908 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-12-26 19:40:40.908 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2026-12-26 19:40:40.909 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-12-26 19:40:40.909 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-12-26 19:40:40.910 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2026-12-26 19:40:40.912 Df ChosenQuicRaw[9361:856d] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2026-12-26 19:40:40.917 Df ChosenQuicRaw[9361:8567] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-26 19:40:40.918 Df ChosenQuicRaw[9361:8567] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-26 19:40:40.918 Df ChosenQuicRaw[9361:8567] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-26 19:40:40.919 Df ChosenQuicRaw[9361:8567] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-26 19:40:40.921 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2026-12-26 19:40:40.929 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2026-12-26 19:40:40.929 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2026-12-26 19:40:40.929 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2026-12-26 19:40:40.929 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:UpdateScheduler] Selected display: name=LCD (PurpleMain), id=1
+2026-12-26 19:40:40.933 Df ChosenQuicRaw[9361:8567] [com.apple.xpc:connection] [0x105d2c8c0] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-26 19:40:40.958 A  ChosenQuicRaw[9361:8572] (RunningBoardServices) didChangeInheritances
+2026-12-26 19:40:40.995 A  ChosenQuicRaw[9361:8575] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-26 19:40:41.037 Df ChosenQuicRaw[9361:8567] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-26 19:40:41.038 Df ChosenQuicRaw[9361:8567] [com.apple.xpc:connection] [0x105d2cb40] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-26 19:40:41.076 Df ChosenQuicRaw[9361:8571] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-12-26 19:40:41.087 Df ChosenQuicRaw[9361:8571] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-12-26 19:40:41.089 A  ChosenQuicRaw[9361:8572] (RunningBoardServices) didChangeInheritances
+2026-12-26 19:40:41.092 Df ChosenQuicRaw[9361:8571] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-12-26 19:40:41.092 Df ChosenQuicRaw[9361:8571] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-12-26 19:40:41.093 Df ChosenQuicRaw[9361:8571] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-12-26 19:40:41.102 Df ChosenQuicRaw[9361:8567] [com.apple.app_launch_measurement:ApplicationLaunch] alm_acquire_pageins_recording_assertion: acquired pageins recording assertion!
+2026-12-26 19:40:41.110 Df ChosenQuicRaw[9361:8575] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2026-12-26 19:40:41.111 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: Persistent SceneSession Map Update, expirationHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2026-12-26 19:40:41.111 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x105586ed0>
+2026-12-26 19:40:41.111 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x105586ed0>
+2026-12-26 19:40:41.111 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x105c57340>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 459 (elapsed = 0).
+2026-12-26 19:40:41.112 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2026-12-26 19:40:41.112 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 1 -> 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.113 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.113 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x105df53b0>; with scene: <UIWindowScene: 0x10559f690>
+2026-12-26 19:40:41.113 Df ChosenQuicRaw[9361:8567] [com.apple.BacklightServices:scenes] 0x105ed71b0 setDelegate:<0x105ed7210 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:net.wtpacs.chosenquicraw-default
+2026-12-26 19:40:41.114 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.114 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:EventDeferring] [0x105df5340] Initialized with scene: <UIWindowScene: 0x10559f690>; behavior: <_UIEventDeferringBehavior_iOS: 0x105d23b80>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2026-12-26 19:40:41.120 Df ChosenQuicRaw[9361:8567] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x105c458c0; process scope; status: none> was:none
+2026-12-26 19:40:41.120 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-26 19:40:41.120 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.121 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.122 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.123 Df ChosenQuicRaw[9361:8575] [com.apple.BackBoard:EventDelivery] BKSHIDEventObserver - connection activation
+2026-12-26 19:40:41.245 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Orientation] <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0) Scene updated orientation preferences: none -> ( Pu Ll Lr )
+2026-12-26 19:40:41.249 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-26 19:40:41.249 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x10559f690: Window became key in scene: UIWindow: 0x105d70400; contextId: 0x9320D616: reason: UIWindowScene: 0x10559f690: Window requested to become key in scene: 0x105d70400
+2026-12-26 19:40:41.249 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x10559f690; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x105d70400; reason: UIWindowScene: 0x10559f690: Window requested to become key in scene: 0x105d70400
+2026-12-26 19:40:41.249 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x105d70400; contextId: 0x9320D616; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Anet.wtpacs.chosenquicraw-default
+2026-12-26 19:40:41.250 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:EventDeferring] [0x105df5340] Begin local event deferring requested for token: 0x105c46ac0; environments: 1; reason: UIWindowScene: 0x10559f690: Begin event deferring in keyboardFocus for window: 0x105d70400
+2026-12-26 19:40:41.257 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.261 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:net.wtpacs.chosenquicraw-default  persistentID: 76888C5C-DF10-40FE-9FF5-9969A99ECDC0
+2026-12-26 19:40:41.261 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2026-12-26 19:40:41.262 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-12-26 19:40:41.262 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-12-26 19:40:41.263 Df ChosenQuicRaw[9361:8567] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2026-12-26 19:40:41.266 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.282 A  ChosenQuicRaw[9361:8567] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-26 19:40:41.291 Df ChosenQuicRaw[9361:8575] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-26 19:40:41.317 Df ChosenQuicRaw[9361:8575] [com.apple.xpc:session] [0x105d966c0] Session created.
+2026-12-26 19:40:41.317 Df ChosenQuicRaw[9361:8575] [com.apple.xpc:session] [0x105d966c0] Session created from connection [0x105fb88c0]
+2026-12-26 19:40:41.317 Df ChosenQuicRaw[9361:8575] [com.apple.xpc:connection] [0x105fb88c0] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-26 19:40:41.345 Df ChosenQuicRaw[9361:8571] [com.apple.xpc:connection] [0x105fb8c80] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-12-26 19:40:41.356 Df ChosenQuicRaw[9361:856e] [com.apple.network:] networkd_settings_read_from_file_locked initialized networkd settings by reading plist directly
+2026-12-26 19:40:41.369 Df ChosenQuicRaw[9361:8575] [com.apple.xpc:session] [0x105d966c0] Session activated
+2026-12-26 19:40:41.414 Df ChosenQuicRaw[9361:8571] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x105c458c0; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Anet.wtpacs.chosenquicraw-default; status: ancestor> was:none
+2026-12-26 19:40:41.421 Df ChosenQuicRaw[9361:8567] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [7FC4A893-A4FE-4C3E-9F44-8927884AFCC1] (reporting strategy default)>
+2026-12-26 19:40:41.421 Df ChosenQuicRaw[9361:8567] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [0F7ADECF-0C44-423C-B742-611CECF119F4] (reporting strategy default)>
+2026-12-26 19:40:41.421 Df ChosenQuicRaw[9361:8567] [com.apple.network:activity] Set activity <nw_activity 50:1 [7FC4A893-A4FE-4C3E-9F44-8927884AFCC1] (reporting strategy default)> as the global parent
+2026-12-26 19:40:41.421 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-26 19:40:41.421 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x105c54d40>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 459 (elapsed = 1), _expireHandler: (null)
+2026-12-26 19:40:41.421 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x105586ed0> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x105c54d40>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 459 (elapsed = 1))
+2026-12-26 19:40:41.430 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x10559f690; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Anet.wtpacs.chosenquicraw-default
+2026-12-26 19:40:41.430 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:EventDeferring] [0x105df5340] Scene target of event deferring environments did update: scene: 0x10559f690; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-26 19:40:41.431 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x10559f690; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Anet.wtpacs.chosenquicraw-default
+2026-12-26 19:40:41.431 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyWindow] Stack[KeyWindow] 0x105ed5170: Migrate scenes from LastOneWins -> SystemShellManaged
+2026-12-26 19:40:41.431 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-26 19:40:41.431 Df ChosenQuicRaw[9361:8567] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2026-12-26 19:40:41.431 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-26 19:40:41.432 Df ChosenQuicRaw[9361:8567] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-26 19:40:41.433 Df ChosenQuicRaw[9361:8567] [com.apple.xpc:connection] [0x105fb8280] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-26 19:40:41.445 Df ChosenQuicRaw[9361:8567] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-26 19:40:41.456 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-12-26 19:40:41.456 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for key-window scene responder: <(null): 0x0; > force:Y
+2026-12-26 19:40:41.457 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-26 19:40:41.526 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:net.wtpacs.chosenquicraw-default  persistentID: 76888C5C-DF10-40FE-9FF5-9969A99ECDC0
+2026-12-26 19:40:41.527 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.539 Df ChosenQuicRaw[9361:8567] [com.apple.network:activity] <nw_activity 50:1 [7FC4A893-A4FE-4C3E-9F44-8927884AFCC1] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2784ms
+2026-12-26 19:40:41.539 Df ChosenQuicRaw[9361:8567] [com.apple.network:activity] <nw_activity 50:2 [0F7ADECF-0C44-423C-B742-611CECF119F4] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 2784ms
+2026-12-26 19:40:41.539 Df ChosenQuicRaw[9361:8567] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [7FC4A893-A4FE-4C3E-9F44-8927884AFCC1] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-26 19:40:41.539 Df ChosenQuicRaw[9361:8567] [com.apple.network:activity] Unset the global parent activity
+2026-12-26 19:40:41.539 Df ChosenQuicRaw[9361:8567] [com.apple.app_launch_measurement:ApplicationLaunch] alm_release_pageins_recording_assertion: releasing pageins recording assertion
+2026-12-26 19:40:41.640 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:net.wtpacs.chosenquicraw-default  persistentID: 76888C5C-DF10-40FE-9FF5-9969A99ECDC0
+2026-12-26 19:40:41.646 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10559f690> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:40:41.651 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:net.wtpacs.chosenquicraw-default  persistentID: 76888C5C-DF10-40FE-9FF5-9969A99ECDC0
+2026-12-26 19:40:41.652 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-26 19:40:41.652 Df ChosenQuicRaw[9361:8567] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-12-26 19:40:41.653 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-26 19:40:41.657 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:net.wtpacs.chosenquicraw-default  persistentID: 76888C5C-DF10-40FE-9FF5-9969A99ECDC0
+2026-12-26 19:40:41.665 Df ChosenQuicRaw[9361:8567] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:net.wtpacs.chosenquicraw-default  persistentID: 76888C5C-DF10-40FE-9FF5-9969A99ECDC0
+2026-12-26 19:40:41.717 Df ChosenQuicRaw[9361:8571] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 2
+2026-12-26 19:40:41.725 Df ChosenQuicRaw[9361:8571] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x105c57340>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 459 (elapsed = 1), _expireHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2026-12-26 19:40:41.729 Df ChosenQuicRaw[9361:8571] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x105586ed0> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x105c57340>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 459 (elapsed = 1))
+2026-12-26 19:40:41.814 Df ChosenQuicRaw[9361:856e] [com.apple.network:] networkd_settings_read_from_file_locked initialized networkd settings by reading plist directly
+2026-12-26 19:40:41.835 Df ChosenQuicRaw[9361:8571] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x105586ed0> for task identifier: 2
+2026-12-26 19:40:41.994 A  ChosenQuicRaw[9361:8571] (RunningBoardServices) didChangeInheritances
+2026-12-26 19:40:42.135 A  ChosenQuicRaw[9361:8575] (RunningBoardServices) didChangeInheritances
+2026-12-26 19:40:42.182 Df ChosenQuicRaw[9361:856e] [com.apple.network:connection_group] -[NWConcrete_nw_connection_group initWithDescriptor:connection:parameters:] [G1] create with descriptor: <multiplex [0 - 127.0.0.1:4433]>, parameters: quic, attribution: developer, attach protocol listener
+2026-12-26 19:40:42.428 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C1 10A4DCFB-75ED-45C3-A311-B271F5B7A4D7 IPv4#af935c15:4433 quic, attach protocol listener, attribution: developer, reuse local address, context: Default Network Context (private), proc: E1924ABB-795B-3BC9-9055-D43E23810F15, delegated upid: 0] start
+2026-12-26 19:40:42.428 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C1 IPv4#af935c15:4433 initial parent-flow ((null))] event: path:start @0.000s
+2026-12-26 19:40:42.429 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C1 IPv4#af935c15:4433 waiting parent-flow (satisfied (Path is satisfied), interface: lo0)] event: path:satisfied @0.000s, uuid: 5FF6E53C-632F-4E10-A656-BB0629E33400
+2026-12-26 19:40:42.587 Df ChosenQuicRaw[9361:8571] [com.apple.network:quic] quic_conn_initialize_inner [C1:1] [-7438e3bc50abedc2] created QUIC connection (spin bit enabled)
+2026-12-26 19:40:42.611 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C1 IPv4#af935c15:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:start_connect @0.182s
+2026-12-26 19:40:42.611 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state preparing
+2026-12-26 19:40:42.679 Df ChosenQuicRaw[9361:8571] [com.apple.network:quic] quic_crypto_new_flow [C1:1] [-7438e3bc50abedc2] TLS stream is: [C2]
+2026-12-26 19:40:42.679 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C2 73839265-F853-41B1-8917-944405BF7B33 IPv4#af935c15:4433 quic, tls, definite, attach protocol listener, attribution: developer, reuse local address, context: Default Network Context (private), proc: E1924ABB-795B-3BC9-9055-D43E23810F15, delegated upid: 0] start
+2026-12-26 19:40:42.679 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C2 IPv4#af935c15:4433 initial socket-flow (satisfied (Path is satisfied), interface: lo0)] event: path:start @0.000s
+2026-12-26 19:40:42.680 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C2 IPv4#af935c15:4433 waiting socket-flow (satisfied (Path is satisfied), interface: lo0)] event: path:satisfied @0.000s, uuid: 5FF6E53C-632F-4E10-A656-BB0629E33400
+2026-12-26 19:40:42.781 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C2 IPv4#af935c15:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:start_connect @0.101s
+2026-12-26 19:40:42.781 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C2] reporting state preparing
+2026-12-26 19:40:42.790 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] nw_flow_connected [C2 IPv4#af935c15:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] Transport protocol connected (quic)
+2026-12-26 19:40:42.792 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C2 IPv4#af935c15:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:finish_transport @0.112s
+2026-12-26 19:40:42.929 Df ChosenQuicRaw[9361:8571] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke_2(2367) [C2:1][0x105ddb760] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(false) false_start(true) enforce_ev(false) enforce_ats(false) ats_non_pfs_ciphersuite_allowed(false) cc_mode_enforced(false) ech(false) pqtls(true), pake(false) skip_ats_trust(false)]
+2026-12-26 19:40:42.929 Df ChosenQuicRaw[9361:8571] [com.apple.network:boringssl] boringssl_context_info_handler(2806) [C2:1][0x105ddb760] Client handshake started
+2026-12-26 19:40:42.930 Df ChosenQuicRaw[9361:8571] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x105ddb760] Client handshake state: TLS client enter_early_data
+2026-12-26 19:40:42.941 Df ChosenQuicRaw[9361:8571] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x105ddb760] Client handshake state: TLS client read_server_hello
+2026-12-26 19:40:42.942 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] nw_socket_handle_socket_event [C1:1] Socket received CONNECTED event
+2026-12-26 19:40:44.574 Df ChosenQuicRaw[9361:8567] [com.apple.KeyboardArbiter:Client] RX sceneBecameFocused:(null)
+2026-12-26 19:40:44.619 Df ChosenQuicRaw[9361:8575] [com.apple.network:connection] [C1 IPv4#af935c15:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:connect_stalled @2.191s
+2026-12-26 19:40:44.786 Df ChosenQuicRaw[9361:8571] [com.apple.network:connection] [C2 IPv4#af935c15:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:connect_stalled @2.106s
+2026-12-26 19:40:52.435 Df ChosenQuicRaw[9361:856e] [com.apple.network:connection_group] nw_connection_group_cancel_block_invoke [G1] cancel
+2026-12-26 19:40:52.440 Df ChosenQuicRaw[9361:8575] [com.apple.network:connection] [C1 10A4DCFB-75ED-45C3-A311-B271F5B7A4D7 IPv4#af935c15:4433 quic, attribution: developer, attach protocol listener] cancel
+2026-12-26 19:40:52.440 E  ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C1] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection
+2026-12-26 19:40:52.440 E  ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C1] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection
+2026-12-26 19:40:52.440 E  ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Client called nw_connection_copy_connected_local_endpoint on unconnected nw_connection
+2026-12-26 19:40:52.440 E  ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_copy_connected_remote_endpoint_block_invoke [C1] Client called nw_connection_copy_connected_remote_endpoint on unconnected nw_connection
+2026-12-26 19:40:52.443 Df ChosenQuicRaw[9361:8575] [com.apple.network:connection] [C1 10A4DCFB-75ED-45C3-A311-B271F5B7A4D7 IPv4#af935c15:4433 quic, attribution: developer, attach protocol listener] cancelled
+	[C1 5FF6E53C-632F-4E10-A656-BB0629E33400 <NULL><-><NULL>]
+	Connected Path: (null)
+	Privacy Stance: Not Eligible
+	Duration: 10.014s, QUIC @0.182s took 0.000s
+2026-12-26 19:40:52.445 Df ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state cancelled
+2026-12-26 19:40:52.446 Df ChosenQuicRaw[9361:8575] [com.apple.network:connection] [C2 73839265-F853-41B1-8917-944405BF7B33 IPv4#af935c15:4433 quic, tls, definite, attribution: developer, attach protocol listener] cancel
+2026-12-26 19:40:52.446 E  ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C2] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection
+2026-12-26 19:40:52.446 E  ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C2] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection
+2026-12-26 19:40:52.446 E  ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_copy_connected_local_endpoint_block_invoke [C2] Client called nw_connection_copy_connected_local_endpoint on unconnected nw_connection
+2026-12-26 19:40:52.446 E  ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_copy_connected_remote_endpoint_block_invoke [C2] Client called nw_connection_copy_connected_remote_endpoint on unconnected nw_connection
+2026-12-26 19:40:52.446 Df ChosenQuicRaw[9361:8575] [com.apple.network:connection] [C2 73839265-F853-41B1-8917-944405BF7B33 IPv4#af935c15:4433 quic, tls, definite, attribution: developer, attach protocol listener] cancelled
+	[C2 5FF6E53C-632F-4E10-A656-BB0629E33400 <NULL><-><NULL>]
+	Connected Path: (null)
+	Duration: 9.766s, QUIC @0.101s took 0.000s,  took 4294967.295s
+2026-12-26 19:40:52.447 Df ChosenQuicRaw[9361:8575] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C2] reporting state cancelled
+2026-12-26 19:40:52.448 Df ChosenQuicRaw[9361:8575] [com.apple.network:quic] quic_conn_log_summary [C1:1] [-7438e3bc50abedc2] 
+	Connection attempts: 4, RETRY received: no, PTOs: 3
+2026-12-26 19:40:52.449 Df ChosenQuicRaw[9361:8575] [com.apple.network:quic] quic_path_destroy [C1:1] [-7438e3bc50abedc2] destroying path 0x105e10700
+2026-12-26 19:40:52.450 Df ChosenQuicRaw[9361:8575] [com.apple.network:connection_group] nw_connection_group_set_state_locked [G1] state changed: invalid -> cancelled (error (null))
+2026-12-26 19:42:44.181 Df ChosenQuicRaw[10795:999a] [com.apple.xpc:connection] [0x100e8bde0] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-26 19:42:44.292 Df ChosenQuicRaw[10795:999a] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-26 19:42:44.298 Df ChosenQuicRaw[10795:99a8] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-26 19:42:44.298 A  ChosenQuicRaw[10795:99b1] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-26 19:42:44.299 Df ChosenQuicRaw[10795:99a8] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-26 19:42:44.300 Df ChosenQuicRaw[10795:99a8] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x100e95da0>
+2026-12-26 19:42:44.300 Df ChosenQuicRaw[10795:99a8] [com.apple.runningboard:connection] Initializing connection
+2026-12-26 19:42:44.300 Df ChosenQuicRaw[10795:99a8] [com.apple.runningboard:process] Removing all cached process handles
+2026-12-26 19:42:44.302 Df ChosenQuicRaw[10795:99a8] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-12-26 19:42:44.305 Df ChosenQuicRaw[10795:99a8] [com.apple.xpc:connection] [0x101570000] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-26 19:42:44.305 Df ChosenQuicRaw[10795:99b3] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-26 19:42:44.305 Df ChosenQuicRaw[10795:99b2] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-12-26 19:42:44.307 Df ChosenQuicRaw[10795:99b3] [com.apple.xpc:connection] [0x101570280] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-26 19:42:44.319 A  ChosenQuicRaw[10795:99b9] (RunningBoardServices) didChangeInheritances
+2026-12-26 19:42:44.324 Df ChosenQuicRaw[10795:99b2] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-26 19:42:44.325 Df ChosenQuicRaw[10795:99b2] [com.apple.runningboard:connection] Identity resolved as app<net.wtpacs.chosenquicraw((null))>
+2026-12-26 19:42:44.359 Df ChosenQuicRaw[10795:99a8] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x100e95da0>
+2026-12-26 19:42:44.362 Df ChosenQuicRaw[10795:99a8] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x101454700>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 582 (elapsed = 0).
+2026-12-26 19:42:44.404 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-12-26 19:42:44.410 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+2026-12-26 19:42:44.411 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSettings> on FBSSceneSettings
+2026-12-26 19:42:44.412 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2026-12-26 19:42:44.413 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2026-12-26 19:42:44.414 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2026-12-26 19:42:44.415 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIHomeAffordanceHostSceneSettings> on FBSSceneSettings
+2026-12-26 19:42:44.415 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-12-26 19:42:44.415 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-12-26 19:42:44.415 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-12-26 19:42:44.416 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneRenderingEnvironmentClientSettings> on FBSSceneClientSettings
+2026-12-26 19:42:44.416 Df ChosenQuicRaw[10795:999a] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-12-26 19:42:44.416 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-12-26 19:42:44.416 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2026-12-26 19:42:44.417 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationSettingsExtension on FBSSceneSettings
+2026-12-26 19:42:44.417 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationClientSettingsExtension on FBSSceneClientSettings
+2026-12-26 19:42:44.417 Df ChosenQuicRaw[10795:999a] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-12-26 19:42:44.418 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2026-12-26 19:42:44.428 Df ChosenQuicRaw[10795:999a] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-12-26 19:42:44.430 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-12-26 19:42:44.434 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-12-26 19:42:44.437 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-12-26 19:42:44.437 Df ChosenQuicRaw[10795:999a] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x101535140; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-12-26 19:42:44.438 Df ChosenQuicRaw[10795:999a] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x1014b4c80 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-12-26 19:42:44.438 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-12-26 19:42:44.438 Df ChosenQuicRaw[10795:999a] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x1014b4c80 com.apple.frontboard.systemappservices> sent handshake
+2026-12-26 19:42:44.438 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2026-12-26 19:42:44.439 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-12-26 19:42:44.439 Df ChosenQuicRaw[10795:999a] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x1015357a0>
+2026-12-26 19:42:44.440 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-12-26 19:42:44.440 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2026-12-26 19:42:44.442 Df ChosenQuicRaw[10795:99a8] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2026-12-26 19:42:44.467 Df ChosenQuicRaw[10795:99b3] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-12-26 19:42:44.473 Df ChosenQuicRaw[10795:99b3] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-12-26 19:42:44.477 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1015703c0> for initial
+2026-12-26 19:42:44.491 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1015703c0> for CADisplay KVO
+2026-12-26 19:42:44.498 Df ChosenQuicRaw[10795:999a] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 1, category name = (null)
+2026-12-26 19:42:44.501 Df ChosenQuicRaw[10795:99b3] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-12-26 19:42:44.504 Df ChosenQuicRaw[10795:99b3] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-12-26 19:42:44.505 Df ChosenQuicRaw[10795:99b3] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-12-26 19:42:44.505 Df ChosenQuicRaw[10795:999a] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-12-26 19:42:44.529 Df ChosenQuicRaw[10795:999a] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-26 19:42:44.530 Df ChosenQuicRaw[10795:999a] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-26 19:42:44.530 Df ChosenQuicRaw[10795:999a] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-26 19:42:44.530 Df ChosenQuicRaw[10795:999a] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-26 19:42:44.535 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2026-12-26 19:42:44.559 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2026-12-26 19:42:44.615 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2026-12-26 19:42:44.615 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2026-12-26 19:42:44.616 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:UpdateScheduler] Selected display: name=LCD (PurpleMain), id=1
+2026-12-26 19:42:44.641 Df ChosenQuicRaw[10795:999a] [com.apple.xpc:connection] [0x1015708c0] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-26 19:42:44.712 Df ChosenQuicRaw[10795:999a] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-26 19:42:44.712 Df ChosenQuicRaw[10795:999a] [com.apple.xpc:connection] [0x101570b40] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-26 19:42:44.714 Df ChosenQuicRaw[10795:99bc] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2026-12-26 19:42:44.718 Df ChosenQuicRaw[10795:999a] [com.apple.app_launch_measurement:ApplicationLaunch] alm_acquire_pageins_recording_assertion: acquired pageins recording assertion!
+2026-12-26 19:42:44.729 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: Persistent SceneSession Map Update, expirationHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2026-12-26 19:42:44.729 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x100e95da0>
+2026-12-26 19:42:44.730 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x100e95da0>
+2026-12-26 19:42:44.730 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x1016295c0>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 583 (elapsed = 0).
+2026-12-26 19:42:44.730 Df ChosenQuicRaw[10795:99af] [com.apple.network:] networkd_settings_read_from_file_locked initialized networkd settings by reading plist directly
+2026-12-26 19:42:44.730 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2026-12-26 19:42:44.731 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 1 -> 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.732 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.732 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x1016309a0>; with scene: <UIWindowScene: 0x100e932c0>
+2026-12-26 19:42:44.732 Df ChosenQuicRaw[10795:999a] [com.apple.BacklightServices:scenes] 0x10143f3c0 setDelegate:<0x10143f450 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:net.wtpacs.chosenquicraw-default
+2026-12-26 19:42:44.733 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.733 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:EventDeferring] [0x101631180] Initialized with scene: <UIWindowScene: 0x100e932c0>; behavior: <_UIEventDeferringBehavior_iOS: 0x1017a80c0>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2026-12-26 19:42:44.734 Df ChosenQuicRaw[10795:99af] [com.apple.network:] networkd_settings_read_from_file_locked initialized networkd settings by reading plist directly
+2026-12-26 19:42:44.735 Df ChosenQuicRaw[10795:99bc] [com.apple.BackBoard:EventDelivery] BKSHIDEventObserver - connection activation
+2026-12-26 19:42:44.735 Df ChosenQuicRaw[10795:999a] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x101447000; process scope; status: target> was:none
+2026-12-26 19:42:44.735 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-12-26 19:42:44.735 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x100e932c0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Anet.wtpacs.chosenquicraw-default
+2026-12-26 19:42:44.736 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:EventDeferring] [0x101631180] Scene target of event deferring environments did update: scene: 0x100e932c0; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-26 19:42:44.736 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x100e932c0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Anet.wtpacs.chosenquicraw-default
+2026-12-26 19:42:44.736 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Stack[KeyWindow] 0x10143ed00: Taking no further action for migration from LastOneWins -> SystemShellManaged as there are no scenes
+2026-12-26 19:42:44.736 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-12-26 19:42:44.736 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x100e932c0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x100e932c0: Window scene became target of keyboard environment
+2026-12-26 19:42:44.736 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.736 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.738 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.779 Df ChosenQuicRaw[10795:99af] [com.apple.network:connection_group] -[NWConcrete_nw_connection_group initWithDescriptor:connection:parameters:] [G1] create with descriptor: <multiplex [0 - 127.0.0.1:4433]>, parameters: quic, attribution: developer, attach protocol listener
+2026-12-26 19:42:44.792 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] [C1 8B9758A0-DBEA-4E3D-ABE2-FCE9091B8B6C IPv4#0bee6d37:4433 quic, attach protocol listener, attribution: developer, reuse local address, context: Default Network Context (private), proc: E1924ABB-795B-3BC9-9055-D43E23810F15, delegated upid: 0] start
+2026-12-26 19:42:44.793 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] [C1 IPv4#0bee6d37:4433 initial parent-flow ((null))] event: path:start @0.001s
+2026-12-26 19:42:44.795 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] [C1 IPv4#0bee6d37:4433 waiting parent-flow (satisfied (Path is satisfied), interface: lo0)] event: path:satisfied @0.003s, uuid: 3F552D42-5334-49FF-A0BE-02AC6D7F55F8
+2026-12-26 19:42:44.836 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Orientation] <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0) Scene updated orientation preferences: none -> ( Pu Ll Lr )
+2026-12-26 19:42:44.841 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-26 19:42:44.842 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x100e932c0: Window became key in scene: UIWindow: 0x1015b0400; contextId: 0x1D211C3F: reason: UIWindowScene: 0x100e932c0: Window requested to become key in scene: 0x1015b0400
+2026-12-26 19:42:44.842 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x100e932c0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x1015b0400; reason: UIWindowScene: 0x100e932c0: Window requested to become key in scene: 0x1015b0400
+2026-12-26 19:42:44.842 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x1015b0400; contextId: 0x1D211C3F; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Anet.wtpacs.chosenquicraw-default
+2026-12-26 19:42:44.842 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:EventDeferring] [0x101631180] Begin local event deferring requested for token: 0x1014448a0; environments: 1; reason: UIWindowScene: 0x100e932c0: Begin event deferring in keyboardFocus for window: 0x1015b0400
+2026-12-26 19:42:44.844 Df ChosenQuicRaw[10795:99b9] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x101447000; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Anet.wtpacs.chosenquicraw-default; status: ancestor> was:target
+2026-12-26 19:42:44.846 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.848 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:net.wtpacs.chosenquicraw-default  persistentID: 76888C5C-DF10-40FE-9FF5-9969A99ECDC0
+2026-12-26 19:42:44.849 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2026-12-26 19:42:44.849 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-12-26 19:42:44.849 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-12-26 19:42:44.849 Df ChosenQuicRaw[10795:999a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2026-12-26 19:42:44.852 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.852 Df ChosenQuicRaw[10795:99b9] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-26 19:42:44.853 Df ChosenQuicRaw[10795:99b9] [com.apple.xpc:session] [0x1015a1bd0] Session created.
+2026-12-26 19:42:44.853 Df ChosenQuicRaw[10795:99b9] [com.apple.xpc:session] [0x1015a1bd0] Session created from connection [0x10401c280]
+2026-12-26 19:42:44.853 Df ChosenQuicRaw[10795:99b9] [com.apple.xpc:connection] [0x10401c280] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-26 19:42:44.854 Df ChosenQuicRaw[10795:99b9] [com.apple.xpc:session] [0x1015a1bd0] Session activated
+2026-12-26 19:42:44.861 Df ChosenQuicRaw[10795:99b3] [com.apple.network:quic] quic_conn_initialize_inner [C1:1] [-d558f2f632568e0e] created QUIC connection (spin bit enabled)
+2026-12-26 19:42:44.867 A  ChosenQuicRaw[10795:999a] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-26 19:42:44.872 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] [C1 IPv4#0bee6d37:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:start_connect @0.080s
+2026-12-26 19:42:44.873 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state preparing
+2026-12-26 19:42:44.883 Df ChosenQuicRaw[10795:99b3] [com.apple.network:quic] quic_crypto_new_flow [C1:1] [-d558f2f632568e0e] TLS stream is: [C2]
+2026-12-26 19:42:44.883 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] [C2 930D86E9-DD06-44CA-A741-C291FFEE04E0 IPv4#0bee6d37:4433 quic, tls, definite, attach protocol listener, attribution: developer, reuse local address, context: Default Network Context (private), proc: E1924ABB-795B-3BC9-9055-D43E23810F15, delegated upid: 0] start
+2026-12-26 19:42:44.883 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] [C2 IPv4#0bee6d37:4433 initial socket-flow (satisfied (Path is satisfied), interface: lo0)] event: path:start @0.000s
+2026-12-26 19:42:44.883 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] [C2 IPv4#0bee6d37:4433 waiting socket-flow (satisfied (Path is satisfied), interface: lo0)] event: path:satisfied @0.000s, uuid: 3F552D42-5334-49FF-A0BE-02AC6D7F55F8
+2026-12-26 19:42:44.887 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] [C2 IPv4#0bee6d37:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:start_connect @0.003s
+2026-12-26 19:42:44.887 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C2] reporting state preparing
+2026-12-26 19:42:44.890 Df ChosenQuicRaw[10795:99b9] [com.apple.xpc:connection] [0x10401cc80] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-12-26 19:42:44.894 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] nw_flow_connected [C2 IPv4#0bee6d37:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] Transport protocol connected (quic)
+2026-12-26 19:42:44.894 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] [C2 IPv4#0bee6d37:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:finish_transport @0.010s
+2026-12-26 19:42:44.932 Df ChosenQuicRaw[10795:99b3] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke_2(2367) [C2:1][0x1015f47e0] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(false) false_start(true) enforce_ev(false) enforce_ats(false) ats_non_pfs_ciphersuite_allowed(false) cc_mode_enforced(false) ech(false) pqtls(true), pake(false) skip_ats_trust(false)]
+2026-12-26 19:42:44.932 Df ChosenQuicRaw[10795:99b3] [com.apple.network:boringssl] boringssl_context_info_handler(2806) [C2:1][0x1015f47e0] Client handshake started
+2026-12-26 19:42:44.932 Df ChosenQuicRaw[10795:99b3] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x1015f47e0] Client handshake state: TLS client enter_early_data
+2026-12-26 19:42:44.934 Df ChosenQuicRaw[10795:99b3] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x1015f47e0] Client handshake state: TLS client read_server_hello
+2026-12-26 19:42:44.934 Df ChosenQuicRaw[10795:99b3] [com.apple.network:connection] nw_socket_handle_socket_event [C1:1] Socket received CONNECTED event
+2026-12-26 19:42:44.955 Df ChosenQuicRaw[10795:999a] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [82206B41-6D75-43A3-90F6-CAE9807C9F63] (reporting strategy default)>
+2026-12-26 19:42:44.955 Df ChosenQuicRaw[10795:999a] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [B8E7314A-9431-4215-8B2E-CBDD18A5A9F5] (reporting strategy default)>
+2026-12-26 19:42:44.955 Df ChosenQuicRaw[10795:999a] [com.apple.network:activity] Set activity <nw_activity 50:1 [82206B41-6D75-43A3-90F6-CAE9807C9F63] (reporting strategy default)> as the global parent
+2026-12-26 19:42:44.956 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-26 19:42:44.956 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x101454700>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 582 (elapsed = 1), _expireHandler: (null)
+2026-12-26 19:42:44.956 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x100e95da0> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x101454700>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 582 (elapsed = 1))
+2026-12-26 19:42:44.956 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-26 19:42:44.957 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:net.wtpacs.chosenquicraw-default  persistentID: 76888C5C-DF10-40FE-9FF5-9969A99ECDC0
+2026-12-26 19:42:44.957 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.958 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:EventDeferring] [0x101631180] Scene target of event deferring environments did update: scene: 0x100e932c0; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-26 19:42:44.958 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x100e932c0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Anet.wtpacs.chosenquicraw-default
+2026-12-26 19:42:44.965 A  ChosenQuicRaw[10795:99b3] (RunningBoardServices) didChangeInheritances
+2026-12-26 19:42:44.966 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x100e932c0> (76888C5C-DF10-40FE-9FF5-9969A99ECDC0)
+2026-12-26 19:42:44.967 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:net.wtpacs.chosenquicraw-default  persistentID: 76888C5C-DF10-40FE-9FF5-9969A99ECDC0
+2026-12-26 19:42:44.967 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-26 19:42:44.968 Df ChosenQuicRaw[10795:999a] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-12-26 19:42:44.968 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-26 19:42:44.969 Df ChosenQuicRaw[10795:999a] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-26 19:42:44.971 Df ChosenQuicRaw[10795:999a] [com.apple.xpc:connection] [0x10401c500] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-26 19:42:44.974 Df ChosenQuicRaw[10795:999a] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-26 19:42:44.984 A  ChosenQuicRaw[10795:99b9] (RunningBoardServices) didChangeInheritances
+2026-12-26 19:42:44.985 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-12-26 19:42:44.985 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for key-window scene responder: <(null): 0x0; > force:Y
+2026-12-26 19:42:44.986 Df ChosenQuicRaw[10795:999a] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-26 19:42:45.028 Df ChosenQuicRaw[10795:999a] [com.apple.network:activity] <nw_activity 50:1 [82206B41-6D75-43A3-90F6-CAE9807C9F63] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1962ms
+2026-12-26 19:42:45.029 Df ChosenQuicRaw[10795:999a] [com.apple.network:activity] <nw_activity 50:2 [B8E7314A-9431-4215-8B2E-CBDD18A5A9F5] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1962ms
+2026-12-26 19:42:45.029 Df ChosenQuicRaw[10795:999a] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [82206B41-6D75-43A3-90F6-CAE9807C9F63] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-26 19:42:45.029 Df ChosenQuicRaw[10795:999a] [com.apple.network:activity] Unset the global parent activity
+2026-12-26 19:42:45.029 Df ChosenQuicRaw[10795:999a] [com.apple.app_launch_measurement:ApplicationLaunch] alm_release_pageins_recording_assertion: releasing pageins recording assertion
+2026-12-26 19:42:45.029 Df ChosenQuicRaw[10795:999a] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2026-12-26 19:42:45.249 Df ChosenQuicRaw[10795:99b9] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 2
+2026-12-26 19:42:45.249 Df ChosenQuicRaw[10795:99b9] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x1016295c0>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 583 (elapsed = 0), _expireHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2026-12-26 19:42:45.249 Df ChosenQuicRaw[10795:99b9] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x100e95da0> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x1016295c0>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 583 (elapsed = 0))
+2026-12-26 19:42:45.249 Df ChosenQuicRaw[10795:99b9] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x100e95da0> for task identifier: 2
+2026-12-26 19:42:45.314 A  ChosenQuicRaw[10795:99b9] (RunningBoardServices) didChangeInheritances
+2026-12-26 19:42:45.365 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x1015f47e0] Client handshake state: TLS 1.3 client read_hello_retry_request
+2026-12-26 19:42:45.365 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x1015f47e0] Client handshake state: TLS 1.3 client read_server_hello
+2026-12-26 19:42:45.366 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x1015f47e0] Client handshake state: TLS 1.3 client read_encrypted_extensions
+2026-12-26 19:42:45.366 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x1015f47e0] Client handshake state: TLS 1.3 client read_certificate_request
+2026-12-26 19:42:45.366 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x1015f47e0] Client handshake state: TLS 1.3 client read_server_certificate
+2026-12-26 19:42:45.367 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_info_handler(2823) [C2:1][0x1015f47e0] Client handshake state: TLS 1.3 client read_server_certificate_verify
+2026-12-26 19:42:45.367 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async(2249) [C2:1][0x1015f47e0] Performing external trust evaluation
+2026-12-26 19:42:45.369 A  ChosenQuicRaw[10795:99b9] (Security) SecKeyCopyPublicBytes
+2026-12-26 19:42:45.369 A  ChosenQuicRaw[10795:99b9] (Security) SecKeyCopyAttributes
+2026-12-26 19:42:45.369 A  ChosenQuicRaw[10795:99b9] (Security) SecKeyCopyPublicBytes
+2026-12-26 19:42:45.369 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async_external(2234) [C2:1][0x1015f47e0] Asyncing for external verify block
+2026-12-26 19:42:45.370 A  ChosenQuicRaw[10795:99b9] (Security) SecTrustEvaluateIfNecessary
+2026-12-26 19:42:45.371 Df ChosenQuicRaw[10795:99b9] [com.apple.securityd:keychain] System Keychain Always Supported set via feature flag to disabled
+2026-12-26 19:42:45.371 Df ChosenQuicRaw[10795:99b9] [com.apple.xpc:connection] [0x10401c000] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-26 19:42:45.373 Df ChosenQuicRaw[10795:99b9] [com.apple.xpc:connection] [0x10401c140] activating connection: mach=true listener=false peer=false name=com.apple.trustd
+2026-12-26 19:42:45.387 Df ChosenQuicRaw[10795:99b9] [com.apple.xpc:connection] [0x10401c140] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-26 19:42:45.390 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_evaluate_trust_async_external_block_invoke_3(2148) [C2:1][0x1015f47e0] Returning from external verify block with result: false
+2026-12-26 19:42:45.390 Df ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_certificate_verify_callback(2433) [C2:1][0x1015f47e0] Certificate verification result: FAIL
+2026-12-26 19:42:45.390 E  ChosenQuicRaw[10795:99b9] [com.apple.network:quic] quic_crypto_error_block_invoke [C1:1] [-d3d11c61d5ac2303] TLS alert error 46
+2026-12-26 19:42:45.390 E  ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_handle_fatal_alert(2745) [C2:1][0x1015f47e0] write alert, level: fatal, description: certificate unknown
+2026-12-26 19:42:45.390 E  ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_context_error_print(2735) [C2:1][0x1015f47e0] Error: 4318876480:error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED:/Library/Caches/com.apple.xbs/401AD54E-E2DF-4E3B-9079-E79FBF2321B6/TemporaryDirectory.Iws2Yg/Sources/boringssl_Sim/ssl/handshake.cc:401:
+2026-12-26 19:42:45.397 E  ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_session_handshake_incomplete(248) [C2:1][0x1015f47e0] SSL library error
+2026-12-26 19:42:45.397 E  ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] boringssl_session_handshake_error_print(47) [C2:1][0x1015f47e0] Error: 4318876480:error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED:/Library/Caches/com.apple.xbs/401AD54E-E2DF-4E3B-9079-E79FBF2321B6/TemporaryDirectory.Iws2Yg/Sources/boringssl_Sim/ssl/handshake.cc:401:
+2026-12-26 19:42:45.397 E  ChosenQuicRaw[10795:99b9] [com.apple.network:boringssl] nw_protocol_boringssl_handshake_negotiate_proceed(928) [C2:1][0x1015f47e0] handshake failed at state 12288: not completed
+2026-12-26 19:42:45.398 E  ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C2 IPv4#0bee6d37:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-26 19:42:45.398 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection] [C2 IPv4#0bee6d37:4433 failed socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:failed_connect @0.514s, error bad certificate format
+2026-12-26 19:42:45.398 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C2] reporting state failed error bad certificate format
+2026-12-26 19:42:45.398 E  ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C2 IPv4#0bee6d37:4433 failed socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-26 19:42:45.398 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection] [C2 IPv4#0bee6d37:4433 failed socket-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:failed_connect @0.514s, error bad certificate format
+2026-12-26 19:42:45.398 E  ChosenQuicRaw[10795:99b9] [com.apple.network:quic] quic_crypto_connection_state_handler [C1:1] [-d3d11c61d5ac2303] TLS error (security error -9808) (state failed)
+2026-12-26 19:42:45.398 Df ChosenQuicRaw[10795:99b9] [com.apple.network:quic] quic_frame_write_CONNECTION_CLOSE [C1:1] [-d3d11c61d5ac2303] sending CONNECTION_CLOSE, code 0x12e, type CRYPTO, reason TLS alert error
+2026-12-26 19:42:45.398 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection] [C2 930D86E9-DD06-44CA-A741-C291FFEE04E0 IPv4#0bee6d37:4433 quic, tls, definite, attribution: developer, attach protocol listener] cancel
+2026-12-26 19:42:45.398 E  ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C2] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection
+2026-12-26 19:42:45.398 E  ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C2] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection
+2026-12-26 19:42:45.398 E  ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_connection_copy_connected_local_endpoint_block_invoke [C2] Client called nw_connection_copy_connected_local_endpoint on unconnected nw_connection
+2026-12-26 19:42:45.398 E  ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_connection_copy_connected_remote_endpoint_block_invoke [C2] Client called nw_connection_copy_connected_remote_endpoint on unconnected nw_connection
+2026-12-26 19:42:45.398 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection] [C2 930D86E9-DD06-44CA-A741-C291FFEE04E0 IPv4#0bee6d37:4433 quic, tls, definite, attribution: developer, attach protocol listener] cancelled
+	[C2 3F552D42-5334-49FF-A0BE-02AC6D7F55F8 <NULL><-><NULL>]
+	Connected Path: (null)
+	Duration: 0.515s, QUIC @0.003s took 0.000s,  took 4294967.295s
+2026-12-26 19:42:45.398 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C2] reporting state cancelled error bad certificate format
+2026-12-26 19:42:45.398 Df ChosenQuicRaw[10795:99b9] [com.apple.network:quic] quic_conn_log_summary [C1:1] [-d3d11c61d5ac2303] 
+	Connection attempts: 1, RETRY received: no, PTOs: 0
+	Early data: no, Keep-alives sent/acknowledged: 0/0, ECN state: handshake validation succeeded, L4S: disabled
+	RTT: base 428 ms, network 428 ms, latest 428 ms, minimum 428 ms, smoothed 428 ms (variance 214 ms)
+	Path MTU: 1280, minimum MSS: 1200
+	Migration events: 0, paths validated: 0
+	Inbound unidirectional/bidirectional streams: 0/0
+	Outbound unidirectional/bidirectional streams: 0/0
+	DATA_BLOCKED frames sent/received: 0/0
+	STREAM_DATA_BLOCKED frames sent/received: 0/0
+2026-12-26 19:42:45.398 Df ChosenQuicRaw[10795:99b9] [com.apple.network:quic] quic_path_destroy [C1:1] [-d3d11c61d5ac2303] destroying path 0x1016048c0
+2026-12-26 19:42:45.399 E  ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C1 IPv4#0bee6d37:4433 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-26 19:42:45.399 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection] [C1 IPv4#0bee6d37:4433 waiting parent-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:failed_connect @0.606s, error bad certificate format
+2026-12-26 19:42:45.399 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state waiting error bad certificate format
+2026-12-26 19:42:45.399 E  ChosenQuicRaw[10795:99b9] [com.apple.network:connection] nw_endpoint_flow_failed_with_error [C1 IPv4#0bee6d37:4433 waiting parent-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-26 19:42:45.399 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection] [C1 IPv4#0bee6d37:4433 waiting parent-flow (satisfied (Path is satisfied), interface: lo0)] event: flow:failed_connect @0.606s, error bad certificate format
+2026-12-26 19:42:45.399 Df ChosenQuicRaw[10795:99b9] [com.apple.network:connection_group] nw_connection_group_handle_connection_state_changed [G1] connection [C1 127.0.0.1:4433 quic, attribution: developer, attach protocol listener, path satisfied (Path is satisfied), interface: lo0] in waiting state
+2026-12-26 19:42:45.552 A  ChosenQuicRaw[10795:99b9] (RunningBoardServices) didChangeInheritances
+2026-12-26 19:42:54.788 Df ChosenQuicRaw[10795:99af] [com.apple.network:connection_group] nw_connection_group_cancel_block_invoke [G1] cancel
+2026-12-26 19:42:54.790 Df ChosenQuicRaw[10795:99b2] [com.apple.network:connection] [C1 8B9758A0-DBEA-4E3D-ABE2-FCE9091B8B6C IPv4#0bee6d37:4433 quic, attribution: developer, attach protocol listener] cancel
+2026-12-26 19:42:54.790 Df ChosenQuicRaw[10795:99b2] [com.apple.network:connection] [C1 IPv4#0bee6d37:4433 quic, attribution: developer, attach protocol listener] cancelled
+2026-12-26 19:42:54.790 Df ChosenQuicRaw[10795:99b2] [com.apple.network:connection] nw_connection_report_state_with_handler_on_nw_queue [C1] reporting state cancelled error bad certificate format
+2026-12-26 19:42:54.791 Df ChosenQuicRaw[10795:99b2] [com.apple.network:connection_group] nw_connection_group_set_state_locked [G1] state changed: invalid -> cancelled (error (null))

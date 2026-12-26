@@ -1,0 +1,26 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=947334dce464a58ba9da95d8cf1a2ba1d0aa5fe3f7b7541411a7dcc5edd4998f
+series=demo/dbts_a1.sbnd
+frames=56
+[2m2026-12-26T19:37:35.796449Z[0m [33m WARN[0m [2mseries_server::transport::banner[0m[2m:[0m RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-26T19:37:35.796556Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4433/ [3mseries[0m[2m=[0mdemo/dbts_a1.sbnd
+[2m2026-12-26T19:41:34.760122Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: timed out
+[2m2026-12-26T19:42:45.424681Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: aborted by peer: the cryptographic handshake failed: error 46: TLS alert error
+[2m2026-12-26T19:43:41.160115Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m7841 [3mcwnd[0m[2m=[0m247195 [3msent[0m[2m=[0m8 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m7 [3msendmsg[0m[2m=[0m7
+[2m2026-12-26T19:43:41.160697Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
+[2m2026-12-26T19:45:28.797927Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m476945 [3mcwnd[0m[2m=[0m247195 [3msent[0m[2m=[0m9 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m8 [3msendmsg[0m[2m=[0m8
+[2m2026-12-26T19:45:28.865854Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
+[2m2026-12-26T19:46:12.298042Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: aborted by peer: the cryptographic handshake failed: error 46: TLS alert error
+[2m2026-12-26T19:47:06.446983Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m44708 [3mcwnd[0m[2m=[0m247195 [3msent[0m[2m=[0m8 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m7 [3msendmsg[0m[2m=[0m7
+[2m2026-12-26T19:47:06.448178Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
+[2m2026-12-26T19:47:49.881099Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m38112 [3mcwnd[0m[2m=[0m247186 [3msent[0m[2m=[0m9 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m8 [3msendmsg[0m[2m=[0m8
+[2m2026-12-26T19:47:49.882118Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
+[2m2026-12-26T19:48:02.346432Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mraw QUIC session: aborted by peer: the cryptographic handshake failed: error 46: TLS alert error
+[2m2026-12-26T19:48:51.315148Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m15258 [3mcwnd[0m[2m=[0m247244 [3msent[0m[2m=[0m10 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m9 [3msendmsg[0m[2m=[0m9
+[2m2026-12-26T19:48:51.316176Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mconnection lost: timed out
+[2m2026-12-26T19:49:01.011853Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received
