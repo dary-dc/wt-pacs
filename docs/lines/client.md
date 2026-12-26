@@ -26,13 +26,13 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 Outside `claude/release-v0`, waiting on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
-12-25, in gather 7: #805 (the lab's stamps in `telemetry`),
+12-25, gather 7: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
-12-25, in gather 9: #872 (the ask-during-fill red was its wait,
-[evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
-12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium, none in an app's web view).
-12-26, in gather 11: #911 (decoder threads lab-only, no options).
+12-25, gather 9: #872 (its red was [its wait](../client/evidence/fill-stops-after-ask.md)),
+#827 (`linkOwed`); #839 reverted, open.
+12-25, gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium, none in an app's web view).
+12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.

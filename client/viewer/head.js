@@ -35,8 +35,6 @@
   const webTransport = typeof WebTransport !== "undefined";
   // A dialling link dials before the transport file lands, which then checks the link's port: viewer/dial-link.js.
   const dialling = webTransport && q.has("port") && (q.get("delivery") ?? "view") === "view";
-  // Read only once the metadata lands; a page refused before then leaves its failure unread.
-  if (dialling) globalThis.viewerTransportFile.catch(() => {});
   globalThis.viewerTransport = (dialling ? globalThis.viewerLab.then((lab) => lab.transport ?? {}) : globalThis.viewerTransportFile).then((t) => {
     const client = q.get("client") ?? (webTransport ? t.client ?? "ts" : "ws");
     if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
@@ -52,6 +50,8 @@
     if (!av1) for (const f of ["openjph.js", "openjph.wasm"]) link("preload", `${dec}/wasm/built/openjph/${f}`, "fetch");
     if (m.digests) link("preload", `${dec}/wasm/built/xxh3/xxh3.wasm`, "fetch");
   };
+  // Each is read by the page, which loads later: a refusal that lands first is not left unhandled.
+  for (const p of [globalThis.viewerMetadata, globalThis.viewerTransportFile, globalThis.viewerTransport]) p.catch(() => {});
   // A dialling link is an AV1 view's, which carries no digests.
   if (dialling) preloadCodec({ codec: "av1" });
   else globalThis.viewerMetadata.then(preloadCodec, () => {});
