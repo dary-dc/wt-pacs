@@ -294,7 +294,9 @@ phone sitting, not run.
 
 ## The phone: the step's time (kit and protocol pre-registered 2026-12-26)
 
-Built and pre-registered by the session that built the kit, before any counted row; nothing here has run on a phone.
+Built and pre-registered by the session that built the kit, before any counted row; amended the same day, still before
+any counted row, after its blind review (the kit needed a checkout; the page arm's stop event was unproven; the refresh
+was read after the steps; the part rule was not in the table). Nothing here has run on a phone.
 The rehearsal on the emulator is behaviour only: no time from it is a phone's.
 
 **Decides, on the phone** (the owner's S23 or any arm64 Android 14 or later):
@@ -306,7 +308,7 @@ The rehearsal on the emulator is behaviour only: no time from it is a phone's.
 
 **The kit** (`lab/viewer-shell/android/kit.sh`, CI job `kit` of `paint-under-page-android.yml`, artifact
 `under-page-phone-kit`): one debug APK, `viewer-shell.apk`, holding the painter for **arm64-v8a** (the phone) and
-x86_64 (the emulator), with `SHA256SUMS` and `build.txt` (commit, rustc, NDK, the series' digest, the APK's libraries).
+x86_64 (the emulator), with `phone.py` that runs it, `SHA256SUMS` of both and `build.txt` (commit, rustc, NDK, the series' digest, the APK's libraries).
 **No server host**: the series `dbts_a1` (as `scripts/demo-series.sh` makes it; 56 frames) travels in the APK's assets;
 the app decodes every frame once with the native client's decode, each held only if it matches the metadata's
 digest, before the first step; the load is not timed. The same APK holds both arms:
@@ -321,7 +323,8 @@ digest, before the first step; the load is not timed. The same APK holds both ar
   (`ready.json` says which), as a `SharedArrayBuffer` otherwise.
 
 In both, `touch.js` is the product's, unchanged, and the slider, the number and the button are hidden
-(`visibility: hidden`) so that the only pixels a step changes are the picture's.
+(`visibility: hidden`) and, in a timed visit, never written (`under.js`), so that the only pixels a step changes are
+the picture's.
 
 **The reading, one clock in both arms.**
 
@@ -340,6 +343,10 @@ In both, `touch.js` is the product's, unchanged, and the slider, the number and 
   `CLOCK_MONOTONIC`, which the uptime clock is ("This is the basis for most interval timing such as
   `Thread.sleep(millis)`, `Object.wait(millis)`, and `System.nanoTime()`", `SystemClock`, Android API reference,
   read 2026-12-26), and SurfaceFlinger's fence times are the kernel's monotonic timestamps.
+* *The refresh period* the verdict compares with: SurfaceFlinger's, read once **during** the swipe, the finger down,
+  between the 12th and the 13th counted move (`dumpsys SurfaceFlinger --latency` with no layer prints only the period,
+  `SurfaceFlinger::dumpStats`, same reading); an adaptive panel may run slower once the finger lifts (*theory*). The
+  phone's own refresh settings (`peak_refresh_rate`, `min_refresh_rate`) are in the first row.
 * *Left out*: the touchscreen and its driver (the touches are injected by `input motionevent`, which enters at the
   input dispatcher); the panel's scan-out after the present (the same in both arms); in arm `app`, nothing of the
   page's own frame (the slider would move in the window's layer, hidden here). The two arms start and stop at the
@@ -353,36 +360,44 @@ command and 0.6 s apart, then up; wait for `timed.json`; read every layer's `--l
 
 **Counts and interleaving.** A part is **8 visits**, `app page page app` twice (ABBA, so neither arm always goes first
 or follows the other), 96 counted steps an arm; a part takes about 8–10 minutes (*theory*: the rehearsal's time
-below is the emulator's), **15 minutes at most**: a part not done in 15 minutes is stopped and reported. The sitting
+below is the emulator's), **15 minutes at most**: `phone.py` starts no visit past 15 minutes and cuts its waits there;
+a part without its 8 visits is reported and not counted. The sitting
 runs **3 parts** (288 steps an arm), the phone on its charger, the screen at its own brightness, nothing else open;
 `phone.py` names the model, build, WebView and screen in its first row.
 
-**The step's time** is from the move's event time to the **last** present of the picture's layer before the next
-move: in arm `page` the window's layer may present a frame without the picture before the one with it (2 presents in
-10 of 24 steps of one visit of the third rehearsal), and the last is the picture's; it is an upper bound if a later frame is not.
-The steps read from 2 presents are counted and reported.
+**The step's time** is from the move's event time to a present of the picture's layer before the next move, read
+twice: to the **first** and to the **last** present. In arm `page` the window's layer may present twice in a step (11
+of 96 steps of the last rehearsal before the review, the second 38–138 ms after the first), and no reading shows which
+carries the picture; the timed visit now writes nothing else on the page. The steps read from 2 presents are counted
+and reported, and the verdict is given under each reading.
 
 **Void rule.** A step is void when the page showed other than **one** slice for that move (each show carries the
 count of the finger's moves before it), when the picture's layer presented **no** frame between its touch and the
 next, or **more than two**. Every step of a visit is void when the visit had other than 24 counted moves. A visit with
 more than 2 void steps is void whole; void visits are counted and reported, never rerun inside the part, and a part with more than 2 void visits is
-reported and not counted.
+reported and not counted (`table()`, which names each part it leaves out and why).
 
 **The table** (`OUT/table.json`, rewritten after each part from every row): per arm, visits, void visits, counted
-steps, those read from 2 presents, void steps by reason, the median and 90th percentile step time in ms, the refresh periods seen; and the median
-of `app` less the median of `page`, beside the page's refresh period: **P** if under it, **Q** if not.
+steps, those read from 2 presents, void steps by reason, from the first and from the last present the median and the
+nearest-rank 90th percentile step time in ms, the refresh periods read in the swipe; the parts counted and those left
+out; and under each reading the median of `app` less the median of `page`, beside the longest refresh period read in
+the page arm's swipes. **P** if both are under it, **Q** if both are not; the readings disagreeing is no verdict, and
+the table says so.
 
-**On the phone, the commands** (the machine that drives it needs only `adb` and Python 3, and builds nothing):
+**On the phone, the commands** (the machine that drives it needs only `adb` and Python 3, no checkout, and builds
+nothing):
 
 ```bash
-# once: the kit from the CI run's artifact `under-page-phone-kit`, unzipped into kit/; USB debugging on; one device
+# once, in an empty folder: the CI run's artifact `under-page-phone-kit` unzipped into kit/ (viewer-shell.apk,
+# phone.py, SHA256SUMS, build.txt); USB debugging on; one device; the display's refresh setting (on the S23,
+# Settings > Display > Motion smoothness) left as the reader has it, its value read into the first row
 adb devices
-python3 -I lab/viewer-shell/android/phone.py kit out 1    # part 1, about 10 min
-python3 -I lab/viewer-shell/android/phone.py kit out 2
-python3 -I lab/viewer-shell/android/phone.py kit out 3
+python3 -I kit/phone.py kit out 1    # part 1, about 10 min, 15 at most
+python3 -I kit/phone.py kit out 2
+python3 -I kit/phone.py kit out 3
 ```
 
-`phone.py` refuses an APK that does not match `SHA256SUMS`. Raw rows: `out/rows.jsonl`; screenshots: `out/shots/`.
+`phone.py` refuses a kit whose files do not match `SHA256SUMS`, itself included. Raw rows: `out/rows.jsonl`; screenshots: `out/shots/`.
 
 ### The rehearsal on the emulator (2026-12-26, not counted)
 
