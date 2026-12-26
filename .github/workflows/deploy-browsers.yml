@@ -1,0 +1,266 @@
+# The deploy candidate and the deployed commit in a reader's browsers: Chrome, Firefox and Safari on macOS, Safari on the
+# iOS simulator, Chrome on the Android emulator, and the Linux deployment checks as release-browsers.yml has them.
+# Behaviour only. A push to this branch alone; no secret; rows leave as artifacts. docs/queue/DEPLOY-BROWSERS/page.md
+name: deploy-browsers
+
+on:
+  push:
+    branches: [claude/deploy-browsers]
+    paths: [lab/deploy-browsers/**, .github/workflows/deploy-browsers.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-browsers-${{ github.sha }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  CARGO_TERM_COLOR: never
+  COMPOSE_BAKE: "false"
+  BEFORE: f893d77432e439190d79b935c7c9e20d022d752a
+  FRAMES: '40'
+
+jobs:
+  pair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg aom-tools > /dev/null
+      - run: lab/deploy-browsers/pair.sh pair "$FRAMES"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pair
+          path: pair/
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [candidate, before]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ matrix.arm == 'before' && env.BEFORE || github.sha }}
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: Rust, Xvfb, the three engines, the TS client, the fetched decoder and hasher, the images
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          sudo apt-get update -q && sudo apt-get install -y -q xvfb
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium firefox webkit
+          (cd client/transport/ts && npm ci --no-audit --no-fund)
+          bash client/transport/ts/build.sh --product
+          bash client/decode/wasm/fetch_openjph.sh
+          bash client/decode/wasm/fetch_xxh3.sh
+          cargo build -q --release -p series-server -p pack-series
+          docker compose -f deploy/compose.yml build
+          mkdir -p out && git rev-parse HEAD | tee out/commit.txt
+      - name: The fallback check
+        run: NODE_PATH="$(npm root -g)" node client/viewer/fallback-check.mjs 2>&1 | tee out/fallback-check.log
+      # As release-browsers.yml: the grey series, Chromium through the deployment, Firefox beside the page, WebKit
+      # without WebTransport through nginx on 443.
+      - name: The grey series
+        if: always()
+        run: |
+          S="$RUNNER_TEMP/studies"
+          mkdir -p "$S/frames"
+          for i in 000 001 002; do cp client/contract/frames/grey-16.j2c "$S/frames/$i.htj2k"; done
+          d="$(cat client/contract/frames/grey-16.xxh3)"
+          cat >"$S/grey.metadata.json" <<JSON
+          {"frameCount": 3, "codec": "htj2k", "photometric": "MONOCHROME2", "modality": "OT",
+           "window": {"center": [30000], "width": [60000], "function": "LINEAR"},
+           "digests": {"algorithm": "xxh3-64", "frames": ["$d", "$d", "$d"]}}
+          JSON
+          "$CARGO_TARGET_DIR/release/pack-series" --metadata "$S/grey.metadata.json" --frames "$S/frames" --output "$S/grey.sbnd" >/dev/null
+      - name: Chromium, through the deployment
+        if: always()
+        run: |
+          STUDIES="$RUNNER_TEMP/studies" SERIES=grey VISIT_REPORTS=0 docker compose -f deploy/compose.yml up -d --wait
+          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url http://127.0.0.1:8765/ --decoder htj2k 2>&1 | tee out/chromium.log
+          docker compose -f deploy/compose.yml down
+      - name: Firefox, the series served beside the page
+        if: always()
+        run: |
+          FIREFOX_PATH="$(ls -d ~/.cache/ms-playwright/firefox-*/firefox/firefox | head -1)" NODE_PATH="$(npm root -g)" \
+            xvfb-run -a node client/viewer/check.mjs --series "$RUNNER_TEMP/studies/grey.sbnd" --decoder htj2k --engine firefox 2>&1 | tee out/firefox.log
+      - name: WebKit without WebTransport, through nginx on 443
+        if: always()
+        run: |
+          T="$RUNNER_TEMP/tls" && mkdir -p "$T"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 -subj /CN=127.0.0.1 \
+            -addext subjectAltName=IP:127.0.0.1 -keyout "$T/key.pem" -out "$T/cert.pem"
+          chmod 0644 "$T/key.pem"
+          STUDIES="$RUNNER_TEMP/studies" SERIES=grey EVERY_SERIES=1 VISIT_REPORTS=0 TLS_DIR="$T" docker compose -f deploy/compose.yml up -d --wait
+          W="$RUNNER_TEMP/webkit/playwright" && mkdir -p "$W"
+          cat >"$W/index.js" <<'JS'
+          const pw = require(process.env.PLAYWRIGHT_REAL);
+          const launch = async () => {
+            const browser = await pw.webkit.launch({ headless: false });
+            const newContext = browser.newContext.bind(browser);
+            browser.newContext = async (o) => newContext({ ...o, ignoreHTTPSErrors: true });
+            return browser;
+          };
+          module.exports = { ...pw, chromium: { launch } };
+          JS
+          CHROME_ARGS="--ignore-certificate-errors" NODE_PATH="$(npm root -g)" \
+            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee out/chromium-without-webtransport.log
+          PLAYWRIGHT_REAL="$(npm root -g)/playwright" NODE_PATH="$RUNNER_TEMP/webkit:$(npm root -g)" \
+            xvfb-run -a node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee out/webkit.log
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-${{ matrix.arm }}
+          path: out/
+
+  apple:
+    needs: pair
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [desktop, ios]
+    runs-on: macos-26
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.BEFORE }}
+          path: before
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pair
+          path: pair
+      - name: GNU sha256sum and sed first, as scripts/patch_crate.sh expects; the inspector's proxy for iOS
+        run: |
+          brew install coreutils gnu-sed
+          [[ ${{ matrix.what }} == ios ]] && brew install ios-webkit-debug-proxy
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+      - name: Each commit's server, packer and page, built for macOS by its own lab/safari-session/macos_build.py
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          for tree in . before; do
+            (cd "$tree" && python3 lab/safari-session/macos_build.py && cargo build -q --release -p pack-series \
+              && cargo build -q --release --no-default-features -p series-server && git checkout -- server/src \
+              && (cd client/transport/ts && npm ci --no-audit --no-fund > /dev/null) && bash client/transport/ts/build.sh --product \
+              && bash client/decode/wasm/fetch_openjph.sh > /dev/null && bash client/decode/wasm/fetch_xxh3.sh > /dev/null)
+          done
+      - name: The newest Xcode
+        if: matrix.what == 'ios'
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: The visits
+        run: OUT="$PWD/out" PAIR="$PWD/pair" CANDIDATE="$PWD" BEFORE="$PWD/before" lab/deploy-browsers/apple.sh ${{ matrix.what }} 2
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-${{ matrix.what }}
+          path: |
+            out/*.jsonl
+            out/*.txt
+            out/*.json
+            out/*.log
+            out/*/server.log
+            out/*/page-*.log
+
+  android:
+    needs: pair
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pair
+          path: pair
+      - name: KVM for the emulator, the Android user home from $HOME
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV" && echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator, image and AVD, booted
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n visits -k "$IMAGE" -d pixel_6
+          sed -i 's/^hw.ramSize=.*//' "$ANDROID_AVD_HOME/visits.avd/config.ini" && echo hw.ramSize=4096 >> "$ANDROID_AVD_HOME/visits.avd/config.ini"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd visits -no-window -no-snapshot -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -camera-back none > emulator.log 2>&1 &
+      - name: Each commit's packer, its series and its images, as image.yml builds them
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          git worktree add -q --detach "$RUNNER_TEMP/at-before" "$BEFORE"
+          for arm in candidate:$PWD before:$RUNNER_TEMP/at-before; do
+            name=${arm%%:*} dir=${arm#*:} S="$RUNNER_TEMP/studies-${arm%%:*}"
+            mkdir -p "$S"
+            (cd "$dir" && cargo build -q --release -p pack-series)
+            "$dir/target/release/pack-series" --metadata pair/exact.metadata.json --frames pair/frames --output "$S/exact.sbnd" > /dev/null
+            "$dir/target/release/pack-series" --metadata pair/view.metadata.json --frames pair/view-frames --output "$S/view.sbnd" > /dev/null
+            cp pair/exact.metadata.json pair/view.metadata.json "$S/"
+            echo "STUDIES_$name=$S" >> "$GITHUB_ENV"
+            (cd "$dir" && bash client/decode/wasm/fetch_xxh3.sh > /dev/null && docker compose -f deploy/compose.yml build -q)
+            for image in wt-pacs-server wt-pacs-web; do docker tag "$image:latest" "$image:$name"; done
+            echo "$name $(git -C "$dir" rev-parse HEAD)"
+          done
+          echo "BEFORE_TREE=$RUNNER_TEMP/at-before" >> "$GITHUB_ENV"
+      - name: The page's certificate, a CA's leaf naming both hosts
+        run: |
+          T="$RUNNER_TEMP/tls" && mkdir -p "$T" "$RUNNER_TEMP/no-tls"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -subj /CN=visits-ca \
+            -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign -keyout "$T/ca-key.pem" -out "$T/ca.pem" 2>/dev/null
+          openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj /CN=10.0.2.2 -keyout "$T/key.pem" -out "$T/leaf.csr" 2>/dev/null
+          printf 'subjectAltName=IP:10.0.2.2,IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\nbasicConstraints=critical,CA:FALSE\n' > "$T/ext"
+          openssl x509 -req -in "$T/leaf.csr" -CA "$T/ca.pem" -CAkey "$T/ca-key.pem" -CAcreateserial -days 2 -extfile "$T/ext" -out "$T/leaf.pem" 2>/dev/null
+          cat "$T/leaf.pem" "$T/ca.pem" > "$T/cert.pem" && chmod 0644 "$T/key.pem"
+          echo "SPKI=$(openssl x509 -in "$T/leaf.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)" >> "$GITHUB_ENV"
+          echo "TLS_DIR=$T" >> "$GITHUB_ENV"
+          echo "CA=$T/ca.pem" >> "$GITHUB_ENV"
+          echo "NO_TLS=$RUNNER_TEMP/no-tls" >> "$GITHUB_ENV"
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+      - name: The visits
+        run: OUT="$PWD/out" CANDIDATE="$PWD" BEFORE="$BEFORE_TREE" lab/deploy-browsers/android.sh 2
+      - if: always()
+        run: mkdir -p out && cp emulator.log out/ || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: out/
