@@ -121,3 +121,38 @@ is void.
   are read in Chrome only; Safari's verdict rests on the log and, for (a) and the control, the reply times, both
   pre-registered. Chrome's screenshots showed the last colour and moving spheres in every round.
 * *Scope*: Safari 27.2 on two macOS virtual machines and their virtual GPU; not a real Apple GPU, not an iPhone.
+
+## 5. Since which Safari (pre-registered 2026-12-26, by the session that runs it, before the run)
+
+*Decision*: §4 found the hold without our code on Safari 27.2; whether every Safari the runners offer holds the same
+way says whether it is one release's fault or a standing one, and whether the iPhone's Safari (simulated) shares it.
+
+**The run**, workflow `safari-hold-whose-fault.yml` as changed for this section, one push:
+
+* **macOS, through WebDriver, §3's protocol unchanged** (`run.sh`, the control included, 3 rounds an arm, seed 1226):
+  Safari on `macos-15-intel` (x86_64) and on `macos-14` if GitHub still offers it; Safari Technology Preview, installed by
+  Homebrew's cask, on `macos-26` and `macos-15`, driven by its own `safaridriver`. The WebKit log's predicate now
+  takes every process whose name begins "Safari", so that the Technology Preview's own lines are kept.
+* **iOS simulators** (`ios.sh`): on `macos-26` and `macos-15`, every available iOS runtime, each on the first iPhone it
+  supports. No WebDriver: each round opens the page in a new mobile Safari with `simctl openurl` (the smallest page with
+  `?auto`, which starts the same schedule 3 s after it loads) and reads **the simulator's own screen** every 2 s for 40 s
+  (`simctl io screenshot`), then the WebKit log since the round began. 3 rounds a page, in an order shuffled with
+  seed 1226, Safari ended after each.
+
+**The reading** (`ios_summary.py`, *pre-registered*; `ios_summary_test.py`, 8 claims, 9 mutants each caught): a round
+is **held** when its log names a failed `FlushContextSync` or a GPU process that "became unresponsive". For the smallest
+page, the step whose colour covers the most of the screen (5% at least, 48 levels per channel) is read from each shot:
+**shown** when the last shot shows step 7's, **prompt** when it is on screen within 12 s of the page's opening and
+still at the end. For three.js, **moving** when over 1% of the screen's right half (the worker's canvas) changes between
+the second and third shots and between the last two. The verdict per runtime and per macOS Safari is §3's, with no
+control on iOS: **holds** if held in 2 or more of 3 rounds; **does not hold** if held in none and every round prompt
+(and, for the smallest page, shown); else **unclear**.
+
+*Predictions* (theory): every Safari from the version that brought a worker's WebGL `OffscreenCanvas` (17.0, by the
+three.js page's own check) holds, if the cause is the placeholder commit's synchronous read (§15), which the source has
+carried since; the iOS simulator holds too if it runs WebKit's GPU process as macOS does (not read here: its log will
+show it or not). A Safari that does not hold bounds the fault to a version range; a simulator screen that shows step 7's
+colour promptly while the log is clean refutes the iPhone's share of it, within the simulator.
+
+*Fixtures and limits*: §3's; the simulators run on the runners' virtual GPU, so a simulator's verdict is behaviour, not
+an iPhone's. The Technology Preview installed is whatever its cask names on the day (its version is kept in `where.txt`).
