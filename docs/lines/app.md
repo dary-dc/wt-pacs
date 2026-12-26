@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (the app away and back, `claude/page-whole-background`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -56,6 +56,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   read and counted, nothing run; `claude/page-kept-whole` (from `claude/app-docs-gather`, PRs 899, 910, 923, 909 merged in), PR 933.
   Reviewed; corrected 12-25 in place (Android's two loopback doors, a fixed page port and a per-launch token; counts from
   named lines; noticing in the first version). Owed: the fix's review; the S23's kit for the loopback link.
+  §8 (2026-12-26), the app away and back: read from the systems' sources, one emulator cell (workflow
+  `page-whole-background`, run 51904392537, 12 of 12 painted at the return); `claude/page-whole-background`, a draft PR
+  into `claude/page-kept-whole`. Owed: its review; an iPhone for the socket reclaim.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place

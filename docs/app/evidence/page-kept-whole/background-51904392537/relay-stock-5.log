@@ -1,0 +1,28 @@
+1798265715.244 session 1 opened, opening ask {"op":"stream_frames","from":0,"to":0}
+1798265715.266 session 1 from the server: frame 0
+1798265715.268 session 1 to the page: frame 0
+1798265715.974 session 1 from the page: {"op":"request_frame","frame":55}
+1798265715.977 session 1 from the server: frame 55
+1798265715.978 session 1 to the page: frame 55
+1798265716.077 session 1 from the page: {"op":"request_frame","frame":54}
+1798265716.080 session 1 from the server: frame 54
+1798265716.081 session 1 to the page: frame 54
+1798265716.250 session 1 from the page: {"op":"request_frame","frame":53}
+1798265716.254 session 1 from the server: frame 53
+1798265716.255 session 1 to the page: frame 53
+1798265716.350 session 1 from the page: {"op":"request_frame","frame":52}
+1798265716.362 session 1 from the server: frame 52
+1798265716.363 session 1 to the page: frame 52
+1798265716.523 session 1 from the page: {"op":"request_frame","frame":51}
+1798265716.526 session 1 from the server: frame 51
+1798265716.526 session 1 to the page: frame 51
+1798265716.664 session 1 from the page: {"op":"request_frame","frame":50}
+1798265716.669 session 1 from the server: frame 50
+1798265716.670 session 1 to the page: frame 50
+1798265778.773 session 1 from the page: {"op":"request_frame","frame":27}
+1798265778.773 session 1 ended: connection lost: timed out
+1798265778.783 session 2 opened, opening ask none
+1798265778.787 session 2 from the page: {"op":"request_frame","frame":27}
+1798265778.801 session 2 from the server: frame 27
+1798265778.802 session 2 to the page: frame 27
+1798265780.335 session 2 ended: WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake
