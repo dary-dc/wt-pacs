@@ -374,7 +374,7 @@
       "exact dialled"
      ]
     ],
-    "endedBy": "reset",
+    "endedBy": "timed out",
     "failed": [],
     "ended": null,
     "ok": false
@@ -756,7 +756,7 @@
       "exact dialled"
      ]
     ],
-    "endedBy": "reset",
+    "endedBy": "reset by peer",
     "failed": [],
     "ended": null,
     "ok": false
@@ -1138,7 +1138,7 @@
       "exact dialled"
      ]
     ],
-    "endedBy": "reset",
+    "endedBy": "timed out",
     "failed": [],
     "ended": null,
     "ok": false
@@ -1524,7 +1524,7 @@
       "exact dialled"
      ]
     ],
-    "endedBy": "close",
+    "endedBy": "closed by peer: server stopping (code 256)",
     "failed": [],
     "ended": null,
     "ok": true
@@ -1910,7 +1910,7 @@
       "exact dialled"
      ]
     ],
-    "endedBy": "close",
+    "endedBy": "closed by peer: server stopping (code 256)",
     "failed": [],
     "ended": null,
     "ok": true
@@ -2292,7 +2292,7 @@
       "exact dialled"
      ]
     ],
-    "endedBy": "close",
+    "endedBy": "reset by peer",
     "failed": [],
     "ended": null,
     "ok": true

@@ -27,8 +27,8 @@ impl Default for Windows {
     }
 }
 
-/// A quiet session pings its server this often, so a restarted server's reset reaches it.
-/// `docs/transport/evidence/server-restart.md` §A restart with a gap.
+/// Every session pings its server this often (view, exact and window alike), so a restarted server's reset reaches it.
+/// `docs/transport/evidence/server-restart.md` §Results: a SIGTERM restart with a gap.
 const KEEP_ALIVE: Duration = Duration::from_secs(1);
 
 pub enum Event {
@@ -430,7 +430,7 @@ pub(crate) mod tests {
     /// **A session with nothing owed ends when its server comes back after a gap.** The server dies sending nothing,
     /// a new one starts 2 s later on the same port and key file, and the client asks nothing more; the session still
     /// ends as a reset within 2 s of the new server's start, not at the 30 s idle timeout.
-    /// `docs/transport/evidence/server-restart.md` §A restart with a gap.
+    /// `docs/transport/evidence/server-restart.md` §Results: a restart with a gap.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_quiet_session_is_reset_by_a_server_restarted_after_a_gap() {
         let dir = temp_dir("restart-gap");

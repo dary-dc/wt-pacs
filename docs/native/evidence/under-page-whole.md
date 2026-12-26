@@ -423,7 +423,7 @@ protocol pushed at `5983378bf`, before it. Rows: [`under-page-whole/android-dial
 Fixtures and their limits as §A dial that cannot end: 56 frames, one Android 36 emulator on a standard Linux runner,
 loopback servers; a runner's times, never a phone's.
 
-| Android visit | steps after the press (slices 27–31 of 56), key to settle | view frames landed during the dial | lossless frame failed, after the exact server's end | verdict |
+| Android visit | steps after the press (slices 26–30, 0-based, as §Why), key to settle | view frames landed during the dial | lossless frame failed, after the exact server's end | verdict |
 | --- | --- | --- | --- | --- |
 | `exact-down`, round 1 | 1.11, 1.01, 1.01, 1.00, 1.01 s | 5 (26–30) | `handshake: timed out`, 32.9 s | passed |
 | `dial-awaited`, round 1 | **30.10**, 1.01, 1.01, 1.00, 0.92 s | 0 | the same, 32.9 s | **killed** |
@@ -503,3 +503,35 @@ series could stop. Now that case counts as a failed connection: the app waits a 
 lossless request on it fails the way it would if the connection had not come up at all. No test could stage that
 moment, so the change is checked by reading the code; the whole emulator run was repeated to show nothing else moved,
 and the one round that differs is a timing of the test (the series had finished before the network was switched).
+
+## The fixes joined (2026-12-26)
+
+**Decision.** The view's fixes were each measured without the others: dials beside the view's loop with steps into
+slices not held (PR 953 at `4c51f7292`), a session that fails its first asks a failed dial (PR 981 at `797112c8f`), and
+the restarted server's reset with a 1 s keep-alive ([`server-restart.md`](../../transport/evidence/server-restart.md),
+PR 956 at `23b6ad798`). Joined on `claude/under-page-whole-together` (from PR 947's tip, `--no-ff`, in that order; the
+conflicts in `whole.sh`, `verdict.py` and the docs resolved to both sides' meaning, each named in its merge), does each
+visit still end as its own page says? *Yes:* one draft PR replaces the three. *No:* the visit that moved is named with
+its cause and gets its fix row; nothing is tuned here.
+
+**Protocol** (pre-registered here, before the first counted run). CI `under-page-whole-together.yml` on this branch, a
+copy of `under-page-whole-restart-unheard.yml` with one matrix of two sets, each on its own Android 36 emulator on a
+standard Linux runner, loopback servers, `dbts_a1`'s 56-frame AV1 view, 3 rounds; a runner's times, never a phone's.
+`visits`: `whole.sh`'s default set, as `under-page-whole-fix-3.yml` (`whole`, `on-demand`, `change`, `ended`,
+`exact-down`, `dial-awaited` each round; `opaque`, `drop`, `unwired` in round 1; `dead-ask` after). `restart`:
+`VISITS="killed-gap restarted-gap unkeyed-killed"`, seeded as there, every visit on its own fresh server; the keyed fix's
+mutant `unkeyed-killed` is added back from the first restart run, its keyed control the other two. The keep-alive's
+mutant (its line removed, the native client's quiet test) is rerun on Linux loopback, interleaved, as its review did.
+
+**Prediction** (*theory*), each visit against its own branch's last run: `whole`, `on-demand`, `change`, `exact-down`
+3 of 3 (`exact-down` landing view frames during the exact dial, which now meets PR 953's stronger check on this tree);
+`opaque`, `drop`, `dial-awaited` killed (`dial-awaited` holding a step about 30 s); `killed-gap`, `restarted-gap` 3 of 3,
+each session ended within 1 s of the new server's start and the fill whole within 5 s; `unkeyed-killed` held about
+30 s in 3 of 3 (the keep-alive's pings reach a server that drops them as `invalid CID` and sends no reset); the
+keep-alive's mutant fails its test 3 of 3 and the fix passes 3 of 3. `unwired` is killed or survives by when Wi-Fi goes
+off, as before. *What the keep-alive may move:* `ended` and `dead-ask` still meet no ask on the ended session (the
+keep-alive adds no ask), so `ended` fails by its own clause and `dead-ask` survives, as on PR 947's branch; but a round
+of `ended` whose close is lost (fix-3's round 1, fill whole at 33 s on the idle timeout) now ends within about 1 s of
+the restarted server by its reset, so `ended`'s fill is predicted whole within 5 s of the end in 3 of 3; and the
+redialled session no longer closes by its idle timeout ~31 s after the fill. *Refuted* if a visit that passed on its
+branch fails what it checks, a mutant killed there survives, or `ended` holds 25 s or more.

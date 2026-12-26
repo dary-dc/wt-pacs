@@ -264,7 +264,7 @@ remains (*measured* on loopback, *derived* for the emulator's round 1).
 2 seconds later, the phone's own retries reached the new server, which told it the old connection was gone. The phone
 reconnected within a second, in every round. One narrower case remains. If the old server says goodbye and the goodbye
 is lost, the phone has nothing left to retry. It then sits for 30 seconds. A one-line fix is ready: the phone pings
-once a second. It costs about 70 bytes a second each way, but it keeps every open view's connection awake. Whether that
+once a second. It costs about 73 bytes a second in all, 38 up and 35 down (*corrected 2026-12-26*: it said 70 each way), but it keeps every open view's connection awake. Whether that
 is worth it is measured next, before it lands.
 
 ## Protocol: a SIGTERM restart with a gap (pre-registered 2026-12-26, before its run)
@@ -281,7 +281,7 @@ above (`random.Random("restart-<round>")`):
 * `killed-gap`: the gap run's arm, kept as the control.
 * `restarted-gap`: the server ended by SIGTERM once the first frame has landed, the new server started 2 s later.
 
-*Checks:* `verdict.py` `restart` as above; it now also reports `endedBy`, the native client's own reason for the
+*Checks:* `verdict.py` `restart` as above; it now also reports `endedBy` (*corrected 2026-12-26*: registered at `484a3097a` as `closeHeard`, the session's end against the new server's start, and replaced by the reason below), the native client's own reason for the
 session's end (`closed by peer`, `reset by peer`, `timed out`; first written at `719339d7f` as a time against `serverUpMs`,
 which mislabels `killed`'s resets, and changed to the reason before any row was read; the checks are unchanged). A lost close cannot be forced on loopback, so a `restarted-gap` round whose close is heard is reported,
 not judged; only a round whose close is lost counts toward *Yes* or *No*. Each restarted server's log read per process.
@@ -352,7 +352,7 @@ phone's radio or battery, a real network's loss of the close, the page in a brow
 *For the owner, in plain words:* the narrow case was not narrow. Without a ping, when the server was stopped or killed
 and came back 2 seconds later, the phone often had nothing left to send, so it never learned the old connection was
 gone: it waited 30 seconds in 5 of 12 rounds. With the phone pinging once a second, every round reconnected within
-half a second of the new server. The ping is now in the native client. Its price is about 70 bytes a second each way
+half a second of the new server. The ping is now in the native client. Its price is about 73 bytes a second in all, 38 up and 35 down (*corrected 2026-12-26*: it said 70 each way)
 while a view is open, and the view's connection then stays open instead of closing 30 seconds after the download. On
 a phone that means the radio wakes every second while a view is open (not measured). A ping every 5 or 10 seconds would
 cost less and recover within 5 or 10 seconds; which interval to keep is your choice.

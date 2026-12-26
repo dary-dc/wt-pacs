@@ -163,9 +163,11 @@ def exact_down(row):
     failed = state["failed"]
     end = row["change"]["serverEndMs"] - state["connectedEpochMs"]
     dial_failed = min((t for t, what in state.get("sessions") or [] if what.startswith("exact dial failed")), default=None)
-    during = [i for t, i in state["landed"] if dial_failed is not None and end < t < dial_failed]
+    if dial_failed is None:
+        return {"error": "no exact dial failed", "sessions": state.get("sessions")}
+    during = [i for t, i in state["landed"] if end < t < dial_failed]
     return {"steps": shown, "longestStepMs": held, "failed": failed, "sessions": state.get("sessions"),
-            "dialFailedAfterEndMs": None if dial_failed is None else round(dial_failed - end), "landedDuringDial": during,
+            "dialFailedAfterEndMs": round(dial_failed - end), "landedDuringDial": during,
             "ok": len(after) == 5 and all(s["shown"] >= 1 and not s["seen"]["number"].endswith("…") for s in after) and held < STEP_HELD_MS
             and len(failed) == 1 and ": lossless: " in failed[0] and bool(during)}
 

@@ -343,7 +343,10 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                 }.await;
                 (vs, view_wait) = match opened {
                     Ok(s) => (Some(s), Duration::ZERO),
-                    Err(e) => (None, (note(format!("view dial failed: {e:#}")), Duration::from_secs(1)).1),
+                    Err(e) => {
+                        note(format!("view dial failed: {e:#}"));
+                        (None, Duration::from_secs(1))
+                    }
                 };
             }
             dialled = async { exact_dial.as_mut().unwrap().await }, if exact_dial.is_some() => {
