@@ -1,0 +1,28 @@
+{
+ "input": 103,
+ "read": 4228440,
+ "w5m": 0,
+ "w1h": 74837,
+ "out": 20482,
+ "requests": 54,
+ "side_requests": 0,
+ "start_load": 44239,
+ "peak_context": 104248,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.8544,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T00:50:45.652Z",
+ "through": "2026-12-26T01:30:30.785Z",
+ "session_id": "5f89f4d1-b51e-5494-b3f0-0ebd80935b94",
+ "line": "usage: 54 requests (0 subagent), read 4228k, write 0 5m + 75k 1h, input 103, output 20k, start load 44k, peak context 104k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$1.85 at list price, claude-opus-5-5, through 2026-12-26 01:30 UTC",
+ "branch": "claude/rust-app-drag-fix-review",
+ "remote_session": "cse_01BSzJmwksExz52fEc9FnaZL",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
