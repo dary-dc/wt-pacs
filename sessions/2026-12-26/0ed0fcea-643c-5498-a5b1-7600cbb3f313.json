@@ -1,0 +1,28 @@
+{
+ "input": 237,
+ "read": 15742643,
+ "w5m": 0,
+ "w1h": 164368,
+ "out": 69420,
+ "requests": 124,
+ "side_requests": 0,
+ "start_load": 44238,
+ "peak_context": 193779,
+ "idle_over_5m": 5,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 5.8528,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T05:41:13.102Z",
+ "through": "2026-12-26T06:45:57.494Z",
+ "session_id": "0ed0fcea-643c-5498-a5b1-7600cbb3f313",
+ "line": "usage: 124 requests (0 subagent), read 15743k, write 0 5m + 164k 1h, input 237, output 69k, start load 44k, peak context 194k, 0 misses (0 rewritten), 5 waits over 5 min, 0 compactions, ~$5.85 at list price, claude-opus-5-5, through 2026-12-26 06:45 UTC",
+ "branch": "claude/rust-client-drain",
+ "remote_session": "cse_01BSzJmxdgvDcMHRC5TKs87Q",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
