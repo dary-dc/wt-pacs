@@ -1,0 +1,4 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-26 12:20:02.344 Df kernel[0:5868] (AppleMobileFileIntegrity) AMFI: '/Users/runner/work/wt-pacs/wt-pacs/target/release/series-server' has no CMS blob?
+2026-12-26 12:20:02.344 Df kernel[0:5868] (AppleMobileFileIntegrity) AMFI: '/Users/runner/work/wt-pacs/wt-pacs/target/release/series-server': Unrecoverable CT signature issue, bailing out.
+2026-12-26 12:32:58.500 Df log[32172:1850b] [com.apple.log:] log run noninteractively, parent: 32159 (bash), args: 'log' 'show' '--last' '3h' '--style' 'compact' '--predicate' 'eventMessage CONTAINS[c] "series-server" OR process == "series-server"'

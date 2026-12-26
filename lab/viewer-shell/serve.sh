@@ -1,5 +1,5 @@
-# The host's side of every visit, sourced by ios/run.sh and android/run.sh: the series' server under --raw-quic, the
-# loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
+# The host's side of every visit, sourced by ios/run.sh and android/run.sh: the series' server (raw QUIC, its WebSocket
+# where QUIC misses), the loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
 # docs/native/evidence/viewer-without-socket.md), or fallback (the `ts` client to the server: viewer-in-app-shell.md
@@ -8,9 +8,9 @@ RELAY_PORT=47100
 SERVER_PORT=4433
 
 serve() {
-  local sbnd=$1 metadata=$2 out=$3 bin="${CARGO_TARGET_DIR:-$ROOT/target}/release" hash fallback=()
+  local sbnd=$1 metadata=$2 out=$3 bin="${CARGO_TARGET_DIR:-$ROOT/target}/release" hash origin=()
   # The page's origin is the Android shell's (MainActivity.ORIGIN), not the host it dials.
-  [[ ${LINK:-ws} == fallback ]] && fallback=(--websocket --allow-origin http://127.0.0.1:47200)
+  [[ ${LINK:-ws} == fallback ]] && origin=(--allow-origin http://127.0.0.1:47200)
   mkdir -p "$out"
   # CERT, a folder with cert.pem and key.pem: the certificate an APK built earlier names by its hash (LINK=fallback).
   if [[ -n ${CERT:-} ]]; then
@@ -22,7 +22,7 @@ serve() {
       -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
   fi
   hash="$("${OPENSSL:-openssl}" x509 -in "$out/cert.pem" -outform DER | "${OPENSSL:-openssl}" dgst -sha256 | awk '{print $NF}')"
-  NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" ${fallback[@]+"${fallback[@]}"} \
+  NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --websocket --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" ${origin[@]+"${origin[@]}"} \
     >"$out/server.out" 2>"$out/server.log" &
   SERVED=($!)
   until grep -q '^cert_sha256=' "$out/server.out"; do kill -0 "${SERVED[0]}" || { cat "$out/server.log"; return 1; }; sleep 0.2; done
