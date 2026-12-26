@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 10:42 UTC
-heartbeat: 2026-12-26 11:20 UTC
+heartbeat: 2026-12-26 11:21 UTC
 by: nTjvHR3U
-outputs: claude/under-page-whole-dial-aside-fix-review 6eaf7f218, CI 51936652419
+outputs: claude/under-page-whole-dial-aside-fix-review 6eaf7f218, CI 51936652419, no PR
 
 ## Plan
 
@@ -24,3 +24,14 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 2026-12-26 10:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: not ready to merge; one blocker, fix rows appended. Review of `claude/under-page-whole-dial-aside` `313cd92b1` (PR 953). Findings: `docs/queue/UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW/findings.md`.
+Checked: the protocol `0b1cbc68d` was pushed with the fix, before CI 51886361273, and was not edited after. Every step time, failure time and verdict was recomputed from its rows and matches. The code is the brief's option (1); no lost session, spin or simpler form found. `cargo check` is clean on the fix and on the mutant. Nothing outside the brief changed.
+Mutant rerun (*measured*, behaviour only): CI 51936652419 at `7dd782fd2` on `claude/under-page-whole-dial-aside-fix-review` (a new workflow, 1 round). Android 36 emulator on a standard runner, loopback servers, 56-frame demo series. Rows at `6eaf7f218`.
+- `dial-awaited` SURVIVED: every step took about 1.0 s.
+- `exact-down` failed only its check before the press: two shows were sent for one key (m3, not this change).
+B1: the mutant does hold the loop (no view frame landed during its dial, in both runs). But the visit's steps after the press usually land on frames already held, so the mutant was killed in only one run of two. `exact-down` round 1 of the counted run passed without exercising the path.
+Minors: m1, the evidence says "the prediction holds", but the step it predicted (`after-1`) was wrong. m2, the failure was 29.8 s after the press (*derived*), as predicted.
+Appended: UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-2 (the verdict needs a frame landed during the dial; the steps go where nothing is held) and its review.
+Gate: `scripts/gate.sh --quick` stopped at its prerequisites (no WASM client in this container), so CI's gate did not run. No PR opened: the review branch holds only the rerun's workflow and rows.
+In plain words: the fix looks right. The app now connects in the background and a dead server no longer freezes the picture. But the test meant to catch the old freeze only catches it when a step happens to need a picture the app has not downloaded yet, and in our rerun none did. So the test must be made to ask for such a picture before we can rely on it.
