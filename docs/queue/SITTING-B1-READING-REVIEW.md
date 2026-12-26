@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:39 UTC
-heartbeat: 2026-12-26 10:39 UTC
+heartbeat: 2026-12-26 10:42 UTC
 by: 7mUX4Lss
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Output: `docs/queue/SITTING-B1-READING-REVIEW/findings.md` and its script on the
 
 ## Resume
 
+2026-12-26 10:42 UTC: 2026-12-26 10:42 UTC: findings and recompute pushed (no blocker, m1-m4); next: line doc, then ledger.py done
 2026-12-26 10:39 UTC: claimed. Next: the brief.
 
 ## Result
