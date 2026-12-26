@@ -1,0 +1,169 @@
+# The page kept whole, built once on iOS: does Android's Rust library serve it as it is?
+
+*Protocol pushed 2026-12-26 by one session before any counted run; the results below it are added as they land.
+Labels as in `CLAUDE.md`: **source**, **theory**, **derived**, **measured** (a simulator or a runner shows behaviour and
+order; no time from one is a phone's, and times are quoted only between arms interleaved on one machine).*
+
+## The decision
+
+[`page-kept-whole.md`](page-kept-whole.md) §6 step 6 is iOS's shell: the scheme serving the page, the relay through C,
+the path monitor. §4 estimates its Swift at about 70 lines and its C entry at about 20, beside one Rust library shared
+with Android. [`page-whole-android.md`](page-whole-android.md) built that library and Android's shell.
+
+| outcome | leads to |
+| --- | --- |
+| one Rust library serves both systems and Swift stays near 70 lines | the count is a fact; a device is all that is owed |
+| it does not | what iOS needs of its own, counted |
+
+**The library is used as it is.** A change it needs is made for both systems and named here. *Made:* one line,
+`mod ios;` under `#[cfg(target_os = "ios")]`, beside `mod android;`; the C entry `lab/loopback-relay/src/ios.rs`
+is the same three calls as `android.rs` (start, network changed, stop), and `lab/page-whole/ios/relay.h` declares them.
+
+**What is iOS's own** (*theory*, from the code):
+
+* The page is served in the app's process by `WKURLSchemeHandler` (`page-kept-whole.md` §1), so there is no page
+  server, no fixed port and no cookie: the page's door is not a socket. Only the relay listens, on port 0, and its
+  door is the per-launch key in the upgrade's query, as on Android.
+* iOS gives a network no handle like Android's `Network.getNetworkHandle()`. The shell names one by the interface the
+  path leaves by and its gateways (`App.swift` `networkName`), and starts the relay on the monitor's first path, so no
+  session opens before the network is named.
+* The page on the app's scheme is never cross-origin isolated (`viewer-in-app-shell.md`), so it decodes on one thread;
+  the product starts without isolation (`client/transport/consumer.test.mjs` `aPageNotIsolatedStarts`).
+
+**Predictions**, each with what refutes it:
+
+* The library builds for `aarch64-apple-ios-sim` as a static library with no change but the module line. *Refuted* by
+  any other edit the build asks for.
+* Every frame exact in a fill and on demand, through the relay in the app. *Refuted* by a frame that differs or never
+  comes.
+* The relay's door refuses an upgrade from another process on the loopback without the launch's key, or with a wrong
+  one (403, 403), while the page in the app fills. *Refuted* by a 101. Its mutant (the key left out of the page's
+  `ws_url`) draws nothing and leaves 403s in the relay's log.
+* With the server's UDP dropped (`pf` on the runner, the simulator sharing its loopback), the relay gives up QUIC at
+  1 s and the same frames come over the server's WebSocket. *Refuted* if the first frame waits near 30 s or a frame
+  differs.
+* The app sent away for 60 s and brought back shows the page as it was and answers the next ask. *Refuted* if not.
+* Counts: Swift near 70 for the shell, the C entry near 20, the shared Rust as Android's plus the module line.
+  *Refuted* past about 1.25 × either estimate.
+
+**What the simulator cannot show, owed to an iPhone and never inferred here:** a real change of network (the
+simulator's path is the Mac's; the path monitor's call is built and its first path seen, nothing more); suspension as
+a phone does it (a simulator's background app is not frozen as a phone's; Apple's advice to close a listening socket
+in the background, TN2277, quoted in `page-kept-whole.md` §1, is not exercised); memory and its limits; any time.
+
+## Protocol
+
+*Fixtures.* `scripts/demo-series.sh`'s first set, `dbts_a1`, built on an `ubuntu-24.04` runner (the job of
+`page-whole-android.yml`), served by `series-server --raw-quic --websocket` on GitHub's `macos-15` runner (arm64),
+`lab/safari-session/macos_build.py` letting the server build there. One iPhone 16 simulator of runtime iOS 26.2. The
+app is `lab/page-whole/ios`: `App.swift` (the shell, counted), `Lab.swift` (the lab's visits, not counted), linked with
+the relay's static library. The page is the product's viewer from the branch's tree, its `ws` client as shipped.
+
+*Visits* (`lab/page-whole/ios/run.sh`; the app installed fresh before each, so no cache carries over): `fill` and
+`on-demand` (the viewer's own check, `?check=1`, every frame's bytes against its hash); `first` (the first picture's
+time from the page's load, `drive.js`); `on-demand` and `first` again with the server's UDP port dropped; `return`
+(the first picture, a jump and five scrolls, the doors knocked on from the host with `curl`, the app sent away to
+Settings for 60 s, brought back, a slice asked). Three rounds, each round's six visits in an order seeded before the
+run (`20261226 + round`). *Mutant:* the key left out of `ws_url`, one `fill`.
+
+*Read from each row:* the check's verdict and frame count; the first picture's time; the relay's log (which upstream,
+its 403s); the doors' answers. *Counts* by `page-kept-whole.md` §4's rule, Swift by the Kotlin rule.
+
+## Results
+
+*Measured*, counted run 51917097087 at `611e3e8e1` (the protocol at `1cd548f7f`), rows in
+[`lab/page-whole/rows/ios-51917097087`](../../../lab/page-whole/rows/ios-51917097087); the setup run 51914819378 at
+`53bf637f0` (one round, not counted) in `rows/ios-setup-51914819378`. Xcode 16.4, SDK iOS 18.5, the app run on the
+iOS 26.2 simulator (23C54), iPhone 16, `macos-15` arm64. The counted run's first attempt lost its series job to the
+runner's clone of dav1d (HTTP 403); its failed jobs were re-run, nothing changed. A run started by the rows' own commit (51920930021) was cancelled, not counted.
+
+**The library as it is.** It built for `aarch64-apple-ios-sim` as a static library and linked into the Swift shell with
+no edit but `mod ios;` and no extra framework or link flag. *Prediction holds.*
+
+| visit | round 1 | round 2 | round 3 |
+| --- | --- | --- | --- |
+| fill, every frame against its hash | 56 / 56 exact | 56 / 56 exact | 56 / 56 exact |
+| on demand (3 asks, two raced) | 3 / 3 exact | 3 / 3 exact | 3 / 3 exact |
+| on demand, UDP dropped | 3 / 3 exact, over the WebSocket | 3 / 3 exact, over the WebSocket | 3 / 3 exact, over the WebSocket |
+| first picture, ms | 2844 | 1909 | 2175 |
+| first picture, UDP dropped, ms | 2593 | 2422 | 3004 |
+| doors, no key / wrong key | 403 / 403 | 403 / 403 | 403 / 403 |
+| return: the ask after 60 s away, ms | 691 | 467 | 520 |
+
+* **Exact.** Every fill and every ask exact, the page's `ws` client as shipped, through the relay in the app's
+  process. The page not isolated (`crossOriginIsolated` false), as predicted.
+* **The door.** While the page filled, `curl` from the Mac (the simulator's loopback is the Mac's) got 403 with no key
+  and with a wrong one, and the relay's log shows the two refusals. The mutant (the key left out of `ws_url`) drew
+  nothing: the page reported "the downloader failed to start: the WebSocket dial failed (code 1006)" and the relay's
+  log six 403s. *Prediction holds.*
+* **UDP dropped** (`pf` on the runner): each of the six sessions logged "no QUIC answer in 1s … goes over TCP", then
+  "over the server's WebSocket", and painted. First picture, interleaved on one machine, median 2593 ms against
+  2175 with UDP passing (on demand: 2330 against 1951); a simulator's times, not a phone's. *Prediction holds.*
+* **Return.** The page as it was and the ask painted, 3 of 3. But in each round the relay's QUIC had ended while the
+  app was away ("connection lost: timed out", read only at the first ask after the return) and the page re-dialled
+  (105–180 ms between the loss and the new session), so that ask painted at 467–691 ms against 100–410 ms for the
+  scrolls before. The 15 s ping did not hold it, so the app's process did not run while away (*derived*): the simulator
+  does suspend it. This is Android's finding (`page-whole-android.md`, the background row), in the same library:
+  PAGE-WHOLE-RETURN-FIX's change to `over_quic` serves both systems; its iOS check is appended as a row.
+* **The path monitor.** On every visit the lab's own monitor saw the first path 7–143 ms after launch (`en0`, no
+  gateway listed), and the page loaded, so the shell's monitor had fired and started the relay. No change of network
+  was made: owed.
+
+### Count, estimate beside built
+
+`page-kept-whole.md` §4's rule at `611e3e8e1`; Swift by its Kotlin rule.
+
+| part | estimated | built | where it grew |
+| --- | --- | --- | --- |
+| Rust, shared | Android's 368 | 370 | `mod ios;` and its `cfg` |
+| Rust, iOS's own (`ios.rs`) | ~20 | 39 (+ `relay.h` 4) | as `android.rs` (54): the C strings read, the error printed, one relay a process |
+| Swift (`App.swift`) | ~70 | 88 (1.26 ×) | the scheme serving the page 33 (est. ~50); the monitor and the C calls 19 (est. ~20); the key and the transport file 17 (not estimated); the app's entry and imports 19 (not estimated) |
+| the page | 0 | 0 | — |
+| the lab's (`Lab.swift`, `run.sh`) | — | 77, 121 lines | not the app's |
+
+## The return's fix (pre-registered 2026-12-26, before its counted run)
+
+*The decision.* Whether Android's fix in the shared relay (`over_quic` waits on `connection.closed()` beside the
+page's messages, `page-whole-android.md` §The return's fix, merged here unchanged at `80a7ca331`) is iOS's fix too, so
+nothing of iOS changes. Read here as: the return's first ask is never sent into the dead session. If it is in any
+round, the next form is iOS's own return telling the relay (`didBecomeActive`, one C call), named and counted.
+
+*Predictions (theory).* The simulator suspends the app's process while away (§Results, the return), so quinn's idle
+timer cannot fire then; at the thaw it is 30 s past due and fires on the runtime's first wake. That wake is the thaw
+itself, while the ask still has to cross the lab's file, the web view, the worker and the socket. So, with the fix:
+(F1) the relay's log has `ended: connection lost: timed out` for the page's first session **before** the return's
+`from the page: {"op":"request_frame",...}`, and that ask goes on a new session alone, 3 of 3; with the parent, the ask
+on the old session first, as in §Results. (F2) The fix's ask is not slower than its round's parent's: Android's run
+says the wait is the new connection's (dial and first frame), which both arms pay, so no gain is predicted beyond the
+parent's failed ask. *Refuted:* F1 if, in any fix round, the ask precedes the loss; F2 if the fix's median is above the
+parent's by more than the parent's own spread.
+
+*Protocol.* The workflow's `[return]` run: the `return` visit only, two relays built at one commit for the simulator,
+the fix and the parent (the fix with its `connection.closed()` arm taken out by `sed`, the same edit as Android's
+parent: it is the mutant), three rounds, the two arms in an order seeded per round (`20261227 + round`), the app built
+and a simulator made per visit. Read: the `after` ask's `ms` and the relay's log order. Behaviour on the simulator; an
+iPhone's time is owed.
+
+## Verdict, with its scope
+
+**One Rust library serves both systems: yes**, as built, with one line of `cfg` and a C entry like Android's JNI. **Swift
+near 70: 88, just past the 1.25 × the protocol set**, the excess being the per-launch key and transport file and the
+app's entry, which the estimate left out; the scheme itself came in under its estimate. What iOS needs of its own:
+the scheme in place of a page server (no cookie, no fixed port), a network named by the shell, and the relay started
+on the monitor's first path. Scope: one iOS 26.2 simulator on one runner, the lab's series, behaviour only.
+
+## Fixtures and limits
+
+The lab's `dbts_a1` (56 frames), one simulator runtime, the server and the app on one Mac over loopback; UDP dropped by
+`pf`, not by a network. Owed to an iPhone, never inferred: a real change of network (the monitor's call is built, only
+its first path seen), a phone's suspension and its limits on a listening socket, memory, any time. A real certificate
+was not used (the lab's, pinned by hash). Step 1 (a series named on raw QUIC) is not built, as on Android.
+
+## In plain words, for the owner
+
+The iPhone app is the same small Rust part Android uses, untouched but for one line, and a Swift file of 88 lines that
+serves our page from inside the app and hands its connection to that Rust part. On the simulator every image arrived
+exact, another program on the device was turned away without the app's secret, and with UDP blocked the images came
+over the fallback after the one-second wait. Coming back after a minute away, the first image waits for a new
+connection, the same as on Android, and the fix already in hand for Android fixes it here too. What only a real iPhone
+can show: a change of Wi-Fi to mobile, how the phone freezes the app, memory, and real times.
