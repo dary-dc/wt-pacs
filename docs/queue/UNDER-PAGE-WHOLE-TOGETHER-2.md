@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 15:50 UTC
-heartbeat: 2026-12-26 15:52 UTC
+heartbeat: 2026-12-26 15:54 UTC
 by: 1pNRhM71
-outputs: (none yet)
+outputs: claude/under-page-whole-together ed1efb5d0, PR 996, CI 51971254189
 
 ## Resume
 
+2026-12-26 15:54 UTC: 45df1fb50 protocol pushed; ed1efb5d0 starts CI 51971254189 (counted; 51971089180 at the merge cancelled, unread). Next: HOST-less wait on CI via gh api, then artifacts into docs/native/evidence/under-page-whole/together-2-run-51971254189-ed1efb5d0/{visits,restart}, results, PR 996 body
 2026-12-26 15:52 UTC: 582fcd6ed: 995 merged into claude/under-page-whole-together, conflicts resolved; next: protocol section pushed, then workflow copy under-page-whole-together-2.yml, run, rows, result
 2026-12-26 15:50 UTC: claimed. Next: the brief.
 
