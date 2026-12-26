@@ -10,9 +10,9 @@ use wtransport::quinn::congestion::{Controller, ControllerFactory, ControllerMet
 /// draft-ietf-ccwg-bbr-04's `BBR.LossThresh`.
 const LOSS_THRESH: f64 = 0.02;
 
-/// RFC 9406's queue threshold: an eighth of the minimum RTT, at least 4 ms.
+/// RFC 9406 §4.2's `RttThresh`: an eighth of the minimum RTT, clamped to 4–16 ms.
 fn queue_threshold(min_rtt: Duration) -> Duration {
-    (min_rtt / 8).max(Duration::from_millis(4))
+    (min_rtt / 8).clamp(Duration::from_millis(4), Duration::from_millis(16))
 }
 
 pub struct BoundedClassify {
@@ -187,7 +187,7 @@ mod tests {
         classify().initial_window()
     }
 
-    /// RFC 9406 §4.2's q*: under min RTT + max(4 ms, min RTT / 8) a loss met no queue and keeps the window.
+    /// RFC 9406 §4.2's q*: under min RTT + clamp(min RTT / 8, 4 ms, 16 ms) a loss met no queue and keeps the window.
     #[test]
     fn a_loss_that_met_no_queue_keeps_the_window() {
         assert_eq!(windows_after_losses(NO_QUEUE, 1), [initial()]);
@@ -199,10 +199,10 @@ mod tests {
         assert_eq!(windows_after_losses(QUEUE, 1), [(initial() as f64 * 0.7) as u64]);
     }
 
-    /// q* is an eighth of the minimum RTT, never under 4 ms: at 20 ms the bar is 24, at 200 ms 225.
+    /// q* is an eighth of the minimum RTT, never under 4 ms nor over 16: at 20 ms the bar is 24, at 80 ms 90, at 200 ms 216.
     #[test]
     fn the_threshold_is_rfc_9406s() {
-        for (min, under, at) in [(20, 23_900, 24_000), (200, 224_900, 225_000)] {
+        for (min, under, at) in [(20, 23_900, 24_000), (80, 89_900, 90_000), (200, 215_900, 216_000)] {
             let min = Duration::from_millis(min);
             for (rtt, skips) in [(under, true), (at, false)] {
                 let mut c = classify();
