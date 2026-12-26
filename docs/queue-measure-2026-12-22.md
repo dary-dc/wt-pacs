@@ -66,8 +66,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | FINGER-SCROLL-CELL-FIX-2-REVIEW | 12-26 10:45 | FINGER-SCROLL-CELL-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | SITTING-B1-READING-REVIEW | 12-25 22:20 | SITTING-B1-READING done | blind, §Reviews | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26) | 12-26 01:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
-| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-2 (appended by UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW, 12-26: the exact-down visit kills its mutant only by chance) | 12-26 13:00 | — | `claude/under-page-whole-dial-aside`: the visit and its verdict; a draft PR as PR 953 | 12-31 20:00 |
-| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-2-REVIEW (appended by UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW, 12-26) | 12-26 13:00 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-2 done | blind, §Reviews; also rerun the mutant; not merged | 12-31 23:00 |
+| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-2 (appended by UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW, 12-26: the exact-down visit kills its mutant only by chance) | 12-26 11:20 | — | `claude/under-page-whole-dial-aside`: the visit and its verdict; a draft PR as PR 953 | 12-31 20:00 |
+| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-2-REVIEW (appended by UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW, 12-26) | 12-26 11:20 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-2 done | blind, §Reviews; also rerun the mutant; not merged | 12-31 23:00 |
 | UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
 | UNDER-PAGE-PHONE-KIT-FIX (appended by UNDER-PAGE-PHONE-KIT-REVIEW, 12-26: B1 the commands need a checkout, B2 the page arm's stop event unproven, B3 the refresh read after the steps, M1 the part rule) | 12-26 11:15 | UNDER-PAGE-PHONE-KIT-REVIEW done | on `claude/under-page-phone-kit`, PR 961 updated; §The phone amended before any counted row | 12-29 12:00 |
 | UNDER-PAGE-PHONE-KIT-FIX-REVIEW | 12-26 11:15 | UNDER-PAGE-PHONE-KIT-FIX done | blind, §Reviews; not merged | 12-30 12:00 |
