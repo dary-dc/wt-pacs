@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 12:43 UTC
-heartbeat: 2026-12-26 12:45 UTC
+heartbeat: 2026-12-26 12:47 UTC
 by: ZvUHQqXc
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit", or blockers with their fix row and review
 
 ## Resume
 
+2026-12-26 12:47 UTC: 13:12 UTC: merges and all minors read; one finding so far (computer M1's number left on docs/app/README.md:237), ring m2 'owed' with no row. Next: gate steps on 2b57114d6 in /tmp/claude-0/replay, then findings.md and the verdict.
 2026-12-26 12:45 UTC: 12:58 UTC: merges checked (9 parents = reviewed commits; replayed, only conflicted files differ; Shell.swift, android.sh, README unions read; check_links 3 = base). Next: minors from each review's findings.md against the diff 7e53bd885..2b57114d6 and 3c0d350d8..89f7d3176.
 2026-12-26 12:43 UTC: claimed. Next: the brief.
 
