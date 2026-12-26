@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 12:10 UTC
-heartbeat: 2026-12-26 13:42 UTC
+heartbeat: 2026-12-26 13:46 UTC
 by: oqEeAfMW
 outputs: claude/ios-shell-server-lost edb10b233, PR 989
 
 ## Resume
 
+2026-12-26 13:46 UTC: cause found in run 51949416540 (rows at HEAD): server alive, relay's one 1s QUIC miss (lib.rs udp_dropped, sticky per network) sends every later session to TCP, and serve.sh's server has no --websocket outside LINK=fallback; next: serve.sh always --websocket, lab/viewer-shell/serve_checks.sh (UDP dropped, fill through relay) failing on parent, macOS ROUNDS=3 rerun
 2026-12-26 13:42 UTC: run 51949416540 (ROUNDS=3) still in its ios job at 13:42 (timeout 120 min); next: its artifact, served.log/server.out, the evidence section
 2026-12-26 13:23 UTC: run 51949416540 (ROUNDS=3) still in its ios job at 13:23; next: its artifact, served.log/server.out, the evidence section
 2026-12-26 13:03 UTC: run 51949416540 (ROUNDS=3, edb10b233) in its ios job; next: its artifact to docs/native/evidence/viewer-without-socket/ios-51949416540-edb10b233/, read served.log/server.out, write the evidence section
