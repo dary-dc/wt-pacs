@@ -4,6 +4,18 @@ heartbeat: 2026-12-26 06:52 UTC
 by: uMrmGeqk
 outputs: (none yet)
 
+## Plan
+
+Blind review of PR 966 (claude/page-whole-android at 648b31d0e) against PAGE-WHOLE-ANDROID-TRIAL's brief and §Reviews.
+Decided: read-only on the trial's branch; findings and rows here under docs/queue/PAGE-WHOLE-ANDROID-TRIAL-REVIEW/.
+Simplest first: (1) the protocol commit precedes every counted run (git log against the runs' head shas);
+(2) the doors' check: lab/page-whole/relay_checks.sh rerun in this container, and the four relay mutants redone;
+(3) the app's two mutants (cookie, noticing) need the emulator: read run 51908043342's jobs and artifact, rerun by
+workflow_dispatch only if the workflow offers it; (4) recount shared Rust, JNI, Kotlin and the page's lines at 9eac7216b
+and at the tip with one stated rule (non-blank, non-comment); (5) recompute the page's medians and passes from the rows;
+(6) the diff outside lab/ and the brief (lab/viewer-shell/serve.sh, the 255 deletions) read; (7) the simpler form looked
+for; (8) scripts/gate.sh --quick --no-browser on the tip. Blockers append -FIX and -FIX-REVIEW; else "ready to merge".
+
 ## Resume
 
 2026-12-26 06:52 UTC: claimed. Next: the brief.
