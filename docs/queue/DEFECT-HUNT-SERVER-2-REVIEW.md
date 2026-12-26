@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 19:16 UTC
-heartbeat: 2026-12-26 19:16 UTC
+heartbeat: 2026-12-26 19:17 UTC
 by: ooWKtfQu
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided: a blind review of `claude/defect-hunt-server-2` `98d3f47c7` (PR 1025) a
 
 ## Resume
 
+2026-12-26 19:17 UTC: plan pushed; diff read (tests + line docs only); S4/A1 code read: S4 fix as written gates exact asks on fill finish tasks too, A1 fix must keep the Retry trigger on every place; next: build in /tmp/rv, rerun ignored tests, mutants, then findings.md and fix rows
 2026-12-26 19:16 UTC: claimed. Next: the brief.
 
 ## Result
