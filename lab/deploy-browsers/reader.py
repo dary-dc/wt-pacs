@@ -95,6 +95,14 @@ class DevTools:
             self.version = json.load(r).get("Browser")
         self.target = devtools.open_tab(port, "about:blank", "adb")
         self.page = devtools.Page(self.target["webSocketDebuggerUrl"])
+        self.page.call("Page.enable")
+
+    def navigations(self):
+        """The top frame's loads since the last call, by URL: a load the reader did not ask for is a reload."""
+        seen = [e["params"]["frame"]["url"] for e in self.page.events
+                if e.get("method") == "Page.frameNavigated" and not e["params"]["frame"].get("parentId")]
+        self.page.events.clear()
+        return seen
 
     def go(self, url):
         self.page.call("Page.navigate", url=url)
@@ -258,6 +266,8 @@ class Visit:
         except Exception as e:  # a step that throws is a failed step, named
             fails, seen = [f"threw: {str(e)[:300]}"], None
         self.steps[name] = {"pass": not fails, "fails": fails, "seen": seen}
+        if hasattr(self.tab, "navigations"):
+            self.steps[name]["loads"] = self.tab.navigations()
         print(f"  {name}: {'pass' if not fails else 'FAIL ' + '; '.join(fails)[:300]}", flush=True)
         return not fails
 

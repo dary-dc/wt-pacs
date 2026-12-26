@@ -41,6 +41,11 @@ while read -r -u 3 unit round; do
   [[ $arm == candidate ]] && flags=(--candidate)
   [[ $arm == candidate && $mode == supplied ]] && flags+=(--kept "$kept")
   echo "unit $k: $arm $mode round $round"
+  # Chrome's DevTools socket again: a restarted Chrome answers on a new one.
+  curl -sf -o /dev/null http://127.0.0.1:9222/json/version || {
+    adb shell am start -W -n com.android.chrome/com.google.android.apps.chrome.Main -d about:blank > /dev/null
+    python3 -I "$HERE/../phone/devtools.py" --adb adb --port 9222 --package com.android.chrome forward || true
+  }
   timeout 1200 python3 "$HERE/reader.py" --arm "$arm-android-$mode" --round "$round" --driver devtools:9222 \
     --page https://10.0.2.2 --ws-page https://10.0.2.2 --ws-before "$udp_off" --ws-after "$udp_on" \
     --drop "$drop" --restore "$restore" --out "$OUT/rows.jsonl" ${flags[@]+"${flags[@]}"} || echo "unit $k: reader exited $?"

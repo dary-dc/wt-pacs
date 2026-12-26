@@ -74,11 +74,12 @@ fi
 # iOS: the two newest iOS runtimes, a new iPhone on each, the root trusted, Safari's inspector through the proxy.
 xcrun simctl list runtimes -j > "$OUT/runtimes.json"
 python3 -I - "$OUT/runtimes.json" > "$OUT/two-runtimes.txt" <<'PY'
-import json, sys
+import json, re, sys
 rs = [r for r in json.load(open(sys.argv[1]))["runtimes"] if r["platform"] == "iOS" and r["isAvailable"]]
 rs.sort(key=lambda r: [int(x) for x in r["version"].split(".")])
 for r in rs[-2:]:
-    phones = [d for d in r["supportedDeviceTypes"] if d["productFamily"] == "iPhone"]
+    # The newest plain iPhone by its number: the list is not in release order.
+    phones = sorted((d for d in r["supportedDeviceTypes"] if re.fullmatch(r"iPhone \d+", d["name"])), key=lambda d: int(d["name"].split()[1]))
     print(r["identifier"], r["version"], phones[-1]["identifier"], r["runtimeRoot"])
 PY
 cat "$OUT/two-runtimes.txt"
@@ -89,7 +90,9 @@ while read -r -u 3 runtime version phone root; do
   xcrun simctl keychain "$device" add-root-cert "$T/ca.pem"
   safari=$(plutil -extract CFBundleShortVersionString raw "$root/Applications/MobileSafari.app/Info.plist" 2>/dev/null || echo "?")
   echo "iOS $version: $phone, Safari $safari, device $device" | tee -a "$OUT/where.txt"
-  socket=$(ls /private/tmp/com.apple.launchd.*/com.apple.webinspectord_sim.socket | head -1)
+  socket=$(xcrun simctl spawn "$device" launchctl getenv RWI_LISTEN_SOCKET || true)
+  [[ -n $socket ]] || socket=$(find /private/tmp /private/var/folders -name com.apple.webinspectord_sim.socket 2>/dev/null | head -1)
+  echo "inspector socket: ${socket:-none}" | tee -a "$OUT/where.txt"
   ios_webkit_debug_proxy -s "unix:$socket" -F > "$OUT/proxy-$version.log" 2>&1 &
   proxy=$!
   sleep 3
