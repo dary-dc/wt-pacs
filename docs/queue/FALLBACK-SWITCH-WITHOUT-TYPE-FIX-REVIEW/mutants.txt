@@ -1,0 +1,23 @@
+mutant 1 | line 584: await answerAll(made); | exit=1 | WAIT11 failed=1 fired=1
+mutant 2 | line 606: await answerAll(made); | exit=1 | WAIT11 failed=2 fired=1
+mutant 3 | line 1087: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=2
+mutant 4 | line 1123: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 5 | line 1263: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=2
+mutant 6 | line 1507: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 7 | line 1522: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 8 | line 1575: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 9 | line 1576: await answerAll(asked.made); | exit=0 | WAIT11 failed=0 fired=2
+mutant 10 | line 1603: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=2
+mutant 11 | line 1638: for (const world of [one, both, g]) await answerAll(world.made); | exit=1 | WAIT11 failed=5 fired=3
+mutant 12 | line 1714: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=2
+mutant 13 | line 1737: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 14 | line 1769: for (const world of [reopen, empty]) await answerAll(world.made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 15 | line 1833: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 16 | line 1849: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 17 | line 1863: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 18 | line 1883: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 19 | line 1934: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 20 | line 1958: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=1
+mutant 21 | line 2003: await answerAll(made); | exit=1 | WAIT11 failed=11 fired=1
+mutant 22 | line 2056: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=2
+mutant 23 | line 2260: await answerAll(made); | exit=0 | WAIT11 failed=0 fired=3

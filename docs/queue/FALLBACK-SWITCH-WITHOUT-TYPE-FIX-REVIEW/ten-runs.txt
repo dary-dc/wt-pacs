@@ -1,0 +1,10 @@
+run 1: FAIL-lines=0 exit=0  12.37s
+run 2: FAIL-lines=0 exit=0  12.29s
+run 3: FAIL-lines=0 exit=0  12.20s
+run 4: FAIL-lines=0 exit=0  12.22s
+run 5: FAIL-lines=0 exit=0  12.49s
+run 6: FAIL-lines=0 exit=0  12.43s
+run 7: FAIL-lines=0 exit=0  12.29s
+run 8: FAIL-lines=0 exit=0  12.31s
+run 9: FAIL-lines=0 exit=0  12.41s
+run 10: FAIL-lines=0 exit=0  12.29s
