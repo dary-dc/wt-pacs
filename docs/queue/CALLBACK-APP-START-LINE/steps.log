@@ -1,0 +1,17 @@
+== Sat Dec 26 11:21:01 UTC 2026 b92c7f6bf: gate.sh stops at its prerequisites (wasm-pack absent, not installed); the steps this change touches, run by hand:
+$ python3 lab/devices/phone_net_test.py
+ok: every row carries the host's receipt time
+ok: a missing adb: both clock checks are rows ([{'source': 'clock', 'refused': "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpst4e87h8/no-such-adb'", 'host_before_ms': 1798284061886.5999, 'host_after_ms': 1798284061887.2837, 'host_ms': 1798284061887.293}, {'source': 'clock', 'refused': "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpst4e87h8/no-such-adb'", 'host_before_ms': 1798284062188.7866, 'host_after_ms': 1798284062189.527, 'host_ms': 1798284062189.538}])
+ok: a missing adb: each follower is a row ({'logcat', 'ip'})
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpkapkgyc4/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798284062190.435, 'host_after_ms': 1798284062391.9246, 'host_ms': 1798284062391.9417}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpkapkgyc4/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798284062393.2366, 'host_after_ms': 1798284062594.967, 'host_ms': 1798284062594.9846}])
+exit 0
+$ python3 lab/devices/callback_times_test.py
+ok: the app started before the log: its switch valid ([{'at_ms': 1797000000000.0, 'to': '101', 'heard': True, 'd_os_s': 0.12, 'transports': 'CELLULAR', 'void': None}])
+ok: two logs of one buffer: one switch, nothing void ([{'at_ms': 1797000000000.0, 'to': '101', 'heard': True, 'd_os_s': 0.12, 'transports': 'CELLULAR', 'void': None}])
+ok: ip's same line under a later timestamp is a second loss, not a repeat ({'at_ms': 1797000006000.0, 'to': '102', 'heard': True, 'd_os_s': 0.1, 'transports': 'CELLULAR', 'wifi_address_gone_s': -0.15, 'void': None})
+ok: no start row anywhere: void ([{'at_ms': 1797000000000.0, 'to': '101', 'heard': True, 'd_os_s': 0.12, 'transports': 'CELLULAR', 'void': 'app neither in front nor in its service'}])
+exit 0
+$ scripts/comment_budget.sh
+comment budget ok
+exit 0
+12569 docs/lines/native.md
