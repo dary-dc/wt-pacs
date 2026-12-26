@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 10:46 UTC
-heartbeat: 2026-12-26 10:48 UTC
+heartbeat: 2026-12-26 10:51 UTC
 by: dY9Y2Au8
-outputs: (none yet)
+outputs: findings on claude/work-ledger b8a264184; PR 956 not merged; ready to merge claude/under-page-whole-restart-unheard b572631a6
 
 ## Plan
 
@@ -20,3 +20,13 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-26 10:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind review of PR 956 (`claude/under-page-whole-restart-unheard` at `b572631a6`). Not merged. Findings: `docs/queue/UNDER-PAGE-WHOLE-RESTART-UNHEARD-FIX-REVIEW/findings.md`.
+- Page before run: the protocol commit `9429c7644` is the parent of `816e522ac`. CI 51933695989 was created at 10:18:56, after it.
+- B1 per process: all six rounds were recomputed from `verdict.json` and each process's log. `killed-gap` was reset 3 of 3, 0.1 to 0.6 s after the new server came up. The fill was whole within 3.7 s. No `invalid CID`. The table reproduces cell for cell.
+- Mutant redone on Linux loopback. With `keep-alive.patch`, the quiet-session test passed 3 of 3. With the setting removed, it failed 3 of 3 (about 5.0 s). With `unkeyed.patch`, the restart test failed. The full `cargo test` of both crates is green.
+- Nothing outside the brief changed: no `server/` or `client/` code, only lab scripts, the workflow and docs.
+- Minor m1: the verdict calls the prediction "refuted". The pre-registered refutation also needed "no ask in flight", which was not shown, and the page's own theory says otherwise. The prediction is not refuted, its holding case was not reached, and the decision is unchanged. Minor m2: `docs/lines/release.md` is over the size limit, already so on the base. Nit n1: the up-time is read up to 0.3 s late.
+- Not run: `scripts/gate.sh`. CI's gate does not run on this PR's base.
+ready to merge: claude/under-page-whole-restart-unheard, b572631a6
+For the owner: the fix's claims hold up. When the server is killed and comes back 2 seconds later, the phone's own retries tell it at once that its old connection is gone. One sentence on the page overstates what the run proved. It does not change the decision. The case of a phone left silent after a lost goodbye is the next row's work.
