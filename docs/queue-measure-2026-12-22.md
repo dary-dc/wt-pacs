@@ -81,6 +81,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | EXACT-WRITES-BOUNDED-REVIEW | 12-26 19:30 | EXACT-WRITES-BOUNDED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | EXACT-WRITES-BOUNDED-FIX (appended by EXACT-WRITES-BOUNDED-REVIEW, 12-26: B1) | 12-26 20:15 | — | `claude/exact-writes-bounded`, on from `bf428ac6f`; PR #1026 | 12-28 20:00 |
 | EXACT-WRITES-BOUNDED-FIX-REVIEW | 12-26 20:15 | EXACT-WRITES-BOUNDED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
+| EXACT-WRITES-BOUNDED-FIX-2 (appended by EXACT-WRITES-BOUNDED-FIX-REVIEW, 12-26: B1) | 12-26 21:50 | — | `claude/exact-writes-bounded`, on from `a09efc571`; PR #1026 | 12-29 12:00 |
+| EXACT-WRITES-BOUNDED-FIX-2-REVIEW | 12-26 21:50 | EXACT-WRITES-BOUNDED-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | ADMISSION-CROWDED-BY-SESSIONS (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: A1 with F2) | 12-26 19:30 | — | `claude/admission-crowded-by-sessions` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
 | ADMISSION-CROWDED-BY-SESSIONS-REVIEW | 12-26 19:30 | ADMISSION-CROWDED-BY-SESSIONS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | ADMISSION-CROWDED-BY-SESSIONS-FIX (appended by ADMISSION-CROWDED-BY-SESSIONS-REVIEW, 12-26: B1) | 12-27 00:15 | ADMISSION-CROWDED-BY-SESSIONS-REVIEW done | on `claude/admission-crowded-by-sessions` from `d9cc37c2d`; PR 1029 updated | 12-29 12:00 |
@@ -12798,6 +12800,14 @@ Blind, §Reviews: both tests rerun and their mutants redone, the bound counts ex
 ### EXACT-WRITES-BOUNDED-FIX-REVIEW
 
 Blind, §Reviews: the probe rerun on the fix and on `bf428ac6f`, the three mutants redone (bound removed, the `acks.len()` form, the wait moved back into `send`), exact asks served in their order once room returns. Ends "ready to merge: branch, commit" or fix rows.
+
+### EXACT-WRITES-BOUNDED-FIX-2 (appended by EXACT-WRITES-BOUNDED-FIX-REVIEW, 2026-12-26: B1)
+
+*Plan.* From `docs/queue/EXACT-WRITES-BOUNDED-FIX-REVIEW/findings.md` B1. Decided: the planner's hold stays as built (exact asks held once per frame, in order, view asks and fills served past them); only what counts as exact changes. The fault: `is_exact` is `f >= exact_from` with no upper bound, so asks out of range past `exact_from` are held, uncounted by `ASKS_AHEAD`, without bound while the exact band has no room. Simplest form: `is_exact` also needs `f < frames`, so an out-of-range ask counts toward `ASKS_AHEAD` and is refused at its turn as on `bf428ac6f`; the hold is then at most `ASKS_AHEAD` plus the exact file's entries. Ruled out if an out-of-range ask then waits behind held exact asks (it must be refused while they wait). Checked by: the review's `probe.diff` kept as a named planner test, passing, seen failing on `a09efc571`; a test that an out-of-range ask past `exact_from` is refused while there is no exact room; the four mutants of the review (`mutants.py` and the front-push order mutant) still caught; the exact tests and the suite green; m1's comment fixed; `scripts/gate.sh`. What it removes: nothing; one bound is restored.
+
+### EXACT-WRITES-BOUNDED-FIX-2-REVIEW
+
+Blind, §Reviews: the probe rerun on the fix and on `a09efc571`, the review's mutants redone, the hold bounded with asks in range and out of range, nothing else in the planner changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### ADMISSION-CROWDED-BY-SESSIONS (appended by DEFECT-HUNT-SERVER-2-REVIEW, 2026-12-26: A1 with F2)
 

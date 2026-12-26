@@ -1,0 +1,20 @@
+diff --git a/server/src/transport/planner.rs b/server/src/transport/planner.rs
+index 0d150c4e7..eb2a688f8 100644
+--- a/server/src/transport/planner.rs
++++ b/server/src/transport/planner.rs
+@@ -449,4 +449,15 @@ mod tests {
+         plan.push(Command::Failed(anyhow::anyhow!("control broke")));
+         assert!(plan.next(true, || None).is_err(), "reader error was swallowed");
+     }
++    /// Review probe: asks out of range past `exact_from`, made while there is no exact room, are not held without bound.
++    #[test]
++    fn review_out_of_range_asks_are_not_held_without_exact_room() {
++        let mut plan = Planner::new(16).exact_from(Some(8));
++        let mut arriving = (0..10_000u32).map(|i| Command::Frame(16 + i));
++        for _ in 0..100 {
++            let _ = plan.next(false, || arriving.next());
++        }
++        assert!(plan.in_hand_len() <= 2 * ASKS_AHEAD + 8, "{} asks held", plan.in_hand_len());
++    }
++
+ }
