@@ -233,7 +233,8 @@ async function visit(arm, link, cell) {
     if (env.CONSOLE) page.on("console", (m) => appendFileSync(env.CONSOLE, `${new Date().toISOString()} ${arm} ${m.text()}\n`));
     await page.addInitScript(watch);
     page.on("worker", (w) => HANDS_ON.test(w.url()) && w.evaluate(LANDED).catch(() => {}));
-    await page.goto(`http://127.0.0.1:9700/?view=worker${Object.keys(lab).length ? opts(lab) : ""}`, { waitUntil: "commit" });
+    // `opts` on every arm, `{}` included, so every arm pays the lab levers' load: docs/design/evidence/list-with-a-bound.md §9.
+    await page.goto(`http://127.0.0.1:9700/?view=worker${opts(lab)}`, { waitUntil: "commit" });
     const started = await page.waitForFunction((fromFirst) => {
       const e = globalThis.__events ?? [];
       const bad = e.find((x) => x.type === "failed");
