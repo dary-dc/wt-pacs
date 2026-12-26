@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 18:32 UTC
-heartbeat: 2026-12-26 18:43 UTC
+heartbeat: 2026-12-26 18:47 UTC
 by: mLqwNPNJ
-outputs: claude/defect-hunt-page-2
+outputs: claude/defect-hunt-page-2, ec0c3786c, PR 1020; docs/queue/DEFECT-HUNT-PAGE-2/page.md
 
 ## Resume
 
@@ -12,3 +12,13 @@ outputs: claude/defect-hunt-page-2
 2026-12-26 18:32 UTC: claimed. Next: the brief.
 
 ## Result
+
+Six defects found in `client/` at `claude/release-gather-13` `f85ee6319`, each with a failing test under `DEFECTS=1` on `claude/defect-hunt-page-2` `ec0c3786c` (draft PR 1020 into `claude/release-gather-13`, tests only, not to merge as is). The list, the 12-22 findings' state, 7 suspicions: `docs/queue/DEFECT-HUNT-PAGE-2/page.md`.
+12-22's C1 to C4 are closed at `f85ee6319`; of its client suspicions, the outage's growing `errors`, `consumer.js`'s unsettled `telemetry()` and the WebTransport mid-run cut failed as refused still stand.
+Must-fix: a network change during a command's dial dials a second session, one left open (T1); a failed exact frame off a group boundary kills the exact decoder, its wait and every later exact ask never end (T3).
+Should-fix: a crashed exact decoder is never respawned (T4); a command's session opened during the first dial's wait is left open (T2).
+Low: a context-loss paint error stays on the status line after the restore (P1); a restored context never names its renderer, so telemetry misreports it (P2).
+Nothing found painted for the wrong place or marked exact when it is not.
+Fixtures: node unit and module suites with stand-in transport, decoders, WebGL2 and status rig; no browser, network or phone; a phone's suspension modelled by its effects, not run.
+Gate: `--quick` stops at its WASM prerequisite (log `docs/queue/DEFECT-HUNT-PAGE-2/gate.log`); the 30 node suites it lists pass on `ec0c3786c`; comment budget ok; CI did not run.
+For the owner: at a network switch the page can hold two connections, and on a paired view one bad exact decode stops exact frames for good; the review appends T1 to T4's fix rows. No decision is asked.
