@@ -264,3 +264,27 @@ reconnected within a second, in every round. One narrower case remains. If the o
 is lost, the phone has nothing left to retry. It then sits for 30 seconds. A one-line fix is ready: the phone pings
 once a second. It costs about 70 bytes a second each way, but it keeps every open view's connection awake. Whether that
 is worth it is measured next, before it lands.
+
+## Protocol: a SIGTERM restart with a gap (pre-registered 2026-12-26, before its run)
+
+*Decides:* with both keys, does a SIGTERM restart whose close is lost, the new server up 2 s later, leave the view's
+fill waiting 30 s? *Yes:* apply [`server-restart/keep-alive.patch`](server-restart/keep-alive.patch), rerun both arms,
+and price it against a longer interval. *No:* the keep-alive stays a patch; the verdict above holds for SIGTERM too.
+
+*Fixture:* as the gap run above (the release's page at `851d5130c`, the native client in the Android 36 emulator on one
+standard Linux runner, loopback servers, `dbts_a1`'s 56-frame AV1 view, a runner's times, never a phone's), this
+branch's server only, every visit on its own fresh server. `VISITS="killed-gap restarted-gap"`, 3 rounds, seeded as
+above (`random.Random("restart-<round>")`):
+
+* `killed-gap`: the gap run's arm, kept as the control.
+* `restarted-gap`: the server ended by SIGTERM once the first frame has landed, the new server started 2 s later.
+
+*Checks:* `verdict.py` `restart` as above; it now also reports `closeHeard`, the session's end coming before the new
+server's start. A lost close cannot be forced on loopback, so a `restarted-gap` round whose close is heard is reported,
+not judged; only a round whose close is lost counts toward *Yes* or *No*. Each restarted server's log read per process.
+
+*Predictions (theory):* on loopback the close is heard in every `restarted-gap` round (the session ends within the
+old process's 250 ms, before the gap's end), so this run most likely judges nothing. A round whose close is lost holds
+about 30 s with no packet at the new server: the old process acknowledged the client's last packets in its 250 ms,
+leaving nothing to probe (the restart test with 200 ms of quiet above, 3 of 3). `killed-gap` passes 3 of 3 as before.
+*Refuted* if a `restarted-gap` round whose close is lost ends within 1 s of the new server's start.
