@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-26 03:27 UTC
 heartbeat: 2026-12-26 03:33 UTC
 by: LYxcgZ1Z
@@ -22,3 +22,10 @@ End: "ready to merge: branch, commit", or fix rows + reviews appended to the que
 2026-12-26 03:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+Reviewed blind: `claude/computer-receive-cost` at `d6013f775` (draft PR 922). Not ready to merge. Findings: `docs/queue/COMPUTER-RECEIVE-COST-REVIEW/findings.md`.
+Holds: the protocol was pushed at `19cc754d8`, before the counted runs. Every number in §5 and §6 recomputes from the rows (scripts beside the findings): 154 fills, all frames exact. The lever's test passes, and a mutant redone fails it (1623 ACKs at the default against 1668 with the call removed). The workflow follows the rules, and CI's gate is green. Chrome ran with no flags beyond a fresh profile.
+B1 (blocker): on macOS, the quinn arm that decides the verdict was below its best on ACK rate. On Linux, one ACK in 10 is slower than quinn's default (395 against 443 × 10⁶ B/s at 250 KB). All seven slow quinn fills in the rows are at one in 10, and the default has none in 14 fills. macOS ran only the one-in-10 arms. The rows tie the "cause not found" stalls to that ACK rate, by association only.
+M1: Chrome's arm also ran against the server with the lab flag on. Nothing sources the page's claim that this leaves Chrome untouched.
+Appended: COMPUTER-RECEIVE-COST-FIX reruns macOS and Linux with every arm at the server's default, under a pre-registered addendum, with stalls counted by ACK rate. Its review follows it.
+For the owner: the earlier Mac result ("native is a little faster, weakly") may be an artifact of our test setting. One setting made our native program stall now and then, and on the Mac we only tested with that setting on. The follow-up reruns it without the setting, before anything is built for Macs.
