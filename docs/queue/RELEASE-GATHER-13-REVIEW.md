@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 16:26 UTC
-heartbeat: 2026-12-26 16:28 UTC
+heartbeat: 2026-12-26 16:31 UTC
 by: 4Z9PEeLH
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-26 16:31 UTC: 17:00 UTC: left-outs absent, PR heads = named commits, CI 51972206087 green. downloader.test.mjs flaky under load at af62f4ee5: 'a refused re-dial reads once and dials the new pair' failed 4 of 32 (16 parallel). Next: same load interleaved on e26bc7383 and each PR head to place it
 2026-12-26 16:28 UTC: 16:45 UTC: merges read: conflicts only in the files merge-tree names, union resolutions, 992's G=8 checks kept with 994's answerAll; minors commit read (988 m3 m5 numbers match its findings). Next: left-outs, PR heads, reruns, mutants, CI
 2026-12-26 16:27 UTC: 16:35 UTC: history read: second parents are the six named commits; b432d74fc inverts 9cd068210 (one file differs only by e26bc7383's restore); 979's own files traced vs 10d57a15f. Next: conflict resolutions, minors commit, reruns, mutants, CI
 2026-12-26 16:26 UTC: claimed. Next: the brief.
