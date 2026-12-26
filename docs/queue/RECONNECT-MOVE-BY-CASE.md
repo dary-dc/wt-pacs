@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 05:10 UTC
-heartbeat: 2026-12-26 05:10 UTC
+heartbeat: 2026-12-26 05:21 UTC
 by: USYqsSDd
-outputs: (none yet)
+outputs: claude/reconnect-move-by-case 9490e7c02
 
 ## Plan
 
@@ -22,6 +22,7 @@ Checked by: the harness's tests (each kind's step, the reader), a mutant each; t
 
 ## Resume
 
+2026-12-26 05:21 UTC: 05:55 UTC: harness pushed 9490e7c02 (lab/reconnect-by-case, workflow reconnect-move-by-case.yml, mode dry). Next: read the dry run (gh api actions runs for branch claude/reconnect-move-by-case), write §7 corrections and §8 protocol in docs/native/evidence/reconnect-after-a-loss.md, push, then mode counted.
 2026-12-26 05:10 UTC: claimed. Next: the brief.
 
 ## Result
