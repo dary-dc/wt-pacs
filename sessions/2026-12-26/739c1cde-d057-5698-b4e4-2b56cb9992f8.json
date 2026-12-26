@@ -1,0 +1,28 @@
+{
+ "input": 311,
+ "read": 25444728,
+ "w5m": 0,
+ "w1h": 207998,
+ "out": 99156,
+ "requests": 161,
+ "side_requests": 0,
+ "start_load": 44248,
+ "peak_context": 237409,
+ "idle_over_5m": 8,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 8.7373,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-26T18:13:49.002Z",
+ "through": "2026-12-26T19:59:55.553Z",
+ "session_id": "739c1cde-d057-5698-b4e4-2b56cb9992f8",
+ "line": "usage: 161 requests (0 subagent), read 25445k, write 0 5m + 208k 1h, input 311, output 99k, start load 44k, peak context 237k, 0 misses (0 rewritten), 8 waits over 5 min, 0 compactions, ~$8.74 at list price, claude-opus-5-5, through 2026-12-26 19:59 UTC",
+ "branch": "claude/safari-hold-whose-fault",
+ "remote_session": "cse_01BSzJmx4NTBcnmA1iVQoBA8",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
