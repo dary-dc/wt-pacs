@@ -1315,6 +1315,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | COMPUTER-RECEIVE-COST-REVIEW | 12-25 18:00 | COMPUTER-RECEIVE-COST done | blind, §Reviews; not merged | 12-29 23:00 |
 | RECEIVER-OVERRUN-SENDS (COMPUTER-RECEIVE-COST's action, 12-25) | 12-25 23:30 | — | `claude/receiver-overrun-sends` from `claude/release-v0`; CI runners, its own workflow; a draft PR into it | 12-29 20:00 |
 | RECEIVER-OVERRUN-SENDS-REVIEW | 12-25 23:30 | RECEIVER-OVERRUN-SENDS done | blind, §Reviews; ends "ready to merge: branch, commit" or its fix rows | 12-29 23:00 |
+| COMPUTER-RECEIVE-COST-FIX (appended by COMPUTER-RECEIVE-COST-REVIEW, 12-26: B1 the macOS quinn arm below its best on ACK rate) | 12-26 03:45 | — | `claude/computer-receive-cost`, commits on PR 922; CI runners, its workflow | 12-29 12:00 |
+| COMPUTER-RECEIVE-COST-FIX-REVIEW | 12-26 03:45 | COMPUTER-RECEIVE-COST-FIX done | blind, §Reviews; PR 922, not merged | 12-29 23:00 |
 | WIRELESS-COMPUTER-QUIC-FIX (appended by WIRELESS-COMPUTER-QUIC-REVIEW, 12-25: B1 the 45.2 % is QUIC against HTTP/2) | 12-25 21:00 | — | `claude/wireless-computer-quic`, a commit on PR 898; reading only | 12-28 12:00 |
 | WIRELESS-COMPUTER-QUIC-FIX-REVIEW | 12-25 21:00 | WIRELESS-COMPUTER-QUIC-FIX done | blind, §Reviews; PR 898, not merged | 12-28 20:00 |
 | PAGE-KEPT-WHOLE (the app-routes session, 12-25: the page kept whole over a native transport: the smallest app that is complete) | 12-25 16:40 | LINK-SHARE-OR-PASS-REVIEW done, LINK-RING-LEAN done, LINK-IPHONE-LEAN done, PAGE-THROUGH-OUR-PROXY done | `claude/page-kept-whole` from `claude/app-docs-gather`, the branches of those rows merged in; one evidence page; a draft PR into it | 12-29 12:00 |
@@ -9995,6 +9997,14 @@ needed. A loopback receiver above 1 Gbit/s is the fixture: say what link and cli
 ### RECEIVER-OVERRUN-SENDS-REVIEW
 
 As §Reviews.
+
+### COMPUTER-RECEIVE-COST-FIX (appended by COMPUTER-RECEIVE-COST-REVIEW, 2026-12-26)
+
+*Input:* `docs/queue/COMPUTER-RECEIVE-COST-REVIEW/findings.md` B1, M1, m1. *Plan.* *Decides:* | with every arm against the server at its default (no `--peer-ack-every`), the macOS quinn arm's (or `quinn-apple`'s) median `loop-250k` ceiling > 1.05 × Chrome's, not server-bound, and Chrome's < 125 × 10⁶ B/s | §6's macOS case stands, no longer "weakly" | ; | it does not | computers stay with the browser's QUIC on macOS too |. That is the page's §4 rule unchanged, with one change to the arms: quinn at the server's default is "at its best" (B1). Simplest first: a dated addendum to the page's §3 (the arms: `quinn` and `quinn-apple` with the server at its default; Chrome against the server at its default, which settles M1 by measurement; on Linux keep `quinn` at one in 10 as a named extra arm, so the stalls' association is tested on both rates), pushed before the first counted run, its commit cited. Then the workflow's matrix at macOS and Linux only (Windows' verdict is not moved: its quinn arm is server-bound and the default costs the server more), 7 rounds, interleaved as before. Then the rows, a dated §5 section, §6 and §7 corrected in place (the old macOS result kept and marked superseded), and the line in `docs/native/design.md` it moves. Count every stall (a fill under a third of its arm's median) per arm and rate. Remove nothing else; `--peer-ack-every` stays for the loss cell's result. If a workflow push is refused, end `blocked` with the refusal quoted.
+
+### COMPUTER-RECEIVE-COST-FIX-REVIEW
+
+Blind, §Reviews: the addendum pushed before the counted run, every arm's server at its default, the rows recomputed, the stall counts by arm and rate, the verdict inside its fixtures; ends "ready to merge: branch, commit" or fix rows. Not merged.
 
 ### WIRELESS-COMPUTER-QUIC-FIX (appended by WIRELESS-COMPUTER-QUIC-REVIEW, 2026-12-25)
 
