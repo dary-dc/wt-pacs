@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 18:09 UTC
-heartbeat: 2026-12-26 19:33 UTC
+heartbeat: 2026-12-26 20:01 UTC
 by: xJMMR4KS
 outputs: claude/react-native-runs-the-page, bd2ed76cd, PR 1011
 
@@ -20,6 +20,7 @@ The brief's plan, made concrete (2026-12-26 18:40 UTC):
 
 ## Resume
 
+2026-12-26 20:01 UTC: run 51997755708 on bd2ed76cd: both jobs in The rounds (Android built past Gradle at last check). Next: read its artifacts (gh api .../runs/51997755708/artifacts).
 2026-12-26 19:33 UTC: bd2ed76cd: Android stopped at react-native-webgpu's AHardwareBuffer (needs minSdk 26), fixed; iOS stopped at a second header clash (Promise.h), fixed in c30d58da6. Runs on c30d58da6 (iOS) and bd2ed76cd (Android) going. Next: read them.
 2026-12-26 19:18 UTC: run 3 (51993913088): C1 holds in CI and its mutant fails; Android Gradle stopped (spotless plugin: the portal dropped by the mirror script), fixed in 4842a28ed (run 51995821226); run 3's iOS job still going. Next: read both runs' jobs.
 2026-12-26 19:01 UTC: run 2 (51991284630): Android stopped at C1 (no visit.json yet), iOS at react-native-webgpu's ArrayBuffer.h clash with RN 0.89.1's prebuilt header; both fixed. Next: the run on the new tip; wait with scratchpad waitrun.sh RUN 1800.
