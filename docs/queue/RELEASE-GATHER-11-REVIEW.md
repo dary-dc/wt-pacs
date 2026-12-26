@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 07:33 UTC
-heartbeat: 2026-12-26 07:33 UTC
+heartbeat: 2026-12-26 07:35 UTC
 by: V9EvFeAo
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Ends "ready to merge: claude/release-gather-11, <commit>" or fix rows appended t
 
 ## Resume
 
+2026-12-26 07:35 UTC: 07:55 UTC: checks 1-3 done (11 second parents = reviewed commits = PR heads; conflict hunks are unions; 916/917/924/935/936/939/941/950 absent; 839 reverted; --hold-sessions in; BBR default unchanged; no wire list). Next: 918's admission test red without its change (cargo test in a worktree of 26597eb66), CI run 51913797410 read.
 2026-12-26 07:33 UTC: claimed. Next: the brief.
 
 ## Result
