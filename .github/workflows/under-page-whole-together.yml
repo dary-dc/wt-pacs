@@ -1,6 +1,6 @@
 # The release's viewer in a transparent page over the native client with the view's fixes joined: every visit of
 # under-page-whole-fix-3 and of under-page-whole-restart-unheard, each set on its own emulator; behaviour only.
-# docs/native/evidence/under-page-whole.md §The fixes joined
+# docs/native/evidence/under-page-whole.md §The fixes joined, and §The fixes joined, with the accept-and-close wait
 name: under-page-whole-together
 
 on:
