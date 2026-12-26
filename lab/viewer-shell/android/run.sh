@@ -28,6 +28,7 @@ if [[ -z ${APK:-} ]]; then
   (cd "$HERE" && SITE="$SITE" DRIVE="$OUT/drive" $GRADLE assembleDebug)
   APK="$HERE/app/build/outputs/apk/debug/app-debug.apk"
 fi
+python3 -I "$ROOT/lab/devices/aligned_16k.py" "$APK"
 adb install -r "$APK" >/dev/null
 
 # Waits up to $2 seconds for the app's files/$1.json and prints it, or its last progress and the sockets as a timeout.
