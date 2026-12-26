@@ -13,6 +13,10 @@ export class StubTransport {
   static link: StubLink = { rttMs: 0, tfMs: 0, bytes: 16 };
   static last: StubTransport | null = null;
   options: unknown;
+  readonly url: string;
+  /** Each `want` the page sent, its frames served in its order. */
+  readonly wants: [number, number][][] = [];
+  private control!: ReadableStreamDefaultController<Uint8Array>;
 
   readonly ready = Promise.resolve();
   /** The session watches this to notice a closure; a stub session never closes on its own. */
@@ -27,6 +31,7 @@ export class StubTransport {
 
   constructor(url: string, opts: unknown) {
     this.options = opts;
+    this.url = url;
     this.link = StubTransport.link;
     StubTransport.last = this;
     const mediaStream = new ReadableStream({ type: "bytes", start: (c) => void (this.media = c) });
@@ -39,7 +44,7 @@ export class StubTransport {
   }
 
   async createBidirectionalStream() {
-    const readable = new ReadableStream<Uint8Array>();
+    const readable = new ReadableStream<Uint8Array>({ start: (c) => void (this.control = c) });
     const writable = new WritableStream<Uint8Array>({
       write: (chunk) => {
         if (this.link.failWrites) throw new Error("the control stream was reset");
@@ -51,9 +56,22 @@ export class StubTransport {
 
   close() {}
 
+  /** A message from the server on the control stream. */
+  say(msg: object) {
+    const body = new TextEncoder().encode(JSON.stringify(msg));
+    const out = new Uint8Array(4 + body.length);
+    new DataView(out.buffer).setUint32(0, body.length, true);
+    out.set(body, 4);
+    this.control.enqueue(out);
+  }
+
   private onAsk(chunk: Uint8Array) {
     const len = new DataView(chunk.buffer, chunk.byteOffset, 4).getUint32(0, true);
     const msg = JSON.parse(new TextDecoder().decode(chunk.subarray(4, 4 + len)));
+    if (msg.op === "want") {
+      this.wants.push(msg.order);
+      for (const [a, b] of msg.order as [number, number][]) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) this.send(envelope(i, this.link.bytes));
+    }
     if (msg.op !== "request_frame") return;
     const { rttMs, tfMs, bytes } = this.link;
     this.askOrder.push(msg.frame);

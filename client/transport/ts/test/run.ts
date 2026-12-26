@@ -115,7 +115,28 @@ async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
   assert(cut.length === 1 && cut[0].startsWith("1 truncated: 10 of 100 bytes") && cut[0].endsWith("closed=true"), `reset WebSocket: the cut frame is named with the session closed (${cut})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
+/** The list: offered as `list=1` only when asked, the server's word taken once, and a `want` sent whole whose frames
+ *  are pushed as a fill's are. Mutants: `listOfferUrl` not applied; `takesList` not checked in `onControl` (two calls). */
+async function aListIsOfferedTakenOnceAndPushed() {
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16 };
+  await TransportSession.connect("https://stub/", HASH);
+  assert(!/list=/.test(StubTransport.last!.url), `no list offered unless asked (${StubTransport.last!.url})`);
+  const session = await TransportSession.connect("https://stub/?x=1", HASH, { list: true });
+  const stub = StubTransport.last!;
+  assert(stub.url === "https://stub/?x=1&list=1", `the list offered at the dial (${stub.url})`);
+  let told = 0;
+  session.onList = () => void (told += 1);
+  stub.say({ op: "list" });
+  stub.say({ op: "list" });
+  await new Promise((r) => setTimeout(r, 20));
+  assert(session.takesList && told === 1, `the server's word taken, once (${session.takesList}, ${told})`);
+  const got: number[] = [];
+  session.want([[2, 1], [4, 4]], (f) => got.push(f.frameIndex));
+  await new Promise((r) => setTimeout(r, 20));
+  assert(JSON.stringify(stub.wants) === "[[[2,1],[4,4]]]" && got.join() === "2,1,4", `the want sent whole and its frames taken (${JSON.stringify(stub.wants)}, ${got})`);
+}
+
+for (const t of [aListIsOfferedTakenOnceAndPushed, everyAskGoesOutAtOnce, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

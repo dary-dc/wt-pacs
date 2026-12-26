@@ -3,7 +3,7 @@
  * Same wire as transport-wasm: FoD on bidi control, envelope on server uni streams.
  */
 
-import { decodeFodBody, encodeFodMsg, hexToBytes, openingAskUrl, type FodMsg } from "./wire.ts";
+import { decodeFodBody, encodeFodMsg, hexToBytes, listOfferUrl, openingAskUrl, type FodMsg } from "./wire.ts";
 import {
   ByteAccumulator,
   closedReasonOf,
@@ -35,7 +35,8 @@ export class TransportSession extends FrameSession {
     const pinned = certSha256 ? { serverCertificateHashes: [{ algorithm: "sha-256", value: hexToBytes(certSha256) }] } : {};
     let transport: WebTransport;
     try {
-      transport = new WebTransport(fill ? openingAskUrl(wtUrl, fill) : wtUrl, pinned);
+      const url = fill ? openingAskUrl(wtUrl, fill) : wtUrl;
+      transport = new WebTransport(options.list ? listOfferUrl(url) : url, pinned);
       await settleWithin(transport.ready, () => transport.close(), options.dialMs);
     } catch (e) {
       // The server never reached, as against a series refused behind `ready`: the downloader may dial the WebSocket.

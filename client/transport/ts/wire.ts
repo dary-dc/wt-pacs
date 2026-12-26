@@ -4,6 +4,8 @@ export type FodMsg =
   | { op: "request_frame"; frame: number }
   | { op: "stream_frames"; from: number; to: number }
   | { op: "end_stream" }
+  | { op: "want"; order: [number, number][] }
+  | { op: "list" }
   | { op: "frame_error"; frame_index: number; reason?: string };
 
 const utf8Encoder = new TextEncoder();
@@ -25,6 +27,11 @@ export function decodeFodBody(body: Uint8Array): FodMsg {
 /** The fill as the address's opening ask, the form `fod::ask_in_address` reads: docs/WIRE.md §The opening ask. */
 export function openingAskUrl(url: string, fill: { from: number; to: number }): string {
   return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
+}
+
+/** `list=1` on the address: the page offers its list, and a server that takes it says so first on control: docs/WIRE.md §The list. */
+export function listOfferUrl(url: string): string {
+  return `${url}${url.includes("?") ? "&" : "?"}list=1`;
 }
 
 /** Max `envelope_len`; the definition is docs/WIRE.md §The envelope. */

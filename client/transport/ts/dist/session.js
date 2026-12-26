@@ -14,6 +14,9 @@ function decodeFodBody(body) {
 function openingAskUrl(url, fill) {
   return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
 }
+function listOfferUrl(url) {
+  return `${url}${url.includes("?") ? "&" : "?"}list=1`;
+}
 var MAX_FRAME_LEN = 64 * 1024 * 1024;
 function hexToBytes(hex) {
   if (hex.length % 2 !== 0) throw new Error("hex length must be even");
@@ -60,6 +63,11 @@ var WireBuffers = class {
 var FrameSession = class {
   waiters = /* @__PURE__ */ new Map();
   fill = null;
+  /** Frames whose head is read and whose body is not: a list that drops one still takes it. */
+  arriving = /* @__PURE__ */ new Set();
+  /** Set once the server says it takes the list; `onList` then runs, once. docs/WIRE.md §The list */
+  takesList = false;
+  onList;
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   lastByteAt = 0;
   reads = 0;
@@ -119,6 +127,7 @@ var FrameSession = class {
     else if (owed) this.fill?.onError(frameIndex, reason);
   }
   takeWaiter(frameIndex) {
+    this.arriving.delete(frameIndex);
     const w = this.waiters.get(frameIndex);
     if (w) {
       clearTimeout(w.timer);
@@ -128,6 +137,7 @@ var FrameSession = class {
   }
   onControl(msg) {
     if (msg.op === "frame_error") this.failWaiter(msg.frame_index, msg.reason ?? "frame error");
+    if (msg.op === "list" && !this.takesList) this.takesList = true, this.onList?.();
   }
   newAccumulator() {
     return new ByteAccumulator(() => this.lastByteAt = performance.now());
@@ -139,6 +149,7 @@ var FrameSession = class {
       this.reads += 1;
     };
     const onHead = (index) => {
+      this.arriving.add(index);
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -193,11 +204,25 @@ var FrameSession = class {
     return askMs;
   }
   armFill(from, to, onFrame, onError) {
-    const askMs = performance.now();
     const pending = /* @__PURE__ */ new Set();
     for (let i = from; i <= to; i++) pending.add(i);
+    return this.arm(pending, onFrame, onError);
+  }
+  arm(pending, onFrame, onError) {
+    const askMs = performance.now();
     this.fill = { pending, askMs, onFrame, onError };
     return askMs;
+  }
+  /** The frames of `order`'s inclusive ranges, pushed as a fill is, on the wire as `want`; replaces the last fill or list. */
+  want(order, onFrame, onError = () => {
+  }) {
+    if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
+    const pending = /* @__PURE__ */ new Set();
+    for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
+    for (const i of this.arriving) if (this.fill?.pending.has(i)) pending.add(i);
+    this.arm(pending, onFrame, onError);
+    this.sendFod({ op: "want", order }).catch(() => {
+    });
   }
   async endStream() {
     this.fill = null;
@@ -286,7 +311,8 @@ var TransportSession = class _TransportSession extends FrameSession {
     const pinned = certSha256 ? { serverCertificateHashes: [{ algorithm: "sha-256", value: hexToBytes(certSha256) }] } : {};
     let transport;
     try {
-      transport = new WebTransport(fill ? openingAskUrl(wtUrl, fill) : wtUrl, pinned);
+      const url = fill ? openingAskUrl(wtUrl, fill) : wtUrl;
+      transport = new WebTransport(options.list ? listOfferUrl(url) : url, pinned);
       await settleWithin(transport.ready, () => transport.close(), options.dialMs);
     } catch (e) {
       throw Object.assign(e, { unreached: true });

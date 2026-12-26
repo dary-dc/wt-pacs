@@ -459,6 +459,7 @@ function serveWant() {
   for (const i of order) if (held(i)) order.delete(i);
   // Frames the cache holds are read as the decoders free, never asked.
   const wire = [...order].filter((i) => !cache?.has(i));
+  if (listed()) return void sendWant(wire);
   const [head] = wire;
   if (head === undefined) return void serveKeep();
   const owed = owedAsks().length;
@@ -486,6 +487,34 @@ function serveWant() {
     record(i, "ask", now());
     ask(i, session);
   }
+}
+
+/** The want's frames sent as one list, once the session's server has said it takes one and `cfg.list` is not false. docs/WIRE.md §The list */
+const listed = () => session?.takesList === true && cfg.list !== false && !session.stats().closed;
+let listSent = { session: null, frames: [] };
+
+/** The want's frames not held, in its order, as one `want` whenever they change but by landing. */
+function sendWant(wire) {
+  const owed = listSent.frames.filter((i) => wanted.has(i));
+  if (listSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
+  for (const i of wanted) if (!wire.includes(i)) (wanted.delete(i), records.delete(i));
+  for (const i of wire) if (!records.has(i)) record(i, "fill", now());
+  for (const i of wire) wanted.add(i);
+  listSent = { session, frames: wire };
+  const ep = epoch;
+  session.want(ranges(wire), (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
+  watch();
+}
+
+/** Distinct `frames` as inclusive ranges, each a run of neighbours, so in one direction. */
+function ranges(frames) {
+  const out = [];
+  for (const i of frames) {
+    const r = out.at(-1);
+    if (r && Math.abs(i - r[1]) === 1) r[1] = i;
+    else out.push([i, i]);
+  }
+  return out;
 }
 
 /** A later frame of its group in hand waits on it, and the server finishes every stream it wrote: docs/adr/stream-shape.md §Decode failures */
@@ -602,6 +631,7 @@ function fillHandlers(from, to) {
 }
 
 function issueFill() {
+  if (listed()) return void serveWant();
   if (asksInFlight > 0 || !session || session.stats().closed) return;
   const run = nextRun();
   if (!run) return;
@@ -927,6 +957,7 @@ async function openSession(opening) {
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
   if (opening) options.fill = opening;
+  if (cfg.list === true) options.list = true;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
   const next = await dialEither(options, first).catch((e) => {
@@ -1004,6 +1035,8 @@ async function remember(host, failed) {
 
 function adopt(next) {
   session = next;
+  // A server that takes the list is sent it at once, whatever the asks and the run in flight. docs/WIRE.md §The list
+  next.onList = () => session === next && cfg.list !== false && serveWant();
   dialMs = deadlines.dialMs;
   owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
