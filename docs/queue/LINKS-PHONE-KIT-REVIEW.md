@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 07:55 UTC
-heartbeat: 2026-12-26 07:56 UTC
+heartbeat: 2026-12-26 07:58 UTC
 by: Yko5yAZV
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checked by: commands rerun here; findings as B/M/m in `docs/queue/LINKS-PHONE-KI
 
 ## Resume
 
+2026-12-26 07:58 UTC: kit artifact 17897492203 downloaded: sums ok, cert 12-26..01-08 localhost/127.0.0.1, both ABIs, APK signed v2, no 10.0.2.2; table.md and rows.jsonl recomputed identical; stub-adb refusal exit 2 and tampered-sum stop reproduced; mutants: 4 of the page's rules survive (miss, 15 min, decode-on half, leader by decode on). Next: gate steps, findings, result
 2026-12-26 07:56 UTC: merge 4f38c5e7f redone: identical tree; table_test 6/6 green; page section unchanged since 27529b50e but the dry run's section. Next: mutants, the kit from its artifact (no KVM, no adb here), table recomputed from visits.tar.gz
 2026-12-26 07:55 UTC: claimed. Next: the brief.
 
