@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 12:16 UTC
-heartbeat: 2026-12-26 12:19 UTC
+heartbeat: 2026-12-26 12:34 UTC
 by: qCEEtCHj
-outputs: claude/server-restart-reset a1f978640
+outputs: claude/server-restart-reset 7e4d6690f
 
 ## Resume
 
+2026-12-26 12:34 UTC: 7e4d6690f: protocol pre-registered (docs/transport/evidence/server-restart.md §2026-12-26), harness lab/server-restart/page.mjs. Binaries keyed/per-process built from this branch into /tmp/wt-queue/bin; series target/g2048x24.sbnd (gen_htj2k_fixtures.sh g2048, first 24). Next: counted run, seed 26, 3 rounds, ICMP port-unreachable dropped on lo; rows to docs/transport/evidence/server-restart/chromium-2026-12-26/.
 2026-12-26 12:19 UTC: a1f978640: endpoint_config_from + ring + restart test carried onto release-v0 (test passes; mutant EndpointConfig::default fails at 5 s). Next: protocol section in docs/transport/evidence/server-restart.md pushed before runs, then a Chromium harness (lab) killing/restarting series-server on loopback, both arms, seeded, 3 rounds x {fill, rest}.
 2026-12-26 12:16 UTC: claimed. Next: the brief.
 
