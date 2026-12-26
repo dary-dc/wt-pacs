@@ -1,0 +1,10 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Safari 27.2
+Chrome 159.0.8154.59
+Firefox 162.0
+candidate 9ec9181977a277bf50022bcb38ca55dceb35bf6b
+the page and server as at 1a5f52324: yes
+before f893d77432e439190d79b935c7c9e20d022d752a
+arm64

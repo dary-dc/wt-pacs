@@ -1,0 +1,14 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Safari 27.2
+Chrome 159.0.8154.59
+Firefox 162.0
+candidate 7fa7db2be8c74c038400ed13c5acc759b46fc81f
+the page and server as at 1a5f52324: yes
+before f893d77432e439190d79b935c7c9e20d022d752a
+arm64
+iOS 26.4.1: com.apple.CoreSimulator.SimDeviceType.iPhone-17, Safari 26.4, device 32035E5E-07CB-456B-BA3F-C85C93DD84A7
+inspector socket: /private/var/tmp/com.apple.launchd.aEa2SgmMav/com.apple.webinspectord_sim.socket
+iOS 26.5: com.apple.CoreSimulator.SimDeviceType.iPhone-17, Safari 26.5, device EE3C1675-C97F-4A7A-AA6D-1F55BE4D3969
+inspector socket: /private/var/tmp/com.apple.launchd.N83y72rfeb/com.apple.webinspectord_sim.socket
