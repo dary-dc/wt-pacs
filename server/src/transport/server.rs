@@ -568,12 +568,15 @@ pub(super) async fn drive<P: FramePipeline>(
 
 async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Command>, mut plan: Planner) -> Result<()> {
     loop {
-        match plan.next(|| asks.try_recv().ok())? {
+        match plan.next(pipeline.exact_room(), || asks.try_recv().ok())? {
             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
             Step::Refuse { frame, reason } => pipeline.refuse(frame, reason).await?,
-            Step::Wait => match asks.recv().await {
-                Some(ask) => plan.push(ask),
-                None => return Ok(()),
+            Step::Wait => tokio::select! {
+                ask = asks.recv() => match ask {
+                    Some(ask) => plan.push(ask),
+                    None => return Ok(()),
+                },
+                () = pipeline.exact_write_ended() => {}
             },
             Step::End => return Ok(()),
         }
@@ -1867,6 +1870,49 @@ mod tests {
         .await;
     }
 
+    /// **Dials that never answer do not bound a reader's address**: 32 dials from four unproved addresses whose
+    /// answers are dropped hold half of 64 places; one address's 17th session is still admitted, as on a server
+    /// whose places are held by no one.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    #[ignore = "defect: dials from unproved addresses that never answer make the server crowded, so one address is bounded again"]
+    async fn dials_that_never_answer_do_not_bound_one_address() {
+        let fx = Fixture::new(1);
+        let limits = AdmissionLimits { max_sessions: 64, max_sessions_per_address: 16 };
+        let (port, server) = serving(ServeConfig { admission: limits, ..fx.config() }).await;
+        let mut silent = Vec::new();
+        for k in 2..=5u8 {
+            let front = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay front");
+            let back = tokio::net::UdpSocket::bind((std::net::Ipv4Addr::new(127, 0, 0, k), 0)).await.expect("relay back");
+            back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+            let at = front.local_addr().expect("relay addr");
+            silent.push(tokio::spawn(async move {
+                let mut buf = vec![0u8; 65536];
+                while let Ok((n, _)) = front.recv_from(&mut buf).await {
+                    back.send(&buf[..n]).await.ok();
+                }
+            }));
+            for _ in 0..8 {
+                let endpoint = client(pinned(fx.cert_hash));
+                silent.push(tokio::spawn(async move {
+                    let _ = endpoint.connect(format!("https://{at}/")).await;
+                }));
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        against(server, async {
+            let mut held = Vec::new();
+            for _ in 0..16 {
+                held.push(dial(port, fx.cert_hash, "").await);
+            }
+            let endpoint = client(pinned(fx.cert_hash));
+            let seventeenth = endpoint.connect(format!("https://127.0.0.1:{port}/"));
+            let seventeenth = tokio::time::timeout(Duration::from_secs(5), seventeenth).await.expect("no answer");
+            assert!(seventeenth.is_ok(), "a 17th reader behind one address refused: 32 dials that never answered made the server crowded");
+        })
+        .await;
+        silent.iter().for_each(tokio::task::JoinHandle::abort);
+    }
+
     /// **One address is bounded only once half of the bound in all is taken, on either carrier**: left
     /// to its defaults a server opens 17 sessions from one address; with 32 places in all, 16 from one
     /// address take half of them and the 17th is refused.
@@ -2621,6 +2667,141 @@ mod tests {
         let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut view)).await.expect("the view ask never ended");
         assert_eq!((idx, body == pattern(1)), (1, true), "the second stream is not the view ask, whole");
         server.abort();
+    }
+
+    /// **Exact frames read and not yet on the wire are bounded**: a client that opens streams freely but reads none
+    /// asks the exact entries over and over; the server holds no more than `ASKS_AHEAD` of them read and unsent,
+    /// rather than reading one more frame into memory for each ask.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn exact_frames_read_and_unsent_are_bounded() {
+        let fx = Fixture::new(4);
+        let (port, server) = serving(fx.paired(4)).await;
+        let mut config = pinned(fx.cert_hash);
+        let mut transport = wtransport::quinn::TransportConfig::default();
+        transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(1024));
+        transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
+        config.quic_config_mut().transport_config(Arc::new(transport));
+        let endpoint = client(config);
+        let peer = SocketAddr::from(([127, 0, 0, 1], endpoint.local_addr().expect("client addr").port()));
+        let mut written = crate::transport::link::written::watch(peer);
+        let connection = endpoint.connect(format!("https://127.0.0.1:{port}/{PAIRED}")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+
+        let asks = 64u32;
+        for i in 0..asks {
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 4 + i % 4 }).await.expect("exact ask");
+        }
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        let mut held = 0;
+        while let Ok((frame, true)) = written.try_recv() {
+            held += u32::from(frame >= 4);
+        }
+        assert!(held > 0, "no exact frame was written: the test bounded nothing");
+        assert!(held as usize <= ASKS_AHEAD, "{held} of {asks} exact frames read and held unsent, past {ASKS_AHEAD}");
+        server.abort();
+    }
+
+    /// **An exact ask waits for no fill's acknowledgement**: with a whole fill written and none of it acknowledged (the
+    /// server's datagrams dropped), an exact ask's stream is still opened and written; asks' writes are bounded apart
+    /// from fills' acknowledgements.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_exact_ask_is_not_held_behind_fills_unacknowledged() {
+        let (frames, exact) = (16u32, 16u32);
+        let fx = Fixture::new(frames);
+        let (port, server) = serving(fx.paired(4)).await;
+
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+        let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
+        let mut until_written = async |frame: u32, ask: bool| {
+            let seen = async { while written.recv().await.expect("watched") != (frame, ask) {} };
+            tokio::time::timeout(Duration::from_secs(3), seen).await.is_ok()
+        };
+        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let darkened = dark.clone();
+        let relaying = tokio::spawn(async move {
+            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+            let mut client = None;
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+                            front.send_to(&down[..n], to).await.ok();
+                        }
+                    }
+                }
+            }
+        });
+
+        let mut config = pinned(fx.cert_hash);
+        let mut transport = wtransport::quinn::TransportConfig::default();
+        transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
+        config.quic_config_mut().transport_config(Arc::new(transport));
+        let connection = client(config).connect(format!("https://{relay}/{PAIRED}")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+        dark.store(true, std::sync::atomic::Ordering::Relaxed);
+        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
+        assert!(until_written(frames - 1, false).await, "the fill was not written: the test held nothing behind it");
+        assert!(frames as usize > ASKS_AHEAD, "fewer fills unacknowledged than asks ahead: the test bounds nothing");
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: exact }).await.expect("exact ask");
+        assert!(until_written(exact, true).await, "the exact ask waited behind {frames} fills unacknowledged");
+        relaying.abort();
+        server.abort();
+    }
+
+    /// **A view ask is not held behind exact asks unacknowledged**: with the server's datagrams dropped, 9 and then 64
+    /// exact asks are made, past the `ASKS_AHEAD` the exact band holds unacknowledged; a view ask after them is still
+    /// written: the exact asks past the bound wait in the planner, not on the session's loop.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_view_ask_is_not_held_behind_exact_asks_unacknowledged() {
+        for n in [ASKS_AHEAD as u32 + 1, 64] {
+            let fx = Fixture::new(8);
+            let (port, server) = serving(fx.paired(8)).await;
+            let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+            let relay = front.local_addr().expect("relay addr");
+            let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+            back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+            let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
+            let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let darkened = dark.clone();
+            let relaying = tokio::spawn(async move {
+                let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+                let mut client = None;
+                loop {
+                    tokio::select! {
+                        Ok((n, from)) = front.recv_from(&mut up) => { client = Some(from); back.send(&up[..n]).await.ok(); }
+                        Ok(n) = back.recv(&mut down) => {
+                            if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+                                front.send_to(&down[..n], to).await.ok();
+                            }
+                        }
+                    }
+                }
+            });
+            let mut config = pinned(fx.cert_hash);
+            let mut transport = wtransport::quinn::TransportConfig::default();
+            transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
+            config.quic_config_mut().transport_config(Arc::new(transport));
+            let connection = client(config).connect(format!("https://{relay}/{PAIRED}")).await.expect("session");
+            let (mut control, _recv) = open_control(&connection).await;
+            dark.store(true, std::sync::atomic::Ordering::Relaxed);
+            for i in 0..n {
+                write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 8 + i % 8 }).await.expect("exact ask");
+            }
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 1 }).await.expect("view ask");
+            let seen = async { while written.recv().await.expect("watched") != (1, true) {} };
+            let ok = tokio::time::timeout(Duration::from_secs(3), seen).await.is_ok();
+            relaying.abort();
+            server.abort();
+            assert!(ok, "the view ask was not written within 3 s behind {n} exact asks unacknowledged");
+        }
     }
 
     /// With an exact file, a view ask made while exact frames wait unsent in quinn ends before the last of them: its stream's
