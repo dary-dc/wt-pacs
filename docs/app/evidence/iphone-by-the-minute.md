@@ -214,7 +214,9 @@ iPhone "$659.00" ([refurbished](https://www.apple.com/shop/refurbished/iphone)).
 **Outcome (b).** *Scope: services' public pages of 2026-12-25 only; nothing tried.* Corrected 2026-12-25: it read "(b),
 with (c) as a free first half" and said AWS "meets all but N4", counting its not-found N1 as met; no let phone is at (c).
 
-* **The cheapest way that meets every need: a borrowed iPhone on iOS 26 or 27 (iPhone 11 or newer) and a Mac with
+* *Corrected 2026-12-25:* a borrowed iPhone or Mac is not a way open to us (the owner), so this way is closed and the
+  cheapest left is a used iPhone 11 (below) or a let service's partial answer. As first written:
+  **The cheapest way that meets every need: a borrowed iPhone on iOS 26 or 27 (iPhone 11 or newer) and a Mac with
   Xcode, signed by a free Personal Team: $0** (*source* for the team's limits; *theory* for N4 by Instruments and for
   N13). A used iPhone 11 if none is lent: about **$170** (*source*, a resale snapshot), one model's limit only. The Mac
   must run Xcode 27 for a phone on iOS 27 (§4).
