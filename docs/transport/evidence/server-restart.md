@@ -72,3 +72,42 @@ step within 1 s; `per-process` drops the ask, and the step waits for the downloa
 the same time, since the stall watchdog re-dials `per-process` at about 3 s and `keyed`'s reset waits for a client
 packet that reaches the new server (about 3 s in the pilot). *Refuted* if `rest` `keyed` steps no faster than
 `per-process`, or if `fill` `keyed` is whole more than 1 s before `per-process` in the medians.
+
+### Results (*measured*, behaviour and order; times only between the arms interleaved here)
+
+Run at `7e4d6690f` (the protocol pushed in that commit, before the run), seed 26, 12 visits, no miss. Rows, each
+visit's `#status` changes, its net log closes and both servers' logs:
+[`server-restart/chromium-2026-12-26/`](server-restart/chromium-2026-12-26/) (`rows.jsonl`). Milliseconds from the kill;
+the restarted server was up 5–10 ms after it in every visit.
+
+| state | arm | the reader's wait (`rest`: the step; `fill`: whole) | the old session closed, as Chromium logged it | restarted server |
+| --- | --- | --- | --- | --- |
+| `rest` | `keyed` | 423, 428, 525 | 1012–1013, `Received stateless reset.` (at the step's ask) | 1 reset sent each |
+| `rest` | `per-process` | 3473, 3475, 3486 | 6015, `WebTransportState::ERROR reached but the connection still open` | 8–9 `invalid CID`, no reset |
+| `fill` | `keyed` | 2546, 2972, 5826 | 27, 55, 3006, `Received stateless reset.` | 1 reset sent each |
+| `fill` | `per-process` | 5920, 6032, 10479 | 5022–5036, the same `ERROR` | 44–73 `invalid CID`, no reset |
+
+* **At rest**, the fix ends the old session at the step's own ask, and the frame arrives in about half a second. Without
+  it the ask is dropped and the step waits for the downloader's 3 s stall watchdog and a re-dial: 3.5 s, 3 of 3.
+* **In a fill**, the fix's reset came at 27 and 55 ms in two rounds and the fill was whole at 2.5–3.0 s; without it, the
+  watchdog's re-dial at about 3 s and whole at 5.9–6.0 s. The prediction that both arms fill alike is **refuted**:
+  `keyed`'s median is 3.1 s earlier.
+* **Where the fix waits too:** `fill` `keyed` round 2 had its reset only at 3006 ms, the watchdog's moment, and was whole
+  at 5.8 s, as `per-process` is. *Derived:* the client's packets after the kill fell in the 9 ms before the new process
+  bound, dropped with the ICMP, and nothing more reached the new server until the watchdog acted. This is the case the
+  native client's review found (no client packet after the restart), and the page's bound on it is the watchdog's 3 s.
+* *Not explained:* `fill` `per-process` round 2's last five frames arrived about 1 s apart, whole at 10.5 s.
+
+**Verdict** (scope: headless Chromium 159 on loopback in one 4-core container, the release's page and TypeScript
+client, a `SIGKILL` and an immediate restart on the same port and key file, ICMP unreachable dropped; behaviour and
+order, no phone's or network's time): the page waits without the fix and not with it, in 5 of 6 rounds. Without it, a
+restart costs a reader the stall watchdog's 3 s at their next step, and about 3 s of a fill. With it, a step waits
+about half a second. In one fill round it waited 3 s, because no packet reached the new server sooner. The fix is
+offered to the release for browsers as well as for the native client.
+
+*For the owner, in plain words:* when the server restarts, the viewer in a browser used to notice only through its own
+3-second "nothing heard" timer, so a reader's next click waited about 3.5 seconds and a download in progress lost about
+3 seconds. With the server's connection keys taken from its certificate key, the restarted server tells the browser at
+once that the old connection is over, and the next click shows its frame in about half a second. In one of three
+downloads the browser sent nothing to the new server in time, and it still waited the 3 seconds. This holds while the
+certificate's key file stays the same across the restart.
