@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 14:19 UTC
-heartbeat: 2026-12-26 14:28 UTC
+heartbeat: 2026-12-26 14:31 UTC
 by: JpHbDQ84
-outputs: (none yet)
+outputs: findings on claude/work-ledger; ready to merge claude/under-page-whole-together ab233ea20 (PR 996), not merged
 
 ## Plan
 Decided: is PR 996 (claude/under-page-whole-together) ready to merge into claude/under-page-whole-fix-2. Blind; I wrote none of it.
@@ -22,3 +22,13 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-26 14:19 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. Ready to merge: `claude/under-page-whole-together`, `ab233ea20` (PR 996, into `claude/under-page-whole-fix-2`); not merged.
+Each side's fix survives the conflicts. The three merges are at the reviewed commits 797112c8f, 4c51f7292 and 23b6ad798. Every code line each PR added is at the tip, except lines that 953 supersedes over 981, the visits set re-indented under the restart set, and the commented minors.
+The prediction is in `0d756a8e2`. That is the commit CI 51954748487 built and the branch's only run, pushed with the workflow.
+Rows: both artifacts equal the committed files byte for byte. `verdict.py` rerun on them gives the committed verdicts exactly.
+Mutants redone (*measured*, this container, Linux loopback): the keep-alive's fails 3 of 3 and the fix passes 3 of 3, interleaved. The missing-dial mutant on the joined rows is NOT RUN 3 of 3, not a kill. The emulator mutants are read from the recomputed verdicts and are killed or survive as the page says.
+`client/native` tests: 18 passed. Gate `--quick` stops at its prerequisites (no WASM client here). The budget and the line doc (12 285 B) pass. CI's gate did not run.
+Minors: m1, two ranges in the `ended` row (22–138 ms and 1.88–2.04 s in the rows); m2, a lock line not named in its commit. Both in `docs/queue/UNDER-PAGE-WHOLE-TOGETHER-REVIEW/findings.md`.
+Not shown: iOS, a phone, the emulator runs again.
+For the owner: the joined branch does what each fix did alone, and the numbers on its page come out the same when recomputed from the raw rows. You can merge it into the fix-2 line. The 1 s or 15 s ping is still your decision.
