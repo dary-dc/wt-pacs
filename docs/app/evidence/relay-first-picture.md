@@ -64,6 +64,44 @@ reproduced, and that is the finding.
 
 **Refutes the theory:** any segment's (a) − (b) above 0.3 s in 3 rounds.
 
-## Results
+## Results (run 51977163871, `43775fe40`, 2026-12-26)
 
-*Not run yet.*
+**Fixtures and limits.** One Android 36 x86_64 emulator on a standard Linux runner, WebView 133.0.6943.137, software paint
+(SwiftShader); `dbts_a1`; 4 rounds of (a) and (b) in the kit's seeded order; **8 of 8 visits counted**, each proved its arm
+by `visits.py`, all 56 frames exact. Times are the emulator's, quoted only as (a) − (b) between interleaved visits on that
+machine; none is a phone's. Rows: [`relay-first-picture/run-51977163871/`](relay-first-picture/run-51977163871/)
+(`first-picture.jsonl`, each visit's `visit.json` and `relay.log`).
+
+**The gap is not reproduced** (*measured*, first picture (a) − (b), ms): −212, −4, +384, −421; under 0.3 s in 3 of 4
+rounds, so by the rule fixed before the run that is the finding. (a)'s first picture 1456 to 1714 ms, (b)'s 1286 to 2135.
+
+| segment, (a) − (b) ms, rounds 1 to 4 | | reading |
+|---|---|---|
+| to `dial` | −164, +150, +153, −449 | the page's own start, before any transport: the widest swing, both signs |
+| to `sessionOpen` | −42, −51, −50, −75 | (a)'s loopback upgrade against (b)'s QUIC and CONNECT, as the theory says |
+| to the last byte of frame 0 | **+44, +145, +29, +97** | (a)'s relay dial and store-and-forward; the one segment of one sign |
+| to decoded | −305, −117, 0, −38 | the decoder's, same code both arms |
+| to painted | +257, −129, +242, +50 | software paint |
+
+**Inside (a)'s segment to the last byte** (*measured*, the device's clock, from the page's socket at the relay): QUIC
+connected **3 to 5 ms** later, the first stream 7 to 12 ms, frame 0 read whole 226 to 268 ms, flushed to the page 2 to
+6 ms after that. So the relay's dial loses no packet: the 0.98 s between the relay's and the server's log in the dry run
+was the two clocks, not a probe timeout. The server sent each frame on its own stream (56 streams a visit).
+
+**Verdict** (scope: this emulator, 4 rounds). The relay costs the first picture **one segment of 29 to 145 ms** (mean
+79), all of the same sign, which the theory's store-and-forward of frame 0 (≈ 0.12 s, *derived*) accounts for; nothing
+else of (a) is slower. The dry run's 0.8 to 1.0 s was this emulator's own spread: the page's start and the software
+paint each swing 0.3 to 0.6 s between visits of either arm. The theory is **not refuted** (no segment above 0.3 s).
+
+**The reader's cost and its action.** Frame 0 waits at the relay for its whole envelope before the page sees a byte: one
+frame's wire time added to every first picture over the relay, more on a slower link (1.21 MB at 5 MB/s is 0.24 s,
+*derived*). Its fix row is queued: the relay forwards each read as it lands, a stream holding the page's socket until its
+envelope ends, which removes the whole-frame buffer and its copy.
+
+## In plain words, for the owner
+
+The dry run made our in-app network code look a second slower to the first picture. Traced step by step on the emulator,
+four rounds, it is not: the emulator's own start-up and drawing wander by half a second either way, and that is what the
+dry run caught. One real cost is left: the in-app relay waits for each whole picture (about 1.2 MB) before passing any of
+it to the page, which adds about a tenth of a second to the first picture here, more on a slow network. A fix that
+passes bytes on as they arrive is queued.
