@@ -1,0 +1,6 @@
+ceiling removed | caught | the_threshold_is_rfc_9406s
+ceiling 32 ms | caught | the_threshold_is_rfc_9406s
+no 4 ms floor | caught | the_threshold_is_rfc_9406s
+fixed 10 ms q* | caught | the_threshold_is_rfc_9406s
+q* = min/4 | caught | a_loss_behind_a_queue_cuts_by_beta_cubic the_threshold_is_rfc_9406s
+fixed 16 ms q* | caught | a_loss_behind_a_queue_cuts_by_beta_cubic the_threshold_is_rfc_9406s

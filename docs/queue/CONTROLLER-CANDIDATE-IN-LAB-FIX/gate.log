@@ -1,0 +1,25 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== by hand, 2026-12-26T04:46:40Z, at 71719a502: the gate stopped at its WASM prerequisite (no wasm-pack here); these steps run as the gate runs them
+-- scripts/comment_budget.sh
+comment budget ok
+exit 0
+-- scripts/unset_settings.sh
+exit 0
+-- python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 578 files, 5642 links, 7101 backticked paths (463 named beside their commit or removal); 3 unresolved
+exit 1
+-- python3 scripts/check_links_test.py
+Ran 4 tests in 0.004s
+
+OK
+exit 0
+-- line docs
+12340 docs/lines/transport.md
+-- cargo test (server/, default and lab-levers)
+default passed 206 failed 0
+lab-levers passed 229 failed 0
+-- line docs after trim at 75e913092: transport.md 12281 bytes; merged --no-ff in a scratch tree onto claude/release-v0 (clean), every docs/lines/*.md within 12 288. check_links' 3 unresolved are in docs/av1/queue.md and docs/cloud-queue.md, which this branch does not touch.
