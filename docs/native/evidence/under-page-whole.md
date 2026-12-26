@@ -316,7 +316,7 @@ end in a fill cost one redial a second later (the old server's drain, then a dia
 the view kept. Two visit faults, not the app's: `ended`'s *step* in rounds 2 and 3 counted 4 and 2 `shown`s for one
 show, late answers to the page's 40 asking shows, one each ~0.5 s; and the redialled session closed by its idle timeout
 ~31 s after the fill, as designed. `change` passed 3 of 3, `unwired` killed (as §The network change); `whole`,
-`on-demand` 3 of 3, `opaque` and `drop` killed.
+`on-demand` 3 of 3, `opaque` and `drop` killed. iOS ([`ios-fix2-run-51870236459-88fe143dc/`](under-page-whole/ios-fix2-run-51870236459-88fe143dc/)): 12 of 12 trial visits passed and the 4 mutants killed on iOS 18.6 and 26.2, with no `ended` visit.
 
 **Verdict** (scope as above): the fix is shown by reading, not by a run: `serve` has no early return on an `ask` or a
 `fill` (each drops its session, and the frame stays asked); a server's end in a fill is survived with the fix. Whether
