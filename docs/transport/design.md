@@ -128,6 +128,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   controllers more than random loss, which the radio's own retransmission keeps rare ([`controllers.md`](controllers.md)). One shaped-lab run by a user of quinn's PR 2481 (100 Mbit/s, 50 ms, 1 % iid): the old BBR 98.9 Mbit/s with 25.5 % of its packets lost in the network (≈24.5 % at the queue), the PR's BBRv3 19.0, Cubic 2.9; behind a policer 50.6 · 17.0 · 0.23 % lost (**measured**, not ours, [`controllers.md`](controllers.md) §Measured beside the specifications).
   *Theory, the links against the needs (2026-12-26, corrected the same day):* a policer is the case the loss mix leaves out,
   and the radio's sleep after a quiet read is a wake's to take off, not a controller's, unless the server sends first; no controller of six has the five properties the needs ask for ([`links-and-needs.md`](links-and-needs.md)).
+  *Theory, the deep queue under `cubic-restart` (2026-12-26):* one candidate, its window capped at twice the delivery
+  rate times the least round trip and let go when the round trip stays high longer than its own queue explains: a jump
+  914 → 215 ms at the cellular median (derived), the fill unchanged; not built ([`cubic-on-a-deep-queue.md`](cubic-on-a-deep-queue.md)).
   From source, quinn 0.11.19's `bbr` keeps the largest inter-ACK sample of the connection's life, never applies its
   pacing rate and moves nothing on a loss (**source**, 2026-12-25, [`controllers-in-code.md`](controllers-in-code.md) §1, §6).
   The candidate after the release, `cubic-classify-bound` (`lab-levers` only): ×2.0 `cubic-restart`'s rate at 0.1 % random
