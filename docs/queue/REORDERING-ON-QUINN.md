@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 03:46 UTC
-heartbeat: 2026-12-26 03:46 UTC
+heartbeat: 2026-12-26 03:49 UTC
 by: XDbRG1ir
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: every quote re-read at source, theory/derived/measured labelled, the
 
 ## Resume
 
+2026-12-26 03:49 UTC: 04:00 UTC: sources read (RFC 9002/9438/8985, quinn-proto 0.11.19, quic-go v0.67.0, quiche 0.30.2, Google quiche 211fce41, noq-proto 1.7.0, 3GPP 38.322/38.323/36.322/36.323 via ETSI). Next: measurement papers, Wi-Fi reorder buffer, write docs/transport/evidence/reordering-on-quinn.md on claude/reordering-on-quinn (not yet pushed).
 2026-12-26 03:46 UTC: claimed. Next: the brief.
 
 ## Result
