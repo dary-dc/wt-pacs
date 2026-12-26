@@ -4,6 +4,17 @@ heartbeat: 2026-12-26 12:08 UTC
 by: JmbRnfBE
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of PR 977 (`claude/app-client-without-webtransport` at `c97fdedb3`, into `claude/page-whole-android`), no code of its own.
+1. Diff against its base: only `client/viewer/head.js`, `crafted.mjs`, the two iOS scripts, `docs/CLIENTS.md`, the workflow, evidence and line doc change.
+2. Rerun `crafted.mjs` on the fix (passes) and on the parent's `head.js` (the new case fails).
+3. Redo a mutant of the fix (fails the case).
+4. Read macOS runs 51921662678 and 51926435707's rows against the Result's claims (client `app` 12/12; frames short from the server loss).
+5. Look for a simpler form; the base deviation (page-whole-android, not release-v0) judged.
+6. Gate on the merged tree in a scratch tree, line-doc size step.
+Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-26 12:08 UTC: claimed. Next: the brief.
