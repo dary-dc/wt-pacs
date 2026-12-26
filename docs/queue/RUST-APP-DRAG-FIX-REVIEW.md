@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 00:51 UTC
-heartbeat: 2026-12-26 00:53 UTC
+heartbeat: 2026-12-26 00:56 UTC
 by: Ec9FnaZL
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of `claude/rust-app-drag-fix` `0b64eec69` (PR 948) against B1 and F
 
 ## Resume
 
+2026-12-26 00:56 UTC: Fix's rows recomputed (51 of 60 pass, all arms on slider; arms check fails old-wait rows of 51859517656 open/open-three and 51864332096 open-three). Waiting runs 51873651447 (seed 8317) and 51873655856 (mutant); gate --quick --no-browser --parts lab running on 0b64eec69. Next: fetch rust-app-android artifacts, score, findings, done.
 2026-12-26 00:53 UTC: Review seed 8317 on claude/rust-app-drag-fix-review fd5731c69 and mutant (app's dirty back) on claude/rust-app-drag-fix-review-mutant 9f3610bf3 pushed; next: wait for their rust-app runs, fetch android artifacts, check arms; meanwhile recompute the fix's rows.
 2026-12-26 00:51 UTC: claimed. Next: the brief.
 
