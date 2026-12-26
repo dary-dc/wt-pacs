@@ -31,6 +31,13 @@ def up_rate_kbit(row):
     return 8 * bytes_up(row) / ms if ms > 0 else None
 
 
+def twice_landed(row):
+    """Frames handed to the page more than once; the server's own tally is not used, since a session left by the arm before
+    on the same server can end inside the next visit and be read as its."""
+    seen = [f["i"] for f in row.get("landed") or []]
+    return len(seen) - len(set(seen))
+
+
 def relay_up(row):
     t = (row.get("relayTally") or "").split()
     return int(t[t.index("sent") + 1]) if "sent" in t else None
@@ -49,7 +56,7 @@ def main():
         misses = len(counted) - len(done)
         waits = [r["steps"][-1] for r in done]
         over = [passed_over(r) for r in counted]
-        twice = [(r.get("written") or [{}])[0].get("framesTwice") for r in counted]
+        twice = [twice_landed(r) for r in counted]
         rates = [x for x in (up_rate_kbit(r) for r in done) if x is not None]
         line = (f"{link} {cell} {arm} | {len(rs)} {sum(bool(r.get('void')) for r in rs)} {misses} | {med(waits)} ({','.join(map(str, waits))})"
                 f" | {med([bytes_up(r) for r in counted])} | {med(rates) and round(med(rates), 1)}"
