@@ -132,6 +132,25 @@ woken one, past its first row (*theory*, not separable here). `app_limited` is r
   its reader takes q* clamped 4–16 ms and the upper bound's exclusions above, and `lab/phone/losses.py`'s q* (line 63 on
   `claude/release-v0`, "`max(4000, e["min_rtt_us"] / 8)`", no 16 ms ceiling, persistent and no-byte events counted) is
   fixed to the same rule.
+  *Built 2026-12-26 by SITTING-C-TOOLS* (draft PR 965 into `claude/release-v0`, not yet reviewed): **B14** is the dev server
+  image (`SERVER_FEATURES="telemetry lab-levers lab-classify lab-frame-cache"`, `image.yml`'s dev set) of
+  `claude/sitting-c-tools` `9ffb88d6b0d0b4a5ec8f8fa592bd0c55c77ba896`, built by that branch's own workflow
+  `sitting-c-server.yml`, run 51902358764, and kept as an artifact, not in the registry: tag
+  `wt-pacs-server:9ffb88d6b0d0b4a5ec8f8fa592bd0c55c77ba896-dev`; image id amd64
+  `sha256:5b7dd0dbffe1568d9412d6bfac85d41f136418997dbeca0ef9076a1ece3af28e` (artifact `server-dev-image-amd64`, tarball
+  sha256 `a8f41dfc340beb14acab45239867025c22b304910cb3037d4ab609da038988ae`), arm64
+  `sha256:979606f84fcbf93f09eac7fdd7704e65560b27c6cc2df2943f75a53c11e23791` (`server-dev-image-arm64`, tarball
+  `345af5fc6d43844ec92a73ddaee7681f6b490b63f2e900cea200a04ad9badd63`); artifacts kept to 2027-03-26. *Measured* from a cloud
+  container: both tarballs pass their `SHA256SUMS`, and each one's `manifest.json` names that id as its config. On the host:
+  `gunzip -c wt-pacs-server-dev-$ARCH.tar.gz | docker load`, then `docker image inspect -f '{{.Id}}'` equals the id for
+  the host's arch, else stop. A change in review rebuilds it; the review row records the id it holds.
+  Its CC rows carry a third field the page did not name, **`unix_ms`**, the host's wall clock: neither trace had one
+  (the CC row's `t_us` counts from its connection's start, the loss row's `now_ns` is CLOCK_MONOTONIC), so no CC or loss
+  row could be placed in an open by `controllers.py`'s clock rule. *Corrected in place, the same row:* the second fallback
+  below (the tools on B13) therefore cannot read any fact per open or per kind, nor apply §What voids an open to the
+  traces; `lab/phone/link_facts.py` refuses B13's CC rows by name. `in_flight_at_send`'s own limits (quinn hands the
+  controller the send call's buffer length, not the packet's) are in `lab/phone/README.md` §Sitting C's facts on the
+  branch, *theory*.
 * **Fallbacks** (*derived*, the time and bytes as §Opens):
   * *B14 built:* everything above; about 60 min, at most 75; about 1.4 GB.
   * *The tools reviewed, the image not built:* both kinds of open on B13 with `WTPACS_CC_TRACE` set; fact 1 at both loads
@@ -199,7 +218,7 @@ None of these changes a default. Each lands in `docs/transport/links-and-needs.m
 
 ## Commands (placeholders as the short-sitting page's; `$PORT` the coordinator's)
 
-On the host (the deploy down; B14 if built, else B13; `$img` its tag): `upc $PORT cubic-restart` as the old section's,
+On the host (the deploy down; B14, loaded from its artifact as §What each fact is read from says; `$img` its tag): `upc $PORT cubic-restart` as the old section's,
 with `-e WTPACS_CC_TRACE=/run/wt-pacs/cc.jsonl` added (either build); the page server for `$PORT`; the same checks and clocks.
 From the tools' branch at its reviewed commit:
 
