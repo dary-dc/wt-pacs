@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 06:13 UTC
-heartbeat: 2026-12-26 06:20 UTC
+heartbeat: 2026-12-26 06:21 UTC
 by: fwEC49NT
-outputs: claude/raw-quic-series 424445bfd
+outputs: claude/raw-quic-series, 424445bfd, PR 969
 
 ## Plan
 
@@ -22,3 +22,12 @@ Decides: the smallest server change that lets the app's relay open a series; the
 2026-12-26 06:13 UTC: claimed. Next: the brief.
 
 ## Result
+
+Proposal at `docs/design/raw-quic-series.md`, read only, no product code. Draft PR 969 into claude/release-v0, at 424445bfd.
+Recommended: no server change. The app's relay dials the server's WebTransport from its own Rust, with the page's address (series, digest, exact, ask) as the path, the way a browser does. `--raw-quic` stays off.
+Ways weighed in one table: (a) WebTransport from Rust, 0 server lines; (b) the first message on a raw stream, about 20 lines (theory) plus a second path in the deployment; (c) a plain HTTP/3 request, hundreds of lines, ruled out on cost (RFC 9114 §6.1); (d) the name in ALPN or SNI, ruled out because Initial packets are not secret (RFC 9001 §5.2, §7).
+Cost of (a): time measured as a tie (native-client-wire-parity, 2026-10-28: one 4-vCPU container, 80 ms, 20/50 Mbit, one 13.2 MB series, no phone). Bytes derived: 3 per frame stream (1.00015× on a 20 kB frame), about 300 per session (theory). The relay's added size is not measured: the first check named.
+Today there is no token and no 0-RTT (read). Four tests named, each with its mutant.
+Gate not run: its prerequisites need the transport WASM, and there is no wasm-pack here (nothing installed). The line-doc size, checked by hand, passes. CI not started.
+Nothing to act on until the owner approves. The raw QUIC path (about 40 server lines) then has no planned user; removing it is a protocol removal for the owner, so no row was queued.
+For the owner, plainly: a phone app's network part can speak to our server exactly as the browser does, over WebTransport. That works today, is just as fast in the lab, and costs a few bytes per picture. So the server needs no new way to be told which series to send. Owner: approve (a), or ask for (b).
