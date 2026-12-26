@@ -286,12 +286,14 @@ section asks it of both systems, of every socket the first version holds, and of
 | the local sockets and the page's session survive a short absence on both systems | nothing to add |
 | they do not | what the smallest app must do at the return, in lines, on each system |
 
-**Answer (source and derived; one emulator cell pending, *nothing on a phone*): they do not, on either system, and the
-return costs about 10 lines of shared Rust, 8 of Kotlin and 9 of Swift.** On Android the app is frozen 10 s after it
-leaves the screen. The system then closes its live TCP sockets but exempts loopback ones, so the listener and the
-page's WebSocket survive, but the QUIC session to the server is gone after 30 s of silence, as it is for the page in a
-browser. On iOS the app is suspended about 5 s after it leaves, and the system may take its sockets, the listener and
-the relay's UDP socket included. In the lab relay a lost UDP socket ends every later dial.
+**Answer (source and derived, one emulator cell *measured*, nothing on a phone): they do not, on either system.
+The return costs about 12 lines of shared Rust (14 with a foreground keep-alive), 8 of Kotlin and 9 of Swift.** On
+Android a cached app is frozen 10 s later (A2). On the emulator an app sent home stayed the previous app, not cached,
+for at least 60 s, and was frozen by 600 s (*measured*, below). The system then closes the app's live TCP sockets but
+exempts loopback ones, so the listener and the page's WebSocket survive, frozen or not (*measured*, 12 of 12). The
+QUIC session to the server is gone after 30 s of silence, as it is for the page in a browser. On iOS the app is
+suspended about 5 s after it leaves, and the system may take its sockets, the listener and the relay's UDP socket
+included. In the lab relay a lost UDP socket ends every later dial.
 
 ### What the systems say
 
@@ -379,10 +381,10 @@ from A2's 10 s, I1's 5 s, and the 30 s idle.
 
 | state | Android app | iOS app | the page in a browser (Chrome on Android, Safari on iOS) |
 | --- | --- | --- | --- |
-| screen off | as "another app" below (A1: the activity stopped); with the device still and unplugged, Doze later suspends the network (A4) | suspended (I1); on iOS 4 locking the screen reclaimed sockets (I3), so the likeliest reclaim | the browser is an app under the same rules |
-| another app, 5 s | not yet frozen (A2's 10 s); everything kept; the page hidden (A5), its timers run | running or just suspended (I1, I4's assertion); sockets likely kept; QUIC kept (under 30 s) | everything kept; QUIC kept |
-| 60 s | frozen at 10 s (A2); listener and WS kept (A3: loopback and `LISTEN` exempt); QUIC dead at about 30 s (no packet sent while frozen); page and cache kept | suspended; listener, WS and the UDP socket may be reclaimed (I3); QUIC dead at about 30 s; page kept unless its process ended (I5) | Android: frozen, the page's WebTransport dead at about 30 s, a WebSocket to the server closed by A3 (not loopback); iOS: as the app |
-| 10 min | as 60 s, more likely killed (A1); Doze if the screen is off and the device still | as 60 s, more likely ended (I2) | as 60 s |
+| screen off | on the emulator the app stayed at adj 0, never cached or frozen, up to 600 s (*measured*, 6 of 6); QUIC dead at 30 s as below; with the device still and unplugged, Doze later suspends the network (A4) | suspended (I1); on iOS 4 locking the screen reclaimed sockets (I3), so the likeliest reclaim | the browser is an app under the same rules |
+| another app, 5 s | not cached, not frozen; everything kept (*measured*: adj 700, the previous app); the page hidden (A5), its timers run | running or just suspended (I1, I4's assertion); sockets likely kept; QUIC kept (under 30 s) | everything kept; QUIC kept |
+| 60 s | frozen once cached (A2), which the emulator had not done by 60 s (adj 700); listener and WS kept (A3: loopback and `LISTEN` exempt; *measured*); QUIC dead at about 30 s, since neither side sends (*measured*: "timed out" at the return, 4 of 4); page and cache kept | suspended; listener, WS and the UDP socket may be reclaimed (I3); QUIC dead at about 30 s; page kept unless its process ended (I5) | Android: frozen, the page's WebTransport dead at about 30 s, a WebSocket to the server closed by A3 (not loopback); iOS: as the app |
+| 10 min | frozen (*measured*: both processes `isFrozen=true`, adj 900 and 910, 2 of 2 by Home), the loopback WS still established; more likely killed (A1); Doze if the screen is off and the device still | as 60 s, more likely ended (I2) | as 60 s |
 | process ended | relaunched: the page loads again from the fixed page port, its cache kept (§1's fixed origin); a renderer killed alone ends the app by default (A6) | relaunched: the page loads again from the scheme, its cache kept from iOS 26 (§6); the web content process can end alone (I5): a blank view until reloaded | the browser reloads the tab; cache kept |
 
 **At the return, as the lab code stands** (*derived*): after 5 s nothing happens on either system. After 60 s or more
@@ -409,7 +411,8 @@ refused while suspended. The only client is the app's own web view, suspended wi
 refuses any other (§1). On Android nothing local needs reopening (A3). Keeping QUIC alive in the background would
 need a background mode and buys at most one handshake at the return, so it is left out.
 
-So §4's counts become about 297 lines of Rust, 128 of Kotlin and 79 of Swift. The page changes in nothing.
+So §4's counts become about 297 lines of Rust (299 with the keep-alive of the result below), 128 of Kotlin and 79 of
+Swift. The page changes in nothing.
 
 ### The emulator cell (pre-registered 2026-12-26, before its counted run)
 
@@ -431,6 +434,34 @@ cannot be run on a simulator, which runs on the Mac's kernel. It is owed to an i
   under 12 (a return that fails); P4 failing either way (the idle arithmetic is wrong).
 * **Decides:** | P1–P4 hold | the Android lines stand as above, the iOS lines rest on source, owed to an iPhone | ; | P2
   or P3 fails | Android needs the re-listen and its lines as well, counted again |.
+
+**Result** (*measured*, behaviour only; run 51904392537 at `ff017f008`, raw rows in
+[`page-kept-whole/background-51904392537/`](page-kept-whole/background-51904392537/); run 51903007511 stopped after its
+first cell, because `adb` read the order list from stdin, and its one cell, the same as cell 1 here, is kept beside
+it):
+
+| cells | P1 frozen | P2 loopback WS at the end | P3 slice 28 painted | P4 new session at the return |
+| --- | --- | --- | --- | --- |
+| home, 5 s (2) | no (adj 700) | 2 of 2 | 2 of 2, 202 and 220 ms | none, 2 of 2 |
+| home, 60 s (2) | no (adj 700 at 12 s and 60 s) | 2 of 2 | 2 of 2, 473 and 513 ms | 2 of 2, "timed out" |
+| home, 600 s (2) | **yes** at the end (both processes, adj 900/910), not at 12 s | 2 of 2, the app's uid `01` while frozen | 2 of 2, 160 and 719 ms | 2 of 2, "timed out" |
+| screen, 5 s (2) | no (adj 0) | 2 of 2 | 2 of 2, 101 and 108 ms | none, 2 of 2 |
+| screen, 60 s (2) | no (adj 0) | 2 of 2 | 2 of 2, 153 and 156 ms | 2 of 2, "timed out" |
+| screen, 600 s (2) | no (adj 0) | 2 of 2 | 2 of 2, 151 and 155 ms | 2 of 2, "timed out" |
+
+The milliseconds are drive.js's from the ask to the paint, on an emulator: they order nothing and are no phone's.
+`use_freezer` read `null` (the device default), and the freezer worked (cells 8 and 11).
+
+**Verdict, scoped to one API 36 emulator with its own WebView and the relay on the runner.** P2, P3 and P4 hold. P1 is
+refuted as worded: the app is not cached when it leaves, so it is not frozen 12 s in. Sent home it stays the previous
+app (adj 700) through 60 s and is frozen by 600 s; with the screen off it stays at adj 0. This does not move the
+decision. In the two frozen cells the loopback WebSocket stayed established and the return painted, as A3 reads.
+**The Android lines stand.** The iOS lines rest on source and are owed to an iPhone. One more line is owed in the
+shared part: in every 60 s and 600 s cell the relay learnt that its session was dead only at the page's ask ("ended:
+connection lost: timed out" in the same millisecond). The relay's close of the page's WebSocket (above) is counted at
+~2. Its keep-alive is left out: a QUIC keep-alive below 30 s would keep the session through a foreground pause, but it
+cannot run in a frozen or suspended app, so it is a foreground choice. Counted at ~2 more (*theory*), it brings the
+shared Rust to about 299.
 
 ## Fixtures and limits
 
@@ -473,6 +504,16 @@ Fixing that is the third step of the list.
 
 The way back is simple: delete the two small apps and the Rust piece. The page in the browser is the same file, and
 the existing test already checks it in a plain browser.
+
+*Added 2026-12-26, the app away and back (§8).* When the reader leaves the app and comes back, the little socket
+inside the phone is not the problem on Android. The system closes an idle app's internet connections, but it leaves
+those inside the phone alone, and the test machine showed that, even with the app fully frozen for ten minutes. What
+does go is the connection to our server: after 30 silent seconds both ends give up, exactly as they do for the viewer
+in a browser. At the return the app dials once more, and the slice asked was on screen each of the 12 times tried.
+On the iPhone, Apple says plainly that it may take a sleeping app's sockets, the one inside the phone included, without
+saying when. So the iPhone app must open its inside socket again each time it comes back, and start the page again if
+iOS threw the page away. In all, coming back costs about 30 more lines across the Rust piece and the two small apps,
+and none in the page. The iPhone part could not be tried without an iPhone.
 
 Nothing here ran on a real phone. The next real step is the 25-minute kit on the S23, which says whether the
 inside-the-phone socket holds on a phone. Two things are yours to decide: allowing a release workflow to hold the
