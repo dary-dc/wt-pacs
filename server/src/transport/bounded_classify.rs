@@ -284,6 +284,38 @@ mod tests {
         assert!(c.window() < initial());
     }
 
+    /// quinn's `on_end_acks` opens the round the seam opens: with it, the first two losses skip and the third cuts.
+    #[test]
+    fn on_end_acks_opens_the_round() {
+        let mut c = classify();
+        let now = Instant::now() + Duration::from_secs(1);
+        c.note_ack(now, now - NO_QUEUE, MIN_RTT);
+        c.on_end_acks(now, ROUND_IN_FLIGHT, false, None);
+        let windows: Vec<u64> = (0..3)
+            .map(|_| {
+                c.on_congestion_event(now, now, false, PACKET);
+                c.window()
+            })
+            .collect();
+        assert_eq!(windows, [initial(), initial(), (initial() as f64 * 0.7) as u64]);
+    }
+
+    /// A clone (quinn's, for a migrated path) keeps the round trip and the round: it skips a loss that met no queue,
+    /// and after the round's two losses it cuts on the third.
+    #[test]
+    fn a_clone_keeps_the_round_and_its_losses() {
+        let mut c = classify();
+        let now = Instant::now() + Duration::from_secs(1);
+        begin_round(&mut c, now, NO_QUEUE);
+        let mut fresh = c.clone_box();
+        fresh.on_congestion_event(now, now, false, PACKET);
+        assert_eq!(fresh.window(), initial());
+        c.on_congestion_event(now, now, false, 2 * PACKET);
+        let mut spent = c.clone_box();
+        spent.on_congestion_event(now, now, false, PACKET);
+        assert!(spent.window() < initial());
+    }
+
     /// It wraps the controller its factory is given.
     #[test]
     fn it_wraps_the_controller_it_is_given() {
