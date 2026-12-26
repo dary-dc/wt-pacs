@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 13:27 UTC
-heartbeat: 2026-12-26 13:27 UTC
+heartbeat: 2026-12-26 13:28 UTC
 by: YRsSVwmX
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit", or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-26 13:28 UTC: 2026-12-26 13:35 UTC: plan pushed; diff read (server.rs function identical to adeaf2ea9; client/native change test-only). Running cargo test -p native-client a_restarted_server_resets in /tmp/wt-review (CARGO_TARGET_DIR=/tmp/wt-review-target). Next: mutant EndpointConfig::default, recompute rows, gate.
 2026-12-26 13:27 UTC: claimed. Next: the brief.
 
 ## Result
