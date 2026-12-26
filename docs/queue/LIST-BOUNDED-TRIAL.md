@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-26 09:21 UTC
+heartbeat: 2026-12-26 10:22 UTC
 by: pvQt9vJx
-outputs: claude/list-bounded 686c6d6fd (PR 891)
+outputs: claude/list-bounded 359e7e706, PR 891 (draft, into claude/messages-by-metrics)
 
 ## Plan
 
@@ -77,3 +77,10 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 2026-12-25 18:45 UTC: claimed. Next: the brief.
 
 ## Result
+
+LIST-BOUNDED-TRIAL done 2026-12-26: §5 of list-with-a-bound.md run as written, plus the amendment's R and LR (built here as lab levers: --rank-by-want, --reset-unwanted, quinn's per-priority unsent bytes as a patch; tests mutated). Rows on claude/list-bounded at 063cf763a: second set 312 visits (JUMP 16 rounds, BURST 10; six arms, r40, r150), SMALL 120, RETURN/SCROLL recheck 138; one 4-core container, userspace relay 20 Mbit/s, no loss, padded frames; no time is a phone's; G8 not run.
+Verdict by the pre-registered rules: L refuted by the advocate's bar alone (r150 JUMP L/A+839 0.950, over 0.90; every arm ties that cell at about 1.0 s because nothing is begun ahead of the jump). LR refuted by its own rule (1.00 x L on r150 JUMP); R by x 1.07 (its base A*'s page). Outcome (1): today's messages stay; the bound alone (B) ties its asks on JUMP and BURST.
+Where the list wins (measured): BURST's slowest step 0.38 x (r40) and 0.68 x (r150) today's best; SMALL's refill 5 ms against 32-128, its fill 0.53 x A4 at r150; RETURN, SCROLL tie. LR's pause and resets bought nothing measurable here.
+Found, named: L, LR and R at r40 dial twice in 1 visit in 6 (the first dial's ready late behind the opening want's frames; first picture 8.5 s); the tally rule had left those visits out; corrected in §9 the same day. Lab-only (the trial's opening and ranks): nothing to fix unless the list is taken, when its design must remove it. SMALL: 23 of 120 visits voided by the relay's p99 rule (the host's edge). LR needed one fix before any counted row (a paused frame never raised; 9.5 s).
+Gate: scripts/gate.sh stops at its prerequisites here (no transport WASM, wasm-pack absent); CI did not run. Run by hand: server tests default and lab-levers, the no-default check, client TS and downloader tests, patch checks, comment budget, line doc size on the merged tree.
+Owner: take the list into the product on its BURST and SMALL wins against the rule as written (L refuted on a tie cell), or keep today's messages.
