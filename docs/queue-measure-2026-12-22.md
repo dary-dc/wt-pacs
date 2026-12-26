@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-26 17:05 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -38,6 +38,30 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| APP-FEATURES-BY-THEORY (the app-routes session, 12-26: for every feature and every way to build the app: can it work, by the documents, and how) | 12-26 17:05 | — | `docs/app/evidence/features-by-theory.md` on `claude/app-features-by-theory` from `claude/app-docs-gather`, a draft PR into it; reading only, nothing run | 12-28 12:00 |
+| APP-FEATURES-BY-THEORY-REVIEW | 12-26 17:05 | APP-FEATURES-BY-THEORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
+| APP-PIECES-OF-WORK (the app-routes session, 12-26: what has to be built, replaced and kept in step in each way, in place of line counts) | 12-26 17:05 | — | `docs/app/evidence/pieces-of-work.md` on `claude/app-pieces-of-work` from `claude/app-docs-gather`, a draft PR into it; reading only | 12-28 12:00 |
+| APP-PIECES-OF-WORK-REVIEW | 12-26 17:05 | APP-PIECES-OF-WORK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
+| IPHONE-PAINT-CORRECTED (the app-routes session, 12-26: "only if WebKit draws our page on a real iPhone" is out of date) | 12-26 17:05 | — | `docs/app/README.md` and the pages that repeat the condition, on `claude/iphone-paint-corrected` from `claude/app-docs-gather`, a draft PR into it; one check run on macOS and iOS simulator | 12-28 12:00 |
+| IPHONE-PAINT-CORRECTED-REVIEW | 12-26 17:05 | IPHONE-PAINT-CORRECTED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
+| REWRITE-WITH-CHOSEN-QUIC (the app-routes session, 12-26: a complete rewrite can choose its QUIC library, not only the system's) | 12-26 17:05 | — | `docs/app/evidence/rewrite-with-chosen-quic.md` on `claude/rewrite-with-chosen-quic` from `claude/app-docs-gather`, a draft PR into it; reading only | 12-29 12:00 |
+| REWRITE-WITH-CHOSEN-QUIC-REVIEW | 12-26 17:05 | REWRITE-WITH-CHOSEN-QUIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
+| REACT-NATIVE-AROUND-THE-PAGE (the app-routes session, 12-26: React Native as the app around our page (route A), in depth) | 12-26 17:05 | — | `docs/app/evidence/shell-react-native.md` on `claude/shell-react-native` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-28 12:00 |
+| REACT-NATIVE-AROUND-THE-PAGE-REVIEW | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
+| REACT-NATIVE-SHELL-TRIAL (the app-routes session, 12-26: our page and our transport inside a React Native app) | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE done | `lab/shells/react-native` and a Results section on `claude/shell-react-native`, its PR updated; CI on a new workflow | 12-29 20:00 |
+| REACT-NATIVE-SHELL-TRIAL-REVIEW | 12-26 17:05 | REACT-NATIVE-SHELL-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
+| FLUTTER-SHELL (the app-routes session, 12-26: our page and our transport inside a Flutter app) | 12-26 17:05 | — | `docs/app/evidence/shell-flutter.md` and `lab/shells/flutter` on `claude/flutter-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
+| FLUTTER-SHELL-REVIEW | 12-26 17:05 | FLUTTER-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| CAPACITOR-SHELL (the app-routes session, 12-26: our page and our transport inside a Capacitor app) | 12-26 17:05 | — | `docs/app/evidence/shell-capacitor.md` and `lab/shells/capacitor` on `claude/capacitor-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
+| CAPACITOR-SHELL-REVIEW | 12-26 17:05 | CAPACITOR-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| COMPOSE-SHELL (the app-routes session, 12-26: our page and our transport inside a Compose Multiplatform app) | 12-26 17:05 | — | `docs/app/evidence/shell-compose.md` and `lab/shells/compose` on `claude/compose-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 20:00 |
+| COMPOSE-SHELL-REVIEW | 12-26 17:05 | COMPOSE-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| MAUI-SHELL (the app-routes session, 12-26: our page and our transport inside a .NET MAUI app) | 12-26 17:05 | — | `docs/app/evidence/shell-maui.md` and `lab/shells/maui` on `claude/maui-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 20:00 |
+| MAUI-SHELL-REVIEW | 12-26 17:05 | MAUI-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| HOW-THE-APP-IS-STACKED (the app-routes session, 12-26: the parts of a phone app and of each route, explained from the start) | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE-REVIEW done, APP-PIECES-OF-WORK-REVIEW done | `docs/app/how-the-app-is-stacked.md` and its drawings on `claude/how-the-app-is-stacked` from `claude/app-docs-gather`, a draft PR into it; reading only | 12-29 12:00 |
+| HOW-THE-APP-IS-STACKED-REVIEW | 12-26 17:05 | HOW-THE-APP-IS-STACKED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
+| APP-ROUTES-JOINED (the app-routes session, 12-26: the app page takes in the shells, the features by theory, the pieces of work and the chosen QUIC libraries) | 12-26 17:05 | APP-FEATURES-BY-THEORY-REVIEW done, APP-PIECES-OF-WORK-REVIEW done, IPHONE-PAINT-CORRECTED-REVIEW done, REWRITE-WITH-CHOSEN-QUIC-REVIEW done, REACT-NATIVE-SHELL-TRIAL-REVIEW done, FLUTTER-SHELL-REVIEW done, CAPACITOR-SHELL-REVIEW done, COMPOSE-SHELL-REVIEW done, MAUI-SHELL-REVIEW done, HOW-THE-APP-IS-STACKED-REVIEW done | `docs/app/README.md` on `claude/app-routes-joined` from `claude/app-docs-gather`, the reviewed branches merged in, a draft PR into it | 12-31 12:00 |
+| APP-ROUTES-JOINED-REVIEW | 12-26 17:05 | APP-ROUTES-JOINED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-31 20:00 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
@@ -12105,3 +12129,146 @@ sent its last byte (mutated: the old whole-envelope read fails it), and the kit'
 ### RELAY-FORWARD-AS-READ-REVIEW (2026-12-26)
 
 Blind, §Reviews: the order of envelopes on the one socket under several streams, the test's mutant, the rerun interleaved on one machine.
+
+### APP-FEATURES-BY-THEORY (the app-routes session, 2026-12-26)
+
+*Found:* `docs/app/evidence/features-native-routes.md` answers "did it run in our trial" (R, W, T, P, X) and sizes the rest in lines; `features-by-route.md` covers only
+what a page needs. Neither says, for a feature that has not run, whether the platform allows it and by what mechanism. The owner asked for that on 12-26, for every
+feature and every implementation, not only for the network.
+*Question, one:* for each feature in each implementation, can it work, how, and on whose word? *Leads to:* the table a direction is chosen from; a cell "no" rules a route out or names its price.
+*Rows of the table:* all the viewer does today (`client/viewer`, `client/view`, `client/transport` read at the release's tip: opening from a link, the list and its data, scroll, step, jump, slider,
+cine, contrast, zoom, pan, full screen, rotation, the four data presets, lossless, the AV1 view, exact 16-bit picture, the visit's cache, UDP blocked, the usage report, errors shown) and all an app could add
+(`docs/app/README.md`, `features-native-routes.md` §The features we want). *Columns:* the page alone; the page over our transport (A) with each link; the page's controls over our drawing (B); a full rewrite over
+our Rust in Swift and Kotlin, Compose Multiplatform, React Native, Flutter, .NET MAUI, Slint, Valdi; a complete rewrite with none of our Rust. Android and iPhone apart where they differ.
+*Plan.* Each cell: possible, possible if (the condition), no, or not documented; **the mechanism in one clause**; an official source by link (the platform's or the toolkit's own documents, quoted;
+its source code only where the documents are silent, and said so). Our code and our trials are never the source of a cell: a trial that agrees or disagrees is a mark beside it, no more. A cell
+that rests on reasoning says *theory* and what would refute it. The page opens with one paragraph a route in plain words, then the "no" and "possible if" cells alone, then the full table.
+A disagreement with `features-native-routes.md` is corrected there in place.
+
+### APP-FEATURES-BY-THEORY-REVIEW (2026-12-26)
+
+Blind, §Reviews: twenty cells drawn at random and every "no" opened at their source; no cell resting on our code or a trial; every feature of the release's viewer has its row.
+
+### APP-PIECES-OF-WORK (the app-routes session, 2026-12-26)
+
+*Found:* `features-native-routes.md` §What each route has to write gives A 500 to 700 lines and B 600 to 900. B's number counts only what is **added to `client/native`**, a lab client of about 3,300 lines that
+already holds a transport, decoders, a painter, a store and a planner (`client/native/src`, *counted* 12-26 on `claude/under-page-whole-together`). Beside A's it reads as if native decoding and drawing cost 100 to 200 lines. The owner,
+12-26: what the lines are matters more than how many; the workers and modules change, and so does what crosses between them.
+*Question, one:* in each way, which pieces are kept, replaced, new, or doubled, and what must then be kept in step for good? *Leads to:* the cost side of a direction.
+*Plan.* First the page as it is, drawn: its threads and workers (the page, the downloader, the decoders, the view worker), which module owns each state (the session, each frame's record, the want list, the pixels, the reader's position,
+contrast, zoom), and each message between them. Then the same drawing for A with each link, B, a full rewrite over our Rust, and a complete rewrite. For each: every piece as kept, replaced, new or doubled; who owns each state now; **each
+channel, both ways**, with its messages, how often they come, what order they need and what happens when one side restarts, sleeps or is killed; the build, signing and tests it adds; and the **standing cost**: which change to the viewer has
+to be made in how many places, in which languages. B is worked in full: what replaces the downloader and the workers, position and picture staying in step under a fast finger, errors, memory, the strip and the report's state coming back to the page. No totals of lines; a size only as small, medium or large with its
+reason. Risks named by mechanism. `features-native-routes.md`'s table is corrected in place: what its numbers do and do not include. PR 997's review minors m1 to m5 (`docs/queue/APP-PAGE-BY-THEORY-REVIEW/findings.md`) are closed on this branch.
+
+### APP-PIECES-OF-WORK-REVIEW (2026-12-26)
+
+Blind, §Reviews: the page's drawing checked against `client/` at the release's tip, each worker and message; B's pieces against `client/native` and `under-page-whole.md`; a piece or a channel missing is a blocker.
+
+### IPHONE-PAINT-CORRECTED (the app-routes session, 2026-12-26)
+
+*Found:* `docs/app/README.md` makes the page on an iPhone "viable if WebKit paints the page on a real Apple GPU (not known)". That rests on Safari's 15 s hold on GitHub's virtual Macs (`docs/client/evidence/where-safari-holds-the-asks.md`). Its cause was then found (§10: the hand-off of a canvas transferred to
+a worker, not our drawing) and **mended**: `claude/safari-bitmap-handoff` (PR 796, reviewed, no blocker) never held and every picture was exact. The app's pages never took that in. WebKit documents what we use: "Now, Safari 17.0 for macOS Sonoma,
+iPadOS 17 and iOS 17 adds support for WebGL in Offscreen Canvas" (webkit.org/blog/14445).
+*Question, one:* does anything in WebKit's documents or source still stand against our page painting in a WKWebView on an iPhone? *Leads to:* the condition removed, or replaced by a named one.
+*Plan.* (1) By the sources: each call of our painter (WebGL2, the 16-bit integer texture, a worker's canvas, the bitmap hand-off) against WebKit's documents and its source, for Safari and for WKWebView apart, with the iOS version of each; whether the hold's path in the source needs a virtual GPU or can be met on a
+real one (`RemoteGraphicsContextGL`, the display buffers, the timeout that gives about 15 s), and WebKit's own bugs on it. (2) One check: PR 796's page in the app shell (`lab/viewer-shell/ios`, a WKWebView) on the iOS simulators, steps, jumps and cine, painted equal to decoded. Behaviour only. (3) Correct every page that repeats the
+condition. (4) The restriction of route A's engines in one table, with the documents' words: on the iPhone WebKit through WKWebView (App Store guideline 2.5.6; the entitlement for the EU and Japan and what it asks), on Android the system's WebView, or GeckoView inside the app; and that our iOS shell is a WKWebView.
+Whether PR 796 merges, and in which form, is the owner's.
+
+### IPHONE-PAINT-CORRECTED-REVIEW (2026-12-26)
+
+Blind, §Reviews: each source opened; the check's rows recomputed; `git grep` finds no page still carrying the old condition.
+
+### REWRITE-WITH-CHOSEN-QUIC (the app-routes session, 2026-12-26)
+
+*Found:* the complete rewrite (none of our Rust: screens, planning, session written in the toolkit's language) has been read only with each system's own networking: Apple's Network framework gives plain QUIC, Android's HttpEngine gives HTTP/3 requests, neither gives WebTransport, so the server would serve each phone
+differently. The owner, 12-26: the option meant is a rewrite with **a QUIC library we choose**, Apple's among the candidates, reached by a foreign-function call or another way.
+*Question, one:* for each toolkit, which QUIC library can it carry, how is it called, and what does it then support? *Leads to:* whether the complete rewrite stands beside the one over our Rust, and with what.
+*Plan.* The libraries, each by its own documents and source: MsQuic, Cloudflare's quiche, Google's (as Cronet and alone), ngtcp2, LSQUIC, picoquic, quinn and noq behind a C interface, `web-transport-ffi` (moq-dev/web-transport, with its Kotlin and Swift packages), kwik, Apple's Network framework, any in Swift, Dart, C# or JavaScript found alive.
+For each: language, licence, who keeps it and its last releases; iPhone and Android as **its own documents** say; WebTransport or only QUIC; moving a connection (who starts it, on a new address, a socket bound to a chosen network); 0-RTT; congestion controllers offered; the TLS it needs and how certificates are checked; the size it adds.
+Then how each toolkit calls it: Swift (C and C++ directly), Kotlin (JNI, the NDK), Kotlin Multiplatform (cinterop), Flutter (dart:ffi, native assets), React Native (JSI, Turbo Modules), .NET (P/Invoke, its iOS rules): who owns the bytes and how many copies, callbacks from the library's thread, what the build must produce for each processor and iOS's static linking.
+End: a table library by toolkit (possible, possible if, no, not documented, each with its link), the two or three pairings worth a trial with what each trial would decide, and the difference from the rewrite over our Rust in one paragraph. A pairing that earns a trial gets its row and review appended.
+
+### REWRITE-WITH-CHOSEN-QUIC-REVIEW (2026-12-26)
+
+Blind, §Reviews: every platform, WebTransport and migration cell opened at the library's own page; a library's mobile support never taken from a third party.
+
+### REACT-NATIVE-AROUND-THE-PAGE (the app-routes session, 2026-12-26)
+
+*Found:* React Native was tried only as a full rewrite (`docs/native/evidence/react-native-app.md`: its screens over our Rust). As a shell that holds our page and our transport, it was never studied. The owner, 12-26: investigated deeply, and explained afterwards.
+*Question, one:* what is React Native in an app that keeps our page, what would each part do, and what does it give or cost against a plain Swift and Kotlin shell? *Leads to:* whether A is built in it.
+*Plan, for a reader who knows the web and not mobile; every term said in plain words the first time.* (1) How it works by its own documents: the JavaScript engine (Hermes) and its thread, the system's main thread, native views, how JavaScript and native code call each other (JSI, Turbo Modules, Fabric), what is built and shipped,
+and **where our page sits**: a web view is one native view, with its own engine, processes and JavaScript, apart from React Native's. A drawing of the processes and threads with our page and our Rust in it. (2) A frame's whole way from the server to the screen, for each link of `docs/app/README.md` §A, and which steps React Native is part of: in the community's `react-native-webview` a message is a string ("`data` must be a string");
+in a native component of our own (its guide builds one on WKWebView and Android's WebView) every link is open to us. What of `react-native-webview` lets us reach the web view it made (scheme handlers, ports, proxies), read in its source for both systems. (3) Our Rust as a native module: how it is linked, started, told of a network change, and kept when the app sleeps. (4) Features of A, each: the same as a plain shell, better, or worse, with the reason. (5) What it brings: screens beside the page (sign-in, lists, settings),
+one language, its libraries, updates over the air and what the stores allow; what it costs: a second JavaScript engine beside the page's, size, start time, its release pace and upgrades, who keeps `react-native-webview`. (6) The simplest A in it, piece by piece, as REACT-NATIVE-SHELL-TRIAL will build it, with what would refute it. Official sources, quoted.
+
+### REACT-NATIVE-AROUND-THE-PAGE-REVIEW (2026-12-26)
+
+Blind, §Reviews: each statement of how React Native works opened at its documents or source; the frame's way checked step by step; a term used before it is explained is a finding.
+
+### REACT-NATIVE-SHELL-TRIAL (the app-routes session, 2026-12-26)
+
+*Theory:* REACT-NATIVE-AROUND-THE-PAGE's page, its §6 corrected first where the build contradicts it.
+*The four rows of a shell around our page (Flutter, Capacitor, Compose Multiplatform, .NET MAUI) and the React Native trial share this.* Route A: our page whole, our Rust QUIC in the app's own process (the in-app relay of
+`claude/page-whole-android`, loaded by the app, **never one on the host**), a link between. *Theory first, pushed before the build:* how the toolkit is made (its language, its threads, how it calls native code), which web view it puts on each system and how much of it our code can reach, how our Rust is built in and started, which links of `docs/app/README.md` §A it leaves open and which is simplest, what it gives and
+costs against the plain Swift and Kotlin shell, and what the trial would refute; official sources, quoted, plain words. *Then the trial, the smallest that decides:* on the Android emulator and the iOS simulator, the release's viewer unchanged opens a 56-frame series over our transport, fills, steps, jumps, plays cine; every frame's hash equal to the server's, painted equal to decoded; the app sent away and back; on Android one change of network. The proof that the QUIC client ran in the app is a row of its own (the process that owns the UDP socket).
+A plain shell runs beside it, interleaved. Behaviour only: no time from an emulator is a phone's. *End:* each part written for the toolkit named and what it is for (not a count), what had to be worked around, the toolkit's defects met, and a verdict on viability only.
+*Its own question:* does a native web view component of ours take less than reaching into `react-native-webview`? The simpler one is built; the other's obstacle is shown in its source.
+
+### REACT-NATIVE-SHELL-TRIAL-REVIEW (2026-12-26)
+
+Blind, §Reviews: the QUIC client shown in the app's process on both systems; hashes recomputed; the theory's commit before the run.
+
+### FLUTTER-SHELL (the app-routes session, 2026-12-26)
+
+*The common paragraph is REACT-NATIVE-SHELL-TRIAL's.* *Its own question:* `webview_flutter` is "backed by a WKWebView" and "backed by a WebView" (its own page). How far its platform classes (`webview_flutter_wkwebview`, `webview_flutter_android`) let us set a scheme handler or a port, or a native view of our own instead; our Rust by dart:ffi or started from the native side.
+
+### FLUTTER-SHELL-REVIEW (2026-12-26)
+
+Blind, §Reviews: the QUIC client shown in the app's process on both systems; hashes recomputed; the theory's commit before the run; each statement on the toolkit opened at its source.
+
+### CAPACITOR-SHELL (the app-routes session, 2026-12-26)
+
+*The common paragraph is REACT-NATIVE-SHELL-TRIAL's.* *Its own question:* Capacitor is made for a web app packed for phones: the shell closest to A by design. Its local scheme and server (`iosScheme`, `androidScheme`), its plugin bridge and what a plugin may send (bytes or only JSON), the origin the page then has and what our server's allowed origins say of it (`docs/WIRE.md` §Which pages may dial).
+
+### CAPACITOR-SHELL-REVIEW (2026-12-26)
+
+Blind, §Reviews: the QUIC client shown in the app's process on both systems; hashes recomputed; the theory's commit before the run; each statement on the toolkit opened at its source.
+
+### COMPOSE-SHELL (the app-routes session, 2026-12-26)
+
+*The common paragraph is REACT-NATIVE-SHELL-TRIAL's.* *Its own question:* Its documents put a WKWebView in a `UIKitView`; on Android the system's WebView in an `AndroidView`. One Kotlin code for the shell: what is truly shared and what is written for each system; our Rust by JNI and by cinterop.
+
+### COMPOSE-SHELL-REVIEW (2026-12-26)
+
+Blind, §Reviews: the QUIC client shown in the app's process on both systems; hashes recomputed; the theory's commit before the run; each statement on the toolkit opened at its source.
+
+### MAUI-SHELL (the app-routes session, 2026-12-26)
+
+*The common paragraph is REACT-NATIVE-SHELL-TRIAL's.* *Its own question:* `HybridWebView` "Uses `android.webkit.WebView`" and "Uses `WKWebView`"; its messages are strings and JSON. What its handlers expose of the native web view, its interception of requests, our Rust by P/Invoke on iOS as Microsoft documents it for .NET today (not for Xamarin).
+
+### MAUI-SHELL-REVIEW (2026-12-26)
+
+Blind, §Reviews: the QUIC client shown in the app's process on both systems; hashes recomputed; the theory's commit before the run; each statement on the toolkit opened at its source.
+
+### HOW-THE-APP-IS-STACKED (the app-routes session, 2026-12-26)
+
+*Found:* every page of `docs/app/` supposes a reader who knows what a web view, a toolkit, a binding, a bridge, a shell or a renderer process is. The owner, 12-26, could not follow the options for that reason.
+*Question, one:* can a developer who knows the web and has never built a phone app read this page and then say, for each route, what runs where and why it costs what it costs?
+*Plan.* Drawings first, words under them, each term explained once where it first appears and in `docs/glossary.md` if the project uses it. In order: what an app is (a process, its main thread, its other threads, what the system may do to it); what a toolkit is (Swift and Kotlin with the system's own; Compose, Flutter, React Native, MAUI, each in one drawing: which language, who draws the button); what a web view is (an engine in a process of its own; WKWebView, Android's WebView; what
+the app can and cannot reach inside); how two languages call each other (a C interface, JNI, dart:ffi, JSI, P/Invoke, UniFFI: who holds the bytes, on which thread); how two processes pass a frame (a socket, a port, shared memory: what a copy is and when it matters). Then the routes, one drawing each in the same form, following **one frame** from the network to the glass and **one finger** from the glass to the network: the page alone, A in a plain shell, A in React Native, B, a full rewrite over our Rust, a complete rewrite. Ends with
+ten questions a reader can now answer, and their answers. Official sources linked; nothing measured; no choice argued.
+
+### HOW-THE-APP-IS-STACKED-REVIEW (2026-12-26)
+
+Blind, §Reviews, by a reader's eye: each term explained before its use, each drawing checked against the sources and `pieces-of-work.md`; a sentence that needs mobile knowledge not given on the page is a finding.
+
+### APP-ROUTES-JOINED (the app-routes session, 2026-12-26)
+
+*Plan.* No new study. `docs/app/README.md` leads with what each route is and can do (theory, official sources), the shells of A in one table (the plain one, Tauri, Capacitor, React Native, Flutter, Compose, MAUI: what each adds, takes away and needs), the rewrite over our Rust beside the rewrite with a chosen QUIC library, and the pieces of work in place of every count of lines. Trials come after, in one table, each with what ran and what did not. A fix row still open on a branch leaves that
+branch out, named. Contradictions between the pages are settled at the source and corrected in both.
+
+### APP-ROUTES-JOINED-REVIEW (2026-12-26)
+
+Blind, §Reviews: every cell of the README traced to its page; no line count left as a cost; no trial given as the source of what a route can do.
