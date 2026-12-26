@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:01 UTC
-heartbeat: 2026-12-26 10:01 UTC
+heartbeat: 2026-12-26 10:03 UTC
 by: j3VU2LB3
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ changed; (5) the simpler form looked for (the 511-line workflow); (6) the gate r
 
 ## Resume
 
+2026-12-26 10:03 UTC: 10:25 UTC: sources verbatim (all found on the official page); test rerun green; 12 mutants: 10 killed, 2 survive (4 KB zip offset; bad library last); raw rows recomputed, runs read (51854051442 success at 9e673db6c). Next: the loader's RELRO rule from bionic, gate on the branch, findings.
 2026-12-26 10:01 UTC: claimed. Next: the brief.
 
 ## Result
