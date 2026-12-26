@@ -521,7 +521,7 @@ clock: the last byte the transport delivered. **No byte for `stallMs` while fram
 session is re-dialled, the wait doubling after each re-dial it caused, and exactly what the records
 still owe is issued on the new one — the fill's remainder as a run and any outstanding ask again, with
 nothing that arrived re-fetched and nothing re-decoded. A resume is the same request, so the page's waiters and records stay valid and the only thing it is
-told is when each resume happened, as `telemetry()`'s `resumedAt` (`null`, with `recycledAt` and `arrivals`, once the client has closed). `survival: false` turns it off; an object overrides
+told is when each resume happened, as `telemetry()`'s `resumedAt` (`null`, with `arrivals`, once the client has closed). `survival: false` turns it off; an object overrides
 `{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`, where the tries start `redialMs` apart and `tries` counts the re-dials since a
 frame last arrived, so sessions that are accepted and never deliver end in the owed frames named. A dial whose `ready` has not settled by
 `dialMs` is closed and counts as a failed try, the first dial included. Given `transportFile`, the transport file's
@@ -554,11 +554,9 @@ one path by which a timer failed an ask the transport might still deliver.
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) has the states, the
 reasons and what a cut costs today against built.
 
-**A session can be recycled at a network change** — `networkChange: "recycle"`, the lab's arm, off by default:
-the next session is dialled while the old one still delivers; once it is ready the old one is closed and what the
-records still owe is asked on the new one, exactly as a resume asks it, and the page is told as `telemetry()`'s
-`recycledAt`. The byte budget that also triggered it, `recycleAtBytes`, was retired 2026-12-25
-(`docs/ARCHITECTURE.md` §Recycling before the stall).
+**No session is recycled.** The swap before WebKit's stall went with its byte trigger `recycleAtBytes` on 2026-12-25
+and with its last arm, `networkChange: "recycle"`, on 2026-12-26: a network change now dials as a resume does
+(`docs/transport/evidence/redial-after-a-drop.md` §6, `docs/ARCHITECTURE.md` §Recycling before the stall).
 
 **A frame is transferred, not shared** — the default since 2026-12-03; `pixels: "shared"` is the lab's old arm.
 Each decoder writes a frame into an `ArrayBuffer` and transfers it to the consumer, which holds
@@ -568,7 +566,7 @@ the only reference; the page stays cross-origin isolated either way. It exists t
 **Every decision is held by a test** (2026-10-07). A sweep of 76 mutants over
 `downloader.js` and `consumer.js` — each branch, guard and threshold broken in turn, the node tests
 and both browser rigs run against it — left 32 alive. Each of the 21 that were decisions no test
-reached now has one that fails on its mutant (`dispatch-rig.ts` unless named; the byte budget's left with it 2026-12-25):
+reached now has one that fails on its mutant (`dispatch-rig.ts` unless named; the recycle's two left with it, 2026-12-25 and 2026-12-26):
 
 | decision | test | its mutant |
 | --- | --- | --- |
@@ -577,14 +575,13 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named; th
 | a lost decoder fails the start only when none is left | `aDecoderLostBeforeTheDialDoesNotFailTheStart` | `lose()` reports every loss |
 | a failed ask on a closed session resumes it | `anAskAloneOnAClosedSessionIsReasked` | the ask fails |
 | silence condemns a session owing only an ask | `aSilentSessionOwingAnAskIsRedialled` | only a fill counts |
-| a recycled session is asked the owed asks | `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`, since 2026-12-25) | only the fill is re-issued |
 | spent re-dials fail the owed asks too | `whenTheRedialsRunOutAnOwedAskIsNamed` | only the fill is named |
 | spent re-dials are given back | `theRedialsAreGivenBackOnceSpent` | the next death fails at once |
 | an option passed as `undefined` keeps its default | `anUndefinedOptionKeepsItsDefault` | survival switched off |
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
-| `telemetry()`'s `resumedAt`, `recycledAt` | `aDeadSessionIsResumedNotReported`, `aChangeRecyclesBeforeClosing` (`downloader.test.mjs`) | never recorded |
+| `telemetry()`'s `resumedAt` | `aDeadSessionIsResumedNotReported` (`downloader.test.mjs`) | never recorded |
 | `groupLength` a whole number ≥ 1; a page not cross-origin isolated starts | `consumer.test.mjs` | not checked; refused |
 
 Four were dead code and are gone: `promote()`'s guard on a frame already asked and its `pump()` (a
@@ -595,7 +592,7 @@ for a reason: the `check` message and the visibility filter only matter when a f
 fire late, which headless Chromium does not do; `close()` removing the page listeners and the two
 `??=` on the closed reason change nothing observable; the wire buffer's release only moves memory
 (the stand-in decoder returns no buffer, and the ring allocates when empty); and recycling's guard
-against a resumption that finished first is a race the fake cannot order.
+against a resumption that finished first was a race the fake cannot order (gone with the recycle, 2026-12-26).
 
 Its self-check (`lab/harness/index.html`) checks each decoded frame of the `decode_c512` series
 against the fixture's `.sha256`; `lab/harness/cell.html` runs a lab cell over any series:

@@ -1,0 +1,2 @@
+{"try": 0, "round": 0, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 419, "usual": 36, "seen": 341, "ready": 357, "redials": 1, "moves": null}
+{"try": 1, "round": 0, "arm": "page", "cycle": "read", "void": null, "loss_read": 274, "usual": 1024, "seen": 315, "ready": 332, "back": 179, "jump": 71, "late": 0, "late_ms": 0, "loss_after_ask": 912, "redials": 2, "moves": null}
