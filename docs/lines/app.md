@@ -60,6 +60,11 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   `lab/loopback-relay` as a library and `lab/page-whole/android`, the emulator and this container, behaviour only,
   workflow `page-whole-android`; `claude/page-whole-android`, draft PR 966 into `claude/page-kept-whole`. Owed: its blind
   review; the S23.
+* **The app's client without WebTransport** (2026-12-26): `viewer/head.js` obeys a transport file's `app`, the iOS scripts'
+  `client=app` removed; [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md) §Rerun
+  2026-12-26, run 51921662678: `app` on every visit, 2 of 6 visits exact, the series' server lost from the third;
+  `claude/app-client-without-webtransport`, draft PR 977 into `claude/page-whole-android`. Owed: its blind review; why the
+  server stops answering.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
