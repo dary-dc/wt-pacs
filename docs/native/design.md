@@ -116,9 +116,16 @@ shed decoders and credits before going under eight frames, and refuse to open ra
 a phone filled by other apps ([`evidence/memory-that-follows-the-device.md`](evidence/memory-that-follows-the-device.md) §5).
 *Evidence so far*: the systems' signals, sourced; nothing run.
 
-**7. A native part on a computer.** *Options*: the browser's QUIC (today), or a native receive path where Chrome reads one
-datagram a call. *Theory*: a native client gains only where Chrome's receive path is under the link
-([`evidence/computer-receive-cost.md`](evidence/computer-receive-cost.md) §1). *Decides it*: that page's rule, then the app's
-link. *Evidence so far* (12-25, loopback on cloud runners): none on Windows or Linux (Chrome above 1 Gbit/s). On macOS the rule
-holds (12-26 rerun, the server at its default: Chrome 0.79 Gbit/s, quinn 1.44–1.54×, 6–7 of 7 rounds; the server binds,
-so a floor); sized next by the app's link.
+**7. A native part on a computer** (the owner, 2026-12-25: a computer seldom changes network; does QUIC of our own still pay?).
+*Options*: the browser's QUIC (today), or a native receive path where Chrome reads one datagram a call.
+*Theory from sources* ([`evidence/native-quic-on-wifi.md`](evidence/native-quic-on-wifi.md)): QUIC against TCP turns on
+the server's controller, not the client; Chromium 158's 6 MiB window binds only past ~630 Mbit/s at 40 ms; a laptop's
+address changes are rare and the page re-dials. One mechanism passes the bar on paper: Chromium reads one datagram a
+call on Windows and macOS, so a native client gains only where Chrome's receive path is under the link
+([`evidence/computer-receive-cost.md`](evidence/computer-receive-cost.md) §1); a published study's one Ubuntu 18.04
+desktop put 2023's Chrome ×1.5–1.95 below native QUIC clients at 1 Gbit/s (*derived*; its 45.2 % is QUIC against
+HTTP/2), which sizes neither today's Chrome nor that path. quinn-udp's URO on Windows is off by
+default (an open issue) and must be turned on; a native part at its best sets its window to the BDP and takes the
+server's `ACK_FREQUENCY` (at its defaults it ACKs five times as often as Chromium). *Decides it*: that page's rule, then the app's link. *Evidence so far* (12-25, loopback on
+cloud runners): none on Windows or Linux (Chrome above 1 Gbit/s). On macOS the rule holds (12-26 rerun, the server at
+its default: Chrome 0.79 Gbit/s, quinn 1.44–1.54×, 6–7 of 7 rounds; the server binds, so a floor); sized next by the app's link.
