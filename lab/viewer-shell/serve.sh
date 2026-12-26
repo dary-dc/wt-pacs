@@ -8,9 +8,10 @@ RELAY_PORT=47100
 SERVER_PORT=4433
 
 serve() {
-  local sbnd=$1 metadata=$2 out=$3 bin="${CARGO_TARGET_DIR:-$ROOT/target}/release" hash fallback=()
+  # The server's WebSocket: the relay's way past a QUIC dial unanswered in 1 s, and the fallback page's.
+  local sbnd=$1 metadata=$2 out=$3 bin="${CARGO_TARGET_DIR:-$ROOT/target}/release" hash websocket=(--websocket)
   # The page's origin is the Android shell's (MainActivity.ORIGIN), not the host it dials.
-  [[ ${LINK:-ws} == fallback ]] && fallback=(--websocket --allow-origin http://127.0.0.1:47200)
+  [[ ${LINK:-ws} == fallback ]] && websocket+=(--allow-origin http://127.0.0.1:47200)
   mkdir -p "$out"
   # CERT, a folder with cert.pem and key.pem: the certificate an APK built earlier names by its hash (LINK=fallback).
   if [[ -n ${CERT:-} ]]; then
@@ -22,7 +23,7 @@ serve() {
       -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
   fi
   hash="$("${OPENSSL:-openssl}" x509 -in "$out/cert.pem" -outform DER | "${OPENSSL:-openssl}" dgst -sha256 | awk '{print $NF}')"
-  NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" ${fallback[@]+"${fallback[@]}"} \
+  NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" "${websocket[@]}" \
     >"$out/server.out" 2>"$out/server.log" &
   SERVED=($!)
   until grep -q '^cert_sha256=' "$out/server.out"; do kill -0 "${SERVED[0]}" || { cat "$out/server.log"; return 1; }; sleep 0.2; done
