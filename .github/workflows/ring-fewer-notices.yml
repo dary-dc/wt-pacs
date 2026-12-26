@@ -97,6 +97,7 @@ jobs:
           bash client/transport/ts/build.sh
           python3 -B lab/link-total-cost/read_test.py
           python3 -B lab/link-total-cost/wakes_test.py
+          python3 -B lab/link-total-cost/losses_test.py
           lab/link-total-cost/kit.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -173,6 +174,7 @@ jobs:
             out/verdict.json
             out/wakes.jsonl
             out/wakes-verdict.json
+            out/path.jsonl.gz
             out/*.txt
             out/*.log
             out/SHA256SUMS

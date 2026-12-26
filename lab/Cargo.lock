@@ -3093,6 +3093,7 @@ dependencies = [
  "fod",
  "frame-envelope",
  "jni",
+ "libc",
  "native-client",
  "tokio",
  "wtransport",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The kit android.sh runs from, on the emulator and on a phone: the shell's APK with this tree's site, the series'
-# server and the relay for both Android ABIs (the shell's native part in the APK for both), the certificate the APK names, the series, and SHA256SUMS over them.
+# server (its path samples built in, off unless asked) and the relay for both Android ABIs (the shell's native part in the APK for both), the certificate the APK names, the series, and SHA256SUMS over them.
 # docs/app/evidence/link-total-cost.md §On a phone
 #   lab/link-total-cost/kit.sh SERIES.sbnd METADATA.json KIT   GRADLE= the gradle command; NDK= the NDK's root;
 #   client/transport/ts/dist built
@@ -30,7 +30,7 @@ LIBS="$ROOT/lab/viewer-shell/android/app/jniLibs"
 for abi in x86_64 aarch64; do
   t=$abi-linux-android u=${abi}_linux_android
   env=(env "CC_$u=$CLANG/$t$API-clang" "AR_$u=$CLANG/llvm-ar" "CARGO_TARGET_${u^^}_LINKER=$CLANG/$t$API-clang")
-  (cd "$ROOT" && "${env[@]}" cargo build -q --release --target "$t" --no-default-features -p series-server)
+  (cd "$ROOT" && "${env[@]}" cargo build -q --release --target "$t" --no-default-features --features telemetry -p series-server)
   (cd "$ROOT/lab" && "${env[@]}" cargo build -q --release --target "$t" -p loopback-relay)
   # The shell's native part, the app's own QUIC: lab/viewer-shell/android/carrier.
   (cd "$ROOT/lab" && "${env[@]}" cargo rustc -q --release --target "$t" -p viewer-shell-carrier --crate-type cdylib)

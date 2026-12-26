@@ -38,7 +38,7 @@ def visit_rows(d: Path) -> list:
     result = visit.get("result") or {}
     drops = visit.get("udp_rcvbuf_errors") or [None, None]
     page = result.get("page") or {}
-    stamps = sorted(((h, t) for h, t in result.get("stamps") or []), key=lambda s: s[1])
+    stamps = sorted(((s[0], s[1]) for s in result.get("stamps") or []), key=lambda s: s[1])
     rows = []
     for k, ask in enumerate(page.get("asks") or []):
         times = hops_of(ask, stamps) if "at" in ask else None

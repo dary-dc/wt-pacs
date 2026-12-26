@@ -190,7 +190,7 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_micros<'a>(
     crate::stamps::micros() as jlong
 }
 
-/// The latest stamps as JSON, `[[hop, micros], …]`.
+/// The latest stamps as JSON, `[[hop, micros, drops], …]`, drops `null` before a socket is watched.
 #[no_mangle]
 pub extern "system" fn Java_net_wtpacs_viewershell_Native_stamps<'a>(
     env: EnvUnowned<'a>,
@@ -198,7 +198,10 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_stamps<'a>(
 ) -> JString<'a> {
     let pairs: Vec<String> = crate::stamps::latest()
         .iter()
-        .map(|(hop, at)| format!("[{hop},{at}]"))
+        .map(|(hop, at, drops)| match drops {
+            Some(d) => format!("[{hop},{at},{d}]"),
+            None => format!("[{hop},{at},null]"),
+        })
         .collect();
     call(env, |env| {
         Ok(JString::from_str(env, format!("[{}]", pairs.join(",")))?)

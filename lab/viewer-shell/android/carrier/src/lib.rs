@@ -301,7 +301,9 @@ async fn run(
         .await?
         .next()
         .context("no address for the server")?;
-    let endpoint = native_client::transport::endpoint(addr)?;
+    let socket = native_client::transport::client_socket(addr)?;
+    stamps::watch(std::os::fd::AsRawFd::as_raw_fd(&socket));
+    let endpoint = native_client::transport::endpoint_on(socket)?;
     let connection = endpoint
         .connect_with(client_config(pin)?, addr, "localhost")?
         .await

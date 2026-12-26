@@ -19,6 +19,6 @@ object Native {
     @JvmStatic external fun close(session: Long)
     @JvmStatic external fun free(session: Long)
     @JvmStatic external fun micros(): Long
-    /** JSON, `[[hop, micros], …]`: carrier/src/stamps.rs. */
+    /** JSON, `[[hop, micros, drops], …]`: carrier/src/stamps.rs. */
     @JvmStatic external fun stamps(): String
 }

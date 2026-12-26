@@ -34,7 +34,9 @@ adb push "$BINS/series-server" "$BINS/loopback-relay" "$SBND" \
   "$C/cert.pem" "$C/key.pem" "$DIR/" >/dev/null
 adb shell "chmod 755 $DIR/series-server $DIR/loopback-relay"
 # Each held by an `adb shell` of its own on this host: a process left in the background holds the shell open anyway.
-adb shell "cd $DIR && exec $DIR/series-server --port 4433 --series $(basename "$SBND") --raw-quic --cert-pem cert.pem --key-pem key.pem \
+# Every connection's QUIC counters each 50 ms, quinn's floor here: docs/native/evidence/asked-frame-steps.md.
+adb shell "cd $DIR && WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=50 WTPACS_PATH_TELEMETRY_PATH=$DIR/path.jsonl \
+  exec $DIR/series-server --port 4433 --series $(basename "$SBND") --raw-quic --cert-pem cert.pem --key-pem key.pem \
   --allow-origin http://127.0.0.1:47200 >server.out 2>server.log" </dev/null &
 HELD=($!)
 # Waits up to 60 s for the device's file $1 to hold the line starting $2, else shows $3 and fails.
@@ -69,6 +71,13 @@ drops() {
   echo "${n:-null}"
 }
 
+# Each UDP socket's drops on the device whenever they change, every 50 ms: `t <epoch ns>`, then
+# `<inode> <local> <remote> <uid> <drops>` (/proc/net/udp's columns, hex addresses), until $1 exists.
+socket_drops() {
+  adb shell "while [ ! -e $DIR/stop-drops ]; do echo t \$(date +%s%N); cat /proc/net/udp /proc/net/udp6; sleep 0.05; done" |
+    awk '$1 == "t" { print; next } $1 ~ /:$/ && (!($10 in last) || last[$10] != $NF) { last[$10] = $NF; print $10, $2, $3, $8, $NF }'
+}
+
 battery() { adb shell dumpsys battery | grep -E '^ *(level|temperature):' | tr -d '\r ' | paste -sd' '; }
 
 visit() {
@@ -81,7 +90,10 @@ visit() {
   touch "$dir/stop" && python3 -I "$HERE/sample_android.py" "$dir/before.jsonl" "$dir/stop" "$PKG" "$WEBVIEW" -- loopback-relay series-server
   rm -f "$dir/stop"
   python3 -I "$HERE/sample_android.py" "$dir/samples.jsonl" "$dir/stop" "$PKG" "$WEBVIEW" -- loopback-relay series-server &
-  local sampler=$! before_battery before_drops
+  local sampler=$! before_battery before_drops dropper
+  adb shell rm -f "$DIR/stop-drops"
+  socket_drops >"$dir/socket-drops.txt" &
+  dropper=$!
   before_battery=$(battery) before_drops=$(drops)
   t0=$(date +%s.%N)
   adb shell "am start -W -n $PKG/.MainActivity --es page '/lab/link-total-cost/index.html?arm=$arm&decode=$decode&bytes=$BYTES' \
@@ -90,6 +102,7 @@ visit() {
   local s
   s=$(python3 -I -c 'import sys; print(round(float(sys.argv[2]) - float(sys.argv[1]), 1))' "$t0" "$(date +%s.%N)")
   touch "$dir/stop" && wait "$sampler" || true
+  adb shell touch "$DIR/stop-drops" && wait "$dropper" || true
   adb shell am force-stop "$PKG"
   printf '{"order": "%s", "visit_s": %s, "battery": ["%s", "%s"], "udp_rcvbuf_errors": [%s, %s], "result": %s}\n' \
     "$ORDER" "$s" "$before_battery" "$(battery)" "$before_drops" "$(drops)" "$got" >"$dir/visit.json"
@@ -106,6 +119,7 @@ for round in $(seq "$ROUNDS"); do
 done
 adb shell cat "$DIR/server.log" | tail -20 >"$OUT/server.log" || true
 adb shell cat "$DIR/relay.log" | tail -20 >"$OUT/relay.log" || true
+adb exec-out cat "$DIR/path.jsonl" | gzip >"$OUT/path.jsonl.gz" || true
 python3 -I "$HERE/read.py" "$OUT" "$SBND" >"$OUT/rows.jsonl" 2>"$OUT/verdict.json" || true
 python3 -I "$HERE/wakes.py" "$OUT" "$SBND" >"$OUT/wakes.jsonl" 2>"$OUT/wakes-verdict.json" || true
 cat "$OUT/verdict.json" "$OUT/wakes-verdict.json"

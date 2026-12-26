@@ -11,7 +11,8 @@ lab/link-total-cost/android.sh KIT x86_64                       # a booted emula
 lab/link-total-cost/ios.sh SERIES.sbnd METADATA.json iOS-26-2   # macOS with Xcode
 python3 -I lab/link-total-cost/read.py OUT SERIES.sbnd > rows.jsonl 2> verdict.json
 python3 -I lab/link-total-cost/wakes.py OUT SERIES.sbnd > wakes.jsonl 2> wakes-verdict.json   # main threads apart, posts, asks
-python3 -B lab/link-total-cost/read_test.py && python3 -B lab/link-total-cost/wakes_test.py
+python3 -I lab/link-total-cost/losses.py OUT > losses.jsonl 2> losses-verdict.json  # each asked frame's losses at both ends
+python3 -B lab/link-total-cost/read_test.py && python3 -B lab/link-total-cost/wakes_test.py && python3 -B lab/link-total-cost/losses_test.py
 ```
 
 The arm `journal` (`ARMS=`) is the shared memory with a wake only for a reader asleep:

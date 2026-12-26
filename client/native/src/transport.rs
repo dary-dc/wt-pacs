@@ -33,11 +33,16 @@ pub const RECEIVE_BUFFER: usize = 1 << 20;
 
 /// A client endpoint for a server at `server`, its socket holding a burst as Chromium's does.
 pub fn endpoint(server: std::net::SocketAddr) -> Result<quinn::Endpoint> {
-    let runtime = quinn::default_runtime().context("no async runtime")?;
-    Ok(quinn::Endpoint::new(quinn::EndpointConfig::default(), None, client_socket(server)?, runtime)?)
+    endpoint_on(client_socket(server)?)
 }
 
-fn client_socket(server: std::net::SocketAddr) -> Result<std::net::UdpSocket> {
+/// As `endpoint`, on a socket from `client_socket` the caller kept a handle to.
+pub fn endpoint_on(socket: std::net::UdpSocket) -> Result<quinn::Endpoint> {
+    let runtime = quinn::default_runtime().context("no async runtime")?;
+    Ok(quinn::Endpoint::new(quinn::EndpointConfig::default(), None, socket, runtime)?)
+}
+
+pub fn client_socket(server: std::net::SocketAddr) -> Result<std::net::UdpSocket> {
     use socket2::{Domain, Protocol, Socket, Type};
     let socket = Socket::new(Domain::for_address(server), Type::DGRAM, Some(Protocol::UDP))?;
     socket.set_recv_buffer_size(RECEIVE_BUFFER)?;
