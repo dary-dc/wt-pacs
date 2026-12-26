@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 14:43 UTC
-heartbeat: 2026-12-26 15:43 UTC
+heartbeat: 2026-12-26 16:02 UTC
 by: 7Po9Hzhy
 outputs: claude/app-relay-one-endpoint 087853a50
 
 ## Resume
 
+2026-12-26 16:02 UTC: Still waiting on run 51968441799's ab job (four 26.2 scheme visits interleaved). Next as before.
 2026-12-26 15:43 UTC: 087853a50 + local README link fix (uncommitted). Waiting on run 51968441799's ab job (gh api repos/dary-dc/wt-pacs/actions/runs/51968441799/jobs). gate --quick --no-browser --parts lab,native OK here. Next: ab verdict, README/line doc, PR into claude/app-studies-gather, done.
 2026-12-26 15:30 UTC: 087853a50: run 51964006947 recorded (all green but the iOS 26.2 scheme first visit: 52/56 exact, frame 55 never arrived; loaded runner?). A/B [ab] pre-registered and pushed (native vs Endpoint::client, 26.2, 2 rounds seeded). Next: read the ab run, verdict in §One endpoint, README/line doc, gate, PR.
 2026-12-26 15:26 UTC: f954a7752: rows committed; android and iphone jobs green (all exact, E2 3/3, UDP-dropped over WebSocket). Waiting on run 51964006947's ios (scheme link) job. Next: its rows, results into §One endpoint, README, line doc, gate --quick, PR into claude/app-studies-gather.
