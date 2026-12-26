@@ -276,7 +276,7 @@ Medians of six visits; for `Q`, in brackets, the range of the six round-paired r
 | R1I · R2I, after a pause | 12 543 · 10 582 · 13 609 · 4 269 · 4 618 · 4 267 | the exact frame: 2 958 · 3 022 · 2 938 · 2 006 · 2 009 · 2 003 | — | 1.37 · 2.07 · 1.36 · 1.39 · 1.93 · 1.39 |
 
 Loss is the server-to-client packets the link did not deliver over those offered: on K01 and K1 the relay's random
-loss, elsewhere its queue's overflow. K0's eighteen visits filled in 1 208–1 537 ms (41–43 Mbit/s, D), the same
+loss, elsewhere its queue's overflow. K0's eighteen visits filled in 1 208–1 537 ms (38.4–43.3 Mbit/s by the rows, D; *corrected 2026-12-26*, was 41–43), the same
 ceiling as §Results' K0 on another container.
 
 **Verdicts, by the registered rules.**

@@ -189,7 +189,7 @@ changed nothing). Fixtures as the protocol names them: WebView 162.0.8232.0 on `
 [`raw/a-frame-lost-in-an-outage/owed-past-redials-51922837107-9416ca18a/`](raw/a-frame-lost-in-an-outage/owed-past-redials-51922837107-9416ca18a/)
 (`tries.jsonl`, `read.jsonl` from `pages.py read`, `rows/`); logcat and the emulator's log are in the run's artifact.
 
-**Voids**: 10 of 60, each "start not WIFI in 90 s" (rounds 8 and 9 whole, one try of round 10): Android kept Wi-Fi off
+**Voids**: 9 of 60 (*corrected 2026-12-26*, was 10: `read.jsonl` counts 9), each "start not WIFI in 90 s" (rounds 8 and 9 whole, one try of round 10): Android kept Wi-Fi off
 the default after a drop, as in §9 there.
 
 | cycle | variant | tries | failed | why | wait at the change, median (range), s |
