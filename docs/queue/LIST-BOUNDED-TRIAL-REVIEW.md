@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 11:41 UTC
-heartbeat: 2026-12-26 11:47 UTC
+heartbeat: 2026-12-26 11:48 UTC
 by: Y6pB8ng4
-outputs: (none yet)
+outputs: docs/queue/LIST-BOUNDED-TRIAL-REVIEW/findings.md on claude/work-ledger; fix rows appended; not merged
 
 ## Plan
 
@@ -24,3 +24,10 @@ Ends "ready to merge: branch, commit" or fix rows (a blocker appends FIX and FIX
 2026-12-26 11:41 UTC: claimed. Next: the brief.
 
 ## Result
+
+LIST-BOUNDED-TRIAL-REVIEW done 2026-12-26: blind, `claude/list-bounded` 359e7e706 (PR 891), not merged; findings in docs/queue/LIST-BOUNDED-TRIAL-REVIEW/findings.md.
+Holds: §5 and its amendment pushed before every counted set; every median of §9's table and the recheck recomputed to the ms by an independent script; the deciding ratios and intervals reproduce (r150 JUMP L ÷ A*-bound 0.950, 0.708–1.409); second dials 11/62, 4/36, 8/36, 0/160 as stated; lab levers' tests green, four mutants redone and killed. The verdict (L refuted, outcome 1) stands.
+B1 (measured): the rig loads the page's lab levers only for arms with a key (run.mjs, head.js imports lab/viewer/levers.js before the metadata, through the relay), so every keyed arm's first picture is ~6 RTTs later; in all three sets the arms without a key (A839, B) are the early ones. §8's and §9's "not explained" first pictures are the rig, and the owner's paragraph wrongly credits the bound with a sooner first picture.
+M1: B ran as A4 + the bound, not the pre-registered A + 839 (A*-bound) + the bound; against A*-bound B is 1.59x on r150 BURST, 0.83x on r40; §9 does not name it. M2: frame-session.ts changes the product's stream-cut path outside any lab key (theory: a fill frame cut after its head is never failed at close). m1-m3: rows' R/LR labels, x on SMALL misstated (A4 1.07-1.08), the Result's fill ratio against an arm below its best.
+Appended LIST-BOUNDED-TRIAL-FIX (one line in run.mjs, a check run, §§8-9 corrected; M2 gated on the lab handler, tested) and its review; LIST-GESTURES-TRIAL now needs the fix review. Fixtures: one 4-core container, userspace relay 20 Mbit/s, no loss, padded frames; no time is a phone's. No line doc touched: no output branch of this row.
+In plain words for the owner: the trial's numbers are right and its verdict follows its own rule. One thing it told you is wrong: the leash did not make the first picture come sooner; the test page simply loaded its test settings for some ways of asking and not others, which costs a few round trips. That gets fixed and corrected before the next race on the same rig.
