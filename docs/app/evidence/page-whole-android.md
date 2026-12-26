@@ -414,12 +414,42 @@ joined relay keeps `native_client`'s endpoint.** Each arm met one QUIC handshake
 miss the relay then remembers for the network's life (queued apart as its own row). *Scope:* four visits on one
 runner, a simulator's behaviour; no time here is a phone's, and nothing here says the larger buffer helps.
 
+## The miss forgotten when QUIC answers again (measured, this container, 2026-12-26)
+
+*Found* on the iOS simulator host (run 51949416540, rows on `claude/ios-shell-server-lost`): one session's handshake took
+over 1 s on a loaded runner, the relay remembered network 0 as dropping UDP, and every later session, 4 852 of them, went
+over TCP; nothing cleared the memory while the network stayed the same. *Decides:* the relay's memory of a QUIC miss.
+
+| Option, simplest first | What it removes | What it costs (*theory*) |
+|---|---|---|
+| (a) the browser's rule: the miss remembered; a session the memory sends over TCP dials QUIC once beside it, and an answer within the deadline forgets the miss | the stranding: one slow handshake no longer holds every later session on TCP; one rule for both clients | one QUIC dial in the background per remembered session: on a network that drops UDP a few Initial packets unanswered for 1 s, no wait for the reader |
+| (b) nothing remembered | the memory and its set | every session on a network that drops UDP waits the 1 s deadline; §The decision's "the next session does not wait" given up |
+| (c) a timed memory | nothing of (a)'s; adds a clock | a reader stranded on TCP until the time runs out, and on a dropping network a 1 s wait once per period |
+
+**Built: (a).** `probe` in `lab/loopback-relay/src/lib.rs`: the same `dial` and `QUIC_DEADLINE` a session uses; nothing
+in `native_client` moved. It differs from the browser's in two ways, both from where the memory lives: the relay's is
+the app process's, so it keeps no day (`downloader.js` stores its host in IndexedDB across visits, hence `DAY_MS`), and
+it is per network rather than per host (the relay has one server). The browser probes once per page; the relay once per
+session it sends over TCP.
+
+*Checked* (`relay_checks.sh`): the dropped run is now three sessions, the third 2 s after the second so that the second's
+dial beside it has gone unanswered, then the rule removed and two more sessions: the fourth still over TCP, the fifth
+over QUIC (`udp-passed-back-to-quic`: four sessions over the server's WebSocket, not five). `udp-dropped-asked-once`
+kept as it was: one deadline waited in the three dropped sessions. On the parent (`7268ee38d`) `udp-passed-back-to-quic`
+is false and the other eleven true; built, 12 of 12. Four mutants, each caught: the miss
+forgotten as the dial starts (`udp-dropped-3`, `udp-dropped-asked-once`), no dial beside, the answer not forgetting
+(both `udp-passed-back-to-quic`), the miss not remembered (the three after the first). Rows:
+[`page-whole-android/relay-miss-remembered/here/`](page-whole-android/relay-miss-remembered/here/). *Scope:* loopback in
+this container, the series of `gen_live_cell_fixture.sh` (64 frames of 256 KiB), the UDP dropped by one `iptables` rule;
+not rerun on the runners or in the apps. A reader moved to TCP for no reason (a slow handshake) comes back on the
+session after the first whose dial beside it is answered.
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
 Built as lab code, steps 2 to 5 of `page-kept-whole.md` §6 do what that page lists on one emulator and one runner:
 every frame exact in a fill and on demand, both doors closed to another user, UDP dropped carried over TCP after 1 s
-and remembered, a lost Wi-Fi re-dialled on mobile data and back, a return from 60 s in the background painted. The page
+and remembered until a QUIC dial beside a TCP session is answered, a lost Wi-Fi re-dialled on mobile data and back, a return from 60 s in the background painted. The page
 changed in no line. The step that grew is the relay's start/stop entry (about 10 lines estimated, 94 built: the runtime,
 the state the network's change needs, the accept loop and the address parsing it took over from the old `main`); the
 JNI is 54 against about 20. Neither is the link, and the page must change nothing. Two defects were found and acted on:
@@ -460,3 +490,8 @@ Joined with the other app studies (2026-12-26), the small Rust part now opens it
 our native code does, with the same larger receive buffer the browser asks for. Every check of both trials was run
 again on it, on Android and on two iPhone simulators: every picture exact. One iPhone visit fell short once on a
 loaded test machine; run again beside the old way on one machine, both ways behaved alike, so that was the machine.
+
+When one connection attempt was slow on a busy test machine, the relay decided the network blocks the fast way and sent
+every later visit the slower way for good. Now each visit sent the slower way also tries the fast way once, quietly, and
+if it answers, the next visit uses it again. On a network that really blocks it, nothing changes for the reader. This is
+the rule the browser viewer already keeps.
