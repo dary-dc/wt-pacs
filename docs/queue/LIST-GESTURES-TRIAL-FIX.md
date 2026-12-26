@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 15:44 UTC
-heartbeat: 2026-12-26 16:11 UTC
+heartbeat: 2026-12-26 16:13 UTC
 by: 81FnQxoA
-outputs: claude/list-every-gesture e7e237b22, PR 951 (draft)
+outputs: claude/list-every-gesture a21b73379, PR 951 (draft)
 
 ## Resume
 
+2026-12-26 16:13 UTC: 2026-12-26 16:40 UTC: B1 (rows + TURN-CLOCK), m1–m5 pushed at a21b73379 (m3 tested, 3 mutants killed). Next: line-doc size on a scratch merge into claude/list-bounded, gate (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/LIST-GESTURES-TRIAL-FIX/gate.log), PR 951 body, done.
 2026-12-26 16:11 UTC: 2026-12-26 16:30 UTC: TURN-CLOCK done, 24 rows; outcome (ii): W ties S at 17 (4–5 ms), LA loses (1.6 s r150); §11, §12, transport design line pushed e7e237b22. Next: m3 (remove named.frames.delete clause, mutants), line doc, gate, PR 951 body.
 2026-12-26 16:03 UTC: 2026-12-26 16:14 UTC: TURN-CLOCK 15/24 rows pushed (20ae1b2e4). Next as below.
 2026-12-26 15:56 UTC: 2026-12-26 16:06 UTC: TURN-CLOCK 8/24 rows pushed (aeb8634e5). Next as below.
