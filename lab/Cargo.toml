@@ -10,6 +10,7 @@ members = [
     "switch-client",
     "loopback-relay",
     "viewer-shell/android/carrier",
+    "page-relay",
     "rn-app/core",
     "compose-app/core",
     "compose-app/bindgen",
