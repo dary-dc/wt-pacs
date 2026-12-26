@@ -32,7 +32,7 @@ for arm in $ORDER; do
   dir="$OUT/$round-$arm" && mkdir -p "$dir"
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   adb install "$APKS/$arm.apk" >/dev/null
-  uid="$(adb shell dumpsys package "$PKG" | tr -d '\r' | grep -m1 -oE 'userId=[0-9]+' | cut -d= -f2)"
+  uid="$(adb shell dumpsys package "$PKG" | tr -d '\r' | grep -oE 'userId=[0-9]+' | sort -u | cut -d= -f2)"
   adb shell "run-as $PKG mkdir -p files"
   adb shell "run-as $PKG sh -c 'cat > files/visit.json'" <"$OUT/visit.json"
   adb logcat -c || true

@@ -14,7 +14,7 @@ cat >"$T/bin/adb" <<'ADB'
 echo "$*" >>"$CALLS"
 case "$*" in
   "install "*) [[ -z ${FAIL_INSTALL:-} ]] ;;
-  "shell dumpsys package "*) echo "    userId=10245" ;;
+  "shell dumpsys package "*) echo "    userId=10245"; seq 200000 ;;
   "shell dumpsys batterystats") printf 'Statistics since last charge:\r\n  Mobile network: 1KB received\r\n  u0a245:\r\n    Wi-Fi network: 2KB received\r\n' ;;
   "shell run-as "*" test -e files/"*) echo yes ;;
   "exec-out run-as "*" cat files/idle.json") echo '{"native": [], "steps": [{"name": "next", "waitMs": 12.3, "polledMs": 40.1}], "errors": []}' ;;
