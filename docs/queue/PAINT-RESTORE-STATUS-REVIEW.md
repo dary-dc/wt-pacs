@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 21:42 UTC
-heartbeat: 2026-12-26 21:42 UTC
+heartbeat: 2026-12-26 21:44 UTC
 by: n8DEyegE
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ container cannot run is named). Ends "ready to merge: branch, commit" or fix row
 
 ## Resume
 
+2026-12-26 21:44 UTC: tests rerun green; mutants: 5 of 6 fail, a pattern clearing every worker: error survives; device.renderer after restore software (parent hardware); found: an error as renderer reports hardware. Next: gate on /tmp/wt-rev, then fix rows
 2026-12-26 21:42 UTC: claimed. Next: the brief.
 
 ## Result
