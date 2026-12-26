@@ -113,8 +113,10 @@ for A4 and B a median past 0.89 s (some read only from a later copy, the frames 
 * **The rank, as read.** LR's frame waits 872 ms in quinn behind 26 frames begun before it and sent first, and
   overtakes none; its priority sits 26–71 ranks under the newest want's top. Once sent it is read in 105 ms: it
   leaves after the drop bursts.
-* **The begin** is 190–220 ms after the gesture in every arm, 115–145 ms past the one way: **not explained**, and
-  common to the three arms, so not the list's.
+* **The begin** is 190–220 ms after the gesture in every arm, 115–145 ms past the one way: not explained here.
+  *Explained 2026-12-26* ([`list-jump-begin.md`](list-jump-begin.md) §2): the server reads the message one way after
+  the gesture and its walk holds it, in a fill frame's stream open waiting for the page's stream credit (A4)
+  or in the bound's wait (LR; B not stamped); the bound's is repaired there.
 
 So the list's 1.36 × over today here (1.49 × in §9) is the rank's: LR's head ranked under the frames its want raised.
 Today's 862 ms is the loss's: about 550 ms of it is loss recovery under `bbr-bound` that a frame sent on a quiet queue
@@ -172,8 +174,9 @@ want's order; that was the list's loss over today, and **ranking each frame at i
 (r150 1.13 → 0.88 s, r40 0.27 → 0.14 s). It is not the unsent bytes as such: with the head on top, `U` near cwnd costs
 it nothing. In every arm about half a second of the r150 jump is **loss recovery**: the frame's packets meet the
 relay's tail-drop bursts under `bbr-bound`, whose cwnd is 3 to 3.5 times the path's; that is the controller's against
-this queue, not the list's, and the release's controller (`cubic-restart`) changes it. *Not explained:* at r150 the begin,
-150–280 ms after the gesture in every arm (medians), 75–205 ms past the one way. *Not run:* BURST, JUMP on `dbts_b1`, the turn; the
+this queue, not the list's, and the release's controller (`cubic-restart`) changes it. *Not explained here:* at r150 the begin,
+150–280 ms after the gesture in every arm (medians), 75–205 ms past the one way; *explained since*: the walk holds the
+message ([`list-jump-begin.md`](list-jump-begin.md)). *Not run:* BURST, JUMP on `dbts_b1`, the turn; the
 proposed server rule that raises nothing (this repair changes only the order of what LR raises); a phone.
 
 **What follows.** The repair is in the lab server on this branch; the proposal's server is to rank by place, and its

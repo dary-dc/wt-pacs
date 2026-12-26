@@ -13,8 +13,9 @@ here is proposed for the product.
 | `summary.py` | each link and cell, each arm: step waits, messages and bytes up, bytes sent for each byte needed |
 | `gestures.py` | the gestures' trial (`docs/design/evidence/list-every-gesture.md` §10): the stop's wait, bytes up, frames passed over, frames twice |
 | `jump_line.py` | the jumped frame's line of time from the server's stamps (`docs/design/evidence/list-small-jump.md`): `--wire` every frame's time on the wire, `--ratio` two arms' medians |
+| `begin_line.py` | from the jump's gesture to its frame's begin: the page's write, the server's read, and where the walk held it (`docs/design/evidence/list-jump-begin.md`) |
 | `twice.py` | the I arm's frames written twice on BURST: which copy the page handed on, and the steps without the second copies |
-| `rows/` | the rows, committed as they land; `walk-*.jsonl` the server walk's frames twice, before and at its fix (`docs/design/evidence/list-with-a-bound.md` §2); `unsent-check.jsonl` the bound's reading at each frame begun (§3); `small-jump-*.jsonl` the stamps and the rank's repair (`list-small-jump.md`) |
+| `rows/` | the rows, committed as they land; `walk-*.jsonl` the server walk's frames twice, before and at its fix (`docs/design/evidence/list-with-a-bound.md` §2); `unsent-check.jsonl` the bound's reading at each frame begun (§3); `small-jump-*.jsonl` the stamps and the rank's repair (`list-small-jump.md`); `jump-begin*.jsonl` the begin's stamps and the bound's repair (`list-jump-begin.md`) |
 
 ```bash
 cargo build --release -p series-server -p pack-series --features series-server/lab-levers
@@ -38,4 +39,7 @@ python3 lab/want-message/gestures.py lab/want-message/rows/gestures.jsonl --step
 # the jumped frame's stamps, Chromium off the relay's core; LR-before the binary before the rank's repair
 BASE=$PWD DIR=/tmp/sm RUNS=6 ARMS=LR-before,LR,A4 CELLS=SMALL LINKS=r150 QUEUED=1 BEFORE_BIN=/tmp/series-server-before OUT=lab/want-message/rows/small-jump-repair.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/want-message/run.mjs
 python3 lab/want-message/jump_line.py lab/want-message/rows/small-jump-repair.jsonl --ratio LR/LR-before LR/A4
+# where the jump's begin waits (the small-frame series: FRAMES=600 FRAME_BYTES=50000 SIDE=400 node lab/want-message/series.mjs /tmp/sm, then pack-series as above)
+BASE=$PWD DIR=/tmp/sm FIXTURE=small-600x50000 RUNS=8 ARMS=A4,LR CELLS=SMALL LINKS=r150 QUEUED=1 OUT=lab/want-message/rows/jump-begin.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/want-message/run.mjs
+python3 lab/want-message/begin_line.py lab/want-message/rows/jump-begin.jsonl
 ```
