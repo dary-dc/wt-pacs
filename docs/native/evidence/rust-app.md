@@ -318,21 +318,64 @@ navigation is not read: its arms ran before the window was upright again after t
 so its starts are not the protocol's. The runner then waited for an upright window before the arms; corrected 2026-12-25: that wait passed on a layout written with the window upright and the slider still landscape (the review's run 51859517656, `open` row 88: width 1080, slider x1 2358), so it did not prevent this. §The upright wait, fixed, below. Its edge and thumb
 arms still end at 67–281 px, as in the counted run.
 
-### The upright wait, fixed (2026-12-25)
+### The upright wait, fixed (2026-12-25, measured, behaviour only)
 
-**What was wrong (found by the review's run 51859517656).** After the rotation back, the app writes one layout with the
+**What was wrong (found by the review's run 51859517656).** After the rotation back, `rows.json` holds a layout with the
 window upright and the slider still laid out for the turned window (`open` row 88: width 1080, slider x0 42, x1 2358).
 `drags` waited for `width < height`, passed on it, then read the slider again, so the arms of two of the review's four
 visits started up to 1 188 px and ended at 1 779 px, past the slider's end at 1 038.
 
-**The fix (`lab/rust-app/android/run.sh`).** One read gives both the test and the slider: `upright_slider` prints the
-slider of a layout whose window is upright and whose slider ends inside it, and `drags` polls it; the second read is
-gone. `verdict.mjs` now prints one `arms` row per visit with drags and fails it when any arm starts or ends off the
-slider of the layout the drags leave.
+**The runner's fix alone did not hold (run 51864332096 at `e1951be5f`).** `upright_slider` takes the test and the slider
+from one read (the second read is gone) and waits for a window that is upright and holds the slider. In `open-three`
+it waited its 30 s and never saw one: the app wrote `rows.json` only with a new row
+(`State::save`), and after the half-updated paint (row 101) nothing new came until the first arm's tap 37 s
+later, so the file kept the stale layout and the fallback read took it again. A kept visit writes a `kept` row when
+the slider moves, so it was rewritten; an `open` visit writes none, which is why only open visits were hit. Raw rows:
+[`rust-app/fix-run-51864332096/`](rust-app/fix-run-51864332096/android/).
 
-**The start check, checked against kept rows (measured, offline).** On the review's rows it fails `open` and
-`open-three` (every arm off, ends at 1 779) and passes `plain` and `plain-three`; on run 51851709187 it fails `open`
-alone, the visit this page set aside; on the counted run 51847393685 it passes all four.
+**The fix (`lab/rust-app/src/lib.rs`, `android/run.sh`, `verdict.mjs`).** `save` writes the file when its rows *or* the
+window's layout changed since the last write (the `dirty` flag is gone in favour of the row count and layout written),
+so `rows.json` never holds a layout the window has left; the runner's single read waits on it; `verdict.mjs` prints
+one `arms` row per visit with drags and fails it when any arm starts or ends off the slider of the layout the drags
+leave.
+
+**Results (run 51868875969 at `ced3ad4e8`, `REVIEW_SEED=4729`, the review's draws).** Every arm of the four visits is on
+the slider (x0 42, x1 1 038), no wait timed out. Passes, the last `moved` 42 ± 3, scored by
+[`score.py`](rust-app/fix-run-51868875969/score.py) (it gives the review's own move counts on its rows):
+
+| visit | pass | failures (start px, input, last index) |
+|---|---|---|
+| `open` (gesture, open) | 13 of 15 | 52 motion 0.41 s → 5 (touch ends at 144 px); 66 swipe 1 988 ms → 0 (ends at 82 px) |
+| `plain` (gesture, kept) | 11 of 15 | swipes of 337, 899, 1 004, 1 129 ms → 35–38 |
+| `plain-three` (three-button, kept) | 13 of 15 | swipes of 217, 432 ms → 8, 35 |
+| `open-three` (three-button, open) | 14 of 15 | swipe of 1 324 ms → 38 |
+
+Against the review's predictions: `open`'s 52 and 66 px arms are cut and every start from 146 px passes, as predicted
+(claim 2 holds); every `motionevent` arm passes in every visit; the failures are all swipes under 1 500 ms, so
+nothing the review set as a refutation happened, but three swipes of 1 004–1 324 ms missed its "1 000 ms or more
+passes" (misses, reported). This run's runners painted slower than the review's (median 167 ms against 116 over
+the arms) and so delivered fewer moves to each swipe (16 against 28 at 2 709 ms); the old app on the same day
+(run 51864332096) painted at a median of 173 ms, so the slower paint is the host's, not the change's. The fast swipe's
+shortfall is RUST-APP-FLICK's subject: the residual of §The drag's results, 2.
+
+**The old wait put back (run 51868888951 at `904ea6d85`, branch `claude/rust-app-drag-fix-mutant`, not for merging).**
+With the app's fix in, the old two-read wait passed the start check in all four visits: the stale layout is now
+replaced within a tick, before a one-second poll sees it, so the race no longer shows. The start check itself is shown
+to fail on the old wait by the kept rows (measured, offline): on the review's run it fails `open` and `open-three`
+(every arm off, ends at 1 779) and passes the kept two; on run 51851709187 it fails `open` alone, the visit set aside
+above; on the counted run 51847393685 it passes all four; and on run 51864332096 (the app's old `save`) it fails
+`open-three`. Raw rows: [`rust-app/fix-run-51868875969/`](rust-app/fix-run-51868875969/android/),
+[`rust-app/mutant-run-51868888951/`](rust-app/mutant-run-51868888951/android/).
+
+Fixtures and limits: `dbts_a1` (56 frames); one API 36 x86_64 emulator (Android 16, SwiftShader) on GitHub Linux
+runners; input injected by `input`, not a finger; behaviour only, no time here is a phone's.
+
+**For the owner, in plain words.** The test that drags the slider sometimes aimed at the wrong place after the screen
+was turned back upright, because the app's report of where the slider is was only refreshed when something else
+happened. The app now refreshes it whenever the screen's layout changes, and the test checks that every drag starts
+and ends on the slider. With that, the open visit shows what the earlier page claimed: drags starting at the very left
+edge are taken by Android's back gesture, and drags from further in follow. Fast swipes still stop short; that is the
+next task.
 
 ### The drag, for the owner in plain words
 
