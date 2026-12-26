@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 18:36 UTC
-heartbeat: 2026-12-26 19:12 UTC
+heartbeat: 2026-12-26 19:43 UTC
 by: fqS4jncs
 outputs: claude/list-opening-redials ee72bcbd3
 
 ## Resume
 
+2026-12-26 19:43 UTC: Counted run: 53 of set 1's 160 visits pushed; one second dial so far, in R-before (the mutant) at r40, none with the repair. Test drafted uncommitted in server.rs (under_ranked_frames_the_session_is_answered_first), compiled after the run. Same next steps.
 2026-12-26 19:12 UTC: Counted run going (about 48 s a visit: set 1 to about 21:10, set 2 to about 22:15 UTC); rows pushed as they land. Resume: if /tmp/claude-0/counted.sh died, rerun the set with FIRST=<next round> into the same OUT; then results §4 of docs/design/evidence/list-opening-redials.md, server test + mutation, gate, line doc, draft PR into claude/list-bounded.
 2026-12-26 19:01 UTC: Cause traced and pre-registered at ee72bcbd3 (docs/design/evidence/list-opening-redials.md §3): the 200 at rank 0 behind media ranked above it; repair patches/wtransport-0.7.2-response-first.patch. Counted run in progress: bash /tmp/claude-0/counted.sh (set 1 rows/redial-fix.jsonl 160 visits, set 2 rows/redial-fix-w.jsonl 80); mutant binary target/before/series-server built from aedff3378. Next: push rows as they land, results §4, server test of the order + mutation, gate, line doc, draft PR into claude/list-bounded.
 2026-12-26 18:43 UTC: Repro running (target/want-message, rows/redial-trace.jsonl; quinn STREAM trace, Chromium net log via NETLOG, run.mjs SERVER_LOG hook uncommitted). First R visit at r40 re-dialled: the 200 response (client bidi 0, 9 B) was first transmitted 6.3 s after accept, after the media ranked above 0. Next: per-connection timeline for every visit, then r150, then the repair.
