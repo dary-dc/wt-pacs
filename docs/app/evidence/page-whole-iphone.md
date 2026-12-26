@@ -104,7 +104,7 @@ no edit but `mod ios;` and no extra framework or link flag. *Prediction holds.*
   (105–180 ms between the loss and the new session), so that ask painted at 467–691 ms against 100–410 ms for the
   scrolls before. The 15 s ping did not hold it, so the app's process did not run while away (*derived*): the simulator
   does suspend it. This is Android's finding (`page-whole-android.md`, the background row), in the same library:
-  PAGE-WHOLE-RETURN-FIX's change to `over_quic` serves both systems; its iOS check is appended as a row.
+  Android's change to `over_quic` serves both systems: §The return's fix, measured here.
 * **The path monitor.** On every visit the lab's own monitor saw the first path 7–143 ms after launch (`en0`, no
   gateway listed), and the page loaded, so the shell's monitor had fired and started the relay. No change of network
   was made: owed.
@@ -144,6 +144,34 @@ parent: it is the mutant), three rounds, the two arms in an order seeded per rou
 and a simulator made per visit. Read: the `after` ask's `ms` and the relay's log order. Behaviour on the simulator; an
 iPhone's time is owed.
 
+### Results (measured, run 51925707577 at `918cf6a20`, 2026-12-26)
+
+Fixtures as §Results: `dbts_a1`, one iPhone 16 simulator of iOS 26.2, Xcode 16.4, SDK iOS 18.5, one `macos-15` arm64
+runner; the `return` visit only, 60 s in Settings, then slice 28 asked; a fresh simulator and app per visit. Arms in the
+order run: fix, parent; parent, fix; parent, fix. Raw rows:
+[`lab/page-whole/rows/ios-return-51925707577`](../../../lab/page-whole/rows/ios-return-51925707577). Behaviour and an
+order between arms on that runner; no time is an iPhone's. The rows' own commit started a full run (51930331526),
+cancelled, not counted; so was the merge's (51925595033).
+
+| arm | round 1 | round 2 | round 3 | the relay's log at the return |
+| --- | --- | --- | --- | --- |
+| fix | 515 ms | 520 ms | 630 ms | `session 1 ended: connection lost: timed out` before the ask 3 of 3: in round 1 30.7 s into the background, in rounds 2 and 3 at the thaw (0.78 and 0.35 s before the app's `active`); the ask then on a new session alone, 2.6 to 3.4 s after the loss |
+| parent | 633 ms | 789 ms | 436 ms | rounds 1 and 2: the ask on the old session, the loss read 8 and 13 ms after it, a new session 0.19 and 0.22 s later, the ask again on it. Round 3: no loss; the old connection answered the ask, 79 s after the page's last one |
+
+**F1 holds, 3 of 3.** With the fix the loss is read before the return's ask and the ask goes once, on a new session. In
+two rounds it was read at the thaw, as predicted; in round 1 the process was awake 30.7 s into the background
+(*derived* from the log's time), so the simulator does not always suspend at once. The parent's round 3 shows the
+same: the connection lived through the 60 s away, so the process ran and its pings were answered (*derived*); with
+the parent nothing failed that round. Why the simulator suspends in some visits and not others is not read here.
+
+**F2 holds (not refuted).** The fix's median is 520 ms against the parent's 633 (its spread 436 to 789); against the
+parent's two rounds with a loss, 633 and 789, the fix saves about the failed ask and its re-dial. The ask still waits
+on a dial and a first frame on a fresh connection, 515 to 630 ms against 102 to 467 for the scrolls before; Android's
+dial at `visible` was measured and withdrawn (`page-whole-android.md` §The return's dial): it made no ask faster.
+
+*Verdict, with its scope.* On one simulator: Android's change to the shared relay is iOS's fix as well; nothing of iOS
+changes, and the second form (`didBecomeActive` telling the relay) is not needed. An iPhone's time is owed.
+
 ## Verdict, with its scope
 
 **One Rust library serves both systems: yes**, as built, with one line of `cfg` and a C entry like Android's JNI. **Swift
@@ -164,6 +192,8 @@ was not used (the lab's, pinned by hash). Step 1 (a series named on raw QUIC) is
 The iPhone app is the same small Rust part Android uses, untouched but for one line, and a Swift file of 88 lines that
 serves our page from inside the app and hands its connection to that Rust part. On the simulator every image arrived
 exact, another program on the device was turned away without the app's secret, and with UDP blocked the images came
-over the fallback after the one-second wait. Coming back after a minute away, the first image waits for a new
-connection, the same as on Android, and the fix already in hand for Android fixes it here too. What only a real iPhone
+over the fallback after the one-second wait. Coming back after a minute away, the app used to send its first request
+into a connection that had died while it was away, then retry; Android's fix, in the shared Rust part, now ends that
+connection the moment it dies, so the first request goes once, on a new connection (3 of 3, with nothing of iOS
+changed). That first image still waits for the new connection, about half a second on the simulator. What only a real iPhone
 can show: a change of Wi-Fi to mobile, how the phone freezes the app, memory, and real times.
