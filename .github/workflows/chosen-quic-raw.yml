@@ -12,8 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: chosen-quic-raw-${{ github.ref }}
-  cancel-in-progress: true
+  group: chosen-quic-raw-${{ github.sha }}
 
 defaults:
   run:
