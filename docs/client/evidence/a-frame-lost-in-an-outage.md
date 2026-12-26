@@ -180,3 +180,45 @@ rules). A try **fails** when the page has fewer frames whole than its cycle or i
   plus the throttle's delay after about 20 refused dials, up to about 20 s), so done well inside 120 s.
 * The release: fails as in §9 there, most fills and some reads (12 of 14 and 5 of 14 then). Fewer failures do not refute
   the fix; they would say Android moved the default to cellular sooner in this run.
+
+### Results, 2026-12-26 (*measured*)
+
+Run 51922837107 at `9416ca18a`, as registered at `85aae7fb3` (a dry run of two rounds, 51920366687, ran first and
+changed nothing). Fixtures as the protocol names them: WebView 162.0.8232.0 on `sdk_gphone64_x86_64`
+`BE2A.250530.026.F3`, the probe `d35418e5…`, the cutter `c73a9c50…`, the series `96c8bf86…`. Rows:
+[`raw/a-frame-lost-in-an-outage/owed-past-redials-51922837107-9416ca18a/`](raw/a-frame-lost-in-an-outage/owed-past-redials-51922837107-9416ca18a/)
+(`tries.jsonl`, `read.jsonl` from `pages.py read`, `rows/`); logcat and the emulator's log are in the run's artifact.
+
+**Voids**: 10 of 60, each "start not WIFI in 90 s" (rounds 8 and 9 whole, one try of round 10): Android kept Wi-Fi off
+the default after a drop, as in §9 there.
+
+| cycle | variant | tries | failed | why | wait at the change, median (range), s |
+| --- | --- | --- | --- | --- | --- |
+| read | release | 13 | **6** | 22–37 of 40 frames whole | 20.1 (20.1–20.1) |
+| read | fix | 13 | **0** | — | 20.1 (17.9–22.5) |
+| fill | release | 13 | **10** | not done in 120 s | 20.2 (13.4–20.4) |
+| fill | fix | 12 | **0** | — | 18.1 (17.5–23.3) |
+
+**Verdict** (scope: this emulator, one runner, the lab's page, a silent Wi-Fi of 20 s with mobile data up): **the fix
+ends every try**, 0 of 25 failed where the release failed 16 of 26. Both predictions hold: the release failed as it did
+in §9 there (12 of 14 fills and 5 of 14 reads then, 10 of 13 and 6 of 13 now), and every fix try finished with every
+frame, its wait within the predicted 15–45 s. The waits of the release's tries that finished are not a comparison: they
+are only the tries Android or the drop's end rescued before the sixth dial.
+
+**How the fix got through** (*measured*, from the page's events): 6 to 11 dials a try (median 10). In a fill, the
+first two to four re-dials took up to 4 s each, the browser ending a handshake into the silent path itself. After that, dials were
+refused within 0.05–0.46 s and started 1 s apart, until one opened when Wi-Fi came back or Android moved the default:
+1 or 2 resumes a try. The release stopped after the sixth re-dial. The throttle's delay did not show at these counts.
+
+**Where the host saturates**: not read; the runner's CPU was not sampled. The shaped 20 Mbit/s link binds every fill.
+Nothing here is claimed for a phone, a real radio, an outage longer than 20 s (the dials' cost there is the theory
+above), or the product's viewer. The viewer already asked a lost frame again (shape A), so its reader lost no frame
+for good before this change either. What changes for that reader is that nothing is failed and re-wanted, and the
+downloader dials on its own (*by reading*).
+
+**For the owner, in plain words**: when Wi-Fi goes quiet without the phone noticing and mobile data is still there, the
+page used to try six times in about ten seconds and then give up on every image it was still fetching. The lab's page
+then never got them, even after Wi-Fi came back. Now it keeps trying about once a second, and it gets every image
+within a few seconds of a network working again. On this emulator it lost nothing in 25 tries, where the old page
+lost images in 16 of 26. On a network that never comes back, the page now waits, showing what it already has, and
+keeps trying until the reader leaves. The browser itself slows the tries down the longer the outage lasts.
