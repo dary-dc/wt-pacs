@@ -1,0 +1,28 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== gate.sh stopped at prerequisites (no WASM build in this container); the steps below run by hand at 730d8a654
+== comment budget
+comment budget ok
+== line docs size
+line docs checked
+== cargo fmt --check -p pacs-receiver
+fmt ok
+== receiver
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+== carrier
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.23s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== visit_devices
+Ran 5 tests in 0.021s
+
+OK
+== clippy receiver
+   = help: to override `-D warnings` add `#[allow(clippy::manual_range_contains)]`
+
+error: could not compile `frame-envelope` (lib) due to 1 previous error
+clippy done
+== merged onto claude/release-gather-13 in a scratch tree: no conflict, every line doc within 12 288 bytes. clippy fails in frame-envelope (not touched here; the gate runs no clippy)
