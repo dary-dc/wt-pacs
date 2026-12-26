@@ -1,0 +1,3 @@
+1798262881.463 session 1 opened, opening ask ask=fill:0-63
+1798262881.465 session 1 QUIC refused: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+1798262881.466 session 1 ended: the server's TLS over TCP: invalid peer certificate: UnknownIssuer
