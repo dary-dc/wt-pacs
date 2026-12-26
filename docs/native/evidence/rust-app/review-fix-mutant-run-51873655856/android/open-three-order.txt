@@ -1,0 +1,15 @@
+159 swipe 2019
+682 swipe 2784
+826 swipe 1539
+725 motion 0.32
+942 swipe 749
+296 motion 0.47
+252 motion 0.33
+815 swipe 2583
+243 swipe 2822
+779 swipe 1788
+369 swipe 797
+459 swipe 1766
+673 swipe 1036
+1039 motion 0.33
+388 swipe 3099

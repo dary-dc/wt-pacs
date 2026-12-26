@@ -1,0 +1,15 @@
+88 swipe 2861
+535 swipe 647
+416 swipe 1168
+225 swipe 3149
+301 swipe 294
+259 swipe 1370
+410 motion 0.5
+213 motion 0.1
+65 motion 0.13
+478 swipe 3471
+410 motion 0.35
+440 swipe 1514
+104 swipe 596
+172 swipe 809
+512 swipe 979
