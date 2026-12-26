@@ -148,6 +148,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LIST-GESTURES-TRIAL-REVIEW | 12-26 01:20 | LIST-GESTURES-TRIAL done | blind, §Reviews; not merged | 12-31 20:00 |
 | LIST-PROPOSAL (the ordered list with the server's order, against what ships, as one proposal the owner can adopt or refuse) | 12-25 22:20 | LIST-GESTURES-TRIAL-REVIEW done, LIST-GESTURES-TRIAL-FIX-REVIEW done (added by LIST-GESTURES-TRIAL-REVIEW: the turn's loss it would lead with is B1), LIST-BOUNDED-TRIAL-REVIEW done, ORDER-CLAIMS-CHECK-FIX-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger | 01-01 12:00 |
 | LIST-PROPOSAL-REVIEW | 12-25 22:20 | LIST-PROPOSAL done | blind, §Reviews | 01-01 20:00 |
+| LIST-PROPOSAL-FIX (added by LIST-PROPOSAL-REVIEW: B1, B2, m1–m5) | 12-26 17:00 | LIST-PROPOSAL-REVIEW done | `docs/queue/LIST-PROPOSAL/page.md` on the ledger, corrected in place | 01-01 20:00 |
+| LIST-PROPOSAL-FIX-REVIEW | 12-26 17:00 | LIST-PROPOSAL-FIX done | blind, §Reviews | 01-02 08:00 |
 | CONTROLLER-RELEASE-DEFAULT (the release's new default, ready to merge on the owner's word) | 12-26 03:40 | CONTROLLER-DECISION-REVIEW done | `claude/controller-release-default` from `claude/release-v0`, a draft PR into it, never merged by a session | 12-29 12:00 |
 | CONTROLLER-RELEASE-DEFAULT-REVIEW | 12-26 03:40 | CONTROLLER-RELEASE-DEFAULT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | CONTROLLER-RELEASE-DEFAULT-FIX (blockers B1, B2 of its review) | 12-26 03:59 | CONTROLLER-RELEASE-DEFAULT-REVIEW done | `claude/controller-release-default`, PR 959 updated, never merged by a session | 12-29 12:00 |
@@ -184,7 +186,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | CONTROLLER-STUDIES-GATHER (the reviewed controller and link studies on one branch, with the minors their reviews left) | 12-26 07:00 | RELEASE-GATHER-11-REVIEW done, SITTING-C-TOOLS-FIX-REVIEW done | `claude/controller-studies-gather`, a draft PR into `claude/release-v0` | 12-30 20:00 |
 | CONTROLLER-STUDIES-GATHER-REVIEW | 12-26 07:00 | CONTROLLER-STUDIES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 20:00 |
-| LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
+| LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done, LIST-PROPOSAL-FIX-REVIEW done (added by LIST-PROPOSAL-REVIEW: the page "as its review leaves it") | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW | 12-26 03:40 | LIST-IN-THE-PRODUCT-BRANCH done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 01-02 20:00 |
 | CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
 | CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
@@ -11213,6 +11215,19 @@ interleaved. Answers: not needed; needed past N sessions; needed now. Ends with 
 ### LIST-PROPOSAL-REVIEW
 
 As §Reviews, an advocate for the messages we ship.
+
+### LIST-PROPOSAL-FIX (appended 2026-12-26 by LIST-PROPOSAL-REVIEW)
+
+*Plan.* Decided: `docs/queue/LIST-PROPOSAL/page.md` corrected in place, nothing timed, each change from
+`docs/queue/LIST-PROPOSAL-REVIEW/findings.md`. B1: loss 1 unrepaired, its cause open (R re-dialled with today's opening, 8 of 36
+at r40); the first line, §4, §6 steps 2 and 3 and §7 say so. B2: the bounded cells' *list* column from LR (the whole list),
+L named as less arriving; §1's sentence on which server ran what rewritten from `list-with-a-bound.md` §5's arm table. m1–m5
+as worded. Checked by: each changed number traced to §9's table or the rows; nothing else on the page changed. Ends with the
+plain-prose explanation for the owner.
+
+### LIST-PROPOSAL-FIX-REVIEW
+
+Blind, §Reviews: B1, B2 and m1–m5 closed as the findings ask, nothing else changed.
 
 ### CLEAN-UPS-OF-THREE (appended 2026-12-25)
 
