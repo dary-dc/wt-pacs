@@ -177,7 +177,15 @@ function serverSide(log, from) {
   const skipped = lines.filter((l) => l.includes("want skipped an open frame")).map((l) => field(l, "frame"));
   const passedDelivered = lines.filter((l) => l.includes("want skipped a frame delivered")).map((l) => field(l, "frame"));
   const begins = lines.filter((l) => l.includes("frame begun")).map((l) => [Date.parse(l.split(" ")[0]), field(l, "frame"), field(l, "unsent"), field(l, "cwnd")]);
-  return { asks, path, skipped, passedDelivered, begins };
+  // Each frame's line of time `[t, kind, frame, priority]`: docs/design/evidence/list-small-jump.md §2.
+  const KINDS = { "frame opened": "o", "frame written": "w", "frame sent once": "s", "frame acked": "a" };
+  const stamps = lines.flatMap((l) => {
+    const kind = Object.entries(KINDS).find(([text]) => l.includes(text))?.[1];
+    if (!kind) return [];
+    const priority = l.match(/ priority=(-?\d+)/)?.[1];
+    return [[Date.parse(l.split(" ")[0]), kind, field(l, "frame"), ...(priority ? [Number(priority)] : [])]];
+  });
+  return { asks, path, skipped, passedDelivered, begins, stamps };
 }
 
 /** The relay's server->client drops as bursts `[first, last, count, bytes]` (epoch ms, from `CLOCK_MONOTONIC` ns by an

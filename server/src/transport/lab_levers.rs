@@ -311,6 +311,11 @@ impl<S: RankedStream> WantRanks<S> {
         self.0.lock().unwrap().begun.insert(frame, Begun { stream, envelope, priority });
     }
 
+    /// `frame`'s bytes written and not yet sent once, while it is held.
+    pub(crate) fn unsent(&self, frame: u32) -> Option<u64> {
+        self.0.lock().unwrap().begun.get_mut(&frame).map(|b| b.stream.unsent())
+    }
+
     /// Whether `frame` was still held: a reset one is not.
     pub(crate) fn release(&self, frame: u32) -> bool {
         self.0.lock().unwrap().begun.remove(&frame).is_some()
