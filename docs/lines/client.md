@@ -29,6 +29,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25, in gather 7: #805 (the lab's stamps in `telemetry`),
 #828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
+12-26: reusing a let-go frame's buffer, theory: no change, the ring of slots closed (`claude/frame-buffer-reuse`, review owed).
 12-25, in gather 9: #872 (the ask-during-fill red was its wait,
 [evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
 12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium, none in an app's web view).
