@@ -146,6 +146,7 @@ class WebKit:
 
     def _attach(self, within_s=60):
         until = time.monotonic() + within_s
+        exact_until = time.monotonic() + 20
         while time.monotonic() < until:
             try:
                 with urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=5) as r:
@@ -153,8 +154,9 @@ class WebKit:
             except (OSError, ValueError):
                 pages = []
             # A relaunched Safari restores the tabs of earlier visits: the page asked for first, then its origin's.
-            page = next((p for p in pages if p.get("url") == self.want), None) \
-                or next((p for p in pages if self.origin and p.get("url", "").startswith(self.origin)), pages[0] if pages else None)
+            page = next((p for p in pages if p.get("url") == self.want), None)
+            if page is None and time.monotonic() > exact_until:
+                page = next((p for p in pages if self.origin and p.get("url", "").startswith(self.origin)), pages[0] if pages else None)
             if page:
                 ws = page["webSocketDebuggerUrl"]
                 if self.ws:

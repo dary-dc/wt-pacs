@@ -95,13 +95,14 @@ while read -r -u 3 runtime version phone root; do
   echo "inspector socket: ${socket:-none}" | tee -a "$OUT/where.txt"
   ios_webkit_debug_proxy -s "unix:$socket" -F > "$OUT/proxy-$version.log" 2>&1 &
   proxy=$!
-  sleep 3
-  curl -s http://127.0.0.1:9221/json | tee "$OUT/proxy-devices-$version.json"; echo
+  for _ in $(seq 30); do curl -sf http://127.0.0.1:9221/json > "$OUT/proxy-devices-$version.json" && break; sleep 1; done
+  cat "$OUT/proxy-devices-$version.json" || true
   order candidate before > "$OUT/order-$version.txt"
   while read -r -u 4 arm round; do
     LABEL="ios-$version" IOS_SAFARI="$safari (iOS $version)" visit "$arm" "webkit:$device" 0 "$round"
   done 4< "$OUT/order-$version.txt"
   kill $proxy || true
+  wait $proxy 2>/dev/null || true
   xcrun simctl shutdown "$device" || true
   xcrun simctl delete "$device" || true
 done 3< "$OUT/two-runtimes.txt"
