@@ -41,3 +41,7 @@ Earlier runs on the branch (faults found, then fixed): 52002415287 and 520030367
 `reports_url`), 52003703478 (the way back's check report kept by `8d8f81d40`'s nginx, whose regex needs a comma after `"automated"`), 52004355361
 (8 of 10 green; two stopped on runner-agent noise in the snapshot). Limits: GitHub's standard runners, loopback only, a CA of the run's own,
 one series, Chromium only, no firewall, no reboot, a stand-in for the managing program, times only between arms on one machine.
+
+## Rerun 2026-12-26 21:30 UTC
+
+Run 52006604672 at the branch's final `e341c5da2` (step 1's snapshot lists folders without their time, which a runner's passing temp file moved in run 52005898222): all ten cells green.
