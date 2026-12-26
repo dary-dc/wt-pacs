@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 23:27 UTC
-heartbeat: 2026-12-26 00:29 UTC
+heartbeat: 2026-12-26 00:49 UTC
 by: iRg9wXha
-outputs: claude/rust-app-drag-fix ced3ad4e8
+outputs: claude/rust-app-drag-fix, 0b64eec69, PR 948
 
 ## Resume
 
@@ -15,3 +15,12 @@ outputs: claude/rust-app-drag-fix ced3ad4e8
 2026-12-25 23:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+B1 closed on `claude/rust-app-drag-fix` `0b64eec69`, draft PR 948 into `claude/rust-app-drag`.
+The brief's runner-only fix (one read, window upright and slider inside it) was refuted by run 51864332096: in `open-three` the app's `rows.json` kept the half-updated layout for the whole 30 s wait, because `save` wrote only with a new row and an open visit writes none when the slider re-lays out. So the fix is in the app too: `save` writes when the rows or the window's layout changed (the `dirty` flag replaced); the runner's single read stays; `verdict.mjs` fails any arm off the slider.
+Checked (run 51868875969, `REVIEW_SEED=4729`, measured, behaviour only): all 60 arms on the slider; `open`'s 52 and 66 px arms cut, every start from 146 px passes; every motion arm passes; failures are swipes under 1 500 ms (three of 1 004–1 324 ms miss the review's 1 000 ms prediction, reported; FLICK's residual).
+Old wait put back (run 51868888951, `claude/rust-app-drag-fix-mutant`, not for merging): it passes once the app is fixed (the race no longer shows); the start check fails on the old wait's kept rows (review run, 51851709187, 51864332096) and passes the counted run, offline.
+Page: §The upright wait, fixed; the rerun's sentence corrected in place; m1 (eight failures), m2 (470 paints), m4 (200 dp limit, sourced S7) corrected.
+Fixtures: `dbts_a1` 56 frames; one API 36 x86_64 emulator, SwiftShader, GitHub runners; injected input; no time is a phone's.
+Gate: `--quick --no-browser --parts lab` green; full gate stops at the missing WASM client (no wasm-pack here, not installed); CI's gate did not run (base not `claude/release-v0`).
+RUST-APP-FLICK, if running, merges this branch's tip before its review.
