@@ -80,7 +80,7 @@ included, which nothing has measured. **b** is a choice that stays with the app.
 ## 5. The cell
 
 **Fixtures.** The sittings' Android phone over USB `adb`; the Compose app (`lab/compose-app`, the native core) in two
-APKs, **a** as built and **b** with the one line, as `.github/workflows/idle-session-redial.yml` builds them, for
+APKs, **a** as built and **b** with the one line, as `.github/workflows/keep-alive-idle-cell.yml` builds them, for
 arm64; its idle visit (`Visit.kt`, kind `idle`: frame 0 held and painted, 60 s with nothing asked, then frame `n/2`
 alone, its `waitMs`); the server `series-server --raw-quic` on the lab host, no keep-alive flag; `dbts_a1`. Home Wi-Fi,
 then mobile data on one carrier.
@@ -89,13 +89,20 @@ then mobile data on one carrier.
 visit an arm. Around each visit, as the first version's hold did: the phone taken as on battery (`dumpsys battery
 unplug`), `batterystats` reset, read after, the charger given back (`dumpsys battery reset`).
 
-**What it needs before it runs** (none built here):
+**What it needed before it runs** (built 2026-12-26, checked on an emulator below; behaviour only):
 
-1. `lab/compose-app/android/idle.sh` serves on the emulator's `10.0.2.2`; on the phone the visit dials the lab host's
-   name, and the script takes that address.
-2. The wait is read by a 50 ms poll (`Visit.kt` `until`, `delay(50)`): one round trip on Wi-Fi, a few ms to tens
-   (*theory*), cannot show. The wait from the core's own event for frame `n/2` is the least change.
-3. The radio read around each visit, kept to the radio and network lines and the app's uid heading.
+1. The server's address: `SERVER_URL=https://<lab host>:<port>/ SERVER_CERT=<its banner's cert_sha256>
+   lab/compose-app/android/idle.sh ...` starts no server and gives the app that address; without them it serves on
+   the emulator's `10.0.2.2` as before.
+2. The wait: the 50 ms poll (`Visit.kt` `until`, `delay(50)`) could not show one Wi-Fi round trip, a few ms to tens
+   (*theory*). `waitMs` now ends when the visit takes the core's event for frame `n/2` (the event wakes the pump's
+   blocking `events` read, no poll between); `polledMs`, the old reading, is kept beside it.
+3. The radios: around each visit `dumpsys battery unplug`, `batterystats --reset`, the read, `dumpsys battery reset`,
+   and the reset again on every exit of the script, a failed visit's included. `radio.py` keeps of the dump the
+   device's radio and network lines and those under the app's uid heading (its `userId` from `dumpsys package`),
+   nothing of any other app; each row carries them as `radio`.
+4. Both arms' APKs carry `arm64-v8a` and `x86_64`: `.github/workflows/keep-alive-idle-cell.yml`, b's interval its
+   `KEEP_ALIVE_S` (15 s as built; which intervals the phone runs is the owner's, one build each).
 
 **Minutes** (*derived*): a visit about 1.5 min (the install, frame 0, the 60 s, the ask); 14 a link, about 21 min;
 both links with the setup about 50 min. **Mobile data** (*derived*, upper): 14 visits × two frames of a 69 MB, 56-frame
