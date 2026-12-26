@@ -1,0 +1,3 @@
+// The relay's static library (lab/loopback-relay, built by the workflow into ios/relay/) linked into the Runner.
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386 x86_64
+OTHER_LDFLAGS = $(inherited) -L$(PROJECT_DIR)/relay -lloopback_relay -framework Security
