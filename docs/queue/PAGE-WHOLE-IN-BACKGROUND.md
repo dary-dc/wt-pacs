@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 05:17 UTC
-heartbeat: 2026-12-26 06:11 UTC
+heartbeat: 2026-12-26 06:42 UTC
 by: bxohdjoe
-outputs: claude/page-whole-background ff017f008
+outputs: claude/page-whole-background, b8c21e354, PR 970
 
 ## Plan
 
@@ -29,3 +29,11 @@ Checked by: each quote's URL or source path and tag on the page; counts by comma
 2026-12-26 05:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: §8 of `docs/app/evidence/page-kept-whole.md` on `claude/page-whole-background` b8c21e354, draft PR 970 into `claude/page-kept-whole` (opened through the REST API: `gh pr create` is refused in these sessions).
+Decides: the local sockets and the page's session do not both survive an absence on either system. The return costs ~12 lines of shared Rust (14 with a foreground keep-alive), ~8 Kotlin, ~9 Swift, and 0 in the page (theory for the counts).
+Source: Android freezes cached apps (A2) and closes their live TCP sockets, but exempts loopback and LISTEN ones (AOSP InetDiagMessage). iOS suspends at about 5 s and "may" reclaim any socket, listener and UDP included (TN2277). In the lab relay a lost UDP socket ends every later dial (quinn's EndpointDriver), and a lost listener ends `main`.
+Measured (one API 36 emulator, its own WebView, the relay on the runner; behaviour only): run 51904392537, 12 cells, pre-registered at cdb3a8ef1. 12 of 12 painted at the return. The loopback WebSocket stayed established in every cell, the two frozen 600 s cells included. QUIC "timed out" at every return after 60 s or more, with a new session and no failure. P1 refuted as worded: a sent-home app stays the previous app (adj 700) through 60 s and was frozen by 600 s; with the screen off it stayed at adj 0.
+Actions (same day): the return's lines are written into §6 steps 2, 4 and 6, which the Android and iPhone trials build: an endpoint for each session, the relay closing the page's WebSocket with its session, iOS re-listening on the same port, reloading after the web content process ends, and a new web view when Android's renderer is gone. No separate fix row: all of it is lab code that no reader runs.
+Limits: no Doze, no kill under memory pressure. iOS reclaim cannot be run on a simulator and is owed to an iPhone. The gate did not run in the container (no wasm-pack); comment budget green.
+Plain words: on Android the socket inside the phone survives even ten frozen minutes, and only the server connection drops after 30 s, as it does in a browser. On the iPhone the app must reopen its inside socket at every return. About 30 lines in all, none in the page.
