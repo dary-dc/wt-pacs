@@ -4,6 +4,16 @@ heartbeat: 2026-12-26 03:46 UTC
 by: XDbRG1ir
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: theory and sources first; a relay run only if they leave it open or common; nothing changed in the product.
+1. Read what is here: transport-conclusions §3 (8.22x reordering / 1.01x ordered; thresholds 3/6/12/48 leave 4.2x), rig-limits §3, the quinn-stack page's B1.
+2. Sources, quoted verbatim: 3GPP PDCP/RLC in-order delivery (LTE 36.323, NR 38.323/38.322), 802.11 block-ack reorder buffer, handover and dual connectivity; measurement papers on reordering seen above the radio.
+3. RFC 9002 s6.1 thresholds, RFC 9438 s4.9 undo, RFC 8985 RACK's adaptive window; quinn 0.11 TransportConfig setters read from the locked crate; quic-go, quiche, msquic, Chromium, Linux TCP from their source.
+4. Options simplest first: leave it (if sources say a leg delivers in order and a change is rare); raise a threshold (cost: true loss found later, derived from RFC 9002 formulas); carry the undo (lines and upgrade cost).
+5. Run the relay only if step 2 leaves the rate open or common; then pre-register the protocol page and push it before the first counted run.
+Checked by: every quote re-read at source, theory/derived/measured labelled, the decision line on the page's top.
+
 ## Resume
 
 2026-12-26 03:46 UTC: claimed. Next: the brief.
