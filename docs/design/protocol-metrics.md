@@ -79,7 +79,8 @@ listed them among its refutations, and §7.3 derives no saving on one-frame step
 walk, fixed; small frames and groups of 8 did not run. *The list with a bound on what the server has begun ran
 2026-12-26* ([`evidence/list-with-a-bound.md`](evidence/list-with-a-bound.md) §9): refuted by the advocate's bar alone (r150's
 JUMP 0.95 × A + 839, every arm tied there), winning BURST 0.38–0.68 × and SMALL's refill; the bound alone ties its asks.
-Today's messages stay; taking the list on its BURST and SMALL wins is the owner's call.
+At r40 its opening dial was made twice in 1 visit in 6 (the trial's build, not explained). Today's messages stay;
+taking the list on its BURST and SMALL wins is the owner's call.
 
 ## 1 · The metrics, before any candidate is scored
 
