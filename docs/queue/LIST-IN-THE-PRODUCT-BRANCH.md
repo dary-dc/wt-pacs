@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 22:34 UTC
-heartbeat: 2026-12-26 23:16 UTC
+heartbeat: 2026-12-26 23:17 UTC
 by: NwSgHk9p
-outputs: claude/list-in-the-product 14c71dfca
+outputs: claude/list-in-the-product 9efbea46d, PR 1039 (draft into claude/release-next)
 
 ## Plan
 
@@ -29,3 +29,12 @@ Decided by the brief (amended 12-26 18:55): build the proposal's steps 1-3 on `c
 2026-12-26 22:34 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/list-in-the-product` at `9efbea46d`, draft PR 1039 into `claude/release-next` (from `1a5f52324`); not merged.
+Built, switch off: the proposal's steps 1-3 with both repairs (wtransport `response-first`; a message ends the bound's wait). The small-jump rank repair has no object: no raise, no rank by want here. Page: `?list=1` offers the list at the dial; the server says `list` on control (also to every page under `--list-default`); the page then sends its whole want as one `want`; `?list=0` never. Old page / new server and new page / old server: today's asks, a test each. WebSocket: no reading of unsent bytes, today's messages, said in `docs/WIRE.md` §The list.
+Lines (non-blank): product +230 / -11 (server 165, page 65), tests +623, patches 84. Asks and runs stay (step 4 later).
+Checked: series-server tests 216, lab-levers 241, telemetry 222; every new test mutated (16 mutants, each fails); node and TS unit tests, tsc, comment budget, line docs <= 12 288 on the merged tree.
+Headless Chromium viewer check (loopback, TS client, the gate's 3-frame grey series): cine and on-demand, list off and on, all exact. The first list on-demand run lost a frame a later list dropped though the server sent it: fixed here (`14c71dfca`), tested, mutated.
+Not run: `scripts/gate.sh` past its prerequisites (no WASM pkg, no decoder vendor; nothing installed); CI (no PR CI into this base); a browser byte trace with the switch off (today's bytes rest on unchanged tests and the code); any timing, the release's controller, a phone. LIST-UNDER-CUBIC and the review row carry those.
+Line doc: `docs/lines/transport.md` (one stale wait removed: no question goes to Apple or WebKit, the owner's 12-25 rule).
+For the owner, in plain words: the ordered list is now in the server and the page, but it stays off unless a link adds ?list=1 or the server is started with --list-default, so today's viewer is unchanged. With it on, the page tells the server the whole set of images it wants in order and the server sends them in that order, starting a new image only when the network can take it. In a browser on this machine it showed every image correctly with the list on and off; how fast it is under the release's network setting, and on a phone, is still to be measured before you decide.
