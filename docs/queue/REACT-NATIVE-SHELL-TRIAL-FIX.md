@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 22:02 UTC
-heartbeat: 2026-12-26 22:04 UTC
+heartbeat: 2026-12-26 22:14 UTC
 by: tDpnKoEx
 outputs: claude/shell-react-native 545780eb1, PR 1006
 
 ## Resume
 
+2026-12-26 22:14 UTC: 545780eb1 pushed; mutant run 52015336373 still running; next: its rows under docs/app/evidence/shell-react-native/run-52015336373-545780eb1/, then the fix commit (layoutSubviews) [ios]
 2026-12-26 22:04 UTC: 545780eb1 pushed (bounds note on the old creation = the mutant, ROUND_VISITS, workflow 6 rounds fill+cine); run 52015336373 in progress; next: when it ends, download artifact shell-react-native-ios, commit rows under docs/app/evidence/shell-react-native/run-52015336373-545780eb1/, then the fix commit (layoutSubviews) [ios]
 2026-12-26 22:03 UTC: claimed; next: on claude/shell-react-native the bounds note + ROUND_VISITS in ios/run.sh, mutant run first ([ios], old creation), then the fix's run, then §Trial
 2026-12-26 22:02 UTC: claimed. Next: the brief.
