@@ -1,0 +1,14 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== by hand (gate stops at prerequisites: no WASM client, no wasm32 target here)
+comment budget ok
+server flag --want-skips-open: set by no product file, deploy file or owner
+client option uncountPastAsks: read, set by no product file or owner
+docs/lines/transport.md is 12326 bytes, over 12 288
+line docs checked
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 584 files, 5707 links, 7165 backticked paths (450 named beside their commit or removal); 3 unresolved
+OK
+0
+after aedff3378: docs/lines/transport.md 12277 bytes; the links' 3 and unset settings' 5 are the same on 26339e87c (not this change)
