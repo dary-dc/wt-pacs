@@ -201,11 +201,19 @@ renderer) and on processor; refuted if above the emulator's worst round.
 **What the phone changes**, each said:
 
 1. **The page kept is the kit's** `kept-dbts_a1.apk` and `kept-dbts_b_max.apk` (`KEPT_APK=`), built in CI by the steps
-   `run.sh` runs at `63d2333c8`; Compose's is the kit's `compose.apk`, built at `91cd4ac4e` for **arm64-v8a** (and
+   `run.sh` runs at `63d2333c8` with [`lab/app-client-cost/kept-relay.patch`](../../../lab/app-client-cost/kept-relay.patch)
+   applied (*corrected 2026-12-25*, item 3), its whole diff against `63d2333c8`; Compose's is the kit's `compose.apk`, built at `91cd4ac4e` for **arm64-v8a** (and
    x86_64, for the dry run) by its own `decoders.sh` with its four x86_64 target names replaced; SHA-256 in the kit.
 2. **No `adb root`**: a phone's build refuses it; every read here is the shell user's (`dumpsys meminfo`, `/proc/<pid>/stat`,
    `run-as` of the two debuggable apps), which the emulator's dry run checks unrooted.
-3. **Where the frames go.** The page kept's frames come through the relay over `adb reverse` (USB), as on the emulator;
+3. **Where the frames go.** The page kept's frames come through the relay over `adb reverse` (USB) at `127.0.0.1:47100`.
+   *Corrected 2026-12-25, before any counted phone run:* this said "as on the emulator", but the kit's page kept dialled
+   `ws://10.0.2.2:47100/` (`Carrier.kt` l. 131 at `63d2333c8`), the emulator's name for its host, which a phone does not
+   have, so sitting A's first try at this run reached no relay; the emulator's dry run could not show it. Now `run.sh`
+   tells the app `ws://127.0.0.1:47100/` at each launch (the extra `relay`; `KEPT_RELAY=` another), the kit's own
+   address serves nobody (`192.0.2.1`, RFC 5737), and a page-kept visit whose relay saw no session stops the run with
+   nothing counted. The patch moves only where `Carrier` dials; the arms' work is as at `63d2333c8`, so the phone's
+   rows stand beside the emulator's. Cleartext to `127.0.0.1` is the manifest's `usesCleartextTraffic="true"`.
    Chrome's and Compose's QUIC cannot cross `adb reverse` (TCP only), so they reach the laptop on the Wi-Fi at `ADDR`,
    the address both servers' certificates name, where the emulator used `10.0.2.2`. The network's work falls in the
    same processes as on the emulator (*theory*); the visit's wall time differs between arms and is not compared.
@@ -250,6 +258,16 @@ exact, no kill. The page kept's processes are now its own and one renderer only 
 `sandboxed_process0`; the provider's `webview_service` and `webview_apk` and the earlier renderer, alive before the
 launch, out). On `dbts_a1` the page kept ÷ Compose 2.03 × at peak, 1.53 × after, 2.39 × processor; on `dbts_b_max`
 0.45 × at peak. One round each, behaviour: no ratio here is counted.
+
+*The relay told at launch, 2026-12-25* (run 51823578306 at `faa0c1e09`, the same emulator image, the kit rebuilt with
+`kept-relay.patch` and its page kept's own relay address `ws://192.0.2.1:47100/`, which serves nobody; rows, the relay's
+logs and the kit's sums in [`client-cost-emulated/relay-at-launch-51823578306-faa0c1e09/`](client-cost-emulated/relay-at-launch-51823578306-faa0c1e09/)).
+*Measured, behaviour only:* each page-kept visit recorded `relay` `ws://127.0.0.1:47100/` and its relay a session (the
+frames through `adb reverse`, as on a phone), 6 of 6 visits exact, no kill. *The mutant* (`KEPT_RELAY=`, the extra
+dropped): the relay saw no session and `run.sh` stopped at round 1's page-kept visit, "the page kept never reached its
+relay at its built-in address; nothing counted", no row written, about 90 s into the step. The kit's SHA-256:
+`kept-dbts_a1.apk` `e4794641…`, `kept-dbts_b_max.apk` `8acfb16a…`, `compose.apk` `e34126cf…`. Its one round's ratios
+(on `dbts_a1` 2.11 × at peak, 2.01 × after, 1.22 × processor) are behaviour, not counted.
 
 ## For the owner, in plain words
 

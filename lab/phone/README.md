@@ -4,6 +4,16 @@ For [`docs/devices.md`](../../docs/devices.md) §7, the demo's phone run; not pa
 only through the viewer's lab gate (`client/viewer/head.js` → [`../viewer/levers.js`](../viewer/levers.js)), so a host
 that does not serve `lab/` (the web image) refuses them, and a page without their parameters is unchanged.
 
+## Which browser DevTools reaches
+
+Every script here that drives a browser over adb names it by its package and attaches only to the DevTools socket that
+answers as that package (`devtools.py`'s `forward`, its `/json/version` read for `Android-Package`). The first Chrome
+channel started on a device holds the socket `chrome_devtools_remote`, any other one `chrome_devtools_remote_<pid>`, so
+the plain name may be the person's own browser. With no package named a phone stops; an emulator takes its own Chrome
+(`com.android.chrome`). A script force-stops, clears or sets as debug app only the package it was given. On a phone
+whose own Chrome holds anything to keep, the browser under test is a channel installed for the sitting
+(`com.chrome.beta`); the commands below write it `$BROWSER`.
+
 ## The beacon, `?beacon=<controller>`
 
 The controller the page's servers run (`cubic-restart` or `bbr`), which the page cannot see. Per load it sends, as
@@ -80,7 +90,7 @@ jump to 20) lead.
 
 ```bash
 adb devices                                     # the phone on USB, Chrome open once, Wi-Fi off
-python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --origin second=https://$SECOND_HOST \
+python3 lab/phone/viewer_cells.py --package $BROWSER --origin lab=https://$LAB_HOST --origin second=https://$SECOND_HOST \
   --out rows.jsonl --cells T,D,J --pairs 6 [--series ID] [--most-mb 2000] [--wifi]
 python3 lab/phone/viewer_cells.py --read rows.jsonl
 ```
@@ -171,7 +181,7 @@ network-change §7's schedule, in a thread beside them, and turns it on at the o
 alone and with `--wifi`, since each open starts on Wi-Fi; the start row reads `mobile_data_always_on` as the phone has it.
 
 ```bash
-python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-s.jsonl --cells S --pairs 10 --series dbts_b1-q8-g8 --wifi
+python3 lab/phone/viewer_cells.py --package $BROWSER --origin lab=https://$LAB_HOST --out rows-s.jsonl --cells S --pairs 10 --series dbts_b1-q8-g8 --wifi
 ```
 
 Each row adds `switches` (each command's seconds after the steps' start, when it was issued and when it returned) and the step's `startMs`
@@ -199,7 +209,7 @@ page's rule: valid and void opens by reason, *nearby*'s verdict from 10 valid, *
 loss. The run stops once each arm has 10 valid opens.
 
 ```bash
-python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-o.jsonl --cells O --pairs 14 --series dbts_b1-q8-g8 --seed 20261224-owed --most-mb 650 --wifi
+python3 lab/phone/viewer_cells.py --package $BROWSER --origin lab=https://$LAB_HOST --out rows-o.jsonl --cells O --pairs 14 --series dbts_b1-q8-g8 --seed 20261224-owed --most-mb 650 --wifi
 ```
 
 ### Cell C: the server's congestion controller
@@ -211,7 +221,7 @@ opens every server once, and each block of six pairs opens them in each of their
 shuffled by `--seed`. C runs alone and warms up with its own open, one a server (the dev image has no WebSocket).
 
 ```bash
-python3 lab/phone/viewer_cells.py --origin bbr=https://$LAB_HOST:4434 --origin cubic-restart=https://$LAB_HOST:4435 \
+python3 lab/phone/viewer_cells.py --package $BROWSER --origin bbr=https://$LAB_HOST:4434 --origin cubic-restart=https://$LAB_HOST:4435 \
   --origin bbr-bound=https://$LAB_HOST:4436 --out rows-c.jsonl --cells C --pairs 12 --series dbts_a1 [--wifi]
 python3 lab/phone/controllers.py rows-c.jsonl --path bbr=bbr.jsonl --path cubic-restart=cubic-restart.jsonl --path bbr-bound=bbr-bound.jsonl [--offset S]
 ```

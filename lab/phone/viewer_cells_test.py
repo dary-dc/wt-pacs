@@ -264,19 +264,20 @@ class Rows(unittest.TestCase):
         self.assertAlmostEqual(m["PSS samples: longest gap, s"], 2.0)
 
     def test_the_phone_sums_chromes_renderers_and_no_other_apps(self):
-        """Run on a `ps` listing holding Chrome's renderer, its GPU process and another app's WebView renderer, the
-        phone's command reads only Chrome's renderer."""
+        """Run on a `ps` listing holding Chrome's renderer, its GPU process, another channel's renderer and another app's
+        WebView renderer, the phone's command reads only the named browser's renderer."""
         bin_ = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, bin_)
         listing = ("  PID NAME\n 101 com.android.chrome\n 102 com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
                    " 103 com.android.chrome:privileged_process0\n 104 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n"
-                   " 105 com.example.app:sandboxed_process0\n")
+                   " 105 com.example.app:sandboxed_process0\n 106 com.chrome.beta:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0\n")
         for name, body in (("ps", f"cat <<'EOF'\n{listing}EOF"), ("dumpsys", 'echo "TOTAL PSS: $2"')):
             with open(os.path.join(bin_, name), "w") as f:
                 f.write(f"#!/bin/sh\n{body}\n")
             os.chmod(os.path.join(bin_, name), 0o755)
-        out = subprocess.run(["sh", "-c", v.RENDERERS_PSS_SH], capture_output=True, text=True, env={"PATH": f"{bin_}:/usr/bin:/bin"}).stdout
-        self.assertEqual(v.total_pss_kib(out), 102)
+        for package, pid in (("com.android.chrome", 102), ("com.chrome.beta", 106)):
+            out = subprocess.run(["sh", "-c", v.renderers_pss_sh(package)], capture_output=True, text=True, env={"PATH": f"{bin_}:/usr/bin:/bin"}).stdout
+            self.assertEqual(v.total_pss_kib(out), pid)
 
     def test_wire_counts_the_opens_own_bytes(self):
         rows = [{"kind": "open", "report": {"view": {"bytes": 3e6}}}, {"kind": "open", "failure": "x"}, {"kind": "start"}]
@@ -957,6 +958,24 @@ class PageScripts(unittest.TestCase):
         got = json.loads(r.stdout)
         self.assertEqual((got["left"], got["choice"], got["saved"]), (0, False, 0))
         self.assertEqual((got["fill"]["made"], got["report"]["made"]), (1, 2))
+
+
+class PhoneByPackage(unittest.TestCase):
+    def test_the_intent_the_version_the_renderers_memory_and_the_forward_go_to_the_named_package_only(self):
+        """The person's own Chrome holds the plain DevTools socket and the channel under test the pid's: `Phone` attaches to
+        the named channel and no adb call it makes names the other one."""
+        import devtools_test as dt
+        d = dt.Device(self, {"chrome_devtools_remote": dt.STABLE, "chrome_devtools_remote_222": dt.BETA},
+                      {dt.STABLE: "111", dt.BETA: "222"})
+        phone = v.Phone(d.adb, d.port, dt.BETA)
+        phone.open("https://example.test/viewer")
+        phone.version()
+        phone.pss()
+        self.assertEqual(v.devtools.answering_package(d.port), dt.BETA)
+        calls = [" ".join(c) for c in d.calls()]
+        self.assertFalse([c for c in calls if dt.STABLE in c or c.endswith("localabstract:chrome_devtools_remote")])
+        for needed in ("android.intent.action.VIEW", "dumpsys package", "sandboxed_process"):
+            self.assertTrue(any(needed in c and dt.BETA in c for c in calls), needed)
 
 
 if __name__ == "__main__":
