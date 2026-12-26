@@ -79,7 +79,7 @@ slot the same way, reads into it (sync access handles take shared views, §4) an
   downloader has terminated it. A double free would paint another frame silently, after the check: the store compares
   the slot's take count before and after each read (two `Atomics.load`), and drops and re-asks on a change.
 
-**Recommendation: (c).** It is the only candidate that bounds a fill by construction on V8, where M2 failed, and
+**Recommendation: (c).** *Closed 2026-12-26:* out by the owner's rule that frame memory follows the device, never a constant; reuse, if ever needed, takes the hand-back of *Reusing a let-go frame's buffer* below. It is the only candidate that bounds a fill by construction on V8, where M2 failed, and
 on the other engines by a number we choose instead of a growth factor. Its cost is the slot table and the rules
 above, on the decoders' output and in the store. **What would turn it over:** (a′) meeting the same rule on
 Chromium and Firefox in the protocol below: then the collector's slack is small enough in practice, and (a′) needs no
@@ -677,6 +677,142 @@ view's hold set the pace, not the host.
      interleaved, on both engines, with this section's memory bar, its amended fill bar, and exactness by both checks.
      M5 measured the lab's stand-in view, not the core.
 
+## Reusing a let-go frame's buffer (2026-12-26)
+
+**Status:** theory and a reading of sources; nothing built, nothing run. Written 2026-12-26 from the measurement on
+`claude/copies-socket-to-screen` (`docs/app/evidence/copies-socket-to-screen.md`, PR 931, run at `922998be9`: one
+ubuntu-24.04 runner, headless Chromium 141 on SwiftShader, `dbts_a1`, 5 rounds, 280 frames; ratios only, never a
+phone's). There, the decoder's fresh frame buffer (`frameBuffer` in `client/decode/frame-buffer.js`, called by
+`htj2k.js:71` and `av1-frame.js:34`) cost 1.205 ms a 4.08 MB frame over a copy into a kept buffer, 11.4 % of the
+10.553 ms decode (*measured*). Since then the owner ruled that decoded frames' memory follows the device's free memory
+and our own use, never a constant: a ring of a fixed size, (b) or (c) above, is out. The question here: when would
+reusing the buffer of a frame already let go help a reader?
+
+### 1. What the 11.4 % is
+
+*Sources, read 2026-12-26 at Chromium tag 141.0.7390.0, WebKit tag WebKit-7626.1.17.10.8, man-pages:*
+
+* Chromium gives V8 its array buffers from gin's allocator, zeroed: `partition_alloc::AllocFlags::kZeroFill |
+  partition_alloc::AllocFlags::kReturnNull` (`gin/array_buffer.cc:38-42`).
+* PartitionAlloc buckets nothing above about 1 MiB: "The largest bucketed order is 20, storing nearly 1 MiB (983040
+  bytes precisely)" (`partition_alloc/bucket_lookup.h:171-172`). Above it the allocation is a mapping of its own,
+  `PartitionDirectMap(root, flags, raw_size, slot_span_alignment)`, after which "Memory from PageAllocator is always
+  zeroed" and `*is_already_zeroed = true` (`partition_bucket.cc:1306-1312`), so the `memset(object, 0, usable_size)`
+  is skipped (`partition_root.h:2239-2240`). On Linux the mapping is `mmap` with `MAP_ANONYMOUS | MAP_PRIVATE`
+  (`page_allocator_internals_posix.h:79,101`), whose "contents are initialized to zero" (mmap(2), `MAP_ANONYMOUS`).
+  When the last slot of a direct mapping is freed it is unmapped: `PartitionDirectUnmap(this)`
+  (`partition_page.cc:204-207`).
+* WebKit allocates a zeroed array buffer through `Gigacage::tryZeroedMalloc(Gigacage::Primitive, allocationSize)`
+  (`Source/JavaScriptCore/runtime/ArrayBuffer.cpp:205-206`). Whether a 4–17 MB request there is a fresh mapping or
+  heap memory zeroed by the allocator was not traced.
+
+*Theory, from those lines:* on Chromium every frame buffer over 983 040 bytes (every fixture's but `usb_cine`'s
+262 KB) is a new mapping, about 1 000 pages for `dbts_a1`'s frame. The decoder's copy into it touches each page for
+the first time, and each first touch is a fault in which the kernel zeroes a page; the mapping is undone when the
+collector frees the buffer, in the view worker that holds it, not on the decode's wait. So the 11.4 % is mostly the
+kernel's faults and zeroing, plus the mapping call; the split was not measured. 0.30 ms a MB on that runner
+(*derived*) is about what zeroing and faulting a page in costs, which is consistent and proves nothing more.
+
+* **A reused buffer removes** the mapping, the faults and zeroing, the unmapping, and the collector's share: a frame let
+  go stops being garbage the collector must find before its memory returns.
+* **It only moves, or cannot touch,** the memory of a frame that is kept. A frame held needs its own pages whoever
+  hands them out; a ring carved up front, as (c), takes the same faults at each slot's first use. So reuse can act
+  only on the frames that replace frames let go.
+
+### 2. When it can help a reader
+
+A buffer can be reused only once its frame has left the store (`client/view/store.js:64`, the farthest from the
+current frame past the budget). The budget today is 256 MiB of whole frames (`memoryWindow`,
+`client/view/controller.js:81`); the fill decodes at most that many (`#decode = Math.min(decode, budget)`).
+
+| fixture | frames | a decoded frame | the series | held at 256 MiB |
+| --- | --: | --: | --: | --: |
+| `usb_cine` | 64 | 0.26 MB | 17 MB | all |
+| `dbts_a1` | 56 | 4.08 MB | 228 MB | all (65 fit) |
+| `dbts_c1` | 69 | 4.91 MB | 339 MB | 54 |
+| `dbts_b1` | 50 | 17.04 MB | 852 MB | 15 |
+
+*Derived* from the sizes in `docs/av1/snr-preview.md` (1142×1785, 976×2513, 2560×3328, two bytes a sample) and
+`docs/av1/groups.md` (512×512, one byte). What a gesture would gain is scaled from the runner's ratios onto the phone's
+*predicted* HTJ2K decode, 18–25 ms (`dbts_a1`), 22–31 (`dbts_c1`) and 78–109 (`dbts_b1`) a decoder at three decoders
+([`exact-decode-and-frame-memory-on-a-phone.md`](exact-decode-and-frame-memory-on-a-phone.md) §1, *theory*, not run).
+Per frame, the runner spent on the wait 1.385 × the decode with the fresh buffer and 1.271 × without it (the copy out,
+the cache's copy, the check and its copies, the rows of PR 931's second-clause table; *derived*). Every number in this
+table is *derived* on *theory*: the phone's share of the fresh buffer is assumed to be the runner's, which nothing
+measures. The lines a reader sees by: 25 slices a second for a scroll ([`scroll-rate-and-skipping.md`](scroll-rate-and-skipping.md),
+IHE's "at least 25 frames per second" and the one measured rate, 25–30), and 100 ms where a response stops feeling
+instant (`../design.md` §Decided).
+
+| gesture | frames let go? | what sets the pace | today → with reuse, on a phone | seen? |
+| --- | --- | --- | --- | --- |
+| the opening fill | no: every frame decoded is kept, up to the window | the link: `dbts_a1`'s exact series is 5.3 s at 103 Mbit/s and 1.8 s at 309 ([`../../transport/link-conditions.md`](../../transport/link-conditions.md) p50 and p90, cellular), against a decode floor of 0.47–0.65 s | unchanged: no buffer to reuse | no, on every fixture |
+| scroll inside the window | no decode | the paint | unchanged | no |
+| scroll past the window, first pass | yes, one a step | the link: `dbts_b1`'s 2.15 MB a coded frame is 167 ms at 103 Mbit/s, 56 ms at 309, against 36–50 ms of decode a frame (three decoders) | unchanged: the decoder waits on bytes | no |
+| scroll past the window over frames already here (the disk cache, or *wider* and *whole series*' keep) | yes, one a step | the decode | `dbts_b1`: 20–28 → 22–30 slices a second; `dbts_c1`: 70–99 → 76–107; `dbts_a1` and `usb_cine` never let a frame go | `dbts_b1` only, and only if today's rate falls in the ~2 slices a second below 25 that reuse lifts over it; elsewhere both sides of 25 alike |
+| a jump to a frame not held, its bytes here | yes, one | one decode | `dbts_b1`: 108–151 → 99–139 ms; `dbts_c1`: 31–43 → 28–39 | no: `dbts_b1` over 100 ms either way but at the range's lowest edge, `dbts_c1` under it either way |
+| the next series of the same frame size | the whole last series, at teardown | the link at first open; the decode when reopened from the disk | a reopened `dbts_a1`: about 40–55 ms off a 0.5–0.7 s decode-bound fill, and only if the decoders outlived the series | no: under 100 ms, and a hand-back across series is more code |
+
+So in theory one gesture could show it: scrolling a `dbts_b1`-sized series (17 MB frames, a window of 15) past its
+window, over frames already on the device, on a phone. There reuse would raise the scroll by about 9 % (12.4 ms of
+151 a decoder at the slow end), and a reader would notice only if that carried the scroll over 25 slices a second;
+the predicted band is 20–28 and reuse crosses the line in about a quarter of it. Every input to that is *theory*: the
+phone's decode is predicted, its fresh-buffer share assumed. On the three smaller fixtures nothing a reader does shows
+it. Apart from what a reader sees: where frames are let go, reuse saves the phone about a tenth of its decoding work
+(battery), and keeps a scroll's memory at the window and one frame a decoder, where today the let-go frames wait for
+the collector. That memory is C9's question ([`exact-decode-and-frame-memory-on-a-phone.md`](exact-decode-and-frame-memory-on-a-phone.md)),
+pre-registered and not run; this page does not answer it.
+
+### 3. The least code that reuses, against (c) and against nothing
+
+*Theory, from the client at `claude/release-v0` 2c2fc1849; not built.*
+
+* **The hand-back.** The store, evicting a frame, posts its buffer, transferred, back on the port the decoder sent it
+  on; the decoder keeps at most one spare; `frameBuffer(bytes)` takes the spare when its `byteLength` is `bytes` and
+  allocates otherwise. The budget decides how many buffers exist: the store's frames, plus at most one a decoder,
+  which is what a decoder holds while it decodes today. About fifteen lines over `frame-buffer.js`, `decoder.js`,
+  `store.js` and `view-worker.js`, and three tests (a let-go buffer is reused, a size mismatch allocates, the frame
+  last painted is never handed back), each mutated. HTJ2K and dav1d only: WebCodecs' read takes no `frameBuffer`,
+  and the lab's `pixels: "shared"` branch would need (c)'s table and is left alone.
+* **What stops a buffer being written while it is used.** A transfer detaches the sender's buffer, so once handed
+  back, the view worker can no longer read it: a stale read finds the buffer empty and the upload fails; it never paints
+  another frame's pixels. The paint uploads synchronously before its first `await` (`client/paint/paint-worker.js:243-262`),
+  and the texture keeps the picture, so a frame painted and then let go is safe to hand back; the rule is only never
+  the frame on screen. The exactness check runs in the decoder before the post (`decoder.js:65-67`), on a buffer
+  the decoder alone holds. Nothing decoded goes to disk: the cache keeps coded bytes (`client/transport/cache.js`).
+* **When the budget shrinks** (it follows the device once the owner's rule is built), the store lets several frames go
+  at once; each decoder keeps one and the rest go to the collector, as every let-go frame does today. Reuse never
+  holds memory the store gave up.
+* **Against (c).** (c) needs a slot table, `Atomics` take counts, a dry ring's wait and a re-carve for a second frame
+  size, and fixes the memory by construction, which the owner's rule now forbids. The hand-back needs none of those:
+  no decoder ever waits (no spare, a fresh buffer), and the race (c) guards with take counts is excluded by the transfer.
+* **Against doing nothing.** No code. The cost is the one gesture above, on the largest frames, if the phone shares
+  the runner's ratio.
+
+### Verdict, and what would reopen it
+
+**No change proposed** (*theory*, scope: the four fixtures, the 256 MiB window, the phone's predicted decode, the
+runner's ratio). By the brief's rule, a gain a reader would not see in a common gesture earns no change, and none is
+shown: the opening fill, every scroll inside the window, every first pass and every jump are untouched, and the one
+decode-bound scroll on `dbts_b1` crosses 25 slices a second only in part of a predicted band. **The ring of frame slots
+is closed**: (b) and (c) are out by the owner's rule, and the hand-back above is the form reuse would take.
+
+*What would reopen it*, one cell on a phone, not queued here (nothing in this queue runs on a phone): PR 931's two
+worker arms, `copy-out` and `copy-kept` (`claude/copies-socket-to-screen:lab/copies-socket-to-screen/`, at `922998be9`), at
+`dbts_b1`'s 17 MB frame in the phone's Chrome, beside the cached `dbts_b1` decode the phone protocol already times.
+If the fresh buffer is over a tenth of that decode and the decode puts the scroll within a tenth of 25 slices a
+second, a fix row for the hand-back follows; otherwise this stays closed.
+
+**In plain words, for the owner.** Every time the phone decodes a picture it asks for brand-new memory, and on the
+test machine that costs about an eighth of the decoding. Reusing the memory of a picture already thrown away would
+save it, but only when a picture is thrown away, and in most of what a reader does none is: a series that fits in
+memory is opened and kept whole, and while pictures arrive over the network the network, not the decoding, sets the
+pace. The one place it could matter is scrolling back and forth through a very large tomosynthesis series, whose
+pictures are 17 MB each, on a phone, after it is already on the device: there the scroll might run about 9 % faster,
+which a reader would notice only if it is right at the edge of smooth. That rests on predictions, not phone
+measurements, so I propose no change and close the ring of memory slots. If a phone sitting ever has a spare
+minute, one small measurement of that cost on the phone would settle it; the change it would lead to is about fifteen
+lines.
+
 ## Options, and what each costs
 
 | option | changes | costs | switch later |
@@ -684,7 +820,7 @@ view's hold set the pace, not the host.
 | **packed file per series** (choice 3) | one handle, quota failure up front, no index | eviction by series only; one tab per series writes | a format change inside OPFS: drop the cache, refill |
 | file per frame (§8.3) | per-frame eviction, several writers | a handle opened per access; quota failure mid-fill | the same |
 | window by distance, `Map` (choice 2) | memory bounded by a constant | depends on collection; one constant for every device | the constant is configuration |
-| slot ring (choice 2) | memory fixed by construction | the decoders' hand-off changes | structural |
+| slot ring (choice 2; *closed 2026-12-26*, a constant the owner ruled out: *Reusing a let-go frame's buffer*) | memory fixed by construction | the decoders' hand-off changes | structural |
 | the engine's limit, LRU to fit, by series (choice 5; *corrected 2026-10-27*, was "own LRU budget by series: the browser never evicts us") | multi-GB studies held up to each engine's quota; fit tested by `truncate` | the browser may still clear the origin unless persisted | configuration |
 | ~~a budget of our own (fixed, or a fraction of `estimate()`)~~ *cut 2026-10-28* (`claude/opfs-multigb` 07ffd873): the row above's choice 5 weighs and rejects it, so it is not a second option | a margin we choose | refuses multi-GB studies or never binds; `estimate()` means three things | configuration |
 | without OPFS: drop and re-ask | the tab survives | a second decode of a dropped frame | configuration |

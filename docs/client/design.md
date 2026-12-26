@@ -36,7 +36,7 @@ pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal, the label and 
 of coded frames, in the downloader, on by default (2026-12-01). Pixels cross in a transferred `ArrayBuffer` by default
 since 2026-12-03 (`pixels: "shared"` is the lab's old arm, [`evidence/navigation-memory.md`](evidence/navigation-memory.md) §7).
 The cine runs on the view worker's own timer (`client/view/clock.js`), its one tick source: `raf`, `channel` and `wait`
-were deleted 2026-12-22, unrun since 2026-11-19 (last at `b1c7a996f`), and the page's posted ticks 2026-12-25. Not built: M5's ring of frame slots, proposed for the owner and in no setting of the client; its status:
+were deleted 2026-12-22, unrun since 2026-11-19 (last at `b1c7a996f`), and the page's posted ticks 2026-12-25. Not built: M5's ring of frame slots, closed 2026-12-26 (a constant the owner ruled out; reusing a let-go frame's buffer shows in no common gesture by theory, [`frame-memory-ownership.md`](evidence/frame-memory-ownership.md) *Reusing a let-go frame's buffer*); its earlier status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
 
@@ -80,7 +80,7 @@ they start with `../`.
 | The view worker's shape: frames never return to the main thread; VOI part of paint; paint first; the store never decides a paint and alone asks the downloader | 2026-10-28 | [`view-worker-design.md`](evidence/view-worker-design.md) §Target |
 | A switch keeps the paint's textures while the frame's size and format hold, and its window table while its key (the window, photometric, rescale, the frame's bits, sign, components and depth cut) holds: 1 table and 3 textures a session (built on `claude/paint-reuse`, not merged) | 2026-12-22 | [`paint-reuse.md`](evidence/paint-reuse.md) |
 | The red team's revision: an ordered want, versioned frames, credits (*not built*: no count of dispatched unacked frames; a decoder takes at most two at a time, `perDecoder`, freed at its `done`), writes off thread, one `failed {scope, reason}`, eviction only over budget | 2026-10-29 | [`view-worker-design.md`](evidence/view-worker-design.md) §Review: the red team |
-| The ring of slots is a merge candidate once its mechanism is understood | 2026-10-30 | [`frame-memory-ownership.md`](evidence/frame-memory-ownership.md) *How the ring works* |
+| The ring of slots is a merge candidate once its mechanism is understood (*closed 2026-12-26*: frame memory follows the device, never a constant, the owner; no reuse proposed, by theory) | 2026-10-30 | [`frame-memory-ownership.md`](evidence/frame-memory-ownership.md) *How the ring works* |
 | Build the core architecture with the simple cine only, on one branch; every option a setting defaulting to today | 2026-10-30 | [`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md) §The core, assembled |
 | `?view=page` stays the default: the view worker's first frame is later by ≥ 16.7 ms in five decided cells; *the rule* (*superseded 2026-12-01*: one view, the view worker, row below) | 2026-10-30 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §7; [`view-worker-start.md`](evidence/view-worker-start.md) |
 | Optimise for Chromium first; Firefox is a later goal | 2026-10-31 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) |
@@ -227,8 +227,8 @@ only ([`cache-options.md`](evidence/cache-options.md)): OPFS as built, decoded s
 2026-10-10 rule was lifted 2026-11-30 and coded bytes in OPFS decided and built 2026-12-01 (§Decided, this page); what
 stays open is decoded frames per device. *Decides:* a phone's cold read
 and check of one decoded frame, measured against its decode. *So far:* no cache writer arm passed on either engine
-([`cache-io-thread.md`](evidence/cache-io-thread.md)); the ring of slots qualifies on both under the amended bar, its
-build waiting for review ([`frame-memory-ownership.md`](evidence/frame-memory-ownership.md)); per-engine limits in
+([`cache-io-thread.md`](evidence/cache-io-thread.md)); the ring of slots qualified on both under the amended bar, and is closed
+2026-12-26 ([`frame-memory-ownership.md`](evidence/frame-memory-ownership.md)); per-engine limits in
 [`cache-in-opfs.md`](evidence/cache-in-opfs.md). The empirical choice between OPFS sync, OPFS async, IndexedDB
 and Cache Storage (`claude/cache-plan:docs/client/evidence/cache-plan.md`): four lab arms built and reviewed through a
 third fix round (the owner's yes, 2026-11-16), run 2026-11-18/19 and judged (§9, §10 there): no arm passes on either
