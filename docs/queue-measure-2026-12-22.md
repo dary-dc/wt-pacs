@@ -50,7 +50,9 @@ Starter woken: 2026-12-26 17:56 UTC (a push that changes this line starts the re
 | WHICH-TOOLKITS-RUN-OUR-PAGE-FIX-REVIEW | 12-26 18:30 | WHICH-TOOLKITS-RUN-OUR-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | WEBF-RUNS-THE-PAGE (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 12-26: WebF, its own HTML and CSS on Flutter, against the page's ten asks) | 12-26 17:45 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/webf-runs-the-page.md` on `claude/webf-runs-the-page` from `claude/which-toolkits-run-our-page`, a draft PR into `claude/app-docs-gather`; theory, nothing run | 12-28 20:00 |
 | WEBF-RUNS-THE-PAGE-REVIEW | 12-26 17:45 | WEBF-RUNS-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 04:00 |
-| WEBF-RUNS-THE-PAGE-TRIAL (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 12-26: the viewer's page in WebF, no web view) | 12-26 17:45 | WEBF-RUNS-THE-PAGE-REVIEW done | `lab/shells/webf-page` and a Results section on `claude/webf-runs-the-page`, its PR updated; CI on a new workflow, emulator and simulator, behaviour only | 12-29 18:00 |
+| WEBF-RUNS-THE-PAGE-FIX (appended by WEBF-RUNS-THE-PAGE-REVIEW, 12-26: B1 the first throw, B2 three files counted; m1–m6) | 12-26 18:30 | — | `claude/webf-runs-the-page`, a commit on PR 1013; read, nothing run | 12-28 12:00 |
+| WEBF-RUNS-THE-PAGE-FIX-REVIEW | 12-26 18:30 | WEBF-RUNS-THE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
+| WEBF-RUNS-THE-PAGE-TRIAL (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 12-26: the viewer's page in WebF, no web view) | 12-26 17:45 | WEBF-RUNS-THE-PAGE-REVIEW done, WEBF-RUNS-THE-PAGE-FIX-REVIEW done (the review's B1 corrects case 1) | `lab/shells/webf-page` and a Results section on `claude/webf-runs-the-page`, its PR updated; CI on a new workflow, emulator and simulator, behaviour only | 12-29 18:00 |
 | WEBF-RUNS-THE-PAGE-TRIAL-REVIEW | 12-26 17:45 | WEBF-RUNS-THE-PAGE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | REACT-NATIVE-RUNS-THE-PAGE (the app-routes session, 12-26: React Native running the page's browser side itself, no web view) | 12-26 17:20 | — | `docs/app/evidence/react-native-runs-the-page.md` on `claude/react-native-runs-the-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-28 04:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-REVIEW | 12-26 17:20 | REACT-NATIVE-RUNS-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
@@ -12408,6 +12410,14 @@ Blind, §Reviews: each finding's fix opened at its source; nothing else of the p
 ### WEBF-RUNS-THE-PAGE-REVIEW (2026-12-26)
 
 Blind, §Reviews: every cell read again at the tag cited; the licence quoted in full where it decides; the count of `client/` lines that run recomputed.
+
+### WEBF-RUNS-THE-PAGE-FIX (appended by WEBF-RUNS-THE-PAGE-REVIEW, 2026-12-26)
+
+*Plan.* From `docs/queue/WEBF-RUNS-THE-PAGE-REVIEW/findings.md`. Decided: the page's text only, on its branch, corrected in place as `docs/adr/disk-access.md` §2 corrects (the claim, what refutes it, the corrected claim). Simplest first: (1) B1: the first throw is `new Worker` at `viewer.js:59` (`view/view.js:25`), not `crypto` at :96: §The answer, §4's *fails* row, §5 case 1 and the plain prose. (2) B2: `viewer/dial-link.js`, `viewer/list.js`, `viewer/strip.js` moved to *fails* (`URL.canParse`, `replaceChildren`, `insertCell` absent from both binaries' strings), the counts recomputed at one named client commit, two §5 cases added (those names' presence; the study list drawn or refused). (3) m1 to m6 as written. Rules out: any other cell changed without a source read at 0.24.27. Checked by: each changed cell's name searched again in both binaries; the sums recomputed from `by-file.md` or `scan.py` at the commit named; `scripts/check_links.py` clean; the line doc's size step on the target. A session that wrote neither the page (UGs7d5iZ) nor its review (1Di9Ky8s).
+
+### WEBF-RUNS-THE-PAGE-FIX-REVIEW (2026-12-26)
+
+Blind, §Reviews: B1 and B2 read again in the viewer's source and both binaries; the counts recomputed; m1 to m6 closed or said why not; nothing else of the page changed.
 
 ### WEBF-RUNS-THE-PAGE-TRIAL (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 2026-12-26)
 
