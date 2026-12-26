@@ -1,6 +1,7 @@
 //! Everything a session writes — frames and refusals — through one owner per transport; the
 //! codestream handed to quinn whole and uncopied. `docs/adr/disk-access.md`.
 
+use crate::transport::planner::ASKS_AHEAD;
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
 #[cfg(feature = "lab-levers")]
@@ -47,6 +48,8 @@ pub(crate) enum QuicSend {
 #[derive(Default)]
 pub(crate) struct Media {
     acks: JoinSet<()>,
+    /// Beside an exact file, asks' writes until acknowledged: at most `ASKS_AHEAD`, counted apart from fills' `acks`.
+    ask_writes: JoinSet<()>,
     fills: u32,
     asks: u32,
     /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
@@ -117,9 +120,10 @@ impl Link {
     /// However the session ended: the frames' streams get their grace, a WebSocket its close.
     pub(crate) async fn finish(&mut self) {
         match self {
-            Self::Quic { media: Media { acks, .. }, .. } => {
+            Self::Quic { media: Media { acks, ask_writes, .. }, .. } => {
                 let _ = tokio::time::timeout(Duration::from_secs(2), async {
                     while acks.join_next().await.is_some() {}
+                    while ask_writes.join_next().await.is_some() {}
                 })
                 .await;
             }
@@ -148,12 +152,16 @@ impl Media {
         let _ = uni.quic().set_priority(priority);
         // Beside an exact file an ask's write leaves the loop, so the next ask's stream opens while this one waits for room.
         if ask && self.exact_from.is_some() {
-            self.acks.spawn(async move {
+            while self.ask_writes.len() >= ASKS_AHEAD {
+                self.ask_writes.join_next().await;
+            }
+            self.ask_writes.spawn(async move {
                 if let Ok(None) = write_frame(uni.quic(), head, body).await {
                     let _ = uni.quic().finish();
                     let _ = uni.quic().stopped().await;
                 }
             });
+            while self.ask_writes.try_join_next().is_some() {}
             while self.acks.try_join_next().is_some() {}
             return Ok(());
         }

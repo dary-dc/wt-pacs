@@ -2670,7 +2670,6 @@ mod tests {
     /// asks the exact entries over and over; the server holds no more than `ASKS_AHEAD` of them read and unsent,
     /// rather than reading one more frame into memory for each ask.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    #[ignore = "defect: beside an exact file every exact ask's frame is read and held in a spawned write, without bound"]
     async fn exact_frames_read_and_unsent_are_bounded() {
         let fx = Fixture::new(4);
         let (port, server) = serving(fx.paired(4)).await;
@@ -2696,6 +2695,60 @@ mod tests {
         }
         assert!(held > 0, "no exact frame was written: the test bounded nothing");
         assert!(held as usize <= ASKS_AHEAD, "{held} of {asks} exact frames read and held unsent, past {ASKS_AHEAD}");
+        server.abort();
+    }
+
+    /// **An exact ask waits for no fill's acknowledgement**: with a whole fill written and none of it acknowledged (the
+    /// server's datagrams dropped), an exact ask's stream is still opened and written; asks' writes are bounded apart
+    /// from fills' acknowledgements.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_exact_ask_is_not_held_behind_fills_unacknowledged() {
+        let (frames, exact) = (16u32, 16u32);
+        let fx = Fixture::new(frames);
+        let (port, server) = serving(fx.paired(4)).await;
+
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+        let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
+        let mut until_written = async |frame: u32, ask: bool| {
+            let seen = async { while written.recv().await.expect("watched") != (frame, ask) {} };
+            tokio::time::timeout(Duration::from_secs(3), seen).await.is_ok()
+        };
+        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let darkened = dark.clone();
+        let relaying = tokio::spawn(async move {
+            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+            let mut client = None;
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+                            front.send_to(&down[..n], to).await.ok();
+                        }
+                    }
+                }
+            }
+        });
+
+        let mut config = pinned(fx.cert_hash);
+        let mut transport = wtransport::quinn::TransportConfig::default();
+        transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
+        config.quic_config_mut().transport_config(Arc::new(transport));
+        let connection = client(config).connect(format!("https://{relay}/{PAIRED}")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+        dark.store(true, std::sync::atomic::Ordering::Relaxed);
+        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
+        assert!(until_written(frames - 1, false).await, "the fill was not written: the test held nothing behind it");
+        assert!(frames as usize > ASKS_AHEAD, "fewer fills unacknowledged than asks ahead: the test bounds nothing");
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: exact }).await.expect("exact ask");
+        assert!(until_written(exact, true).await, "the exact ask waited behind {frames} fills unacknowledged");
+        relaying.abort();
         server.abort();
     }
 
