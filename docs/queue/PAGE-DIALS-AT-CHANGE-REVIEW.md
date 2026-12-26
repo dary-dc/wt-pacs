@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 10:08 UTC
-heartbeat: 2026-12-26 10:10 UTC
+heartbeat: 2026-12-26 10:12 UTC
 by: gUJNkQtE
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checks, in order: (1) the removed `networkChange` option and the lab page's `cha
 
 ## Resume
 
+2026-12-26 10:12 UTC: Checks 1-5 done (callers left in switches_dry.sh/README; mutants fail; §6 pushed 20:52 before run 21:01; rows recompute exactly; jump= is native-gain-android's). Scratch merge onto release-v0 2c2fc1849: 4 conflicts; recycle()/startRecycle left with no caller. Next: gate on the merged tree, findings, done.
 2026-12-26 10:10 UTC: Checks 1-2 done: switches_dry.sh default arms and session-survival/README.md still pass change=redial (now silently ignored); unit tests pass, mutants M1-M4 fail. Next: pre-registration times, recompute rows, scratch merge + gate.
 2026-12-26 10:08 UTC: claimed. Next: the brief.
 
