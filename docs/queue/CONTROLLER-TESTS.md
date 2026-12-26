@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 04:43 UTC
-heartbeat: 2026-12-26 04:43 UTC
+heartbeat: 2026-12-26 04:52 UTC
 by: cQC941uD
-outputs: (none yet)
+outputs: claude/controller-tests 9de6bb596
 
 ## Plan
 
@@ -14,6 +14,7 @@ Output: `claude/controller-tests` from `claude/release-v0`, `docs/transport/evid
 
 ## Resume
 
+2026-12-26 04:52 UTC: 04:52 protocol pushed at 9de6bb596 on claude/controller-tests; next: series build (scripts/demo-series.sh demo-series dbts_b1), a pilot, then the counted run (lab/controller-tests/run.mjs head)
 2026-12-26 04:43 UTC: claimed. Next: the brief.
 
 ## Result
