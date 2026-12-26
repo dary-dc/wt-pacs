@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 03:52 UTC
-heartbeat: 2026-12-26 03:52 UTC
+heartbeat: 2026-12-26 03:57 UTC
 by: QSTD4FBj
-outputs: (none yet)
+outputs: claude/controller-candidate 8cce97b97
 
 ## Plan
 Decided by CONTROLLER-DECISION §5 (page.md): `cubic-restart` + skip the cut on a loss that met no queue (RFC 9406's q*), unless the round's loss exceeds 2 %. No upstream or fork implements it (none cited by the page), so it is written by us; Cubic paces at its window in quinn, so no pacer.
@@ -14,6 +14,7 @@ Count the lines carried; quinn upgrade cost read from the trait's diff 0.11 → 
 
 ## Resume
 
+2026-12-26 03:57 UTC: 04:15 UTC: claude/controller-candidate 8cce97b97: bounded_classify.rs + 12 mutations (log in scratch, to land in the evidence). Next: relay check with lab/scripts/link_impair.py, then evidence + docs + draft PR
 2026-12-26 03:52 UTC: claimed. Next: the brief.
 
 ## Result
