@@ -67,6 +67,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SITTING-B1-READING-REVIEW | 12-25 22:20 | SITTING-B1-READING done | blind, §Reviews | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26) | 12-26 01:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
+| UNDER-PAGE-PHONE-KIT-FIX (appended by UNDER-PAGE-PHONE-KIT-REVIEW, 12-26: B1 the commands need a checkout, B2 the page arm's stop event unproven, B3 the refresh read after the steps, M1 the part rule) | 12-26 11:15 | UNDER-PAGE-PHONE-KIT-REVIEW done | on `claude/under-page-phone-kit`, PR 961 updated; §The phone amended before any counted row | 12-29 12:00 |
+| UNDER-PAGE-PHONE-KIT-FIX-REVIEW | 12-26 11:15 | UNDER-PAGE-PHONE-KIT-FIX done | blind, §Reviews; not merged | 12-30 12:00 |
 | RECEIVER-OVERRUN-SENDS-REVIEW | 12-25 23:30 | RECEIVER-OVERRUN-SENDS done | blind, §Reviews; ends "ready to merge: branch, commit" or its fix rows | 12-29 23:00 |
 | COMPUTER-RECEIVE-COST-FIX-REVIEW | 12-26 03:45 | COMPUTER-RECEIVE-COST-FIX done | blind, §Reviews; PR 922, not merged | 12-29 23:00 |
 | WIRELESS-COMPUTER-QUIC-FIX-REVIEW | 12-25 21:00 | WIRELESS-COMPUTER-QUIC-FIX done | blind, §Reviews; PR 898, not merged | 12-28 20:00 |
@@ -9691,6 +9693,14 @@ The trial of the paint under our page (`docs/native/evidence/paint-under-page.md
 ### UNDER-PAGE-PHONE-KIT-REVIEW
 
 As §Reviews; also follow the phone commands word by word from an empty folder, and check that the two arms' times start and stop at the same events.
+
+### UNDER-PAGE-PHONE-KIT-FIX
+
+*Plan.* From `docs/queue/UNDER-PAGE-PHONE-KIT-REVIEW/findings.md` on this branch; nothing runs on a phone. Simplest first: (B1) `kit.sh` puts `phone.py` in the kit with its digest in `SHA256SUMS`; the commands become `python3 -I kit/phone.py kit out <part>`. (B2) the page arm's step read from its first and from its last present, the verdict given under each, P or Q claimed only where both agree; if a timed visit that writes neither the hidden slider nor the number presents once a step on the emulator, count exactly one present a step in both arms instead, void otherwise, and drop the two-present rule. (B3) the refresh period read inside the swipe (a `dumpsys SurfaceFlinger --latency` between two moves of the same `adb shell` command) and used for the verdict; the owner's display setting named in the commands. (M1) `table()` groups by part and leaves out a part with more than 2 void visits, reported; m1 and m2 as the findings word them. Each change mutated once where a test can see it. §The phone amended and pushed before any counted row; one rehearsal on the emulator in CI **from an empty folder** holding only the kit artifact, every command as written. What it removes: the reliance on a checkout on the driving machine, and the two-present rule if (b) holds.
+
+### UNDER-PAGE-PHONE-KIT-FIX-REVIEW
+
+Blind, §Reviews: B1-B3 and M1 closed as the findings ask, the commands followed from an empty folder, the rehearsal's table recomputed from its rows, the trial's mutants still killed, nothing else changed.
 
 ### SERVER-WRITE-AHEAD-MODEL (the coordinating session, 2026-12-25)
 
