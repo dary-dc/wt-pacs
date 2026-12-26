@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 18:36 UTC
-heartbeat: 2026-12-26 20:22 UTC
+heartbeat: 2026-12-26 20:50 UTC
 by: fqS4jncs
 outputs: claude/list-opening-redials ee72bcbd3
 
 ## Resume
 
+2026-12-26 20:50 UTC: Counted run: set 1 near its end (mutants re-dial at both links, the repair none so far); set 2 (W 80 visits) follows. Same next steps.
 2026-12-26 20:22 UTC: Counted run: set 1 past 100 of 160, rows pushed; same next steps.
 2026-12-26 19:43 UTC: Counted run: 53 of set 1's 160 visits pushed; one second dial so far, in R-before (the mutant) at r40, none with the repair. Test drafted uncommitted in server.rs (under_ranked_frames_the_session_is_answered_first), compiled after the run. Same next steps.
 2026-12-26 19:12 UTC: Counted run going (about 48 s a visit: set 1 to about 21:10, set 2 to about 22:15 UTC); rows pushed as they land. Resume: if /tmp/claude-0/counted.sh died, rerun the set with FIRST=<next round> into the same OUT; then results §4 of docs/design/evidence/list-opening-redials.md, server test + mutation, gate, line doc, draft PR into claude/list-bounded.
