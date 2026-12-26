@@ -79,3 +79,43 @@ each begin (`QUEUED=1`). Arms A4, B, LR in `lab/order.mjs`'s order; r150 SMALL; 
 `taskset -c 0-2` so that Chromium is off the relay's core (the first suspicion for the 23 of 120 visits the relay's
 lateness rule voided); a voided visit is reported, not counted. *What decides:* whichever of H1–H3 puts 599's time
 where the stamps are; the read rank of L and LR stands if 599 is sent once only after every frame begun before it.
+
+### Results (measured, 2026-12-26)
+
+Rig at `76acc8122` (the stamps), fixture and host as above; A4, B, LR, 8 rounds interleaved, r150 SMALL, the rig under
+`taskset -c 0-2`. Rows [`small-jump-stamps.jsonl`](../../../lab/want-message/rows/small-jump-stamps.jsonl), table by
+[`jump_line.py`](../../../lab/want-message/jump_line.py). **0 of 24 visits voided** by the relay's lateness rule
+(23 of 120 in §9's set, Chromium then free to run on the relay's core): with Chromium off that core the cell is inside
+the host's edge (relay lateness p99 0.3–0.4 ms against the rule's 1 ms).
+
+Medians, ms after the gesture, frame 599:
+
+| arm | wait | begun | written | last byte sent once | acked | read by the page | quinn's unsent at the begin | frames begun before it sent once after its write | overtaken | packets the relay dropped meanwhile |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A4 | 862 | 206 | 206 | 216 | 934 | 858 | 2.11 MB | 0 | 44 | 310 |
+| B | 874 | 221 | 221 | 268 | 945 | 869 | 1.29 MB | 0 | 20 | 584 |
+| LR | 1 172 | 191 | 191 | 1 063 | 1 242 | 1 168 | 1.28 MB | 26 | 0 | 636 |
+
+LR's wait (1 172 against §9's 1 185) and A4's (862 against 794) are §9's again; B ties A4 here (874; 938 in §9).
+Every frame of the 24 visits (`jump_line.py --wire`): a frame whose time on the wire met no drop
+burst was read 89–97 ms after its last byte left quinn (p10–p90, A4 and B); one that met one, p10 140–162 ms and
+for A4 and B a median past 0.89 s (some read only from a later copy, the frames written twice).
+
+**Which line was wrong** (each from the table):
+
+* **H1 refuted.** The acknowledgement comes 74–76 ms after the page's read, one way: the page reads on arrival.
+* **H3 refuted.** The stream opens as it is begun, and an ask's last byte leaves quinn 10–50 ms after its write.
+* **The loss, not more in flight: the term the line lacked.** A4's and B's frame leaves quinn at once and reaches the
+  page 600–640 ms later, against 92 ms for a frame that meets no drop: its packets land in the relay's tail-drop
+  bursts (310–580 packets dropped while it is in flight; 4–10 % of a visit's packets are lost) and wait for loss
+  recovery, about one to three round trips. That is under `bbr-bound`, whose cwnd reads 1.0–1.3 MB, 3 to 3.5 times
+  the path's 0.39 MB, against a 170-packet queue: the controller's overrun, the same in every arm.
+* **The rank, as read.** LR's frame waits 872 ms in quinn behind 26 frames begun before it and sent first, and
+  overtakes none; its priority sits 26–71 ranks under the newest want's top. Once sent it is read in 105 ms: it
+  leaves after the drop bursts.
+* **The begin** is 190–220 ms after the gesture in every arm, 115–145 ms past the one way: **not explained**, and
+  common to the three arms, so not the list's.
+
+So the list's 1.36 × over today here (1.49 × in §9) is the rank's: LR's head ranked under the frames its want raised.
+Today's 862 ms is the loss's: about 550 ms of it is loss recovery under `bbr-bound` that a frame sent on a quiet queue
+does not pay.

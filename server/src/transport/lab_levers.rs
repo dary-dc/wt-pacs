@@ -230,7 +230,9 @@ impl RankedStream for crate::transport::link::QuicSend {
     }
 }
 
-/// A want's priorities: `RANKS_PER_WANT` a want, its frames in the order begun; every stream of a newer want above.
+/// A want's priorities: `RANKS_PER_WANT` a want, each frame at its place in the want's order; every stream of a newer
+/// want above. A frame begun or raised later than one placed after it still ranks above it:
+/// docs/design/evidence/list-small-jump.md §1.
 const RANKS_PER_WANT: i32 = 1024;
 
 /// Lab only, `--rank-by-want`: the newest want's rank, and the begun frames' streams until acknowledged whole or reset.
@@ -245,7 +247,8 @@ impl<S> Clone for WantRanks<S> {
 
 struct Ranks<S> {
     wants: i32,
-    begun_in_want: i32,
+    place: HashMap<u32, i32>,
+    unplaced: i32,
     last_begun: Option<u32>,
     begun: HashMap<u32, Begun<S>>,
     open: Option<OpenFrames>,
@@ -260,7 +263,7 @@ struct Begun<S> {
 
 impl<S: RankedStream> WantRanks<S> {
     pub(crate) fn new(open: Option<OpenFrames>, reset_unwanted: bool) -> Self {
-        let ranks = Ranks { wants: 0, begun_in_want: 0, last_begun: None, begun: HashMap::new(), open, reset_unwanted };
+        let ranks = Ranks { wants: 0, place: HashMap::new(), unplaced: 0, last_begun: None, begun: HashMap::new(), open, reset_unwanted };
         Self(Arc::new(Mutex::new(ranks)))
     }
 
@@ -269,7 +272,8 @@ impl<S: RankedStream> WantRanks<S> {
     pub(crate) fn new_want(&self, names: &[u32]) {
         let mut r = self.0.lock().unwrap();
         r.wants += 1;
-        r.begun_in_want = 0;
+        r.place = names.iter().enumerate().map(|(k, &f)| (f, i32::try_from(k).unwrap_or(i32::MAX))).collect();
+        r.unplaced = 0;
         tracing::info!(want = r.wants, head = names.first(), "new want ranked");
         r.raise(names);
         if r.reset_unwanted {
@@ -298,7 +302,7 @@ impl<S: RankedStream> WantRanks<S> {
     pub(crate) fn begin(&self, frame: u32) -> i32 {
         let mut r = self.0.lock().unwrap();
         r.last_begun = Some(frame);
-        r.take()
+        r.take(frame)
     }
 
     /// The lowest priority of the newest want.
@@ -344,10 +348,16 @@ impl<S: RankedStream> Ranks<S> {
         self.wants.saturating_mul(RANKS_PER_WANT) - (RANKS_PER_WANT - 1)
     }
 
-    fn take(&mut self) -> i32 {
-        let k = self.begun_in_want.min(RANKS_PER_WANT - 1);
-        self.begun_in_want += 1;
-        self.wants.saturating_mul(RANKS_PER_WANT) - k
+    /// `frame`'s rank in the newest want: its place there, or, not named, below every named frame.
+    fn take(&mut self, frame: u32) -> i32 {
+        let k = match self.place.get(&frame) {
+            Some(&k) => k,
+            None => {
+                self.unplaced += 1;
+                (self.place.len() as i32).saturating_add(self.unplaced - 1)
+            }
+        };
+        self.wants.saturating_mul(RANKS_PER_WANT) - k.min(RANKS_PER_WANT - 1)
     }
 
     fn raise(&mut self, names: &[u32]) {
@@ -355,7 +365,7 @@ impl<S: RankedStream> Ranks<S> {
         for &frame in names {
             if self.begun.get(&frame).is_some_and(|b| b.priority < floor) {
                 tracing::info!(frame, "begun frame raised to the newest want");
-                let priority = self.take();
+                let priority = self.take(frame);
                 let begun = self.begun.get_mut(&frame).unwrap();
                 begun.priority = priority;
                 begun.stream.set_priority(priority);
@@ -493,10 +503,11 @@ mod tests {
         assert_eq!(ranks.newest(), c - (RANKS_PER_WANT - 1));
     }
 
-    /// A new want raises a begun frame it names, in the want's order, above the frames it begins after; a begun frame
-    /// it does not name keeps its rank, paused. Mutant: no raise (frame 1 stays under the new want).
+    /// A new want ranks each frame at its place in the want: a begun frame it names is raised to its place, and a frame
+    /// begun after the raise but placed before it ranks above it; a begun frame it does not name keeps its rank, paused.
+    /// Mutant: ranks taken in the order raised and begun (the jumped head under every frame raised, list-small-jump.md).
     #[test]
-    fn a_begun_frame_the_new_want_names_is_raised_and_the_rest_paused() {
+    fn a_new_want_ranks_its_frames_by_their_place_and_pauses_the_rest() {
         let ranks = WantRanks::<Fake>::new(None, false);
         ranks.new_want(&[0, 1]);
         let (zero, one) = (begun(&ranks, 0, 50), begun(&ranks, 1, 50));
@@ -504,7 +515,7 @@ mod tests {
         ranks.new_want(&[5, 1]);
         let five = ranks.begin(5);
         let raised = one.0.lock().unwrap().0;
-        assert!(raised >= ranks.newest() && raised > five, "raised {raised}, new {five}");
+        assert!(raised >= ranks.newest() && five > raised, "raised {raised}, head {five}");
         assert_eq!(zero.0.lock().unwrap().0, 0, "a paused frame's priority is not set again");
         assert!(paused < ranks.newest());
         assert!(!zero.0.lock().unwrap().2 && !one.0.lock().unwrap().2, "nothing is reset without --reset-unwanted");

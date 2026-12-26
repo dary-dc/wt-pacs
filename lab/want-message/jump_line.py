@@ -1,11 +1,12 @@
 """The jumped frame's line of time, each arm: docs/design/evidence/list-small-jump.md §2.
 
-  python3 lab/want-message/jump_line.py rows.jsonl [--frame 599] [--visits]
+  python3 lab/want-message/jump_line.py rows.jsonl [--frame 599] [--visits] [--wire]
 
 ms after the gesture, medians over the counted visits (not void, no error): begun, opened, written, sent once, acked
 (the server's stamps), read (the page's last byte), shown; then what was ahead of it: frames begun before it whose
 last byte was sent once after it was written (`sent ahead`), frames it overtook, the relay's queued bytes at its begin,
-the packets the relay dropped between its write and its read.
+the packets the relay dropped between its write and its read. `--wire`: every frame's last byte sent once to its read,
+split by whether a drop burst met its time on the wire.
 """
 import json
 import statistics
@@ -51,10 +52,34 @@ def line(row, frame):
     }
 
 
+def wire(rows):
+    split = {}
+    for r in rows:
+        if r.get("void") or r.get("error") or not r.get("steps"):
+            continue
+        written, sent = {}, {}
+        for t, kind, i, *_ in r["stamps"]:
+            {"w": written, "s": sent}.get(kind, {}).setdefault(i, t)
+        read = {}
+        for f in r["landed"]:
+            if f["lastByte"]:
+                read.setdefault(f["i"], f["lastByte"])
+        for i, t in sent.items():
+            if i in read:
+                met = any(first <= t + 5 and last >= written.get(i, t) - 5 for first, last, _, _ in r["drops"])
+                split.setdefault((r["link"], r["arm"], met), []).append(read[i] - t)
+    print("link arm met-a-drop n p10 p50 p90")
+    for key, v in sorted(split.items()):
+        v.sort()
+        print(*key, len(v), *(v[int(p * (len(v) - 1))] for p in (0.1, 0.5, 0.9)))
+
+
 def main():
     args = sys.argv[1:]
     frame = int(args[args.index("--frame") + 1]) if "--frame" in args else 599
     rows = [json.loads(l) for l in open(args[0]) if l.strip()]
+    if "--wire" in args:
+        return wire(rows)
     by = {}
     voided = {}
     for r in rows:

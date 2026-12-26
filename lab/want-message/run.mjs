@@ -65,6 +65,8 @@ const ARMS = {
   "L-bbr": () => [{ wantOnWire: "lessArriving" }, "open-cwnd"],
   R: (link) => [{ askDepth: dMin(link), uncountPastAsks: true }, "rank"],
   LR: () => [{ wantOnWire: true }, "open-bound-cwnd-rank"],
+  // LR on the binary at BEFORE_BIN, beside LR on this tree's: docs/design/evidence/list-small-jump.md §3.
+  "LR-before": () => [{ wantOnWire: true }, "open-bound-cwnd-rank-before"],
   // The gestures' trial (docs/design/evidence/list-every-gesture.md §10): what ships as built, and three lists on LR's server.
   S: () => [{}, ""],
   W: () => [{ wantOnWire: true }, "open-bound-cwnd-rank"],
@@ -114,7 +116,7 @@ const ready = (c, re) => new Promise((ok, no) => {
 const cert = JSON.parse(readFileSync(path.join(BASE, "client/dev-transport.json"))).cert_sha256;
 writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: "https://127.0.0.1:5433/", cert_sha256: cert }));
 // One server for today's window, one a link for the arms with `+`, one that skips open frames, one under `bbr-bound`: the same binary.
-const SERVERS = { "": 4433, open: 4439, bound: 4440, "open-bound": 4441, "bound-cwnd": 4442, "open-bound-cwnd": 4443, "open-cwnd": 4444, rank: 4445, "open-bound-cwnd-rank": 4446, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
+const SERVERS = { "": 4433, open: 4439, bound: 4440, "open-bound": 4441, "bound-cwnd": 4442, "open-bound-cwnd": 4443, "open-cwnd": 4444, rank: 4445, "open-bound-cwnd-rank": 4446, "open-bound-cwnd-rank-before": 4447, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
 const LEVERS = {
   open: ["--want-skips-open"], bound: ["--congestion", "bbr-bound"], "open-bound": ["--want-skips-open", "--congestion", "bbr-bound"],
   "bound-cwnd": ["--congestion", "bbr-bound", "--begin-under-cwnd"], "open-bound-cwnd": ["--want-skips-open", "--congestion", "bbr-bound", "--begin-under-cwnd"],
@@ -122,12 +124,13 @@ const LEVERS = {
   rank: ["--congestion", "bbr-bound", "--rank-by-want"],
   "open-bound-cwnd-rank": ["--want-skips-open", "--congestion", "bbr-bound", "--begin-under-cwnd", "--rank-by-want", "--reset-unwanted"],
 };
+LEVERS["open-bound-cwnd-rank-before"] = LEVERS["open-bound-cwnd-rank"];
 const KEYS = new Set(UNITS.map((a) => ARMS[a](LINKS_ASKED[0])[1]).concat(UNITS.flatMap((a) => LINKS_ASKED.map((l) => ARMS[a](l)[1]))));
 const serverLog = (key) => path.join(RUN, `server${key && "-" + key}.log`);
 const servers = Object.entries(SERVERS).filter(([key]) => KEYS.has(key)).map(([key, port]) => {
   writeFileSync(serverLog(key), "");
   const lever = LEVERS[key] ?? (key ? ["--send-window-bytes", String(WINDOW[key])] : []);
-  return run("taskset", ["-c", CPU, path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
+  return run("taskset", ["-c", CPU, key.endsWith("-before") ? env.BEFORE_BIN : path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
     "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "info,series_server::transport::link=debug" });
 });
 const host = run("taskset", ["-c", CPU, "python3", "server/dev-server.py", "--port", "8765", "--metadata", path.join(DIR, "metadata.json"),
