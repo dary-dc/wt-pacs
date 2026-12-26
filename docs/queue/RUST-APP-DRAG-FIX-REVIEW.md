@@ -4,6 +4,15 @@ heartbeat: 2026-12-26 00:51 UTC
 by: Ec9FnaZL
 outputs: (none yet)
 
+## Plan
+
+Blind review of `claude/rust-app-drag-fix` `0b64eec69` (PR 948) against B1 and FLICK-REVIEW M1.
+1. Read the diff (run.sh's one read, lib.rs's save on a changed layout, verdict.mjs's arms check) for the simpler form and anything outside the brief.
+2. Recompute the fix's claims from its committed rows (all 60 arms on the slider; open's 52/66 px arms cut; failures).
+3. Rerun the four visits from this review's own seed (REVIEW_SEED=8317) on `claude/rust-app-drag-fix-review`.
+4. Mutants redone: lib.rs's `dirty` put back with the new runner (expect open-three's arms off or a timeout, the verdict red), on `claude/rust-app-drag-fix-review-mutant`; the arms check offline on the old wait's rows.
+5. End "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-26 00:51 UTC: claimed. Next: the brief.
