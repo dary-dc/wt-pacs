@@ -1,0 +1,13 @@
+{"try": 0, "round": 0, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 20082, "usual": 1002, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 1, "round": 0, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 2, "round": 0, "variant": "release", "cycle": "read", "void": null, "failed": null, "wait": 20119, "usual": 1002, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 3, "round": 0, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 20320, "usual": 257, "redials": 1, "moves": null, "sent_per_needed": null}
+{"try": 4, "round": 1, "variant": "release", "cycle": "fill", "void": null, "failed": "not done in 120 s", "wait": null}
+{"try": 5, "round": 1, "variant": "fix", "cycle": "fill", "void": null, "failed": null, "wait": 17956, "usual": 259, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 6, "round": 1, "variant": "fix", "cycle": "read", "void": null, "failed": null, "wait": 16674, "usual": 1003, "redials": 2, "moves": null, "sent_per_needed": null}
+{"try": 7, "round": 1, "variant": "release", "cycle": "read", "void": null, "failed": "24 of 40 frames whole", "wait": null}
+{"cycle": "read", "variant": "release", "tries": 2, "failed": 1, "why": ["24 of 40 frames whole"], "wait_median": 20119, "wait_range": [20119, 20119]}
+{"cycle": "read", "variant": "fix", "tries": 2, "failed": 0, "why": [], "wait_median": 18378.0, "wait_range": [16674, 20082]}
+{"cycle": "fill", "variant": "release", "tries": 2, "failed": 2, "why": ["not done in 120 s"], "wait_median": null, "wait_range": null}
+{"cycle": "fill", "variant": "fix", "tries": 2, "failed": 0, "why": [], "wait_median": 19138.0, "wait_range": [17956, 20320]}
+{"verdict": "the fix ends every try", "fix_failed": 0, "fix_tries": 4}
