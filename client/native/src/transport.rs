@@ -229,20 +229,26 @@ pub(crate) mod tests {
 
     /// The server on `series`, on a loopback port, with a fresh certificate; its URL and pin.
     pub(crate) async fn serve(dir: &Path, series: &Path) -> (String, [u8; 32]) {
+        let (port, hash) = certify(dir).await;
+        tokio::spawn(series_server::run_server(config(dir, series, port), std::future::pending()));
+        (format!("https://127.0.0.1:{port}/"), hash)
+    }
+
+    /// A fresh certificate in `dir` and a free loopback port; the port and the pin.
+    async fn certify(dir: &Path) -> (u16, [u8; 32]) {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
         let identity = wtransport::Identity::self_signed(["localhost", "127.0.0.1"]).expect("certificate");
-        let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
-        identity.certificate_chain().store_pemfile(&cert).await.expect("cert.pem");
-        identity.private_key().store_secret_pemfile(&key).await.expect("key.pem");
+        identity.certificate_chain().store_pemfile(dir.join("cert.pem")).await.expect("cert.pem");
+        identity.private_key().store_secret_pemfile(dir.join("key.pem")).await.expect("key.pem");
         let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).expect("free port").port();
-        let [cert, key] = [cert, key].map(|p| p.display().to_string());
+        (port, *identity.certificate_chain().as_slice()[0].hash().as_ref())
+    }
+
+    fn config(dir: &Path, series: &Path, port: u16) -> series_server::ServeConfig {
+        let [cert, key] = ["cert.pem", "key.pem"].map(|name| dir.join(name).display().to_string());
         let series = series.display().to_string();
         let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1", "--raw-quic"];
-        let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key]].concat();
-        let config = Server::parse_from(args).serve;
-        tokio::spawn(series_server::run_server(config, std::future::pending()));
-        let hash = *identity.certificate_chain().as_slice()[0].hash().as_ref();
-        (format!("https://127.0.0.1:{port}/"), hash)
+        Server::parse_from([&args[..], &["--cert-pem", &cert, "--key-pem", &key]].concat()).serve
     }
 
     pub(crate) fn temp_dir(name: &str) -> PathBuf {
@@ -359,6 +365,46 @@ pub(crate) mod tests {
         for (index, body) in &native {
             assert_eq!(body, &bundle[*index as usize], "frame {index} is not the bundle's");
         }
+    }
+
+    /// **A restarted server ends the session its predecessor held.** The server dies sending nothing (its runtime
+    /// dropped, as when its close is lost) and starts again on the same port and key file; the session it held ends at
+    /// the client's next ask within 5 s, not at the 30 s idle timeout. `docs/transport/evidence/server-restart.md`.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_restarted_server_resets_its_predecessors_session() {
+        let dir = temp_dir("restart");
+        let (port, hash) = certify(&dir).await;
+        let url = format!("https://127.0.0.1:{port}/");
+        let (kill, killed) = tokio::sync::oneshot::channel::<()>();
+        let first = std::thread::spawn({
+            let config = config(&dir, Path::new(FIXTURE), port);
+            move || {
+                let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("runtime");
+                runtime.block_on(async {
+                    tokio::select! {
+                        _ = series_server::run_server(config, std::future::pending()) => {}
+                        _ = killed => {}
+                    }
+                });
+            }
+        });
+        let windows = Windows::default();
+        let mut held = until_up(|| dial(&url, hash, &windows)).await;
+        held.fill(0, 0).await.expect("fill");
+        next_frame(&mut held).await;
+
+        kill.send(()).expect("the first server is running");
+        tokio::task::spawn_blocking(move || first.join()).await.expect("join").expect("the first server panicked");
+        tokio::spawn(series_server::run_server(config(&dir, Path::new(FIXTURE), port), std::future::pending()));
+        until_up(|| dial(&url, hash, &windows)).await.close();
+
+        let asked = std::time::Instant::now();
+        held.ask(1).await.expect("ask");
+        let ended = tokio::time::timeout(Duration::from_secs(5), async { while let Some(Ok(_)) = held.next().await {} }).await;
+        std::fs::remove_dir_all(&dir).ok();
+        assert!(ended.is_ok(), "the held session outlived the restart by {:?}", asked.elapsed());
+        let reason = held.connection.close_reason();
+        assert!(matches!(reason, Some(quinn::ConnectionError::Reset)), "ended as {reason:?}");
     }
 
     /// A client offering an ALPN the server does not is refused in the handshake with
