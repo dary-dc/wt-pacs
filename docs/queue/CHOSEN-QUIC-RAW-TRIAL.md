@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 19:56 UTC
+heartbeat: 2026-12-26 20:15 UTC
 by: i7Qujw5Y
-outputs: claude/chosen-quic-raw cffbe4e05, PR 1018
+outputs: claude/chosen-quic-raw 312227c30, PR 1018
 
 ## Resume
 
+2026-12-26 20:15 UTC: 2026-12-26 20:15 UTC: run 52000444565 Android (counted): fill and asks 56/56 exact x3, the leaf the server's; wrong-cert and product-cert refused x3 each (unknown_ca, 0x130); change: migrate_source 0 to a socket bound to cellular, rest carried on one connection, server saw two source ports. Rows at 312227c30. iOS probes still running. Next: iOS artifact, Results.
 2026-12-26 19:56 UTC: 2026-12-26 19:56 UTC: run 51996103093 iOS (counted): 9 visits; every handshake opened with the leaf = the server's, wrong pin refused 3/3 (server: alert 46), but 0 frames: the asks ride stream 4 (extract() also gives 4) and the server reads stream 0. Android: boring-sys needed rustfmt (97a12f378). 374d013ae adds 4 iOS probes for stream 0 (protocol amended first); run 52000444565 in progress (52000259777 cancelled). Raw rows committed (cffbe4e05). Next: wait run 52000444565, artifacts, Results.
 2026-12-26 19:35 UTC: 2026-12-26 19:35 UTC: 418905c48 (bindgen on the NDK's libclang; built locally with NDK r30; APK assembled locally) -> run 51997957854; run 51996103093's iOS job still to run (0bf8dd51a, stream-0 fix). Raw rows of run 51992028755 iOS committed. Next: wait both runs, artifacts, Results.
 2026-12-26 19:20 UTC: 2026-12-26 19:20 UTC: run 51992028755 (cancelled at its iOS visits): iOS handshake opens, pin checked, wrong pin refused (server: alert 46), but the asks rode stream 4 (the multiplex group holds stream 0; the server reads the first bidi) so no frame; Android native lib now builds locally with NDK r30. 0bf8dd51a pushed; run 51996103093 in progress. Next: wait (watch.sh), artifacts, raw rows, Results.
