@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 17:13 UTC
-heartbeat: 2026-12-26 18:11 UTC
+heartbeat: 2026-12-26 18:21 UTC
 by: HDB4Agsp
 outputs: claude/iphone-paint-corrected 583a5a434
 
 ## Resume
 
+2026-12-26 18:21 UTC: 583a5a434: counted run 51984312184 still in visits (~45 min); waiting up to the job's 150 min
 2026-12-26 18:11 UTC: 583a5a434: counted run 51984312184 still in visits (~30 min in); waiting
 2026-12-26 17:52 UTC: 583a5a434: counted run 51984312184 in its visits step; waiting. Next: §3 results from artifact iphone-paint-ios, rows committed under docs/app/evidence/page-paint-on-iphone/, PR, done
 2026-12-26 17:42 UTC: 583a5a434: counted run 51984312184 started (51983094253 stopped before any visit: app-session.js not built in 796's tree, patch drops the copy). Gate lab,native green here (product part needs the WASM pkg, not buildable here). Next: §3 results, PR, done
