@@ -56,3 +56,38 @@ Release: JUMPS-THAT-WAIT-FIX-REVIEW and ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-R
 * order: `claude/order-claims-check` 65e9177d2 (936), `claude/order-claims-write-ahead` f7602318a (937); into `claude/list-bounded`: `claude/list-every-gesture` f3e08467f (951).
 * app and lab: `claude/reconnect-keeps-dead-wifi` 099f0482b (945); `claude/rust-app-drag-fix` 0b64eec69 (948); into `claude/viewer-scroll-hold-fix`: `claude/worker-port-wait-ios` 253304e95 (952), `claude/viewer-scroll-frames-ios` 1b8a235f6 (957).
 * not `claude/ring-fewer-notices` (940): one review passed it, the other found the blocker above.
+
+## 2026-12-26 06:50 UTC
+
+**Ended since 03:45** (44 rows; the lab's links and machines, no phone):
+
+The controller:
+* CONTROLLER-RELEASE-DEFAULT, two fixes, reviews: PR 959 makes `cubic-restart` the default, CI green. What gets worse: behind an 800 ms queue a jump 2.6 to 3.7× `bbr`'s and the fill after it 1.5 to 1.7× (derived from relay rows).
+* CONTROLLER-DECISION-FIX, review: that cost and `bbr`'s lead in 8 of 12 random-loss readings are now on the decision's page; the recommendation stands.
+* CONTROLLER-TESTS, fix, reviews: on recorded links behind 100 ms queues Cubic's jump is 1.00 to 1.13× `bbr`'s and `bbr` sends 1.07 to 1.73× its bytes; behind 725 ms the jump is 1.69 to 2.24×; at 1 % random loss `bbr` fills at least 7.6× faster (measured; the machine stops near 41 Mbit/s).
+* CONTROLLER-CANDIDATE-IN-LAB, fix, reviews: the candidate fills 2.0× faster than `cubic-restart` at 0.1 % loss, 1.14× at 1 %; its one prediction registered before the run, for 1 %, is refuted (measured, one 20 Mbit/s relay).
+* REORDERING-ON-QUINN, fix, reviews: leave the thresholds; at ±10 ms of jitter `bbr` fills 2.67× slower, and no source shows readers' links do that (measured, relay).
+* LINKS-FROM-RECORDINGS, fix, reviews: LTE recordings replay exactly, 5G ones do not on this machine; a 5G/LTE change makes a sharp fall about 2.5× likelier (measured, 16 driving logs).
+* RECEIVER-OVERRUN-SENDS: to Chrome on a fast loopback `bbr` sends 1.95× the need, `bbr-bound` 1.04×, Cubic 1.00× (measured, one runner); its review is ready.
+* PHONE-SITTING-C-RESTATED, fix, reviews: about an hour, 1.4 GB, Cubic alone (nothing run). SITTING-C-TOOLS, review: one blocker, bytes in flight counted low; its fix runs.
+
+The app and the native transport:
+* ASKED-FRAME-STEPS, fix, reviews: the 30 ms steps come from the server's `bbr` overrunning the Rust client; under `bbr-bound` 38 to 44 ms fall to 14 (measured, emulator).
+* RUST-CLIENT-DRAIN: the Rust client loses 4.4× Chromium's packets and neither client change mends it (measured, emulator, loopback); its review is ready.
+* RING-FEWER-NOTICES-FIX, review: the lost wake is mended (contract tests, no time).
+* IPHONE-MEMORY-DOORS-FIX, review: the data channel passed a held main thread 10 of 10 (measured, iOS 26 simulators); iOS 27 gives nothing, cause unknown.
+* PAGE-WHOLE-IN-BACKGROUND: on Android the local socket outlives 600 s away, the server's connection does not outlive 60 s (measured, emulator); on iOS the app must reopen its socket (sources only).
+* UNDER-PAGE-PHONE-KIT: the kit is built, never run on arm64; its review is ready.
+* RAW-QUIC-NAMES-SERIES, review: an app can name its series over WebTransport with no server change (read, theory); one blocker, a dead link; its fix is ready.
+
+**Appended:** CONTROLLER-CANDIDATE-TESTS and review: the decision's K3 was skipped while the candidate was under review, and nothing asked it again. CONTROLLER-STUDIES-GATHER and review: the study branches conflict in the transport line doc, and their minors had no row.
+**New needs and notes:** APP-PAGE-AFTER-THE-NIGHT waits for RAW-QUIC-NAMES-SERIES-FIX-REVIEW. RELEASE-GATHER-11 also takes PR 946, the port race that turned the gate red on 963 and 965.
+**Order:** as the file says; UNDER-PAGE-WHOLE-FIX-3 moved up to the fixes, three reviews up to the reviews. No newly blocked row. By heartbeat 7 rows run; about 34 are ready or due within 30 minutes. RemoteTrigger is not in this session; no row started by hand.
+**Left for a later run:** the minors of PRs 940 and 954. If PR 959 is merged, the Rust client's steps are unmeasured under `cubic-restart`: one run would tell.
+
+**Waits for the owner:** (1) merge PR 959, or keep `bbr`; `bbr-bound` is the other cure for the overrun. (2) How to replay 5G at its rate: a stronger machine, a batching relay, or slowed copies labelled so. (3) Loosen the candidate's 2 % bound or not; wait for CONTROLLER-CANDIDATE-TESTS. (4) An app over WebTransport as it is: wait for RAW-QUIC-NAMES-SERIES-FIX-REVIEW. (5) The phone runs: sitting C once its tools pass, the under-page kit once reviewed. (6) From before: may the server pause a frame it has begun?
+
+**Ready to merge, by their reviews (none merged), beside the last entry's list:**
+* into the release: `claude/controller-release-default` 50aacdd88 (959), `claude/server-test-port-pair` 4ced36228 (946); `claude/reordering-on-quinn` 7b68ddb2f (960), `claude/links-from-recordings` 0c12a0c78 (962), `claude/controller-tests` 624044379 (964), `claude/controller-candidate` 75e913092 (963, its product gate red on the port race), which CONTROLLER-STUDIES-GATHER takes.
+* into `claude/controllers-by-spec`: `claude/controller-decision` b7ebe7a2f (955, moved).
+* into `claude/app-docs-gather`: `claude/ring-fewer-notices` 483587898 (940), `claude/iphone-memory-doors` 07dbe8d9d (954).
