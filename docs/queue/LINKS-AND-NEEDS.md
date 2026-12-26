@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 01:28 UTC
-heartbeat: 2026-12-26 01:33 UTC
+heartbeat: 2026-12-26 01:36 UTC
 by: qn7anjgm
-outputs: (none yet)
+outputs: claude/links-and-needs e706ed1a5
 
 ## Plan
 Decided by the brief: theory and sources only, nothing timed; one page `docs/transport/links-and-needs.md` on `claude/links-and-needs` (from `claude/controllers-by-spec`), extending `controllers.md` §The links, `link-conditions.md`, `transport-conclusions.md` and correcting them in place, not repeating them.
@@ -15,6 +15,7 @@ Checked by: every figure carries (S)/(D)/(M)/theory, source, year, limits; a der
 
 ## Resume
 
+2026-12-26 01:36 UTC: Page pushed: claude/links-and-needs e706ed1a5 docs/transport/links-and-needs.md; next: extend link-conditions.md rows (5G handover, LTE idle timers, policer), pointers in controllers.md and design.md T1, line doc, gate, draft PR into claude/controllers-by-spec
 2026-12-26 01:33 UTC: Sources fetched and pinned in the session (Hassan 2022, Huang thesis 2013, Flach 2016, Mishra 2003, WireGuard, RFC 7661/8290/9000, plus controllers.md's pins re-matched); next: write docs/transport/links-and-needs.md on claude/links-and-needs (from claude/controllers-by-spec 4810db5c8), push, extend link-conditions.md rows
 2026-12-26 01:28 UTC: claimed. Next: the brief.
 
