@@ -36,10 +36,10 @@ for a row, watches no row, session or PR, and asks no worker to report back. The
 *From 2026-12-26 18:30 UTC; the order before it is in git.*
 
 0. **The deploy, before everything, also before running rows of item 2 are followed up:** DEPLOY-CANDIDATE, DEPLOY-LAB-HOST, DEPLOY-BY-HAND-PROOF,
-   DEPLOY-BROWSERS, DEPLOY-CANDIDATE-REVIEW, the fixes and reviews they append, DEPLOY-READY. Their briefs are not reworded. `docs/queue/DEPLOY-READY/notice.md` is written by DEPLOY-READY only.
+   DEPLOY-BROWSERS, DEPLOY-CANDIDATE-REVIEW, the fixes and reviews they append, DEPLOY-READY. Then the list for the same deploy, in the table's order: LIST-OPENING-REDIALS-CAUSE to DEPLOY-WITH-LIST. Their briefs are not reworded. `docs/queue/DEPLOY-READY/notice.md` is written by DEPLOY-READY, then by DEPLOY-WITH-LIST, and by no one else.
 1. The release: RELEASE-GATHER-13-FIX-REVIEW, RELEASE-NEXT-WHOLE, DEFECT-HUNT-SERVER-2, DEFECT-HUNT-PAGE-2, their reviews and
    the fixes these append, then TEST-GAPS-2 and OPEN-PRS-AFTER-GATHER-13. Then the list and the controller:
-   LIST-OPENING-REDIALS-CAUSE, LIST-SMALL-JUMP-CAUSE, CUBIC-ON-A-DEEP-QUEUE, LIST-UNDER-CUBIC, LIST-IN-THE-PRODUCT-BRANCH,
+   CUBIC-ON-A-DEEP-QUEUE,
    their reviews and fixes.
 2. The app's routes, beside them and not behind: one row of item 1, then one of these, in the order their session gave them.
 3. Other fixes, then other reviews, then the rest in `due.py`'s order.
