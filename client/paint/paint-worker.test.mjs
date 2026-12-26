@@ -38,9 +38,12 @@ assert.deepEqual(start(canvas(true)), { kind: "lost", reason: "the WebGL2 contex
     get: (t, k) => (k === "isContextLost" ? () => lost : k === "getParameter" ? (p) => (lost ? null : t.getParameter(p)) : (t[k] ?? answers[k] ?? (() => ({})))),
   });
   const c = { width: 1, height: 1, addEventListener: (kind, f) => (listeners[kind] = f), getContext: () => gl };
-  assert.deepEqual(start(c), { kind: "lost", reason: "the WebGL2 context was lost" });
+  let named;
+  assert.throws(() => painter.start(c, () => {}, (renderer) => (named = renderer)), { message: "the WebGL2 context was lost" });
   lost = false;
   listeners.webglcontextrestored();
+  /** A context lost at start and given back names its renderer, which the start could only name as lost. */
+  assert.equal(named, "stub", "the restored context's renderer is never named: the page keeps the loss as its renderer");
   await painter.paint({ frame: { width: 2, height: 2, bits: 8, signed: false, components: 1, samples: new Uint8Array(4) }, display: { voi: { center: 128, width: 256 } }, width: 2, height: 2, dpr: 1 });
 }
 

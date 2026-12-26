@@ -58,6 +58,10 @@ assert.equal(lastError(["frame 1: refused", loss], { i: 0 }, new Map(), 2), "fra
 assert.equal(lastError([loss, loss], { i: 0 }, new Map(), 1), loss);
 assert.equal(lastError([loss], { i: 0 }), loss);
 
+/** A paint tried while the context was lost leaves the status line once the context is back and the frame painted. */
+const paintLost = "worker: paint: the WebGL2 context was lost";
+assert.equal(lastError([loss, paintLost], { i: 0 }, new Map(), 2), undefined, "a paint failed during the loss still stands after the restore");
+
 /** The label's colour is its class, and its text says the same beside it: green the neutral *AV1 view*, blue Lossless with a check mark, red a failed check; none on a series without a pair. */
 assert.deepEqual(labelOf("optimal"), { className: "optimal", text: "AV1 view" });
 assert.deepEqual(labelOf("asking"), { className: "asking", text: "AV1 view · fetching lossless…" });

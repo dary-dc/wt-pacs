@@ -32,10 +32,10 @@ export function overlayText(about, quality, lossy) {
   return `${route} · ${kb} KB · decode ${ms} ms${series}`;
 }
 
-/** The status line's error while `shown` is painted, but a lossless check its frame passed, a lost ask its frame was shown after or a painter's loss before its restore (each at an `errors.length`); errors count frames from 1. */
+/** The status line's error while `shown` is painted, but a lossless check its frame passed, a lost ask its frame was shown after or a paint's or painter's loss before its restore (each at an `errors.length`); errors count frames from 1. */
 export const lastError = (errors, shown, errorsWhenShown = new Map(), restoredAt = 0) =>
   errors.findLast((e, k) => !(shown?.quality === "lossless" && e.startsWith(`frame ${shown.i + 1}: lossless: `)) && !(k < errorsWhenShown.get(askedAgain(e)))
-    && !(k < restoredAt && e.startsWith("worker: painter: ")));
+    && !(k < restoredAt && /^worker: paint(er)?: /.test(e)));
 const askedAgain = (e) => Number(/^frame (\d+): (?!lossless: ).*; asked again$/.exec(e)?.[1]) - 1;
 
 const VIEW = "AV1 view";
