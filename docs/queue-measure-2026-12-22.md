@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-26 17:56 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-26 18:24 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -38,6 +38,25 @@ Starter woken: 2026-12-26 17:56 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| RELEASE-GATHER-13-FIX-REVIEW | 12-26 16:50 | RELEASE-GATHER-13-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:00 |
+| RELEASE-NEXT-WHOLE (the coordinating session, 12-26: PR 999 holds 972, 975 and 994; the four and the default controller were never run as one) | 12-26 18:30 | RELEASE-GATHER-13-FIX-REVIEW done | `claude/release-next` from `claude/release-gather-13`, a draft PR into `claude/release-v0`; `docs/queue/RELEASE-NEXT-WHOLE/page.md` | 12-28 12:00 |
+| RELEASE-NEXT-WHOLE-REVIEW | 12-26 18:30 | RELEASE-NEXT-WHOLE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| LIST-OPENING-REDIALS-CAUSE (the coordinating session, 12-26: the list's loss 1, one opening in six dials twice at r40, its cause open) | 12-26 18:30 | — | `claude/list-opening-redials` from `claude/list-every-gesture`, a draft PR into `claude/list-bounded`; the cause and its smallest repair | 12-28 12:00 |
+| LIST-OPENING-REDIALS-CAUSE-REVIEW | 12-26 18:30 | LIST-OPENING-REDIALS-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| LIST-SMALL-JUMP-CAUSE (the coordinating session, 12-26: the list's loss 2, a jump on small frames 1.49 x slower at r150, its cause open) | 12-26 18:30 | — | `claude/list-small-jump` from `claude/list-every-gesture`, a draft PR into `claude/list-bounded`; the cause and its smallest repair | 12-28 12:00 |
+| LIST-SMALL-JUMP-CAUSE-REVIEW | 12-26 18:30 | LIST-SMALL-JUMP-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| LIST-UNDER-CUBIC (the coordinating session, 12-26: every number of the list ran under a controller the release will not take) | 12-26 18:30 | LIST-OPENING-REDIALS-CAUSE-REVIEW done, LIST-SMALL-JUMP-CAUSE-REVIEW done | `claude/list-under-cubic` from the branch of the last of the two causes, the other merged in; a draft PR into `claude/list-bounded` | 12-30 12:00 |
+| LIST-UNDER-CUBIC-REVIEW | 12-26 18:30 | LIST-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:00 |
+| CUBIC-ON-A-DEEP-QUEUE (the coordinating session, 12-26: the main cost of the release's next controller, on the link a phone has most) | 12-26 18:30 | — | `docs/transport/cubic-on-a-deep-queue.md` on `claude/cubic-on-a-deep-queue` from `claude/release-gather-13`, a draft PR into it; theory, nothing run | 12-28 12:00 |
+| CUBIC-ON-A-DEEP-QUEUE-REVIEW | 12-26 18:30 | CUBIC-ON-A-DEEP-QUEUE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| DEFECT-HUNT-SERVER-2 (the coordinating session, 12-26: what changed in the server, ingest and deploy since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-SERVER-2/page.md` on the ledger; failing tests on `claude/defect-hunt-server-2` from `claude/release-gather-13` | 12-28 12:00 |
+| DEFECT-HUNT-SERVER-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-SERVER-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| DEFECT-HUNT-PAGE-2 (the coordinating session, 12-26: what changed in the page since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-PAGE-2/page.md` on the ledger; failing tests on `claude/defect-hunt-page-2` from `claude/release-gather-13` | 12-28 12:00 |
+| DEFECT-HUNT-PAGE-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-PAGE-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| TEST-GAPS-2 (the coordinating session, 12-26: which of the behaviours added since 12-22 can break with the gate green) | 12-26 18:30 | DEFECT-HUNT-SERVER-2 done, DEFECT-HUNT-PAGE-2 done | `claude/test-gaps-2` from `claude/release-gather-13`, tests only, a draft PR into `claude/release-v0`; `docs/queue/TEST-GAPS-2/page.md` | 12-29 12:00 |
+| TEST-GAPS-2-REVIEW | 12-26 18:30 | TEST-GAPS-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| OPEN-PRS-AFTER-GATHER-13 (the coordinating session, 12-26: which open PRs one word can close once 999 is in) | 12-26 18:30 | RELEASE-GATHER-13-FIX-REVIEW done | `docs/queue/OPEN-PRS-AFTER-GATHER-13/table.md` on the ledger; closes nothing | 12-28 12:00 |
+| OPEN-PRS-AFTER-GATHER-13-REVIEW | 12-26 18:30 | OPEN-PRS-AFTER-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE (the app-routes session, 12-26: every page that held used our own painter; is the fault ours?) | 12-26 17:50 | — | `docs/client/evidence/safari-hold-whose-fault.md` on `claude/safari-hold-whose-fault` from `claude/safari-bitmap-handoff`, a draft PR into it; CI on macOS and iOS simulator | 12-28 04:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW | 12-26 17:50 | SAFARI-HOLD-WITHOUT-OUR-CODE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
 | SAFARI-PAINT-DOCUMENTED-WAYS (the app-routes session, 12-26: the whole public record of the hold, and every documented way to show a worker's picture) | 12-26 17:50 | — | `docs/client/evidence/safari-paint-documented-ways.md` on `claude/safari-paint-documented-ways` from `claude/safari-bitmap-handoff`, a draft PR into it; reading only | 12-28 04:00 |
@@ -101,7 +120,6 @@ Starter woken: 2026-12-26 17:56 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-13 (the remote coordinator, 12-26: six PRs reviewed after or left out of 994) | 12-26 15:45 | — | `claude/release-gather-13` from `claude/release-gather-12` `e26bc7383`, a draft PR into `claude/release-v0` | 12-30 12:00 |
 | RELEASE-GATHER-13-REVIEW | 12-26 15:45 | RELEASE-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
 | RELEASE-GATHER-13-FIX (appended by RELEASE-GATHER-13-REVIEW, 12-26: B1) | 12-26 16:50 | RELEASE-GATHER-13-REVIEW done | `claude/release-gather-13`, PR 999 updated | 12-30 20:00 |
-| RELEASE-GATHER-13-FIX-REVIEW | 12-26 16:50 | RELEASE-GATHER-13-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:00 |
 | UNDER-PAGE-WHOLE-TOGETHER-2 (the remote coordinator, 12-26: the 1 s wait between dials was reviewed on a branch that conflicts with the joined view) | 12-26 15:45 | — | `claude/under-page-whole-together`, PR 996 updated | 12-30 12:00 |
 | UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW | 12-26 15:45 | UNDER-PAGE-WHOLE-TOGETHER-2 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 20:00 |
 | VIEW-DIALS-WHILE-HIDDEN (the remote coordinator, 12-26: a view that pings each second and dials again each second has never been watched in the background) | 12-26 15:45 | UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW done | `claude/view-dials-while-hidden` from `claude/under-page-whole-together`, a draft PR into it | 12-30 20:00 |
@@ -248,7 +266,7 @@ Starter woken: 2026-12-26 17:56 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | CONTROLLER-STUDIES-GATHER (the reviewed controller and link studies on one branch, with the minors their reviews left) | 12-26 07:00 | RELEASE-GATHER-11-REVIEW done, SITTING-C-TOOLS-FIX-REVIEW done | `claude/controller-studies-gather`, a draft PR into `claude/release-v0` | 12-30 20:00 |
 | CONTROLLER-STUDIES-GATHER-REVIEW | 12-26 07:00 | CONTROLLER-STUDIES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 20:00 |
-| LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done, LIST-PROPOSAL-FIX-REVIEW done (added by LIST-PROPOSAL-REVIEW: the page "as its review leaves it") | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
+| LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-FIX-REVIEW done, LIST-OPENING-REDIALS-CAUSE-REVIEW done, LIST-SMALL-JUMP-CAUSE-REVIEW done, LIST-UNDER-CUBIC-REVIEW done (12-26: losses 1 and 2 stand until their causes are known) | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW | 12-26 03:40 | LIST-IN-THE-PRODUCT-BRANCH done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 01-02 20:00 |
 | CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
 | CONTROLLER-AND-LIST-PAGE-REVIEW | 12-26 11:30 | CONTROLLER-AND-LIST-PAGE done | blind, §Reviews | 12-26 23:00 |
@@ -1636,6 +1654,62 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 min: about 5 h before the viewer cells, checks and reruns. PHONE-SITTING-PLAN fixes the order and where it may be cut in two.
 
 ## Briefs
+
+### RELEASE-NEXT-WHOLE (the coordinating session, 2026-12-26)
+
+*Found:* by git, `claude/release-gather-13` holds gathers 11 and 12 and the controller studies, so one merge brings all four; PR 959 (the default controller, `50aacdd88`) conflicts with it in three documents only. What a reader gets from them together was never run.
+*Decides:* whether the owner takes gather 13, and PR 959 on top of it, with one word each. No loss against today: both go. A loss: it is named with the change that brings it, that change's fix row is appended, and the rest goes without it.
+*Plan.* (1) `claude/release-next`: gather 13 as its fix review left it, PR 959 merged onto it as the last commit, so that either can be taken alone; the conflicts resolved to what both pages say. CI's whole gate read green. (2) The protocol pushed before the first counted run. Arms, interleaved, seeded: the release's tip `2c2fc1849`; gather 13; `release-next`.
+The product's viewer and server, each arm's own page with its own server. Cells: the first open, a jump during the fill, a scroll at pace, the first ask after a pause of 15 s, a server restart, a reader refused; links from `docs/transport/link-conditions.md`, a phone's cellular median first, then Wi-Fi. Read: the wait at the stop, bytes sent for each byte needed, second dials, any frame lost or painted in the wrong place. The host's edge measured first; nothing claimed past it.
+(3) `page.md`, for the owner: what a reader notices, change by change, in at most a page; every default that changes, its old and new value and the flag back; what gets worse; the two words asked. A loss that comes from PR 959 is set beside that PR's own list, which already names several.
+*Checked by:* the numbers recomputed from the rows; `git merge-base --is-ancestor` shown for each PR said to be inside. Merges nothing.
+
+### LIST-OPENING-REDIALS-CAUSE (the coordinating session, 2026-12-26)
+
+*Found:* `docs/queue/LIST-PROPOSAL/page.md` §4, loss 1: at r40, 11 of 62, 4 of 36 and 8 of 36 openings gave up the first dial at the page's 5 s deadline and dialled again (first picture 8.3 to 8.6 s against 1.9 s), and 0 of 160 in the arms whose server does not order by the want. At r150, none. Opening today's way did not repair it.
+*Question, one:* why does the first dial's `ready` miss its deadline while the server pushes the opening's frames? *Leads to:* a cause with a repair: it joins the proposal; a cause in the rig (the relay, the container): the loss is withdrawn, dated; a cause in the ordering itself: the list needs another order, or is refused.
+*Plan, simplest first.* (1) Read, before any run: what a WebTransport session needs before `ready` resolves (the CONNECT stream's response, SETTINGS; the drafts and Chromium's source, quoted), at which rank each of those bytes leaves our server, and whether media streams ranked above 0 are written before them while the window is full. Say what that predicts for r40 and for r150, where nothing re-dialled: a cause that does not explain both is not the cause.
+(2) The cell again with the server's and the browser's own logs (qlog or quinn's trace, Chromium's net log), only as many visits as show it. (3) The repair in its simplest form (the session's own streams never ranked under media), and the mutant that brings the fault back; then 60 visits a link with no second dial, the proposal's own bar. Also: does the shipped server have any path to the same fault? If so its fix row and review are appended for the release.
+*Limits, to be said:* one container, a userspace relay, headless Chromium. Ends with the plain-prose explanation for the owner.
+
+### LIST-SMALL-JUMP-CAUSE (the coordinating session, 2026-12-26)
+
+*Found:* the same page, loss 2: 600 frames of 50 000 B at r150, a jump waits 1 185 ms under the list, 938 ms under the bound alone and 794 ms today. Supposed, not shown: under `bbr-bound` the window read about 3.5 times the path's need, so half a second of unsent bytes stands ahead of the jumped frame. Why the rank did not lift the frame is not explained.
+*Question, one:* where does the jumped frame wait? *Leads to:* the unsent bytes: the bound is taken from round trip times delivery rate and not from the window; the rank: what holds it is repaired; the ask's own way (the list's length on the wire, the server's walk over 600 frames): that is repaired.
+*Plan, theory first.* (1) From `docs/transport/evidence/write-ahead.md` and the code, one line of time for the jumped frame: the message up, the walk, the queue in quinn, the queue in the relay, the wire, the page; each with its predicted size under the three arms. The sum must give the three measured waits before anything is run. (2) Stamps at those places, one cell, the three arms interleaved: which line was wrong. The 23 of 120 visits the host's lateness voided are the first suspicion: move the cell inside the host's edge, or say it cannot be.
+(3) The smallest repair, predicted, then run in the same cell and at r40, where the list was 1.7 times slower than the bound alone (248 against 146 ms). A number tuned to one link is not a repair. Ends with the plain-prose explanation for the owner.
+
+### LIST-UNDER-CUBIC (the coordinating session, 2026-12-26)
+
+*Found:* every number of the list ran under `bbr-bound`; the bound reads the controller's window, and the release is to start with `cubic-restart` (PR 959, reviewed; the owner's word). `docs/queue/LIST-PROPOSAL/page.md` §5 owes the rerun.
+*Decides:* step 1 (the bound alone, today's messages) and step 3 (the list), each by the stopping tests §6 already writes; they are not rewritten here. *Plan.* With both causes' repairs in: today, the bound alone, the whole list on the server that does not raise a begun frame (the proposed one, never timed with this message); all under `cubic-restart`, interleaved. Cells: the r150 and r40 small-frame jump, BURST, RUN, FLICK, TURN-CLOCK, NORMAL, the opening (60 visits a link); one more link, a cellular queue of 725 ms, since that is where this controller queues most.
+Predictions pushed before the first counted run. If the list passes, append the WebSocket's own trial (§4, loss 7: model only) with its review; if it does not, LIST-IN-THE-PRODUCT-BRANCH's brief is amended to what did pass, or that row is ended with the reason. Each page the result changes is corrected in place. Ends with the plain-prose explanation for the owner.
+
+### CUBIC-ON-A-DEEP-QUEUE (the coordinating session, 2026-12-26)
+
+*Found:* the release's next controller is slower than today's behind the deep queue a mobile network keeps for each phone: a jump 1.69 and 2.24 times as long behind recorded 725 ms buffers (measured, relay, `controller-tests.md`), about 914 ms against 189 with an empty queue after 23 s of steady sending (derived, `controllers.md`). Phones come first, so this is the common link, not the tail.
+*Question, one:* what is the smallest change that keeps that queue short under `cubic-restart`, and costs a fill nothing? Theory and sources only. *Leads to:* one candidate with its predictions and the row that tries it in the lab; or none, with the reason, and the owner takes the controller knowing the cost.
+*Plan.* First `docs/queue/CONTROLLER-DECISION/page.md` §5, `links-and-needs.md` and `write-ahead.md`: what they already answer is cited, not worked again. Then each place where the queue can be held short, simplest first: at our server's window (a ceiling from the least round trip and the delivery rate, as BBR bounds its flight, on quinn's public trait); in the page or the native client (a receive window sized by the measured rate, as the 2012 IMC study of cellular bufferbloat did in the phone; what a browser's page can and cannot set); in the asks (fewer bytes owed at once); in the network (L4S and queue management in 5G, what operators run, sourced).
+For each: the jump and the fill on the cellular p50 and p90, Wi-Fi, a wired link, and on what refutes it (a radio whose rate rises tenfold in a second, a least round trip that is stale after a handover, an idle session); lines of code; what it does when its reading is wrong. No fixed cap on a session's rate or bytes: the owner refuses server caps, and a ceiling that follows the link must be shown to be another thing. Official sources quoted verbatim. Ends with the plain-prose explanation for the owner.
+
+### DEFECT-HUNT-SERVER-2 (the coordinating session, 2026-12-26)
+
+*Decides:* whether gather 13 goes in with a known defect. *Plan.* As DEFECT-HUNT (12-22, at `aa8e4958e`), its eleven defects and fifteen suspicions read first, so that none is found twice; say which of them still stand at `claude/release-gather-13` `f85ee6319`. Then the server, `common/`, `ingest/` and `deploy/`, what changed since first (`git diff aa8e4958e...`), then what those changes touch: admission when crowded, a session replaced by its page's next one, the restart's reset, the WebSocket's dead reader, reports kept by the server, the disk readers.
+Races and lost wake-ups, growth without a bound, an error swallowed, a session that never ends, the limits of a series; and one reading as a client that is broken or hostile: what can one address make the server hold, for how long, and does a reader behind the same address pay for it? A finding counts only with a failing test or a reproduced run; the rest is listed apart as suspicion. Tests ignored by default, so the gate stays green. No fix here: each says its smallest one, and the review appends the fix rows of the serious ones. Ends with the plain-prose explanation for the owner.
+
+### DEFECT-HUNT-PAGE-2 (the coordinating session, 2026-12-26)
+
+*Decides:* the same, for the page. *Plan.* As DEFECT-HUNT-SERVER-2, over `client/` at `f85ee6319`: its client findings of 12-22 first, then what changed since: the one downloader, dialling at a network change and for what is owed until it comes, the fallback to the WebSocket and back, the nearby window, the decoded frames' budget, the cache's copy after the picture, the refusals shown. Looked for above all: a frame painted for the wrong place or named exact when it is not, a wait with nothing that ends it, two dials at once, a wake-up lost when the page is hidden and comes back, memory that stays after a series is left.
+Read as a phone's browser runs it: suspended in the background, its workers and its cache's handles gone on return. The app's shells are not read here. A finding counts only with a failing test or a reproduced run; no fix here; the review appends the fix rows of the serious ones. Ends with the plain-prose explanation for the owner.
+
+### TEST-GAPS-2 (the coordinating session, 2026-12-26)
+
+*Decides:* which behaviour added since 12-22 can break with the gate green. *Plan.* As TEST-GAPS, whose page is read first: about 50 seeded mutants, one small change each, on the lines `git diff aa8e4958e...claude/release-gather-13` adds in `client/`, `server/src`, `common/` and `ingest/`, shared by how much a silent error would cost a reader; each run against its own suite. Every survivor reported, sorted by what a reader would suffer, the equivalent ones said so with the reason. Tests for the worst only, at most ten, each shown failing on its mutant and passing 20 times under load, since two flakes came in with this batch. What the two hunts already test is not tested again. No product change.
+
+### OPEN-PRS-AFTER-GATHER-13 (the coordinating session, 2026-12-26)
+
+*Decides:* which open PRs one word of the owner closes. *Plan.* Read OPEN-PRS-NOTHING-LOST-1 to -3's tables; do not repeat their work: carry their verdicts and check only what changed. Then every PR opened or updated since. One line each: inside gather 13 (its head an ancestor, or its own diff found there whole), replaced (by which), a study the release cites but does not hold, waiting (for whom), lab only and kept, or not adopted.
+Three lists at the end, by number, ready to paste: close now; close once 999 is merged; keep, with the next step and its owner. A study's document whose review passed and that is still only on a branch goes into the release by CLAUDE.md's rule: append one gather row for those that are cited there, the phone decode pages first, and its review. The app's PRs are listed as one line for the app routes' session, not judged. Closes, deletes and merges nothing.
 
 ### LAB-TOOLS-GATHER
 
