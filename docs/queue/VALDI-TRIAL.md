@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-26 18:33 UTC
+heartbeat: 2026-12-26 18:40 UTC
 by: Q9A4W4cf
-outputs: claude/valdi-trial, 77f46da07
+outputs: claude/valdi-trial, 98876815c
 
 ## Plan
 
@@ -19,6 +19,7 @@ If a stage's build does not stand in CI within the row: the result says what sto
 
 ## Resume
 
+2026-12-26 18:40 UTC: 2026-12-26 20:00 UTC: stage 1-2 app on claude/valdi-trial (CI run pending); stage 3 files pushed unwired, wiring patch kept in session (App.tsx onCreate: want(16) from modules/planner + FrameStore from commonjs.sh; BUILD deps //modules/planner, src/**/*.js glob; workflow runs lab/valdi-app/commonjs.sh before bazel). Next: read valdi-app run; wire stage 3.
 2026-12-26 18:33 UTC: 2026-12-26 19:35 UTC: pushed e5a6bd1b4 (protocol, docs/app/evidence/valdi-trial.md) and 77f46da07 (lab/valdi-app, core, visits, .github/workflows/valdi-app.yml) on claude/valdi-trial. Next: read the valdi-app workflow run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/valdi-trial), fix and re-push; then valdi_rust_module and a CommonJS planner module; then results.
 2026-12-26 18:18 UTC: claimed. Next: the brief.
 
