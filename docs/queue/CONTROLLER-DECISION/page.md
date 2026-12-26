@@ -16,7 +16,7 @@ and on what said; **theory** a consequence no source here measured. It reads the
 `212c61e99`, what quinn and seven stacks implement), and `server-quic-stack.md` (PR 935, `1a1f5c5be`). New here: the
 shaped-lab run posted on quinn's PR 2481 on 2026-12-09 and its linked tables, and draft-07's words on
 application-limited traffic (both now in `controllers.md` §Measured beside the specifications, on
-`claude/controller-decision` at `a00a8d076`, draft PR 955 into `claude/controllers-by-spec`).*
+`claude/controller-decision` at `b7ebe7a2f`, its reviewed tip (*corrected 2026-12-26*: was `a00a8d076`), draft PR 955 into `claude/controllers-by-spec`).*
 
 ## 1 · The question, and the owner's rule
 
@@ -97,7 +97,9 @@ it does (350–725 ms at the cellular median, D) and has no restart, so `cubic-r
 **Judged by the rule.** *Common case* (low random loss, a deep buffer, a quiet read between gestures): `cubic-restart`
 is better on the Wi-Fi pairs, the far jump behind a 100 ms queue, the bytes and the CPU, `bbr` worse by a defect in its
 code; behind an 800 ms FIFO with ranked streams `bbr` was the faster, a jump ~2.6–3.7× and the fill after it ~1.5–1.7×
-(M, relay; *corrected 2026-12-26*: "on every measured cell" was false there).
+(M, relay; *corrected 2026-12-26*: "on every measured cell" was false there). So a deep buffer does not carry this line
+(§3 puts the cellular median's derived buffer nearer DEEP18's): the owner's exclusion of quinn's BBR and its lifetime
+filter's defect do (*added 2026-12-26*, on the fix's review).
 *The rest:* behind a policer Cubic is the best of all measured (0.23 % lost); under a random-loss tail Cubic is slow
 (~1 s for a jump at 0.1 %, ~3.1 s at 1 %, D; *corrected 2026-12-26*, was ~10 s) but the picture comes, asks ranked first; `bbr` there keeps the rate and pays
 a quarter of its packets. *No picture at all:* neither option produced it in any run on file; `bbr`'s two failures on the
@@ -171,7 +173,9 @@ own limit named.
   `bbr`'s by > 25 %. *Added 2026-12-26:* DEEP18 (an 800 ms FIFO), both under ranked streams, the fill after a jump and
   the jump. *Predicts (M, AB/A on file):* `cubic-restart` slower, fill after the jump ×1.5–1.7 and the jump ×2.6–3.7
   `bbr`'s. *Refuted by:* a fill ratio under ×1.2 (the deep-FIFO cost would be ranked streams' own ×1.06–1.08 only) or
-  above ×2.0. On each recorded link with a deep buffer, the same pair is read and named. Refuted or not, the owner sees
+  above ×2.0. The jump is predicted but not bounded; a bound written after K1's run would not be registered (the run's
+  DEEP18 jump C/B was 2.86–2.99 a round, `docs/transport/evidence/controller-tests.md`), so it stays read, not tested
+  (*added 2026-12-26*). On each recorded link with a deep buffer, the same pair is read and named. Refuted or not, the owner sees
   K1 before the default changes.
 * **K2, Cubic's random-loss cost is Reno-friendly.** iid 0.01 · 0.1 · 1 % on the cellular median, `cubic-restart`.
   *Predicts (D):* fill 5.0 · 15.9 · 50.1 s within ±25 %. *Refuted by:* any cell outside it (the cost would then be
