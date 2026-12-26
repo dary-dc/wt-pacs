@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 01:28 UTC
-heartbeat: 2026-12-26 01:28 UTC
+heartbeat: 2026-12-26 01:31 UTC
 by: U6jRDMMZ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Output `docs/queue/SERVER-QUIC-STACK-REVIEW/findings.md` on the ledger; not merg
 
 ## Resume
 
+2026-12-26 01:31 UTC: 01:50 plan pushed; sources re-read (crates at pins, RustSec, crates.io), counts recomputed: websocket.rs names wtransport::Identity and server.rs/link.rs (page §2 says none), quinn is 0.11.11 not 0.11.12; two advocates running; next: findings.md on the ledger, queue fix rows if a blocker
 2026-12-26 01:28 UTC: claimed. Next: the brief.
 
 ## Result
