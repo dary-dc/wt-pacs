@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 11:32 UTC
-heartbeat: 2026-12-26 11:32 UTC
+heartbeat: 2026-12-26 11:33 UTC
 by: pVaGY8NJ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: claude/disk-readers-admission-fix, commit" or fix rows.
 
 ## Resume
 
+2026-12-26 11:33 UTC: 11:45: every s1/s16 figure, thread range, A/A spread and the 16->64 fall recomputed from both rows.tsv (own script): all hold. Next: threads.py, scratch merge onto claude/disk-readers, line-doc size, check_links, findings, done.
 2026-12-26 11:32 UTC: claimed. Next: the brief.
 
 ## Result
