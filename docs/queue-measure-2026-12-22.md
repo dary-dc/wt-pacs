@@ -75,8 +75,12 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SITTING-C-TOOLS-REVIEW | 12-26 04:40 | SITTING-C-TOOLS done, PHONE-SITTING-C-RESTATED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | SITTING-C-TOOLS-FIX (B1 of its review) | 12-26 06:40 | — | `claude/sitting-c-tools`, pulled first, PR 965; B14 rebuilt by its workflow | 12-29 12:00 |
 | SITTING-C-TOOLS-FIX-REVIEW | 12-26 06:40 | SITTING-C-TOOLS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| CONTROLLER-CANDIDATE-TESTS (K3 of the decision: does the candidate remove the random-loss cost and keep the rest) | 12-26 06:50 | CONTROLLER-CANDIDATE-IN-LAB-FIX-REVIEW done, CONTROLLER-TESTS-FIX-REVIEW done | `claude/controller-candidate-tests`, lab code and rows; a draft PR | 12-30 20:00 |
+| CONTROLLER-CANDIDATE-TESTS-REVIEW | 12-26 06:50 | CONTROLLER-CANDIDATE-TESTS done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | RELEASE-GATHER-11 (the batch after: PRs 905, 911, 915, 903, 844, 913, 914, 902, and those of 916 to 919 and 924 whose review has passed) | 12-26 07:00 | JUMPS-THAT-WAIT-FIX-REVIEW done, ADMISSION-PER-ADDRESS-WHEN-CROWDED-FIX-REVIEW done | `claude/release-gather-11`, a draft PR into `claude/release-v0` | 12-29 12:00 |
 | RELEASE-GATHER-11-REVIEW | 12-26 07:00 | RELEASE-GATHER-11 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
+| CONTROLLER-STUDIES-GATHER (the reviewed controller and link studies on one branch, with the minors their reviews left) | 12-26 07:00 | RELEASE-GATHER-11-REVIEW done, SITTING-C-TOOLS-FIX-REVIEW done | `claude/controller-studies-gather`, a draft PR into `claude/release-v0` | 12-30 20:00 |
+| CONTROLLER-STUDIES-GATHER-REVIEW | 12-26 07:00 | CONTROLLER-STUDIES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 20:00 |
 | LIST-IN-THE-PRODUCT-BRANCH (the list built as LIST-PROPOSAL states it, on a branch, for the owner to adopt or refuse) | 12-26 03:40 | LIST-PROPOSAL-REVIEW done | `claude/list-in-the-product` from `claude/release-v0`, a draft PR into it, never merged by a session | 01-02 12:00 |
 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW | 12-26 03:40 | LIST-IN-THE-PRODUCT-BRANCH done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 01-02 20:00 |
 | CONTROLLER-AND-LIST-PAGE (what the night settled on the controller, the links and the list, in plain words) | 12-26 11:30 | CONTROLLERS-BY-THEIR-SPEC-FIX-REVIEW done, CONTROLLERS-BY-THEIR-SPEC-FIX-2-REVIEW done, LINKS-AND-NEEDS-REVIEW done | `docs/queue/CONTROLLER-AND-LIST-PAGE/page.md` on the ledger | 12-26 20:00 |
@@ -105,7 +109,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RAW-QUIC-NAMES-SERIES-REVIEW | 12-26 04:10 | RAW-QUIC-NAMES-SERIES done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | RAW-QUIC-NAMES-SERIES-FIX (blocker B1 of RAW-QUIC-NAMES-SERIES-REVIEW; m1 to m3) | 12-26 06:55 | RAW-QUIC-NAMES-SERIES-REVIEW done | `claude/raw-quic-series`, PR 969 updated, never merged by a session | 12-29 12:00 |
 | RAW-QUIC-NAMES-SERIES-FIX-REVIEW | 12-26 06:55 | RAW-QUIC-NAMES-SERIES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
-| APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-FIX-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, IPHONE-MEMORY-DOORS-FIX-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
+| APP-PAGE-AFTER-THE-NIGHT (the app-routes session, 12-26: the owner's page on the app routes, with what the night settled) | 12-26 10:10 | RECONNECT-MOVE-BY-CASE-REVIEW done, ASKED-FRAME-STEPS-FIX-REVIEW done, IPHONE-MEMORY-DOORS-REVIEW done, IPHONE-MEMORY-DOORS-FIX-REVIEW done, PAGE-WHOLE-IN-BACKGROUND-REVIEW done, RAW-QUIC-NAMES-SERIES-REVIEW done, RAW-QUIC-NAMES-SERIES-FIX-REVIEW done | `docs/app/README.md` on `claude/app-order-again`, commits on PR 944 | 12-29 12:00 |
 | APP-PAGE-AFTER-THE-NIGHT-REVIEW | 12-26 10:10 | APP-PAGE-AFTER-THE-NIGHT done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | COMPUTER-RECEIVE-COST-FIX (appended by COMPUTER-RECEIVE-COST-REVIEW, 12-26: B1 the macOS quinn arm below its best on ACK rate) | 12-26 03:45 | — | `claude/computer-receive-cost`, commits on PR 922; CI runners, its workflow | 12-29 12:00 |
 | WIRELESS-COMPUTER-QUIC-FIX (appended by WIRELESS-COMPUTER-QUIC-REVIEW, 12-25: B1 the 45.2 % is QUIC against HTTP/2) | 12-25 21:00 | — | `claude/wireless-computer-quic`, a commit on PR 898; reading only | 12-28 12:00 |
@@ -113,6 +117,7 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | DISK-READERS-ADMISSION-FIX (appended by DISK-READERS-FORCED-ON-RUNNERS, 12-25: 64 and 256 sessions refused by the server's admission bound; a failed cell leaves its server and sampler running) | 12-25 22:50 | — | `claude/disk-readers-admission-fix` from `claude/disk-readers-runners`; `run.sh`, then the forced run at the defaults on both runners, a dated Results section; a draft PR into `claude/disk-readers` | 12-29 12:00 |
 | FALLBACK-SWITCH-WITHOUT-TYPE-FIX (appended by FALLBACK-SWITCH-WITHOUT-TYPE-REVIEW, 12-25: B1 the downloader suite's leaked decode deadlines) | 12-25 21:50 | — | `claude/fallback-switch-without-type`, a commit on PR 924 | 12-31 12:00 |
 | COPIES-SOCKET-TO-SCREEN-FIX (appended by COPIES-SOCKET-TO-SCREEN-REVIEW, 12-26: the verdict weighs half its rule) | 12-26 01:30 | — | on `claude/copies-socket-to-screen`, PR 931 updated; no new run | 12-28 20:00 |
+| UNDER-PAGE-WHOLE-FIX-3 (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26: a session that fails its first asks after its dial waits for the next ask) | 12-26 02:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | `claude/under-page-whole-fix-3` from `claude/under-page-whole-dial-aside`; a draft PR into it | 12-31 20:00 |
 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26) | 12-26 02:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD done | blind, §Reviews; not merged | 12-31 23:00 |
 | NATIVE-LIBS-16K-PAGES-REVIEW | 12-25 20:30 | NATIVE-LIBS-16K-PAGES done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
@@ -125,6 +130,9 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PAGE-REFUSAL-SEEN-REVIEW | 12-25 18:30 | PAGE-REFUSAL-SEEN done | blind, §Reviews; not merged | 12-31 12:00 |
 | FINGER-SCROLL-CELL-FIX-REVIEW | 12-25 21:30 | FINGER-SCROLL-CELL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | SITTING-B1-READING-REVIEW | 12-25 22:20 | SITTING-B1-READING done | blind, §Reviews | 12-28 20:00 |
+| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26) | 12-26 01:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
+| UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
+| RECEIVER-OVERRUN-SENDS-REVIEW | 12-25 23:30 | RECEIVER-OVERRUN-SENDS done | blind, §Reviews; ends "ready to merge: branch, commit" or its fix rows | 12-29 23:00 |
 | SERVER-RESTART-RESET-ON-RELEASE (the remote coordinator, 12-26: does the release's page in a browser also wait out the idle timeout after a server restart, and does the restart fix end that wait) | 12-26 04:30 | UNDER-PAGE-WHOLE-RESTART-UNHEARD-REVIEW done | `claude/server-restart-reset` from `claude/release-v0`, a draft PR into it; a dated section in `docs/transport/evidence/server-restart.md` | 12-29 12:00 |
 | SERVER-RESTART-RESET-ON-RELEASE-REVIEW | 12-26 04:30 | SERVER-RESTART-RESET-ON-RELEASE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 20:00 |
 | NATIVE-LIBS-16K-BRANCHES (appended by NATIVE-LIBS-16K-PAGES, 12-25) | 12-26 00:00 | NATIVE-LIBS-16K-PAGES done | `claude/link-ring-lean` and `claude/rust-app-trial`: the NDK line and the check; a draft PR into each | 12-29 12:00 |
@@ -1320,12 +1328,9 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNDER-PAGE-WHOLE-FIX-2 (appended by UNDER-PAGE-WHOLE-FIX-REVIEW, 12-25: an ask on a dead session still ends the app's view) | 12-25 23:55 | UNDER-PAGE-WHOLE-FIX-REVIEW done | `claude/under-page-whole-fix-2` from `claude/under-page-whole-fix`; a draft PR into it | 12-30 20:00 |
 | UNDER-PAGE-WHOLE-FIX-2-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-REVIEW, 12-25) | 12-25 23:55 | UNDER-PAGE-WHOLE-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26: a dial holds the app's view up to 30 s) | 12-26 01:30 | UNDER-PAGE-WHOLE-FIX-2-REVIEW done | `claude/under-page-whole-dial-aside` from `claude/under-page-whole-fix-2`; a draft PR into it | 12-31 12:00 |
-| UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2, 12-26) | 12-26 01:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
-| UNDER-PAGE-WHOLE-FIX-3 (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26: a session that fails its first asks after its dial waits for the next ask) | 12-26 02:30 | UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX done | `claude/under-page-whole-fix-3` from `claude/under-page-whole-dial-aside`; a draft PR into it | 12-31 20:00 |
 | UNDER-PAGE-WHOLE-FIX-3-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26) | 12-26 02:30 | UNDER-PAGE-WHOLE-FIX-3 done | blind, §Reviews; not merged | 12-31 23:00 |
 | UNDER-PAGE-WHOLE-RESTART-UNHEARD (appended by UNDER-PAGE-WHOLE-FIX-2-REVIEW, 12-26: a server's end unheard held the app's fill 30 s in 2 of 3 rounds) | 12-26 02:30 | — | `claude/under-page-whole-restart-unheard` from `claude/under-page-whole-fix-2`; a draft PR into it | 12-31 20:00 |
 | UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-26 02:00 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
-| UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
 | LINK-SHARE-OR-PASS (the app-routes session, 12-25: every way to share or pass a frame between a native transport and our page) | 12-25 16:40 | — | `claude/link-share-or-pass` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-27 12:00 |
 | LINK-SHARE-OR-PASS-REVIEW | 12-25 16:40 | LINK-SHARE-OR-PASS done | blind, §Reviews; not merged | 12-28 12:00 |
 | LINK-SHARE-OR-PASS-FIX (appended by LINK-SHARE-OR-PASS-REVIEW, 12-25: B1 the port is 4 + D at or below 64 KiB) | 12-25 18:20 | — | `claude/link-share-or-pass`, a commit on PR 899; reading only | 12-27 20:00 |
@@ -1369,7 +1374,6 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | COMPUTER-RECEIVE-COST (WIRELESS-COMPUTER-QUIC's cell, 12-25) | 12-25 18:00 | — | `claude/computer-receive-cost` from `claude/release-v0`; CI runners, a new workflow; a draft PR into it | 12-29 20:00 |
 | COMPUTER-RECEIVE-COST-REVIEW | 12-25 18:00 | COMPUTER-RECEIVE-COST done | blind, §Reviews; not merged | 12-29 23:00 |
 | RECEIVER-OVERRUN-SENDS (COMPUTER-RECEIVE-COST's action, 12-25) | 12-25 23:30 | — | `claude/receiver-overrun-sends` from `claude/release-v0`; CI runners, its own workflow; a draft PR into it | 12-29 20:00 |
-| RECEIVER-OVERRUN-SENDS-REVIEW | 12-25 23:30 | RECEIVER-OVERRUN-SENDS done | blind, §Reviews; ends "ready to merge: branch, commit" or its fix rows | 12-29 23:00 |
 | COMPUTER-RECEIVE-COST-FIX-REVIEW | 12-26 03:45 | COMPUTER-RECEIVE-COST-FIX done | blind, §Reviews; PR 922, not merged | 12-29 23:00 |
 | WIRELESS-COMPUTER-QUIC-FIX-REVIEW | 12-25 21:00 | WIRELESS-COMPUTER-QUIC-FIX done | blind, §Reviews; PR 898, not merged | 12-28 20:00 |
 | PAGE-KEPT-WHOLE (the app-routes session, 12-25: the page kept whole over a native transport: the smallest app that is complete) | 12-25 16:40 | LINK-SHARE-OR-PASS-REVIEW done, LINK-RING-LEAN done, LINK-IPHONE-LEAN done, PAGE-THROUGH-OUR-PROXY done | `claude/page-kept-whole` from `claude/app-docs-gather`, the branches of those rows merged in; one evidence page; a draft PR into it | 12-29 12:00 |
@@ -10101,6 +10105,8 @@ As RELEASE-GATHER-9, from `claude/release-v0`'s tip, or from `claude/release-gat
 As RELEASE-GATHER-10, from `claude/release-v0`'s tip (`2c2fc1849` or later). In this order, each at the commit its last review names "ready to merge": PR 905 (one conflict, `docs/lines/release.md`), 911, 915, 903, 844, 913, 914, 902; then of 916, 917, 918, 919 and 924 those whose fix's review has passed by the start: read each status file, name those left out and why, wait for none.
 No change of a default congestion controller, no list on the wire, no PR of a study still under fix (935, 936, 939, 941, 950). A PR already merged is skipped. CI's gate green on the PR's tip, read by its number. The PR body's first lines say what a reader sees change.
 
+*12-26, the remote coordinator:* also PR 946 at `4ced36228` (reviewed, no blocker): the port race it removes turned the product gate red on PRs 963 and 965, neither of which touches it.
+
 ### RELEASE-GATHER-11-REVIEW (2026-12-26)
 
 As RELEASE-GATHER-10-REVIEW; check that each PR's tree is the commit its review named, and that nothing the brief leaves out is in the tree.
@@ -11147,3 +11153,42 @@ that changes, and the gate (or its steps by hand, said so). m1–m3 are left for
 
 As §Reviews: B1's ceiling against RFC 9406's text, its mutant redone; B2's sentences against the rows and the commit
 times; nothing else changed.
+
+### CONTROLLER-CANDIDATE-TESTS (the remote coordinator, 2026-12-26)
+
+*Found:* CONTROLLER-TESTS ran without the candidate, whose review was still open; both have now passed (`claude/controller-tests`
+`624044379`, `claude/controller-candidate` `75e913092`). *Question, one:* does K3 of `docs/queue/CONTROLLER-DECISION/page.md` §6 hold:
+does `cubic-classify-bound` remove Cubic's random-loss cost and keep the rest? *Known before:* on a 20 Mbit/s, 50 ms relay it gained
+×2.0 at 0.1 % and ×1.14 at 1 %, where its 2 % bound trips on one loss under 50 packets in flight; the K1 cell has more in flight.
+*Leads to:* K3 holds: K4 (its share beside a Cubic flow behind FQ-CoDel, new code) is appended with its review. A part is missed: the
+page names it, and `cubic-restart` stays the product's controller with no candidate for the phone sitting; no tuning of the bound here.
+*Plan, simplest first.* (1) A branch from `claude/controller-tests`; the candidate's binary built from its own branch, as §Adding the
+candidate of `controller-tests.md` says. (2) K3's predictions copied as they stand, with the arms' order and what voids a visit,
+pushed before the first counted run. (3) Arms C, B, Q interleaved in a seeded order, six rounds: iid 0.1 and 1 %, the 50 Mbit/s
+policer, K1's links; the wait, the fill, bytes sent for each byte needed, the policer's loss. (4) A losing arm checked once for its build.
+*Limits:* the relay is exact to 50 Mbit/s and the machine stops near 41 Mbit/s, so a fill at that ceiling is a bound; arms are compared
+with each other only; no phone, no default changed. Ends with the plain-prose explanation for the owner.
+
+### CONTROLLER-CANDIDATE-TESTS-REVIEW (2026-12-26)
+
+Blind, §Reviews: the predictions are K3's own words and were pushed before the first row, each verdict recomputed from the rows, the
+candidate's binary built from the reviewed commit, no claim past the host's ceiling. If K3 holds, K4's row and its review exist.
+
+### CONTROLLER-STUDIES-GATHER (the remote coordinator, 2026-12-26)
+
+*Found:* the reviewed studies sit on separate branches, each with `docs/lines/transport.md` a few bytes under its limit, and
+their pairs conflict there; their reviews left minors "for the gathering row", and none waited. *Question, one:* do they stand together,
+with those minors closed, as one PR the owner can merge? *Leads to:* yes: one draft PR replaces the single ones, named in its body.
+A branch that cannot be joined without changing a result is left out and named.
+*Plan.* From the commit RELEASE-GATHER-11-REVIEW names (`claude/release-v0`'s tip if that is merged), `--no-ff`, in this order, each
+at the commit its last review names: PRs 941, 950, 955, 939, 935, 960, 962, 963, 964, 965. Not PR 959 (the default is the owner's), nor 958
+(its review has not run). The line doc is kept to the work only, as `CLAUDE.md` §Docs says, not each branch's sentences joined.
+Then the minors, in place and dated, from the findings of the reviews of those rows and of their fixes (`docs/queue/<ROW>-REVIEW/findings.md`,
+`docs/queue/<ROW>-FIX-REVIEW/findings.md`): each closed, or answered in one line. On the ledger, PHONE-SITTING-C-RESTATED-FIX-REVIEW's
+M1 to M4 on `docs/queue/PHONE-SITTING-C.md`, M1 first: it must land before the sitting. No new run, no number that the rows do not give.
+CI's gate green on the tip, read by its number. The app side's minors (PRs 940, 954) belong to a later row.
+
+### CONTROLLER-STUDIES-GATHER-REVIEW (2026-12-26)
+
+Blind, §Reviews: each PR's tree is the commit its review named, no result changed in a conflict, each minor closed or answered, no
+default changed, PRs 958 and 959 not in the tree, and the reader `link_facts.py` still matches the sitting's page.
