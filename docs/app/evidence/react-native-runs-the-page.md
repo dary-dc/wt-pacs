@@ -4,7 +4,8 @@
 release's `client/` at `claude/release-v0` `2c2fc1849`; nothing was built or run. Labels: **source** (quoted, §Sources),
 **read** (code read at the version named), **derived** (from what is read), **theory** (reasoned, not checked),
 **not found** (looked for, not seen). The trial that checks it is REACT-NATIVE-RUNS-THE-PAGE-TRIAL; its build corrects
-this page first where they disagree. How React Native works is in
+this page first where they disagree. Corrected in place 2026-12-26 after its blind review (§Corrections): each changed
+cell is marked *corrected*. How React Native works is in
 [`shell-react-native.md`](https://github.com/dary-dc/wt-pacs/blob/claude/shell-react-native/docs/app/evidence/shell-react-native.md)
 §1 (on `claude/shell-react-native`), and is not repeated here.*
 
@@ -24,18 +25,27 @@ much of `client/` runs in it with no web view, module by module, and what is wri
 ## The answer
 
 **The second** (*derived*, provisional until the trial runs). Of the 5 274 code lines of `client/`'s product modules
-(§1), **884 run unchanged**: the planner (`controller.js`, `store.js`, `clock.js`, `presets.js`), the window table
-(`voi.js`), the AV1 payload's reader and a few helpers. **2 086 run with a seam replaced**: the downloader, the consumer,
-the view worker, the cache, the frame session; each keeps its logic and loses a browser object (a `Worker`, a
-`MessageChannel`, IndexedDB, OPFS, a `ReadableStream`). **1 568 are written anew**: every screen (the DOM, its styles,
-its pointer events), the decoder workers and their WebAssembly, the WebGL2 painter, the WebTransport session. 736 more,
-the WebAssembly transport client, are dropped for our Rust. Each of the four engines the page's browser side rests on
-is missing or not usable as our code needs it:
+(§1), **767 or 738 run unchanged** (*corrected*: this said 884), with stand-ins installed at their runtime's start and
+not counted as changes: the planner (`controller.js`, `store.js`, `clock.js`, `presets.js`), the window table
+(`voi.js`) and a few helpers. What else runs depends on where the **plan of asks** runs (§2), so it is counted for
+each form (*corrected*: one count was given for a form not drawn):
+
+| form | unchanged | a seam replaced | written anew | dropped for our Rust |
+| --- | ---: | ---: | ---: | ---: |
+| **A**: the plan of asks in JavaScript, on a second worker runtime (§7, the second drawing) | 767 | 2 006 | 1 568 | 933 |
+| **B**: the plan of asks is `client/native`'s, in Rust (§7, the third drawing; the trial's) | 738 | 628 | 1 568 | 2 340 |
+
+A seam replaced means the module keeps its logic and loses a browser object (a `Worker`, a `MessageChannel`, IndexedDB,
+OPFS, a `ReadableStream`): in A the downloader, the consumer, the view worker, the cache, the frame session; in B only
+the consumer, the view worker, `view.js` that starts it, and `telemetry.js`; the rest of A's is `client/native`'s
+already. Written anew in both: every screen (the DOM, its styles, its pointer events), the decoder workers and their
+WebAssembly, the WebGL2 painter, the WebTransport session. Each of the four engines the page's browser side rests on is missing or not usable
+as our code needs it:
 
 | what the page asks | React Native 0.89 with Hermes | what stands in |
 | --- | --- | --- |
 | Web Workers, transfer of an `ArrayBuffer` | no `Worker` or `MessageChannel` in its setup (S1, *read*); worker runtimes exist in a library, and what crosses between them is "serialized into a byte stream" (S3) | `react-native-worklets` worker runtimes for the logic; the frames' bytes kept in native memory, handed as handles (§2) |
-| WebAssembly with SIMD | Hermes's WebAssembly "is an early preview … not yet ready for production use"; not supported: "SIMD", "Threads and shared memory" (S5); our three builds use `-msimd128` (*read*) | the same C and C++ built natively, as `client/native/src/decode.rs` already does (§3) |
+| WebAssembly with SIMD | no `WebAssembly` in the shipped Hermes's globals (S4, *not found*; *corrected*: `main` was read); Hermes's WebAssembly "is an early preview … not yet ready for production use"; not supported: "SIMD", "Threads and shared memory" (S5); our three builds use `-msimd128` (*read*) | the same C and C++ built natively, as `client/native/src/decode.rs` already does (§3) |
 | WebGL2 on an `OffscreenCanvas` in a worker | none in React Native (S1, *read*) | `react-native-webgpu` with our WGSL from `client/native/src/paint.wgsl`, or our Rust wgpu painter (§4) |
 | the DOM, CSS, pointer events | React Native's own views; DOM-like nodes over them, no `document.createElement` (*read*, S1) | the screens written in React Native (§5) |
 | WebTransport | none (*WA* O34) | our Rust session as a native module (§6) |
@@ -48,33 +58,52 @@ painter written again and kept in step with the browser's for good (§8).
 ## 1. Our modules, one by one
 
 Code lines without comments or blank lines, at `2c2fc1849`. The checks, the lab's harnesses (`*-check.mjs`,
-`paint/cells.mjs`, `native.mjs`, `window.mjs`, `reference.js`, `opfs-stand-in.mjs`) and the tests are left out. "Unchanged"
-means it needs only what React Native 0.89.1's setup installs (timers, `requestAnimationFrame`, `performance`, `fetch`,
-`URL`, `WebSocket`, `structuredClone`, S1) and the language Metro's Babel transform gives (S2); private class fields
-and ES modules are carried by that transform (*theory*: Hermes lists classes as "Planned" and modules as "In Progress",
-S4, so they reach it compiled). A row's verdict for the browser call is *read* from the code; the React Native side
-from the source named.
+`paint/cells.mjs`, `native.mjs`, `window.mjs`, `reference.js`, `opfs-stand-in.mjs`) and the tests are left out.
+"Unchanged" means our file needs nothing beyond what **the runtime it runs on** gives, and the stand-ins named below,
+each a line installed at that runtime's start, not a change to our file, as `react-native-app.md` R1 counted its two
+(*corrected*: this measured every module against React Native's own setup, which the planner's runtime does not run).
+Two runtimes are meant:
+
+* **React Native's runtime** (the screens and what they import: `pair.js`, `slider.js`, `presets.js`): its setup's
+  timers, `requestAnimationFrame`, `performance` (with `timeOrigin`), `fetch`, `URL`, `WebSocket`, `structuredClone`
+  (S1).
+* **A `react-native-worklets` 0.15 worker runtime** (the planner and the view worker's code, §2): what worklets
+  installs there (*read*, S15): `performance` with `now` alone ("`jsi::Object performance(rt);
+  performance.setProperty(rt, "now", …)`"); `setTimeout` and `requestAnimationFrame` (its `runLoop/workletRuntime`);
+  and in Bundle Mode `installNetworking()`'s `XMLHttpRequest`, `Blob`, `FileReader`, `FormData`, `DOMException`,
+  `AbortController`, `AbortSignal`, `WebSocket` and `whatwg-fetch`. No `performance.timeOrigin`, no `structuredClone`,
+  no `URL`.
+
+Both are the Hermes React Native 0.89.1 ships, `hermes-v260318099.0.9` (`sdks/.hermesv1version`, S4): classes and
+"Public and Private Instance Fields" it supports itself; ES modules it excludes, and Metro bundles them (S2); its
+`Promise` has `withResolvers`; it has **no `TextEncoder` and no `TextDecoder`** (S6) (*corrected*: Hermes `main` was
+read). **The stand-ins** (*derived* from the rows below): on React Native's runtime `TextEncoder` (`dial-link.js`); on
+the worker runtime `performance.timeOrigin` (`clock.js`), `structuredClone` (`consumer.js`), in form A `TextEncoder` and `TextDecoder` (`cache.js`, `wire.ts`); and
+`Promise.withResolvers` (`store.js`, `view-worker.js`) only if the runtime's `Promise` is not Hermes's own (**not read**;
+R1 needed it on React Native 0.81.6). A row's verdict for the browser call is *read* from the code; the React Native
+side from the source named.
 
 | module | lines | what it asks of the browser | in React Native | verdict |
 | --- | ---: | --- | --- | --- |
-| `view/controller.js` | 409 | nothing but `clock.js`, `store.js`, `depth-cut.js` | runs: the same file ran untouched in [`react-native-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-trial-react-native/docs/native/evidence/react-native-app.md) (*measured* there, an older tip) | unchanged |
-| `view/store.js` | 95 | nothing | as above | unchanged |
-| `view/clock.js` | 35 | `performance` | `global.performance = new Performance()` (S1) | unchanged |
-| `view/presets.js` | 29 | nothing | — | unchanged |
-| `decode/depth-cut.js`, `frame-buffer.js`, `av1-probe.js` | 10 | `SharedArrayBuffer` only under a lab option | — | unchanged |
-| `decode/av1-payload.js`, `av1-frame.js` | 189 | nothing | — | unchanged |
-| `paint/voi.js` | 56 | nothing | — | unchanged |
+| `view/controller.js` | 409 | nothing but `clock.js`, `store.js`, `depth-cut.js` | runs: the same file ran in [`react-native-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-trial-react-native/docs/native/evidence/react-native-app.md) on React Native's runtime "untouched … with at most two stand-ins", and "both stand-ins needed, as predicted (`performance.timeOrigin`, `Promise.withResolvers` absent)" (R1, *measured* there, React Native 0.81.6, an older tip); here on a worker runtime (*corrected*: its stand-ins were left out) | unchanged, with `clock.js`'s stand-in |
+| `view/store.js` | 95 | `Promise.withResolvers` | Hermes's `Promise` has it (S4); R1's stand-in if the runtime's `Promise` is not Hermes's (**not read**) | unchanged |
+| `view/clock.js` | 35 | `performance.timeOrigin`, `performance.now` | on the worker runtime `now` alone (S15): `now()` is `NaN` without a stand-in (*derived*; *corrected*: this cited React Native's setup) | unchanged, with a stand-in `performance.timeOrigin` |
+| `view/presets.js` | 29 | `localStorage`, as the default of a parameter (`presets.js:19,28,37`) | none on React Native's runtime (S1); the store is a parameter and a missing one is caught, so the device's choice is forgotten (*read*; *corrected*: this said nothing) | unchanged; a store passed in keeps the choice |
+| `decode/depth-cut.js` | 2 | nothing | — | unchanged |
+| `decode/frame-buffer.js`, `av1-probe.js` | 8 | `SharedArrayBuffer` only under a lab option | imported only by the decoder glue (`decoder.js`, `htj2k.js`, `av1*.js`, *read*), which §3 makes native | dropped (*corrected*: counted unchanged) |
+| `decode/av1-payload.js`, `av1-frame.js` | 189 | nothing | imported only by `av1.js`, `av1-dav1d.js`, `av1-webcodecs.js` (*read*); `client/native/src/decode.rs` takes the "AV1 payload through dav1d" (*read*) | dropped (*corrected*: counted unchanged; found while fixing) |
+| `paint/voi.js` | 56 | nothing | runs where the paint is called from JavaScript (§4); not with our Rust painter | unchanged |
 | `viewer/pair.js`, `slider.js` | 61 | `URL` | `polyfillGlobal('URL', …)` (S1) | unchanged |
 | `view/view-worker.js` | 121 | `onmessage`, `postMessage`, the painter's module | a worker runtime's `scheduleOnRuntime` (S3); the painter swapped (§4) | changed: its messages and its painter |
 | `view/view.js` | 141 | `new Worker`, `transferControlToOffscreen`, `MessageChannel` | none of the three (S1) | changed: starts runtimes, hands a surface's id |
-| `transport/consumer.js` | 213 | a worker's port, `document`'s visibility and `pageshow` | no port; the app's state from `AppState` (*theory*) | changed: its port and its page watch |
+| `transport/consumer.js` | 213 | a worker's port, `document`'s visibility and `pageshow`, `structuredClone` (`consumer.js:205`) | no port; the app's state from `AppState` (*theory*); no `structuredClone` on the worker runtime (S15) | changed: its port and its page watch; a stand-in `structuredClone` |
 | `transport/downloader.js` | 890 | `new Worker` for each decoder, `MessageChannel`, IndexedDB, `navigator.connection`, `online` events, `import(url)` of the carrier | none of them (S1); Metro bundles modules when it builds, so a carrier named by URL at run time cannot be imported (*theory*) | changed: decoders by native call, a key-value store, the system's network events, the carrier a module of the bundle |
-| `transport/cache.js` | 91 | OPFS (`navigator.storage.getDirectory`), the WebAssembly hasher | no OPFS; its `root` seam takes a stand-in (*read*); a file-system module behind it | changed: its root and its hasher |
+| `transport/cache.js` | 91 | OPFS (`navigator.storage.getDirectory`), the WebAssembly hasher, `TextEncoder` (`cache.js:23`) | no OPFS; its `root` seam takes a stand-in (*read*); a file-system module behind it; no `TextEncoder` (S6) | changed: its root and its hasher; a stand-in `TextEncoder` (*corrected*: not named) |
 | `transport/ts/frame-session.ts` | 278 | a `ReadableStream` reader | none in its setup (S1); `fetch` without streams (*WA* O35) | changed: fed by a carrier that hands frames (our Rust frames them already) |
-| `transport/ts/wire.ts` | 29 | `TextDecoder` | Hermes has `TextEncoder` at `main`, no `TextDecoder` file (S6) | changed: a decoder of UTF-8 |
+| `transport/ts/wire.ts` | 29 | `TextEncoder`, `TextDecoder` (`wire.ts:9,10`) | neither in the shipped Hermes (S6) | unchanged, with both stand-ins (*corrected*: changed, `TextEncoder` given as present); dropped in form B |
 | `transport/ts/ws-session.ts` | 56 | `WebSocket`, a `ReadableStream` | `WebSocket` with `binaryType` `'arraybuffer'` (*WA* O33); no stream | changed: the stream |
 | `decode/htj2k.js` | 63 | the WebAssembly module | §3 | changed: `finish` kept, the decode a native call |
-| `viewer/dial-link.js` | 51 | `URL`, `TextEncoder` | both, the second if the app's Hermes has it (S6, its release **not read**) | changed at most by a polyfill |
+| `viewer/dial-link.js` | 51 | `URL`, `TextEncoder` (`dial-link.js:18`) | `URL` yes (S1); no `TextEncoder` in the shipped Hermes (S6) | unchanged, with a stand-in `TextEncoder` (*corrected*: "changed at most by a polyfill") |
 | `viewer/telemetry.js` | 153 | `localStorage`, a `Blob` download, `navigator` | `Blob` yes (S1); no `localStorage`; a download is a share sheet (*theory*) | changed: its store and its download |
 | `decode/decoder.js` | 79 | a module worker, `postMessage` with transfer | §2, §3 | anew: a native decoder thread |
 | `decode/wasm-glue.js`, `xxh3.js` | 59 | `WebAssembly`, `fetch`, `crypto.subtle` | §3 | anew: native (`xxhash-rust` in `client/native`) |
@@ -84,7 +113,12 @@ from the source named.
 | `viewer/viewer.js`, `touch.js`, `screen.js`, `strip.js`, `list.js`, `fullscreen.js`, `head.js` | 870 | the DOM (33 `document` uses in `viewer.js`), CSS, pointer events, `ResizeObserver`, `matchMedia`, `location`, `history` | React Native's views and its own pointer events (S1, *read*: `PointerEvent` sources present); no HTML or CSS (§5) | anew |
 | `transport/wasm/` | 736 | wasm-bindgen over the browser's WebTransport | not needed | dropped for the Rust session |
 
-Sums (*derived*): unchanged 884, changed 2 086, anew 1 568, dropped 736. Not comparable with
+Sums (*derived*), form A: unchanged 767, changed 2 006, anew 1 568, dropped 933 (*corrected*: 884, 2 086, 1 568, 736;
+the AV1 payload's reader and two decoder helpers, 197, are dropped, `dial-link.js` and `wire.ts`, 80, need only
+stand-ins). Form B drops besides `downloader.js`, `cache.js`, `frame-session.ts`, `wire.ts`, `ws-session.ts` and
+`htj2k.js` (1 407): unchanged 738, changed 628, anew 1 568, dropped 2 340, as `react-native-app.md` found ("Not run:
+`downloader.js`, `consumer.js`, `cache.js` … because the bytes stay in Rust"; there `App.js`'s event pump stood in for
+`consumer.js`, which here is kept with its port replaced). Not comparable with
 [`engine-without-web-view.md`](engine-without-web-view.md) §3's 1 118 unchanged: another tip, and it counts a module
 by what it imports, this one by the seams a module must lose.
 
@@ -118,16 +152,16 @@ from the screens (a step, a play), an event back (shown, progress), each a copie
 
 **The shape.** The view worker becomes one worker runtime running `view-worker.js` (changed), `consumer.js`
 (changed), `controller.js` and `store.js` (unchanged). The decoders are native threads, not runtimes (§3): no decoder
-needs JavaScript. The downloader's plan either runs on a second worker runtime over the Rust session (`downloader.js`,
-changed) or is `client/native`'s, in Rust, as `react-native-app.md` did. The first keeps one plan for both clients; the
-second has no JavaScript on a frame's way at all.
+needs JavaScript. The downloader's plan either runs on a second worker runtime over the Rust session (**form A**,
+`downloader.js` changed) or is `client/native`'s, in Rust, as `react-native-app.md` did (**form B**). The first keeps one
+plan for both clients; the second has no JavaScript on a frame's way at all. §1 counts each; §7 draws each.
 
 ## 3. The decoder
 
 | way | how it runs on Android | on iPhone | our builds as they are | state |
 | --- | --- | --- | --- | --- |
-| Hermes's own WebAssembly | "executed by the same interpreter" as Hermes bytecode (S5) | the same: interpreted | **no**: "What's not yet supported: SIMD, Threads and shared memory" (S5); all three of ours are built with `-msimd128` (`decode/wasm/build/inside.sh`, *read*) | "an early preview … not yet ready for production use" (S5); in which React Native release it ships **not read** |
-| Polygen (Callstack, `@callstack/polygen` 0.2.1, 2025-03-20) | compiled ahead of time to C: "It uses the wonderful `wasm2c` tool to generate C code from every `WebAssembly` module" (S8) | the same, "where JIT compilation is not allowed" (S8) | **not as built**: "Exceptions 🟥", "Threads 🟥" (S8); our OpenJPH build uses `-fexceptions` and Embind's glue (*read*), which expects a browser's or Node's JavaScript around it (*theory*) | "still under active development … use at your own risk" (S8); no release since 2025-03-20 |
+| Hermes's own WebAssembly | "executed by the same interpreter" as Hermes bytecode (S5) | the same: interpreted | **no**: "What's not yet supported: SIMD, Threads and shared memory" (S5); all three of ours are built with `-msimd128` (`decode/wasm/build/inside.sh`, *read*) | "an early preview … not yet ready for production use" (S5); no `WebAssembly` among the globals of the Hermes React Native 0.89.1 ships (S4, *not found*; *corrected*: "**not read**") |
+| Polygen (Callstack, `@callstack/polygen` 0.2.1, 2025-03-20) | compiled ahead of time to C: "It uses the wonderful `wasm2c` tool to generate C code from every `WebAssembly` module" (S8) | the same, "where JIT compilation is not allowed" (S8) | **not as built**: "Threads 🟥" (S8); our OpenJPH build uses `-fexceptions` and `--bind` (`inside.sh:47`, *read*): Emscripten's JavaScript-based exceptions and Embind's glue, which expect a browser's or Node's JavaScript around the module (*theory* from Emscripten's flags), not the WebAssembly exception-handling proposal that Polygen's "Exceptions 🟥" marks (*corrected*: that cell was read as ours); SIMD is not in Polygen's table (*not found*) | "still under active development … use at your own risk" (S8); no release since 2025-03-20 |
 | `react-native-webassembly` 0.3.3 (2023-05-10) | "powered by … Wasm3" (S9), an interpreter | the same | a single memory only (S9); SIMD **not documented** | no release for 3½ years |
 | **the same C and C++ built natively** | machine code, as any NDK library | machine code, as any static library | the source is ours; `client/native/src/decode.rs` already calls OpenJPH and dav1d from Rust and checks each frame by `xxhash-rust` (*read*) | ours; built and run in `react-native-app.md` (*measured* there) |
 
@@ -144,24 +178,28 @@ Our painter (*read*): pass 1 reads the frame as an integer texture (`R8UI`, `R16
 table into an `RGBA8` texture; pass 2 places it; GLSL ES 3.00 with `usampler2D`; it runs on the view worker's
 `OffscreenCanvas`. The same contract is already written in WGSL for `client/native`
 (`client/native/src/paint.wgsl`, `texture_2d<u32>` for samples and table; `R16Uint` in `paint.rs`), held to the same CPU
-reference by `client/paint/native.mjs` (*read*).
+reference by `client/paint/native.mjs` (*read*), with one exception: `paint-worker.js:70` paints 8-bit signed samples
+(`R8I`), which `paint.rs:181` refuses ("`(1..=8, false, 1 | 3)`", "`(9..=16, _, 1)`", else "are not painted"; *read*;
+*corrected*: given as the same contract).
 
 | way | 16-bit samples | our shader | on which thread | a frame's upload | state |
 | --- | --- | --- | --- | --- | --- |
 | `expo-gl` 58.0.4 (2026-10-31) | `texStorage2D` and `texSubImage2D` are there (S10, *read*); `R16UI` is OpenGL ES 3.0's (*theory*) | GLSL nearly as is; `getContext` and the canvas change | the JS thread, or the UI runtime with `enableExperimentalWorkletSupport` (S10); not a worker runtime of ours (**not documented**) | **copied**: `std::vector<uint8_t> vec = rawTypedArray(...)`, then the GL call in a later batch (S10, *read*) | on iOS an `EAGLContext` of OpenGL ES 3 (S10, *read*), which Apple has deprecated since iOS 12.0 (S11) |
-| **`react-native-webgpu`** 0.30.0 (2026-12-21, Dawn; the old name `react-native-wgpu` is now a shim, S12) | `r16uint` maps to `wgpu::TextureFormat::R16Uint` (S12, *read*) | our WGSL from `paint.wgsl`, the calls around it written in JavaScript | the JS thread or a worker runtime: "On a worklet runtime of your own (`createWorkletRuntime`) … the runtime waits on its thread for the next frame of the display" (S12) | `WriteTexture(&dst, data->_data, data->_size, …)`: the `ArrayBuffer`'s own pointer to Dawn (S12, *read*), which stages it (*theory*) | Android 8 (API 26) and up: "it calls the AHardwareBuffer API" (S12) |
-| Skia (`@shopify/react-native-skia` 2.14.0, 2026-10-01) | **no 16-bit grey**: its `ColorType` has `Alpha_8`, `Gray_8`, the 8-bit colours, the 10-bit ones and half floats (S13, *read*); a half float holds integers exactly to 2 048 only (*theory*), short of a 16-bit sample | rewritten in SkSL over two 8-bit channels | its own | an `SkImage` from `SkData` (S13) | rules itself out for exact 16-bit paint unless both bytes are split and joined in the shader (*derived*) |
+| **`react-native-webgpu`** 0.30.0 (2026-12-21, Dawn; the old name `react-native-wgpu` is now a shim, S12) | `r16uint` maps to `wgpu::TextureFormat::R16Uint` (S12, *read*) | our WGSL from `paint.wgsl`, the calls around it written in JavaScript | the JS thread or a worker runtime: "On a worklet runtime of your own, the runtime waits on its thread for the next frame of the display (the rest of the current frame at most), then runs them. Nothing else runs on the runtime during that wait." (S12): on the planner's runtime the consumer's messages wait behind each frame (*derived*; *corrected*: the quote stopped before its second sentence); its own `devDependencies` pin `react-native-worklets` 0.13.1, peer `>=0.7.2`: with 0.15 **not documented** | `WriteTexture(&dst, data->_data, data->_size, …)`: the `ArrayBuffer`'s own pointer to Dawn (S12, *read*), which stages it (*theory*) | Android 8 (API 26) and up: "it calls the AHardwareBuffer API" (S12) |
+| Skia (`@shopify/react-native-skia` 2.14.0, 2026-10-01) | **no 16-bit grey**: its `ColorType` has `Alpha_8`, `Gray_8`, the 8-bit colours, the 10-bit ones, half floats and `RGBA_F32`, "pixel using C float for red, green, blue, alpha; in 128-bit word" (S13, *read*); a half float holds integers exactly to 2 048 only, a float every 16-bit integer (its 24-bit significand; *theory*) | rewritten in SkSL, over `RGBA_F32` or over two 8-bit channels | its own | an `SkImage` from `SkData` (S13): over `RGBA_F32`, 16 bytes a pixel for 2 needed, **8×** the upload (*derived*) | possible at 8× the upload, or with both bytes split and joined in the shader (*derived*; *corrected*: "rules itself out") |
 | **our Rust wgpu painter in the native module** | `R16Uint` (*read*) | `paint.wgsl` as it is | its own thread, as `client/native/src/window.rs` paints | none in JavaScript | ours; ran in `react-native-app.md` on its call thread (*measured* there) |
 
 **The picture is not our page's**: every way rewrites `paint-worker.js`. The nearest to our code is `expo-gl`, which
 keeps the GLSL but copies each upload and sits on a deprecated iOS API. The one with the fewest new lines is our own
 wgpu painter, which needs no JavaScript per frame; `react-native-webgpu` is the way if the paint must be called from
-the planner's runtime, with our WGSL (*derived*).
+the planner's runtime, with our WGSL, at the cost of the runtime's wait for each display frame (*derived*).
 
 ## 5. The controls
 
-The page's screens are HTML, CSS and DOM calls (`viewer.js` alone: 33 uses of `document`, 15 listeners, `matchMedia`,
-`ResizeObserver`, `location`; *read*). React Native draws its own views; 0.89.1 installs DOM-like nodes over them
+The page's screens are HTML, CSS and DOM calls (`viewer.js` alone: 33 uses of `document`, 23 listeners, 15
+`addEventListener` and 8 `on…=` (*corrected*: 15), `matchMedia`, `ResizeObserver`, `location`; *read*), and the HTML
+files' own markup and style, not counted in §1's 1 568: `index.html` 134 lines, 89 of them between its `<style>` tags,
+`list.html` 46, 24 of them style (*read*, `wc -l`). React Native draws its own views; 0.89.1 installs DOM-like nodes over them
 (`setUpDOM`, `ReactNativeElement`), `ResizeObserver` behind a flag, and `PointerEvent` (S1, *read*), but no
 `document`, no HTML and no CSS: each screen is written again as React Native components (*derived*).
 
@@ -179,7 +217,7 @@ quinn, *read*) becomes a native module, as in `react-native-app.md`. Where a fra
 WebSocket way back stays: React Native's `WebSocket` takes binary frames (*WA* O33), and `react-native-worklets`'s
 networking gives a `WebSocket` on worker runtimes too, "supports text, binary data" (S3).
 
-## 7. A frame's way, two drawings
+## 7. A frame's way, three drawings
 
 With a web view (route A, as `shell-react-native.md` builds it; *read* from `client/`):
 
@@ -190,7 +228,29 @@ socket → Rust QUIC ─ link ─→ downloader worker ─(transfer)→ decoder 
 React Native's JS thread: the app around    main thread: the page's screens
 ```
 
-With no web view (this page; *theory*):
+With no web view, **form A**: the plan of asks in JavaScript (*theory*; *corrected*: this form was counted and not
+drawn):
+
+```
+app process only
+socket → Rust QUIC (tokio) → coded frame (native, an owning ArrayBuffer)
+             ▲ asks                 │ handle (no copy)
+             │                      ▼
+worker runtime 2: downloader, cache (its writes, by handle, to a file module) ── decode(handle) ──→ decoder thread (native)
+             ▲ wants                │ index, state (copied, small)                                        │ pixels (native)
+             │                      ▼                                                                     │ handle (no copy)
+worker runtime 1: consumer, controller, store (ours) ◀──────────────────────────────────────────────────────┘
+             └── paint call ──→ Dawn → surface
+React Native's JS thread: the screens ── intents (copied, small) ──→ worker runtime 1 ── events ──→ screens
+```
+
+The coded bytes reach runtime 2 as a handle the Rust module owns (S7); the downloader's asks go back to Rust by a native
+call; each decoder is a native call that takes the handle; the cache's writes run on runtime 2 and pass the same handle
+to a file module. Between the two runtimes only the consumer's wants and the downloader's answers cross, each a copied
+Serializable (S3), as today's port carries them (*derived*). In both forms a paint called through `react-native-webgpu`
+holds the planner's runtime until the display's next frame, and the consumer's messages wait behind it (§4, *derived*).
+
+With no web view, **form B**: the plan of asks is `client/native`'s (*theory*; the trial's form):
 
 ```
 app process only
@@ -201,16 +261,17 @@ socket → Rust QUIC (tokio) → coded frame (native) → decoder thread (OpenJP
 React Native's JS thread: the screens ── intents (copied, small) ──→ worker runtime ── events ──→ screens
 ```
 
-Copies of a frame (*derived*): 0–1 from quinn's reassembly to the decoder (*WA* §5.7), one write of the pixels, one
-upload to the GPU (staged by wgpu or Dawn, *theory*); none into or between JavaScript runtimes. With the web view, the
-link adds its own (*WA* §5.1 to §5.6), and the web view's engine sits beside React Native's.
+Copies of a frame in either form (*derived*): 0–1 from quinn's reassembly to the decoder (*WA* §5.7), one write of the
+pixels, one upload to the GPU (staged by wgpu or Dawn, *theory*); none into or between JavaScript runtimes. With the
+web view, the link adds its own (*WA* §5.1 to §5.6), and the web view's engine sits beside React Native's.
 
 ## 8. What stays shared, what is kept in step
 
-* **Shared with the browser's viewer, the same files** (*derived*): the planner, the window table, the AV1 payload's
-  reader, the series pairing; 884 lines. With the seams of §1 made injectable in `client/` itself (the downloader given
-  its decoders, store and carrier rather than creating a `Worker`, IndexedDB and an `import(url)`), the 2 086 changed
-  lines become shared too: a change to `client/` the browser's viewer would carry and be timed for (*theory*).
+* **Shared with the browser's viewer, the same files** (*derived*): the planner, the window table, the series pairing,
+  the dial link; 767 lines in form A, 738 in B (*corrected*: 884, with the AV1 payload's reader). With the seams of §1
+  made injectable in `client/` itself (the downloader given its decoders, store and carrier rather than creating a
+  `Worker`, IndexedDB and an `import(url)`), the 2 006 changed lines of form A, or B's 628, become shared too: a
+  change to `client/` the browser's viewer would carry and be timed for (*theory*).
 * **Kept in step for good**: the screens (two sets), the painter (GLSL in the page, WGSL in the app: already two since
   `client/native`), the decoders' glue (WebAssembly and native), the carriers (WebTransport and Rust). Each pair is held
   to one contract by a check that exists for the painter (`paint/native.mjs`) and the frames (the digests), and not for
@@ -222,8 +283,11 @@ A React Native 0.89 app on the Android emulator and the iOS simulator, no web vi
 in Bundle Mode; one worker runtime running `view-worker.js`, `consumer.js`, `controller.js`, `store.js` from `client/`;
 `client/native`'s session and decoders as one Nitro module; the paint by `react-native-webgpu` with `paint.wgsl`. A
 56-frame series filled, stepped and played; each frame's hash equal to the server's; painted equal to decoded. **This
-page is refuted** if any of `controller.js`, `store.js`, `clock.js` or `presets.js` must change to run on the worker
-runtime; if a frame's bytes reach that runtime only by a copy (the module's count of copies above zero); or if an
+page is refuted** if any of `controller.js`, `store.js` or `clock.js` must change to run on the worker runtime, if
+`consumer.js` or `view-worker.js` must change beyond its seams, or if the runtime needs a stand-in beyond §1's
+(`performance.timeOrigin`, `structuredClone`, `Promise.withResolvers` if absent), each counted as
+`react-native-app.md` R1 counted its two (*corrected*: stand-ins were not counted, and `presets.js`, which runs on React
+Native's runtime, was named); if a frame's bytes reach that runtime only by a copy (the module's count of copies above zero); or if an
 `R16Uint` frame painted through `react-native-webgpu` differs from the decoded frame. Behaviour only: no time from an
 emulator or a simulator is a phone's.
 
@@ -232,8 +296,9 @@ emulator or a simulator is a phone's.
 `client/` at `claude/release-v0` `2c2fc1849`; line counts by `grep -v` of blank and comment lines, so a line holding
 code and a trailing comment counts as code. React Native 0.89.1's setup read from its npm package; the libraries'
 sources from their npm packages at the versions named; documents fetched 2026-12-26 UTC. Nothing built or run; no
-phone, emulator or simulator. Which Hermes each React Native release ships, and so whether `TextEncoder` and
-WebAssembly are in it, **not read**. GitHub's API was not reachable from this session for the libraries' repositories;
+phone, emulator or simulator. The Hermes React Native 0.89.1 ships read at its tag `hermes-v260318099.0.9`
+(*corrected*: "**not read**"); which `Promise` a worker runtime holds, Hermes's own or a polyfill, **not read**; the
+worker runtime's globals read from `react-native-worklets` 0.15.0's package, not seen running. GitHub's API was not reachable from this session for the libraries' repositories;
 their state is from the package registry.
 
 ## Sources (fetched 2026-12-26 UTC)
@@ -258,15 +323,21 @@ their state is from the package registry.
   but we strongly recommend switching to Bundle Mode", of Legacy Eval Mode); *Using the event loop* (quoted in §2);
   *Networking* ("WebSocket follows the WHATWG interface and supports text, binary data, event listeners and
   subprotocols"; "Response streaming ❌"). `react-native-worklets` 0.15.0 on npm, 2026-12-21, MIT.
-* S4 `github.com/facebook/hermes` `main`, `doc/Features.md`: "In Progress … ES modules (`import` and `export`)";
-  "Planned … Classes and method definitions".
+* S4 the Hermes React Native 0.89.1 ships: `react-native` 0.89.1's `sdks/.hermesv1version`, `hermes-v260318099.0.9`
+  (`package.json`: `"hermes-compiler": "260318099.0.9"`); at that tag (`raw.githubusercontent.com/facebook/hermes/<tag>/…`),
+  `doc/Features.md` under "Supported ECMAScript Features": "Classes (Basic syntax: `class`, `extends`, `static` methods,
+  `super`, `constructor`)", "Public and Private Instance Fields (… `#privateField = 2;`)"; under "Intentionally Excluded
+  / De-prioritized Features": "ES Modules (`import`/`export`): Hermes **does not** currently provide a runtime module
+  loader"; `lib/InternalJavaScript/01-Promise.js`: `core.withResolvers = function () {`; `lib/VM/JSLib/GlobalObject.cpp`:
+  no `TextEncoder`, `TextDecoder`, `structuredClone` or `WebAssembly` named (*not found*). *Corrected*: this read
+  Hermes `main`'s `doc/Features.md` ("In Progress … ES modules"; "Planned … Classes").
 * S5 `tmikov.blogspot.com/2026/02/webassembly-comes-to-hermes_01829874520.html` (a Hermes developer's blog, 2026-02-17,
   not the project's docs): "A standard .wasm binary … can be loaded into Hermes at runtime, or compiled ahead of time
   into Hermes bytecode (.hbc) … executed by the same interpreter"; "This is an early preview. We are focusing on
   correctness first, not performance. Wasm support is not yet ready for production use."; "What's not yet supported:
   SIMD Threads and shared memory Performance optimizations".
-* S6 `raw.githubusercontent.com/facebook/hermes/main/lib/VM/JSLib/TextEncoder.cpp`: HTTP 200;
-  `…/TextDecoder.cpp`: HTTP 404.
+* S6 at Hermes's tag `hermes-v260318099.0.9`: `lib/VM/JSLib/TextEncoder.cpp` and `…/TextDecoder.cpp` both HTTP 404;
+  at `main`, `TextEncoder.cpp` HTTP 200 and `TextDecoder.cpp` 404 (*corrected*: only `main` was read).
 * S7 `github.com/margelo/nitro/blob/main/docs/docs/types/array-buffers.md`: "Passing an `ArrayBuffer` between JS and
   native is zero-copy."; "Copying the handle shares its backing storage"; "An `ArrayBuffer` that was created on the
   native side is **owning** … It can be safely held strong for longer … and accessed from different Threads."; "A
@@ -290,24 +361,48 @@ their state is from the package registry.
 * S12 `react-native-webgpu` 0.30.0 (npm, 2026-12-21, MIT; README: "WebGPU for React Native, powered by Dawn"):
   `cpp/rnwgpu/api/GPUQueue.cpp` (`_instance.WriteTexture(&dst, data->_data, data->_size, &layout, &sz);`);
   `cpp/rnwgpu/api/descriptors/Unions.h` (`"r16uint"` → `wgpu::TextureFormat::R16Uint`); `src/animationFrame.ts` (quoted
-  in §4); `android/build.gradle`: "it calls the AHardwareBuffer API, from Android 8 (API 26)". `react-native-wgpu` 0.5.17:
+  in §4, both sentences); `package.json`: `devDependencies` `"react-native-worklets": "0.13.1"`, `peerDependencies`
+  `"react-native-worklets": ">=0.7.2"`; `android/build.gradle`: "it calls the AHardwareBuffer API, from Android 8 (API
+  26)". `react-native-wgpu` 0.5.17:
   "Shim that re-exports react-native-webgpu under its previous package name".
 * S13 `@shopify/react-native-skia` 2.14.0 (npm, 2026-10-01, MIT): `src/skia/types/Image/ColorType.ts` (the enum, listed
-  in §4); `src/skia/types/Image/ImageFactory.ts`: `MakeImage(info: ImageInfo, data: SkData, bytesPerRow: number)`.
+  in §4; `RGBA_F32, // pixel using C float for red, green, blue, alpha; in 128-bit word`); `src/skia/types/Image/ImageFactory.ts`: `MakeImage(info: ImageInfo, data: SkData, bytesPerRow: number)`.
 * S14 `github.com/facebook/react-strict-dom` `main` README: "React Strict DOM (RSD) standardizes the development of
   styled React components for web and native." npm 0.0.55, 2026-01-09, MIT.
+* S15 `react-native-worklets` 0.15.0 (npm), the worker runtime's globals: `Common/cpp/worklets/WorkletRuntime/WorkletRuntimeDecorator.cpp`
+  (`jsi::Object performance(rt);`, `performance.setProperty(rt, "now", …)`, `rt.global().setProperty(rt, "performance",
+  performance);`, no other property of it); `src/initializers/initializers.native.ts` `initializeWorkletRuntime()`: in
+  Bundle Mode `installNetworking()` alone; `src/networking/install.ts`: `global.XMLHttpRequest ??= XMLHttpRequest;`, the
+  same for `Blob`, `FileReader`, `FormData`, `DOMException`, `AbortController`, `AbortSignal`, `WebSocket`, then
+  `require('whatwg-fetch')`; `src/runLoop/workletRuntime/setTimeout.ts` (`globalThis.setTimeout = setTimeoutPolyfill`),
+  `…/requestAnimationFramePolyfill.ts` (`globalThis.requestAnimationFrame =`); `WorkletRuntime.cpp`:
+  `facebook::hermes::makeHermesRuntime(config)`. No `structuredClone`, `timeOrigin` or `URL` set in `src/` or
+  `Common/` (*not found*).
+
+## Corrections (2026-12-26, after the blind review)
+
+| retracted | refuted by | what is true |
+| --- | --- | --- |
+| "unchanged" measured against React Native's setup for the planner | the planner runs on a worker runtime, whose globals worklets sets (S15) | measured against each module's runtime; stand-ins named and counted (§1, §9) |
+| one count (884 / 2 086 / 1 568 / 736) for a form not drawn | §7 drew only the Rust plan of asks | a count and a drawing for each form (§The answer, §1, §7) |
+| the AV1 payload's reader and two decoder helpers run unchanged | only the decoder glue imports them, and §3 makes it native (*read*) | dropped, 197 lines |
+| Hermes read at `main` | React Native 0.89.1 names its Hermes, `hermes-v260318099.0.9` | read at that tag: no `TextEncoder`, classes and private fields supported (S4, S6) |
+| Skia ruled out; one painter contract; the frame wait quoted in part; Polygen's red exceptions read as ours; 15 listeners | the sources in S8, S12, S13, `paint.rs`, `viewer.js` | as §3, §4, §5 now say |
 
 ## In plain words
 
 React Native runs JavaScript, so it can run some of our page's code. It can run the part that decides: which frames to
-ask for, which to keep, which to show next. That is the planner, about 900 lines, and it runs as it is. It cannot run
+ask for, which to keep, which to show next. That is the planner and a few helpers, about 750 lines, and it runs as it
+is, given three or four small stand-ins at its thread's start (a clock's origin, a copy function, text encoding), the
+kind the earlier trial also needed. It cannot run
 the parts that lean on the browser's machinery: the page's helper threads (Web Workers), the decoders compiled to
 WebAssembly with the processor's vector instructions, the WebGL drawing in a helper thread, and the page's buttons and
 layout, which are HTML and CSS. For each there is a stand-in, but each stand-in means new code: the decoders built as
 ordinary native code (we have that already in `client/native`), the picture drawn by our own Rust painter or by a
 WebGPU library with the shader we already wrote for `client/native`, the screens written again as React Native views,
-and our Rust QUIC as the network. About 2 100 more lines keep their logic but lose a browser object each, a thread
-helper, a store, a stream.
+and our Rust QUIC as the network. How much more keeps its logic, losing a browser object each (a thread helper, a
+store, a stream), depends on who plans the downloads: about 2 000 lines if our JavaScript does, about 600 if the Rust
+in `client/native` does, as in the earlier trial.
 
 So React Native is not a way to keep our page with no web view. It is a new app that shares our planner with the
 browser's viewer, the same kind of app the earlier React Native trial built, keeping more of our JavaScript than that
