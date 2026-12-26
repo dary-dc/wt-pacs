@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 16:54 UTC
-heartbeat: 2026-12-26 16:56 UTC
+heartbeat: 2026-12-26 17:00 UTC
 by: zvferjSd
-outputs: (none yet)
+outputs: findings 979549b6c on claude/work-ledger; ready to merge claude/under-page-whole-together d42b8d2a0 (PR 996), not merged
 
 ## Plan
 
@@ -20,3 +20,13 @@ Ends "ready to merge: branch, commit", or fix rows and their reviews appended.
 2026-12-26 16:54 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. **ready to merge: claude/under-page-whole-together, d42b8d2a0** (PR 996, draft, into `claude/under-page-whole-fix-2`); not merged. Findings: `docs/queue/UNDER-PAGE-WHOLE-TOGETHER-2-REVIEW/findings.md` (979549b6c).
+Blind review of the merge `582fcd6ed` (996 `ab233ea20` + 995 `bc057cb25`), *read and recomputed*:
+- Both fixes survive the conflicts. `whole.rs` is 995's file byte for byte. `server/` and `Cargo.lock` are 996's, unchanged. `whole.sh` and `verdict.py` hold every line from both sides, joined as the merge message says, and all four mutant patches apply.
+- The prediction came first: `45df1fb50` (15:53:59) is an ancestor of `ed1efb5d0`, the head of CI 51971254189 (created 15:54:10). The cancelled run 51971089180 is excluded.
+- The rows match: the committed rows equal the CI artifacts byte for byte, and `verdict.py` rerun on the artifacts gives the committed verdicts exactly.
+- `refused` passed 3 of 3 with 10 dials at 1005–1013 ms. `wait-on-writes` was killed (1 410 dials). The restart arms are at most 0.45 s off 996's run.
+- Mutants were read from those verdicts, not redone: there is no emulator (no KVM) and no decoder payload (docker) here. `cargo test -p series-server` passed. Gate `--quick` stops at its prerequisites (no WASM client), and CI's gate did not run. The comment budget and the line-doc size pass on the merge onto fix-2.
+Minors: m1 the run is red by `verdict.py`'s expected exit 1, which the page does not say. m2 the 5–35 ms gaps cover the first 20 dials only. m3 `docs/lines/release.md` is over its size on fix-2, which is not this PR's file.
+For the owner: the fourth fix (a one-second wait before calling a server that keeps hanging up) and the other three sit together on one branch. A second reader re-checked that none was lost in the merge, and that the test results add up from the raw logs. The branch is ready to merge into its target. The only decision still with you is the 1 s or 15 s background ping.
