@@ -104,6 +104,30 @@ Mutants (`mutants/summary.txt`), each one line, each failing the check named: th
 not remembered fails the second fill and the count. The CA path is shown only refusing; a server with a real
 certificate is step 1's (the deployment), not run here.
 
+### The app on the emulator (measured, run 51905674466 at `9eac7216b`, 2026-12-26)
+
+Three rounds, the seven visits of each in its seeded order. Fixtures: `dbts_a1` (56 frames, HTJ2K), one API 36
+x86_64 Google APIs image (`BE2A.250530.026.F3`), its own WebView 133.0.6943.137, SwiftShader; one `ubuntu-24.04` runner.
+Raw rows: `lab/page-whole/rows/counted-51905674466/app.jsonl`. Every row below is behaviour or an order between arms
+interleaved on that runner; none is a phone's time.
+
+| visit | 3 rounds | what shows it |
+| --- | --- | --- |
+| fill (the page's check) | 56 of 56 exact, 3 of 3 | the check's `received` and `exact`; the relay's log: QUIC only |
+| on demand (the check's on-demand steps) | 3 of 3 asked, 3 exact, 3 of 3 | the same |
+| doors, from `adb shell` (uid 2000) while the page is open | **403** at both doors, 3 of 3: the page and the transport file with no cookie or a wrong one, the relay's upgrade with no key or a wrong one | the app's two listening ports found by its uid (10216) in `/proc/net/tcp`; the page itself loaded and filled, so the web view sent the cookie on the load, the module imports, the workers and the fetches |
+| UDP dropped, on demand | exact, 3 of 3; the relay's log: `no QUIC answer in 1s`, then the server's WebSocket | |
+| UDP dropped, first picture (drive.js, from the page's load to frame 1) | 2673, 2529, 2483 ms against 1268, 1456, 1187 ms with UDP passing: medians 2529 and 1268, about 1.26 s more | the 1 s deadline, then TCP, TLS and the WebSocket's upgrade to the runner |
+| Wi-Fi lost with mobile up, then back | slice 20 painted after the loss (156, 208, 258 ms from the ask), slice 40 after Wi-Fi's return (465, 355, 306 ms), 3 of 3 | the relay's log: each change ended the page's session ("the network changed") and the page re-dialled: three sessions a visit |
+| background 60 s, then the middle slice | painted, 3 of 3, but at 1544, 2126, 2073 ms from the ask, against 156 to 465 ms for the change visits' asks | the relay's QUIC ended by its idle timeout while the app was frozen (`connection lost: timed out`), read only when the page's ask failed on it; the page then re-dialled |
+
+**Isolation was not shown.** `crossOriginIsolated` was false on every visit: this WebView did not give the allowlist's
+isolation (the `link-ring-lean` workflow installs a Chromium snapshot for it). The product starts without it
+(`client/transport/consumer.test.mjs` `aPageNotIsolatedStarts`), which is what ran here.
+
+**The return's cost is a defect of the relay** (derived from the log's order): the dead connection is noticed only at the
+next ask, so the reader's first ask after a return waits a dial. Its fix is appended as a row of its own (below).
+
 ### Counts (derived, at `9eac7216b`)
 
 By `page-kept-whole.md` §4's rule and commands, the Rust after `rustfmt`'s defaults as the estimate's 220 was. For
