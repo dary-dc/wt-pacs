@@ -16,6 +16,7 @@ this container runs it; the line doc's size on the merged tree. Ends "ready to m
 
 ## Resume
 
+2026-12-26 03:35 UTC: plan pushed. Next: checks (1)-(6) on claude/viewer-scroll-frames-ios at 1b8a235f6
 2026-12-26 03:35 UTC: claimed. Next: the brief.
 
 ## Result
