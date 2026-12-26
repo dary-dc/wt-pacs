@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
+Last verified 2026-12-26 (#959); 2026-12-25 (#869; #737, #803, #843 gathered); 2026-12-24 (#750 gathered); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (#668, #624, #627, #673, #681; the WebSocket fallback); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -31,7 +31,7 @@ WebTransport wire whose open choices are each decided by evidence on a real link
 
  Who orders: the client. The server serves asks in arrival order and never reorders; an ask ends the running fill,
  the asked frame goes next, and the client asks again for the rest. A frame is complete at its envelope's last byte.
- Each session: bbr, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
+ Each session: cubic-restart, initial window 12 000 B, quinn's flow windows, GSO 24 a send. A WebSocket carrying the
  same envelopes over TCP takes over after a failed dial (a day a host) or a silent session (the page). A session silent for 3 s while owed frames is re-dialled.
 ```
 
@@ -101,6 +101,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #737, #803, #843 | the page's `dns-prefetch` (measured: #733); the loss bound's first round; Safari and a network change (`apple-network-change.md` §6) | in `claude/release-gather-7` (12-25), draft |
+| #959 | `cubic-restart` the default again, `bbr` a flag | draft, owner merges |
 | #869 | the re-dial's wait ends at a network's arrival (`redial-after-a-drop.md` §5) | in the release (#873, 12-25) |
 
 ## Owed runs
@@ -119,6 +120,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 ## Waits for the owner
 
+* #959's merge (the default controller).
 * The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
 * A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).

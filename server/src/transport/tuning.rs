@@ -12,10 +12,10 @@ use wtransport::quinn::{IdleTimeout, TransportConfig};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, clap::ValueEnum)]
 pub enum Congestion {
     Cubic,
-    /// The default, with ranked streams. `docs/adr/stream-shape.md` §Adopted.
-    #[default]
+    /// Lab and demos only: it starts at 240 000 bytes, not 12 000. docs/transport/design.md §Decided.
     Bbr,
-    /// Cubic that restarts slow start after a silence instead of halving. `restart.rs`.
+    /// The default: Cubic that restarts slow start after a silence instead of halving. `restart.rs`.
+    #[default]
     CubicRestart,
     /// BBR under BBRv3's loss bound. `loss_bound.rs`.
     BbrBound,
@@ -174,13 +174,14 @@ mod tests {
         assert_eq!(unset.initial_window, None);
     }
 
-    /// The default, BBR, starts at quinn's 240 000 bytes, Cubic at its 12 000, and the flag's 38 400 reaches every
-    /// controller.
+    /// The default, `cubic-restart`, and Cubic start at quinn's 12 000 bytes, BBR at its 240 000, and the flag's
+    /// 38 400 reaches every controller.
     #[test]
     fn the_initial_window_is_each_controller_s_unless_the_flag_sets_it() {
         let start = |t: TransportTuning| t.congestion.factory(t.initial_window).build(std::time::Instant::now(), 1200).initial_window();
-        assert_eq!(start(TransportTuning::default()), 240_000);
+        assert_eq!(start(TransportTuning::default()), 12_000);
         assert_eq!(start(stock()), 12_000);
+        assert_eq!(start(TransportTuning { congestion: Congestion::Bbr, ..stock() }), 240_000);
         for congestion in [Congestion::Cubic, Congestion::Bbr, Congestion::CubicRestart, Congestion::BbrBound] {
             assert_eq!(start(TransportTuning { congestion, initial_window: Some(38_400), ..TransportTuning::default() }), 38_400);
         }
@@ -230,12 +231,13 @@ mod tests {
         assert!(t.to_transport_config().is_err());
     }
 
-    /// The default controller is BBR, not quinn's stock Cubic, and a run must say it carries it.
+    /// The default controller is the restart after a silence, which quinn's stock stack lacks, and
+    /// a run must say it carries it.
     #[test]
-    fn the_default_controller_is_bbr() {
+    fn the_default_controller_is_cubic_restart() {
         let t = TransportTuning::default();
-        assert_eq!(t.congestion, Congestion::Bbr);
-        assert!(t.describe().contains("congestion=bbr"));
+        assert_eq!(t.congestion, Congestion::CubicRestart);
+        assert!(t.describe().contains("congestion=cubic-restart"));
     }
 
     /// The loss bound is opt-in under its own name, a run on it says so, and the name builds it.
