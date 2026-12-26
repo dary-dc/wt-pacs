@@ -32,16 +32,18 @@ def socket_class(local: str, remote: str, uid: int) -> str:
 
 
 def socket_series(path: Path) -> dict:
-    """Per socket class, `[(epoch ms, inode, drops)]` in order: each line a socket's drops as they changed."""
-    out, t = {}, None
+    """Per socket class, `[(epoch ms, inode, drops)]` in order, each line timed by the next stamp: read by then."""
+    out, read = {}, []
     if not path.exists():
         return out
     for line in path.read_text().splitlines():
         f = line.split()
-        if f[:1] == ["t"]:
-            t = int(f[1]) / 1e6 if f[1].isdigit() else None
-        elif len(f) == 5 and t is not None:
-            out.setdefault(socket_class(f[1], f[2], int(f[3])), []).append((t, f[0], int(f[4])))
+        if f[:1] == ["t"] and f[1:2] and f[1].isdigit():
+            for inode, local, remote, uid, drops in read:
+                out.setdefault(socket_class(local, remote, int(uid)), []).append((int(f[1]) / 1e6, inode, int(drops)))
+            read = []
+        elif len(f) == 5:
+            read.append(f)
     return out
 
 
@@ -131,7 +133,6 @@ def summary(rows: list) -> dict:
         for r in mine:
             visits.setdefault(r["visit"], []).append(r["step"])
         counted = [r for r in mine if r["server"] and r["bytes"]]
-        sent = [r["server"]["sent_bytes"] / r["bytes"] for r in counted]
         out[f"{key[0]} d{int(bool(key[1]))}"] = {
             "asks": len(mine),
             "visits_in_steps": f"{sum(1 for v in visits.values() if sum(v) * 2 > len(v))} of {len(visits)}",
@@ -140,8 +141,7 @@ def summary(rows: list) -> dict:
             "fast_with_server_loss": share([r for r in mine if not r["step"]], lost),
             "stepped_with_carrier_drops": share([r for r in mine if r["step"]], lambda r: None if r["carrier_drops"] is None else r["carrier_drops"] > 0),
             "fast_with_carrier_drops": share([r for r in mine if not r["step"]], lambda r: None if r["carrier_drops"] is None else r["carrier_drops"] > 0),
-            "sent_per_byte_needed_median": round(statistics.median(sent), 3) if sent else None,
-            "sent_per_byte_needed_sum": round(sum(r["server"]["sent_bytes"] for r in counted) / sum(r["bytes"] for r in counted), 3) if counted else None,
+            "sent_per_byte_needed": round(sum(r["server"]["sent_bytes"] for r in counted) / sum(r["bytes"] for r in counted), 3) if counted else None,
             "server_lost_packets": sum(r["server"]["lost_packets"] for r in counted),
             "carrier_drops_in_asks": sum(r["carrier_drops"] or 0 for r in mine),
             "wait_ms_median": round(statistics.median(r["ms"] for r in mine), 1),

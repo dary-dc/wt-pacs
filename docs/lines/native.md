@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-26 (the asked frame's hops and losses; the Rust client's drain), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, 2026-12-23, 2026-12-22, earlier in git. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (a lost wake; the asked frame's hops; the Rust client's drain), 2026-12-25 (Android's shared memory, its journal; the Tauri stall is tiny_http's), 2026-12-24, earlier in git. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -28,14 +28,15 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
-  `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
+  `claude/truncated-frame-owed-port` (`6204ea562`); the visit rerun on `claude/truncated-frame-owed-run`.
 
 * **Android's shared memory read in place** (2026-12-25, draft #910): one copy after QUIC
   ([`shared-memory-one-copy.md`](../native/evidence/shared-memory-one-copy.md)); fixes in, their review owed. Its
   journal, draft #940, leads on both counts with the server's `bbr-bound`; on `bbr` a lone frame is late, the server
-  overrunning the Rust client ([`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); owed: the default.
-  No client-side fix (2026-12-26, draft #967): neither the endpoint on its own runtime nor a longer read comes within 2×
-  Chromium's losses ([`rust-client-drain.md`](../native/evidence/rust-client-drain.md)).
+  overrunning the Rust client; under the bound it still sends 1.13–1.21× (sums, corrected 12-26:
+  [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)); a wake lost as a session ends fixed 12-26,
+  review owed; owed: the default. No client-side fix (#967,
+  [`rust-client-drain.md`](../native/evidence/rust-client-drain.md)).
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `lab/compose-app/`,
   [`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)): PR 734, reviewed, in `claude/release-gather-2`
@@ -52,14 +53,14 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   ([`../native/evidence/app-shell-options.md`](../native/evidence/app-shell-options.md), PRs 575 and 581, the last review
   owed). Tauri 2 built (2026-12-24, `claude/app-shell-tauri-arm`, `lab/viewer-tauri/`): the viewer as the plain
   shells on iOS and, with the localhost plugin, on Android ([`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md));
-  draft PR 847; the 1-in-8 stall is tiny_http's pool in the plugin, not the page: a thread per connection, 0 of 60 (§Where the start stops; review owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
+  draft PR 847; the 1-in-8 stall is the plugin's tiny_http pool, not the page (§Where the start stops; review owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
   over `lab/loopback-relay` against its own session, timed in headless Chromium
   ([`relayed-page-cost.md`](../native/evidence/relayed-page-cost.md), #611; owed: its line in the native design's §Open 4).
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)). Since 2026-12-23 (#717 onto the release,
   `claude/release-probe-loopback`, its review owed): the echo binds `127.0.0.1` and hands the page its URL, a test dials
-  it, no action bar covers the buttons, the driver taps each at its place; both faults' mutants caught on the release's tree (run 51365349956). On iOS 18.6 (below the floor, `CLIENTS.md` §Apple versions the product assumes) and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
+  it, no action bar covers the buttons, the driver taps each at its place; both faults' mutants caught on the release's tree (run 51365349956). On iOS 18.6 and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
   the owner's word on relaxing the client's isolation guard inside an iOS app.
 * **`lab/switch-client/`** (#585 in #601): native reconnect against migration and the do-nothing control, rtnetlink or
   stall trigger, paced or fill asks; its phone harness (#615: `phone.py`, binding by `android_setsocknetwork`, a `cpu`

@@ -225,7 +225,7 @@ function join(parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
-const WAKE = '{"link":"wake"}';
+const WAKE = '{"link":"wake"}', OPEN = '{"link":"open"}', CLOSE_TEXT = '{"link":"close"';
 
 /** The gift's one journal reader; a record of no open dial is an ended session's, its whole envelope given back. */
 function journalOf(app: AppGift, shared: Uint8Array): Journal {
@@ -283,6 +283,8 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
   const dial = journal ? journal.open(placed) : 0;
   port.onmessage = ({ data }) => {
     if (data === WAKE) return void journal?.wake();
+    // A dial's edge is read behind its records, and a wake lost to a stopped reader comes back: ring-fewer-notices.md §Why no wake is lost
+    if (journal && (data === OPEN || (typeof data === "string" && data.startsWith(CLOSE_TEXT)))) journal.wake();
     if (ended && !(typeof data === "string" && data.startsWith('{"link":"at"'))) return;
     if (typeof data !== "string") return void sink.bytes(new Uint8Array(data as ArrayBuffer));
     if (!data.startsWith('{"link"')) return void sink.text(data);

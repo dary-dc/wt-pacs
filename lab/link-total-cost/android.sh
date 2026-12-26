@@ -78,10 +78,10 @@ drops() {
   echo "${n:-null}"
 }
 
-# Each UDP socket's drops on the device whenever they change, every 50 ms: `t <epoch ns>`, then
-# `<inode> <local> <remote> <uid> <drops>` (/proc/net/udp's columns, hex addresses), until $1 exists.
+# Each UDP socket's drops on the device whenever they change, every 50 ms: `<inode> <local> <remote> <uid> <drops>`
+# (/proc/net/udp's columns, hex addresses), then `t <epoch ns>` stamped after the read, until $1 exists.
 socket_drops() {
-  adb shell "while [ ! -e $DIR/stop-drops ]; do echo t \$(date +%s%N); cat /proc/net/udp /proc/net/udp6; sleep 0.05; done" |
+  adb shell "while [ ! -e $DIR/stop-drops ]; do cat /proc/net/udp /proc/net/udp6; echo t \$(date +%s%N); sleep 0.05; done" |
     awk '$1 == "t" { print; next } $1 ~ /:$/ && (!($10 in last) || last[$10] != $NF) { last[$10] = $NF; print $10, $2, $3, $8, $NF }'
 }
 

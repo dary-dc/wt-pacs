@@ -95,15 +95,17 @@ quinn wt own-runtime`, …, in `visit.json`'s `order`), one job on one runner (4
 162.0.8232.0, the server on `bbr`, decode off; every visit's 20 asks counted at both ends, the `quic-endpoint` thread in
 each `own-runtime` visit's samples (12–14) and in no other. Rows:
 [`run-51907504565-9f8380282/`](rust-client-drain/run-51907504565-9f8380282/) (`losses.jsonl`, `losses-verdict.json`,
-`path.jsonl.gz`, `visits.tar.gz` with each visit's samples and `socket-drops.txt`).
+`path.jsonl.gz`, `visits.tar.gz` with each visit's samples and `socket-drops.txt`); both runs' `losses` files are
+`losses.py`'s at this page's commit, the device's read placed by its end.
 
-Each arm's 100 asks (*measured*; "against `wt`" *derived*):
+Each arm's 100 asks (*measured*; "against `wt`" *derived*; the carrier's drops its own `SO_MEMINFO` count, Chromium's
+`/proc/net/udp`'s):
 
 | arm | server's lost packets | against `wt` | the receiving socket's drops | asks in a step | visits in steps | wait, median ms | sent a byte needed (sums) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `wt` | 8 057 | 1 | 8 057 (Chromium's) | 28 | 1 of 5 | 18.1 | 1.11 |
-| `quinn` | 35 392 | 4.4 | 1 533 (the carrier's) | 65 | 4 of 5 | 39.0 | 1.44 |
-| `own-runtime` | 31 781 | 3.9 | 1 355 | 51 | 1 of 5 | 35.8 | 1.40 |
+| `quinn` | 35 392 | 4.4 | 1 540 (the carrier's) | 65 | 4 of 5 | 39.0 | 1.44 |
+| `own-runtime` | 31 781 | 3.9 | 1 368 | 51 | 1 of 5 | 35.8 | 1.40 |
 | `until-empty` | 41 998 | 5.2 | 1 829 | 74 | 4 of 5 | 42.1 | 1.52 |
 
 By round, the server's lost packets (*measured*):
@@ -133,7 +135,7 @@ quinn's drivers run accounts for about a tenth of the gap; quinn's read bound fo
 the client is not short of processor time over a visit. So the slower part is not the endpoint's scheduling nor its
 read per wake, measured; what is left is *theory*, not measured here: the time from the socket becoming readable to
 the endpoint's task running, per wake, against a sender faster than the client on a loopback. The fix for the steps is
-the server's: its loss bound ([`asked-frame-steps.md`](asked-frame-steps.md) §Verdict, 1.17–1.21× sent a byte needed by
+the server's: its loss bound ([`asked-frame-steps.md`](asked-frame-steps.md) §Verdict, 1.16–1.21× sent a byte needed by
 the sums), whose default is the transport's open question ([`../../transport/design.md`](../../transport/design.md)
 §Open). Neither arm is kept: the carrier's switch, the quinn patch and the A/B's loop and workflow are taken back after
 `9f8380282`, where they stay; `losses.py`'s sums stay. Scope: one emulator on one runner, a loopback, decode off,

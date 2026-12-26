@@ -26,12 +26,17 @@ next ask's post (the last: its receipt and a pause). `lab/link-total-cost/losses
   the tail (*theory*, quinn-proto 0.11.19's `detect_lost_packets`).
 * **The carrier's own socket** (`port`, `shared`, `journal`): its `SO_MEMINFO` drop count carried by each Rust stamp
   (`carrier/src/stamps.rs`), from the ask written (hop 4) to the frame whole (hop 6).
-* **Every UDP socket on the device**: `/proc/net/udp`'s per-socket `drops`, read every 50 ms (`android.sh`), classed
+* **Every UDP socket on the device**: `/proc/net/udp`'s per-socket `drops`, read every 50 ms (`android.sh`), each
+  read timed by a stamp written after it (in the runs here, by the next read's stamp, written before it), classed
   by its addresses and uid: the server's (port 4433), the relay's (the shell's uid), the app's connected to 4433
   (Chromium's QUIC), the app's unconnected (the carrier's).
 
 An ask is **in a step** when its wait is over its decode's fastest tenth, every arm's together, by 15 ms (half the
-step); a **visit is in steps** when over half its asks are. Bytes are quoted as sent for each byte needed.
+step); a **visit is in steps** when over half its asks are. Bytes are quoted as sent for each byte needed: the
+server's bytes sent in the asks over the bytes they asked, summed over every ask of the cell. *Corrected 2026-12-26:* every such
+figure here was a median of per-ask ratios, which hides the stepped asks that carry the resends; each is now the sum,
+the median's figure kept beside it. Every run's `losses.jsonl`, `cc-losses.jsonl`, `gro-losses.jsonl` and their verdicts
+are recomputed from the committed `visits.tar.gz` and `path.jsonl.gz` by `losses.py` at `b5637b92b`; no run is new.
 
 ## Predictions (*theory*, before the run)
 
@@ -64,22 +69,30 @@ Each arm's 20 asks, decode off (*measured*, one visit an arm):
 
 | arm | asks in a step | of them with a server loss | fast asks with a server loss | server's lost packets | receiving socket's drops | lost a drop | sent a byte needed |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `wt` | 5 | 4 of 5 | 13 of 15 | 1 800 | 1 800 (Chromium's) | 1.0 | 1.13 |
-| `ws` | 12 | 11 of 12 | 5 of 8 | 4 911 | 214 (the relay's) | 22.9 | 1.32 |
-| `port` | 16 | 15 of 16 | 4 of 4 | 1 632 | 78 (the carrier's) | 20.9 | 1.09 |
-| `shared` | 13 | 12 of 13 | 6 of 7 | 6 505 | 279 | 23.3 | 1.43 |
-| `journal` | 9 | 9 of 9 | 11 of 11 | 5 940 | 260 | 22.8 | 1.39 |
+| `wt` | 5 | 4 of 5 | 13 of 15 | 1 800 | 1 800 (Chromium's) | 1.0 | 1.12 |
+| `ws` | 12 | 11 of 12 | 5 of 8 | 4 911 | 214 (the relay's) | 22.9 | 1.31 |
+| `port` | 16 | 15 of 16 | 4 of 4 | 1 632 | 78 (the carrier's) | 20.9 | 1.12 |
+| `shared` | 13 | 12 of 13 | 6 of 7 | 6 505 | 279 | 23.3 | 1.41 |
+| `journal` | 9 | 9 of 9 | 11 of 11 | 5 940 | 260 | 22.8 | 1.37 |
+
+*Corrected 2026-12-26:* the last column said 1.13, 1.32, 1.09, 1.43, 1.39, medians over the asks; above, the sums.
 
 Decode on, the same: every lost packet a receiving socket's drop, 20.9–23.3 lost a drop for the Rust clients, 1.0 for
 Chromium's; the server's own socket and the others dropped nothing in the asks. The carrier's `SO_MEMINFO` count and
-`/proc/net/udp`'s agree in every carrier ask.
+`/proc/net/udp`'s agree in every carrier ask. *Corrected 2026-12-26:* this was false as first read: 21 of the 120 carrier asks
+disagreed, always as a pair, the device's read stamped before it was made (~20 ms) so that one ask held the next's
+drops. Each read timed by the stamp after it, they agree in all 120, and in every carrier ask of every run on this
+page (2 520). What it moves: each ask's device count (the relay's and Chromium's have no other), and per-arm sums by
+at most 53 drops, read at a visit's edges (its first post, its last ask's close) and missed before (run 51887324138, `shared` on: 1 234 →
+1 287); no verdict (the server's counts and the carrier's are each read inside their window).
 
 * **P1 refuted as worded:** nearly every ask loses, the fast ones too (`wt` 13 of 15 fast asks lose and stay fast).
   A loss is not a step; what differs is what one drop costs.
 * **P2 holds:** every packet the server lost is a datagram the receiving socket dropped: none is lost on the server's
   side or on the emulator's loopback.
 * **P3 refuted:** Chromium's socket drops as often or more (1 800 packets in its 20 asks) and steps less.
-* **P4 refuted:** fast asks send 1.1–1.4× too; the extra is the loss, stepped or not.
+* **P4 refuted:** fast asks send 1.1–1.3× too decode off, stepped ones 1.1–1.5× (the sums; *corrected 2026-12-26*: this said
+  1.1–1.4 for the fast, medians); the extra is the loss, stepped or not.
 
 *Derived:* the Rust clients lose about 23 packets a drop, Chromium 1. The server sends at most 24 segments a
 `sendmsg` (`docs/transport/transport-conclusions.md` §4), and quinn-udp asks for UDP GRO on every socket: "opportunistically
@@ -123,13 +136,15 @@ Decode off, one visit an arm (*measured*):
 
 | arm | asks in a step, of 20 | median wait, ms | server's lost packets | receiving socket's drops | sent a byte needed |
 | --- | --- | --- | --- | --- | --- |
-| `wt` | 6 | 24.9 | 807 | 807 | 1.03 |
-| `ws` | 17 | 44.3 | 9 372 | 9 372 | 1.62 |
-| `port` | 15 | 43.7 | 8 074 | 8 074 | 1.44 |
-| `shared` | 9 | 28.1 | 9 115 | 9 115 | 1.54 |
-| `journal` | 16 | 47.5 | 12 689 | 12 689 | 1.72 |
+| `wt` | 6 | 24.9 | 807 | 807 | 1.07 |
+| `ws` | 17 | 44.3 | 9 372 | 9 372 | 1.58 |
+| `port` | 15 | 43.7 | 8 074 | 8 074 | 1.50 |
+| `shared` | 9 | 28.1 | 9 115 | 9 115 | 1.56 |
+| `journal` | 16 | 47.5 | 12 689 | 12 689 | 1.77 |
 | A/B `port`, GRO off | 11 | 38.9 | 7 320 | 7 320 | 1.46 |
-| A/B `port`, GRO on | 11 | 40.5 | 5 916 | 259 | 1.40 |
+| A/B `port`, GRO on | 11 | 40.5 | 5 916 | 259 | 1.37 |
+
+*Corrected 2026-12-26:* the last column said 1.03, 1.62, 1.44, 1.54, 1.72, 1.46, 1.40, medians; above, the sums.
 
 * **Q1 holds:** the Rust clients now lose one packet a drop (1.0 in every arm, 22.8 with GRO given back).
 * **Q2 refuted:** the steps stay (15–17 of 20 asks in the carrier arms and `ws`, against `wt`'s 6). **Q3 refuted:** in
@@ -160,10 +175,12 @@ A/B, one visit a cell (*measured*):
 
 | server | decode | asks in a step, of 20 | median wait, ms | lost packets | sent a byte needed | fill, s a GiB |
 | --- | --- | --- | --- | --- | --- | --- |
-| `bbr` | off | 11 | 37.5 | 6 042 | 1.47 | 9.2 |
-| `bbr-bound` | off | 5 | 12.2 | 2 986 | 1.12 | 8.3 |
-| `bbr` | on | 9 | 37.2 | 5 566 | 1.42 | 25.7 |
-| `bbr-bound` | on | 7 | 34.1 | 2 566 | 1.09 | 23.6 |
+| `bbr` | off | 11 | 37.5 | 6 042 | 1.38 | 9.2 |
+| `bbr-bound` | off | 5 | 12.2 | 2 986 | 1.20 | 8.3 |
+| `bbr` | on | 9 | 37.2 | 5 566 | 1.35 | 25.7 |
+| `bbr-bound` | on | 7 | 34.1 | 2 566 | 1.18 | 23.6 |
+
+*Corrected 2026-12-26:* the sends column said 1.47, 1.12, 1.42, 1.09, medians; above, the sums.
 
 The bound halves the loss and the steps in this one round, and the fill is no slower; one visit a cell decides
 nothing (`wt` in the same run: 6 of 20 in a step, 14.0 ms decode off). The counted run's A/B decides it.
@@ -194,15 +211,19 @@ counts the sums over 100 asks:
 | arm, decode | wait, ms | visits in steps, of 5 | asks in a step | lost packets | receiving socket's drops | sent a byte needed |
 | --- | --- | --- | --- | --- | --- | --- |
 | `wt` off | 21.8 | 0 | 40 | 2 975 | 2 975 | 1.05 |
-| `ws` off | 24.2 | 2 | 60 | 30 019 | 1 308 | 1.37 |
-| `port` off | 42.1 | 5 | 73 | 37 145 | 1 616 | 1.52 |
-| `shared` off | 39.7 | 4 | 60 | 32 434 | 1 398 | 1.45 |
-| `journal` off | 35.7 | 4 | 64 | 35 403 | 1 513 | 1.42 |
-| `wt` on | 44.1 | 2 | 48 | 2 274 | 2 274 | 1.03 |
-| `ws` on | 46.4 | 4 | 64 | 27 977 | 1 204 | 1.33 |
-| `port` on | 62.0 | 5 | 70 | 33 306 | 1 447 | 1.51 |
-| `shared` on | 39.0 | 1 | 41 | 29 652 | 1 234 | 1.43 |
-| `journal` on | 44.6 | 2 | 45 | 28 458 | 1 239 | 1.43 |
+| `ws` off | 24.2 | 2 | 60 | 30 019 | 1 308 | 1.38 |
+| `port` off | 42.1 | 5 | 73 | 37 145 | 1 616 | 1.46 |
+| `shared` off | 39.7 | 4 | 60 | 32 434 | 1 405 | 1.41 |
+| `journal` off | 35.7 | 4 | 64 | 35 403 | 1 535 | 1.44 |
+| `wt` on | 44.1 | 2 | 48 | 2 274 | 2 274 | 1.04 |
+| `ws` on | 46.4 | 4 | 64 | 27 977 | 1 216 | 1.35 |
+| `port` on | 62.0 | 5 | 70 | 33 306 | 1 447 | 1.42 |
+| `shared` on | 39.0 | 1 | 41 | 29 652 | 1 287 | 1.37 |
+| `journal` on | 44.6 | 2 | 45 | 28 458 | 1 244 | 1.36 |
+
+*Corrected 2026-12-26:* the sends column said 1.05, 1.37, 1.52, 1.45, 1.42, 1.03, 1.33, 1.51, 1.43, 1.43
+(medians), and the drops column 1 398, 1 513, 1 204, 1 234, 1 239 for `shared` off, `journal` off, `ws`, `shared` and
+`journal` on (the device's read timed before it was made, §Setup run 1); above, the sums.
 
 Every lost packet is again a receiving socket's drop (23 a drop for the Rust clients, GRO's; 1 for Chromium's). Under
 the same server the Rust clients lose ten times Chromium's packets and step in most visits; Chromium in none decode
@@ -213,9 +234,11 @@ off.
 | server | decode | wait, ms [the five visits'] | visits in steps | asks in a step, of 100 | lost packets | sent a byte needed | fill, s a GiB |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `bbr` | off | 43.6 [32.4–57.8] | 5 | 73 | 41 015 | 1.51 | 11.16 |
-| `bbr-bound` | off | 14.3 [12.3–16.4] | 0 | 25 | 14 784 | 1.09 | 9.57 |
-| `bbr` | on | 61.0 [38.3–65.6] | 4 | 59 | 32 660 | 1.51 | 28.15 |
-| `bbr-bound` | on | 40.1 [34.3–52.4] | 1 | 40 | 11 977 | 1.07 | 26.39 |
+| `bbr-bound` | off | 14.3 [12.3–16.4] | 0 | 25 | 14 784 | 1.20 | 9.57 |
+| `bbr` | on | 61.0 [38.3–65.6] | 4 | 59 | 32 660 | 1.41 | 28.15 |
+| `bbr-bound` | on | 40.1 [34.3–52.4] | 1 | 40 | 11 977 | 1.17 | 26.39 |
+
+*Corrected 2026-12-26:* the sends column said 1.51, 1.09, 1.51, 1.07, medians of the visits' medians; above, the sums.
 
 Decode off, `bbr-bound`'s wait is under `bbr`'s in each of the five rounds (12.3–16.4 against 32.4–57.8); decode on in
 four of five (round 3: 52.4 against 38.3). An ask is in a step here against the A/B's own fastest tenth.
@@ -230,7 +253,8 @@ four of five (round 3: 52.4 against 38.3). An ask is in a step here against the 
 
 ## Protocol under the bound: predictions (*theory*, pushed before its run)
 
-The protocol as written once more, the server on `bbr-bound` for every arm (`CONGESTION=bbr-bound`), then the A/B
+The protocol as written once more, the server on `bbr-bound` for every arm (`CONGESTION=bbr-bound`; the workflow's
+default is `bbr` since 2026-12-26, the bound for a commit marked `[bbr-bound]`), then the A/B
 again on that runner; nothing else changed.
 
 * S1: `journal`'s asked frame meets `ring-fewer-notices.md`'s rule against `ws`, decode off and on. *Refuted* if later.
@@ -249,24 +273,30 @@ processor s a GiB). Rows: [`../ring-fewer-notices/run-51896160970-65d4c3f40/`](r
 
 | arm, decode | wait, ms [the five visits'] | visits in steps, of 5 | asks in a step, of 100 | lost packets | sent a byte needed |
 | --- | --- | --- | --- | --- | --- |
-| `wt` off | 14.4 [13.6–18.2] | 0 | 24 | 1 681 | 1.02 |
-| `ws` off | 14.2 [12.7–19.7] | 0 | 27 | 12 660 | 1.04 |
-| `port` off | 13.3 [10.8–13.6] | 0 | 23 | 15 413 | 1.08 |
-| `shared` off | 9.1 [7.4–18.9] | 0 | 22 | 11 488 | 1.04 |
-| `journal` off | 10.2 [8.1–11.9] | 0 | 28 | 15 963 | 1.06 |
+| `wt` off | 14.4 [13.6–18.2] | 0 | 24 | 1 681 | 1.04 |
+| `ws` off | 14.2 [12.7–19.7] | 0 | 27 | 12 660 | 1.17 |
+| `port` off | 13.3 [10.8–13.6] | 0 | 23 | 15 413 | 1.21 |
+| `shared` off | 9.1 [7.4–18.9] | 0 | 22 | 11 488 | 1.16 |
+| `journal` off | 10.2 [8.1–11.9] | 0 | 28 | 15 963 | 1.21 |
 | `wt` on | 37.0 [34.4–42.6] | 2 | 50 | 412 | 1.02 |
-| `ws` on | 37.3 [31.4–42.7] | 1 | 44 | 13 989 | 1.06 |
-| `port` on | 32.4 [27.8–37.2] | 0 | 36 | 12 910 | 1.12 |
-| `shared` on | 29.3 [26.1–33.6] | 0 | 25 | 11 309 | 1.03 |
-| `journal` on | 28.1 [25.0–32.1] | 0 | 16 | 9 389 | 1.05 |
+| `ws` on | 37.3 [31.4–42.7] | 1 | 44 | 13 989 | 1.19 |
+| `port` on | 32.4 [27.8–37.2] | 0 | 36 | 12 910 | 1.18 |
+| `shared` on | 29.3 [26.1–33.6] | 0 | 25 | 11 309 | 1.16 |
+| `journal` on | 28.1 [25.0–32.1] | 0 | 16 | 9 389 | 1.13 |
 
-The A/B again, `port`: `bbr` 38.1 ms [26.8–42.1] decode off, 4 of 5 visits in steps, 1.46× a byte needed;
-`bbr-bound` 14.0 [10.5–16.1], 0 of 5, 1.07×; decode on 35.1 against 31.9 ms, 1.44× against 1.03×; the bound sooner
+*Corrected 2026-12-26:* the last column said 1.02, 1.04, 1.08, 1.04, 1.06, 1.02, 1.06, 1.12, 1.03, 1.05,
+medians of the visits' medians; above, the sums.
+
+The A/B again, `port`: `bbr` 38.1 ms [26.8–42.1] decode off, 4 of 5 visits in steps, 1.47× a byte needed;
+`bbr-bound` 14.0 [10.5–16.1], 0 of 5, 1.17×; decode on 35.1 against 31.9 ms, 1.41× against 1.13× (the sums;
+*corrected 2026-12-26*: this said 1.46, 1.07, 1.44, 1.03, medians); the bound sooner
 in each of the five rounds, decode off and on, and its fill faster (7.79 against 9.42 s a GiB decode off).
 
 * **S1 holds:** `journal`'s asked frame meets the rule against `ws`: 10.2 ms against the bound 15.6 decode off, 28.1
   against 41.0 on (`ring-fewer-notices.md` §Rerun 3).
-* **S2 holds:** no Rust-client arm spends a visit in steps decode off; each sends 1.04–1.08× for each byte needed.
+* **S2 refuted, by its second half:** no Rust-client arm spends a visit in steps decode off, but each sends
+  1.16–1.21× for each byte needed, over 1.15. *Corrected 2026-12-26:* this said "S2 holds: each sends 1.04–1.08×",
+  medians that hide the stepped asks' resends (they send 1.31–1.61× against the fast asks' 1.09–1.12).
 * **S3 holds:** `journal`'s processor time is 0.45 and 0.79 × `ws`'s; every arm's fill is faster a GiB than under
   `bbr` in run 51887324138, on another runner (a direction only).
 * **S4 holds:** the A/B repeats its direction on a second runner.
@@ -280,7 +310,8 @@ socket dropped, none lost elsewhere. quinn's BBR does not lower its window for l
 needed and the asks wait in steps of about 30 ms, the probe timeout by theory (quinn counts none). Chromium's client
 drains faster: a tenth of the drops at the same buffer, and it rarely steps. **The server's loss bound, `bbr-bound`,
 already in the server, removes the steps** in every Rust-client arm: on one runner the carrier's asked frame falls from
-43.6 to 14.3 ms and 38.1 to 14.0 on another, its sends from 1.51× to 1.09× a byte needed, its fill no slower; under it
+43.6 to 14.3 ms and 38.1 to 14.0 on another, its sends from 1.51× to 1.20× a byte needed (1.47× to 1.17× on the other; *corrected 2026-12-26*: this said 1.51×
+to 1.09×, medians), its fill no slower; under it
 the journal meets both halves of `ring-fewer-notices.md`'s rule. Taking GRO off the client socket was tried and
 removes no step (§Setup run 2). Scope: a loopback faster than the Rust client drains, a socket capped at 256 KiB; on a
 link slower than the client drains, *theory* predicts no such drops, and nothing here measures a phone or Wi-Fi. The
@@ -295,7 +326,8 @@ could take it in. On this test phone the network code's inbox holds only about a
 over a megabyte, and the server sends at the full speed of the phone's internal connection, so part of the frame
 overflows and is thrown away, and the server sends it again after a pause of about 30 ms. The browser's own network
 code empties its inbox faster and loses much less. The server already has a mode that slows down when the receiver
-loses data; with it, the frame arrives in a third of the time, the server sends 4–9 % extra instead of 40–50 %, and
+loses data; with it, the frame arrives in a third of the time, the server sends 13–21 % extra instead of 35–51 %
+(corrected 2026-12-26: this said 4–9 % instead of 40–50 %, figures for a typical ask that hid the resent ones), and
 the app's shared memory with the journal now beats the local socket on both counts. Whether that mode becomes the
 server's default is a separate decision, because it did worse on lossy networks before; that row is queued. A real
 phone over Wi-Fi is not expected to overflow this way, but that is theory, not measured.
