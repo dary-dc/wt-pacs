@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 01:13 UTC
-heartbeat: 2026-12-26 01:59 UTC
+heartbeat: 2026-12-26 02:19 UTC
 by: V2KrmiPW
-outputs: claude/under-page-whole-fix-2-review c60eae4c6, CI 51876047069; findings docs/queue/UNDER-PAGE-WHOLE-FIX-2-REVIEW/findings.md
+outputs: claude/under-page-whole-fix-2-review c60eae4c6, CI 51876047069; findings docs/queue/UNDER-PAGE-WHOLE-FIX-2-REVIEW/findings.md; appended UNDER-PAGE-WHOLE-FIX-3, UNDER-PAGE-WHOLE-RESTART-UNHEARD and reviews
 
 ## Resume
 
@@ -16,3 +16,13 @@ outputs: claude/under-page-whole-fix-2-review c60eae4c6, CI 51876047069; finding
 2026-12-26 01:13 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `claude/under-page-whole-fix-2` `e94159f0c` (draft PR 947). Findings: `docs/queue/UNDER-PAGE-WHOLE-FIX-2-REVIEW/findings.md`. Not ready to merge: one blocker.
+Checked: the protocol (`a9fccb026`) was pushed with the measured code and before CI 51870236459. The `ended` and `dead-ask` numbers were recomputed from its rows and match the page. Nothing outside the brief changed. Option (1) was built, with no flag.
+B1 is closed at four of the six asks and fills of `serve` (*theory*, by reading): the two asks inside `select!`. **B1 (blocker, theory)**: at the two dial sites (`whole.rs` 330–333 and 346–349), a session whose first fill or asks fail is dropped, but the loop then waits in `select!` until the next ask arrives. So a fill stalls, or a lossless press waits, where the view used to end. Appended: UNDER-PAGE-WHOLE-FIX-3 and its review, after UNDER-PAGE-WHOLE-DIAL-ASIDE-FIX because they change the same lines.
+Mutants rerun (*measured*, CI 51876047069 from `claude/under-page-whole-fix-2-review` `38d445b2d`, an unchanged copy of the workflow; one Android 36 emulator, loopback servers, behaviour only): `unwired` killed (30 025 ms). `change` 3/3 (≤194 ms). `ended` failed 3/3 by its own clause (no ask met the ended session) and `dead-ask` survived again. iOS: 11/12 trials passed, 4 mutants killed (m3: one scroll mark).
+New (*measured*, 2 of 3 rounds): the app never heard the server's close and waited out the 30 s idle timeout (fill whole at 32 s against about 4 s). The cause is not known; theory says the restarted server's reset cannot be matched. Appended: UNDER-PAGE-WHOLE-RESTART-UNHEARD and its review.
+Minors m1–m3 for the gathering row. Gate: not run (a review; this container cannot build the decoders).
+For the owner: the second fix is mostly right. When a request to a dead connection fails, the app now reconnects instead of giving up. But in one spot, a connection that dies right after it is opened, the app now waits until the reader does something, instead of giving up. A small follow-up fix is queued.
+Rerunning the test also showed something new. When the server restarts, the app sometimes does not notice for 30 seconds, so the study stalls that long. That is queued too, to find out why first.
+The test still cannot hit the split-second moment the first bug needs.
