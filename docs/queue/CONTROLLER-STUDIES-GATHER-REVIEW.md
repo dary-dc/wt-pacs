@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 08:14 UTC
-heartbeat: 2026-12-26 08:14 UTC
+heartbeat: 2026-12-26 08:17 UTC
 by: UtEW8wzr
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-26 08:17 UTC: 08:40 ten PR tips = named review commits, all ancestors of 68364e04b; 958/959 not in; every added line present at each merge except 963's tuning.rs doc line (merged with #905's removal, right); minor commits read (numbers unchanged, reorder/end_rtt recomputed); ledger M1-M4 and link_facts.py read against PHONE-SITTING-C.md, consistent; next: tests, mutants, defaults diff, CI read, line doc size
 2026-12-26 08:14 UTC: claimed. Next: the brief.
 
 ## Result
