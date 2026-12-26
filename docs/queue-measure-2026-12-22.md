@@ -1369,6 +1369,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SERVER-CPUS-BY-LOAD-REVIEW | 12-25 22:20 | SERVER-CPUS-BY-LOAD done | blind, §Reviews; not merged | 12-30 20:00 |
 | PAGE-FAILURES-SHOWN-FIX-2 (appended by PAGE-FAILURES-SHOWN-FIX-REVIEW, 12-25: CI's gate red on PR 903; the downloader test fails under load on its head) | 12-25 19:45 | — | `claude/page-failures-shown-fix`, PR 903, pushed on | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
+| SWITCH-CLIENT-KEEP-ON-LOST-FIX (appended by SWITCH-CLIENT-KEEP-ON-LOST-REVIEW, 12-26: B1 CI gate red on PR 949, M1 the rtnetlink line untested) | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-REVIEW done, RECONNECT-KEEPS-DEAD-WIFI-REVIEW done | `claude/switch-client-keep-on-lost`, PR 949, pushed on; only if the choosing review keeps this branch | 12-29 12:00 |
+| SWITCH-CLIENT-KEEP-ON-LOST-FIX-REVIEW | 12-26 01:55 | SWITCH-CLIENT-KEEP-ON-LOST-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 ## The phone: one sitting
 
 The phone is not used piecemeal: every cell that needs one waits for a single complete sitting, run when all of these are ready.
@@ -9865,6 +9867,19 @@ NQR arm rerun on the row's branch if that workflow is there, else said so; `scri
 *Added 12-26 01:25:* RECONNECT-KEEPS-DEAD-WIFI fixed the same defect first; its review chooses between the two. If that choice is made when you start and this branch is not kept, end done with one line saying so.
 
 As §Reviews; the new test fails on the parent and on a mutant, an arrival still makes before it breaks.
+
+### SWITCH-CLIENT-KEEP-ON-LOST-FIX (appended by SWITCH-CLIENT-KEEP-ON-LOST-REVIEW, 2026-12-26)
+
+*Plan, simplest first.* From `docs/queue/SWITCH-CLIENT-KEEP-ON-LOST-REVIEW/findings.md`. If RECONNECT-KEEPS-DEAD-WIFI-REVIEW
+did not keep `claude/switch-client-keep-on-lost`, end done with one line saying so. Otherwise, on PR 949: **B1** the README's
+`docs/transport/evidence/native-transport-arms.md` named beside its branch or commit (`scripts/check_links.py` line 16), or
+the pointer dropped; **M1** the test-only `Lost` goes through the rtnetlink branch (the findings' seam) so the `routed` line
+is tested, mutant M3 failing it. Nothing else. Checked by: CI's gate green on PR 949 (`gate (lab)`'s port test rerun if it
+fails again, not this change); `cargo test` in `lab/switch-client` three times; M3 fails the new test.
+
+### SWITCH-CLIENT-KEEP-ON-LOST-FIX-REVIEW
+
+Blind, §Reviews: B1 (CI's gate green) and M1 (mutant M3 fails a test) closed, nothing else changed.
 
 ### NATIVE-TRANSPORT-ARMS-FIX (appended by NATIVE-TRANSPORT-ARMS-REVIEW, 2026-12-25)
 
