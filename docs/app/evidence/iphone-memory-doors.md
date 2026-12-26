@@ -61,6 +61,25 @@ runtimes of two runners (`macos-26`; `xcode-27`, the label GitHub gives macOS 27
 The bytes: byte *i* of pattern A is (31·*i* + 7) mod 256, of B one more. A run is counted when every runtime reaches
 `done`; earlier runs are setup runs, listed with their commits.
 
+**Amendment, 2026-12-26 03:30 UTC, pushed before the run it governs** (the review of 2026-12-26 found the data channel
+neither predicted nor in the protocol, the yardstick under the clock, and iOS 27's misses unexplained). The data channel
+was seen in runs 51856917321, 51865418978 and 51880252198 before this was written, so P6 is a prediction for the next
+run only, not a blind one.
+
+* **P6** (*theory*: `LibWebRTCDataChannelHandler.cpp:228-236`, §Doors). 1 MiB over a data channel whose two ends are
+  in our worker arrives exact while the page's main thread is held. Refuted by: on any runtime, more than one of five
+  rounds answered after the hold's end, or any round not exact.
+* **Step 5** gains `rtc-send` among the commands under the held main thread: the page makes two peers and two
+  negotiated channels (id 0), moves both ends to our worker, and the worker sends pattern A as 16 messages of 64 KiB
+  and waits up to 10 s for all of them. The arm runs when both ends open within 10 s.
+* **Step 6**: the `page` mutant also spoils byte 1000 of what the worker sends over the channel; its check must fail.
+* **The yardstick** is 16 copies timed as one interval (it was 16 intervals summed); every other arm is unchanged. P3
+  is restated against it.
+* **iOS 27**: the app writes a `launch` row when its delegate is made and a `scene` row when its scene connects, before
+  the web view, each also printed to the launch's stdout. The last row written says where the app stops.
+* **Counted**: the `macos-26` job of the first run at or after this amendment's commit; reported beside 51865418978
+  and 51880252198.
+
 ## Results (*measured*, behaviour; times only between arms of one app on one runner)
 
 **Runs.** Setup runs, each listed with its rows under [`iphone-memory-doors/runs/`](iphone-memory-doors/runs/):
