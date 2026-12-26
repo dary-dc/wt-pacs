@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-26 16:49 UTC
-heartbeat: 2026-12-26 16:49 UTC
+heartbeat: 2026-12-26 16:53 UTC
 by: bpv1boGH
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 
 ## Resume
 
+2026-12-26 16:53 UTC: RFC 9002 §5.1/§5.3 quoted; patch read in quinn-proto 0.11.19; protocol 6e45426a6 pushed 15:45:18 before run 51970457378 (15:47:20, the only one); seeded order and both's numbers recomputed (rounds.py's median is the lower one). Next: server tests and the three mutants in /tmp/wt-rev (cargo test held/late), then findings
 2026-12-26 16:49 UTC: claimed. Next: the brief.
 
 ## Result
