@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 05:06 UTC
-heartbeat: 2026-12-26 05:21 UTC
+heartbeat: 2026-12-26 05:32 UTC
 by: rzU7WoHm
-outputs: claude/sitting-c-tools, b0aaf01bf, no PR yet
+outputs: claude/sitting-c-tools, 9ffb88d6b, PR 965
 
 ## Resume
 
+2026-12-26 05:32 UTC: PR 965 draft into claude/release-v0; line doc updated (b-tip); waiting on sitting-c-server and gate runs for the tip; next: B14's ids from build.txt onto PHONE-SITTING-C.md §What each fact is read from, then done
 2026-12-26 05:21 UTC: B14 build run 51902253310 at b0aaf01bf in progress (two earlier runs failed on the workflow's YAML, fixed); local gate stops at prerequisites (no wasm toolchain; not installed), steps run by hand: comment budget, links, unset settings, personal paths, gate parts, all lab/phone tests, cargo test -p server-telemetry; next PR, then B14 ids onto PHONE-SITTING-C.md
 2026-12-26 05:18 UTC: (4) workflow pushed 2b4a58684 (sitting-c-server.yml, artifact build, contents: read); gate running; next: read the run's build.txt, record B14 on PHONE-SITTING-C.md, PR, line doc
 2026-12-26 05:17 UTC: (3) done dcea25725: link_facts.py + 19 tests, 37 mutants fail (two survivors fixed in the tests), losses.py q* shared; mutants in docs/queue/SITTING-C-TOOLS/mutants.md; next (4) B14 image by a branch-only workflow, then the page's §What each fact is read from, PR
