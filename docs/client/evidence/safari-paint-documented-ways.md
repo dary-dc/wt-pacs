@@ -1,0 +1,171 @@
+# What Apple, WebKit and the standards document about showing a worker's WebGL picture
+
+*2026-12-26, a reading: nothing run. By the session that runs it, which wrote none of
+[`where-safari-holds-the-asks.md`](where-safari-holds-the-asks.md) or [`bitmap-hand-off.md`](bitmap-hand-off.md).
+Labels: **quoted** (opened and copied verbatim), **theory** (read in source, not run), **measured** (a row of another page,
+cited). The searches' raw rows are on `claude/work-ledger` under `docs/queue/SAFARI-PAINT-DOCUMENTED-WAYS/`.*
+
+*Decides:* the way the viewer paints in WebKit. *Outcomes:* a documented way that WebKit's source does not refute is
+taken; where the bitmap hand-off on the transferred canvas (PR 796) is not that way, this page says so.
+
+## 1. The record
+
+### 1.1 WebKit's bug tracker
+
+**How searched** (2026-12-26, `bugs.webkit.org/rest/bug`, product WebKit, created since 2022-01-01, components Canvas,
+WebGL, WebGPU, Compositing and — the GPU process has no component of its own — WebKit2, WebKit Process Model, ANGLE,
+New Bugs; open and closed; each term as a substring of the title, then of any comment; script `bz-search.py`):
+
+| term | title hits | comment hits |
+|---|---|---|
+| OffscreenCanvas | 64 | 95 |
+| offscreen canvas | 18 | 30 |
+| transferControlToOffscreen | 0 | 9 |
+| placeholder | 37 | 66 |
+| flushDrawingContext | 0 | 7 |
+| FlushContextSync | 0 | 0 |
+| StreamConnection | 11 | 41 |
+| stream connection | 5 | 14 |
+| timeout | 451 | 813 |
+| GPU process unresponsive | 0 | 1 |
+| became unresponsive | 0 | 4 |
+| context lost / contextlost / lost context | 16 / 4 / 1 | 25 / 11 / 3 |
+| transferToImageBitmap | 5 | 11 |
+| bitmaprenderer | 3 | 11 |
+
+1170 distinct bugs. Dropped unread: "timeout"-only hits whose title names none of GPU, stream, canvas, WebGL, offscreen or
+worker (714), and test-gardening titles (flaky, constant failure, rebaseline, a platform tag in brackets: 150, listed in
+`webkit-bugs-dropped-test-gardening.txt`). Kept 306 (`webkit-bugs-kept.txt`), every title read; 39 opened, comments
+read whole. Not searchable: security bugs and Apple's internal radars, which the tracker does not show.
+
+**What is found** (quoted from the opened bugs):
+
+* **270955**, "Canvas rendering issue in Safari causing delayed rendering compared to Chrome" (NEW, WebGL, Safari 17,
+  2024-03-14): "when clicking a button to draw a triangle on the canvas, it often requires multiple clicks (sometimes
+  3-4) to render the triangle as expected." … "Adding glFinish() after glDrawArrays resolves the issue, while glFlush()
+  does not." A WebGL reviewer: "The problem in Safari - assuming Chrome's behavior is correct - is probably related to
+  reliable presentation of an OffscreenCanvas rendered on a background thread." WebKit's engineer: "Note, this is a
+  known issue and being addressed in the linked bugs." The linked bugs are 272320 and 272322 (fixed 2024-04, nested
+  workers and a tab switch) and 272327, "OffscreenCanvas shows a frame and then loses it with nested workers" (NEW).
+  **The nearest record: a worker's WebGL drawn on demand, not shown, open since 2024.** It reports no hold and no lost
+  context.
+* **303827**, "Webkit: Context lost error on iOS 26.1 Safari" (NEW, WebGL, 2025-12-09): "Trying to access the `webgl`
+  context of a canvas will hang the browser for 15 seconds, after which a `Context lost` error occurs and from then on
+  said webgl context is unusable." On the page's thread, at `getContext`; WebKit could not reproduce it on "an OS build
+  that's close to iOS 26.2". The same 15 s and the same loss on a real iPhone, by another call: the GPU process's channel
+  timeout of `where-safari-holds-the-asks.md` §14 (1) (*theory*: the report names no call).
+* **331017**, "GPU process is terminated as unresponsive while it is still starting up" (FIXED 2026-11-25,
+  327769@main): "When a newly launched GPU process needs more than three seconds before it answers the first connection
+  request … the UI process logs GPUProcessProxy::didBecomeUnresponsive … and terminates it. The process is not hung, it
+  is only slow to start". A start-up wait, not a draw's read: not this hold.
+* **324936**, "WKWebView WebContent becomes permanently unresponsive after RemoteImageBuffer_GetShareableBitmap
+  timeouts during a canvas.toBlob() workload" (NEW, 2026-09-23): "The first stable system signal is a 15-second
+  synchronous IPC timeout waiting for RemoteImageBuffer_GetShareableBitmap." Another synchronous read of an image buffer
+  that the GPU process does not answer for 15 s, on 2D canvases in an app's web view.
+* **286707**, "OffscreenCanvas with WebGL goes blank" (NEW, macOS 15, Safari 18): "the offscreen canvas may go blank,
+  especially when switching to other windows" … "It seems that one workaround it to use the bitmaprenderer context in an
+  on screen canvas to retain the image. However, this is less desirable as it may introduce additional latency or jank".
+  **The one place on WebKit's tracker that names a `bitmaprenderer` as a way round a transferred WebGL canvas** — a
+  reporter's, not WebKit's.
+* **336700**, "The layer tree mirror misses frames an OffscreenCanvas in a worker commits while the main thread is
+  busy" (FIXED 2026-12-18): "RemoteLayerTreeDrawingAreaProxy::asyncSetLayerContents(), which is how an OffscreenCanvas
+  in a worker displays its frames, doesn't update the RemoteLayerTreeMirror". After the read, on the UI side: not the
+  held call.
+* **237893**, "Add WebGL testing hooks to make it possible to test GraphicsContextGL calls that time out during WebGL
+  operation" (NEW, 2022): "We'd like to test what happens when timeout happens in prepareForDisplay". **262548**,
+  "Stream IPC connection should have a default timeout" (NEW). **277853**, "Stream IPC should have per-connection timeout
+  and not per operation timeout" (FIXED 2024): "If the receiver hangs so that send times out, it does not matter which
+  message it is". WebKit treats a timed-out GPU call as a hung GPU process by design.
+
+No bug reports a worker's WebGL canvas whose second display read waits 15 s and loses its context; none names
+`FlushContextSync`. **No record of this hold** in what the tracker shows, by the searches above.
+
+### 1.2 WebKit's commits after Safari 27.2's branch
+
+The runners' Safari 27.2 is `safari-7625.2.8.18-branch` at `d953bbedb`, which left `main` at `9d2cc8c98`
+(2026-07-06). Read: every commit on `main` from there to `f86dfb23a` (2026-12-26) touching the seven files of
+`where-safari-holds-the-asks.md` §14 (200 commits, titles in `webkit-commits-main-after-branch.txt`), and the 8 on the
+branch itself; 14 opened. **No fix of the held read is found.** At `f86dfb23a` (*theory*, read):
+
+* `OffscreenCanvas::commitToPlaceholderCanvas` still posts a task, then calls `surfaceBufferToImageBuffer(...
+  DisplayBuffer)`, unless `context->commitToPlaceholder(...)` takes the frame — a zero-copy path added by 8ab172a5c,
+  "[GTK][WPE] Implement zero-copy path for WebGL frames of transferred canvases", compiled only under
+  `USE(COORDINATED_GRAPHICS) && !USE(TEXTURE_MAPPER)`: not on Apple's platforms.
+* `WebGLRenderingContextBase::surfaceBufferToImageBuffer` still makes its buffer and calls
+  `buffer->flushDrawingContext();` under the same "FIXME: Remote ImageBuffers do not flush the buffers that are drawn to
+  a buffer." Since de2a96075 ("Use copyNativeImage in 2D context drawImage", 2026-08-31, not in 27.2) it first takes the
+  picture as a native image the GPU process made, and keeps the buffer until the next frame; a 2D `drawImage` of a WebGL
+  canvas now reads that native image.
+* `RemoteImageBufferProxy` still sends `FlushContextSync`; the channel's timeout is still `defaultTimeoutDuration =
+  15_s`.
+
+Whether these changes spare the second read is not shown by the source; a Safari Technology Preview run would.
+
+### 1.3 Safari's release notes, Apple's documentation and forums, MDN
+
+[from the second survey]
+
+### 1.4 Libraries
+
+[from the first survey]
+
+## 2. What the standard asks of a worker, beside what ours does
+
+**Quoted**, the HTML standard (`html.spec.whatwg.org`, fetched 2026-12-26):
+
+* "The bitmap of the OffscreenCanvas object is pushed to the placeholder canvas element as part of the OffscreenCanvas's
+  relevant agent's event loop's update the rendering steps." (§4.12.5.3)
+* A worker's event loop: "If this event loop's agent's single realm's global object is a supported
+  DedicatedWorkerGlobalScope and the user agent believes that it would benefit from having its rendering updated at this
+  time: … Run the animation frame callbacks for that DedicatedWorkerGlobalScope, passing in now as the timestamp. Update
+  the rendering of that dedicated worker to reflect the current state." (§8.1.7.3)
+* "Inside workers, requestAnimationFrame() can be used together with an OffscreenCanvas transferred from a canvas
+  element." — its example draws in `requestAnimationFrame(draw)`. (§8.10)
+* `transferToImageBitmap()`: "Let image be a newly created ImageBitmap object that references the same underlying
+  bitmap data as this OffscreenCanvas object's bitmap. Set this OffscreenCanvas object's bitmap to reference a newly
+  created bitmap of the same dimensions … This means that if the rendering context of this OffscreenCanvas is a
+  WebGLRenderingContext, the value of preserveDrawingBuffer will have no effect."
+* `ImageBitmapRenderingContext` "is a performance-oriented interface that provides a low overhead method for displaying
+  the contents of ImageBitmap objects. It uses transfer semantics to reduce overall memory consumption."
+* WebGL 1.0 (KhronosGroup/WebGL `specs/latest/1.0/index.html` at `2b9666b8a`): "WebGL presents its drawing buffer to
+  the HTML page compositor immediately before a compositing operation, but only if at least one of the following have
+  been called since the previous compositing operation: Context creation, Canvas resize, Any of the [Draw Operations],
+  called while the drawing buffer is the currently bound (draw) framebuffer." … "Before the drawing buffer is presented
+  for compositing the implementation shall ensure that all rendering operations have been flushed to the drawing
+  buffer."
+
+**Ours, call by call** (`client/paint/paint-worker.js` and `client/view/view-worker.js` at `claude/release-v0`
+`2c2fc1849`):
+
+| step | ours | the standard |
+|---|---|---|
+| 1 | the page transfers its canvas; the view worker gets it in `start` | as the standard's example |
+| 2 | `getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false })` | any attributes allowed |
+| 3 | a paint runs when a `show` message or a decoded frame asks, **in a message task, never in `requestAnimationFrame`** | the example draws in the worker's animation frame; nothing requires it ("can be used") |
+| 4 | the canvas's `width`/`height` set in the worker only when they change | allowed; the placeholder's size follows "only … during the … update the rendering steps" |
+| 5 | pass 1 into a framebuffer (`R16UI`/`R16I` source, an `RGBA8` target), pass 2 a quad to the default framebuffer | a draw on the drawing buffer marks it for presentation |
+| 6 | no `gl.flush()`, `gl.finish()` or fence in the product; a lab's `settle` adds a fence wait | "the implementation shall ensure that all rendering operations have been flushed" |
+| 7 | the task returns; WebKit's posted commit reads the canvas | the push happens in "update the rendering" |
+
+**Departures.** One: we paint outside a worker's animation frame (step 3). The standard permits it: "the user agent
+believes that it would benefit" leaves the rendering's moment to the engine, and nothing in it ties a draw to a frame
+callback. In WebKit it changes nothing on the held path (*theory*): the commit is posted by every draw through
+`scheduleCommitToPlaceholderCanvas` (`OffscreenCanvas.cpp:412–421` at `d953bbedb`), and the worker's animation controller
+(`WorkerAnimationController.cpp`) runs callbacks and commits nothing. Step 6 is the engine's duty, not the page's.
+No other departure is found.
+
+## 3. The ways
+
+| way | given as a way to show a worker's picture by | since Safari | exact 16-bit samples | cost by its mechanism (*theory*) | takes the held read in WebKit's source (*theory* at `d953bbedb`) | who ships it |
+|---|---|---|---|---|---|---|
+| A. transferred canvas, as today | the standard ("pushed to the placeholder canvas element") | [n] | yes (`R16UI` texture) | no copy by us; WebKit copies the drawing buffer into a new image buffer per frame | **yes**: `commitToPlaceholderCanvas` → `surfaceBufferToImageBuffer` → `flushDrawingContext` → `FlushContextSync`; held, measured (§8–§15 there) | [n] |
+| B. A inside the worker's `requestAnimationFrame` | the standard's own example | [n] | yes | as A, plus a frame's wait before a paint | **yes**, the same commit (§2 above) | [n] |
+| C. bitmap on the transferred canvas, in the worker (PR 796) | the standard's parts (`transferToImageBitmap`, `bitmaprenderer`), not as one way; WebKit and Apple: not found | [n] | yes | one transfer, no copy (the bitmap takes the drawing buffer); the worker's thread only | **no**: `transferToImageBuffer` makes, prepares and paints with no flush; the placeholder's read of a `bitmaprenderer` returns its buffer (`ImageBitmapRenderingContext.cpp:110–119`); not held, measured (§17 there; `bitmap-hand-off.md` §8) | [n] |
+| D. bitmap posted to the page, put on a canvas there | the bug 286707 reporter's workaround; WebKit and Apple: not found | [n] | yes | a post and a transfer; the page's thread puts each frame | **no** in the worker (the same `transferToImageBitmap`); measured not held (§10, §15 there) | [n] |
+| E. WebGL on the page's thread, no transfer | the standard and WebGL's default; every engine | WebGL2 15 | yes | the page's thread uploads and draws: busy while it does | **no** when composited: the canvas's layer takes the display buffer (`HTMLCanvasElement::paint` reads only when not `usesContentsAsLayerContents()`, printing or snapshotting) | [n] |
+| F. window computed on the processor, a 2D canvas | the standard (`putImageData`) | all | yes (the window reads the samples) | one pass over every pixel on a processor; a 2D canvas upload | not WebGL; a 2D canvas's read in a worker is another remote image buffer read (*theory*: bug 324936 is its 15 s on 2D) | [n] |
+| G. WebGPU in a worker | WebGPU and the standard (transferred canvas) | [n] | yes (`r16uint`) | as A | **yes in kind**: `GPUCanvasContextCocoa::surfaceBufferToImageBuffer` calls `buffer->flushDrawingContext()` in its prepare callback (`GPUCanvasContextCocoa.mm:385`) | [n] |
+
+## 4. Recommendation
+
+[after the surveys]
