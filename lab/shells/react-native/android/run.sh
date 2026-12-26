@@ -100,6 +100,14 @@ visit() {
       sleep 60
       back=$(ask after)
       result=$(printf '{"before": %s, "udp_owner": %s, "after": %s}' "$before" "$owner" "$back") ;;
+    touch)
+      local first back
+      first=$(wait_for touch 120)
+      # One finger up the picture, about 28 slices (client/viewer/touch.js), a step the page must fetch.
+      adb shell input swipe 540 1500 540 900 800
+      sleep 3
+      back=$(ask after)
+      result=$(printf '{"first": %s, "after": %s}' "$first" "$back") ;;
     change)
       local first off s20 on s40
       first=$(wait_for change 120)
@@ -120,7 +128,7 @@ fi
 for round in $(seq "${ROUNDS:-2}"); do
   # Each visit's two arms back to back, the visits and the arms in an order seeded before the run.
   for v in $(python3 -I -c "import random, sys; r = random.Random(20261226 + int(sys.argv[1]))
-print(*[f'{a}:{v}' for v in r.sample(['fill', 'cine', 'return', 'change'], 4) for a in r.sample(['plain', 'react-native'], 2)])" "$round"); do
+print(*[f'{a}:{v}' for v in r.sample(['fill', 'cine', 'return', 'change', 'touch'], 5) for a in r.sample(['plain', 'react-native'], 2)])" "$round"); do
     visit "${v%%:*}" "$round" "${v#*:}"
   done
 done

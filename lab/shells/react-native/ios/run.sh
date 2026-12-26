@@ -61,7 +61,7 @@ for arm in plain react-native; do
   rm -rf "$app/site" && cp -R "$SITE" "$app/site" && cp "$ROOT/lab/viewer-shell/drive.js" "$app/"
   codesign --force --sign - "$app"
   printf '{"arm": "%s", "app_kib_without_site": %s, "executable_bytes": %s}\n' "$arm" \
-    "$(( $(du -sk "$app" | cut -f1) - $(du -sk "$app/site" | cut -f1) ))" "$(stat -f %z "$app/$(exe_of $arm)")" >> "$OUT/apps.jsonl"
+    "$(( $(du -sk "$app" | cut -f1) - $(du -sk "$app/site" | cut -f1) ))" "$(wc -c < "$app/$(exe_of $arm)" | tr -d ' ')" >> "$OUT/apps.jsonl"
 done
 
 DEVICE=$(xcrun simctl create rn-shell "iPhone 16" "com.apple.CoreSimulator.SimRuntime.$RUNTIME")
@@ -84,13 +84,13 @@ ask() { echo "$1" > "$(docs)/ask"; wait_for "step-$1" 40; }
 
 # The UDP sockets the app's own process holds: a simulator's app is a process of the host, its web view's are others.
 udp_owner() {
-  lsof -nP -a -c "$exe" -iUDP -Fpcn 2>/dev/null | python3 -I -c 'import json, sys
+  { lsof -nP -a -c "$exe" -iUDP -Fpcn 2>/dev/null || true; } | python3 -I -c 'import json, sys
 rows, p = [], {}
 for l in sys.stdin.read().splitlines():
     if l[0] == "p": p = {"pid": l[1:]}
     elif l[0] == "c": p["command"] = l[1:]
     elif l[0] == "n": rows.append({**p, "name": l[1:]})
-print(json.dumps(rows))' || echo '[]'
+print(json.dumps(rows))'
 }
 
 row() {
