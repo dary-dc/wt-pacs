@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-26 (the paint under the page: the phone's kit), 2026-12-25 (the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -46,6 +46,10 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   outcome A on both ([`paint-under-page.md`](../native/evidence/paint-under-page.md)). Owed: the Android row's blind
   review; a phone's feel (an S23 cell proposed); the product viewer carrying the mode; `Painter::paint` on a BGRA
   painter (found, not fixed: paused path).
+* **The paint under the page, the phone's kit** (2026-12-26): `claude/under-page-phone-kit`, draft PR into
+  `claude/paint-under-page-android`: one APK (arm64-v8a and x86_64, the series inside, both arms) as CI artifact
+  `under-page-phone-kit` with `SHA256SUMS`, `lab/viewer-shell/android/phone.py` (adb and Python only), the protocol in
+  [`paint-under-page.md`](../native/evidence/paint-under-page.md) §The phone. Owed: its blind review; the phone's 3 parts.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
