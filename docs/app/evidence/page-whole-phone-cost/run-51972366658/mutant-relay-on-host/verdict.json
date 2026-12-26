@@ -1,0 +1,155 @@
+{
+ "void": {
+  "1-relay": [
+   "2: 0 B over Wi-Fi, under the series' 67815143",
+   "3: adb reverse before the visit: host-17 tcp:47300 tcp:47300",
+   "3: a relay on the laptop before the visit",
+   "3: adb reverse after the visit: host-17 tcp:47300 tcp:47300",
+   "3: a relay on the laptop after the visit",
+   "4: the app's relay: ports [38687], 0 sessions carried, 1 at the server"
+  ]
+ },
+ "killed": [],
+ "decision": "none: a ratio has no counted round",
+ "over_compose": {
+  "relay/compose peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/compose after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/compose cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/compose peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/compose after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/compose cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/compose peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/compose after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/compose cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  }
+ },
+ "over_chrome": {
+  "relay/chrome peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/chrome after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/chrome cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/chrome peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/chrome after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/chrome cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/chrome peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/chrome after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/chrome cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  }
+ },
+ "over_own": {
+  "relay/own peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/own after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/own cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/own peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/own after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/own cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/own peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/own after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/own cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  }
+ }
+}

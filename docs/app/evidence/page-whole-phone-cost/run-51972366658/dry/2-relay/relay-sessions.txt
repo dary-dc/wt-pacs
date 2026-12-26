@@ -1,0 +1,2 @@
+1798302382.132 session 1 opened, opening ask ask=fill:0-55
+1798302390.753 session 1 ended: the page or the server closed
