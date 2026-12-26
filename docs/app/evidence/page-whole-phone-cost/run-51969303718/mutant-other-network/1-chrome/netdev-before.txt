@@ -1,0 +1,19 @@
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo: 213333577    9861    0    0    0     0          0         0 213333577    9861    0    0    0     0       0          0
+dummy0:       0       0    0    0    0     0          0         0    27260     118    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ tunl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+gretap0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+erspan0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6_vti0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+ip6gre0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+hwsim0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  eth0:    4811      35    0    0    0     0          0         0    19616      88    0    0    0     0       0          0
+ wlan0: 829781710  563920    0    2    0     0          0         0  7959995   76710    0    0    0     0       0          0
+thread-wpan:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0

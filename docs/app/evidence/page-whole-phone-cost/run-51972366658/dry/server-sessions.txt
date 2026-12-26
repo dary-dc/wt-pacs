@@ -1,0 +1,18 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=6f27db5853dc49b9004f6782fa238040b3dfc1286e1954c3bc3e48dc536ab3eb
+2026-12-26T16:23:31.627774Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:40600 alpn=h3
+2026-12-26T16:23:41.273608Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=23856 cwnd=486933 sent=54114 lost=6542 congestion_events=237 datagrams_tx=54114 sendmsg=4991
+2026-12-26T16:24:06.329673Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:43735 alpn=h3
+2026-12-26T16:24:14.905668Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=12386 cwnd=254217 sent=47645 lost=61 congestion_events=18 datagrams_tx=47645 sendmsg=4749
+2026-12-26T16:24:38.797809Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:60314 alpn=wt-pacs/1
+2026-12-26T16:25:13.613193Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:44442 alpn=wt-pacs/1
+2026-12-26T16:25:17.563904Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=12351 cwnd=231547 sent=64792 lost=3422 congestion_events=114 datagrams_tx=64791 sendmsg=6689
+2026-12-26T16:25:22.286954Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=17900 cwnd=327562 sent=48644 lost=813 congestion_events=61 datagrams_tx=48644 sendmsg=4893
+2026-12-26T16:25:49.320472Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:55710 alpn=h3
+2026-12-26T16:25:58.589487Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=31948 cwnd=459074 sent=52829 lost=5257 congestion_events=248 datagrams_tx=52829 sendmsg=4917
+2026-12-26T16:26:23.112856Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:37465 alpn=wt-pacs/1
+2026-12-26T16:26:31.735484Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=19038 cwnd=332182 sent=50801 lost=2946 congestion_events=94 datagrams_tx=50801 sendmsg=4774
+2026-12-26T16:26:58.198511Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:49778 alpn=h3
+2026-12-26T16:27:06.906213Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=8998 cwnd=270911 sent=48399 lost=823 congestion_events=130 datagrams_tx=48399 sendmsg=4841
+2026-12-26T16:27:31.742834Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:38228 alpn=wt-pacs/1
+2026-12-26T16:27:59.733150Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=8122 cwnd=331396 sent=62942 lost=3143 congestion_events=117 datagrams_tx=62942 sendmsg=6589

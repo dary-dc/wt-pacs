@@ -1,0 +1,177 @@
+{
+ "void": {
+  "1-chrome": [
+   "1: no h3 session at the server"
+  ],
+  "1-compose": [
+   "1: no wt-pacs/1 session at the server",
+   "not exact"
+  ],
+  "1-own": [
+   "1: no h3 session at the server",
+   "4: a relay in the app: ports []"
+  ],
+  "1-relay": [
+   "1: no wt-pacs/1 session at the server",
+   "4: the app's relay: ports [38413], 1 sessions carried, 0 at the server"
+  ],
+  "2-chrome": [
+   "1: no h3 session at the server"
+  ],
+  "2-compose": [
+   "1: no wt-pacs/1 session at the server",
+   "not exact"
+  ],
+  "2-own": [
+   "1: no h3 session at the server",
+   "4: a relay in the app: ports []"
+  ],
+  "2-relay": [
+   "1: no wt-pacs/1 session at the server",
+   "4: the app's relay: ports [42301], 1 sessions carried, 0 at the server"
+  ]
+ },
+ "killed": [],
+ "decision": "none: a ratio has no counted round",
+ "over_compose": {
+  "relay/compose peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/compose after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/compose cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/compose peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/compose after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/compose cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/compose peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/compose after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/compose cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  }
+ },
+ "over_chrome": {
+  "relay/chrome peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/chrome after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/chrome cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/chrome peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/chrome after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "own/chrome cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/chrome peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/chrome after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/chrome cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  }
+ },
+ "over_own": {
+  "relay/own peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/own after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "relay/own cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/own peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/own after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "chrome/own cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/own peak_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/own after_kb": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  },
+  "compose/own cpu_ticks": {
+   "rounds": 0,
+   "median": null,
+   "range": null
+  }
+ }
+}

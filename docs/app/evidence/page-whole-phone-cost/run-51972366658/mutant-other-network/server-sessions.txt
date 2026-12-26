@@ -1,0 +1,4 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=3aad239769e6fbd1ad09f20520e74afd2d53c7b8c37f439335886505fdcbfd63
+2026-12-26T16:29:41.683023Z  INFO series_server::transport::server: session opened peer=[::ffff:127.0.0.1]:47930 alpn=h3
+2026-12-26T16:29:47.541638Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=4168 cwnd=151657 sent=47530 lost=0 congestion_events=0 datagrams_tx=47530 sendmsg=4983
