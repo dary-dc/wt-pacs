@@ -202,3 +202,77 @@ the two Capacitor arms: the canvas differs, 1082×2273 plain and 1082×2210 Capa
 1179×2556 Capacitor on iOS (the template's view ignores the safe area). Each arm's worst |Δ| between painted and decoded
 is the same as plain's. Nothing in the protocol changes. The counted run is the workflow's run on the commit that adds
 this paragraph.
+
+## Results, 2026-12-26 (measured, behaviour only)
+
+*Counted run* 52001945640 at `db7667328`, the protocol as written, two rounds, every arm and visit in its seeded order.
+Rows: [`run-52001945640/`](../../../lab/shells/capacitor/rows/run-52001945640) (`rows.jsonl` per system and mutant,
+`summary.txt` from `summary.py`). *Fixtures and limits*: the one 56-frame series `dbts_a1`; Android 16 (API 36) x86_64
+emulator, WebView 133.0.6943.137; the iOS 26.2 simulator, iPhone 16, Xcode 16.4 on `macos-15`; Capacitor 9.2.1; the
+server on the runner, no network but the runner's; no phone, no time quoted, no load near any limit (the runs show what
+happens and in what order, so no saturation point applies).
+
+| | Android plain | Android capacitor | Android capacitor-loopback | iOS plain | iOS capacitor |
+| --- | --- | --- | --- | --- | --- |
+| fill, 2 rounds | 56/56 exact, cine 15 frames | 56/56, cine 15 | 56/56, cine 15 | 56/56, cine 15 | 56/56, cine 15 |
+| on demand, 2 rounds | 3/3 exact | 3/3 | 3/3 | 3/3 | 3/3 |
+| painted against decoded, worst \|Δ\| | 1 | 1 | 1 | 0 | 0 |
+| return: first, jump, 5 steps; 60 s away, then slice 28 | all painted | all painted | all painted | all painted | all painted |
+| change: slice 20 on mobile data, slice 40 back on Wi-Fi | painted | painted | painted | — | — |
+| the page's origin | `http://127.0.0.1:47200` | `https://localhost` | `http://127.0.0.1:47200` | `viewer://app`, its scheme (not read) | `capacitor://localhost` |
+| doors without the key or cookie | relay 403, page 403 | relay 403, no page port | relay 403, page 403 | relay 403 | relay 403 |
+| the UDP socket to the server | the app's main process | the app's main process | the app's main process | `PageWhole` only | `App` only, no WebKit process |
+| mutant (key left out) | — | fill fails: "the WebSocket dial failed (code 1006)" | — | — | the same |
+
+Every prediction held but prediction 2: **Capacitor's own server on Android carried the page whole,
+its decoders and its nested workers included**, as in both setup runs. Every page reported `isSecureContext` true and
+`crossOriginIsolated` false, plain shells included. The readbacks' SHA-256 are the same in every round of an arm and
+in both Capacitor arms, and differ from plain's with the canvas (1082×2210 against 1082×2273 on Android, 1179×2556
+against 1179×1998 on iOS).
+
+**What was written for Capacitor**, each part and what it is for:
+
+* `shell/android/MainActivity.kt`, a `BridgeActivity`: starts the relay with the default network's handle and follows
+  the network; a `BridgeWebViewClient` that answers the launch's transport file and the metadata and passes every other
+  request to Capacitor's server; the lab told of the page's load through it; the loopback arm's page server.
+* `shell/ios/Shell.swift`: the template's `CapacitorView` making the shell's controller; a `Router` answering the two
+  paths; a `CAPBridgeViewController` that starts the relay on the first path and only then lets Capacitor load, then
+  loads the page, the lab told of its load by `isLoading`.
+* The project: `package.json` and its lock, `capacitor.config.json`, a one-line start page; in each driver, the
+  template's settings the plain shells have: the relay's header and library and the bundle's name (iOS), the network
+  permission, cleartext to loopback, the extra assets and `androidx.webkit` (Android).
+
+**Worked around**: Capacitor routes a path with no extension to `index.html` on both systems, so the shell answers the
+page's `/series/metadata`; Capacitor holds the iOS navigation delegate and its Android `WebViewClient` is its server, so
+the lab is told of the load another way and wraps, not replaces, the client; Capacitor loads its own start page first,
+so the page is a second load; on iOS the relay must start before that load, so Capacitor's `viewDidLoad` waits for the
+first path; the CLI needs Node 24 or later. **Capacitor's defects met**: none. **A product note**: the iOS template's
+view ignores the safe area, so the page is drawn under the status bar and the home indicator (1179×2556); a product
+shell would keep the safe area or the page would read `env(safe-area-inset-*)`. No Capacitor app is planned, so there is
+nothing to change now.
+
+**Correction made in step**: setup run 5 of [`viewer-in-app-shell.md`](../../native/evidence/viewer-in-app-shell.md)
+derived that a page served by `shouldInterceptRequest` cannot start our decoders; Capacitor's server does exactly that
+and they start. The derivation is corrected there, the cause of that run left unknown.
+
+## Verdict
+
+**Capacitor is viable for route A on both systems as it is designed**: its own server serves our page whole from the
+app's files at `https://localhost` (Android) and `capacitor://localhost` (iOS), our relay in the app's own process
+carries every frame exact over the loopback WebSocket, away and back and across a network change. *Scope*: one Android
+emulator at WebView 133, one iOS simulator, one series, behaviour only, two rounds. Nothing here says how fast or how
+heavy it is on a phone. Against the plain shells it removes Android's page server and its cookie, and adds Capacitor's
+Java and Swift, its JavaScript bridge in the page, two paths the shell must answer, and no CSP or isolation headers
+unless the shell adds them. Choosing it rests on §5: whether the product wants Capacitor's plugins and layout more than
+it minds that code.
+
+## In plain words
+
+Capacitor is a ready-made app around a web page, which is what our app would be if we keep our page whole. We built the
+smallest such app with our network library inside and ran our real viewer in it on an Android emulator and an iPhone
+simulator, beside our own plain app. It worked the same on both: every picture arrived exactly, scrolling, jumping,
+coming back from the background and switching networks all worked, and the network connection stayed in the app, not
+in the browser part. We expected Android to fail, because an earlier test of ours had concluded that pages served this
+way could not start our decoders; Capacitor proved that wrong, so that earlier conclusion is now corrected. Capacitor
+also spares us the small web server our plain Android app runs. What it costs is its own code in the app and two small
+answers our app must give it. Whether to use it is a choice about the extras it brings, not about whether it works.
