@@ -75,6 +75,10 @@ for round in $(seq "$ROUNDS"); do
   # In the fill: the first page crashed by the shell at its first picture (MainActivity's `crash=first`).
   forced "$round" fill "start -S first"
   [[ $RECOVER == none ]] && { adb shell am force-stop "$PKG"; continue; }
+  # The fill's page died at slice 1: a third of the way in, so the later causes keep a slice that is not the first.
+  k=$(file slice | python3 -I -c 'import json, sys; print(int(json.load(sys.stdin)["shown"].split(" / ")[1]) // 3)' || echo 2)
+  adb shell "am start -n $PKG/.MainActivity --es step $k" >/dev/null
+  echo "round $round slice $k: $(wait_for "step-$k" 40 | head -c 160)"
   # At rest: the fill over and the cache's writes landed (run.sh's LINGER).
   sleep 20
   forced "$round" rest 'adb shell kill -9 $(renderers)'

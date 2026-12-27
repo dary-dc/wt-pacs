@@ -38,10 +38,11 @@ def twice(sessions, start_s, end_s):
     return len(seen), len(again), each
 
 
-def verdict(r):
+def verdict(r, life_before):
     which = "app" if r["cause"] == "app" else "renderers"
     before, after = r[which]["before"], r[which]["after"]
-    ended = bool(set(before.split()) - set(after.split()))
+    life = (r.get("slice") or {}).get("life")
+    ended = bool(set(before.split()) - set(after.split())) or (which == "renderers" and (life or 0) > life_before)
     page = r["result"].get("page", {}) if isinstance(r["result"], dict) else {}
     step = page.get("asked", {}) if isinstance(page, dict) else {}
     back = isinstance(step, dict) and step.get("painted") is True and step.get("frame") == r["result"].get("asked")
@@ -61,8 +62,10 @@ def main():
         log = os.path.join(os.path.dirname(sys.argv[1]), key[0], "relay.log")
         sessions = relay_sessions(log) if os.path.exists(log) else []
         print(" ".join(map(str, key)))
+        life = 0
         for r in rs:
-            ended, back, step = verdict(r)
+            ended, back, step = verdict(r, life)
+            life = (r.get("slice") or {}).get("life") or 0
             events = [e.split(" ", 1)[1] for e in ((r.get("result") or {}).get("native") or (r.get("slice") or {})).get("events", [])][-4:] \
                 if isinstance(r.get("result"), dict) else []
             print(f"  {r['cause']:6} ended {ended!s:5} back {back!s:5} kept {(r.get('slice') or {}).get('kept')} "

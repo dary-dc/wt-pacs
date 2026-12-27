@@ -191,7 +191,7 @@ jobs:
           adb shell cmd webviewupdate set-webview-implementation com.android.webview
           adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/snapshot-webview.txt
           grep -q "(com.android.webview" out/snapshot-webview.txt || { echo "the snapshot is not the provider: arm not run"; exit 1; }
-          LINK=shared OUT=out lab/viewer-shell/android/gone.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
+          LINK=shared SERVER_HOST=10.0.2.2 OUT=out lab/viewer-shell/android/gone.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
       - if: always()
         run: |
           python3 -I lab/viewer-shell/gone_read.py out/gone.jsonl || true

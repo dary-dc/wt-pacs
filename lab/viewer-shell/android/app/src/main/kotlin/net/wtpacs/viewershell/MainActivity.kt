@@ -49,11 +49,13 @@ class MainActivity : Activity() {
     private var rings = 0
     /** Set while a page asks back the slice the last one showed, so [track] does not store the new page's first. */
     private var restoring = false
-    /** `crash=first`: the first page crashed at its first picture, while it still fills. */
+    /** `crash=first`: the first page crashed at its first picture, while it still fills; never in an activity the system restores. */
     private var armed = false
+    private var restored = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        restored = savedInstanceState != null
         visit = intent.getStringExtra("visit") ?: "check"
         for (v in listOf("check", "before", "return", "progress", "channels", "cost")) File(filesDir, "$v.json").delete()
         WebView.setWebContentsDebuggingEnabled(true)
@@ -267,7 +269,7 @@ class MainActivity : Activity() {
                 run("first") { b -> write("change", JSONObject().put("page", b)) }
             } else if (visit == "gone") {
                 webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
-                armed = lives == 0 && intent.getStringExtra("crash") == "first"
+                armed = lives == 0 && !restored && intent.getStringExtra("crash") == "first"
                 if (armed) webView.evaluateJavascript(
                     "{ const n = document.getElementById('number'); new MutationObserver(() => { const k = /^(\\d+) \\/ \\d+$/.exec(n.textContent)?.[1];" +
                         " if (k) console.log('$PAINTED ' + k); }).observe(n, { childList: true, characterData: true, subtree: true }); }", null)
