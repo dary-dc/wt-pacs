@@ -4,7 +4,9 @@
 #   sh presents.sh STOP PACKAGE    lines: L <layer>, then dumpsys SurfaceFlinger --latency's (period; desired actual ready ns)
 stop=$1 package=$2
 while [ ! -e "$stop" ]; do
-  layers=$(dumpsys SurfaceFlinger --list | grep -F "$package/" | grep -vE '^(Background|Bounds)|Splash|animation')
+  # Newer lists wrap each name as RequestedLayerState{<id> NAME parentId=…}: the name alone is kept.
+  layers=$(dumpsys SurfaceFlinger --list | sed -e 's/^RequestedLayerState{[0-9a-f]* //' -e 's/ parentId=.*//' | grep -F "$package/" |
+    grep -vE '^(Background|Bounds|ActivityRecord)|InputSink|Splash|animation')
   layer=$(echo "$layers" | grep '^SurfaceView\[' | head -1)
   [ -n "$layer" ] || layer=$(echo "$layers" | head -1)
   echo "L $layer"
