@@ -46,7 +46,7 @@ Fixtures and limits as above; relay self-timing p99 0.24–0.32 ms on every visi
 overflows in 95 bursts, all of 11 or 12; `cubic` 100 overflows in 95 bursts of 11 to 15. Of the bursts of 11 or more,
 2 (each arm) lost nothing, so the table's "95 bursts, every one of them" means every overflow's burst, not every long
 burst (m3). Counting every packet (not only those over 1 000 B), no overflow's burst holds a small packet, and the long
-bursts carry 11 to 14 MTUs of bytes (**measured**, `diag/`): more than the 10-MTU bucket, so a refill during the burst,
+bursts carry 10 to 14 MTUs of bytes, 11 in all but 6 (**measured**, `diag/`): more than the 10-MTU bucket, so a refill during the burst,
 as the row read. The step-2 rows give its table (frames, fills, overflowed) exactly.
 
 **Source read** (quinn-proto 0.11.19 `connection/pacing.rs`, **theory**): `optimal_capacity` clamps
