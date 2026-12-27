@@ -4,7 +4,7 @@
  * WebTransport (`session.ts`) or a WebSocket (`ws-session.ts`) — only dials, sends and feeds bytes.
  */
 
-import { MAX_FRAME_LEN, type FodMsg } from "./wire.ts";
+import { MAX_FRAME_LEN, type FodMsg, type ListOffer } from "./wire.ts";
 
 const FRAME_TIMEOUT_MS = 15_000;
 
@@ -16,6 +16,8 @@ export type ConnectOptions = {
   /** ms: a dial whose `ready` has not settled by then is closed and rejected with a `DialTimeoutError`.
    *  docs/ARCHITECTURE.md §A dial that never settles */
   dialMs?: number;
+  /** The list offered at the dial; WebTransport only. docs/WIRE.md §The list */
+  list?: ListOffer;
   /** The transport file's `ws_url`: where the WebSocket is when not on the QUIC URL's host and port. WebSocket only. */
   wsUrl?: string;
 };
@@ -67,6 +69,8 @@ type Fill = {
   askMs: number;
   onFrame: (f: FrameResult) => void;
   onError: (frameIndex: number, reason: string) => void;
+  /** A list's: every frame that arrives is taken, named or not, since the server finishes what it began. */
+  takesAny?: boolean;
 };
 
 /**
@@ -91,6 +95,9 @@ class WireBuffers {
 export abstract class FrameSession {
   private waiters = new Map<number, Waiter>();
   private fill: Fill | null = null;
+  /** Set once the server says it takes the list; `onList` then runs, once. docs/WIRE.md §The list */
+  takesList = false;
+  onList?: () => void;
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   private lastByteAt = 0;
   private reads = 0;
@@ -150,7 +157,7 @@ export abstract class FrameSession {
     const owed = fill?.pending.delete(frameIndex) ?? false;
     const w = this.takeWaiter(frameIndex);
     if (w) return void w.resolve({ bytes, receivedMs });
-    if (fill && owed) {
+    if (fill && (owed || fill.takesAny)) {
       fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
     }
   }
@@ -173,6 +180,7 @@ export abstract class FrameSession {
 
   protected onControl(msg: FodMsg) {
     if (msg.op === "frame_error") this.failWaiter(msg.frame_index, msg.reason ?? "frame error");
+    if (msg.op === "list" && !this.takesList) (this.takesList = true), this.onList?.();
   }
 
   protected newAccumulator(): ByteAccumulator {
@@ -253,11 +261,25 @@ export abstract class FrameSession {
     onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void,
   ): number {
-    const askMs = performance.now();
     const pending = new Set<number>();
     for (let i = from; i <= to; i++) pending.add(i);
+    return this.arm(pending, onFrame, onError);
+  }
+
+  private arm(pending: Set<number>, onFrame: (f: FrameResult) => void, onError: (frameIndex: number, reason: string) => void): number {
+    const askMs = performance.now();
     this.fill = { pending, askMs, onFrame, onError };
     return askMs;
+  }
+
+  /** The frames of `order`'s inclusive ranges, pushed as a fill is, on the wire as `want`; replaces the last fill or list. */
+  want(order: [number, number][], onFrame: (f: FrameResult) => void, onError: (frameIndex: number, reason: string) => void = () => {}) {
+    if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
+    const pending = new Set<number>();
+    for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
+    this.arm(pending, onFrame, onError);
+    this.fill!.takesAny = true;
+    this.sendFod({ op: "want", order }).catch(() => {});
   }
 
   async endStream() {

@@ -339,6 +339,8 @@ async function startOf(m, url, file, levels) {
     ...(levels && { levels }),
     cache: cacheOf(url, m),
     keepMs: preset.keepMs,
+    // `?list=1` offers the list for this visit, `?list=0` never sends it: docs/WIRE.md §The list
+    ...(q.has("list") && { list: q.get("list") === "1" }),
     ...forDownloader,
     decoder,
     firstWant: openingWant(n, preset, levers.held ?? memoryWindow(m), m.lossy?.g),

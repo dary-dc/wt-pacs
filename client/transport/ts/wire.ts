@@ -4,6 +4,8 @@ export type FodMsg =
   | { op: "request_frame"; frame: number }
   | { op: "stream_frames"; from: number; to: number }
   | { op: "end_stream" }
+  | { op: "want"; order: [number, number][] }
+  | { op: "list" }
   | { op: "frame_error"; frame_index: number; reason?: string };
 
 const utf8Encoder = new TextEncoder();
@@ -26,6 +28,13 @@ export function decodeFodBody(body: Uint8Array): FodMsg {
 export function openingAskUrl(url: string, fill: { from: number; to: number }): string {
   return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
 }
+
+/** `list=1` (this visit's) or `list=default` (as the deployment says) on the address: the page reads the server's `list`, said first on control. docs/WIRE.md §The list */
+export function listOfferUrl(url: string, offer: ListOffer): string {
+  return `${url}${url.includes("?") ? "&" : "?"}list=${offer}`;
+}
+
+export type ListOffer = "1" | "default";
 
 /** Max `envelope_len`; the definition is docs/WIRE.md §The envelope. */
 export const MAX_FRAME_LEN = 64 * 1024 * 1024;

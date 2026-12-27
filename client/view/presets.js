@@ -2,7 +2,8 @@
 
 /**
  * `decode`: frames of the order around the reader decoded and held, at most the memory window; `keepMs`: past them, ms
- * of the link's goodput fetched and kept coded, Infinity to the series' end. `says`: the setting's line.
+ * of the link's goodput fetched and kept coded, Infinity to the series' end; over 0, the page asks as today and never
+ * sends the list (docs/WIRE.md §The list). `says`: the setting's line.
  */
 export const PRESETS = {
   "on-demand": { decode: 1, keepMs: 0, says: "On demand: only the frame you look at; each step waits on the link" },

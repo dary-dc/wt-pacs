@@ -1,6 +1,7 @@
 //! Everything a session writes — frames and refusals — through one owner per transport; the
 //! codestream handed to quinn whole and uncopied. `docs/adr/disk-access.md`.
 
+use crate::transport::open_frames::OpenFrames;
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
 #[cfg(feature = "lab-levers")]
@@ -43,7 +44,16 @@ pub(crate) enum QuicSend {
     Raw(quinn::SendStream),
 }
 
-/// A uni stream a frame, every ask's ranked above every fill's. `docs/adr/stream-shape.md`.
+/// What a frame is served as, which sets its stream's rank. `docs/adr/stream-shape.md`, `docs/WIRE.md` §The list
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Served {
+    Fill,
+    Ask,
+    /// The session's `want`th list (from 1), at `place` in its order.
+    Walk { want: u32, place: u32 },
+}
+
+/// A uni stream a frame, every ask's ranked above every list's, every list's above every fill's. `docs/adr/stream-shape.md`.
 #[derive(Default)]
 pub(crate) struct Media {
     acks: JoinSet<()>,
@@ -52,6 +62,7 @@ pub(crate) struct Media {
     /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
     exact_from: Option<u32>,
     exacts: u32,
+    open: OpenFrames,
 }
 
 /// The opening ask is served before the client opens control, so its stream may still be coming.
@@ -80,9 +91,31 @@ impl Link {
         self
     }
 
+    /// The frames written and not yet acknowledged whole; a WebSocket's are never open.
+    pub(crate) fn open_frames(&self) -> OpenFrames {
+        match self {
+            Self::Quic { media, .. } => media.open.clone(),
+            _ => OpenFrames::default(),
+        }
+    }
+
+    /// How long before the next frame may be begun under the list's bound, `None` now; a WebSocket has no reading of
+    /// its unsent bytes, so it is never held. `docs/WIRE.md` §The list
+    pub(crate) fn begin_after(&self) -> Option<Duration> {
+        match self {
+            // A closed connection never sends its unsent bytes: the loop goes on to read its end.
+            Self::Quic { connection, .. } if connection.quic().close_reason().is_none() => {
+                let quic = connection.quic();
+                begin_after(quic.unsent_stream_bytes(), quic.stats().path.cwnd)
+            }
+            _ => None,
+        }
+    }
+
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
     /// peer acknowledges it and the pool gets it back. `media/frame_pool.rs`.
-    pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes, ask: bool) -> Result<()> {
+    pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes, served: Served) -> Result<()> {
+        let ask = served == Served::Ask;
         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
         match self {
             Self::Quic { media, connection, #[cfg(feature = "lab-levers")] lab, .. } => {
@@ -92,9 +125,9 @@ impl Link {
                 }
                 #[cfg(feature = "lab-levers")]
                 lab.before_send(connection.quic());
-                let sent = media.send(connection, idx, head, body, ask).await;
+                let sent = media.send(connection, idx, head, body, served).await;
                 #[cfg(test)]
-                written::note(connection.quic().remote_address(), idx, ask);
+                written::note(connection.quic().remote_address(), idx, served != Served::Fill);
                 sent
             }
             Self::WebSocket(ws) => ws.send_frame(head, body).await,
@@ -133,18 +166,20 @@ impl Link {
 impl Media {
     /// The stream's priority; quinn moves its header, already queued at 0, to it.
     /// `docs/transport/evidence/ask-behind-fill-headers.md`.
-    fn rank(&mut self, idx: u32, ask: bool) -> i32 {
-        match (ask, self.exact_from) {
-            (true, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),
-            (true, _) => take_ask_priority(&mut self.asks),
-            (false, Some(_)) => take_priority(&mut self.fills).saturating_sub(EXACT_BAND),
-            (false, None) => take_priority(&mut self.fills),
+    fn rank(&mut self, idx: u32, served: Served) -> i32 {
+        match (served, self.exact_from) {
+            (Served::Ask, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),
+            (Served::Ask, _) => take_ask_priority(&mut self.asks),
+            (Served::Walk { want, place }, _) => walk_priority(want, place),
+            (Served::Fill, Some(_)) => take_priority(&mut self.fills).saturating_sub(EXACT_BAND),
+            (Served::Fill, None) => take_priority(&mut self.fills),
         }
     }
 
-    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, ask: bool) -> Result<()> {
+    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, served: Served) -> Result<()> {
+        let ask = served == Served::Ask;
         let mut uni = connection.open_uni().await?;
-        let priority = self.rank(idx, ask);
+        let priority = self.rank(idx, served);
         let _ = uni.quic().set_priority(priority);
         // Beside an exact file an ask's write leaves the loop, so the next ask's stream opens while this one waits for room.
         if ask && self.exact_from.is_some() {
@@ -158,14 +193,21 @@ impl Media {
             return Ok(());
         }
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
+        self.open.start(idx);
+        let open = self.open.clone();
+        let rtt = connection.quic().rtt();
         let stopped = write_frame(uni.quic(), head, body).await?;
         if let Some(code) = stopped {
             debug!(%code, "frame's stream stopped by the peer");
+            open.stop(idx);
             return Ok(());
         }
         self.acks.spawn(async move {
             let _ = uni.quic().finish();
-            let _ = uni.quic().stopped().await;
+            match uni.quic().stopped().await {
+                Ok(None) => open.deliver(idx, rtt),
+                _ => open.stop(idx),
+            }
         });
         while self.acks.try_join_next().is_some() {}
         Ok(())
@@ -232,6 +274,16 @@ fn take_ask_priority(asks: &mut u32) -> i32 {
     p
 }
 
+/// Ranks a list's band holds: its frames from this place on share its lowest.
+const WALK_BAND: u32 = 1024;
+
+/// Over every fill (> 0) and under every ask: a band per list, each above every earlier list's, the frame's place in
+/// its list's order inside it. Lists from the 2^20th share the top band, 2^30, far under the asks'. `docs/WIRE.md` §The list
+fn walk_priority(want: u32, place: u32) -> i32 {
+    let top = want.clamp(1, 1 << 20) * WALK_BAND;
+    (top - place.min(WALK_BAND - 1)) as i32
+}
+
 /// The exact asks' ranks, `-1` down to `1 - EXACT_BAND`; beside an exact file the fill ranks below them.
 const EXACT_BAND: i32 = 1 << 30;
 
@@ -240,6 +292,12 @@ fn take_exact_priority(exacts: &mut u32) -> i32 {
     let p = -1 - i32::try_from(*exacts).unwrap_or(i32::MAX).min(EXACT_BAND - 2);
     *exacts = exacts.saturating_add(1);
     p
+}
+
+/// `None` begins the next frame now; else 1 ms, after which the bound is read again: a wait timed from a cwnd read once
+/// overslept when cwnd grew back after a loss. `docs/WIRE.md` §The list
+fn begin_after(unsent: u64, cwnd: u64) -> Option<Duration> {
+    (unsent >= cwnd).then_some(Duration::from_millis(1))
 }
 
 /// The peer's stop code, if it stopped this stream.
@@ -279,6 +337,34 @@ pub(crate) mod written {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A later list's head outranks every frame an earlier list began, and inside a list the order is its own; every
+    /// list's frame is under every ask and over every fill. Mutant: the walk at the asks' rank (the second list's head
+    /// then ranks under the first's begun frames).
+    #[test]
+    fn a_later_lists_head_outranks_what_earlier_lists_began() {
+        let mut media = Media::default();
+        let ask = media.rank(9, Served::Ask);
+        let first: Vec<i32> = (0..3).map(|place| media.rank(place, Served::Walk { want: 1, place })).collect();
+        let head = media.rank(5, Served::Walk { want: 2, place: 0 });
+        let fill = media.rank(6, Served::Fill);
+        assert!(first.windows(2).all(|w| w[0] > w[1]), "a list's order is not its rank: {first:?}");
+        assert!(first.iter().all(|&begun| head > begun), "the second list's head {head} ranks under {first:?}");
+        assert!(ask > head && first.iter().all(|&p| p > fill), "ask {ask}, list {head} and {first:?}, fill {fill}");
+        let far = media.rank(7, Served::Walk { want: u32::MAX, place: u32::MAX });
+        assert!(far > fill && far < ask, "a list's rank left its band: {far}");
+    }
+
+    /// Under the list a frame is begun only while the unsent bytes are under cwnd; at or over it the bound is read again
+    /// within 1 ms, however far over: a wait timed once oversleeps when cwnd grows meanwhile. Mutant: `>=` as `>`.
+    #[test]
+    fn a_frame_waits_while_the_unsent_bytes_reach_the_congestion_window() {
+        let ms = Duration::from_millis(1);
+        assert_eq!(begin_after(0, 100_000), None);
+        assert_eq!(begin_after(99_999, 100_000), None);
+        assert_eq!(begin_after(100_000, 100_000), Some(ms));
+        assert_eq!(begin_after(2_150_000, 42_000), Some(ms));
+    }
 
     /// A refusal in a session whose control stream never came returns once the session has
     /// closed, rather than waiting for a stream that cannot arrive.
@@ -336,14 +422,14 @@ mod tests {
     #[test]
     fn exact_asks_rank_under_view_asks_and_new_headers_and_over_fill_frames() {
         let mut media = Media { exact_from: Some(4), ..Media::default() };
-        let fill = media.rank(0, false);
-        let exact: Vec<i32> = (4..7).map(|i| media.rank(i, true)).collect();
-        let ask = media.rank(1, true);
+        let fill = media.rank(0, Served::Fill);
+        let exact: Vec<i32> = (4..7).map(|i| media.rank(i, Served::Ask)).collect();
+        let ask = media.rank(1, Served::Ask);
         assert!(exact.windows(2).all(|w| w[0] > w[1]), "an earlier exact ask does not outrank a later one: {exact:?}");
         assert!(exact.iter().all(|&e| e > fill && e < 0 && e < ask), "an exact ask is outside the band: {exact:?} against {fill}, {ask}");
         let mut late = Media { exact_from: Some(4), exacts: 1_000_000_000, ..Media::default() };
-        assert!(late.rank(5, true) > late.rank(0, false), "a late exact ask fell to the fill's ranks");
+        assert!(late.rank(5, Served::Ask) > late.rank(0, Served::Fill), "a late exact ask fell to the fill's ranks");
         let mut release = Media::default();
-        assert_eq!(release.rank(0, false), 0, "without an exact file the fill's ranks moved");
+        assert_eq!(release.rank(0, Served::Fill), 0, "without an exact file the fill's ranks moved");
     }
 }

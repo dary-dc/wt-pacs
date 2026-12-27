@@ -6,6 +6,7 @@ pub(crate) mod bounded_classify;
 pub(crate) mod lab_levers;
 pub(crate) mod link;
 pub(crate) mod loss_bound;
+pub(crate) mod open_frames;
 pub(crate) mod origin;
 pub(crate) mod restart;
 pub(crate) mod pipeline;

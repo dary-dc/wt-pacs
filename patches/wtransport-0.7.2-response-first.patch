@@ -1,0 +1,28 @@
+diff --git a/src/driver/streams/mod.rs b/src/driver/streams/mod.rs
+index 5311da3..c21a514 100644
+--- a/src/driver/streams/mod.rs
++++ b/src/driver/streams/mod.rs
+@@ -539,6 +539,10 @@ pub mod session {
+             self.proto.read_frame_async(&mut self.stream.1).await
+         }
+ 
++        pub fn set_priority(&self, priority: i32) {
++            self.stream.0.set_priority(priority);
++        }
++
+         pub async fn write_frame(&mut self, frame: Frame<'_>) -> Result<(), ProtoWriteError> {
+             self.proto
+                 .write_frame_async(frame, &mut self.stream.0)
+diff --git a/src/endpoint.rs b/src/endpoint.rs
+index 9f5c8a1..7786b05 100644
+--- a/src/endpoint.rs
++++ b/src/endpoint.rs
+@@ -787,6 +787,8 @@ impl SessionRequest {
+     ) -> Result<(), ConnectionError> {
+         let frame = response.headers().generate_frame();
+ 
++        // The session's stream outranks every stream opened in it: its response, sent or resent, never waits behind them.
++        self.stream_session.set_priority(i32::MAX);
+         match self.stream_session.write_frame(frame).await {
+             Ok(()) => Ok(()),
+             Err(ProtoWriteError::NotConnected) => {
