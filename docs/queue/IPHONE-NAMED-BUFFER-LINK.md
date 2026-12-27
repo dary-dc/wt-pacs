@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 19:50 UTC
-heartbeat: 2026-12-27 20:57 UTC
+heartbeat: 2026-12-27 21:08 UTC
 by: Pah8PrjW
-outputs: claude/iphone-named-buffer-link 2c704ca95
+outputs: claude/iphone-named-buffer-link 2e610df49
 
 ## Plan
 
@@ -23,6 +23,7 @@ Protocol page `docs/app/evidence/iphone-named-buffer-link.md` pushed before the 
 
 ## Resume
 
+2026-12-27 21:08 UTC: 22:35 UTC: setup 52167115713: every arm answered, buffer exact 56/56 but its whole-ring string costs 1.4 ms a notice; amended (buffer-slots arm) at 2e610df49; counted run going; next: wait (HOST n/a, gh api runs), read with lab/viewer-shell/ios/named_link_table.py, results
 2026-12-27 20:57 UTC: 21:55 UTC: setup run 52164673714 iOS 27.2: ws exact 56/56, buffer and scheme failed on the missing app-session.js (fixed); setup run 52167115713 going; next: read it, push the reader without [setup] for the counted run
 2026-12-27 20:29 UTC: 21:20 UTC: setup run 52164673714: iOS 26.5 auto picked the scheme (no named buffer), but the page's app-session.js was not built (--product); workflow fixed at 2c704ca95, next setup run queued behind the iOS 27 job; next: read iOS 27 rows, then the counted run
 2026-12-27 20:10 UTC: 20:55 UTC: setup run 52163333078 stopped at the build (open() shadowed); fixed at 536f965cd, setup run 52164673714 going; local gate cannot run (no WASM client in this container, no wasm-pack; nothing installed); next: read the run, fix, counted run
