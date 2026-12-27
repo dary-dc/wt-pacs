@@ -281,7 +281,8 @@ commit before this section, was cancelled and is not counted.
 ### The page's fix without the loop error: results (measured, run 52070117254 at `136a80a61`, the protocol at `366c0838e`, 2026-12-27)
 
 Raw rows: [`lab/page-whole/rows/ios-heights-loop-fix-52070117254`](../../../lab/page-whole/rows/ios-heights-loop-fix-52070117254).
-The same simulator, Xcode 16.4 and series; 56 of 56 exact and no error in each of the 36 visits.
+The same simulator, Xcode 16.4 and series; 56 of 56 exact and no error in each of the 36 visits. Run 52085355091, started
+by the rows' own commit, was cancelled, not counted.
 
 | arm | read-backs | `innerHeight` |
 | --- | --- | --- |
