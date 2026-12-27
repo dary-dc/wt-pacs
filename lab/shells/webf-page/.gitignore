@@ -1,9 +1,9 @@
-client/
-wt/
-series/
-build/
-android/
-ios/
+/client/
+/wt/
+/series/
+/build/
+/android/
+/ios/
 .dart_tool/
 .flutter-plugins*
 .metadata
