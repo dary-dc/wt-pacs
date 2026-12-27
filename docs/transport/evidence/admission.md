@@ -320,3 +320,28 @@ so their earlier runs above keep their meaning; neither rerun.
 **For the owner, in plain words.** Readers who share one public address, a hospital's or an office's, could open only
 16 pages at once even on an idle server. Now they open as many as they need while the server is under half full; once
 it is half full, each address is held to 16 again, so one site cannot crowd out the rest.
+
+## 2026-12-26: an address bounded only once half of the places are established
+
+**Change** (a fix of the 2026-12-26 server defect hunt's admission finding; the reason in
+[`../../WIRE.md`](../../WIRE.md) §How many sessions a server admits): a place counts toward the half that applies the
+per-address bound only once its peer has answered (`Admitted::established`: after the QUIC handshake on the raw
+session, after the WebTransport CONNECT, at a WebSocket's admission). The Retry trigger (`Admission::crowded`) and
+the bound in all still count every place. **Checked** by server tests only (*not measured*): loopback, the
+`wtransport` and quinn test clients, relays from 127.0.0.x standing in for forged sources. 32 dials whose answers are
+dropped, from four addresses, under 64 places: one address still opens a 17th session (failed on the parent). Four
+Initials forwarded from four addresses and nothing after, under four places: the first two are answered with an
+Initial, the last two with a Retry, and two honest sessions open beside them. Mutants, each seen failing: `crowded`
+counting established places (the Retry test, the lock-out test, two unit tests); `admit`'s trigger on every place
+(the 17th-reader test, a unit test); no mark after the CONNECT, or at either WebSocket admission (the per-address
+tests on that carrier). Added 2026-12-27 after the change's review, each seen failing under its mutant:
+`an_established_place_is_given_back_however_its_session_ends` (eight places, two an address: two sessions refused for
+their origin and two closed by the reader, then three from one address all admitted; fails when `Drop` keeps the
+established count), `a_place_marked_established_twice_is_counted_once` (a unit test; fails with the once-only guard
+removed) and `raw_quic_sessions_count_as_established` (32 places: 16 raw QUIC sessions from one address, the 17th
+refused; fails with no mark after the raw handshake).
+
+**For the owner, in plain words.** Dials that never finish their handshake, which anyone can send from made-up
+addresses, could make the server look half full and so cut readers behind one address back to 16 pages. Now only
+sessions that have answered count toward that. Made-up dials still count toward the challenge the server sends once
+it is half full and toward the 256 in all, so they still cannot fill the server.

@@ -69,8 +69,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **A vanished WebSocket reader** (#779, #781): its place back in 31 s (**measured**, `claude/ws-dead-reader-run` §7.1), 12 s behind nginx.
 * **Fill cut cost** (#612): a cut frame re-asked whole against resumed by offset, over 100 ms on 262 kB–1 MB frames; open
   for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md)).
-* **Defect hunt 2** (12-26): exact writes bounded (`claude/exact-writes-bounded`, #1026, fix 2 review owed); silent dials
-  crowding admission, fix owed.
+* **Defect hunt 2** (12-26, `claude/defect-hunt-server-2`): exact writes bounded (#1026) and only established sessions
+  crowding admission (#1029), both reviewed, joined in `claude/release-gather-14`.
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
   protocol. Studies: [connection-migration](../transport/evidence/connection-migration.md) §6, [migration-mechanics](../transport/evidence/migration-mechanics.md), [network-change](../transport/evidence/network-change.md),
   [reconnect-0rtt](../transport/evidence/reconnect-0rtt.md), [network-change-ranking](../transport/evidence/network-change-ranking.md), [apple-network-change](../transport/evidence/apple-network-change.md),
