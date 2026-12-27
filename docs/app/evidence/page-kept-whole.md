@@ -141,13 +141,17 @@ are its counts.
   emulator: the flag false, the messages link in all 12 visits, `../../native/evidence/shared-memory-one-copy.md`).
   No binary port (WebView before 116): the loopback WebSocket. On iOS: the scheme, else the loopback WebSocket from a
   page on the app's scheme.
-* **A gap in the lab shell (*derived* from the code, not run).** It picks shared memory on the feature flag alone
-  (`givePort`), not on the allowlist's answer nor the page's `crossOriginIsolated`; a web view with the flag but not
-  the allowlist would leave the page's ring `null` (its start script tests `globalThis.SharedArrayBuffer`) while the
-  app writes the ring. The first version's shell chooses shared memory only when both features are offered and the
-  page reports itself isolated. Every web view measured so far offered both (WebView 159 on the S23, 162 on the emulator).
-  *Built 2026-12-27* in the whole app (`lab/page-whole/android`): the three conditions, each one false falling to the
-  port, every arm exact on an emulator (*measured*, behaviour only, [`app-links-in-the-whole-app.md`](app-links-in-the-whole-app.md)).
+* **A gap in the lab shell.** It picks shared memory on the feature flag alone (`givePort`), not on the allowlist's
+  answer nor the page's `crossOriginIsolated`. *Corrected 2026-12-27*: this line, *derived* from the code, said a web
+  view with the flag but not the allowlist "would leave the page's ring `null` … while the app writes the ring". On
+  WebView 162 the app dies instead: posting shared memory to a page that is not isolated throws on the UI thread,
+  `IllegalStateException: Cannot send SharedArrayBuffer to a frame that is not cross-origin isolated` (*measured*, an
+  emulator, the whole app with its isolation check removed, run 52169332201). The first version's shell chooses shared
+  memory only when both features are offered and the page reports itself isolated. Every web view measured so far
+  offered both (WebView 159 on the S23, 162 on the emulator).
+  *Built 2026-12-27* in the whole app (`lab/page-whole/android`): the three conditions, the port whenever one is false
+  (the allowlist's visit also ran not isolated, so it shows no more than the isolation's), every arm exact on an
+  emulator (*measured*, behaviour only, [`app-links-in-the-whole-app.md`](app-links-in-the-whole-app.md)).
 
 ### The loopback WebSocket, the fallback: its two costs
 
