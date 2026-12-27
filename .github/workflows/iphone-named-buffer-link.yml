@@ -91,8 +91,8 @@ jobs:
           python3 lab/safari-session/macos_build.py
           cargo build -q --release --no-default-features -p series-server
           (cd lab && cargo build -q --release -p loopback-relay)
-      - name: The page's transports
-        run: bash client/transport/ts/build.sh --product
+      - name: The page's transports, app-session.js among them
+        run: bash client/transport/ts/build.sh
       - name: The visits
         timeout-minutes: 140
         run: ARMS="${{ matrix.arms }}" OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT="$PWD/out" lab/viewer-shell/ios/named-link.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json $RUNTIME
