@@ -1,0 +1,5 @@
+S07-1046 killed: transport::planner::tests::the_first_exact_entry_keeps_the_fill_and_the_last_view_entry_ends_it transport::planner::tests::without_exact_room_an_out_of_range_ask_is_refused_past_held_exact_asks transport::planner::tests::without_exact_room_view_asks_pass_exact_asks_held_in_order 
+R1-1026 killed: transport::planner::tests::without_exact_room_an_out_of_range_ask_is_refused_past_held_exact_asks transport::planner::tests::without_exact_room_view_asks_pass_exact_asks_held_in_order 
+R2-1026 killed: transport::planner::tests::without_exact_room_an_out_of_range_ask_is_refused_past_held_exact_asks transport::planner::tests::without_exact_room_out_of_range_asks_are_not_held_without_bound 
+N1-1042 killed: view::tests::a_redial_asks_none_of_the_frames_delivered 
+N2-idle killed: view::tests::an_idle_viewer_dials_no_new_session view::tests::a_redial_asks_none_of_the_frames_delivered 

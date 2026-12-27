@@ -1,0 +1,10 @@
+1037-no-arm: exit 1 | FAIL a hung exact decoder is answered (terminated undefined, made 1) 1 failed 
+1037-no-lost-check: exit 1 | FAIL an exact decoder that never came up: frame 10 answered (made 1) 1 failed 
+1037-decoder-read-early: exit 1 | FAIL the frame reaches a live decoder (dead:10,live:) 1 failed 
+1034-no-guard-atop-connect: exit 1 | FAIL the command's session is the one: 3 dials, sessions 2,3 left open 1 failed 
+1034-no-epoch-check: exit 1 | FAIL every session but the one in use is closed: 3 dials, sessions 2,3 are open FAIL the hanging dial's session closed when it landed: sessions 2,3 are open FAIL the resume's hanging dial's session closed when it landed: sessions 
+1034-no-endEpoch: exit 1 | TypeError: Cannot read properties of null (reading 'requestFrame') 
+1034-overtaken-not-rejoined: exit 1 | TypeError: Cannot read properties of null (reading 'requestFrame') 
+1051-line-dropped: exit 1 | FAIL an overtaken fallback dial: the consumer is last told WebTransport ({"kind":"carrier","overWebSocket":true}) FAIL an overtaken fallback dial: the next change dials WebTransport first (quic,quic,tcp,quic,tcp) 2 failed 
+1051-after-flip: exit 1 | FAIL an overtaken fallback dial: the consumer is last told WebTransport ({"kind":"carrier","overWebSocket":true}) FAIL an overtaken fallback dial: the next change dials WebTransport first (quic,quic,tcp,quic,tcp) 2 failed 
+1043-overtake-dropped: exit 1 | FAIL the new network dialled within redialMs of the change during the resume's dial (2 dials, NaN ms) FAIL the ask was served while the resume's dial on the old network still hung FAIL the resume's hanging dial's session closed 
