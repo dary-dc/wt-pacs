@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 00:46 UTC
-heartbeat: 2026-12-27 00:48 UTC
+heartbeat: 2026-12-27 00:52 UTC
 by: fZhnK7zk
-outputs: (none yet)
+outputs: docs/queue/CAPACITOR-SHELL-REVIEW/findings.md; ready to merge: claude/capacitor-shell, 4604f057e
 
 ## Plan
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-27 00:52 UTC: 2026-12-27 00:52 UTC: findings pushed (docs/queue/CAPACITOR-SHELL-REVIEW/findings.md): no blocker, six minors; ready to merge claude/capacitor-shell 4604f057e. Next: done.
 2026-12-27 00:48 UTC: 2026-12-27 00:48 UTC: theory 39270ce81 before build and every run (first run 18:50, page 18:46); counted run 52001945640 at db7667328 success; committed rows byte-equal to its artifacts; summary.py recomputed equal; page table matches rows. Next: seeded order, QUIC owner method, Capacitor 9.2.1 sources, workflow rules, scratch merge.
 2026-12-27 00:46 UTC: claimed. Next: the brief.
 
