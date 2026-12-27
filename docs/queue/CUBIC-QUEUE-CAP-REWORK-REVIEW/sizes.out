@@ -1,0 +1,39 @@
+K1 [0,10) 26 22 (7.0, 8.0)
+K1 [10,16) 17 8 (7.1, 7.8)
+K1 [16,32) 12 0 
+K1 [32,1000000000.0) 0 0 
+K1 verdicts Counter({'hold': 25, 'reset': 16, 'let-go': 14})
+R1D [0,10) 44 26 (6.8, 129.7)
+R1D [10,16) 9 4 (7.7, 8.0)
+R1D [16,32) 15 10 (7.1, 41.3)
+R1D [32,1000000000.0) 5 0 
+R1D verdicts Counter({'hold': 33, 'reset': 24, 'let-go': 16})
+R2I [0,10) 0 0 
+R2I [10,16) 0 0 
+R2I [16,32) 36 34 (6.9, 15.0)
+R2I [32,1000000000.0) 14 0 
+R2I verdicts Counter({'reset': 18, 'hold': 16, 'let-go': 16})
+WIFI-HELD [0,10) 0 0 
+WIFI-HELD [10,16) 14 11 (2.2, 4.4)
+WIFI-HELD [16,32) 121 22 (2.2, 4.2)
+WIFI-HELD [32,1000000000.0) 0 0 
+WIFI-HELD verdicts Counter({'hold': 102, 'reset': 23, 'let-go': 10})
+NB500 [0,10) 24 24 (554.0, 760.1)
+NB500 [10,16) 0 0 
+NB500 [16,32) 0 0 
+NB500 [32,1000000000.0) 0 0 
+NB500 verdicts Counter({'reset': 12, 'let-go': 12})
+CELL-LONG [0,10) 0 0 
+CELL-LONG [10,16) 0 0 
+CELL-LONG [16,32) 0 0 
+CELL-LONG [32,1000000000.0) 168 0 
+CELL-LONG verdicts Counter({'hold': 168})
+WIFI-LONG [0,10) 0 0 
+WIFI-LONG [10,16) 0 0 
+WIFI-LONG [16,32) 164 0 
+WIFI-LONG [32,1000000000.0) 5 0 
+WIFI-LONG verdicts Counter({'hold': 169})
+K1 {'<10o <10o': 10, '>=10o >=10o': 4} {'Clock': 14}
+R1D {'<10o >=10o': 1, '>=10Q >=10o': 2, '<10Q >=10o': 3, '<10o <10Q': 5, '<10Q <10Q': 2, '>=10o >=10o': 1, '>=10o >=10Q': 1, '<10o <10o': 1} {'Alarm': 16}
+R2I {'>=10Q >=10o': 15, '>=10o >=10o': 1} {'Clock': 16}
+WIFI-HELD {'>=10o >=10o': 8, '>=10o >=10Q': 2} {'Clock': 10}
