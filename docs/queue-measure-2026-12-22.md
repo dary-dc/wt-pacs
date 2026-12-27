@@ -183,6 +183,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | VIEWER-PAGE-CACHE-HOLD-REVIEW (appended by VIEWER-PAGE-CACHE-TEST, 12-27) | 12-27 04:05 | VIEWER-PAGE-CACHE-HOLD done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | VIEWER-PAGE-CACHE-HOLD-FIX (appended by VIEWER-PAGE-CACHE-HOLD, 12-27: a page not kept held its place 56 of 64 on Chromium 141; terminating the workers held it at every leave) | 12-27 05:50 | — | `claude/viewer-page-cache-hold-fix` from `claude/viewer-page-cache-hold`; a design page first, then the chosen change measured by that branch's workflow; a draft PR into `claude/release-v0` | 12-29 20:00 |
 | VIEWER-PAGE-CACHE-HOLD-FIX-REVIEW (appended by VIEWER-PAGE-CACHE-HOLD, 12-27) | 12-27 05:50 | VIEWER-PAGE-CACHE-HOLD-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| VIEWER-PAGE-CACHE-HOLD-FIX-2 (appended by VIEWER-PAGE-CACHE-HOLD-FIX-REVIEW, 12-27: the touch reload after `beforeunload` cancelled a slow leave 60 of 60 on a stand-in, Chromium 141) | 12-27 07:30 | — | `claude/viewer-page-cache-hold-fix-2` from `claude/viewer-page-cache-hold-fix`; a draft PR into `claude/release-v0` | 12-29 20:00 |
+| VIEWER-PAGE-CACHE-HOLD-FIX-2-REVIEW (appended by VIEWER-PAGE-CACHE-HOLD-FIX-REVIEW, 12-27) | 12-27 07:30 | VIEWER-PAGE-CACHE-HOLD-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | OPEN-PRS-AFTER-GATHER-13-REVIEW | 12-27 00:15 | OPEN-PRS-AFTER-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | STUDY-PAGES-GATHER (appended by OPEN-PRS-AFTER-GATHER-13, 12-27: fifteen reviewed study pages the release cites, only on branches; the phone decode pages first) | 12-27 01:45 | OPEN-PRS-AFTER-GATHER-13 done | `claude/study-pages-gather` from `claude/release-gather-13` `f85ee6319`, a draft PR into `claude/release-v0` | 12-29 20:00 |
 | STUDY-PAGES-GATHER-REVIEW | 12-27 01:45 | STUDY-PAGES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:59 |
@@ -2291,6 +2293,26 @@ address at its bound past half the server's places (§2026-12-25), so "nothing t
 
 Blind, §Reviews: the design against the sources it quotes; the rows reread from the artifact; the mutant redone.
 Ends "ready to merge: branch, commit" or fix rows.
+
+### VIEWER-PAGE-CACHE-HOLD-FIX-2 (appended by VIEWER-PAGE-CACHE-HOLD-FIX-REVIEW, 2026-12-27)
+
+*Found:* `docs/queue/VIEWER-PAGE-CACHE-HOLD-FIX-REVIEW/findings.md` B1. The fix's `pointerdown` and `keydown` listeners,
+added at `beforeunload`, call `location.reload()`. A tap or a key while the next page is on its way reloads the viewer
+instead: 0 of 30 and 0 of 30 reached the next page, against 30 of 30 without them. That was a stand-in page,
+`lab/page-cache-hold/touch-during-leave.mjs` on `claude/viewer-page-cache-hold-fix-review`, Chromium 141, run
+52073278683. The beforeunload close itself held: its narrower mutant was refused 18 of 30, the fix 0 of 30.
+*Decides:* how a page closed at `beforeunload` treats a navigation that does not unload, without cancelling one that
+does. *Plan.* Simplest first: (1) drop the two listeners and their comment. The viewer starts no navigation that does
+not unload (its list link; the report's `a.download`), so nothing replaces them. Say so in admission.md's design,
+corrected in place. (2) Only if (1) is ruled out by a source or a product path that is named: a reopen that cannot
+fire before the navigation ends. Checked by: `touch-during-leave.mjs` with the viewer's listener as it stands, and by
+the product's viewer if the gate's `--leave` can drive it, reaching the next page 30 of 30. The real-cache workflow
+rerun, interleaved, the fix-2 against `da2e3de60c`: 0 refused in the fix-2 arm. The gate green on the PR. Behaviour only.
+
+### VIEWER-PAGE-CACHE-HOLD-FIX-2-REVIEW (appended by VIEWER-PAGE-CACHE-HOLD-FIX-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the rows reread from the artifact; the removed listeners' mutant redone (a tap during a slow leave
+reloads again); nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### OPEN-PRS-AFTER-GATHER-13 (the coordinating session, 2026-12-26)
 
