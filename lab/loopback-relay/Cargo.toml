@@ -23,3 +23,8 @@ wtransport = { version = "0.7", default-features = false, features = ["quinn", "
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = { version = "0.22.4", default-features = false }
+
+[dev-dependencies]
+rcgen = "0.13"
+ring = "0.17"
+time = "0.3"
