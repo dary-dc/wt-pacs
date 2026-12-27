@@ -312,7 +312,7 @@ In all 90 unchanged runs a refusal came only in a run not restored. **The fix is
 place is given back only when the worker itself runs `session.close()`; the unchanged page's held place is a page torn
 down before its workers do (*theory*, the same mechanism as the fix's). So an end in the page cannot be had by
 terminating; the remaining candidates (closing on an earlier signal than `pagehide`, or a session the page can close
-itself) are a design choice, queued in the work ledger.
+itself) are a design choice: the next section.
 
 **Verdict**, scope Chromium 141 (playwright 1.56.1) on a GitHub `ubuntu-24.04` runner, loopback, one page at a time,
 `--max-sessions-per-address 1`: a reader's page left with the cache on and not kept holds its place past 1 s in 56 of the
@@ -376,6 +376,32 @@ Same runner (`ubuntu-24.04`), Chromium 141 under playwright 1.56.1, fixture and 
 the fix's own mutant: it differs from the fix only by the fix's lines. *Prediction*: the fix refused 1 s after the
 leave in 0 of 30 at all three ways, and the unchanged arm refused in about half its runs, as in the 90 above. One
 refusal of the fix refutes it, and it is reverted. Behaviour only: no time from the runner is quoted.
+
+**Measured, interleaved** (run 52066942528, `dea04a9074`, the fix at `da2e3de60c`; GitHub `ubuntu-24.04`, Chromium
+141.0.7390.37 under playwright 1.56.1 as the job log names it; rows `lab/page-cache-hold/rows-52066942528.tsv`):
+
+| page | runs | refused 1 s after the leave: real cache | another page, no cache | tab closed | restored |
+| --- | --- | --- | --- | --- | --- |
+| unchanged (the fix's mutant), `66f9e247e4` | 30 | 20 | 0 | 0 | 9 |
+| fix, `beforeunload` close | 30 | **0** | 0 | 0 | **30** |
+
+The prediction held. In the unchanged arm every refusal came in a run not restored (20 of 21), as in the 90 runs
+above. One more unchanged run filled but was not restored. In the fix arm every page was also kept and restored, 30
+of 30 against 9 of 30 (*derived*: with its sessions closed first, the page is eligible for the cache). A reader going
+back still sees a reload, as before, because a restored page reloads on `pageshow`.
+
+**Verdict**, scope Chromium 141 (playwright 1.56.1) on a GitHub `ubuntu-24.04` runner, loopback, one page at a time,
+`--max-sessions-per-address 1`, a leave by `goto` for `about:blank` (a navigation that fires `beforeunload`): closing on
+`beforeunload` gives the place back at every leave (0 of 30 refused, against 20 of 30). **Kept.** On Chromium 159 the
+`pagehide` close stays. The new path's cost there is not run under the real cache, and the gate's stand-in sends no
+`beforeunload`. Not measured: a leave that fires no `beforeunload` (the `pagehide` close alone, as before), the
+reload on the next touch after a navigation that unloads nothing, and other engines.
+
+**For the owner, in plain words.** The page now hangs up a little earlier, at the moment the reader starts to leave
+rather than when the old page is being put away. On the older Chrome that was enough: in 30 tries the reader's place
+came back every time, against 10 of 30 before. As a side effect, the browser could keep the old page for a quick
+step back every time. If a link that the reader follows turns out to be a download and the page stays, the page
+reloads at the reader's next touch.
 
 ## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
 

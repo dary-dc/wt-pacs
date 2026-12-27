@@ -60,7 +60,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * Every option still under investigation is a setting whose default is the tip's behaviour, until its rule decides it.
 * Lab settings never load in a product module, and the web image refuses them by name.
 * The reader's controls answer from the view's creation, before the dial and the pairing settle: a picture painted early, from the cache, steps at the first key ([`client/viewer/early-key-check.mjs`](../../client/viewer/early-key-check.mjs)).
-* A page left (`pagehide`) closes its sessions, the page to each downloader directly; one restored from the back-forward cache reloads ([`../transport/evidence/admission.md`](../transport/evidence/admission.md) §2026-12-22). On Chromium 141 a page the cache does not keep holds its place past 1 s in 56 of 64 runs; terminating the workers instead holds it at every leave (**measured**, same page §2026-12-27).
+* A page left (`beforeunload`, then `pagehide`) closes its sessions, the page to each downloader directly; one restored from the back-forward cache reloads, and one a navigation did not unload reloads at the reader's next touch ([`../transport/evidence/admission.md`](../transport/evidence/admission.md) §2026-12-22). On Chromium 141 the `pagehide` close alone held the place past 1 s in 56 of 64 runs the cache did not keep; with the `beforeunload` close, in 0 of 30 (**measured**, same page §2026-12-27, ending a left page's sessions).
 
 ## Decided
 
