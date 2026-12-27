@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 06:14 UTC
-heartbeat: 2026-12-27 09:02 UTC
+heartbeat: 2026-12-27 09:04 UTC
 by: g6TgQfAQ
-outputs: claude/ios-page-heights, 63b7f8726, PR 1056
+outputs: claude/ios-page-heights, 5a86a3a21, PR 1056
 
 ## Resume
 
@@ -22,3 +22,11 @@ outputs: claude/ios-page-heights, 63b7f8726, PR 1056
 2026-12-27 06:14 UTC: claimed. Next: the brief.
 
 ## Result
+
+B1 closed by option (b): `makeRoom` writes `--bar`/`--counts` in the next animation frame, not in their observer's callback (`client/viewer/viewer.js`, 2 + / 1 −, `63b7f8726`). (a), the canvas in CSS flow, would rewrite the absolute layout `--base`/`--edge` place seven elements by (structural, not taken); (c) leaves a CSS-only inset change unobserved.
+Page check (*measured*, headless Chromium, grey-16 ×3, ts client, interleaved, 2 rounds, the 12 `run_check.sh` steps this container runs; the wasm client's 2 need wasm-pack, absent): fix 24 of 24 pass; `83f93b4a3` 10 of 24, the loop error in 7 steps each round (`lab/page-whole/rows/page-check-loop-error.rows`).
+`late.mjs` (CSS-only change 300 ms after start, 390×760, dpr 1): the fix's last size sent is the canvas's box 3 of 3; `956fa267d` 0 of 3 (`docs/queue/IOS-PAGE-TWO-HEIGHTS-FIX/late.rows`).
+iOS run 52070117254 at `136a80a61`, pre-registered at `366c0838e` (iOS 18.6 simulator, iPhone 16, Xcode 16.4, dbts_a1 56 frames, `fill`, behaviour only): fix 12 of 12 at 1179×2277, `innerHeight` 852; page parent 4 of 12 at 2556; shell parent 12 of 12 at 1998; 56 of 56 exact, no error, all 36. Two stray runs (52068137771, 52085355091) cancelled, not counted.
+m1–m3 corrected in the evidence page (m1 recomputed from the rows: 63–702 ms after DOMContentLoaded); m4 kept (the observer's first call re-sends the start size, 7 of 12 fix visits; (b) does not remove it); m5 not taken.
+Gate: `--quick --parts lab,native` green (log in this folder); the product part not runnable (wasm-pack); viewer unit tests and comment budget pass; CI does not gate PRs into this base.
+In plain words: the page's iPhone height fix had tripped our own browser check, because it changed the layout at a moment the browser disallows; the bar's height is now set one frame later, the check passes, and the iPhone simulator again opened at the same, right height every time.
