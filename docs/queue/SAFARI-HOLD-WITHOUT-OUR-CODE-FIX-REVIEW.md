@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 01:08 UTC
-heartbeat: 2026-12-27 01:11 UTC
+heartbeat: 2026-12-27 01:12 UTC
 by: Ax8hAF79
-outputs: (none yet)
+outputs: claude/safari-hold-whose-fault 703988b51, PR 1015 (reviewed, ready to merge)
 
 ## Plan
 
@@ -22,3 +22,12 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-27 01:08 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ready to merge: claude/safari-hold-whose-fault, 703988b51 (PR 1015, into claude/safari-bitmap-handoff); not merged (§Merges). Findings: docs/queue/SAFARI-HOLD-WITHOUT-OUR-CODE-FIX-REVIEW/findings.md.
+B1 recomputed by hand (grep per kept log, measured): refused IOSurface, flush and unresponsive counts equal rows/surface-refusals*.txt in every round; 17 of 17 held Safari 27.2 rounds refused; Technology Preview 0 of 9; §17's bitmap rounds refused 1–12 and held 0 of 8. §5.1's two readings (theory) are given without choosing; the hand-off's rows hold no WebKit log, as said.
+where-safari-holds-the-asks.md §14 (2) corrected in place and dated. m1, m2, m3, m5, m6 checked against the rows.
+Mutants: the six of m4 now caught; 18 redone in all. Minors n1–n2 (no number moves): three surface_refusals mutants and the iOS flush-alone mutant survive; §4's "each mutant caught" is wider than the tests.
+Scratch merge onto 4836f5ec9 clean; comment budget ok; line docs within 12 288 bytes; links as the base. Gate --quick --no-browser stops at prerequisites (WASM client not built); CI did not run on 703988b51.
+Fixtures: GitHub's macOS VMs and virtual GPU, the committed kept logs (last 400 lines a round); no real Mac or iPhone.
+In plain words: the fix counted correctly what the first review asked: on these test machines today's Safari is refused graphics memory in every run, and the preview build never is, so the preview's clean runs no longer read as proof of a fix. Our code is still not the cause. The tests now catch the mistakes the first review found; a few smaller untested corners remain, none changing a number.
+Owner: the merge of PR 1015 into claude/safari-bitmap-handoff.
