@@ -83,8 +83,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **Our painter in a Valdi screen, run** (2026-12-26): [`../app/evidence/valdi-trial.md`](../app/evidence/valdi-trial.md),
   `lab/valdi-app/`, job `valdi-app.yml`; `claude/valdi-trial` from `claude/valdi-our-view`, a draft PR into it. Built
   cold in CI on both phones (Bazel 44 to 70 min); exact read-backs, the slider, the painter's touch on the main thread,
-  leave and return on both; the screen exact on iOS; a `valdi_rust_module` call and our store (lowered to ES2019 for
-  Valdi's minifier) run on both. Android's rotation and screen check owed to the last run; its blind review next.
+  leave and return, the screen exact, on both; a `valdi_rust_module` call and our store (lowered to ES2019 for
+  Valdi's minifier) run on both; Android's view gets the `Application`, not the activity, so no rotation there; its blind review next.
 
 ## Owed
 

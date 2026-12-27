@@ -102,6 +102,7 @@ Behaviour only; fixtures as §Fixtures. Raw rows: [`valdi-trial/`](valdi-trial/)
 | 52000521707, `93b602313` | neither app: two `valdi_application` in one package generate the same `StartActivity.kt` | the painter's built (4 214 s); the second app not (same clash on `main_ios.m`, `Info.plist`) |
 | 52011607670, `375074328` | the painter's app built: 3 240 s, Cargo 88 s, output base 26 GB | built: 3 163 s, Cargo 105 s, 12 GB |
 | 52019318288, `04aac7b23` | both apps built: 3 888 s, Cargo 92 s, 26 GB | both built: 2 655 s, Cargo 131 s, 12 GB |
+| 52027598062, `d989263b8` | both built: 5 184 s, Cargo 115 s, 26 GB | both built: 3 873 s, Cargo 154 s, 12 GB |
 
 **What the build asks of ours** (*measured* by `wc -l` at `04aac7b23`): 1 305 lines we wrote and keep (the module's
 TypeScript 92, Kotlin 132, Objective-C 170, Bazel 79, the Rust core 340 with the Rust module 17, the visits, verdict and
@@ -109,7 +110,7 @@ workflow 450) beside 10 496 that `valdi bootstrap` wrote (mostly Maven lock file
 SDK, NDK and Maven graph are Valdi's, fetched by Bazel; our Cargo crate goes in as a prebuilt static library, one
 `cc_import` a phone. Three things Valdi's build imposed that our code had to meet (*measured*, each a failed run or
 step): our JNI symbols must match its export list (`Java_com_*`); one application per Bazel package; and our planner's
-JavaScript cannot go in as it is (below). A cold build is 53 to 70 minutes on either runner; the container this was
+JavaScript cannot go in as it is (below). A cold build is 44 to 86 minutes on either runner (one app or two); the container this was
 written in could not finish one locally (its disk allowance ran out past 55 GB of Bazel output and sandbox copies).
 
 ### The painter's app, run 52011607670 (*measured*, behaviour only)
@@ -152,6 +153,24 @@ tap meant to rotate back missed (idb's points after the turn), so one rotation, 
 emulator raised its own "System UI isn't responding" dialog over the app at launch and the visit found nothing to
 touch ([`1-launched.png`](valdi-trial/run-52019318288-04aac7b23/android/1-launched.png)); the first paint was exact.
 
+### Run 52027598062, the last (*measured*)
+
+Every check of both phones but rotation on Android, in one run:
+
+| check | Android | iOS |
+| --- | --- | --- |
+| read-back exact | 13 of 13, `count` 0 | 13 of 13, `count` 0 |
+| a drag moves the slice | 33 applied, 31 slices painted, last 31 | 20 applied, 18 painted, last 31 |
+| the painter's touch | 6 rows, main thread | 2 rows, main thread |
+| leave and return | surface dropped and remade, a new view; no failure | the same, the old view freed |
+| the screen after Add | equals the kept paint of slice 31, `count` 0 (788 × 788 of 1080 × 2400) | equals it, `count` 0 (900 × 900 of 1206 × 2622) |
+| rotation | **not done: Valdi made the view with the `Application` as its context** (`"context":"android.app.Application"`, no `Activity` reachable), so the view cannot ask the activity to turn | landscape asked, laid out and painted again; the tap back missed |
+| the planner's check | the line, on the JavaScript thread | the line, on screen |
+
+Android's rotation is therefore not shown: what a `<custom-view>` made by class name gets is the application, not the
+activity (*measured*). A view that needs its activity (orientation, a dialog, the activity's theme) has to be made by a
+`viewFactory` the host builds (`native-customviews.md`, its first example), which this trial did not; nothing in our
+product code is affected, so no fix row: it is a cost of Valdi's Android integration to weigh if it is chosen.
 ## Verdict (*derived*, scope: one emulator and one simulator, behaviour only, Valdi main at one commit)
 
 **Valdi stays beside React Native and Compose** as a way to write the screens once with our Rust holding the work: our

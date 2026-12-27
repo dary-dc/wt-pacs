@@ -1,0 +1,6 @@
+01:25:38 dragged the slider 145..933 at 533
+01:25:42 dragged on the painter from 540,1070
+01:25:48 tapped Remove
+01:25:54 tapped Add
+01:26:00 tapped Rotate
+01:26:09 tapped Rotate again

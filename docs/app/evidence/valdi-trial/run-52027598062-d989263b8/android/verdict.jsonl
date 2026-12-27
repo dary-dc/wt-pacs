@@ -1,0 +1,20 @@
+{"system":"android","check":"read-back","file":"paint-1-0.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-1.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-2.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-3.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-4.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-5.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-6.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-7.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-8.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-9.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-10.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-1-11.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"read-back","file":"paint-2-31.rgba","from":"surface","size":[788,788],"worst":0,"count":0}
+{"system":"android","check":"slider","applied":33,"paintedSlices":31,"last":31}
+{"system":"android","check":"painter touch","rows":6,"on":["main"],"pointers":1}
+{"system":"android","check":"leave and return","viewsCreated":2,"outOfWindow":1,"detachedWithSurface":1,"attached":2,"attachFailed":[],"paintFailed":0}
+{"system":"android","check":"rotation","asked":[true,false],"refused":[],"sizes":["788x788"]}
+{"system":"android","check":"threads","view created":["main"],"slice applied":["main"],"view in window":["main"],"surface created":["main"],"surface changed":["main"],"attached":["painter"],"painted":["painter"],"touch":["main"],"surface destroyed":["main"],"detached":["painter"],"view out of window":["main"],"orientation asked":["main"]}
+{"system":"android","check":"renderer","renderer":"SwiftShader Device (Subzero) (Vulkan, SwiftShader driver )","format":"Rgba8Unorm"}
+{"system":"android","check":"screen","shot":"1080x2400","at":[146,676],"against":"paint-2-31.rgba","worst":0,"count":0}
