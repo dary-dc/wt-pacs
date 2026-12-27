@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 18:31 UTC
-heartbeat: 2026-12-27 20:31 UTC
+heartbeat: 2026-12-27 20:41 UTC
 by: CNvLhRAA
-outputs: claude/route-a-app-shared-memory 63455a870
+outputs: claude/route-a-app-shared-memory bdd11dd8e, PR 1076
 
 ## Resume
 
@@ -22,3 +22,14 @@ outputs: claude/route-a-app-shared-memory 63455a870
 2026-12-27 18:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The whole Android app (`lab/page-whole/android`, PR 966 merged in) runs over `page-kept-whole.md` §1's link: `app-session.ts` unchanged on the carrier, shared memory with its journal only when the flag is offered, the origin allowlisted and the page isolated, else the port; the loopback WebSocket and WebTransport as arms chosen at start.
+Measured, three counted runs (52160371908, 52162944319, 52166133101), API 36 emulator, WebView 133 and 162, behaviour only: every arm exact (fill 56 of 56, on demand 3 of 3), each proved by what carried its bytes (ALPN in a capture, the ring's counts, arrays posted, the relay's log): 14/14, 13/14, 14/14; every mutant not proved (0 of 4 each run).
+Each of the three conditions false gives the port; all true give shared memory.
+Memory full (2 MiB ring, first wake held 20 s): the ring waits, the server sends 0 bytes for whole seconds between the page's re-dials, then 56 of 56 exact; 1.76 bytes sent per byte needed in that visit (fills 1.02 to 1.18).
+Rubbish on the shared words and the port: the app alive in all six visits; with shared memory the page breaks itself, over the port 56 of 56 exact.
+Found and fixed in the code: a page could give back a place still being written; `giveBack` on ring 0 reached a null pointer; a non-numeric `at` threw on the UI thread (unit test, mutated).
+16 KB: both libraries LOAD 0x4000, zipalign -P 16 verified; the 4 KB mutant 0x1000. Android's dialog not seen (no 16 KB image run).
+One app death in 54 visits (run 2, stock WebView, port, fill), cause not kept: APP-DEATH-ON-THE-PORT-CAUSE and its review appended.
+Gate: `scripts/gate.sh --quick` stops at prerequisites here (no wasm pkg; wasm-pack not installed); CI's gate did not run; carrier and relay tests green, comment budget ok, line-doc size ok on a scratch merge.
+Evidence: docs/app/evidence/app-links-in-the-whole-app.md. Draft PR 1076 into claude/app-docs-gather, not merged.
