@@ -1,0 +1,10 @@
+round 0 cellular parent refused fill=NaN exact=0/0 dials=7 afterCloseMs=null shownBeforeClose=false sentPerNeeded=1.02 lateP99=1.25 void=true
+round 0 cellular fix refused fill=16100 exact=64/64 dials=11 afterCloseMs=1333.77 shownBeforeClose=false sentPerNeeded=1.02 lateP99=1.83 void=true
+round 1 cellular parent refused fill=NaN exact=0/0 dials=7 afterCloseMs=null shownBeforeClose=false sentPerNeeded=1.02 lateP99=1.21 void=true
+round 1 cellular fix refused fill=17363 exact=64/64 dials=11 afterCloseMs=2599.71 shownBeforeClose=false sentPerNeeded=1.02 lateP99=1.42 void=true
+round 2 cellular fix refused fill=17155 exact=64/64 dials=11 afterCloseMs=2401.33 shownBeforeClose=false sentPerNeeded=1.02 lateP99=1.2 void=true
+round 2 cellular parent refused fill=NaN exact=0/0 dials=7 afterCloseMs=null shownBeforeClose=false sentPerNeeded=1.02 lateP99=2.79 void=true
+round 3 cellular parent refused fill=NaN exact=0/0 dials=7 afterCloseMs=null shownBeforeClose=false sentPerNeeded=1.02 lateP99=2.99 void=true
+round 3 cellular fix refused fill=15910 exact=64/64 dials=11 afterCloseMs=1155.04 shownBeforeClose=false sentPerNeeded=1.02 lateP99=1.8 void=true
+round 4 cellular parent refused fill=NaN exact=0/0 dials=7 afterCloseMs=null shownBeforeClose=false sentPerNeeded=1.02 lateP99=1.01 void=true
+round 4 cellular fix refused fill=17696 exact=64/64 dials=11 afterCloseMs=2941.3 shownBeforeClose=false sentPerNeeded=1.02 lateP99=2.65 void=true
