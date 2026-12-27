@@ -18,6 +18,7 @@ source "$HERE/../serve.sh"
 DEVICE=
 trap 'kill "${SERVED[@]}" 2>/dev/null || true; [[ -n $DEVICE ]] && xcrun simctl delete "$DEVICE" || true' EXIT
 serve "$SBND" "$METADATA" "$OUT/host-$RUNTIME-$RECOVER"
+RELAY_LOG="$OUT/host-$RUNTIME-$RECOVER/relay.log"
 
 app="$OUT/build/Shell.app"
 rm -rf "$app" && mkdir -p "$app"
@@ -86,9 +87,10 @@ forced() {
 for round in $(seq "$ROUNDS"); do
   xcrun simctl uninstall "$DEVICE" "$BUNDLE" || true
   xcrun simctl install "$DEVICE" "$app"
+  sent=$(wc -l <"$RELAY_LOG")
   start --terminate-running-process
-  # In the fill, a crash (SIGSEGV) once the first picture is kept; at rest, a kill (SIGKILL), as jetsam ends a process.
-  for _ in $(seq 240); do [[ $(file slice) == *'"kept":'[0-9]* ]] && break; sleep 0.5; done
+  # In the fill, a crash (SIGSEGV) as the relay sends this page life its first frame; at rest, a kill (SIGKILL), as jetsam ends one.
+  for _ in $(seq 1200); do tail -n "+$((sent + 1))" "$RELAY_LOG" | grep -q 'to the page: frame' && break; sleep 0.1; done
   forced "$round" fill 'kill -SEGV $(pages)'
   [[ $RECOVER == none ]] && { xcrun simctl terminate "$DEVICE" "$BUNDLE" || true; continue; }
   sleep 20
