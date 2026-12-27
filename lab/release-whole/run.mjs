@@ -241,8 +241,12 @@ function orderOf(round) {
   return visits;
 }
 
+/** A run cut short is resumed: a visit already in OUT is not made again. */
+const done = new Set((() => { try { return readFileSync(OUT, "utf8").split("\n").filter(Boolean).map(JSON.parse); } catch { return []; } })()
+  .map((r) => `${r.link}/${r.round}/${r.arm}/${r.cell}`));
 for (let r = FIRST; r < FIRST + ROUNDS; r++) {
   for (const { arm, cell } of orderOf(r)) {
+    if (done.has(`${LINK}/${r}/${arm.name}/${cell}`)) continue;
     const row = await visit(arm, cell, r);
     appendFileSync(OUT, JSON.stringify(row) + "\n");
     const show = ["firstMs", "jumpMs", "stopMs", "onTime", "askMs", "afterRestartMs", "afterCloseMs", "shownBeforeClose", "sentPerNeeded", "lateP99", "void", "error"]
