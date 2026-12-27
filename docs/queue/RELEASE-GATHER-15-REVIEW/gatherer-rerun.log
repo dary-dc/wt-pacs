@@ -1,0 +1,15 @@
+S07-1046 killed: transport::planner::tests::the_first_exact_entry_keeps_the_fill_and_the_last_view_entry_ends_it transport::planner::tests::without_exact_room_an_out_of_range_ask_is_refused_past_held_exact_asks transport::planner::tests::without_exact_room_view_asks_pass_exact_asks_held_in_order 
+R1-1026 killed: transport::planner::tests::without_exact_room_an_out_of_range_ask_is_refused_past_held_exact_asks transport::planner::tests::without_exact_room_view_asks_pass_exact_asks_held_in_order 
+R2-1026 killed: transport::planner::tests::without_exact_room_an_out_of_range_ask_is_refused_past_held_exact_asks transport::planner::tests::without_exact_room_out_of_range_asks_are_not_held_without_bound 
+N1-1042 killed: view::tests::a_redial_asks_none_of_the_frames_delivered 
+N2-idle killed: view::tests::an_idle_viewer_dials_no_new_session view::tests::a_redial_asks_none_of_the_frames_delivered 
+1037-no-arm: exit 1 | FAIL a hung exact decoder is answered (terminated undefined, made 1) 1 failed 
+1037-no-lost-check: exit 1 | FAIL an exact decoder that never came up: frame 10 answered (made 1) 1 failed 
+1037-decoder-read-early: exit 1 | FAIL the frame reaches a live decoder (dead:10,live:) 1 failed 
+1034-no-guard-atop-connect: exit 1 | FAIL the command's session is the one: 3 dials, sessions 2,3 left open 1 failed 
+1034-no-epoch-check: exit 1 | FAIL every session but the one in use is closed: 3 dials, sessions 2,3 are open FAIL the hanging dial's session closed when it landed: sessions 2,3 are open FAIL the resume's hanging dial's session closed when it landed: sessions 2,3 are open 
+1034-no-endEpoch: exit 1 | TypeError: Cannot read properties of null (reading 'requestFrame') 
+1034-overtaken-not-rejoined: exit 1 | TypeError: Cannot read properties of null (reading 'requestFrame') 
+1051-line-dropped: exit 1 | FAIL an overtaken fallback dial: the consumer is last told WebTransport ({"kind":"carrier","overWebSocket":true}) FAIL an overtaken fallback dial: the next change dials WebTransport first (quic,quic,tcp,quic,tcp) 2 failed 
+1051-after-flip: exit 1 | FAIL an overtaken fallback dial: the consumer is last told WebTransport ({"kind":"carrier","overWebSocket":true}) FAIL an overtaken fallback dial: the next change dials WebTransport first (quic,quic,tcp,quic,tcp) 2 failed 
+1043-overtake-dropped: exit 1 | FAIL the new network dialled within redialMs of the change during the resume's dial (2 dials, NaN ms) FAIL the ask was served while the resume's dial on the old network still hung FAIL the resume's hanging dial's session closed when it landed: sessions 2 are open 

@@ -1,0 +1,8 @@
+P1-names-unfiltered killed: ---- transport::planner::tests::without_exact_room_view_asks_pass_exact_asks_held_in_order 
+P2-fill-to-frames killed: ---- transport::planner::tests::under_exact_from_a_fill_reaching_an_exact_entry_is_refused 
+P3-exact-ends-fill killed: ---- transport::planner::tests::the_first_exact_entry_keeps_the_fill_and_the_last_view_entry_ends_it ---- transport::planner::tests::under_exact_from_an_exact_ask_keeps_the_fill_and_a_view_ask_ends_it 
+D1-dialMs-any-epoch killed: FAIL the dial after an overtaken timed-out one keeps its 5000 ms deadline (5000,5000,5000,10000 
+D2-fallback-any-epoch killed: FAIL no WebSocket dial after the overtaken dial failed unreached (quic,quic,quic,tcp) FAIL the next change dials WebTransport first (quic,quic,quic,tcp,quic) FAIL no WebSocket dial after a dial overtaken during its read failed unreached (2 reads, dials  
+D3-overtake-keeps-dialling killed: TypeError at ask (session null) in the switch-change-re-dial test, exit 1
+V1-refetch-counts-as-delivered SURVIVED
+V2-view-change-ignored killed: ---- view::tests::an_idle_viewer_dials_no_new_session ---- view::tests::a_redial_asks_none_of_the_frames_delivered 
