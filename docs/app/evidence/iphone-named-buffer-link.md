@@ -29,8 +29,9 @@ span, and that the scheme arm built its frame inside the timed loop. This page b
   main thread into a new `ArrayBuffer` (one pass, the only copy in the page), transfers it to our worker, drops the
   string and answers. To our worker it is the port link of `client/transport/ts/app-session.ts` with no shared memory,
   Android's messages link: **no change to `app-session.ts`**.
-* **Picked by what the system offers.** `--link auto` is the buffer when `addBuffer:name:contentWorld:` answers, else
-  the scheme (iOS 26).
+* **Picked by what the system offers.** `--link auto` is buffer-slots (each slot its own buffer) when
+  `addBuffer:name:contentWorld:` answers, else the scheme (iOS 26). Until the 12-27 rerun it was the one buffer, the
+  form the verdict rejects (the review's B1).
 
 ## Predictions (*theory*, written before the first counted run)
 
@@ -65,7 +66,8 @@ span, and that the scheme arm built its frame inside the timed loop. This page b
 
 Two setup runs (rows: [`runs/`](iphone-named-buffer-link/runs/)). **52164673714** at `536f965cd`: the workflow built only
 the product's transports, so `app-session.js` was missing and every arm but ws failed at the downloader's import
-(ws exact 56 of 56 on iOS 27.2); fixed. **52167115713** at `2c704ca95`, one round: every visit answered. The buffer was
+(ws exact 56 of 56 on iOS 27.2); fixed. **52167115713** at `2c704ca95`, one round: every visit answered, so by the Counted-run rule above it was the first run
+to count; this amendment came after reading it, and its rows stay a setup run's. The buffer was
 exact 56 of 56, but the bridge's `asUTF16String()` of the whole 8 MiB ring cost 1474 ms over 1069 notices (1.4 ms
 each), against 120 ms for the passes themselves; with 4 slots, 0.21 ms each. So the string's cost grows with the
 buffer, not the slot (*measured*, one visit each; the cause not read in source). Lest the buffer lose to that form, the
@@ -108,6 +110,37 @@ arm's figure is divided by its own.
   phases (the status line's count, 56 of 56); only two buffer phases crossed a fill. The frame gaps of steps after the
   fill are in the table file; they do not answer Q5.
 * **Q6 holds.** iOS 26.5: no named buffer, `auto` took the scheme, 56 of 56 exact, 77.9 MB on the scheme.
+
+## Rerun, 2026-12-27: Q4 in six rounds, and `auto` as each slot its own buffer
+
+*Protocol, written and pushed before its run.* The review (rows of its run 52178820880 at `253512cf8`, one round,
+beside the counted run's: [`runs/review-52178820880-253512cf8-ios27/`](iphone-named-buffer-link/runs/review-52178820880-253512cf8-ios27/),
+its `relay.log` from the run's artifact) found buffer-slots ÷ scheme 1.32 against the counted run's 0.92 and 0.89.
+
+* **Decides** which row of §The decision applies to buffer-slots: the first ("no more than under the scheme") holds only
+  if buffer-slots is at or below the scheme in 5 of 6 counted rounds; else the second ("pays more") applies, and the
+  verdict says so.
+* **What the rounds can show (*derived*).** The three per-round ratios so far (0.92, 0.89, 1.32) have a spread of 0.22
+  in log. With six rounds the mean ratio is known to about ×/÷ 1.09 (one standard error), so a ratio between about
+  0.84 and 1.19 cannot be told from 1. The 5-of-6 rule passes by chance 11 % of the time at a true tie, 39 % at a true
+  0.90, and 80 % only at about 0.79 or below. So it shows "no more" only for a clear margin, as it asks.
+* **Predictions (*theory*).** buffer-slots near the scheme (the counted run's 0.9 and the review's 1.32 bracket 1), so
+  the second row is the likelier outcome; ws below both in most rounds (the meter reads the main thread at all).
+  `auto` on iOS 27.2: each slot its own buffer, the bridge's string about 0.1 ms a notice, as buffer-slots'.
+  Refuted: `auto`'s string a notice above 0.5 ms; under the mutant (`auto` back to the one buffer) not above 0.5 ms.
+* **Run.** One `xcode-27` job (iOS 27.2, an iPhone 16), `named-link.sh` with only its check visits: arms buffer-slots,
+  scheme, ws and auto, each round's order shuffled from seed 20261227 + round, eight rounds. Counted: the first six
+  rounds in which buffer-slots and the scheme are both exact by `verdict.py`'s rule; fewer than six such rounds leaves
+  Q4 unread and is said so. Then, in the same job, a build with `auto` back to the one buffer and one check visit
+  with `--link auto` (the mutant). Read: the meter's ms a MiB, each arm by its own bytes (ws by the median of the
+  others, as above); the bridge's string a notice, `stringMs` ÷ `frames` of `__namedLinkStats`. Ratios within the job
+  only, recomputed from `rows.jsonl`.
+* **The one-buffer slow page's stall in the review's run (its m3, *measured*, read from `relay.log`).** Session 17
+  opened with the stream's ask at 22:29:19, carried 27 frames' messages, and the page closed it 20 s later having
+  re-asked frames 2 to 20. Sessions 18 to 23 (no opening ask) each re-asked a few of frames 16 to 21; the server's first
+  answer came 3.0 to 11.5 s after the first ask (none in 18 and 20), and the page closed each session after 6 to 15 s. Every
+  frame the server sent went on to the page at once, so nothing was held in the relay; the server's own log is empty
+  and its side is not read. The ring did not write over an owed slot (0 overwrites).
 
 ## Verdict (scope: iOS 27.2 and 26.5 simulators, one job each, three rounds; behaviour and ratios, no iPhone's time)
 
