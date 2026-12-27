@@ -97,7 +97,7 @@ class MainActivity : Activity() {
     private fun stored(): Int? = runCatching { JSONObject(File(filesDir, "slice.json").readText()).getInt("kept") }.getOrNull()
 
     /**
-     * Each second, files/slice.json: when the page last answered (`at`), what it shows, and `kept`, the last slice it
+     * Each second, files/slice.json: what the page shows (none: it did not answer), and `kept`, the last slice it
      * painted, which a page started after a death asks back.
      */
     private fun track() {
@@ -105,7 +105,7 @@ class MainActivity : Activity() {
             val shown = runCatching { JSONArray("[$value]").opt(0) as? String }.getOrNull()
             val painted = shown?.let { Regex("^(\\d+) / \\d+$").find(it)?.groupValues?.get(1)?.toInt() }
             val kept = if (restoring) stored() else painted ?: stored()
-            if (shown != null) File(filesDir, "slice.json").writeText(
+            File(filesDir, "slice.json").writeText(
                 JSONObject().put("at", System.currentTimeMillis()).put("shown", shown).put("kept", kept).put("life", lives).toString()
             )
         }

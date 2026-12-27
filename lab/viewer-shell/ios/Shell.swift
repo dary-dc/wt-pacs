@@ -178,6 +178,7 @@ final class Shell: NSObject, WKNavigationDelegate {
     if visit == "gone" { track() }
     let center = NotificationCenter.default
     center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in self.note("background") }
+    center.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in self.note("memory warning") }
     center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
       self.note("active")
       if self.before != nil && !self.asking { self.asking = true; self.after() }
@@ -275,16 +276,15 @@ final class Shell: NSObject, WKNavigationDelegate {
     return (data.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any])?["kept"] as? Int
   }
 
-  /// Each second, Documents/slice.json: when the page last answered (`at`), what it shows, and `kept`, the last slice it
+  /// Each second, Documents/slice.json: what the page shows (null: it did not answer), and `kept`, the last slice it
   /// painted, which a page started after a death asks back.
   func track() {
     webView.evaluateJavaScript("document.getElementById('number')?.textContent ?? null") { value, _ in
       let shown = value as? String
       let painted = shown.flatMap { s in s.wholeMatch(of: #/(\d+) \/ \d+/#).flatMap { Int($0.1) } }
       let kept = self.restoring ? self.stored() : painted ?? self.stored()
-      if shown != nil {
-        write("slice", ["at": Int(Date().timeIntervalSince1970 * 1000), "shown": shown!, "kept": kept as Any? ?? NSNull(), "life": self.lives])
-      }
+      write("slice", ["at": Int(Date().timeIntervalSince1970 * 1000), "shown": shown as Any? ?? NSNull(), "kept": kept as Any? ?? NSNull(),
+                      "life": self.lives, "events": self.native["events"]!])
     }
     DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.track() }
   }
