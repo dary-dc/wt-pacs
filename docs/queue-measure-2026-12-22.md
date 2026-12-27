@@ -161,6 +161,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-REVIEW, 12-27) | 12-27 02:05 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 16:00 |
 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3 (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2-REVIEW, 12-27: B1 the cost cells leave out the placeholder's layer copy and D's page paint, so "a second copy D does not" is refuted) | 12-27 02:25 | — | `claude/safari-paint-documented-ways` from `1c5b98881`, PR 1023 pushed on; reading only | 12-29 12:00 |
 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2-REVIEW, 12-27) | 12-27 02:25 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
+| SAFARI-PAINT-DOCUMENTED-WAYS-FIX-4 (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3-REVIEW, 12-27: B1 WebKit posts every C frame to the page's thread, so "the page's thread does nothing" is refuted) | 12-27 02:50 | — | `claude/safari-paint-documented-ways` from `620796182`, PR 1023 pushed on; reading only | 12-29 16:00 |
+| SAFARI-PAINT-DOCUMENTED-WAYS-FIX-4-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3-REVIEW, 12-27) | 12-27 02:50 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-4 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | PAGE-WHOLE-PHONE-PREBUILT (the app-routes session, 12-26: the phone kit's app built by CI, so the laptop needs no Android SDK) | 12-26 17:30 | — | `claude/page-whole-phone-prebuilt` from `claude/page-whole-phone-kit` `eebbe38fc`, a draft PR into it; the APKs as a run's artifact | 12-27 06:00 |
 | PAGE-WHOLE-PHONE-PREBUILT-REVIEW | 12-26 17:30 | PAGE-WHOLE-PHONE-PREBUILT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-27 12:00 |
 | WHICH-TOOLKITS-RUN-OUR-PAGE (the app-routes session, 12-26: which toolkits run the page's own browser code, and which only pack it) | 12-26 17:20 | — | `docs/app/evidence/which-toolkits-run-our-page.md` on `claude/which-toolkits-run-our-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-27 20:00 |
@@ -13164,6 +13166,14 @@ Blind, §Reviews: the cited lines re-read at `d953bbedb`; every changed claim co
 ### SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2-REVIEW, 2026-12-27)
 
 Blind, §Reviews: the new cited lines re-read at `d953bbedb`, D's path and the placeholder's layer path among them; every changed claim corrected in place; nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### SAFARI-PAINT-DOCUMENTED-WAYS-FIX-4 (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3-REVIEW, 2026-12-27: B1)
+
+*Plan.* From `docs/queue/SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3-REVIEW/findings.md` B1 and m1; on `claude/safari-paint-documented-ways` from `620796182`, PR 1023, reading only, nothing run. Decided: corrected in place, a dated *Corrected* line where a claim changes; the copy counts, the waiting call, the recommendation (D) and C measured not held stay. Simplest form: (1) row C's "the page's thread does nothing" becomes, by the source at `d953bbedb` (*theory*), a post of each frame to the page's thread, where it is sunk into an image buffer (a move, no pixel copy read) and set on the placeholder, with no paint (`PlaceholderRenderingContext.cpp:69, 74, 89, 134–147`, `RemoteImageBufferProxy.cpp:527–532`, `CanvasRenderingContext.cpp:104`); (2) §4's C sentence and §5: what C spares the page's thread is D's paint and the script's message and put, not a post; §5's choice names C's post; (3) m1, `:93–103` to `:94–103`; (4) each new cited line re-opened at `d953bbedb`. Ruled out: a run or a new search. Checked by: the line-doc size step on a scratch merge onto `claude/safari-bitmap-handoff` (`docs/lines/client.md` is at 12 288 bytes: a line added there trims one); §5 reread in plain words. What it removes: one claim the source refutes.
+
+### SAFARI-PAINT-DOCUMENTED-WAYS-FIX-4-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the new cited lines re-read at `d953bbedb`, the page-thread task of `setPlaceholderBuffer` among them; every changed claim corrected in place; nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### EXACT-WRITES-BOUNDED (appended by DEFECT-HUNT-SERVER-2-REVIEW, 2026-12-26: S4 with F1)
 
