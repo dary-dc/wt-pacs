@@ -2,7 +2,7 @@
 //! `docs/adr/reject-server-ordering.md`. Per-frame work is [`pipeline::FramePipeline`].
 
 use crate::media::frame_store::FrameStore;
-use crate::transport::admission::{Admission, AdmissionLimits};
+use crate::transport::admission::{Admission, AdmissionLimits, Admitted};
 use crate::media::series_tree::{SeriesRefusal, SeriesName, SeriesTree};
 use crate::media::read_path::ReadMode;
 use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
@@ -175,12 +175,12 @@ impl BoundServer {
             };
             let sessions = sessions.clone();
             tokio::spawn(async move {
-                let _admitted = admitted;
+                let mut admitted = admitted;
                 #[cfg(feature = "lab-levers")]
                 if hold {
                     return lab_levers::hold_session(incoming).await;
                 }
-                if let Err(err) = handle_incoming(incoming, sessions).await {
+                if let Err(err) = handle_incoming(incoming, sessions, &mut admitted).await {
                     warn!(err = %format_args!("{err:#}"), "session ended");
                 }
             });
@@ -390,7 +390,7 @@ pub(crate) fn unbound_socket(addr: SocketAddr, dual_stack: bool, ty: socket2::Ty
 }
 
 /// The ALPN TLS chose routes the session: `docs/native/README.md` §8.1.
-async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Result<()> {
+async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions, place: &mut Admitted) -> Result<()> {
     let mut connecting = incoming.accept().context("incoming connection")?;
     let alpn = connecting
         .handshake_data()
@@ -405,12 +405,14 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     }
     if alpn.as_deref() == Some(NATIVE_ALPN) {
         let connection = connecting.await.context("raw QUIC session")?;
+        place.established();
         #[cfg(feature = "telemetry")]
         tokio::spawn(crate::record::path::run(connection.clone()));
         let result = serve_raw(&connection, &sessions).await;
         return ended(&connection, result);
     }
     let session_request = IncomingSessionFuture::with_quic_connecting(connecting).await.context("incoming session")?;
+    place.established();
     if !sessions.origins.admit(session_request.origin(), session_request.authority()) {
         log_origin_refusal(session_request.origin(), session_request.authority());
         session_request.forbidden().await;
@@ -898,7 +900,7 @@ mod tests {
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
         let port = endpoint.local_addr().expect("bound").port();
         let server =
-            tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
+            tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions.clone(), &mut a_place(&sessions)).await });
         let connection = dial(port, fx.cert_hash, "").await;
         client(connection.clone()).await;
         let ended = tokio::time::timeout(Duration::from_secs(10), server)
@@ -1084,7 +1086,7 @@ mod tests {
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
         let port = endpoint.local_addr().expect("bound").port();
-        let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
+        let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions.clone(), &mut a_place(&sessions)).await });
         let connection = dial_raw(&fx, port).await.expect("raw QUIC");
         connection.close(0u32.into(), b"gone");
         let ended = tokio::time::timeout(Duration::from_secs(10), server).await.expect("never ended").expect("task");
@@ -1641,6 +1643,10 @@ mod tests {
         tokio::time::timeout(Duration::from_secs(5), endpoint.connect(format!("https://127.0.0.1:{port}/{query}"))).await.expect("never answered").expect("session refused")
     }
 
+    fn a_place(sessions: &Sessions) -> Admitted {
+        sessions.admission.admit(std::net::Ipv4Addr::LOCALHOST.into()).expect("a place for one session")
+    }
+
     /// A WebSocket upgraded over TLS that trusts `cert_pem`, to the server on `port`; `query` rides the upgrade's URL.
     async fn ws_dial(port: u16, cert_pem: &Path, query: &str) -> Ws {
         let (ws, _) = tokio_tungstenite::client_async(format!("wss://localhost:{port}/{query}"), ws_tls(port, cert_pem).await)
@@ -1867,6 +1873,75 @@ mod tests {
         .await;
     }
 
+    /// **Dials that never answer do not bound a reader's address**: 32 dials from four unproved addresses whose
+    /// answers are dropped hold half of 64 places; one address's 17th session is still admitted, as on a server
+    /// whose places are held by no one.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn dials_that_never_answer_do_not_bound_one_address() {
+        let fx = Fixture::new(1);
+        let limits = AdmissionLimits { max_sessions: 64, max_sessions_per_address: 16 };
+        let (port, server) = serving(ServeConfig { admission: limits, ..fx.config() }).await;
+        let mut silent = Vec::new();
+        for k in 2..=5u8 {
+            let front = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay front");
+            let back = tokio::net::UdpSocket::bind((std::net::Ipv4Addr::new(127, 0, 0, k), 0)).await.expect("relay back");
+            back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+            let at = front.local_addr().expect("relay addr");
+            silent.push(tokio::spawn(async move {
+                let mut buf = vec![0u8; 65536];
+                while let Ok((n, _)) = front.recv_from(&mut buf).await {
+                    back.send(&buf[..n]).await.ok();
+                }
+            }));
+            for _ in 0..8 {
+                let endpoint = client(pinned(fx.cert_hash));
+                silent.push(tokio::spawn(async move {
+                    let _ = endpoint.connect(format!("https://{at}/")).await;
+                }));
+            }
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        against(server, async {
+            let mut held = Vec::new();
+            for _ in 0..16 {
+                held.push(dial(port, fx.cert_hash, "").await);
+            }
+            let endpoint = client(pinned(fx.cert_hash));
+            let seventeenth = endpoint.connect(format!("https://127.0.0.1:{port}/"));
+            let seventeenth = tokio::time::timeout(Duration::from_secs(5), seventeenth).await.expect("no answer");
+            assert!(seventeenth.is_ok(), "a 17th reader behind one address refused: 32 dials that never answered made the server crowded");
+        })
+        .await;
+        silent.iter().for_each(tokio::task::JoinHandle::abort);
+    }
+
+    /// **An established place is given back however its session ends**: with eight places and two an address,
+    /// two sessions refused for their origin and two closed by the reader leave nothing counted, so three
+    /// sessions from one address are then admitted (four counted forever would refuse the third).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_established_place_is_given_back_however_its_session_ends() {
+        let fx = Fixture::new(1);
+        let limits = AdmissionLimits { max_sessions: 8, max_sessions_per_address: 2 };
+        let (port, server) = serving(ServeConfig { admission: limits, ..fx.config() }).await;
+        against(server, async {
+            for _ in 0..2 {
+                assert!(dial_from(port, fx.cert_hash, "https://evil.example").await.is_err(), "a refused origin was served");
+            }
+            for _ in 0..2 {
+                dial(port, fx.cert_hash, "").await.close(VarInt::from_u32(0), b"");
+            }
+            tokio::time::sleep(Duration::from_millis(500)).await;
+            let mut held = Vec::new();
+            for k in 0..3 {
+                let endpoint = client(pinned(fx.cert_hash));
+                let opened = tokio::time::timeout(Duration::from_secs(5), endpoint.connect(format!("https://127.0.0.1:{port}/"))).await.expect("no answer");
+                assert!(opened.is_ok(), "session {k} from one address was refused after four ended: {:?}", opened.err());
+                held.push((endpoint, opened));
+            }
+        })
+        .await;
+    }
+
     /// **One address is bounded only once half of the bound in all is taken, on either carrier**: left
     /// to its defaults a server opens 17 sessions from one address; with 32 places in all, 16 from one
     /// address take half of them and the 17th is refused.
@@ -1904,6 +1979,24 @@ mod tests {
             })
             .await;
         }
+    }
+
+    /// **Raw QUIC sessions count as established once their handshake ends**: with 32 places, 16 raw sessions from
+    /// one address take half of them and the 17th is refused.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn raw_quic_sessions_count_as_established() {
+        let fx = Fixture::new(1);
+        let limits = AdmissionLimits { max_sessions: 32, max_sessions_per_address: 16 };
+        let (port, server) = serving(ServeConfig { admission: limits, raw_quic: true, ..fx.config() }).await;
+        against(server, async {
+            let mut held = Vec::new();
+            for k in 0..16 {
+                held.push(dial_raw(&fx, port).await.unwrap_or_else(|e| panic!("raw session {k} refused: {e}")));
+            }
+            let seventeenth = tokio::time::timeout(Duration::from_secs(5), dial_raw(&fx, port)).await.expect("no answer");
+            assert!(seventeenth.is_err(), "a 17th raw session from one address with half of 32 places established was admitted");
+        })
+        .await;
     }
 
     /// **Behind a proxy each reader it names is bounded by its own address**: every dial comes from the
@@ -1985,6 +2078,42 @@ mod tests {
             let honest = endpoint.connect(format!("https://127.0.0.1:{}/", port));
             let honest = tokio::time::timeout(Duration::from_secs(5), honest).await.expect("no answer");
             assert!(honest.is_ok(), "silent Initials locked out an honest dial: {:?}", honest.err());
+        })
+        .await;
+    }
+
+    /// **Silent dials past half the bound are answered with a Retry and leave the rest of it to readers**: of
+    /// four Initials forwarded each from its own address and nothing after, under four places, the first two take
+    /// a place and the last two are answered with a Retry; two honest sessions still open beside them.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn silent_dials_past_half_the_bound_are_retried_and_leave_the_rest_to_readers() {
+        const INITIAL: u8 = 0b00;
+        const RETRY: u8 = 0b11;
+        let fx = Fixture::new(1);
+        let places = 4;
+        let limits = AdmissionLimits { max_sessions: places, max_sessions_per_address: 64 };
+        let hold = TransportTuning { max_idle_timeout_ms: Some(10_000), ..TransportTuning::default() };
+        let (port, server) = serving(ServeConfig { admission: limits, tuning: hold, ..fx.config() }).await;
+        against(server, async {
+            let server: SocketAddr = format!("127.0.0.1:{}", port).parse().expect("address");
+            let mut silent = Vec::new();
+            let mut answered_with = Vec::new();
+            for k in 0..places {
+                let relay = tokio::net::UdpSocket::bind(format!("127.0.0.{}:0", 20 + k)).await.expect("relay");
+                let quic = quinn_client(&pinned(fx.cert_hash), None);
+                let dialling = quic.connect(relay.local_addr().expect("relay address"), "localhost").expect("connect");
+                let mut packet = vec![0u8; 2048];
+                let (n, _) = relay.recv_from(&mut packet).await.expect("the client's Initial");
+                relay.send_to(&packet[..n], server).await.expect("forward");
+                let answer = async {
+                    while relay.recv_from(&mut packet).await.expect("answer").1 != server {}
+                };
+                tokio::time::timeout(Duration::from_secs(5), answer).await.expect("the server answered no Initial");
+                answered_with.push((packet[0] >> 4) & 0b11);
+                silent.push((relay, quic, dialling));
+            }
+            assert_eq!(answered_with, [INITIAL, INITIAL, RETRY, RETRY], "the long-header packet types answering four silent dials");
+            let _readers = [dial(port, fx.cert_hash, "").await, dial(port, fx.cert_hash, "").await];
         })
         .await;
     }
@@ -2283,7 +2412,7 @@ mod tests {
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
         let port = endpoint.local_addr().expect("bound").port();
         let server = tokio::spawn(async move {
-            handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await
+            handle_incoming(endpoint.accept().await.expect("incoming"), sessions.clone(), &mut a_place(&sessions)).await
         });
         let connection = dial(port, fx.cert_hash, "?ask=fill:0-2").await;
         assert_eq!(Frames(connection.clone()).whole(3).await, [0, 1, 2], "the opening fill served the wrong frames");
@@ -2411,7 +2540,7 @@ mod tests {
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
         let port = endpoint.local_addr().expect("bound").port();
-        let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions).await });
+        let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions.clone(), &mut a_place(&sessions)).await });
         let connection = dial(port, fx.cert_hash, "?ask=fill:0-2").await;
         let quic = connection.quic_connection().clone();
         let path = rows_path.to_string_lossy().into_owned();
@@ -2620,6 +2749,39 @@ mod tests {
             .expect("uni");
         let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut view)).await.expect("the view ask never ended");
         assert_eq!((idx, body == pattern(1)), (1, true), "the second stream is not the view ask, whole");
+        server.abort();
+    }
+
+    /// **Exact frames read and not yet on the wire are bounded**: a client that opens streams freely but reads none
+    /// asks the exact entries over and over; the server holds no more than `ASKS_AHEAD` of them read and unsent,
+    /// rather than reading one more frame into memory for each ask.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    #[ignore = "defect: beside an exact file every exact ask's frame is read and held in a spawned write, without bound"]
+    async fn exact_frames_read_and_unsent_are_bounded() {
+        let fx = Fixture::new(4);
+        let (port, server) = serving(fx.paired(4)).await;
+        let mut config = pinned(fx.cert_hash);
+        let mut transport = wtransport::quinn::TransportConfig::default();
+        transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(1024));
+        transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
+        config.quic_config_mut().transport_config(Arc::new(transport));
+        let endpoint = client(config);
+        let peer = SocketAddr::from(([127, 0, 0, 1], endpoint.local_addr().expect("client addr").port()));
+        let mut written = crate::transport::link::written::watch(peer);
+        let connection = endpoint.connect(format!("https://127.0.0.1:{port}/{PAIRED}")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+
+        let asks = 64u32;
+        for i in 0..asks {
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 4 + i % 4 }).await.expect("exact ask");
+        }
+        tokio::time::sleep(Duration::from_secs(2)).await;
+        let mut held = 0;
+        while let Ok((frame, true)) = written.try_recv() {
+            held += u32::from(frame >= 4);
+        }
+        assert!(held > 0, "no exact frame was written: the test bounded nothing");
+        assert!(held as usize <= ASKS_AHEAD, "{held} of {asks} exact frames read and held unsent, past {ASKS_AHEAD}");
         server.abort();
     }
 
