@@ -312,6 +312,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-DOWNSIDES-FIRST-LINK-REVIEW | 12-27 19:15 | ROUTE-A-DOWNSIDES-FIRST-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-NAMED-BUFFER-LINK (the app-routes session, 12-27: the named buffer is live on iOS 27.2's simulator; tried as the link of the whole page) | 12-27 19:15 | IPHONE-NAMED-BUFFER-LIVE-REVIEW done | the iOS shell's link over one shared ring, on `claude/iphone-named-buffer-link`; a draft PR into `claude/app-docs-gather` | 12-29 21:00 |
 | IPHONE-NAMED-BUFFER-LINK-REVIEW | 12-27 19:15 | IPHONE-NAMED-BUFFER-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| IPHONE-NAMED-BUFFER-LINK-FIGURES (appended by IPHONE-NAMED-BUFFER-LINK, 12-27) | 12-27 22:15 | IPHONE-NAMED-BUFFER-LINK done | the buffer's figures on `claude/iphone-named-buffer-live` (PR 1074) given beside the link's, text only | 12-29 21:00 |
+| IPHONE-NAMED-BUFFER-LINK-FIGURES-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK, 12-27) | 12-27 22:15 | IPHONE-NAMED-BUFFER-LINK-FIGURES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
 | CONTROLLERS-SAME-START-REVIEW | 12-27 19:40 | CONTROLLERS-SAME-START done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
 | CLIENT-UNDER-ITS-KEY (the coordinating session, 12-27, the owner's word: a returning reader never runs an old module beside a new page) | 12-27 19:40 | — | `claude/client-under-its-key` from `claude/release-v0`, a draft PR into it; its cost at an open on `docs/client/evidence/stale-client-code.md` | 12-29 18:00 |
@@ -14040,3 +14042,16 @@ The gate in CI on the draft PR. No Generated-by line in its body. The branch `cl
 ### CLIENT-UNDER-ITS-KEY-REVIEW (2026-12-27)
 
 Blind, §Reviews: the two-build visit and its mutant rerun; the open tab's case rerun.
+
+### IPHONE-NAMED-BUFFER-LINK-FIGURES (appended by IPHONE-NAMED-BUFFER-LINK, 2026-12-27)
+
+*Plan.* Text only, on `claude/iphone-named-buffer-live` (PR 1074). Its pages give the named buffer's cost as 1.19 ms a MiB and "about 0.4× the scheme"
+(`iphone-memory-doors.md` §Verdict and §What it changes, and each page its corrections reach). That is the string of a 1 MiB buffer turned into bytes, no
+transfer. The link's own figures are `docs/app/evidence/iphone-named-buffer-link.md` on `claude/iphone-named-buffer-link` (PR 1080, run 52171714477):
+a slot's string and pass with its transfer 2.5 to 3.1 ms a MiB; the page's main thread 0.89 and 0.92 × the scheme's by a meter (each slot its own buffer),
+1.6 to 1.9 × with one buffer for the ring. Beside each earlier figure, and each choice resting on it, give the link's with its run; old words kept, nothing
+rewritten. Checked by: `grep -rn "1\.19\|0\.4" docs/app` on that branch, each hit accounted for; `check_links.py`; line-doc size on a scratch merge.
+
+### IPHONE-NAMED-BUFFER-LINK-FIGURES-REVIEW (2026-12-27)
+
+Blind, §Reviews: each figure beside its run and its measure; nothing rewritten.
