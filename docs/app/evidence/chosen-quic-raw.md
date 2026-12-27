@@ -132,9 +132,10 @@ refusal are recorded and the verdict stands with its scope widened to both APIs.
 folder per run and system, each with its `order.txt`, `visit.json` (the certificates and pins), the app's record per
 visit, the servers' logs and `verdict.jsonl`; no private key kept.* Runs: 51992028755 (`171d60f64`, iOS only, cancelled
 at its visits), 51996103093 (`0bf8dd51a`, iOS), 52000444565 (`374d013ae`, both, the four probes), 52003489333
-(`475fd1ff1`, both, the fifth probe and the capture fix: a rerun). Every counted visit ran; none is missing.
+(`475fd1ff1`, both, the fifth probe and the capture fix: a rerun), 52034328880 (`72188be6a`, both, the NetworkConnection
+arms beside the group's). Every counted visit ran; none is missing.
 
-**Android, quiche: viable on the emulator** (run 52000444565, and its rerun 52003489333 identically):
+**Android, quiche: viable on the emulator** (run 52000444565, and its reruns 52003489333 and 52034328880 identically):
 
 | Arm | Visits each run | Seen |
 | --- | --- | --- |
@@ -147,18 +148,30 @@ at its visits), 51996103093 (`0bf8dd51a`, iOS), 52000444565 (`374d013ae`, both, 
 What the server saw in the change (the rerun, `saw.py` on the runner's loopback): datagrams from one source port before
 the runner turned Wi-Fi off (6 413, none after) and from a second only after it (1 572, none before); the session ended
 `closed by peer: done`. Run 52000444565's capture lost its marker (above) but shows the same two sources. `mutants.sh`:
-one frame's digest altered, and one leaf hash altered, each made the verdict fail (exit 1), in every run. On iOS the same two mutants also failed the verdict, but for the frames already missing, not for what they altered
-(`run-*-ios/mutants.txt`): they prove nothing there.
+one frame's digest altered, and one leaf hash altered, each made the verdict fail (exit 1), in every run. On iOS before
+run 52034328880 the same two mutants also failed the verdict, but for the frames already missing, not for what they
+altered (`run-*-ios/mutants.txt`): they prove nothing there. In run 52034328880 they alter `1-connection-fill`, and each
+turns that visit's own line from ok to not ok, on both systems.
 
-**iOS, `NWConnectionGroup`: the check holds, no frame reaches the app** (runs 51996103093, 52000444565 and 52003489333,
-3 rounds each, and run 51992028755's one round before it was cancelled: 20 fill and asks visits, 10 wrong-cert):
+**iOS, `NetworkConnection` (iOS 26): viable on the simulator** (run 52034328880, 3 rounds, interleaved with the group's
+arms; `verdict.py` recomputed here on the committed rows against the run's series, SHA-256 `7ef50903a859f644…`):
+
+| Arm | Visits | Seen |
+| --- | --- | --- |
+| connection-fill | 3 | the certificate validator ran once and saw the product's leaf (its hash the pin); the first `openStream` is stream 0; 56 of 56 exact, each through `inboundStreams` on server streams 3, 7, … 223 |
+| connection-asks | 3 | 56 of 56 exact, the same |
+| connection-wrong-cert | 3 | refused: the validator ran once and answered false, the connection never became ready in 30 s; the server: "error 46", 6 in the run for its 6 wrong-cert visits of both APIs |
+
+**iOS, `NWConnectionGroup`: the check holds, no frame reaches the app** (runs 51996103093, 52000444565, 52003489333 and
+52034328880, 3 rounds each, and run 51992028755's one round before it was cancelled: 26 fill and asks visits, 13
+wrong-cert):
 
 | Arm | Seen |
 | --- | --- |
 | fill, asks | the handshake opens under `wt-pacs/1` and the verify block sees the product's leaf (its hash the pin) in every visit but run 51996103093's first, whose handshake had not ended within the 10 s it then waited (30 s since); 0 of 56 frames: the asks ride stream 4 and the server waits on stream 0 until QUIC's 30 s idle end |
-| wrong-cert | refused in all 10: the group never becomes ready; the server: "error 46" (`certificate_unknown`) |
+| wrong-cert | refused in all 13: the group never becomes ready; the server: "error 46" (`certificate_unknown`) |
 
-The probes, one visit each in two runs, alike in both: **`probe-plain`** gets stream 0, and the server reads its fill and
+The probes, one visit each in three runs, alike in all: **`probe-plain`** gets stream 0, and the server reads its fill and
 sends (each time 14 reads begun; 11 769 to 13 526 datagrams sent, with `probe-plain-then-group`'s plain connection), but an `NWConnection` alone offers no handler for the server's
 unidirectional streams (*read*: none in its API), so nothing reaches the app and the connection times out;
 **`probe-group-send`**'s `send` completes and the server never sees a control stream; **`probe-before-start`** and
@@ -167,12 +180,14 @@ connections (two sessions at the server), not one. Every stream the group opens,
 is stream 4 or later: the group's own first connection holds stream 0 and sends nothing on it (its summary: "Outbound
 unidirectional/bidirectional streams: 0/2").
 
-**Predictions:** 1 (iOS opens) held for the handshake and failed for the session: refuted as a whole. 2 held on both. 3
-held. 4 held on Android and was refuted on iOS (0 of 56, every visit). 5 held: the brief's *theory* that quiche takes the
-product's certificate as its own root is refuted. 6 held.
+**Predictions:** 1 (iOS opens) held for the handshake and, on the group, failed for the session; on `NetworkConnection`
+it held whole. 2 held on both systems and both iOS APIs. 3 held. 4 held on Android and on `NetworkConnection`, and was
+refuted on the group (0 of 56, every visit). 5 held: the brief's *theory* that quiche takes the product's certificate as
+its own root is refuted. 6 held. The amended prediction (the first `openStream` is stream 0, 56 of 56) held in all 6.
 
-**What each part is for.** iOS: `Visit.swift`, one file: the QUIC options and the verify block (the hash check), the
-group and its handlers, the envelope check. Android: `jni/conn.c`, the connection over quiche's C API (the UDP loop, the
+**What each part is for.** iOS: `Connection.swift`, the shipped shape if any: `NetworkConnection` with QUIC's options
+and the certificate validator, the control stream, `inboundStreams`, each envelope read by its length; `Visit.swift`, the
+shared hash check and envelope check, and the group's arms and probes, kept as the evidence for the older API. Android: `jni/conn.c`, the connection over quiche's C API (the UDP loop, the
 streams, spare ids, `migrate_source`); `jni/jni.c`, one JNI call per `conn.h` function; `Visit.kt`, the asks, the
 envelope check, the move (`ConnectivityManager`, `Network.bindSocket`) and the record; `build-native.sh`, quiche and
 BoringSSL for the NDK.
@@ -182,18 +197,24 @@ ids (the pilot); bash 3.2's empty arrays (run 51990385059); the capture's marker
 configure failed under the NDK's API wrapper, bindgen under NDK 30 needs a versioned target, and `boring-sys` 5.7.2 names
 `ErrLib` by searching bindgen's output as rustfmt lays it out, so a toolchain without rustfmt fails to compile it
 (reproduced here on Rust 1.97.0); `build-native.sh` sets cargo-ndk's environment, the versioned target and rustfmt.
-Network.framework: no documented way to write the connection's first bidirectional stream and also take the server's
-streams.
+Network.framework's older API (`NWConnection`, `NWConnectionGroup`): no documented way to write the connection's first
+bidirectional stream and also take the server's streams; iOS 26's `NetworkConnection` does both.
 
 **Viability only.** Android over quiche: viable for `wt-pacs/1` as the server stands, with a certificate quiche takes as a
-root. iOS over Network.framework: not viable as the server stands; viable *by theory* if the server accepted the
-client's control stream as the first bidirectional stream that carries bytes, not stream 0. Nothing here is a time.
+root. iOS over Network.framework's `NetworkConnection`: viable as the server stands, from iOS 26; on the older API, or an
+iPhone before iOS 26, not viable as the server stands. Nothing here is a time.
+
+| Corrected (2026-12-27) | What is true |
+| --- | --- |
+| "iOS over Network.framework: not viable as the server stands" | that held for `NWConnectionGroup` and `NWConnection`; `NetworkConnection` (iOS 26) carried the series exact in 6 of 6, the server unchanged (run 52034328880) |
+| server change 1, "Without it the iPhone cannot use this path" | needed only for the older API or iPhones before iOS 26 |
 
 **What turning `--raw-quic` on for phones would ask of the server** (named, not done; *read* from
 `server/src/transport/server.rs` unless marked):
 
-1. The control stream taken where Network.framework puts it: the first client bidirectional stream that carries bytes,
-   not the first by id (`serve_raw` calls `accept_bi` once). Without it the iPhone cannot use this path.
+1. Only for iPhones before iOS 26, or the older API: the control stream taken where `NWConnectionGroup` puts it, the
+   first client bidirectional stream that carries bytes, not the first by id (`serve_raw` calls `accept_bi` once). On
+   iOS 26's `NetworkConnection` the control stream is stream 0 and nothing is needed (corrected above).
 2. A certificate both clients check: quiche's root check refuses the dev profile (`keyUsage` without `keyCertSign`); a
    certificate without `keyUsage` passed. A CA-issued certificate needs quiche given the roots, which Android keeps in
    its own store rather than a file for native code (*theory*).
@@ -205,7 +226,7 @@ client's control stream as the first bidirectional stream that carries bytes, no
 ## Fixtures and limits
 
 `dbts_a1` only (56 frames); one Android image (`android-36` `google_apis` x86_64, emulator 37.3.10.0), one iOS runtime
-(iOS 26.5 on Xcode 26.6, an iPhone 16 simulator); the server on the same runner, over loopback (the emulator's NAT on
+(iOS 26.5 on Xcode 26.6, an iPhone 16 simulator; `NetworkConnection` run on it only, so iOS 26.0 to 26.4 unchecked); the server on the same runner, over loopback (the emulator's NAT on
 Android). The move is the emulator's Wi-Fi turned off with its cellular network up: one move, no real radio, no loss of
 the path. The certificates are fresh per run, two days long. Neither system's QUIC is the phone's for times or
 for its radio's behaviour; the simulator's QUIC is the Mac's Network framework (*theory*: the same code as iOS's, not
@@ -217,8 +238,10 @@ container's build with the same NDK); not a release size.
 On Android, Cloudflare's quiche, a C library, carries a series from our server's raw QUIC path exactly, refuses the
 wrong certificate, and moves a connection from Wi-Fi to the cellular network without losing it. It needs our C and
 JNI glue (456 lines) and a certificate it accepts as a root: our development certificate is refused as it is
-made today. On the iPhone, Apple's own QUIC checks the certificate the way the browser does and connects, but it puts
-our asks on a stream the server does not read, and no documented way of using it puts them on the stream the server
-does; so not one frame arrived. Making the iPhone work would ask the server to read the control stream wherever it
-first appears; that and the other changes above are named for your decision, none made. The WebTransport trial beside this
+made today. On the iPhone, Apple's own QUIC checks the certificate the way the browser does and connects. Its older
+interface puts our asks on a stream the server does not read, so not one frame arrived; an earlier version of this page
+concluded the iPhone could not use this path without a server change. That was wrong: the interface Apple added in
+iOS 26 puts the asks on the stream the server reads and takes every frame back, all 56 exact in every try, and refuses
+the wrong certificate, with the server unchanged, on the simulator only. iPhones before iOS 26 would still need the
+server change. The remaining changes above are named for your decision, none made. The WebTransport trial beside this
 one is the route meant to need no server change; its own page says whether it does.
