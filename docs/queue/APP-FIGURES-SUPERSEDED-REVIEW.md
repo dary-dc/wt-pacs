@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 18:48 UTC
-heartbeat: 2026-12-27 18:50 UTC
+heartbeat: 2026-12-27 18:52 UTC
 by: 7hWrPnz7
-outputs: (none yet)
+outputs: findings on claude/work-ledger 88f8026991; PR 1073 reviewed, not merged
 
 ## Plan
 Decided by the brief: blind (this session wrote none of PR 1073), five of the 12 rows of `docs/app/README.md`
@@ -20,3 +20,12 @@ Minor: wording. Ends "ready to merge: branch, commit" or fix rows. Not merged.
 2026-12-27 18:48 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `claude/app-figures-superseded` at `d210fbe6c2` (draft PR 1073). Text only, nothing run. Findings: `docs/queue/APP-FIGURES-SUPERSEDED-REVIEW/findings.md`.
+Five of the README's 12 choice rows were drawn by seed 20261227 (rows 2, 6, 10, 11, 12) and each traced again to its newest run. Row 2's S23 figures match `links-phone/verdict.json` exactly. Rows 6, 11 and 12 hold: §6 of 12-22 is the newest link-hop run on a phone, C before B rests on theory alone, and no iPhone device has run.
+B1 (blocker): `docs/app/README.md` says Tauri was "not run" (line 154), "read and not run" (376) and "read, not built" (410). The PR's own row 10 rests on Tauri's counted runs 51683813039 (iOS, 12-24) and 51718621527 (Android, 12-25), behaviour only.
+M1: `decision.md`, `routes-compared.md`, `routes-without-a-link.md` and `resources-by-route.md` still quote the emulator's 1.98 ×. Its 2026-12-25 recomputation gives 1.90 ×, and `decision.md` gives both. No choice moves on it.
+m1 to m3: three cell wordings (row 6's runs not named; the scheme's place on Android; "none measured" on row 11).
+Not ready to merge. APP-FIGURES-SUPERSEDED-FIX and its review are appended (not before 12-27 19:00). Nothing merged. The line doc is left to the fix row, because the branch is not this row's.
+Fixtures: one S23 (Android 16, WebView 159), two rounds in the links sitting; one API 36 emulator; iOS simulators; behaviour only where so marked.
+For the owner, in plain words: the corrected pages hold up on the five choices checked. One slip remains: the app page says in three places that the Tauri shell was never tried, while its new table, and an earlier test, show it was tried and behaved like the plain app. One older emulator number is also still quoted where its own later recount is lower. A short text fix is queued. No decision is asked of you.
