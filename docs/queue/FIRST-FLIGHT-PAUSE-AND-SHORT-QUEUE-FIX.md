@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 04:24 UTC
-heartbeat: 2026-12-27 05:18 UTC
+heartbeat: 2026-12-27 05:30 UTC
 by: C6U6scFN
-outputs: claude/first-flight-pause-short-queue 4a6a732ce, PR 1054
+outputs: claude/first-flight-pause-short-queue b6a80f592, PR 1054
 
 ## Resume
 
+2026-12-27 05:30 UTC: rows q10 f57ec04a7, q32 b6a80f592 pushed; pages corrected and SHORT-QUEUE-FILL-CAUSE appended at 268f1434c; next: line doc, gate, PR 1054 update, done
 2026-12-27 05:18 UTC: q10 rows complete and pushed: no cubic-restart arm fills in 60 s behind 10 packets (30-40 of 64 frames), bbr fills in 5.8 s; q32 running (/tmp/rnw/q32.log, resumable); next: corrections, a cause row appended
 2026-12-27 05:07 UTC: q10 at 47/60 (first runner hit its time limit; resumed from the file, same seed and order); then q32 in the same job (/tmp/rnw/q32.log); then page corrections
 2026-12-27 04:58 UTC: q10 at 36/60 rows (/tmp/rnw/run.sh 10, resumable); then /tmp/rnw/run.sh 32; then page corrections
