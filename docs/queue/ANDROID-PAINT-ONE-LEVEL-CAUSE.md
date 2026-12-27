@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 03:52 UTC
-heartbeat: 2026-12-27 04:21 UTC
+heartbeat: 2026-12-27 04:41 UTC
 by: MnapCujh
 outputs: claude/android-paint-level a52fb5010, no PR yet
 
 ## Resume
 
+2026-12-27 04:41 UTC: still waiting on run 52056130390 (d11b3633e).
 2026-12-27 04:21 UTC: d11b3633e: probe extended (place at the demo geometry 1142x1785 in 1082x2273 at -30,244; viewer module on a 12-bit frame that size), check-view read-backs list first differing pixels; local Chromium all exact (also viewer check at dpr 2.625, 412x866). Waiting on run 52056130390; then its rows into lab/page-whole/rows/paint-<run>/.
 2026-12-27 04:18 UTC: rows of 52053596982 committed: every GL pass exact on the emulator (write, place, cells at whole device pixels but pan, viewer module at dpr 1); fill still worst 1 at 1082x2273, dpr 2.625. Next: the viewer check locally at dpr 2.625 (client/viewer/check.mjs, deviceScaleFactor patched), then the viewer's readbacks with differing pixels.
 2026-12-27 04:07 UTC: waiting on run 52053596982 (android-paint-level at eacb232fa); then gh run artifact android-paint-level into lab/page-whole/rows/paint-52053596982/, the cause section.
