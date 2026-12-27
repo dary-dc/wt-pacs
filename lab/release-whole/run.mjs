@@ -14,7 +14,12 @@ import path from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const ROOT = new URL("../..", import.meta.url).pathname;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const ARMS = arg("--arms").split(",").map((s) => { const [name, rest] = s.split("="); const [tree, target] = rest.split(":"); return { name, tree, target }; });
+/** An arm is `name=TREE:TARGET[:SERVER_FLAGS]`, its server flags joined by `+`. */
+const ARMS = arg("--arms").split(",").map((s) => {
+  const [name, rest] = s.split("=");
+  const [tree, target, flags] = rest.split(":");
+  return { name, tree, target, flags: flags ? flags.split("+") : [] };
+});
 const SERIES = arg("--series");
 const LINK = arg("--link", "cellular");
 const ROUNDS = Number(arg("--rounds", 5));
@@ -65,7 +70,7 @@ writeFileSync(metaFile, b.subarray(16 + 12 * b.readUInt32LE(12), 16 + 12 * b.rea
 
 function server(arm, port, extra = []) {
   return spawnKept(path.join(arm.target, "release/series-server"), ["--port", String(port), "--bind", "127.0.0.1", "--series", path.join(SERIES, "series.sbnd"),
-    "--cert-pem", cert, "--key-pem", key, ...extra]);
+    "--cert-pem", cert, "--key-pem", key, ...arm.flags, ...extra]);
 }
 
 /** The relay's exit tally: the server-to-client link's bytes and its flows, one a dial. */
