@@ -108,7 +108,7 @@ and its source.
   Wi-Fi (not run: §Results); on the iPhone, painted ≠ decoded, a decode over 500 ms on one thread, or a web-content
   peak over 1.50 × Safari's ([`iphone-cell.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-cell-kit/docs/app/evidence/iphone-cell.md)).
 * **Android**: viable by its documents: every feature of the viewer as in 0, and a loopback WebSocket is "considered
-  to be from secure origins, just like HTTPS origins" (*FT* [w21]) (trial: §Results); its cost on a phone **not known**.
+  to be from secure origins, just like HTTPS origins" (*FT* [w21]) (trial: §Results); its cost on one S23 with the loopback link: about Chrome's memory and processor (§Results, A's cost on an Android phone: one S23, 2026-12-27, the loopback link) (*corrected 2026-12-27*: it read "its cost on a phone **not known**").
 * **iPhone**: viable if the page paints by the bitmap hand-off (PR 796, reviewed, not merged), the phone runs iOS 17 or
   later (*FT* [w4]), and the reader is not in Lockdown Mode or excludes the app (*FT* [w25]) ([`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md); *corrected 2026-12-26*: it read "if
   WebKit paints the page on a real Apple GPU", whose cause the hand-off removes from the paint's path). The link: the app's scheme, each `didReceive` waiting for
@@ -316,7 +316,7 @@ Named, not filled by a guess; each is open until a source or a run answers it:
 9. Does a Metal or a Surface view work inside Valdi's `<custom-view>`? Read, not run.
 10. How long does the planner take interpreted on an iPhone (our JavaScript on the system's engine)? Not timed.
 11. Does a WebRTC data channel from the app's own peer reach our worker past the page's main thread? The app's peer is not built.
-12. Does any link cost less than the loopback on a phone, the server on its loss bound? Run on emulators only.
+12. Does any link cost less than the loopback on a phone, the server on its loss bound? *Measured 2026-12-26 on one S23*, both ends on the phone over loopback, two rounds: the journal 6.2 s a GiB of processor against the loopback's 16.5 decode off, 30.9 against 43.3 on; the port 8.4 and 33.7 (*measured*, [page-kept-whole.md](evidence/page-kept-whole.md) §1). Still open: over a network, more rounds, why the web view's own reference stalled. (*Corrected 2026-12-27*: it read "Run on emulators only.")
 13. Can the Apple certificate be made without a Mac? Not sourced.
 14. How does a phone count GPU memory per process (`dumpsys meminfo`)? Not read per process.
 15. Does the relay inside the app keep its listener and its QUIC through a freeze and come back? Run only with the relay on the host.
@@ -330,7 +330,7 @@ Named, not filled by a guess; each is open until a source or a run answers it:
 2. **How the iPhone is reached.** A borrowed phone and Mac are closed; of the let services none meets every need
    ([`iphone-by-the-minute.md`](evidence/iphone-by-the-minute.md)): a free cloud trial (rows 1, 2, 4, 5 of the cell, never
    6–8), a used iPhone 11 at about $170, or no iPhone yet.
-3. **An alpha platform API.** Android's shared memory saves copies but loses on the total today. May a product way rest
+3. **An alpha platform API.** Android's shared memory saves copies and, with its journal, costs the least processor of the links on one emulator and one S23 (gap 12; *corrected 2026-12-27*: it read "saves copies but loses on the total today", the ring before its journal, one emulator, 2026-12-25). May a product way rest
    on an alpha library, or is it a trial only?
 4. **The page's dial at Wi-Fi's return** (PR 921): the dial at every change, one rule at 18–229 ms on the emulator, or at
    a loss only. A phone run that times the return decides it.

@@ -221,8 +221,9 @@ renderer) and on processor; refuted if above the emulator's worst round.
    same processes as on the emulator (*theory*); the visit's wall time differs between arms and is not compared.
    *Corrected 2026-12-26*: so the arms ran on **two networks**, USB for K and Wi-Fi for the others, and K's QUIC client
    on the laptop, as on the emulator's runner (§The arms). The phone's ratios (1.21 × at peak, 1.82 × processor, the
-   ledger's sitting A) are therefore not route A's cost either; a kit with our QUIC in the app's own process, every arm
-   on one Wi-Fi, is queued to replace them.
+   ledger's sitting A) are therefore not route A's cost either. *Since 2026-12-27* a kit with our QUIC in the app's own
+   process, every arm on one Wi-Fi, has run on the S23: route A 1.33 × Compose at peak and 1.83 × its processor
+   ([`../README.md`](../README.md) §Results, A's cost on an Android phone; it read "is queued to replace them").
 4. **Chrome is cleared every visit** (`pm clear`, as written): `CHROME=` names the package, and on a phone whose Chrome
    holds anything to keep it is a channel installed for the sitting (`com.chrome.beta`), its version recorded beside
    the WebView's; a version apart from the WebView's is said with B ÷ K.
@@ -269,7 +270,9 @@ launch, out). On `dbts_a1` the page kept ÷ Compose 2.03 × at peak, 1.53 × aft
 
 *Corrected 2026-12-26:* the app that kept our page here did not run our network code: a helper on the test computer
 did that and passed the pictures in. So what follows is the cost of the page alone against a Compose app that did its
-own networking, not the cost of the app we would build, which would cost somewhat more (*theory*).
+own networking, not the cost of the app we would build, which would cost somewhat more (*theory*). *Since 2026-12-27*: that app, our
+network code inside it, ran on one S23: about a third more memory than the Compose trial and almost twice its
+processor, about what Chrome costs ([`../README.md`](../README.md) §Results).
 
 On one emulator, keeping our web page inside an app made the app use about twice the memory of the Compose app with no
 web page while the study opened, and about one and a half times once it settled, and about 1.7 times the processor

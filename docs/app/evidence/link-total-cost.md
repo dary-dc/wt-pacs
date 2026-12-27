@@ -408,6 +408,10 @@ runs a seventh to a sixth of the app's UI thread during a fill (1.93–2.18 s a 
 (2.48–2.62 s a GiB at decode off). It is not
 the lean link on this emulator; its point, one copy fewer, does not show in the processor here.
 
+*Since 2026-12-27*: this verdict is the ring with a notice a write. With the journal, shared memory is the leanest:
+0.45 and 0.79 × `ws` on one emulator ([`../../native/evidence/ring-fewer-notices.md`](../../native/evidence/ring-fewer-notices.md)
+§Rerun 3), 0.38 and 0.71 × `ws` on one S23, where `ws` is 0.97 and 1.08 × `wt` ([`page-kept-whole.md`](page-kept-whole.md) §1).
+
 Every link arm carries the relay, a stand-in in a process of its own; `port` and `shared` also carry the app's
 WebSocket reading from it (2.85–3.58 s a GiB in its reader thread), which an app whose QUIC is in its own process
 would not have. Taking that thread out (*derived*, the relay's own share of the hop cannot be split): `port` 10.43 s a
@@ -523,6 +527,8 @@ thread busy a seventh to a sixth of the time while frames flow, which a phone co
 the frames over from the network thread instead cut that by about two fifths, to a tenth; the rest is Android's own
 work and cannot be moved by the app. Shared
 memory, which on paper copies least, cost the most: about 40 % more work at full speed, 17 % more with decoding.
+*Since 2026-12-27*: that was before the app stopped sending a message for every piece; since then shared memory costs
+the least, on the emulator and on the S23 alike.
 
 On the iPhone simulator, the app's own scheme cost the same as the loopback WebSocket. We could not compare it with the
 page's own WebTransport there, since the simulator's iOS is too old for it.
