@@ -25,6 +25,12 @@ READS = [
 ]
 REPORTED = ["sentPerNeeded", "queueP50Ms", "queueP99Ms", "serverCpuMs"]
 CAP_MS = 90000
+PAIRS_FOR_A_VERDICT = 5
+
+
+def verdict(winners, unjudged, sep=","):
+    said = [sep.join(winners)] if winners else []
+    return "; ".join(said + ([f"no verdict for {sep.join(unjudged)}"] if unjudged else []))
 
 
 def value(r, read):
@@ -69,9 +75,11 @@ def main(paths):
             per = {a: by.get((lk, cell, a), {}) for a in ARMS}
             med = {a: st.median([value(r, read) for r in per[a].values()]) if per[a] else None for a in ARMS}
             lost = []
+            unjudged = set()
             for a, b in permutations(ARMS, 2):
                 rounds = sorted(set(per[a]) & set(per[b]))
-                if len(rounds) < 5:
+                if len(rounds) < PAIRS_FOR_A_VERDICT:
+                    unjudged |= {a, b}
                     continue
                 d = [value(per[a][k], read) - value(per[b][k], read) for k in rounds]
                 worse = [x for x in d if (x > 0 if lower else x < 0)]
@@ -88,32 +96,33 @@ def main(paths):
             ls = "; ".join(f"{a} < {b}: {m:+.0f}, {w}/{n}" if b != "exact" else f"{a}: {m} not exact or not shown" for a, b, m, w, n in lost) or "none"
             print(f"| {label} | " + " | ".join(fmt(med[a]) for a in ARMS) + f" | {ls} |")
             losers = {x[0] for x in lost}
-            winners = [a for a in ARMS if a not in losers and med[a] is not None]
+            unjudged -= losers
+            winners = [a for a in ARMS if a not in losers | unjudged and med[a] is not None]
             best = (min if lower else max)((m for m in med.values() if m is not None), default=None)
-            table.append((lk, label, winners, med, best, lower))
+            table.append((lk, label, winners, sorted(unjudged), med, best, lower))
         for a in ARMS:
             got = [r for k, rs in by.items() if k[0] == lk and k[2] == a for r in rs.values()]
             rep = {k: st.median([r[k] for r in got if isinstance(r.get(k), (int, float))]) for k in REPORTED if any(isinstance(r.get(k), (int, float)) for r in got)}
             print(f"\n{a}: " + ", ".join(f"{k} {v:.2f}" for k, v in rep.items()) + f"; void {voids.get((lk, a), 0)}")
         print()
     print("# Link by cell: the arms that lose nothing there\n\n| link | cell | winners | every arm's median |\n|---|---|---|---|")
-    for lk, label, winners, med, best, lower in table:
+    for lk, label, winners, unjudged, med, best, lower in table:
         meds = ", ".join(f"{a} {med[a]:.0f}" for a in ARMS if med[a] is not None)
-        print(f"| {lk} | {label} | {', '.join(winners) if len(winners) < len(ARMS) else 'tie'} | {meds} |")
+        print(f"| {lk} | {label} | {verdict(winners, unjudged, ', ') if len(winners) < len(ARMS) else 'tie'} | {meds} |")
     print("\n# The grid: link by cell, the arms that lose nothing and the nearest loser's median against the best\n")
     print("| cell | " + " | ".join(links) + " |\n|---|" + "---|" * len(links))
     for _, _, label, _, _, _ in READS:
         cells = []
         for lk in links:
             got = next(t for t in table if t[0] == lk and t[1] == label)
-            _, _, winners, med, best, lower = got
-            rest = [med[a] for a in ARMS if a not in winners and med[a] is not None]
+            _, _, winners, unjudged, med, best, lower = got
+            rest = [med[a] for a in ARMS if a not in winners + unjudged and med[a] is not None]
             if not rest:
-                cells.append("tie")
+                cells.append(verdict(winners, unjudged) if unjudged else "tie")
                 continue
             near = (min if lower else max)(rest)
             by = f"{near:g} vs {best:g} steps" if not lower else f"+{near - best:.0f} ms, ×{near / best:.2f}" if best >= 100 else f"+{near - best:.0f} ms"
-            cells.append(f"{','.join(winners)} ({by})")
+            cells.append(f"{','.join(winners) or 'none clear'} ({by})" + (f"; no verdict for {','.join(unjudged)}" if unjudged else ""))
         print(f"| {label} | " + " | ".join(cells) + " |")
     print("\n# Losses per arm\n")
     score = {a: (len(losses[a]), sum(1 for lk, _ in losses[a] if lk in MOBILE)) for a in ARMS}

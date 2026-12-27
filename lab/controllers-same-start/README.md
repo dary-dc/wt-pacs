@@ -1,6 +1,6 @@
 # controllers-same-start: four controller arms of one build, the viewer on eight links
 
-The protocol, the page and the verdict: `docs/queue/CONTROLLERS-SAME-START/` on `claude/work-ledger`. Nothing here is a result but the rows.
+The protocol, the page and the verdict: `claude/work-ledger:docs/queue/CONTROLLERS-SAME-START/`. Nothing here is a result but the rows.
 
 | file | what |
 | --- | --- |
