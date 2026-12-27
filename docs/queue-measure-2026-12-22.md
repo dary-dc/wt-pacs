@@ -62,6 +62,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | CHOSEN-QUIC-WEBTRANSPORT-TRIAL-REVIEW | 12-27 00:00 | CHOSEN-QUIC-WEBTRANSPORT-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | OPEN-PRS-AFTER-GATHER-13 (the coordinating session, 12-26: which open PRs one word can close once 999 is in) | 12-27 00:15 | RELEASE-GATHER-13-FIX-REVIEW done | `docs/queue/OPEN-PRS-AFTER-GATHER-13/table.md` on the ledger; closes nothing | 12-28 12:00 |
 | CHOSEN-QUIC-RAW-TRIAL-REVIEW | 12-27 00:00 | CHOSEN-QUIC-RAW-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| CHOSEN-QUIC-RAW-TRIAL-FIX (appended by CHOSEN-QUIC-RAW-TRIAL-REVIEW, 12-27: B1 the iOS arm not run on iOS 26's `NetworkConnection` QUIC API; m1, m2) | 12-27 00:45 | CHOSEN-QUIC-RAW-TRIAL-REVIEW done | `claude/chosen-quic-raw`, pulled first; PR 1018 updated; the protocol amended before the run; macOS runner, behaviour only; not merged | 12-29 18:00 |
+| CHOSEN-QUIC-RAW-TRIAL-FIX-REVIEW (appended by CHOSEN-QUIC-RAW-TRIAL-REVIEW, 12-27) | 12-27 00:45 | CHOSEN-QUIC-RAW-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CUBIC-ON-A-DEEP-QUEUE-REVIEW | 12-27 00:15 | CUBIC-ON-A-DEEP-QUEUE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | REACT-NATIVE-SHELL-TRIAL-REVIEW | 12-27 00:00 | REACT-NATIVE-SHELL-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | CAPACITOR-SHELL-REVIEW | 12-27 00:00 | CAPACITOR-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
@@ -12665,6 +12667,26 @@ Blind, §Reviews: the rows recomputed from the raw artifact; the wrong-pin arm r
 ### CHOSEN-QUIC-RAW-TRIAL-REVIEW (2026-12-26)
 
 Blind, §Reviews: the rows recomputed from the raw artifact; both wrong-certificate arms read failing; quiche's check read turned on in the code.
+
+### CHOSEN-QUIC-RAW-TRIAL-FIX (appended by CHOSEN-QUIC-RAW-TRIAL-REVIEW, 2026-12-27)
+
+`docs/queue/CHOSEN-QUIC-RAW-TRIAL-REVIEW/findings.md` B1, m1, m2, on `claude/chosen-quic-raw`. *Plan, simplest first.* **B1**: one
+more iOS arm set on the API made for it, `NetworkConnection(to:) { QUIC(alpn: ["wt-pacs/1"]) }` (iOS 26), the same verify block and
+pin: the control stream from `openStream(directionality: .bidirectional)`, every server stream through `inboundStreams`, the rest of
+`Visit.swift` unchanged; fill, asks and wrong-cert, three rounds in the page's seeded order, beside the counted group arms (kept, so the
+two APIs interleave on one runner). The protocol page amended first in a dated section (decision, the prediction "the first
+`openStream` is stream 0 and 56 of 56 arrive", what refutes it), pushed before the run. Ruled out: changing the server (the brief names
+its changes, does none). If the arm carries the series, the iOS verdict and the server change 1 are rewritten in place, the old claim
+corrected as `docs/adr/disk-access.md` §2 does; if not, the stream ids and the refusal are recorded and the verdict stands with its
+scope widened to both APIs. **m1**: the iOS counts name all four runs. **m2**: one clause that the iOS mutants fail for missing frames.
+Checked by: `verdict.py` and `mutants.sh` on the new rows (the mutants now meaningful if frames arrive); line-doc size on a scratch merge
+onto `claude/app-docs-gather`. Gate as the container allows, CI said if it did not run.
+
+### CHOSEN-QUIC-RAW-TRIAL-FIX-REVIEW (appended by CHOSEN-QUIC-RAW-TRIAL-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the amendment pushed before the new run; the new arm's rows recomputed from the raw artifact against the served
+series; its wrong-cert arm read failing at the server; the stream id the control stream rode, read in the server's log; the iOS
+verdict and the server's change 1 as the rows say; m1 and m2 done. Ends "ready to merge: branch, commit" or fix rows.
 
 ### REACT-NATIVE-AROUND-THE-PAGE (the app-routes session, 2026-12-26)
 

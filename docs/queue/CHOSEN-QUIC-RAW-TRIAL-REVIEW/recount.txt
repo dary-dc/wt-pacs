@@ -1,0 +1,39 @@
+served frames 56
+== run-51992028755-ios pem!=pin: []
+  1x asks: exact 0/56 opened 1/1 leaf ['product:ok'] fail 0 ref 0
+  1x fill: exact 0/56 opened 1/1 leaf ['product:ok'] fail 0 ref 0
+  1x wrong-cert: exact 0/56 opened 0/1 leaf ['product:ok'] fail 0 ref 0
+== run-51996103093-ios pem!=pin: []
+  3x asks: exact 0/56 opened 1/1 leaf ['product:ok'] fail 0 ref 0
+  1x fill: exact 0/56 opened 0/1 leaf ['product:NO'] fail 0 ref 0
+  2x fill: exact 0/56 opened 1/1 leaf ['product:ok'] fail 0 ref 0
+  3x wrong-cert: exact 0/56 opened 0/1 leaf ['product:ok'] fail 0 ref 0
+== run-52000444565-android pem!=pin: []
+  3x asks: exact 56/56 opened 1/1 leaf ['rooted:ok'] fail 0 ref 0
+  1x change: exact 56/56 opened 1/1 leaf ['rooted:ok'] fail 0 ref 0
+  3x fill: exact 56/56 opened 1/1 leaf ['rooted:ok'] fail 0 ref 0
+  3x product-cert: exact 0/56 opened 0/1 leaf ['product:ok'] fail 0 ref 0
+  3x wrong-cert: exact 0/56 opened 0/1 leaf ['rooted:ok'] fail 0 ref 0
+== run-52000444565-ios pem!=pin: []
+  3x asks: exact 0/56 opened 1/1 leaf ['product:ok'] fail 0 ref 0
+  3x fill: exact 0/56 opened 1/1 leaf ['product:ok'] fail 0 ref 0
+  1x probe-before-start: exact 0/56 opened 0/0 leaf [] fail 0 ref 0
+  1x probe-group-send: exact 0/56 opened 0/0 leaf [] fail 0 ref 0
+  1x probe-plain: exact 0/56 opened 0/0 leaf [] fail 0 ref 0
+  1x probe-plain-then-group: exact 0/56 opened 0/0 leaf [] fail 0 ref 0
+  3x wrong-cert: exact 0/56 opened 0/1 leaf ['product:ok'] fail 0 ref 0
+== run-52003489333-android pem!=pin: []
+  3x asks: exact 56/56 opened 1/1 leaf ['rooted:ok'] fail 0 ref 0
+  1x change: exact 56/56 opened 1/1 leaf ['rooted:ok'] fail 0 ref 0
+  3x fill: exact 56/56 opened 1/1 leaf ['rooted:ok'] fail 0 ref 0
+  3x product-cert: exact 0/56 opened 0/1 leaf ['product:ok'] fail 0 ref 0
+  3x wrong-cert: exact 0/56 opened 0/1 leaf ['rooted:ok'] fail 0 ref 0
+== run-52003489333-ios pem!=pin: []
+  3x asks: exact 0/56 opened 1/1 leaf ['product:ok'] fail 0 ref 0
+  3x fill: exact 0/56 opened 1/1 leaf ['product:ok'] fail 0 ref 0
+  1x probe-before-start: exact 0/56 opened 0/0 leaf [] fail 0 ref 0
+  1x probe-extract-before-start: exact 0/56 opened 0/0 leaf [] fail 0 ref 0
+  1x probe-group-send: exact 0/56 opened 0/0 leaf [] fail 0 ref 0
+  1x probe-plain: exact 0/56 opened 0/0 leaf [] fail 0 ref 0
+  1x probe-plain-then-group: exact 0/56 opened 0/0 leaf [] fail 0 ref 0
+  3x wrong-cert: exact 0/56 opened 0/1 leaf ['product:ok'] fail 0 ref 0
