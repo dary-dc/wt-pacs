@@ -104,9 +104,9 @@ Behaviour only; fixtures as §Fixtures. Raw rows: [`valdi-trial/`](valdi-trial/)
 | 52019318288, `04aac7b23` | both apps built: 3 888 s, Cargo 92 s, 26 GB | both built: 2 655 s, Cargo 131 s, 12 GB |
 | 52027598062, `d989263b8` | both built: 5 184 s, Cargo 115 s, 26 GB | both built: 3 873 s, Cargo 154 s, 12 GB |
 
-**What the build asks of ours** (*measured* by `wc -l` at `04aac7b23`): 1 305 lines we wrote and keep (the module's
-TypeScript 92, Kotlin 132, Objective-C 170, Bazel 79, the Rust core 340 with the Rust module 17, the visits, verdict and
-workflow 450) beside 10 496 that `valdi bootstrap` wrote (mostly Maven lock files). Bazel 8.2.1 and its Android
+**What the build asks of ours** (*measured* by `wc -l` at the last run's tree): 1 496 lines we wrote and keep (the
+screen's TypeScript 92, Kotlin 133, Objective-C 172, Bazel 128, the Rust core 377, the Rust module 23, the planner's
+check 53, the visits, verdict and workflow 518) beside 10 500 that `valdi bootstrap` wrote (mostly Maven lock files). Bazel 8.2.1 and its Android
 SDK, NDK and Maven graph are Valdi's, fetched by Bazel; our Cargo crate goes in as a prebuilt static library, one
 `cc_import` a phone. Three things Valdi's build imposed that our code had to meet (*measured*, each a failed run or
 step): our JNI symbols must match its export list (`Java_com_*`); one application per Bazel package; and our planner's
@@ -175,8 +175,9 @@ product code is affected, so no fix row: it is a cost of Valdi's Android integra
 
 **Valdi stays beside React Native and Compose** as a way to write the screens once with our Rust holding the work: our
 painter draws exact on both phones inside a `<custom-view>`, a TypeScript slider moves it, a touch on it reaches our
-view on the main thread without passing through script, its surface is dropped and remade with its element, and a
-TypeScript call reaches Rust through Valdi's own binding. What it costs is its build: Bazel, about an hour cold on a CI
+view on the main thread without passing through script, its surface is dropped and remade with its element, the
+screen shows exactly what was painted, and a TypeScript call reaches Rust through Valdi's own binding. Rotation is shown
+on iOS only: on Android Valdi hands a view made by class name the application, not the activity. What it costs is its build: Bazel, about an hour cold on a CI
 runner and more disk than this container has, our Cargo crate kept beside it as a prebuilt library, JNI names fitted to
 its export list, and our planner's JavaScript lowered to ES2019 before Valdi takes it. Nothing here is a phone's time
 or memory.
@@ -187,12 +188,13 @@ We built the smallest Valdi app that holds our viewer's picture: one screen writ
 and two buttons, and in it the same GPU painter the native client uses, drawing into the phone's own surface. It ran
 on an Android emulator and an iPhone simulator on GitHub's machines. On both, the picture our painter drew was exactly
 the reference picture, pixel for pixel; dragging the slider changed the slice; touching the picture went straight to
-our code; removing and re-adding the picture worked cleanly. On the iPhone simulator the picture on screen matched
-byte for byte. A call from Valdi's TypeScript into a small Rust function worked on both, and our existing frame-store
+our code; removing and re-adding the picture worked cleanly; and the picture on screen matched what we painted byte for
+byte. Turning the phone worked on the iPhone simulator; on Android our view could not ask for it, because Valdi gives a
+view like ours the app rather than its screen, which a different way of creating the view would fix. A call from Valdi's TypeScript into a small Rust function worked on both, and our existing frame-store
 JavaScript ran inside Valdi once it was converted to an older JavaScript dialect, because Valdi's build tool rejects
 the newer syntax we use.
 
-So Valdi does what it promised for our case. The price is in the build: Valdi uses Bazel, a first build takes close
-to an hour on a CI machine, and our Rust has to be built separately and handed to it. That is a real cost to keep,
+So Valdi does what it promised for our case. The price is in the build: Valdi uses Bazel, a first build takes about an hour
+on a CI machine, and our Rust has to be built separately and handed to it. That is a real cost to keep,
 and it is the main thing to weigh against React Native and Compose. No phone timings or memory were measured: this
 was about whether it works, not how fast.
