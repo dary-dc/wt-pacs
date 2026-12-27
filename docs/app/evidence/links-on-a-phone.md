@@ -7,7 +7,7 @@ is an emulator's: behaviour and order only, no time a phone's.
 
 ## Why a second sitting
 
-The S23 run of 2026-12-27 (`docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md` on the work ledger) answered what it asked and
+The S23 run of 2026-12-27 ([its record](https://github.com/dary-dc/wt-pacs/blob/claude/work-ledger/docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md) on the work ledger) answered what it asked and
 cannot tell two links apart. *Derived*: its fill was 67.8 MB (0.063 GiB); by the links sitting's processor a GiB, decode
 on (`PHONE-LINKS-2026-12-26.md`: `journal` 30.9, `port` 33.7, `ws` 43.3, `wt` 40.4 s a GiB, two rounds each), transport
 and link are about 2–2.7 s of its 7.75 s, the links' gap about 0.8 s, and its rounds spread by 0.37–1.10 s. It also set a
