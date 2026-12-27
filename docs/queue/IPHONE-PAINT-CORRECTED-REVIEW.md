@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 00:17 UTC
-heartbeat: 2026-12-27 00:17 UTC
+heartbeat: 2026-12-27 00:18 UTC
 by: SgZuJf3S
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows (+ their reviews) appended to 
 
 ## Resume
 
+2026-12-27 00:18 UTC: plan pushed; reviewing claude/iphone-paint-corrected 49077f100 (PR 1024): pre-registration, rows, sources, grep. Notes go to the scratchpad, findings into docs/queue/IPHONE-PAINT-CORRECTED-REVIEW/findings.md
 2026-12-27 00:17 UTC: claimed. Next: the brief.
 
 ## Result
