@@ -1,5 +1,65 @@
 [
 {
+"n": 1048,
+"title": "downloader: an overtaken dial changes nothing the current one reads",
+"head": "claude/overtaken-dial-no-effects",
+"sha": "e941ed070c6b5de203acfeb24ab5da01016eda76",
+"base": "claude/release-gather-13",
+"created": "2026-12-27T02:11:15Z",
+"updated": "2026-12-27T02:11:15Z",
+"draft": true
+},
+{
+"n": 1047,
+"title": "docs: the reviewed study pages the release cites (524, 794, 876); twelve left out with reasons",
+"head": "claude/study-pages-gather",
+"sha": "e1958e29d1f03d278149a8ffb94d43b00da087c6",
+"base": "claude/release-v0",
+"created": "2026-12-27T02:01:15Z",
+"updated": "2026-12-27T02:01:15Z",
+"draft": true
+},
+{
+"n": 1046,
+"title": "Test gaps since 12-22: seven tests",
+"head": "claude/test-gaps-2",
+"sha": "41966600f8571dcc8211d43e33a5909978715fcc",
+"base": "claude/release-v0",
+"created": "2026-12-27T01:43:03Z",
+"updated": "2026-12-27T01:43:03Z",
+"draft": true
+},
+{
+"n": 1045,
+"title": "transport: the capped cubic-restart's relay trial, pre-registered (protocol only)",
+"head": "claude/cubic-queue-cap",
+"sha": "67f74ccb333215034ec498d744aafbed1416c621",
+"base": "claude/release-gather-13",
+"created": "2026-12-27T01:40:25Z",
+"updated": "2026-12-27T02:11:01Z",
+"draft": true
+},
+{
+"n": 1044,
+"title": "Gather 14: the two hunts' reviewed fixes and the held ACK's RTT, on gather 13",
+"head": "claude/release-gather-14",
+"sha": "c955fdc5c3497ecd900260aab9af77131d9b97e1",
+"base": "claude/release-v0",
+"created": "2026-12-27T01:24:17Z",
+"updated": "2026-12-27T01:24:58Z",
+"draft": true
+},
+{
+"n": 1043,
+"title": "downloader: a switch during a resume's own dial dials the new network at once",
+"head": "claude/change-during-resume-dial",
+"sha": "e1729cad90300299174f2ff7b415feb74572cded",
+"base": "claude/release-gather-13",
+"created": "2026-12-27T01:04:53Z",
+"updated": "2026-12-27T01:04:53Z",
+"draft": true
+},
+{
 "n": 1042,
 "title": "client/native: a redialled session asks only what is owed",
 "head": "claude/native-redial-owed",
@@ -13,20 +73,20 @@
 "n": 1041,
 "title": "Lab: the list under cubic-restart \u2014 set 1, the trial stopped at the r150 small jump",
 "head": "claude/list-under-cubic",
-"sha": "ad46ded2072f97f7173f12395e1ce290b562b74a",
+"sha": "d63db8bee8ef95e9edf8a67e46bb3fd8f82a5424",
 "base": "claude/list-in-the-product",
 "created": "2026-12-27T00:14:35Z",
-"updated": "2026-12-27T00:15:01Z",
+"updated": "2026-12-27T01:56:20Z",
 "draft": true
 },
 {
 "n": 1040,
 "title": "Valdi trial: our painter in a Valdi screen, behaviour on an emulator and a simulator",
 "head": "claude/valdi-trial",
-"sha": "21dc9a4f2fcf7b7c3c919e3ff81defbaef3b9ceb",
+"sha": "e6620ed15ba99de2fbffcd0229570aa0cbef9ffc",
 "base": "claude/valdi-our-view",
 "created": "2026-12-26T23:53:19Z",
-"updated": "2026-12-26T23:53:39Z",
+"updated": "2026-12-27T01:29:14Z",
 "draft": true
 },
 {
@@ -133,10 +193,10 @@
 "n": 1029,
 "title": "Admission: only established places make one address's bound apply",
 "head": "claude/admission-crowded-by-sessions",
-"sha": "e0b2949fde107414ea192e2fe7421bea83fc0b06",
+"sha": "886b3b60c4f554d256fd3777b5d2501404d4920a",
 "base": "claude/release-gather-13",
 "created": "2026-12-26T20:54:00Z",
-"updated": "2026-12-27T00:27:33Z",
+"updated": "2026-12-27T00:45:45Z",
 "draft": true
 },
 {
@@ -193,10 +253,10 @@
 "n": 1023,
 "title": "Safari's hold: the public record and the documented ways to show a worker's picture",
 "head": "claude/safari-paint-documented-ways",
-"sha": "709ab7bfff1f6a1dfcc864cb55d7de98d22e0fed",
+"sha": "c1dc5f7c1dedfdf0f5c19f8adeafed2b1833ad59",
 "base": "claude/safari-bitmap-handoff",
 "created": "2026-12-26T18:54:25Z",
-"updated": "2026-12-26T18:54:25Z",
+"updated": "2026-12-27T01:06:19Z",
 "draft": true
 },
 {
@@ -233,40 +293,40 @@
 "n": 1019,
 "title": "transport: keeping the deep queue short under cubic-restart (theory)",
 "head": "claude/cubic-on-a-deep-queue",
-"sha": "60fde01dfd57e636a1dc11c14e962fa503caaaa0",
+"sha": "a5ae4a5907c34caadce247faaf350ef67614ba24",
 "base": "claude/release-gather-13",
 "created": "2026-12-26T18:47:03Z",
-"updated": "2026-12-26T18:47:03Z",
+"updated": "2026-12-27T01:15:28Z",
 "draft": true
 },
 {
 "n": 1018,
 "title": "CHOSEN-QUIC-RAW-TRIAL: each phone's own QUIC on wt-pacs/1 (Network.framework, quiche)",
 "head": "claude/chosen-quic-raw",
-"sha": "f0a867cc79336bce3995ac4812810ba9c07518e0",
+"sha": "0743bcf1b0dcd1d3813a641131b4eabf3e04cee8",
 "base": "claude/app-docs-gather",
 "created": "2026-12-26T18:31:19Z",
-"updated": "2026-12-26T20:44:42Z",
+"updated": "2026-12-27T01:24:15Z",
 "draft": true
 },
 {
 "n": 1017,
 "title": "loopback-relay: forward each frame's reads as they land",
 "head": "claude/relay-forward-as-read",
-"sha": "1f27e25e1075d785ec025be885b052168e26ae81",
+"sha": "6d57653c3f198e8d810f1650e4e1c2b78ee39c46",
 "base": "claude/relay-first-picture",
 "created": "2026-12-26T18:24:22Z",
-"updated": "2026-12-26T19:02:46Z",
+"updated": "2026-12-27T01:59:29Z",
 "draft": true
 },
 {
 "n": 1016,
 "title": "docs/app: how a phone app is stacked, and where the viewer sits in each route",
 "head": "claude/how-the-app-is-stacked",
-"sha": "5b6a61451e9b62d2d018c798989a04f27feef18c",
+"sha": "c5d3ea7e03fec61c2b81cdb75873fc940dccbd8a",
 "base": "claude/app-docs-gather",
 "created": "2026-12-26T18:23:33Z",
-"updated": "2026-12-26T18:23:33Z",
+"updated": "2026-12-27T00:56:55Z",
 "draft": true
 },
 {

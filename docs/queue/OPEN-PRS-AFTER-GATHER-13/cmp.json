@@ -4853,52 +4853,52 @@
 "title": "docs/app: how a phone app is stacked, and where the viewer sits in each route",
 "base": "claude/app-docs-gather",
 "head": "claude/how-the-app-is-stacked",
-"sha": "5b6a61451e9b62d2d018c798989a04f27feef18c",
-"updated": "2026-12-26T18:23:33Z",
+"sha": "c5d3ea7e03fec61c2b81cdb75873fc940dccbd8a",
+"updated": "2026-12-27T00:56:55Z",
 "ancG": false,
 "ancR": false,
 "mb": "863b412e6241161736a936d7cf8f57b2a82c7665",
 "found": 0,
-"added": 338
+"added": 406
 },
 {
 "n": 1017,
 "title": "loopback-relay: forward each frame's reads as they land",
 "base": "claude/relay-first-picture",
 "head": "claude/relay-forward-as-read",
-"sha": "1f27e25e1075d785ec025be885b052168e26ae81",
-"updated": "2026-12-26T19:02:46Z",
+"sha": "6d57653c3f198e8d810f1650e4e1c2b78ee39c46",
+"updated": "2026-12-27T01:59:29Z",
 "ancG": false,
 "ancR": false,
 "mb": "471d87fbf1da490168c469409db730873b8b367f",
 "found": 3,
-"added": 6883
+"added": 10287
 },
 {
 "n": 1018,
 "title": "CHOSEN-QUIC-RAW-TRIAL: each phone's own QUIC on wt-pacs/1 (Network.framework, quiche)",
 "base": "claude/app-docs-gather",
 "head": "claude/chosen-quic-raw",
-"sha": "f0a867cc79336bce3995ac4812810ba9c07518e0",
-"updated": "2026-12-26T20:44:42Z",
+"sha": "0743bcf1b0dcd1d3813a641131b4eabf3e04cee8",
+"updated": "2026-12-27T01:24:15Z",
 "ancG": false,
 "ancR": false,
 "mb": "863b412e6241161736a936d7cf8f57b2a82c7665",
 "found": 0,
-"added": 75344
+"added": 84774
 },
 {
 "n": 1019,
 "title": "transport: keeping the deep queue short under cubic-restart (theory)",
 "base": "claude/release-gather-13",
 "head": "claude/cubic-on-a-deep-queue",
-"sha": "60fde01dfd57e636a1dc11c14e962fa503caaaa0",
-"updated": "2026-12-26T18:47:03Z",
+"sha": "a5ae4a5907c34caadce247faaf350ef67614ba24",
+"updated": "2026-12-27T01:15:28Z",
 "ancG": false,
 "ancR": false,
 "mb": "f85ee63190c5a49b986c436b0cb9272b2e53764b",
 "found": 0,
-"added": 179
+"added": 342
 },
 {
 "n": 1020,
@@ -4944,13 +4944,13 @@
 "title": "Safari's hold: the public record and the documented ways to show a worker's picture",
 "base": "claude/safari-bitmap-handoff",
 "head": "claude/safari-paint-documented-ways",
-"sha": "709ab7bfff1f6a1dfcc864cb55d7de98d22e0fed",
-"updated": "2026-12-26T18:54:25Z",
+"sha": "c1dc5f7c1dedfdf0f5c19f8adeafed2b1833ad59",
+"updated": "2026-12-27T01:06:19Z",
 "ancG": false,
 "ancR": false,
 "mb": "4836f5ec96450aa30ec9a19e3c81296c5028bfb0",
 "found": 0,
-"added": 250
+"added": 307
 },
 {
 "n": 1024,
@@ -5022,13 +5022,13 @@
 "title": "Admission: only established places make one address's bound apply",
 "base": "claude/release-gather-13",
 "head": "claude/admission-crowded-by-sessions",
-"sha": "e0b2949fde107414ea192e2fe7421bea83fc0b06",
-"updated": "2026-12-27T00:27:33Z",
+"sha": "886b3b60c4f554d256fd3777b5d2501404d4920a",
+"updated": "2026-12-27T00:45:45Z",
 "ancG": false,
 "ancR": false,
 "mb": "f85ee63190c5a49b986c436b0cb9272b2e53764b",
 "found": 81,
-"added": 364
+"added": 369
 },
 {
 "n": 1030,
@@ -5165,26 +5165,26 @@
 "title": "Valdi trial: our painter in a Valdi screen, behaviour on an emulator and a simulator",
 "base": "claude/valdi-our-view",
 "head": "claude/valdi-trial",
-"sha": "21dc9a4f2fcf7b7c3c919e3ff81defbaef3b9ceb",
-"updated": "2026-12-26T23:53:39Z",
+"sha": "e6620ed15ba99de2fbffcd0229570aa0cbef9ffc",
+"updated": "2026-12-27T01:29:14Z",
 "ancG": false,
 "ancR": false,
 "mb": "321383814e64561016d52699c67fd82c419f3be3",
 "found": 67,
-"added": 12574
+"added": 12828
 },
 {
 "n": 1041,
 "title": "Lab: the list under cubic-restart \u2014 set 1, the trial stopped at the r150 small jump",
 "base": "claude/list-in-the-product",
 "head": "claude/list-under-cubic",
-"sha": "ad46ded2072f97f7173f12395e1ce290b562b74a",
-"updated": "2026-12-27T00:15:01Z",
+"sha": "d63db8bee8ef95e9edf8a67e46bb3fd8f82a5424",
+"updated": "2026-12-27T01:56:20Z",
 "ancG": false,
 "ancR": false,
-"mb": "9efbea46df1141e727efbe03dd13882f03f9e3fc",
-"found": 11,
-"added": 735
+"mb": "13df05f20d7a0ab9d589cb3a96999fd68628701c",
+"found": 12,
+"added": 875
 },
 {
 "n": 1042,
@@ -5198,5 +5198,83 @@
 "mb": "2c2fc1849e913fd43cccd9d917689e9c0d8fa766",
 "found": 28,
 "added": 100
+},
+{
+"n": 1043,
+"title": "downloader: a switch during a resume's own dial dials the new network at once",
+"base": "claude/release-gather-13",
+"head": "claude/change-during-resume-dial",
+"sha": "e1729cad90300299174f2ff7b415feb74572cded",
+"updated": "2026-12-27T01:04:53Z",
+"ancG": false,
+"ancR": false,
+"mb": "f85ee63190c5a49b986c436b0cb9272b2e53764b",
+"found": 53,
+"added": 182
+},
+{
+"n": 1044,
+"title": "Gather 14: the two hunts' reviewed fixes and the held ACK's RTT, on gather 13",
+"base": "claude/release-v0",
+"head": "claude/release-gather-14",
+"sha": "c955fdc5c3497ecd900260aab9af77131d9b97e1",
+"updated": "2026-12-27T01:24:58Z",
+"ancG": false,
+"ancR": false,
+"mb": "2c2fc1849e913fd43cccd9d917689e9c0d8fa766",
+"found": 1694,
+"added": 20420
+},
+{
+"n": 1045,
+"title": "transport: the capped cubic-restart's relay trial, pre-registered (protocol only)",
+"base": "claude/release-gather-13",
+"head": "claude/cubic-queue-cap",
+"sha": "67f74ccb333215034ec498d744aafbed1416c621",
+"updated": "2026-12-27T02:11:01Z",
+"ancG": false,
+"ancR": false,
+"mb": "f85ee63190c5a49b986c436b0cb9272b2e53764b",
+"found": 26,
+"added": 1517
+},
+{
+"n": 1046,
+"title": "Test gaps since 12-22: seven tests",
+"base": "claude/release-v0",
+"head": "claude/test-gaps-2",
+"sha": "41966600f8571dcc8211d43e33a5909978715fcc",
+"updated": "2026-12-27T01:43:03Z",
+"ancG": false,
+"ancR": false,
+"mb": "2c2fc1849e913fd43cccd9d917689e9c0d8fa766",
+"found": 989,
+"added": 1063
+},
+{
+"n": 1047,
+"title": "docs: the reviewed study pages the release cites (524, 794, 876); twelve left out with reasons",
+"base": "claude/release-v0",
+"head": "claude/study-pages-gather",
+"sha": "e1958e29d1f03d278149a8ffb94d43b00da087c6",
+"updated": "2026-12-27T02:01:15Z",
+"ancG": false,
+"ancR": false,
+"mb": "2c2fc1849e913fd43cccd9d917689e9c0d8fa766",
+"found": 830,
+"added": 1867
+},
+{
+"n": 1048,
+"title": "downloader: an overtaken dial changes nothing the current one reads",
+"base": "claude/release-gather-13",
+"head": "claude/overtaken-dial-no-effects",
+"sha": "e941ed070c6b5de203acfeb24ab5da01016eda76",
+"updated": "2026-12-27T02:11:15Z",
+"ancG": false,
+"ancR": false,
+"mb": "f85ee63190c5a49b986c436b0cb9272b2e53764b",
+"found": 70,
+"added": 240
 }
 ]

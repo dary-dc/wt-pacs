@@ -127,8 +127,6 @@
 731,
 733,
 736,
-739,
-744,
 747,
 750,
 751,
@@ -136,7 +134,6 @@
 760,
 761,
 771,
-775,
 780,
 793,
 799,
@@ -235,11 +232,11 @@
 ],
 [
 388,
-"gather its sections"
+"gather its sections (the coordinator)"
 ],
 [
 389,
-"gather \u00a710"
+"gather \u00a710 (the coordinator)"
 ],
 [
 394,
@@ -251,7 +248,7 @@
 ],
 [
 397,
-"STUDY-PAGES-GATHER takes docs/decode/mobile/ (the phone decode pages); gather the pages"
+"STUDY-PAGES-GATHER left out docs/decode/mobile/ (the phone decode pages) (the owner: a row to bring its rows or correct it); gather the pages"
 ],
 [
 404,
@@ -259,23 +256,23 @@
 ],
 [
 405,
-"none"
+"the owner: archive on its branch (codecs.md cites it there), close"
 ],
 [
 408,
-"none"
+"the owner: archive on its branch, close"
 ],
 [
 409,
-"none"
+"the owner: archive on its branch (its rows are on claude/phone-run-2), close"
 ],
 [
 420,
-"STUDY-PAGES-GATHER takes docs/av1/vl-criterion.md; bring the page into `docs/av1/` with the next docs gather"
+"STUDY-PAGES-GATHER left out docs/av1/vl-criterion.md (the owner: a row to bring its rows or correct it); bring the page into `docs/av1/` with the next docs gather"
 ],
 [
 436,
-"none"
+"the owner: archive on its branch (merged into claude/phone-run-2), close"
 ],
 [
 480,
@@ -291,7 +288,7 @@
 ],
 [
 497,
-"STUDY-PAGES-GATHER takes docs/client/evidence/one-mode.md; bring the page in with the next docs gather; owner's into `main`"
+"STUDY-PAGES-GATHER left out docs/client/evidence/one-mode.md (the owner: a row to bring its rows or correct it); bring the page in with the next docs gather; owner's into `main`"
 ],
 [
 503,
@@ -299,7 +296,7 @@
 ],
 [
 505,
-"bring it into `docs/transport/evidence/` (re-check its Safari rows first: D2)"
+"bring it into `docs/transport/evidence/` (re-check its Safari rows first: D2) (the coordinator, after the owner's D2)"
 ],
 [
 506,
@@ -311,23 +308,23 @@
 ],
 [
 513,
-"put it on the next decision page, or close"
+"put it on the next decision page, or close (the coordinator)"
 ],
 [
 519,
-"STUDY-PAGES-GATHER takes docs/transport/link-ceiling.md; bring the page into `docs/transport/evidence/`"
+"STUDY-PAGES-GATHER left out docs/transport/link-ceiling.md (the owner: a row to bring its rows or correct it); bring the page into `docs/transport/evidence/`"
 ],
 [
 522,
-"next decision page"
+"next decision page (the coordinator)"
 ],
 [
 524,
-"STUDY-PAGES-GATHER takes docs/design/exact-behind-fill.md; bring the page in beside `one-downloader.md`"
+"1047 carries docs/design/exact-behind-fill.md; bring the page in beside `one-downloader.md`"
 ],
 [
 526,
-"none"
+"the owner: archive on its branch, close"
 ],
 [
 570,
@@ -339,15 +336,15 @@
 ],
 [
 646,
-"STUDY-PAGES-GATHER takes docs/client/evidence/idle-decoders.md; owner: run the phone session, choose the defaults"
+"STUDY-PAGES-GATHER left out docs/client/evidence/idle-decoders.md (the owner: a row to bring its rows or correct it); owner: run the phone session, choose the defaults"
 ],
 [
 648,
-"schedule the disk runs"
+"schedule the disk runs (the coordinator)"
 ],
 [
 658,
-"STUDY-PAGES-GATHER takes docs/transport/evidence/a-jump-during-a-fill.md, the-window-from-the-delivered-rate.md; rebase off the jump stop after T1 decides"
+"STUDY-PAGES-GATHER left out docs/transport/evidence/a-jump-during-a-fill.md, the-window-from-the-delivered-rate.md (the owner: a row to bring its rows or correct it); rebase off the jump stop after T1 decides"
 ],
 [
 669,
@@ -367,7 +364,7 @@
 ],
 [
 702,
-"none until on demand is a goal"
+"none until on demand is a goal (the owner)"
 ],
 [
 703,
@@ -407,15 +404,23 @@
 ],
 [
 732,
-"keep until the controller choice (T1)"
+"keep until the controller choice (T1) (the owner)"
 ],
 [
 735,
 "keep with the app line"
 ],
 [
+739,
+"close when #785 is decided"
+],
+[
 742,
 "decide with #796"
+],
+[
+744,
+"close when #785 is decided"
 ],
 [
 745,
@@ -423,11 +428,11 @@
 ],
 [
 753,
-"STUDY-PAGES-GATHER takes docs/native/evidence/first-version.md; unsure: whether release docs or the app line take it"
+"STUDY-PAGES-GATHER left out docs/native/evidence/first-version.md (the owner: a row to bring its rows or correct it); unsure: whether release docs or the app line take it"
 ],
 [
 754,
-"keep the page on its branch or close"
+"keep the page on its branch or close (the owner)"
 ],
 [
 755,
@@ -443,7 +448,7 @@
 ],
 [
 762,
-"STUDY-PAGES-GATHER takes docs/native/evidence/switch-cases.md, switches-how-often.md; merge with the native stack"
+"STUDY-PAGES-GATHER left out docs/native/evidence/switch-cases.md, switches-how-often.md (the owner: a row to bring its rows or correct it); merge with the native stack"
 ],
 [
 763,
@@ -451,15 +456,19 @@
 ],
 [
 764,
-"run its review; rerun when iOS 27 exists"
+"run its review; rerun when iOS 27 exists (the coordinator)"
 ],
 [
 767,
-"port the rig-limits.md paragraph to release"
+"port the rig-limits.md paragraph to release (the coordinator)"
 ],
 [
 768,
 "judge with #753"
+],
+[
+775,
+"close when #785 is decided"
 ],
 [
 776,
@@ -467,7 +476,7 @@
 ],
 [
 777,
-"STUDY-PAGES-GATHER takes docs/server/evidence/load-by-transport.md (777 holds 755); merge into #755, then into release docs"
+"STUDY-PAGES-GATHER left out docs/server/evidence/load-by-transport.md (777 holds 755) (the owner: a row to bring its rows or correct it); merge into #755, then into release docs"
 ],
 [
 778,
@@ -475,7 +484,7 @@
 ],
 [
 785,
-"STUDY-PAGES-GATHER takes docs/transport/evidence/bbr-clock-at-start.md; decide T1"
+"STUDY-PAGES-GATHER left out docs/transport/evidence/bbr-clock-at-start.md (the owner: a row to bring its rows or correct it); decide T1"
 ],
 [
 788,
@@ -483,7 +492,7 @@
 ],
 [
 794,
-"STUDY-PAGES-GATHER takes docs/proposals/next-simplifications.md; owner answers D10"
+"1047 carries docs/proposals/next-simplifications.md; owner answers D10"
 ],
 [
 796,
@@ -495,7 +504,7 @@
 ],
 [
 809,
-"move the page onto release docs"
+"move the page onto release docs (the coordinator)"
 ],
 [
 812,
@@ -503,7 +512,7 @@
 ],
 [
 826,
-"STUDY-PAGES-GATHER takes docs/design/protocol-metrics.md; keep with #763 as the messages' study"
+"STUDY-PAGES-GATHER left out docs/design/protocol-metrics.md (the owner: a row to bring its rows or correct it); keep with #763 as the messages' study"
 ],
 [
 829,
@@ -547,11 +556,11 @@
 ],
 [
 856,
-"carry its verdict into the release's protocol docs"
+"carry its verdict into the release's protocol docs (the coordinator)"
 ],
 [
 857,
-"none"
+"the owner: 0-RTT in or out (ZERO-RTT-GATED's Result); out: archive on its branch, close"
 ],
 [
 859,
@@ -567,27 +576,27 @@
 ],
 [
 876,
-"STUDY-PAGES-GATHER takes docs/what-the-tests-reach.md; STUDY-PAGES-GATHER"
+"1047 carries docs/what-the-tests-reach.md; its tests: a gather row (the coordinator; none names them yet)"
 ],
 [
 879,
-"none"
+"the owner: ARM-DECODE-SIMD-FIX-REVIEW's question (Arm fast paths in the app routes' price); then the coordinator's gather row or archive on its branch, close"
 ],
 [
 880,
-"none"
+"a gather row for reviewed studies the release does not cite (the coordinator; none names it yet)"
 ],
 [
 882,
-"none"
+"a gather row for reviewed studies the release does not cite (the coordinator; none names it yet)"
 ],
 [
 884,
-"none"
+"the owner: ARM-DECODE-SIMD-FIX-REVIEW's question (Arm fast paths in the app routes' price); then the coordinator's gather row or archive on its branch, close"
 ],
 [
 886,
-"the next gather (coordinator)"
+"a gather row (the coordinator; RELEASE-GATHER-14 did not name it, none names it yet)"
 ],
 [
 891,
@@ -595,27 +604,27 @@
 ],
 [
 897,
-"none"
+"a gather row for reviewed studies the release does not cite (the coordinator; none names it yet)"
 ],
 [
 900,
-"none"
+"a gather row for reviewed studies the release does not cite (the coordinator; none names it yet)"
 ],
 [
 907,
-"none"
+"the owner: NATIVE-CHANGE-ON-APPLE-SEND-ERROR-REVIEW's question (a cell that cuts mid-frame); then the coordinator's gather row"
 ],
 [
 925,
-"none"
+"a gather row for reviewed studies the release does not cite (the coordinator; none names it yet)"
 ],
 [
 934,
-"none"
+"the owner: NATIVE-CHANGE-ON-APPLE-SEND-ERROR-REVIEW's question (a cell that cuts mid-frame); then the coordinator's gather row"
 ],
 [
 936,
-"the next gather (coordinator)"
+"a gather row (the coordinator; RELEASE-GATHER-14 did not name it, none names it yet)"
 ],
 [
 937,
@@ -627,7 +636,7 @@
 ],
 [
 945,
-"STUDY-PAGES-GATHER takes docs/native/evidence/reconnect-after-a-loss.md; the native stack's route (owner, D10)"
+"STUDY-PAGES-GATHER left out docs/native/evidence/reconnect-after-a-loss.md (the owner: a row to bring its rows or correct it); the native stack's route (owner, D10)"
 ],
 [
 951,
@@ -639,7 +648,7 @@
 ],
 [
 967,
-"none"
+"a gather row for reviewed studies the release does not cite (the coordinator; none names it yet)"
 ],
 [
 968,
@@ -659,7 +668,7 @@
 ],
 [
 982,
-"none"
+"a gather row for reviewed studies the release does not cite (the coordinator; none names it yet)"
 ],
 [
 993,
@@ -667,7 +676,7 @@
 ],
 [
 998,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 999,
@@ -679,11 +688,11 @@
 ],
 [
 1019,
-"CUBIC-ON-A-DEEP-QUEUE-FIX (queued) and its review"
+"a gather row (the coordinator; none names it yet)"
 ],
 [
 1020,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1021,
@@ -691,15 +700,15 @@
 ],
 [
 1023,
-"SAFARI-PAINT-DOCUMENTED-WAYS-FIX"
+"SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2 (running) and its review"
 ],
 [
 1025,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1026,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1027,
@@ -711,11 +720,11 @@
 ],
 [
 1029,
-"its fix review, then RELEASE-GATHER-14"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1030,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1031,
@@ -723,7 +732,7 @@
 ],
 [
 1032,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1033,
@@ -731,19 +740,19 @@
 ],
 [
 1034,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1035,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1036,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1037,
-"RELEASE-GATHER-14 (queued)"
+"close once 1044 is merged (by hand: 998 alone is into release-v0)"
 ],
 [
 1038,
@@ -755,11 +764,35 @@
 ],
 [
 1041,
-"its fix and review"
+"LIST-UNDER-CUBIC-ON-FIXED-TIP and its review"
 ],
 [
 1042,
 "NATIVE-REDIAL-ASKS-OWED-FIX-REVIEW"
+],
+[
+1043,
+"with 1048, then a gather row (the coordinator; none names it yet)"
+],
+[
+1044,
+"the owner's merge, after 999"
+],
+[
+1045,
+"CUBIC-QUEUE-CAP-BUILD (running), then its run"
+],
+[
+1046,
+"TEST-GAPS-2-REVIEW"
+],
+[
+1047,
+"the owner's merge, after 999"
+],
+[
+1048,
+"OVERTAKEN-DIAL-NO-EFFECTS-REVIEW"
 ]
 ],
 "app": [
