@@ -1,0 +1,15 @@
+2026-12-25, this container. Each mutant applied alone to the tree at abc828a68 / 0ac3e8f5c, the named tests run, the file restored.
+Server: cargo test -p series-server --quiet -- <filter>. Page: node client/transport/downloader.test.mjs.
+
+A2 series_tree.rs of_io `_ => Unreadable` -> `_ => NotFound`        a_bundle_shorter_than_its_header_is_unreadable      killed (series_tree.rs:407)
+A3 format.rs read_layout: the header's read error ignored            a_bundle_shorter_than_its_header_is_unreadable      survived: zero header bytes fail at the magic, the same refusal
+A1 format.rs prefix_len: the `< HEADER_SIZE` check removed           a_bundle_shorter_than_its_header_is_unreadable      survived: the check is dead (read_layout reads a whole header first)
+B1 series_tree.rs of_io `_ => Unreadable` -> `_ => NotFound`        an_open_failing_on_the_disk_is_unreadable_and_the_servers  killed (:419)
+B2 series_tree.rs is_the_servers without Unreadable                  an_open_failing_on_the_disk_is_unreadable_and_the_servers  killed (:419)
+B3 series_tree.rs Busy's reason "server busy" -> "busy"              running_out_of_descriptors_is_busy_and_an_open_series_still_serves  killed (:437)
+C1 read_path.rs settle: the asked frame's failed read as abandoned   a_failed_read_ahead_fails_its_frame_once            killed (read_path.rs:1055)
+D1 server.rs closed_by_peer: `stopped || (gone && closed)` -> `stopped`  a_close_mid_write_ends_the_session_cleanly     killed (server.rs:952)
+D2 link.rs write_frame: a write error swallowed as a stop            a_close_mid_write_ends_the_session_cleanly          survived: a stop and a close end the session the same here
+E1 websocket.rs next_fod: a ping -> bail!                           a_websocket_ping_is_passed_over                     killed (server.rs:1319)
+P1 downloader.js lose: the start's `failed` not posted               decodersThatNeverComeUpFailTheStart                  killed: "the start fails once, with its reason"
+P2 downloader.js failQueued: queued frames not failed                decodersThatNeverComeUpFailTheStart                  killed: "a frame wanted after it fails as having no decoder"

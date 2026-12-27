@@ -26,7 +26,7 @@ let session = null;
  * docs/adr/client-window-depth.md
  */
 let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, askDepth: 4 };
-/** ms, and how many re-dials. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
+/** ms, and the tries of a first dial and of an idle re-dial. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
 // A decode deadline firing `frozenMs` late found this thread stopped (a hidden page): docs/reviews/hidden-page-decode.md
 const deadlines = { stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
 /** A frame lost with its decoder this many times fails by name. docs/ARCHITECTURE.md §The downloader */
@@ -45,11 +45,8 @@ let spawned = 0;
 /** The session's identity: `+1` when one is declared dead, so its callbacks become no-ops. */
 let epoch = 0;
 let resuming = null;
-/** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
-let redials = 0;
-/** Epoch ms of each resume and each recycle, answered in `telemetry`. */
+/** Epoch ms of each resume, answered in `telemetry`. */
 const resumedAt = [];
-const recycledAt = [];
 let stall = null;
 /** Since when this session has owed work, 0 when it owes none; and the silence after it that condemns the session. */
 let owedSince = 0;
@@ -58,8 +55,6 @@ let quietMs = 0;
 let dialMs = 0;
 /** When the last frame's bytes, any frame's, were all here: a frame's wire time starts at its ask or there, the later. */
 let lastByteAt = 0;
-/** The dial of the live session's replacement once one is under way. */
-let recycling = null;
 /** Set by `close`: a dial that opens after it is closed, not adopted. */
 let closed = false;
 
@@ -85,8 +80,6 @@ const ended = new Set();
 /** The series' kept coded frames (client/transport/cache.js), once `start` has opened them; null with no `cfg.cache`. */
 let cache = null;
 let opened = null;
-/** index → bytes: a copy of what went to a decoder, kept once the decode did not fail. */
-const copies = new Map();
 /** Resolved when nothing is owed, queued or decoding: the cache writes to disk then, never during a fill. */
 let quietNow = null;
 /** Under `cfg.keepMs`: the want past its first `decodeFirst` frames, fetched a group a run and kept coded. docs/client/evidence/ask-model.md §12.1 */
@@ -215,7 +208,6 @@ function dispatch(d, index, rec) {
   d.outstanding += 1;
   if (d.outstanding === 1) arm(d);
   d.next = index + 1;
-  if (cache && !cache.has(index)) copies.set(index, rec.bytes.slice());
   d.worker.postMessage(
     { kind: "decode", index, key: isKey(index), bytes: rec.bytes, stamps: rec.stamps },
     [rec.bytes.buffer],
@@ -258,7 +250,7 @@ function record(index, priority, askMs) {
 /** A frame's bytes are here: straight to the consumer, or into the queue for a decoder. */
 function arrived(index, frame) {
   boot.firstIn ??= now();
-  redials = 0;
+  redialledAt = -Infinity;
   wanted.delete(index);
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
@@ -502,7 +494,7 @@ const waitedOn = (index) => {
   return false;
 };
 
-/** A frame waited on stays, owed as an ask, so a resumed or recycled session asks it again. */
+/** A frame waited on stays, owed as an ask, so a resumed session asks it again. */
 function forgetEnded() {
   for (const i of ended) {
     const rec = records.get(i);
@@ -626,7 +618,7 @@ function watch() {
   clearTimeout(stall);
   stall = null;
   if (!cfg.survival || !session) return;
-  if (wanted.size === 0 && owedAsks().length === 0) return void (owedSince = 0);
+  if (!anythingOwed()) return void (owedSince = 0);
   owedSince ||= performance.now();
   const heardAt = session.stats().lastByteAt ?? 0;
   if (heardAt) quietMs = deadlines.stallMs;
@@ -661,6 +653,8 @@ function sessionEnded(s) {
 const owedAsks = () =>
   [...records].filter(([, r]) => r.state === "wire" && r.priority === "ask").map(([i]) => i);
 
+const anythingOwed = () => wanted.size > 0 || owedAsks().length > 0;
+
 const reaskOwed = () => { for (const i of owedAsks()) ask(i, session); };
 
 function retire() {
@@ -669,67 +663,53 @@ function retire() {
   session.close();
 }
 
-/** A session swapped for its replacement at a network change, the replacement dialled while the old one still delivers. */
-async function recycle() {
-  const ep = epoch;
-  const next = await openSession(null).catch(() => null);
-  if (!next || ep !== epoch || resuming || !session) return void next?.close();
-  retire();
-  adopt(next);
-  reaskOwed();
-  issueFill();
-  recycledAt.push(now());
-}
-
-function startRecycle() {
-  recycling ??= recycle().finally(() => { recycling = null; });
-}
-
-/** A new connection type, or `offline`, since the last session was dropped, its re-dial included: its silence is the switch's, not a stalled WebTransport's.
- *  A `change` keeping the type is a new estimate (desktop Chromium has no type): not counted. */
+/** A possible switch since the last session was dropped (a new type, `offline`, `online`, the page back): its silence is the switch's, not WebTransport's. */
 let networkMoved = false;
 
 /** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
 let linkType = navigator.connection?.type;
 
-/** The lab's answers to a network change (`cfg.networkChange`), off unless asked: claude/network-change-theory:docs/transport/evidence/network-change.md §6 */
+/** A new type, not `none`, is a network to dial on; an unknown one (desktop Chromium) only ends a dial's wait. docs/app/evidence/native-gain-android.md §Results */
 function networkChanged() {
   const type = navigator.connection?.type;
+  const moved = type !== linkType && type !== "none";
   if (type !== linkType) networkMoved = true;
-  // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
-  const moved = type === undefined || (type !== linkType && type !== "none");
   linkType = type;
-  if (moved) networkArrived();
-  if (moved && cfg.networkChange === "redial") lost(true, { idle: true });
-  if (moved && cfg.networkChange === "recycle" && session) startRecycle();
+  if (moved || type === undefined) networkArrived();
+  if (moved) lost(true, { idle: true });
   watch();
 }
 
-/** A new session, then exactly what the records still owe: nothing that arrived is asked twice. `idle` dials even when nothing is owed. */
+/** Where the browser names no network (Safari, every iPhone), these events are the only sign of a switch. docs/transport/evidence/websocket-fallback.md §C */
+function mayHaveMoved() {
+  networkMoved = true;
+  watch();
+}
+
+/** When the last re-dial started; none since a frame arrived. */
+let redialledAt = -Infinity;
+
+/** A new session, then exactly what the records still owe (nothing that arrived is asked twice), dialled for until it comes: docs/ARCHITECTURE.md §Re-dial and re-issue. `idle` dials `tries` times even when nothing is owed. */
 async function resume(idle) {
   clearTimeout(stall);
   retire();
   session = null;
   networkMoved = false;
   dialling = null;
-  while (redials < deadlines.tries) {
-    if (closed || (!idle && wanted.size === 0 && owedAsks().length === 0)) return;
-    redials += 1;
-    const dialledAt = performance.now();
+  for (let n = 0; ; n++) {
+    // Re-dials start `redialMs` apart until a frame arrives, a session that opens and dies before one included. docs/transport/evidence/redial-after-a-drop.md §4
+    const wait = deadlines.redialMs - (performance.now() - redialledAt);
+    if (wait > 0) await sleepUnlessNetwork(wait);
+    if (closed || !(anythingOwed() || (idle && n < deadlines.tries))) return;
+    redialledAt = performance.now();
     try {
       await connect();
-      if (idle) redials = 0;
       reaskOwed();
       return void resumedAt.push(now());
     } catch {
-      // Tries start `redialMs` apart: a dial the browser held that long is tried again at once. docs/transport/evidence/redial-after-a-drop.md §4
-      await sleepUnlessNetwork(deadlines.redialMs - (performance.now() - dialledAt));
+      /* the next turn waits out the rest of `redialMs` */
     }
   }
-  redials = 0;
-  const reason = "the session was lost and could not be re-dialled";
-  for (const i of [...wanted]) fail(i, reason, true);
-  for (const [i, rec] of [...records]) if (rec.state === "wire") fail(i, reason, true);
 }
 
 function onDone(d) {
@@ -772,7 +752,7 @@ function replace(d, reason) {
   for (const [index, rec] of records) if (rec.decoder === d) again(index, rec, reason);
 }
 
-/** Its coded bytes went with the decoder: dispatched again from their copy or the cache, else asked of the wire again. */
+/** Its coded bytes went with the decoder: dispatched again from the cache, else asked of the wire again. */
 function again(index, rec, reason) {
   rec.attempts += 1;
   if (rec.attempts >= ATTEMPTS) return fail(index, `${reason} (lost ${rec.attempts} times)`);
@@ -798,9 +778,6 @@ function fromKeyframe(index, reason) {
 const isReference = (index) => records.get(index)?.decoder === null && !isKey(index + 1) && records.has(index + 1);
 
 function bytesAgain(index, rec, reason) {
-  const copy = copies.get(index);
-  copies.delete(index);
-  if (copy) return inHand(index, rec, copy);
   if (cache?.has(index)) return read(index, rec);
   rec.state = "wire";
   toWire(index, rec, reason);
@@ -815,11 +792,9 @@ async function toWire(index, rec, reason) {
   ask(index, s);
 }
 
-/** A copy is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
-function keep({ index, exact }) {
-  const copy = copies.get(index);
-  copies.delete(index);
-  if (copy && (exact === true || exact === "unchecked")) toCache(index, copy, false);
+/** A frame is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
+function keep({ index, exact, bytes }) {
+  if (cache && !cache.has(index) && (exact === true || exact === "unchecked")) toCache(index, bytes.slice(), false);
 }
 
 /** Under keep-ahead, a kept keyframe whose decode failed leaves the cache and is asked of the wire once: ask-model.md §12.1 rule 4. */
@@ -853,7 +828,6 @@ async function askExact(index) {
     const frame = await requestOnce(s, index).catch(again);
     if (!frame) return;
     bytes = frame.bytes;
-    if (cache) copies.set(index, bytes.slice());
   }
   stamps.lastByte = stamps.dispatched = now();
   stamps.wireMs = stamps.lastByte - stamps.ask;
@@ -878,9 +852,10 @@ function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, dige
   };
   worker.onmessageerror = () => replace(d, `a message from decoder ${d.id} could not be read`);
   worker.onmessage = (e) => {
-    if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
+    // The cache's copy is taken before the wire buffer goes back to the ring, where the next frame overwrites it.
+    if (e.data.kind === "done") keep(e.data);
+    if (e.data.bytes) session?.releaseWireBuffer(e.data.bytes.buffer);
     if (e.data.kind === "done") {
-      keep(e.data);
       const rec = records.get(e.data.index);
       if (rec) rec.decoded = true;
       onDone(d);
@@ -894,7 +869,6 @@ function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, dige
     else if (e.data.kind === "failed") {
       // The decoder's chain inside the group is broken, as a stall's flush breaks it: av1-webcodecs.js `STALL_MS`.
       if (!isKey(e.data.index) && !regrouped.has(e.data.index - (e.data.index % groupLength()))) return void replace(d, e.data.reason);
-      copies.delete(e.data.index);
       if (!uncached(e.data.index)) fail(e.data.index, e.data.reason);
       onDone(d);
     }
@@ -1085,12 +1059,12 @@ class DialError extends Error {
   }
 }
 
-// The page's own triggers — visibility, pageshow, freeze/resume — are forwarded by consumer.js.
-addEventListener("online", networkChanged);
-addEventListener("offline", () => {
+// The page's own triggers — visibility, pageshow, freeze/resume — are forwarded by consumer.js as `check`.
+addEventListener("online", () => {
   networkMoved = true;
-  watch();
+  networkChanged();
 });
+addEventListener("offline", mayHaveMoved);
 navigator.connection?.addEventListener?.("change", networkChanged);
 
 onmessage = (e) => (e.data.kind === "link" ? ((consumer = e.data.port).onmessage = command) : command(e));
@@ -1120,8 +1094,8 @@ async function command(e) {
       await live();
       return void serveWant();
     }
-    if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals, owed: [...records.values()].filter((r) => r.state === "wire").length }, mediaReads: session?.stats().mediaReads ?? null, boot: { ...boot }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
+    if (m.kind === "check") return void mayHaveMoved();
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals, owed: [...records.values()].filter((r) => r.state === "wire").length }, mediaReads: session?.stats().mediaReads ?? null, boot: { ...boot }, resumedAt: [...resumedAt] });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {

@@ -140,8 +140,9 @@ matched the encoder's reconstruction; no such digest exists).
   follows the exact frame's paint, and only when that frame's `exact` is `true`; *Lossless check failed · AV1 view shown* in red, the
   optimal-quality frame kept and the reason on the status line, when it is `false`, `unchecked` or the ask failed; the button then asks again;
   *Not ready · lossless asked again when connected* in grey over the last picture, no button, while a slice asked exact waits
-  for its lost exact frame.
-  No button goes back to the view.
+  for its lost exact frame; *AV1 view · no lossless copy to come* in grey, no button, once the pair is refused.
+  No button goes back to the view. A page that does not open says why over the picture, `NOT SHOWN — <reason>`
+  (`screen.js` `refusalMark`), a series the host does not serve by its name; the status line keeps the URL.
 * **Routes**: WebCodecs first for a depth cut; dav1d-WASM only after WebCodecs refused the frame or its probe failed, the
   route in each frame's `info.route` and the refusal in `info.refusal` (§Which decoder, per payload). A 12-bit stored form
   is lossless AV1, refused by name before either decoder (an optimal-quality series is ≤ 10 bits by the owner's rule; the
@@ -455,8 +456,8 @@ lever worth pulling, and a page where three of these cost tens of MB each is not
 **The wire buffer is a ring, not a frame's own.** `connect` sizes it —
 `decoders × perDecoder + 2`, the frames that can be between the wire and a decoder, a size 2, 8 and 16
 were measured against and nothing beat (the `opts.wireBuffers` override was removed on 2026-12-01) — and the session
-hands frames out of it. `decoder.js` transfers `bytes.buffer`
-back in its `done` or `failed` reply and this worker returns it with `session.releaseWireBuffer`,
+hands frames out of it. `decoder.js` transfers `bytes`, the frame's view of its buffer,
+back in its `done` or `failed` reply and this worker returns the buffer with `session.releaseWireBuffer`, after the cache's copy is taken,
 so a fill's peak is the pool rather than the series: **−19.2 MB [−20.9…−16.0] of renderer peak on
 an 87-frame 16-bit fill, 8 of 8 rounds**, −10.8 on the colour set, against a constant 3.1 MB the
 pool retains and no movement in the fill's clock
@@ -488,8 +489,8 @@ that did not decode). Either way the consumer gets `onError({ frameIndex, reason
 a fill frame or a rejected promise for an asked one, so a fill that lost a frame cannot report
 itself complete. A session that **dies** mid-fill is the third way to lose a frame: the transport
 names every index the fill still owed, and — corrected 2026-09-22 — this worker resumes on that
-list rather than failing the run, and fails it only once the re-dials have run out (§A session that
-dies is resumed). Neither check sees a codestream the server truncated *before* framing it; the
+list rather than failing the run, ~~and fails it only once the re-dials have run out~~ and never fails it for the
+re-dials (*changed 2026-12-26*, §A session that dies is resumed). Neither check sees a codestream the server truncated *before* framing it; the
 harness's per-frame `.sha256` is what sees that.
 
 **A frame says whether it is exact.** Given the series' digests — `opts.digests`, the metadata's
@@ -503,8 +504,8 @@ only if that matches, with `info.mismatchOn` naming the route that missed; other
 A frame the downloader could not deliver (a refusal, a decoder that threw, a decoder lost `ATTEMPTS` times) or the
 controller refused (a depth cut's frame at another depth) is **withheld** for the session: the store keeps it out of
 every later want, a step onto it asks nothing, and in its place the canvas is cleared, never the previous slice's
-picture (`view/controller.test.mjs`; RESULTS-BRIEF §8.1). A lost ask (the session gone and its re-dials failed, or a
-command's own re-dial after a closure failed; the downloader's `failed` message marked `lost`) is asked once more first: the view wants it again;
+picture (`view/controller.test.mjs`; RESULTS-BRIEF §8.1). A lost ask (~~the session gone and its re-dials failed, or~~ a
+command's own re-dial after a closure failed, *corrected 2026-12-26*: an owed ask now outlasts the re-dials; the downloader's `failed` message marked `lost`) is asked once more first: the view wants it again;
 lost a second time, it is withheld. The browser side of a withheld frame
 (the painters' null frame, the page's `withheld` handler) has no browser test yet. The words for it on screen are
 the `frame-integrity` decision page's; until then the status line names the failure and the mark and label are blank.
@@ -521,9 +522,11 @@ clock: the last byte the transport delivered. **No byte for `stallMs` while fram
 session is re-dialled, the wait doubling after each re-dial it caused, and exactly what the records
 still owe is issued on the new one — the fill's remainder as a run and any outstanding ask again, with
 nothing that arrived re-fetched and nothing re-decoded. A resume is the same request, so the page's waiters and records stay valid and the only thing it is
-told is when each resume happened, as `telemetry()`'s `resumedAt` (`null`, with `recycledAt` and `arrivals`, once the client has closed). `survival: false` turns it off; an object overrides
-`{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`, where the tries start `redialMs` apart and `tries` counts the re-dials since a
-frame last arrived, so sessions that are accepted and never deliver end in the owed frames named. A dial whose `ready` has not settled by
+told is when each resume happened, as `telemetry()`'s `resumedAt` (`null`, with `arrivals`, once the client has closed). `survival: false` turns it off; an object overrides
+`{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`, where the re-dials start `redialMs` apart until a frame arrives and go on
+while anything is owed, refused or accepted and silent alike; `tries` bounds only a first dial and an idle re-dial (*changed 2026-12-26*:
+~~`tries` counts the re-dials since a frame last arrived, so sessions that are accepted and never deliver end in the owed frames
+named~~, which lost a fill at a Wi-Fi gone silent, [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §Re-dial and re-issue). A dial whose `ready` has not settled by
 `dialMs` is closed and counts as a failed try, the first dial included. Given `transportFile`, the transport file's
 absolute URL (the viewer's), every dial after the first reads it again and dials the URL and hash it names, so an open
 page follows a server restarted on a new certificate ([`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §An open page
@@ -537,8 +540,8 @@ on the session for 15 s, restarted by every byte (the consumer's close deadline 
 act on bytes already in hand). The waiter was the one that could fail an open session's ask outright:
 once three silences had doubled `stallMs` past 15 s, it fired first and the ask failed with re-dials
 left. **It is now silence like the stall's**: both WebTransport clients reject it as `FrameTimeoutError`
-and the downloader resumes the ask on a new session, failing it only when `tries` runs out
-(`downloader.test.mjs`; the contract clause names it; each mutation caught). Measured by the ask-deadline
+and the downloader resumes the ask on a new session, ~~failing it only when `tries` runs out~~ never failing it for the
+re-dials (*changed 2026-12-26*; `downloader.test.mjs`; the contract clause names it; each mutation caught). Measured by the ask-deadline
 measurement on the lossy-link total-time harness ([`lab/av1/delivery/total-time`](../lab/av1/delivery/total-time/README.md),
 queue row ASKDEADLINE): the 10-bit
 volume as HTJ2K, 4 frames filled then 8 asked one at a time, 20 Mbit and `lte-good` clean, 2 % and 5 %
@@ -554,11 +557,9 @@ one path by which a timer failed an ask the transport might still deliver.
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) has the states, the
 reasons and what a cut costs today against built.
 
-**A session can be recycled at a network change** — `networkChange: "recycle"`, the lab's arm, off by default:
-the next session is dialled while the old one still delivers; once it is ready the old one is closed and what the
-records still owe is asked on the new one, exactly as a resume asks it, and the page is told as `telemetry()`'s
-`recycledAt`. The byte budget that also triggered it, `recycleAtBytes`, was retired 2026-12-25
-(`docs/ARCHITECTURE.md` §Recycling before the stall).
+**No session is recycled.** The swap before WebKit's stall went with its byte trigger `recycleAtBytes` on 2026-12-25
+and with its last arm, `networkChange: "recycle"`, on 2026-12-26: a network change now dials as a resume does
+(`docs/transport/evidence/redial-after-a-drop.md` §6, `docs/ARCHITECTURE.md` §Recycling before the stall).
 
 **A frame is transferred, not shared** — the default since 2026-12-03; `pixels: "shared"` is the lab's old arm.
 Each decoder writes a frame into an `ArrayBuffer` and transfers it to the consumer, which holds
@@ -568,7 +569,7 @@ the only reference; the page stays cross-origin isolated either way. It exists t
 **Every decision is held by a test** (2026-10-07). A sweep of 76 mutants over
 `downloader.js` and `consumer.js` — each branch, guard and threshold broken in turn, the node tests
 and both browser rigs run against it — left 32 alive. Each of the 21 that were decisions no test
-reached now has one that fails on its mutant (`dispatch-rig.ts` unless named; the byte budget's left with it 2026-12-25):
+reached now has one that fails on its mutant (`dispatch-rig.ts` unless named; the recycle's two left with it, 2026-12-25 and 2026-12-26):
 
 | decision | test | its mutant |
 | --- | --- | --- |
@@ -577,14 +578,13 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named; th
 | a lost decoder fails the start only when none is left | `aDecoderLostBeforeTheDialDoesNotFailTheStart` | `lose()` reports every loss |
 | a failed ask on a closed session resumes it | `anAskAloneOnAClosedSessionIsReasked` | the ask fails |
 | silence condemns a session owing only an ask | `aSilentSessionOwingAnAskIsRedialled` | only a fill counts |
-| a recycled session is asked the owed asks | `aRecycleAsksOnlyWhatIsOwed` (`downloader.test.mjs`, since 2026-12-25) | only the fill is re-issued |
-| spent re-dials fail the owed asks too | `whenTheRedialsRunOutAnOwedAskIsNamed` | only the fill is named |
-| spent re-dials are given back | `theRedialsAreGivenBackOnceSpent` | the next death fails at once |
+| ~~spent re-dials fail the owed asks too~~ owed frames and an owed ask outlast failing dials, `redialMs` apart (*changed 2026-12-26*) | `whatAFillOwesOutlastsFailingDials`, `anOwedAskOutlastsFailingDials`, `aSessionThatNeverDeliversIsRedialledUntilOneDoes` | the failure after `tries` restored, within a resume and across them; no wait between dials |
+| ~~spent re-dials are given back~~ (*removed 2026-12-26*: no re-dial is spent while anything is owed) | ~~`theRedialsAreGivenBackOnceSpent`~~ | |
 | an option passed as `undefined` keeps its default | `anUndefinedOptionKeepsItsDefault` | survival switched off |
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
-| `telemetry()`'s `resumedAt`, `recycledAt` | `aDeadSessionIsResumedNotReported`, `aChangeRecyclesBeforeClosing` (`downloader.test.mjs`) | never recorded |
+| `telemetry()`'s `resumedAt` | `aDeadSessionIsResumedNotReported` (`downloader.test.mjs`) | never recorded |
 | `groupLength` a whole number ≥ 1; a page not cross-origin isolated starts | `consumer.test.mjs` | not checked; refused |
 
 Four were dead code and are gone: `promote()`'s guard on a frame already asked and its `pump()` (a
@@ -595,7 +595,7 @@ for a reason: the `check` message and the visibility filter only matter when a f
 fire late, which headless Chromium does not do; `close()` removing the page listeners and the two
 `??=` on the closed reason change nothing observable; the wire buffer's release only moves memory
 (the stand-in decoder returns no buffer, and the ring allocates when empty); and recycling's guard
-against a resumption that finished first is a race the fake cannot order.
+against a resumption that finished first was a race the fake cannot order (gone with the recycle, 2026-12-26).
 
 Its self-check (`lab/harness/index.html`) checks each decoded frame of the `decode_c512` series
 against the fixture's `.sha256`; `lab/harness/cell.html` runs a lab cell over any series:
@@ -693,7 +693,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   and the transport file land, and refuses the series by name if, once they land, the file's `wt_url` is not the URL
   it dialled or the metadata is not what the link said; any other link opens as above ([`docs/client/evidence/open-dial-first.md`](../docs/client/evidence/open-dial-first.md)).
 * **Frames.** Decoded frames are kept in memory by index. Behind them the downloader keeps each frame's coded bytes
-  once its decode did not fail (`transport/cache.js`, *built 2026-12-01*,
+  once its decode did not fail, copied from the bytes its decoder hands back, so no copy is on the wait for the picture (`transport/cache.js`, *built 2026-12-01*,
   [`docs/client/evidence/cache-plan.md`](../docs/client/evidence/cache-plan.md) §11): a file a frame in OPFS, their
   XXH3-64 after them, memory where OPFS refuses; a frame it keeps is read and decoded again, never asked of the wire
   again, in this tab or a later one, and a kept copy that fails its XXH3 is dropped and asked once. Its key is the

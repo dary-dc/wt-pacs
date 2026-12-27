@@ -306,3 +306,17 @@ connects to our server on the reader's behalf. Our server only saw the web serve
 fallback readers were one person and let only 16 sessions in at once, across everyone; the gate showed a second reader
 turned away while a first held 16. The web server now passes on each reader's address, and our server counts by that,
 only on the listener where the web server is the one caller. Each reader again gets 16, with 256 in all.
+
+## 2026-12-25: one address bounded only once half of the bound in all is taken
+
+**Change** (by the server line, 2026-12-25; the reason in [`../../WIRE.md`](../../WIRE.md) §How many sessions a server
+admits): the per-address bound applies only once half of `--max-sessions` is open, so an uncrowded server admits any
+number of sessions from one address. **Checked** by server tests only (*not measured*): loopback, one address, the
+`wtransport` and `tungstenite` test clients; 17 sessions from one address admitted at the defaults and the 17th refused
+with 32 places in all, on each carrier; both fail on the parent. A probe or check that wants one address refused now
+also bounds the sessions in all: `probe.cjs` passes `--max-sessions 2`, the viewer check twice its per-address bound,
+so their earlier runs above keep their meaning; neither rerun.
+
+**For the owner, in plain words.** Readers who share one public address, a hospital's or an office's, could open only
+16 pages at once even on an idle server. Now they open as many as they need while the server is under half full; once
+it is half full, each address is held to 16 again, so one site cannot crowd out the rest.

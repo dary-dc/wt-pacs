@@ -1,0 +1,62 @@
+# The server's tests 200 times before and after the rebind, interleaved, on standard runners: docs/transport/evidence/a-test-port-held-on-tcp.md.
+# A push to this row's branch alone; no secret; rows leave as an artifact.
+name: server-test-port-pair
+
+on:
+  push:
+    branches: [claude/server-test-port-pair]
+    paths: [server/src/transport/server.rs, .github/workflows/server-test-port-pair.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-test-port-pair-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUST_VERSION: 1.97.0
+  BEFORE: f238db91127b6114815881c1b19d0dd34ed977b0
+
+jobs:
+  loop:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: after
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BEFORE }}
+          path: before
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: Build both
+        run: |
+          for arm in before after; do (cd $arm && cargo test -p series-server --features lab-levers --no-run --quiet); done
+      - name: 20 runs of each arm, order alternating
+        run: |
+          mkdir -p rows
+          for n in $(seq 1 20); do
+            if [ $(( (n + ${{ matrix.shard }}) % 2 )) -eq 0 ]; then order="before after"; else order="after before"; fi
+            for arm in $order; do
+              s=$(date +%s%N)
+              if (cd $arm && cargo test -p series-server --features lab-levers --quiet) > out.txt 2>&1; then v=green; else v=red; fi
+              ms=$(( ($(date +%s%N) - s) / 1000000 ))
+              printf '%s\t%s\t%s\t%s\t%s\n' "${{ matrix.shard }}" "$n" "$arm" "$v" "$ms" >> rows/runs.tsv
+              grep -E 'panicked at|^test .* FAILED$|Address already in use' out.txt | sed "s/^/${{ matrix.shard }}\t$n\t$arm\t/" >> rows/fails.tsv || true
+            done
+          done
+          touch rows/fails.tsv
+          cut -f3,4 rows/runs.tsv | sort | uniq -c
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rows-${{ matrix.shard }}
+          path: rows/

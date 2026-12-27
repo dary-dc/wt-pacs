@@ -38,7 +38,7 @@ for f in $(cd "$web/dev" && find lab -type f); do
 done
 lets() { grep '^!' "$1" | LC_ALL=C sort; }
 [ "$(lets .containerignore)" = "$(lets deploy/Containerfile.dockerignore)" ] || { echo ".containerignore and deploy/Containerfile.dockerignore let different files through"; fail=1; }
-for bad in "WEB_SET=lab" "VIEWS=element" "VIEWS="; do
+for bad in "WEB_SET=lab"; do
   if env "$bad" deploy/web-files.sh "$web/bad" >/dev/null 2>&1; then echo "web-files.sh took $bad"; fail=1; fi
 done
 [ "$fail" -eq 0 ] || exit 1

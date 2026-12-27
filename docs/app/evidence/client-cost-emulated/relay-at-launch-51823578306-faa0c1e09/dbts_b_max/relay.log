@@ -1,0 +1,26 @@
+1798223473.562 session 1 opened, opening ask {"op":"stream_frames","from":0,"to":8}
+1798223473.640 session 1 from the server: frame 0
+1798223473.647 session 1 to the page: frame 0
+1798223473.777 session 1 from the server: frame 1
+1798223473.786 session 1 to the page: frame 1
+1798223473.791 session 1 from the server: frame 2
+1798223473.799 session 1 to the page: frame 2
+1798223473.811 session 1 from the server: frame 3
+1798223473.813 session 1 to the page: frame 3
+1798223473.816 session 1 from the server: frame 4
+1798223473.828 session 1 from the server: frame 5
+1798223473.847 session 1 from the server: frame 6
+1798223473.855 session 1 from the server: frame 7
+1798223473.857 session 1 from the server: frame 8
+1798223474.014 session 1 to the page: frame 4
+1798223474.197 session 1 to the page: frame 5
+1798223474.304 session 1 to the page: frame 6
+1798223474.406 session 1 to the page: frame 7
+1798223474.479 session 1 to the page: frame 8
+1798223475.787 session 1 from the page: {"op":"request_frame","frame":26}
+1798223475.798 session 1 from the server: frame 26
+1798223475.803 session 1 to the page: frame 26
+1798223476.232 session 1 from the page: {"op":"request_frame","frame":52}
+1798223476.239 session 1 from the server: frame 52
+1798223476.240 session 1 to the page: frame 52
+1798223477.110 session 1 ended: the page closed

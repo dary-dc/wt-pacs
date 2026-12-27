@@ -1,0 +1,16 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=4b70e91e5e5fa9498cf63395d2a7c41a9dc2f02c793aa95e2394e0c93b64548a
+series=demo/dbts_a1.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-25T15:45:10.475902Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-25T15:45:15.724137Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: the cryptographic handshake failed: error 46: 199:TLS handshake failure (ENCRYPTION_HANDSHAKE) 46: certificate unknown. SSLErrorStack:[handshake.cc:289] error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+2026-12-25T15:45:16.251724Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T15:45:16.785530Z  WARN series_server::transport::server: session ended err=incoming session: connection aborted by peer: the cryptographic handshake failed: error 46: 199:TLS handshake failure (ENCRYPTION_HANDSHAKE) 46: certificate unknown. SSLErrorStack:[handshake.cc:289] error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+2026-12-25T15:45:26.029911Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T15:45:41.472959Z  INFO series_server: shutdown signal received

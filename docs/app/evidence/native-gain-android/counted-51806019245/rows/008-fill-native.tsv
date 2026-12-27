@@ -1,0 +1,265 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=703960748479
+1797	fill	0	-	conn=0
+1846	dial	-	-	conn=0 socket=0 src=10.0.2.16@net121
+4878	handshake	-	-	conn=0 1rtt
+10776	first_byte	0	-	-
+30784	half	0	304676	-
+48527	last_byte	0	607240	conn=0 exact=unchecked
+48595	first_byte	1	-	-
+64446	half	1	311843	-
+84064	last_byte	1	607240	conn=0 exact=unchecked
+84154	first_byte	2	-	-
+99632	half	2	303801	-
+115528	first_byte	3	-	-
+115677	last_byte	2	607240	conn=0 exact=unchecked
+131483	half	3	308533	-
+147251	last_byte	3	607240	conn=0 exact=unchecked
+147319	first_byte	4	-	-
+162839	half	4	306165	-
+177010	last_byte	4	607240	conn=0 exact=unchecked
+177023	first_byte	5	-	-
+190996	half	5	305215	-
+207256	first_byte	6	-	-
+207377	last_byte	5	607240	conn=0 exact=unchecked
+220863	half	6	304257	-
+233861	last_byte	6	607240	conn=0 exact=unchecked
+233878	first_byte	7	-	-
+244042	half	7	307581	-
+258803	last_byte	7	607240	conn=0 exact=unchecked
+258850	first_byte	8	-	-
+269705	half	8	350660	-
+285971	last_byte	8	607240	conn=0 exact=unchecked
+285990	first_byte	9	-	-
+302414	switch	-	-	cmd wifi set-wifi-enabled disabled
+308000	half	9	343791	-
+318240	last_byte	9	607240	conn=0 exact=unchecked
+318279	first_byte	10	-	-
+327353	switch_exit	-	-	exit status: 0
+337256	half	10	331307	-
+352378	last_byte	10	607240	conn=0 exact=unchecked
+352409	first_byte	11	-	-
+378380	half	11	417958	-
+389867	last_byte	11	607240	conn=0 exact=unchecked
+389922	first_byte	12	-	-
+402973	netlink	-	-	new_link
+404681	half	12	304630	-
+452855	netlink	-	-	new_link
+467767	netlink	-	-	new_link
+467888	netlink	-	-	del_route
+467889	netlink	-	-	del_route
+467909	netlink	-	-	del_route
+467912	netlink	-	-	del_route
+467913	netlink	-	-	del_route
+467914	netlink	-	-	del_route
+467915	netlink	-	-	del_route
+467929	netlink	-	-	del_route
+467929	netlink	-	-	del_route
+467931	netlink	-	-	del_route
+467931	netlink	-	-	del_route
+467943	netlink	-	-	del_addr
+467957	netlink	-	-	del_addr
+467964	netlink	-	-	del_addr
+541277	netlink	-	-	new_rule
+541307	netlink	-	-	new_rule
+541308	netlink	-	-	new_rule
+541309	netlink	-	-	new_rule
+541309	netlink	-	-	new_rule
+541310	netlink	-	-	new_rule
+542263	netlink	-	-	del_rule
+542296	netlink	-	-	del_rule
+542378	netlink	-	-	del_rule
+542404	netlink	-	-	del_rule
+542416	netlink	-	-	del_rule
+542439	netlink	-	-	del_rule
+542452	netlink	-	-	del_rule
+542686	netlink	-	-	del_rule
+542699	netlink	-	-	del_rule
+542700	netlink	-	-	del_rule
+543189	netlink	-	-	del_rule
+543204	netlink	-	-	del_rule
+543205	netlink	-	-	del_rule
+543206	netlink	-	-	del_rule
+543206	netlink	-	-	del_rule
+543207	netlink	-	-	del_rule
+543208	netlink	-	-	del_rule
+543209	netlink	-	-	del_rule
+553873	netlink	-	-	new_link
+553959	netlink	-	-	new_route
+553960	netlink	-	-	new_route
+554033	netlink	-	-	new_route
+554034	netlink	-	-	new_route
+554535	netlink	-	-	new_route
+554537	netlink	-	-	new_addr
+563854	netlink	-	-	del_addr
+563875	netlink	-	-	del_route
+565572	netlink	-	-	new_rule
+565603	netlink	-	-	new_rule
+565612	netlink	-	-	new_rule
+565796	netlink	-	-	new_rule
+565807	netlink	-	-	new_rule
+565837	netlink	-	-	new_rule
+565846	netlink	-	-	new_rule
+565854	netlink	-	-	new_rule
+567303	netlink	-	-	new_route
+568412	netlink	-	-	new_route
+568441	netlink	-	-	new_route
+568502	netlink	-	-	new_route
+588747	netlink	-	-	new_rule
+588753	netlink	-	-	new_rule
+589558	change	-	-	os src=10.0.2.16@net121->10.0.2.15@net122
+589570	in_flight	-	-	12:375566
+589578	dial	-	-	conn=1 socket=1 src=10.0.2.15@net122
+591154	handshake	-	-	conn=1 1rtt
+593900	first_byte	12	-	-
+609466	netlink	-	-	new_rule
+609474	netlink	-	-	new_rule
+609475	netlink	-	-	new_rule
+609476	netlink	-	-	new_rule
+609477	netlink	-	-	new_rule
+609478	netlink	-	-	new_rule
+609479	netlink	-	-	new_rule
+609480	netlink	-	-	new_rule
+610967	netlink	-	-	del_rule
+610993	netlink	-	-	del_rule
+610994	netlink	-	-	del_rule
+610995	netlink	-	-	del_rule
+610996	netlink	-	-	del_rule
+610997	netlink	-	-	del_rule
+630593	last_byte	12	607240	conn=1 exact=unchecked
+630605	first_byte	13	-	-
+650705	half	13	306524	-
+670915	last_byte	13	607240	conn=1 exact=unchecked
+670932	first_byte	14	-	-
+690653	half	14	304146	-
+735252	last_byte	14	607240	conn=1 exact=unchecked
+735301	first_byte	15	-	-
+761274	half	15	304600	-
+773715	last_byte	15	607240	conn=1 exact=unchecked
+773747	first_byte	16	-	-
+782169	half	16	303640	-
+789851	last_byte	16	607240	conn=1 exact=unchecked
+789887	first_byte	17	-	-
+795248	half	17	308380	-
+797470	first_byte	18	-	-
+797525	last_byte	17	607240	conn=1 exact=unchecked
+800149	half	18	321404	-
+802976	first_byte	20	-	-
+804461	last_byte	18	607240	conn=1 exact=unchecked
+804405	first_byte	19	-	-
+808017	half	19	582580	-
+808392	half	20	317319	-
+808571	first_byte	21	-	-
+811137	last_byte	19	607240	conn=1 exact=unchecked
+811555	first_byte	22	-	-
+811802	last_byte	20	607240	conn=1 exact=unchecked
+816726	half	21	607240	-
+817159	last_byte	21	607240	conn=1 exact=unchecked
+818025	first_byte	24	-	-
+822912	first_byte	23	-	-
+823789	half	22	607240	-
+823842	last_byte	22	607240	conn=1 exact=unchecked
+826948	half	23	491985	-
+829057	first_byte	25	-	-
+830134	last_byte	23	607240	conn=1 exact=unchecked
+830124	half	24	607240	-
+830364	last_byte	24	607240	conn=1 exact=unchecked
+832604	half	25	343006	-
+832764	first_byte	27	-	-
+836904	last_byte	25	607240	conn=1 exact=unchecked
+836795	first_byte	26	-	-
+838478	first_byte	28	-	-
+840333	half	28	423884	-
+841012	half	26	466540	-
+846017	last_byte	26	607240	conn=1 exact=unchecked
+846931	last_byte	27	607240	conn=1 exact=unchecked
+845686	first_byte	31	-	-
+848069	first_byte	30	-	-
+852803	first_byte	33	-	-
+853478	half	30	477056	-
+853529	first_byte	32	-	-
+855110	last_byte	30	607240	conn=1 exact=unchecked
+855242	first_byte	29	-	-
+855342	last_byte	28	607240	conn=1 exact=unchecked
+855994	half	29	607240	-
+857422	last_byte	29	607240	conn=1 exact=unchecked
+862947	first_byte	34	-	-
+864991	half	31	607240	-
+865151	half	33	312927	-
+865490	half	32	607240	-
+865515	last_byte	31	607240	conn=1 exact=unchecked
+865945	last_byte	32	607240	conn=1 exact=unchecked
+866685	first_byte	35	-	-
+870521	half	34	308155	-
+870749	last_byte	33	607240	conn=1 exact=unchecked
+872488	last_byte	34	607240	conn=1 exact=unchecked
+875327	first_byte	36	-	-
+881252	last_byte	35	607240	conn=1 exact=unchecked
+881260	first_byte	37	-	-
+882197	half	36	506056	-
+883726	last_byte	36	607240	conn=1 exact=unchecked
+886199	first_byte	38	-	-
+887946	last_byte	37	607240	conn=1 exact=unchecked
+892032	half	38	362201	-
+895872	last_byte	38	607240	conn=1 exact=unchecked
+896658	last_byte	39	607240	conn=1 exact=unchecked
+896860	first_byte	40	-	-
+901292	last_byte	40	607240	conn=1 exact=unchecked
+901301	first_byte	41	-	-
+905723	first_byte	42	-	-
+906098	half	41	349844	-
+908140	half	42	318304	-
+908167	last_byte	41	607240	conn=1 exact=unchecked
+910186	first_byte	43	-	-
+910247	last_byte	42	607240	conn=1 exact=unchecked
+913040	half	43	306625	-
+914354	first_byte	44	-	-
+916282	last_byte	43	607240	conn=1 exact=unchecked
+916993	half	44	324721	-
+919107	first_byte	45	-	-
+920050	last_byte	44	607240	conn=1 exact=unchecked
+921498	half	45	313028	-
+924951	first_byte	46	-	-
+925121	last_byte	45	607240	conn=1 exact=unchecked
+926525	half	46	359475	-
+928588	first_byte	47	-	-
+928628	last_byte	46	607240	conn=1 exact=unchecked
+931036	half	47	308104	-
+933222	first_byte	48	-	-
+933302	last_byte	47	607240	conn=1 exact=unchecked
+935427	half	48	354546	-
+939511	first_byte	49	-	-
+939811	last_byte	48	607240	conn=1 exact=unchecked
+944187	half	49	494680	-
+945146	first_byte	50	-	-
+945276	last_byte	49	607240	conn=1 exact=unchecked
+947598	half	50	380954	-
+949104	last_byte	50	607240	conn=1 exact=unchecked
+949270	first_byte	51	-	-
+951705	half	51	362173	-
+953681	first_byte	52	-	-
+955457	last_byte	51	607240	conn=1 exact=unchecked
+956383	half	52	366098	-
+958201	first_byte	53	-	-
+958246	last_byte	52	607240	conn=1 exact=unchecked
+960552	half	53	327469	-
+962556	first_byte	54	-	-
+963916	last_byte	53	607240	conn=1 exact=unchecked
+966474	half	54	443396	-
+967139	first_byte	55	-	-
+967380	last_byte	54	607240	conn=1 exact=unchecked
+969520	half	55	327048	-
+971536	first_byte	56	-	-
+971631	last_byte	55	607240	conn=1 exact=unchecked
+973960	half	56	308426	-
+976497	first_byte	57	-	-
+976539	last_byte	56	607240	conn=1 exact=unchecked
+979059	half	57	336497	-
+981080	first_byte	58	-	-
+981150	last_byte	57	607240	conn=1 exact=unchecked
+983589	half	58	336309	-
+985838	last_byte	58	607240	conn=1 exact=unchecked
+985708	first_byte	59	-	-
+989410	half	59	392931	-
+990897	last_byte	59	607240	conn=1 exact=unchecked
+990932	end	-	-	done twice=0 conns=2

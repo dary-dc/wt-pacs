@@ -10,11 +10,13 @@ Run: python3 lab/devices/callback_times_test.py"""
 import json
 import os
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import callback_times as ct  # noqa: E402
+import phone_net  # noqa: E402
 
 T0 = 1797000000000.0
 BOOT_OFFSET_MS = T0 - 50_000
@@ -53,6 +55,46 @@ def watched(at_ms=-1000):
 
 def read(rows):
     return ct.switches(ct.events(rows))
+
+
+FAKE_LOGCAT = """#!/bin/sh
+case "$*" in
+  *logcat*" -T "*) n=$(echo "$*" | sed 's/.* -T \\([0-9]*\\).*/\\1/'); tail -n "$n" "$(dirname "$0")/buffer" ;;
+  *logcat*) cat "$(dirname "$0")/buffer" ;;
+esac
+"""
+
+
+def logged(buffer):
+    """phone_net.py's rows from a fake adb whose logcat holds `buffer`, honouring `-T N` (the last N lines) as logcat does."""
+    with tempfile.TemporaryDirectory() as tmp:
+        adb = Path(tmp) / "adb"
+        adb.write_text(FAKE_LOGCAT)
+        adb.chmod(0o755)
+        (Path(tmp) / "buffer").write_text("".join(r["line"] + "\n" for r in buffer))
+        out = Path(tmp) / "net.jsonl"
+        end = phone_net.start([str(adb)], out, every_s=3600)
+        time.sleep(0.5)
+        end()
+        return [json.loads(l) for l in out.read_text().splitlines()]
+
+
+def app_started_before_the_log():
+    """The app's start, logged before phone_net.py starts, is in its log: the switch after it is watched and valid; with no
+    start row anywhere it stays void; two logs of one buffer read as one, and only logcat's lines, which carry their time."""
+    rows = logged(watched() + [os_switch(0, "101"), app(120, "default.available", net="101", transports="CELLULAR")])
+    switches = read(rows)
+    check(len(switches) == 1 and switches[0]["void"] is None and switches[0]["d_os_s"] == 0.12,
+          f"the app started before the log: its switch valid ({switches})")
+    switches = read(rows + rows)
+    check(len(switches) == 1 and switches[0]["void"] is None, f"two logs of one buffer: one switch, nothing void ({switches})")
+    switches = read(watched() + ip_loss(-150) + [os_switch(0, "101"), app(120, "default.available", net="101", transports="CELLULAR"),
+                                                os_switch(3000, "100"), app(3050, "default.available", net="100", transports="WIFI")]
+                    + ip_loss(5850) + [os_switch(6000, "102"), app(6100, "default.available", net="102", transports="CELLULAR")])
+    check(switches[2].get("wifi_address_gone_s") == -0.15, f"ip's same line under a later timestamp is a second loss, not a repeat ({switches[2]})")
+    switches = read(logged([os_switch(0, "101"), app(120, "default.available", net="101", transports="CELLULAR")]))
+    check(len(switches) == 1 and switches[0]["void"] == "app neither in front nor in its service",
+          f"no start row anywhere: void ({switches})")
 
 
 def main():
@@ -135,6 +177,7 @@ def main():
     check([ct.k_for(x) for x in (0.18, 0.19, 1.09, 1.1)] == [1, 2, 2, None], "k = 1 below 0.19 s, 2 below 1.1 s, none past")
     check(ct.netid("for: x using NetworkAgentInfo{network{104}  handle{9}}") == "104" and ct.netid("for: x using null") is None, "the switch's netId after `using`")
     check(ct.ip_wall_ms("Timestamp: Thu Dec  4 20:50:33 2026 123456 usec") == 1796417433123.456, "ip's padded day read as UTC with its microseconds, whatever this host's zone")
+    app_started_before_the_log()
     sys.exit(1 if failed else 0)
 
 
