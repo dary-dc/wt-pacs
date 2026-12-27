@@ -269,6 +269,9 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | LINKS-LEANEST-FIRST-FIX-REVIEW (appended by LINKS-LEANEST-FIRST-REVIEW, 12-27) | 12-27 15:40 | LINKS-LEANEST-FIRST-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:30 |
 | FEATURES-APPLE-QUIC-MOVES (the app-routes session, 12-27: Apple documents a QUIC connection's move, the study says it does not) | 12-27 15:15 | LINKS-LEANEST-FIRST-REVIEW done | `docs/app/evidence/features-by-theory.md` and the pages that repeat it corrected in place, on `claude/features-apple-quic-moves` from `claude/app-docs-gather`; a draft PR into it | 12-29 21:00 |
 | FEATURES-APPLE-QUIC-MOVES-REVIEW | 12-27 15:15 | FEATURES-APPLE-QUIC-MOVES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:30 |
+| ROUTE-A-PHONE-COST-REVIEW (the app-routes session, 12-27: the S23 answers gap 1 of the app page) | 12-27 16:00 | — | blind review of `claude/page-whole-phone-results` and `docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md`; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
+| ROUTE-A-PHONE-COST-JOINED (the app-routes session, 12-27) | 12-27 16:00 | ROUTE-A-PHONE-COST-REVIEW done, FEATURES-APPLE-QUIC-MOVES-REVIEW done | `docs/app/README.md` gap 1, §Results and the plain words, on `claude/route-a-phone-cost-joined` from `claude/app-docs-gather`; a draft PR into it | 12-29 22:00 |
+| ROUTE-A-PHONE-COST-JOINED-REVIEW | 12-27 16:00 | ROUTE-A-PHONE-COST-JOINED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
@@ -13714,3 +13717,15 @@ Blind, §Reviews: B1 and m1 closed against the findings, each new figure traced 
 ### FEATURES-APPLE-QUIC-MOVES-REVIEW (2026-12-27)
 
 Blind, §Reviews: each of the four sources opened, `git grep` for the old claim over `docs/app`.
+
+### ROUTE-A-PHONE-COST-REVIEW (the app-routes session, 2026-12-27)
+
+Blind, §Reviews. Every median and ratio recomputed from `docs/phone-rows/raw/2026-12-27/route-a-cost/`; the protocol's commit (`1458f17e7`) before the first counted visit, its bounds unchanged from `f5e9c9d84`; the arms proved by the server's log; the dialog step's effect by round (route A's visits after Compose against the others). Say whether a peak read every 2.2 s over a fill of about 2 s can carry the memory bound.
+
+### ROUTE-A-PHONE-COST-JOINED (the app-routes session, 2026-12-27)
+
+*Plan.* Text only. Gap 1 of `docs/app/README.md` ("what does A cost an Android phone") answered from the reviewed record, with its limits beside it: the loopback WebSocket arm, one S23, one series, close Wi-Fi, cold visits, the sampled peak, Compose no whole viewer. The row on the invalid 1.21 and 1.82 ratios points to it. What stays open is named: the arm with shared memory, a long session, a slow link, a phone with less memory. A trial stays in §Results, never the source of a viability word.
+
+### ROUTE-A-PHONE-COST-JOINED-REVIEW (2026-12-27)
+
+Blind, §Reviews: each number traced to the record, no viability word changed by a trial.
