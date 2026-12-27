@@ -15,7 +15,8 @@ with the pair once viewer.js runs […]; it still precedes the dial (~2 round tr
 * `index.html` preloads twelve of `viewer.js`'s modules, not `wasm-glue.js` nor `clock.js`, which `viewer.js` and
   `view.js` import: on an empty cache the graph runs a level after the preloaded modules land.
 * The manifest carries no `Cache-Control` (the deploy's nginx sets `no-cache` on HTML and JSON only), so it is
-  heuristically fresh like the code (`stale-client-code.md`), and the list fetches it with the viewer's code once its
+  heuristically fresh like the code (`stale-client-code.md`; *since 2026-12-27* the image's code and manifest are under
+  its build key, `max-age` ten years, §2026-12-27 there), and the list fetches it with the viewer's code once its
   rows are drawn (`list-preload.md`).
 
 ## 2. Theory (*derived*, before any run)
