@@ -1,0 +1,28 @@
+{
+ "input": 140,
+ "read": 7702739,
+ "w5m": 0,
+ "w1h": 116704,
+ "out": 33435,
+ "requests": 73,
+ "side_requests": 0,
+ "start_load": 44248,
+ "peak_context": 146115,
+ "idle_over_5m": 1,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 3.1434,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-27T19:54:51.820Z",
+ "through": "2026-12-27T20:13:29.630Z",
+ "session_id": "2228ffe1-e2fe-5df6-b965-281614fb5a65",
+ "line": "usage: 73 requests (0 subagent), read 7703k, write 0 5m + 117k 1h, input 140, output 33k, start load 44k, peak context 146k, 0 misses (0 rewritten), 1 waits over 5 min, 0 compactions, ~$3.14 at list price, claude-opus-5-5, through 2026-12-27 20:13 UTC",
+ "branch": "claude/iphone-named-buffer-live",
+ "remote_session": "cse_01BSzJmyoSZuaWqs2wEVCx6T",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
