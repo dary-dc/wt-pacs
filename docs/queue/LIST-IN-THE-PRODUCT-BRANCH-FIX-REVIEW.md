@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 00:14 UTC
-heartbeat: 2026-12-27 00:22 UTC
+heartbeat: 2026-12-27 00:23 UTC
 by: YqHaGbvY
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows; findings in `docs/queue/LIST-
 
 ## Resume
 
+2026-12-27 00:23 UTC: 2026-12-27 00:23 UTC: M3 rows recomputed (per end identical, base vs 83930c241, dial gains &list=default). R1,R2 killed; R3-R8 running. Next: rerun the switch-off trace on 13df05f20d in /tmp/claude-0/trace-tip (trace.py applied, vendor fetched), then findings; LIST-UNDER-CUBIC rerun owed (its amendment): append it.
 2026-12-27 00:22 UTC: 2026-12-27 00:22 UTC: suites rerun at 13df05f20d (series-server 220, lab-levers 245, fod 8, TS client + pin, product_test, downloader, consumer: all pass); page mutants P1-P5 killed, P6 (onList's keep guard) survives (equivalent against this server). Rust mutants R1-R8 running: scratchpad mut/mutants.py. Next: M3 trace rows, LIST-UNDER-CUBIC question, findings.
 2026-12-27 00:16 UTC: 2026-12-27 00:30 UTC: plan pushed (d70cf55341); diff 9efbea46d..13df05f20d read (B1 walk_priority, B2 listOff, M1 list=default). Next: cargo test -p series-server (+lab-levers, fod), node tests, mutants, in worktree /tmp/claude-0/rev at 13df05f20d.
 2026-12-27 00:14 UTC: claimed. Next: the brief.
