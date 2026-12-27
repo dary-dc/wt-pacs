@@ -1,0 +1,5 @@
+baseline: exit 0 | downloader decoder count, timed-out ask, ... der replaced, one that never came up failing its frames: ok
+D1 (1034) a closed session's re-dial skipped: guard 'session && !closed' -> 'session': exit 1 | FAIL ask: a command after a closure re-dials (1 dials) FAIL ask: its frames, failed by its own re-dial, are marked lost ([null]) FAIL want: a command after a closure re-dials (1 dials) 
+D2 (1034) a dial overtaken by a newer epoch adopted: exit 1 | FAIL every session but the one in use is closed: 3 dials, sessions 2,3 are open FAIL the hanging dial's session closed when it landed: sessions 2,3 are open 2 failed 
+D3 (1037) the hang timer armed on the second outstanding frame, not the first: exit 1 | FAIL a hung exact decoder is answered (terminated undefined, made 1) 1 failed 
+D4 (1037) a decoder that never came up not failed: exit 1 | FAIL an exact decoder that never came up: frame 10 answered (made 1) 1 failed 
