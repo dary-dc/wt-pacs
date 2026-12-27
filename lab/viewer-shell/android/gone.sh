@@ -19,7 +19,7 @@ mkdir -p "$OUT/shots"
 adb root >/dev/null && sleep 3 && adb wait-for-device
 source "$HERE/../serve.sh"
 trap 'kill "${SERVED[@]}" 2>/dev/null || true; wait "${SERVED[@]}" 2>/dev/null || true; adb reverse --remove-all || true' EXIT
-LINK=$([[ $LINK == ws ]] && echo ws || echo port) serve "$SBND" "$METADATA" "$OUT/host-$LABEL-$LINK"
+LINK=$([[ $LINK == ws ]] && echo ws || echo port) serve "$SBND" "$METADATA" "$OUT/host-$LABEL-$LINK-$RECOVER"
 for _ in 1 2 3 4 5 6 7 8 9 10; do adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT" && break; sleep 3; done
 mkdir -p "$OUT/drive" && cp "$HERE/../drive.js" "$HERE/../progress.js" "$OUT/drive/"
 (cd "$HERE" && SITE="$SITE" DRIVE="$OUT/drive" $GRADLE assembleDebug)
@@ -43,13 +43,13 @@ app_pid() { adb shell pidof "$PKG" | tr -d '\r' || true; }
 renderers() { adb shell ps -A -o PID,NAME | awk '/sandboxed_process/ {print $1}' | tr '\n' ' ' | sed 's/ $//'; }
 shot() { adb exec-out screencap -p >"$OUT/shots/$LABEL-$LINK-$RECOVER-$1.png" || true; }
 json() { python3 -I -c 'import json, sys; print(json.dumps(sys.argv[1]))' "$1"; }
-start() { adb shell "am start -W $1 -n $PKG/.MainActivity --es page '$PAGE' --es visit gone --es link $LINK --es recover $RECOVER" >/dev/null; }
+start() { adb shell "am start -W ${1:-} -n $PKG/.MainActivity --es page '$PAGE' --es visit gone --es link $LINK --es recover $RECOVER ${2:+--es crash $2}" >/dev/null; }
 
 # One row: what was forced ($2, $3), the processes before and after, and what the shell wrote after.
 row() {
   local round=$1 cause=$2 how=$3 t0=$4 renderers0=$5 app0=$6 result=$7
-  printf '{"system": "android", "runtime": "%s", "link": "%s", "recover": "%s", "round": %s, "cause": "%s", "how": %s, "at": %s, "end": %s, "renderers": {"before": %s, "after": %s}, "app": {"before": %s, "after": %s}, "slice": %s, "result": %s}\n' \
-    "$LABEL" "$LINK" "$RECOVER" "$round" "$cause" "$(json "$how")" "$t0" "$(ms)" "$(json "$renderers0")" "$(json "$(renderers)")" \
+  printf '{"system": "android", "runtime": "%s", "host": "host-%s-%s-%s", "link": "%s", "recover": "%s", "round": %s, "cause": "%s", "how": %s, "at": %s, "end": %s, "renderers": {"before": %s, "after": %s}, "app": {"before": %s, "after": %s}, "slice": %s, "result": %s}\n' \
+    "$LABEL" "$LABEL" "$LINK" "$RECOVER" "$LINK" "$RECOVER" "$round" "$cause" "$(json "$how")" "$t0" "$(ms)" "$(json "$renderers0")" "$(json "$(renderers)")" \
     "$(json "$app0")" "$(json "$(app_pid)")" "$(file slice | grep '^{' || echo null)" "$result" >>"$OUT/gone.jsonl"
   echo "$LABEL $LINK $RECOVER round $round $cause: $(head -c 240 <<<"$result")"
 }
@@ -72,11 +72,8 @@ forced() {
 
 for round in $(seq "$ROUNDS"); do
   adb shell pm clear "$PKG" >/dev/null
-  start -S
-  first=$(wait_for first 240)
-  echo "round $round first: $(head -c 200 <<<"$first")"
-  # In the fill: the first page has just asked a third of the way in.
-  forced "$round" fill "adb shell am start -n $PKG/.MainActivity --es crash 1 >/dev/null"
+  # In the fill: the first page crashed by the shell at its first picture (MainActivity's `crash=first`).
+  forced "$round" fill "start -S first"
   [[ $RECOVER == none ]] && { adb shell am force-stop "$PKG"; continue; }
   # At rest: the fill over and the cache's writes landed (run.sh's LINGER).
   sleep 20

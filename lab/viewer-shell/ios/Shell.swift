@@ -179,6 +179,11 @@ final class Shell: NSObject, WKNavigationDelegate {
     let center = NotificationCenter.default
     center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in self.note("background") }
     center.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in self.note("memory warning") }
+    // The gone visit's low-memory signal: UIKit's own memory warning, sent when `notifyutil` posts this name (lab only, private).
+    CFNotificationCenterAddObserver(
+      CFNotificationCenterGetDarwinNotifyCenter(), nil,
+      { _, _, _, _, _ in DispatchQueue.main.async { _ = UIApplication.shared.perform(Selector(("_performMemoryWarning"))) } },
+      "net.wtpacs.viewershell.memory-warning" as CFString, nil, .deliverImmediately)
     center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
       self.note("active")
       if self.before != nil && !self.asking { self.asking = true; self.after() }

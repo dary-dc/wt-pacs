@@ -49,6 +49,8 @@ class MainActivity : Activity() {
     private var rings = 0
     /** Set while a page asks back the slice the last one showed, so [track] does not store the new page's first. */
     private var restoring = false
+    /** `crash=first`: the first page crashed at its first picture, while it still fills. */
+    private var armed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,6 +84,12 @@ class MainActivity : Activity() {
         webView.webViewClient = Client()
         webView.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                if (armed && m.message().startsWith(PAINTED)) {
+                    armed = false
+                    File(filesDir, "slice.json").writeText(JSONObject().put("kept", m.message().removePrefix(PAINTED).trim().toInt()).toString())
+                    note("crash asked at the first picture")
+                    webView.loadUrl("chrome://crash")
+                }
                 val line = "${m.messageLevel()} ${m.sourceId()}:${m.lineNumber()} ${m.message()}"
                 Log.i("viewer-shell", line)
                 if (console.length() < 50) console.put(line)
@@ -259,6 +267,10 @@ class MainActivity : Activity() {
                 run("first") { b -> write("change", JSONObject().put("page", b)) }
             } else if (visit == "gone") {
                 webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
+                armed = lives == 0 && intent.getStringExtra("crash") == "first"
+                if (armed) webView.evaluateJavascript(
+                    "{ const n = document.getElementById('number'); new MutationObserver(() => { const k = /^(\\d+) \\/ \\d+$/.exec(n.textContent)?.[1];" +
+                        " if (k) console.log('$PAINTED ' + k); }).observe(n, { childList: true, characterData: true, subtree: true }); }", null)
                 val life = lives
                 val k = stored()
                 if (k == null) run("gone") { r -> write("first", JSONObject().put("page", r).put("life", life)) }
@@ -307,6 +319,7 @@ class MainActivity : Activity() {
 
     companion object {
         const val PORT = 47200
+        const val PAINTED = "shell: painted"
         /** Every ring's mapping: a recreated activity's old session may still be writing the last one. */
         private val mappings = mutableListOf<java.nio.ByteBuffer>()
         const val ORIGIN = "http://127.0.0.1:$PORT"

@@ -84,7 +84,7 @@ jobs:
         run: RECOVER=none ROUNDS=1 OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=out lab/viewer-shell/ios/gone.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json iOS-26-2
       - if: always()
         run: |
-          for r in on none; do python3 -I lab/viewer-shell/gone_read.py out/gone.jsonl "out/host-iOS-26-2-$r/relay.log" || true; done
+          python3 -I lab/viewer-shell/gone_read.py out/gone.jsonl || true
           ls ~/Library/Logs/DiagnosticReports | grep -i -E 'WebContent|Shell' > out/crash-reports.txt || true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -106,6 +106,7 @@ jobs:
       IMAGE: system-images;android-36;google_apis;x86_64
       GRADLE_DIST: gradle-8.14.3
       SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
+      NDK_VERSION: 27.1.12297006
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -129,7 +130,8 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$SDK/sdkmanager" --licenses > /dev/null || true
-          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
+          echo "NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$SDK/avdmanager" create avd -n shell -k "$IMAGE" -d pixel_6
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
@@ -143,7 +145,14 @@ jobs:
           rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
           cargo build -q --release -p series-server
           (cd lab && cargo build -q --release -p loopback-relay)
-          bash client/transport/ts/build.sh --product
+          rustup target add x86_64-linux-android
+          BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          (cd lab && CC_x86_64_linux_android="$BIN/x86_64-linux-android26-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
+            CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
+            cargo rustc -q --release -p viewer-shell-carrier --target x86_64-linux-android --crate-type cdylib)
+          LIBS=lab/viewer-shell/android/app/jniLibs/x86_64
+          mkdir -p "$LIBS" && cp target/x86_64-linux-android/release/libviewer_shell_carrier.so "$LIBS/"
+          bash client/transport/ts/build.sh
       - name: Gradle
         run: |
           curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
@@ -185,7 +194,7 @@ jobs:
           LINK=shared OUT=out lab/viewer-shell/android/gone.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
       - if: always()
         run: |
-          python3 -I lab/viewer-shell/gone_read.py out/gone.jsonl out/host-stock-ws/relay.log || true
+          python3 -I lab/viewer-shell/gone_read.py out/gone.jsonl || true
           cp emulator.log out/ 2> /dev/null || true
           timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
           timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true

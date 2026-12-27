@@ -2,7 +2,7 @@
 # The page's process ended, each cause in turn, on one simulator runtime: docs/app/evidence/route-a-process-gone.md.
 #   lab/viewer-shell/ios/gone.sh SERIES.sbnd METADATA.json RUNTIME   as run.sh: macOS with Xcode, the host's side built,
 #   OPENSSL=; RECOVER=none the handler removed. A row a cause to OUT/gone.jsonl; screenshots to OUT/shots/.
-# The simulator's processes are the Mac's own, so the Mac ends them; sudo for memory_pressure.
+# The simulator's processes are the Mac's own, so the Mac ends them.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -58,12 +58,12 @@ pages() { pgrep -f 'simruntime.*com.apple.WebKit.WebContent' | tr '\n' ' ' | sed
 app_pid() { pgrep -f 'Shell.app/Shell' | tr '\n' ' ' | sed 's/ $//' || true; }
 shot() { xcrun simctl io "$DEVICE" screenshot "$OUT/shots/ios-$RUNTIME-$RECOVER-$1.png" >/dev/null 2>&1 || true; }
 json() { python3 -I -c 'import json, sys; print(json.dumps(sys.argv[1]))' "$1"; }
-start() { xcrun simctl launch $1 "$DEVICE" "$BUNDLE" --page "$PAGE" --visit gone --recover "$RECOVER" >/dev/null; }
+start() { xcrun simctl launch ${1:-} "$DEVICE" "$BUNDLE" --page "$PAGE" --visit gone --recover "$RECOVER" >/dev/null; }
 
 row() {
   local round=$1 cause=$2 how=$3 t0=$4 pages0=$5 app0=$6 result=$7
-  printf '{"system": "ios", "runtime": "%s", "link": "ws", "recover": "%s", "round": %s, "cause": "%s", "how": %s, "at": %s, "end": %s, "renderers": {"before": %s, "after": %s}, "app": {"before": %s, "after": %s}, "slice": %s, "result": %s}\n' \
-    "$RUNTIME" "$RECOVER" "$round" "$cause" "$(json "$how")" "$t0" "$(ms)" "$(json "$pages0")" "$(json "$(pages)")" \
+  printf '{"system": "ios", "runtime": "%s", "host": "host-%s-%s", "link": "ws", "recover": "%s", "round": %s, "cause": "%s", "how": %s, "at": %s, "end": %s, "renderers": {"before": %s, "after": %s}, "app": {"before": %s, "after": %s}, "slice": %s, "result": %s}\n' \
+    "$RUNTIME" "$RUNTIME" "$RECOVER" "$RECOVER" "$round" "$cause" "$(json "$how")" "$t0" "$(ms)" "$(json "$pages0")" "$(json "$(pages)")" \
     "$(json "$app0")" "$(json "$(app_pid)")" "$(file slice | grep '^{' || echo null)" "$result" >>"$OUT/gone.jsonl"
   echo "$RUNTIME $RECOVER round $round $cause: $(head -c 240 <<<"$result")"
 }
@@ -87,19 +87,17 @@ for round in $(seq "$ROUNDS"); do
   xcrun simctl uninstall "$DEVICE" "$BUNDLE" || true
   xcrun simctl install "$DEVICE" "$app"
   start --terminate-running-process
-  first=$(wait_for first 240)
-  echo "round $round first: $(head -c 200 <<<"$first")"
-  # In the fill, a crash (SIGSEGV); at rest, a kill (SIGKILL), as jetsam ends a process.
+  # In the fill, a crash (SIGSEGV) once the first picture is kept; at rest, a kill (SIGKILL), as jetsam ends a process.
+  for _ in $(seq 240); do [[ $(file slice) == *'"kept":'[0-9]* ]] && break; sleep 0.5; done
   forced "$round" fill 'kill -SEGV $(pages)'
   [[ $RECOVER == none ]] && { xcrun simctl terminate "$DEVICE" "$BUNDLE" || true; continue; }
   sleep 20
   forced "$round" rest 'kill -KILL $(pages)'
   p0=$(pages) a0=$(app_pid) t0=$(ms)
-  sudo timeout 20 memory_pressure -S -l critical >/dev/null 2>&1 || true
-  sudo timeout 10 memory_pressure -S -l normal >/dev/null 2>&1 || true
   xcrun simctl spawn "$DEVICE" notifyutil -p com.apple.system.lowmemory || true
+  xcrun simctl spawn "$DEVICE" notifyutil -p net.wtpacs.viewershell.memory-warning || true
   sleep 10
-  row "$round" memory "memory_pressure -S -l critical on the Mac; notifyutil -p com.apple.system.lowmemory in the simulator" \
+  row "$round" memory "notifyutil -p com.apple.system.lowmemory; UIKit's memory warning in the app (Shell.swift)" \
     "$t0" "$p0" "$a0" '{"read": "the slice row: the page answering, the events"}'
   xcrun simctl launch "$DEVICE" com.apple.Preferences >/dev/null
   sleep 3
