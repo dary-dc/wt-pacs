@@ -102,7 +102,7 @@ headers then leave its modules fresh for three days), build 2 just made.
 | | the second visit, after build 2 | a third visit, nothing deployed |
 | --- | --- | --- |
 | the key | page 2, module 2, worker 2 | asks for no code |
-| today's headers (`--unkeyed`) | **page 2, module 1, worker 1** | asks for no code |
+| today's headers (`--unkeyed`) | **page 2, module 1, worker 1** | asks for no code, and runs the same mix |
 
 Mutants, each failing it: today's headers (above); the key held across builds (page 2 over modules 1, the kept copy of
 the old build answering); `expires max` dropped (the third visit asks again, build 2 being young).
