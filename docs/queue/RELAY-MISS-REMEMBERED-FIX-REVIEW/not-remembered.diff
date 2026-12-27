@@ -1,0 +1,13 @@
+diff --git a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig b/lab/loopback-relay/src/lib.rs
+index b42bb65457..a15ad9bf2f 100644
+--- a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig
++++ b/lab/loopback-relay/src/lib.rs
+@@ -171,7 +171,7 @@ async fn relay(session: u64, tcp: TcpStream, shared: Arc<Shared>) -> Result<&'st
+                 Ok(Ok(connection)) => return over_quic(session, page, connection, ask).await,
+                 Ok(Err(err)) => note(session, format_args!("QUIC refused: {err}")),
+                 Err(_) => {
+-                    shared.udp_dropped.lock().unwrap().insert(network);
++                    ();
+                     note(
+                         session,
+                         format_args!(

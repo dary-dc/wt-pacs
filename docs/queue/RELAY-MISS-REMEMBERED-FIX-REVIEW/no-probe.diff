@@ -1,0 +1,13 @@
+diff --git a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig b/lab/loopback-relay/src/lib.rs
+index b42bb65457..72cc64ece8 100644
+--- a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig
++++ b/lab/loopback-relay/src/lib.rs
+@@ -182,7 +182,7 @@ async fn relay(session: u64, tcp: TcpStream, shared: Arc<Shared>) -> Result<&'st
+             }
+         }
+         if shared.udp_dropped.lock().unwrap().contains(&network) {
+-            tokio::spawn(probe(session, shared.clone(), network));
++            let _ = probe;
+         }
+         over_websocket(session, page, &shared.upstream, ask).await
+     };

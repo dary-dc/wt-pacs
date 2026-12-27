@@ -1,0 +1,13 @@
+diff --git a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig b/lab/loopback-relay/src/lib.rs
+index b42bb65457..9713b18d64 100644
+--- a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig
++++ b/lab/loopback-relay/src/lib.rs
+@@ -205,7 +205,7 @@ async fn probe(session: u64, shared: Arc<Shared>, network: u64) {
+     };
+     if let Ok(Ok(connection)) = tokio::time::timeout(QUIC_DEADLINE, connecting).await {
+         connection.close(0u32.into(), b"probe");
+-        shared.udp_dropped.lock().unwrap().remove(&network);
++        ();
+         note(
+             session,
+             format_args!("QUIC answered beside it: network {network} forgotten"),

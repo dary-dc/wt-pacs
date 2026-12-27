@@ -1,0 +1,12 @@
+diff --git a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig b/lab/loopback-relay/src/lib.rs
+index b42bb65457..90a7391b00 100644
+--- a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig
++++ b/lab/loopback-relay/src/lib.rs
+@@ -200,6 +200,7 @@ fn dial(shared: &Shared) -> Result<quinn::Connecting> {
+ 
+ /// One QUIC dial beside a session over TCP on a network the memory holds, as the browser's: docs/app/evidence/page-whole-android.md.
+ async fn probe(session: u64, shared: Arc<Shared>, network: u64) {
++    shared.udp_dropped.lock().unwrap().remove(&network);
+     let Ok(connecting) = dial(&shared) else {
+         return;
+     };

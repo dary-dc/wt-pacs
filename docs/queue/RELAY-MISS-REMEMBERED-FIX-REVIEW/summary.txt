@@ -1,0 +1,8 @@
+2026-12-27, this cloud container (4 CPUs), loopback; relay_checks.sh as on 5392578a8; one run per arm; fixed-loaded: 4 busy loops beside it.
+fixed-1: exit 0 failed: 
+parent: exit 1 failed: slow-handshake-next-over-quic 
+miss-only: exit 1 failed: udp-passed-back-to-quic 
+forget-unanswered: exit 1 failed: udp-dropped-2 udp-dropped-3 udp-dropped-asked-once 
+no-probe: exit 1 failed: udp-passed-back-to-quic slow-handshake-next-over-quic 
+no-forget: exit 1 failed: udp-passed-back-to-quic slow-handshake-next-over-quic 
+not-remembered: exit 1 failed: udp-dropped-2 udp-dropped-3 udp-dropped-asked-once 

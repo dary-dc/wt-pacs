@@ -1,0 +1,22 @@
+diff --git a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig b/lab/loopback-relay/src/lib.rs
+index b42bb65457..452d6c7090 100644
+--- a/tmp/wt-ledger/docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/lib.rs.orig
++++ b/lab/loopback-relay/src/lib.rs
+@@ -172,6 +172,7 @@ async fn relay(session: u64, tcp: TcpStream, shared: Arc<Shared>) -> Result<&'st
+                 Ok(Err(err)) => note(session, format_args!("QUIC refused: {err}")),
+                 Err(_) => {
+                     shared.udp_dropped.lock().unwrap().insert(network);
++                    tokio::spawn(probe(session, shared.clone(), network));
+                     note(
+                         session,
+                         format_args!(
+@@ -181,9 +182,6 @@ async fn relay(session: u64, tcp: TcpStream, shared: Arc<Shared>) -> Result<&'st
+                 }
+             }
+         }
+-        if shared.udp_dropped.lock().unwrap().contains(&network) {
+-            tokio::spawn(probe(session, shared.clone(), network));
+-        }
+         over_websocket(session, page, &shared.upstream, ask).await
+     };
+     tokio::select! {
