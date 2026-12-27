@@ -243,10 +243,9 @@ size sets it was not separated. *Not measured:* any phone's GPU; local headless 
 is exact at the same geometry, and the iOS simulator is exact.
 
 *Action.* The place pass depends on the GPU's filtering precision where the contract (`client/paint/README.md`) and
-the reference compute bilinear in exact arithmetic. The fix row ANDROID-PAINT-PLACE-FIX (`docs/queue-measure-2026-12-22.md`)
-takes the filter out of the GPU's hands: the place pass fetches the four texels with `texelFetch` and weighs them by the
-reference's own formula from `gl_FragCoord`, so 1:1 is exact on any GPU, with its mutant and the 12 fill visits at
-`worst` 0. Misses: one of the three `paint` visits of run 52056130390 timed out before its page loaded; run 52053596982's
+the reference compute bilinear in exact arithmetic. The fix takes the filter out of the GPU's hands: the place pass
+fetches the four texels with `texelFetch` and weighs them by the reference's own formula from `gl_FragCoord`, with its
+mutant and 12 fill visits; measured below (§The place pass's fix). Misses: one of the three `paint` visits of run 52056130390 timed out before its page loaded; run 52053596982's
 three probe visits (before the geometry was added) agree with the rest. Raw rows: `lab/page-whole/rows/paint-52053596982/`,
 `lab/page-whole/rows/paint-52056130390/`.
 
@@ -270,6 +269,47 @@ used); the paint module on the demo-sized frame `worst` 0. *Refuted by* any fix 
 Local checks before the run (*measured*, this container's headless Chromium, SwiftShader over Vulkan): `check.mjs`
 every exact cell 0 at DPR 1 and 2, every fractional cell at most 1 (was up to 5); the mutant dropping the weights'
 half-texel offset caught by 69 exact cells; the probe's `FETCH` rows 0 wrong, and under that mutant every pixel wrong.
+
+### Results (measured, run 52063176083 at `47e0e42038`, 2026-12-27)
+
+All 21 visits ran, none missed, in the pre-registered order. Same emulator image, WebView 133.0.6943.137, renderer and
+canvas as above (`device.txt` in the rows).
+
+| what | the fix | the parent's paint (`250603db18`) |
+| --- | --- | --- |
+| the fill's read-backs, `worst` | **0 in 48 of 48** (12 visits × 4) | 1 in 24 of 24 (6 visits × 4) |
+| the probe's place rows at the fill's geometry, 1142 × 1785 at −30, 244 in 1082 × 2273 | `FETCH` 0 of 1 931 370 wrong, 3 of 3 visits | (`LINEAR` 172 254 wrong, `NEAREST` 0, the GPU unchanged) |
+| the probe's place rows at the three small geometries | `FETCH` 0 wrong, 3 of 3 | |
+| the paint module, 12-bit noise of that size at 1:1, `worst` | 0 of 9 837 544 values, 3 of 3 | 6 (run 52056130390) |
+| the suite's fractional cells through the painter, largest `worst` | 1 | 5 (run 52056130390) |
+
+The four `pan` cells stay at `worst` 1 on both: their pan is 7.875 device pixels at DPR 2.625, a fractional cell there,
+not a whole one. *Local, this container's headless Chromium (SwiftShader over Vulkan):* `client/paint/check.mjs` every
+exact cell 0 at DPR 1 and 2, every fractional cell at most 1 (was up to 5); the mutant dropping the weights' half-texel
+offset caught by 69 exact cells, and under it the probe's `FETCH` rows wrong at every pixel.
+
+*Cost (measured, the same container, interleaved: 4 runs of `check.mjs bench --rounds 10` each, seeded order, the
+parent from a work tree at `250603db18`).* The worker's median ms per paint, the range of the four runs' medians:
+
+| bench case | the fix | the parent |
+| --- | --- | --- |
+| 512² new frame | 5.74–6.12 | 5.34–5.58 |
+| 512² window change | 5.21–5.73 | 4.68–4.97 |
+| 4096 × 3072 new frame | 110.1–115.6 | 109.5–112.6 |
+| 4096 × 3072 window change | 99.9–103.8 | 99.7–101.3 |
+
+On this software renderer the fix costs about 0.5 ms a paint at 512², past the spread of either arm's medians; at
+4096 × 3072 the window pass dominates and the arms overlap. SwiftShader runs the shader on the CPU, so four fetches and
+the weights cost there what a GPU's texture unit would do for one filtered read (*theory*); no GPU's time was measured.
+
+*Verdict (measured, this emulator).* The place pass's own weights make the viewer's paint equal its reference at 1:1 on
+a GPU whose filter coordinate is coarse: the fill exact 48 of 48 where the parent's paint is one level off 24 of 24,
+interleaved on one runner. *Scope:* one API 36 x86_64 emulator's GL translator and this container's SwiftShader;
+*not measured:* any phone's GPU, and any time on a GPU. The second option (`NEAREST` at a whole scale and offset) was
+not built: the rule on fixes allows it only if the first is slower by more than the bench's noise, which it is here by
+about 0.5 ms at 512² on a software renderer, and it would leave every fractional view to the GPU's filter, which on this
+emulator is 5 levels off at a fractional pan. Raw rows: `lab/page-whole/rows/place-52063176083/`,
+`lab/page-whole/rows/place-bench-20261227/`.
 
 ## Verdict, with its scope
 
@@ -309,3 +349,9 @@ Two things were wrong and are dealt with. A connection left quiet for 30 seconds
 new connection. A first fix made the inside of the app notice the lost connection at once, so nothing is asked into a
 dead line; it did not make that wait shorter, because the wait is the new connection itself. Making it shorter needs
 the connection ready before the reader asks, which is the next fix. Nothing ran on a real phone: the S23 is next.
+
+On the emulator the picture was one grey level off in places. The cause was the graphics chip's own smoothing, which
+on that emulator mixes in a little of the neighbouring dot even where it should not. The viewer now does that
+smoothing itself, by the same sum our reference uses, and the emulator's picture is now exact every time (48 of 48
+checks), where the old way was off in 24 of 24. It costs about half a millisecond a picture in a software renderer; on
+a real phone's graphics chip it should cost about nothing, but that is not measured yet.
