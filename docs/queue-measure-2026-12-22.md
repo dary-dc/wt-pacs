@@ -52,6 +52,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ANDROID-PAINT-ONE-LEVEL-CAUSE (appended by REACT-NATIVE-SHELL-TRIAL-REVIEW, 12-27: the viewer in Android's WebView on the emulator paints one level from its CPU reference, every read-back, both shells) | 12-27 00:50 | — | a cause section in `page-whole-android.md`, `client/` if the cause is there, on `claude/android-paint-level` from `claude/page-whole-iphone`, a draft PR into it | 12-29 20:00 |
 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-4-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3-REVIEW, 12-27) | 12-27 02:50 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-4 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | VALDI-TRIAL-REVIEW | 12-27 00:00 | VALDI-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
+| VALDI-TRIAL-FIX (appended by VALDI-TRIAL-REVIEW, 12-27: M1; m1 to m6) | 12-27 04:20 | — | `claude/valdi-trial`; PR 1040 updated | 12-29 12:00 |
+| VALDI-TRIAL-FIX-REVIEW | 12-27 04:20 | VALDI-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-REVIEW | 12-27 03:00 | FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
 | RELAY-BYTES-BALANCE (appended by FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE, 12-27: the relay's delivered bytes leave no room for the ~1 850 packets it says it dropped) | 12-27 04:00 | — | a cause section in `docs/queue/RELAY-BYTES-BALANCE/page.md`; `lab/` fixed on `claude/relay-bytes-balance` from `claude/first-flight-pause-short-queue`, a draft PR into it | 12-29 23:00 |
 | RELAY-BYTES-BALANCE-REVIEW | 12-27 04:00 | RELAY-BYTES-BALANCE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
@@ -10413,6 +10415,14 @@ As §Reviews; also open twenty cells of "our Rust has it" in `client/native`, an
 ### VALDI-TRIAL-REVIEW
 
 As §Reviews; also look for the picture drawn by a copy rather than by our surface.
+
+### VALDI-TRIAL-FIX (appended by VALDI-TRIAL-REVIEW, 2026-12-27: M1; m1 to m6)
+
+*Plan.* From `docs/queue/VALDI-TRIAL-REVIEW/findings.md`. Decided: the trial's verdict and its numbers stand (recomputed by the review); text and one dead file only, no new run. On `claude/valdi-trial`, simplest first: (1) M1: `docs/app/evidence/routes-wide-search.md` §7 item 4 corrected in place as `docs/adr/disk-access.md` §2 does (the claim; what refuted it, run 52011607670's minifier errors on `client/view/store.js`; the corrected claim, CommonJS and lowered to ES2019), its trial paragraph and §Fixtures and limits marked run with a link to `valdi-trial.md` and Valdi main for `valdi_rust_module`; `routes-by-channel.md` l. 46 and l. 176 to the trial's result, one clause each. (2) m3: delete `lab/valdi-app/modules/valdi_trial/src/store.js`. (3) m1, m4, m5 in the page and the line doc (the amendment's real time and what no run had returned; *theory* on the `viewFactory` sentences; 44 to 86 min and PR 1040). (4) m2: the simpler of the two the finding names: the planner's app writes its line to its files and `ios/planner.sh` reads it from `simctl get_app_container`, checked by the next CI run going green on iOS; else the page says why the step is red. (5) m6: `verdict.mjs` picks the kept paint on the latest surface (the attach number in the file name), its old and new output identical on the committed rows. Ruled out: any change to the verdict or a rerun beyond (4)'s one. Checked by: each quote re-read; `scripts/gate.sh` (CI's gate did not run, §Rules of this file); the line-doc size step on the branch merged onto `claude/valdi-our-view` in a scratch tree; the line doc updated.
+
+### VALDI-TRIAL-FIX-REVIEW
+
+As §Reviews: M1 and m1 to m6 closed, nothing else changed.
 
 ### UNDER-PAGE-PHONE-KIT (the app-routes session, 2026-12-25)
 
