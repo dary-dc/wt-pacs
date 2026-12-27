@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 00:32 UTC
-heartbeat: 2026-12-27 00:42 UTC
+heartbeat: 2026-12-27 00:46 UTC
 by: 1MFWdwwH
-outputs: (none yet)
+outputs: docs/queue/OPEN-PRS-AFTER-GATHER-13/table.md on claude/work-ledger; STUDY-PAGES-GATHER appended
 
 ## Plan
 
@@ -23,3 +23,12 @@ Checked by: the ancestry and content tests re-runnable from scripts in `docs/que
 2026-12-27 00:32 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-27. `docs/queue/OPEN-PRS-AFTER-GATHER-13/table.md` (this branch): the 400 PRs open at 00:35 UTC, one line each, and three lists ready to paste.
+Method (measured by git, this container): each head against gather 13 (`f85ee6319`, PR 999) and `claude/release-v0` `2c2fc1849`, ancestry first, else the share of its own added lines found in gather 13's file (`cmp.py`, `cmp.json`). The 272 verdicts of OPEN-PRS-NOTHING-LOST-1 to -3 carried unless the ancestry changed (the app stack, 707 to 870, reached the release via 877; 694's replacement 861 is merged); the 157 opened or updated since, judged from their status files (`verdicts.py`). Limits: a text match; `docs/queue/`, `docs/lines/` left out; reviews taken from Results, not re-read.
+Close now: 160. Close once 999 is merged: 45 (950 and 955 by hand: they are into `claude/controllers-by-spec`; the rest GitHub marks merged). Keep: 138, each with its next step and owner. The app's PRs: 57, listed for the app routes session, not judged.
+Waiting on queued rows: RELEASE-GATHER-14 (998, 1020, 1025, 1026, 1029, 1030, 1032, 1034 to 1037); the deploy (1021, 1028, 959); the list (1039, 1041 and seven studies); 1019 and 1042 on their fix or review.
+Forgotten, no reader gain: 936 (ask-order tests, ready), 886 (a lab test, ready); named for the next gather, no row.
+Appended: STUDY-PAGES-GATHER and its review, for fifteen reviewed study pages the release cites but holds only on branches, the phone decode pages (397) first.
+Closed, deleted, merged nothing.
+For the owner: once you merge 999, 45 more PRs are finished business, and 160 can be closed today because their work is already in the release or was replaced or dropped. What stays open is either queued for the next batch, waiting on a choice of yours already on record, or a study kept for reference. Two small reviewed pieces were in no batch; neither changes what a reader sees. Fifteen study pages the release's own documents point at still live only on branches; a docs-only row now copies them in.
