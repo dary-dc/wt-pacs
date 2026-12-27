@@ -4,6 +4,23 @@ heartbeat: 2026-12-27 19:50 UTC
 by: Pah8PrjW
 outputs: (none yet)
 
+## Plan
+
+Decided: whether iOS 27's named buffer is the iPhone's link in route A (`iphone-memory-doors.md` §The named buffer as a link).
+Simplest form: one ring of page-aligned 1 MiB slots (the 7626 tag shares only page-aligned spans, LIVE-REVIEW B1), mapped
+twice by the shell, the read-only view added once as `ring`. The shell's carrier (Swift, standing in for our Rust: it
+relays the loopback relay's messages as the scheme carrier does) writes each media message into free slots, splitting
+one larger than a slot, and tells the page by `callAsyncJavaScript` (dial, slot, length: numbers only); a script the
+shell injects reads the slot on the main thread into an `ArrayBuffer`, transfers it to our worker on the port link's
+own protocol, then answers so the slot is free. A full ring stops the carrier's `receive`. So `app-session.ts` needs no
+change: the page sees `port:` with no shared memory, as Android's messages link. iOS 26: no `addBuffer`, the shell picks
+the scheme. Arms, interleaved by seed on one iOS 27.2 simulator (xcode-27 runner): buffer, scheme, loopback ws.
+Checks: the viewer check with the sawtooth trace (a fill and a scroll, exact by digest) per arm; a slow page (answers
+delayed) on a 4-slot ring: still exact, the shell's count of full-ring waits over 0, no slot written while owed; the
+mutant (a slot freed at its notice, not its answer) with the slow page must fail the digest; the load visit per arm
+(main-thread gaps a MiB, step paints during the fill). Proof of what carried the bytes: the shell's counters by carrier.
+Protocol page `docs/app/evidence/iphone-named-buffer-link.md` pushed before the counted run. Behaviour; ratios in one job.
+
 ## Resume
 
 2026-12-27 19:50 UTC: claimed. Next: the brief.
