@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:28 UTC
-heartbeat: 2026-12-27 00:55 UTC
+heartbeat: 2026-12-27 01:05 UTC
 by: BEpFhoBg
 outputs: claude/test-gaps-2 f85ee6319
 
 ## Resume
 
+2026-12-27 01:05 UTC: stage 1 at 42/52 in /tmp/wt-ledger rows.tsv; resumable: python3 docs/queue/TEST-GAPS-2/mutate.py /tmp/wt-tg2
 2026-12-27 00:55 UTC: stage 1 at 27/52 in /tmp/wt-ledger rows.tsv; resumable: python3 docs/queue/TEST-GAPS-2/mutate.py /tmp/wt-tg2
 2026-12-27 00:45 UTC: stage 1 running in /tmp/wt-ledger (rows.tsv, resumable: python3 docs/queue/TEST-GAPS-2/mutate.py /tmp/wt-tg2)
 2026-12-27 00:33 UTC: page and 52 mutants pushed (ledger c9000bb3e); stage 1 running: python3 docs/queue/TEST-GAPS-2/mutate.py /tmp/wt-tg2 from /tmp/wt-ledger (resumes from rows.tsv)
