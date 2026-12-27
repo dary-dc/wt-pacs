@@ -57,7 +57,7 @@ def main():
             loss = d and sign * statistics.median(d) > floor and worse >= 4
             cells.append(f"{statistics.median(d):+.0f} ({worse}/{len(d)}){' **loss**' if loss else ''}" if d else "—")
         print(f"| {cell} | {read} | " + " | ".join(med[a] for a in arms) + " | " + " | ".join(cells) + " |")
-    print("\n| cell | arm | not exact | errors shown | bytes sent ÷ needed (median) | dials (median) | packets overflowed (median) |\n|---|---|---|---|---|---|---|")
+    print("\n| cell | arm | not exact | errors shown | bytes delivered ÷ needed (median) | bytes sent ÷ needed (median) | dials (median) | packets overflowed (median) |\n|---|---|---|---|---|---|---|---|")
     for cell in CELLS:
         for arm in arms:
             rs = [r for r in counted if r["cell"] == cell and r["arm"] == arm]
@@ -65,9 +65,11 @@ def main():
                 continue
             inexact = sum((r.get("end", {}).get("inexact") or 0) for r in rs)
             errs = sorted({e for r in rs for e in r.get("end", {}).get("errors", []) + ([r["error"]] if r.get("error") else [])})
-            spn = [r["sentPerNeeded"] for r in rs if r.get("sentPerNeeded")]
+            # A row before `s2cBytes` holds delivered bytes under `sentPerNeeded`: docs/queue/RELAY-BYTES-BALANCE/page.md.
+            dpn = [r.get("deliveredPerNeeded", r.get("sentPerNeeded")) for r in rs if r.get("deliveredPerNeeded", r.get("sentPerNeeded"))]
+            spn = [r["sentPerNeeded"] for r in rs if "s2cBytes" in r and r.get("sentPerNeeded")]
             print(f"| {cell} | {arm} | {inexact} | {'; '.join(e[:80] for e in errs) or '—'} | "
-                  f"{statistics.median(spn):.2f} | {statistics.median(r.get('dials', 0) for r in rs):.0f} | "
+                  f"{statistics.median(dpn):.2f} | {f'{statistics.median(spn):.2f}' if spn else '—'} | {statistics.median(r.get('dials', 0) for r in rs):.0f} | "
                   f"{statistics.median((r.get('s2c') or [0, 0, 0])[2] for r in rs):.0f} |")
 
 
