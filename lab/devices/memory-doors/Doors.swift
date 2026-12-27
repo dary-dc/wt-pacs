@@ -39,11 +39,10 @@ func writeRow(_ row: [String: Any]) {
   writeLine(String(data: try! JSONSerialization.data(withJSONObject: all, options: [.sortedKeys]), encoding: .utf8)!)
 }
 
-/// Where the app's start got to, before any web view: a row, and a line on the launch's stdout.
+/// Where the app's start got to, before any web view: a row, and a line in the simulator's log.
 func reached(_ stage: String) {
+  NSLog("doors: %@", stage)
   writeRow(["door": "launch", "stage": stage])
-  print("doors: \(stage)")
-  fflush(stdout)
 }
 
 func writeLine(_ line: String) {

@@ -80,6 +80,22 @@ run only, not a blind one.
 * **Counted**: the `macos-26` job of the first run at or after this amendment's commit; reported beside 51865418978
   and 51880252198.
 
+**Amendment, 2026-12-27 (iOS 27), pushed before the run it governs, by the session that runs it** (so not blind). The app
+is unchanged but for its `launch` and `scene` marks going to the simulator's log (`NSLog`) instead of stdout; the
+harness takes what ran an app's web view on the iOS 27.2 simulator (`ios-paint-steps.yml`, run 51822029491 on
+`claude/engine-fixes-for-the-app`): the newest Xcode, iOS 27.2, an iPhone 16, `simctl launch` without `--stdout` and
+`--stderr`, three tries; on a miss, the simulator's log of the app and WebKit. One runtime, so its mutants run there.
+`.github/workflows/iphone-named-buffer-live.yml`, at most three jobs.
+
+* **Step 3** gains two arms in the same seeded rounds: `scheme` (1 MiB `fetch`ed from the app's scheme into an
+  `ArrayBuffer`, 16 times as one interval, as the yardstick) and `bufferLive16` (the live mapping's `asUTF16String`,
+  through each 16-bit converter).
+* **P7** (*theory*). The scheme arm costs less a MiB than the named buffer's string through its fastest exact converter
+  (one copy across processes and one into the page against a load and a store a 16-bit unit, *LSP*). Refuted by: the
+  buffer's fastest exact arm under the scheme's in the median of the rounds.
+* **Counted:** the first job at or after this amendment's commit whose iOS 27 rows reach `done`; P1 and P2 read from
+  its `named-buffer` and `worker` rows.
+
 ## Results (*measured*, behaviour; times only between arms of one app on one runner)
 
 **Runs.** Setup runs, each listed with its rows under [`iphone-memory-doors/runs/`](iphone-memory-doors/runs/):

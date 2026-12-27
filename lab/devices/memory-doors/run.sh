@@ -5,6 +5,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="${OUT:-$HERE/out}"
 ROUNDS="${ROUNDS:-5}"
+DEVICE="${DEVICE:-iPhone 17}"
 SEED=20261225
 BUNDLE=net.wtpacs.memorydoors
 APP="$OUT/build/Doors.app"
@@ -39,14 +40,19 @@ visit() {
   data="$(limit 60 xcrun simctl get_app_container "$device" "$BUNDLE" data)/Documents"
   rm -f "$data/done" "$data/rows.jsonl"
   say "$runtime ${mutant:-counted}: launch, the app's data at ${data#"$HOME"}"
-  limit 300 xcrun simctl launch --terminate-running-process --stdout="$OUT/$runtime-$mutant-stdout.txt" \
-    --stderr="$OUT/$runtime-$mutant-stderr.txt" "$device" "$BUNDLE" \
-    --runtime "$runtime" --rounds "$rounds" --seed "$SEED" --mutant "$mutant" >/dev/null || say "launch exited $?"
+  for _ in 1 2 3; do
+    limit 300 xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" \
+      --runtime "$runtime" --rounds "$rounds" --seed "$SEED" --mutant "$mutant" >/dev/null && break
+    say "launch exited $?"
+    sleep 10
+  done
   for _ in $(seq "${WAIT_S:-300}"); do [[ -e $data/done ]] && break; sleep 1; done
   [[ -e $data/done ]] || {
     echo "{\"door\":\"timeout\",\"runtime\":\"$runtime\",\"mutant\":\"$mutant\"}" >>"$OUT/rows.jsonl"
     limit 60 xcrun simctl io "$device" screenshot "$OUT/$runtime-$mutant-timeout.png" >/dev/null 2>&1 || true
     cp ~/Library/Logs/DiagnosticReports/Doors* "$OUT/" 2>/dev/null || say "no crash report"
+    limit 180 xcrun simctl spawn "$device" log show --last 20m --style compact \
+      --predicate 'process == "Doors" OR subsystem == "com.apple.WebKit"' >"$OUT/$runtime-$mutant-log.txt" 2>&1 || true
   }
   cat "$data/rows.jsonl" >>"$OUT/rows.jsonl" 2>/dev/null || true
   say "$runtime ${mutant:-counted}: $(wc -l <"$data/rows.jsonl" 2>/dev/null || echo 0) rows"
@@ -54,7 +60,11 @@ visit() {
 
 for runtime in "$@"; do
   say "$runtime: create, boot, install"
-  d=$(limit 120 xcrun simctl create "doors-$runtime" "iPhone 17" "com.apple.CoreSimulator.SimRuntime.$runtime")
+  d=$(limit 120 xcrun simctl create "doors-$runtime" "$DEVICE" "com.apple.CoreSimulator.SimRuntime.$runtime")
+  root=$(xcrun simctl list runtimes -j | python3 -I -c 'import json, sys
+print(next(x["runtimeRoot"] for x in json.load(sys.stdin)["runtimes"] if x["identifier"].endswith(sys.argv[1])))' "$runtime")
+  echo "$runtime $DEVICE WebKit $(plutil -extract CFBundleVersion raw "$root/System/Library/Frameworks/WebKit.framework/Info.plist" 2>&1)" \
+    | tee -a "$OUT/webkit.txt"
   DEVICES+=("$d")
   { limit 900 xcrun simctl boot "$d"; limit 900 xcrun simctl bootstatus "$d" -b >/dev/null; limit 900 xcrun simctl install "$d" "$APP"; } >&2
   visit "$d" "$runtime" "" "$ROUNDS"

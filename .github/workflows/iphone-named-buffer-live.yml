@@ -1,0 +1,50 @@
+# iOS 27's named buffer on the simulator: live or a snapshot, from a worker or not, its string into bytes against the
+# scheme handler; the doors app on the harness ios-paint-steps ran. docs/app/evidence/iphone-memory-doors.md §iOS 27
+name: iphone-named-buffer-live
+
+on:
+  push:
+    branches: [claude/iphone-named-buffer-live]
+    paths: [lab/devices/memory-doors/**, .github/workflows/iphone-named-buffer-live.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-named-buffer-live-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  doors:
+    runs-on: xcode-27
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The newest Xcode; iOS 27.2, else the newest iOS 27
+        run: |
+          mkdir -p out
+          X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          [[ -z $X ]] || sudo xcode-select -s "$X"
+          { sw_vers; xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/toolchain.txt
+          all=$(xcrun simctl list runtimes | sed -nE 's/.*SimRuntime\.(iOS-27(-[0-9]+)+)$/\1/p' | sort -V)
+          R=$(echo "$all" | grep -x 'iOS-27-2' || echo "$all" | tail -1)
+          [[ -n $R ]] || { echo "no iOS 27 runtime on this runner"; exit 1; }
+          echo "RUNTIMES=$R" | tee -a "$GITHUB_ENV" out/runtimes.txt
+      - name: The doors
+        timeout-minutes: 75
+        run: DEVICE="iPhone 16" OUT="$PWD/out" lab/devices/memory-doors/run.sh $RUNTIMES
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: named-buffer-live
+          path: |
+            out/*.jsonl
+            out/*.txt
+            out/*.png
+            out/*.ips
