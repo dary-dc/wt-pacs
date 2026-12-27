@@ -50,13 +50,14 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
+function start({ canvas, way, meta, decode, keepMs, size, lab = {} }) {
   boot.viewStart = now();
   controller = new Controller({ meta, decode, keepMs, paint, emit, size, ...(lab.held && { budget: lab.held }) });
   settling = lab.settle && import(lab.settle).then((m) => (settle = m.settle), (e) => emit("failed", { scope: "worker", reason: `settle: ${e.message}` }));
   checks = lab.check && import(lab.check);
   logCine = Boolean(lab.logCine);
-  gl.canvas = canvas;
+  gl.canvas = canvas ?? ((bitmap) => postMessage({ kind: "bitmap", bitmap }, [bitmap]));
+  gl.way = way;
 }
 
 async function startPainter(canvas) {
@@ -64,7 +65,7 @@ async function startPainter(canvas) {
   try {
     const lost = (why) => emit("failed", { scope: "worker", reason: `painter: ${why}` });
     const restored = () => ((lastPainted = null), controller.repaint());
-    emit("renderer", { renderer: painter.start(canvas, lost, restored) });
+    emit("renderer", { renderer: painter.start(canvas, lost, restored, gl.way) });
   } catch (e) {
     emit("renderer", { error: e.message });
     emit("failed", { scope: "worker", reason: `painter: ${e.message}` });

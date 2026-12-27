@@ -20,6 +20,18 @@ async function frame(set, spec) {
   return frames.get(set);
 }
 
+/** The paint's target for `way` at `width` × `height`, and the canvas that shows its paints: a page canvas for "page-bitmap". */
+async function screenFor(way, width, height) {
+  const { put } = await import("./paint-worker.js");
+  if (way !== "page-bitmap") {
+    const c = new OffscreenCanvas(width, height);
+    return { target: c, shows: c };
+  }
+  const c = Object.assign(document.createElement("canvas"), { width, height });
+  const onScreen = c.getContext("bitmaprenderer");
+  return { target: (bitmap) => put(c, onScreen, bitmap), shows: c };
+}
+
 /** What `canvas` shows, RGBA rows top-down; a canvas not at the paint's size is wrong whatever its picture. */
 const shown = async (canvas, width, height) => {
   if (canvas.width !== width || canvas.height !== height) throw new Error(`shown at ${canvas.width} × ${canvas.height}, painted at ${width} × ${height}`);
@@ -29,13 +41,13 @@ const shown = async (canvas, width, height) => {
 };
 
 /**
- * Each cell painted on the path `handOff` chooses and read from what the canvas shows, against the reference: the
+ * Each cell painted the `way` named and read from what the canvas shows, against the reference: the
  * largest |Δ| and how many samples differ.
  */
-globalThis.check = async (cells, css, handOff) => {
+globalThis.check = async (cells, css, way) => {
   const { start, paint } = await import("./paint-worker.js");
-  const canvas = new OffscreenCanvas(300, 150);
-  const renderer = start(canvas, () => {}, undefined, handOff);
+  const { target, shows: canvas } = await screenFor(way, 300, 150);
+  const renderer = start(target, () => {}, undefined, way);
   const dpr = devicePixelRatio;
   const width = Math.round(css.w * dpr);
   const height = Math.round(css.h * dpr);
@@ -96,11 +108,11 @@ const centre = async (canvas) => {
   c.drawImage(await createImageBitmap(canvas), 0, 0);
   return c.getImageData(2, 1, 1, 1).data[0];
 };
-globalThis.tables = async (handOff) => {
+globalThis.tables = async (way) => {
   const { start, paint } = await import("./paint-worker.js");
   const { tableShape, windowTable } = await import("./voi.js");
-  const canvas = new OffscreenCanvas(4, 4);
-  start(canvas, () => {}, undefined, handOff);
+  const { target, shows: canvas } = await screenFor(way, 4, 4);
+  start(target, () => {}, undefined, way);
   const display = { photometric: "MONOCHROME2", voi: { center: 0, width: 1000, function: "LINEAR" }, view: { fit: true } };
   const frame = (bits, signed, value) => {
     const View = bits > 8 ? (signed ? Int16Array : Uint16Array) : signed ? Int8Array : Uint8Array;
@@ -126,10 +138,10 @@ globalThis.tables = async (handOff) => {
  * The claim: a frame wider or taller than the renderer can upload and window whole is refused by name, the canvas
  * cleared so the frame before it does not stand in for it; a frame at the limit paints.
  */
-globalThis.limits = async (handOff) => {
+globalThis.limits = async (way) => {
   const { start, paint } = await import("./paint-worker.js");
-  const canvas = new OffscreenCanvas(4, 4);
-  start(canvas, () => {}, undefined, handOff);
+  const { target, shows: canvas } = await screenFor(way, 4, 4);
+  start(target, () => {}, undefined, way);
   const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
   const largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
@@ -160,12 +172,12 @@ globalThis.limits = async (handOff) => {
  * The claim: after a lost context is restored, the painter is told and paints again, the same frame uploaded anew; while
  * lost, it refuses by name.
  */
-globalThis.restore = async (handOff) => {
+globalThis.restore = async (way) => {
   const { start, paint } = await import("./paint-worker.js");
-  const canvas = new OffscreenCanvas(4, 4);
+  const { target, shows: canvas } = await screenFor(way, 4, 4);
   const lost = Promise.withResolvers();
   const restored = Promise.withResolvers();
-  start(canvas, () => lost.resolve(), () => restored.resolve(true), handOff);
+  start(target, () => lost.resolve(), () => restored.resolve(true), way);
   let gl = null;
   const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
   // 5 bytes a row: an upload under the default 4-byte row alignment fails.

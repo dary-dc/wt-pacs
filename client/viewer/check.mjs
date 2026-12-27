@@ -24,6 +24,7 @@ const ENGINE = arg("--engine", "chromium");
 const CLIENT = arg("--client", "ts");
 const TELEMETRY = process.argv.includes("--telemetry");
 const STRIP = process.argv.includes("--strip");
+const PAINT = arg("--paint");
 const CLIENTS = {
   ts: ["/client/transport/ts/dist/session.js"],
   ws: [],
@@ -98,7 +99,7 @@ async function host(sbnd, name, perAddress = 64) {
 const pageOf = (url) => {
   const page = new URL(url);
   for (const [k, v] of Object.entries({ check: process.argv.includes("--cine") ? "cine" : "1",
-    ...(arg("--preset") && { preset: arg("--preset") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(TELEMETRY && { telemetry: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
+    ...(arg("--preset") && { preset: arg("--preset") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(TELEMETRY && { telemetry: "1" }), ...(STRIP && { strip: "1" }), ...(PAINT && { paint: PAINT }) })) page.searchParams.set(k, v);
   return page.href;
 };
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
@@ -555,6 +556,9 @@ function judge(name, r, requests, codec, decoder) {
     if (CLIENT === "ts") say(wasm.length === 0, `a ts page fetched the WASM client's code: ${wasm.join(", ")}`);
   }
   for (const b of r.readbacks ?? []) say(!b.error && b.worst === 0, `frame ${b.i} at zoom 1 differs from the CPU reference: ${b.error ?? `worst |Δ| ${b.worst}`}`);
+  // Where each paint is put on the page's own canvas, what it shows is the last paint read back: safari-paint-three-ways.md §1.
+  const last = (r.readbacks ?? []).at(-1);
+  if (PAINT === "page-bitmap") say(last && r.shown?.sha256 === last.sha256 && r.shown.size === last.size, `the page's canvas shows ${JSON.stringify(r.shown)}, not the last paint read back ${last?.sha256}`);
   if (process.argv.includes("--cine")) say(r.cine >= 3, `the cine showed ${r.cine} frames in 1.5 s`);
   if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}`
     && r.strip.counts === `${want} memory 0 cache 0 coming ${r.n - want} not asked` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,

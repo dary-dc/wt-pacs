@@ -1,6 +1,6 @@
 /**
- * The painter's worker half, and the view worker's paint module: WebGL2 on the page's transferred canvas, or in WebKit on a
- * canvas of its own, each paint handed to the transferred one as a bitmap (docs/client/evidence/bitmap-hand-off.md).
+ * The painter's worker half, and the view worker's paint module: WebGL2 on the page's transferred canvas, or on a canvas
+ * of its own, each paint handed on as a bitmap (docs/client/evidence/safari-paint-three-ways.md §1).
  * Pass 1 windows the frame through the table into an RGBA8 texture at source size; pass 2 draws one quad
  * that samples it bilinearly. client/paint/README.md §How it paints
  */
@@ -53,7 +53,7 @@ let gl = null;
 let lost = null;
 let canvas = null;
 let screen = null;
-let shown = null;
+let present = null;
 const programs = new Map();
 let source = null;
 let tableTex = null;
@@ -204,9 +204,18 @@ function readback(width, height) {
 /** WebKit's engine, Safari's and every iOS browser's: its read of a transferred WebGL canvas holds the worker, bitmap-hand-off.md §1. */
 export const holdsAtRead = (userAgent) => /AppleWebKit/.test(userAgent) && !/Chrome\//.test(userAgent);
 
-/** There, the drawing buffer goes to the screen as a bitmap; elsewhere the transferred canvas is drawn on: bitmap-hand-off.md §7–§8. */
+/** How a paint reaches the screen: drawn on the transferred canvas, or as a bitmap put there or on the page's: safari-paint-three-ways.md §1. */
+export const WAYS = ["transferred", "worker-bitmap", "page-bitmap"];
+export const wayFor = (userAgent) => (holdsAtRead(userAgent) ? "worker-bitmap" : "transferred");
+
 function show() {
-  shown?.transferFromImageBitmap(canvas.transferToImageBitmap());
+  present?.(canvas.transferToImageBitmap());
+}
+
+/** The page's half of "page-bitmap": a paint's bitmap on the page's canvas, sized to it first, as a bitmap is stretched to its canvas. */
+export function put(canvas, onScreen, bitmap) {
+  if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) [canvas.width, canvas.height] = [bitmap.width, bitmap.height];
+  onScreen.transferFromImageBitmap(bitmap);
 }
 
 /** Every object the context held is gone after a loss: the next paint makes them again; its limits are read again. */
@@ -220,11 +229,16 @@ function prepare() {
   largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
 }
 
-/** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return. */
-export function start(offscreen, onLost, onRestored = () => {}, handOff = holdsAtRead(navigator.userAgent)) {
-  screen = offscreen;
-  shown = handOff ? screen.getContext("bitmaprenderer") : null;
-  canvas = handOff ? new OffscreenCanvas(screen.width, screen.height) : screen;
+/**
+ * The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return.
+ * `target`: the transferred canvas, or for "page-bitmap" the function each paint's bitmap is given to.
+ */
+export function start(target, onLost, onRestored = () => {}, way = wayFor(navigator.userAgent)) {
+  if (!WAYS.includes(way)) throw new Error(`no way to paint called ${way}`);
+  screen = way === "page-bitmap" ? null : target;
+  canvas = way === "transferred" ? target : new OffscreenCanvas(screen?.width ?? 1, screen?.height ?? 1);
+  const onScreen = way === "worker-bitmap" ? screen.getContext("bitmaprenderer") : null;
+  present = way === "transferred" ? null : way === "page-bitmap" ? target : (bitmap) => onScreen.transferFromImageBitmap(bitmap);
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     lost = "the WebGL2 context was lost";
@@ -256,7 +270,7 @@ export function start(offscreen, onLost, onRestored = () => {}, handOff = holdsA
 export async function paint({ frame, same, display, width, height, dpr, read, settle }) {
   if (lost) throw new Error(lost);
   const t0 = performance.now();
-  for (const c of [canvas, screen]) {
+  for (const c of screen ? [canvas, screen] : [canvas]) {
     if (c.width !== width || c.height !== height) {
       c.width = width;
       c.height = height;

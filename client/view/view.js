@@ -1,6 +1,7 @@
 /** The view: its page half, posting intents to the view worker that holds and paints the frames. docs/client/evidence/frame-store-owner.md §3, *Built* */
 import { CLOSE_DEADLINE_MS, configOf, startAndDial, watchPage } from "../transport/consumer.js";
 import { now } from "./clock.js";
+import { put, wayFor } from "../paint/paint-worker.js";
 
 const SCRIPT = new URL("./view-worker.js", import.meta.url);
 
@@ -32,13 +33,16 @@ export class View {
    * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
    */
   constructor(booted, canvas, { meta, decode, keepMs, size, emit, lab = {} }) {
-    const { watch, settle, check, logCine, held } = lab;
+    const { watch, settle, check, logCine, held, paint } = lab;
     this.#n = meta.frameCount;
     this.#worker = booted;
     this.#worker.onerror = (e) => this.#end(this.#started ? `the view worker failed: ${e.message}` : `the view worker did not start: ${e.message || "its script did not load"}`);
     this.#worker.onmessageerror = () => this.#end("a message from the view worker could not be read");
+    const way = paint ?? wayFor(navigator.userAgent);
+    const onScreen = way === "page-bitmap" ? canvas.getContext("bitmaprenderer") : null;
     this.#worker.onmessage = ({ data }) => {
       this.#started = true;
+      if (data.kind === "bitmap") return void put(canvas, onScreen, data.bitmap);
       watch?.(data, "view");
       if (data.kind === "event") {
         // The cine runs on the view worker's clock, so while it plays the page's current frame is the one it painted.
@@ -50,8 +54,8 @@ export class View {
       if (data.error) r.reject(new Error(data.error));
       else r.resolve(data.value);
     };
-    const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, lab: { settle, check, logCine, held } }, [offscreen]);
+    const offscreen = onScreen ? undefined : canvas.transferControlToOffscreen();
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, way, meta, decode, keepMs, size, lab: { settle, check, logCine, held } }, offscreen ? [offscreen] : []);
     this.#emit = emit;
     this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
