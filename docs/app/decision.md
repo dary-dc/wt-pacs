@@ -275,7 +275,9 @@ The ways, their links and their trials: *WA* §5, [`routes-compared.md`](evidenc
   (*source*, memory-that-follows-the-device §1); Safari 27.2 on macOS runners received every frame exact, yet 31 of 72 reader points waited
   13.1–16.9 s and its check stopped at "the WebGL2 context was lost" (*measured*, virtual GPUs,
   [`safari-draws-the-release.md`](https://github.com/dary-dc/wt-pacs/blob/claude/safari-draws-release/docs/client/evidence/safari-draws-the-release.md), PR 787). Both are WebKit's, so they
-  bind the page kept on iOS whatever carries its bytes (*theory*). Those are runners' behaviour only, no reader's
+  bind the page kept on iOS whatever carries its bytes (*theory*); the second is mended by PR 796's bitmap hand-off,
+  which never held on those runners and does not make the call that held (*measured*, *read*, *corrected 2026-12-26*:
+  [`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md)). Those are runners' behaviour only, no reader's
   time. The decode time on one thread on an iPhone is not measured either; Safari on the same phone could isolate an
   https page and run a threaded decoder the app's page cannot, the day one ships (*theory*). **No iPhone is at hand**,
   so iOS stays undecided until one is.

@@ -22,7 +22,8 @@ Of the ways that put our page in an app, two carry it unchanged on every system:
 Chromium, the engine our page is measured in, and whose page already dials WebTransport and the WebSocket by itself, so
 it needs no native part at all; and **Tauri 2**, whose page runs in the system's web view and whose own code is Rust,
 the language of the native client we already have. Tauri is small, but on a Mac its web view is Safari's engine, whose
-paint stalled 13 to 17 seconds on test Macs (*measured* on test machines, not readers'), and on Linux its web view has
+paint stalled 13 to 17 seconds on test Macs (*measured* on test machines, not readers') until PR 796's hand-off, which
+never stalled there (*measured*; *added 2026-12-26*, [`page-paint-on-iphone.md`](page-paint-on-iphone.md) §2), and on Linux its web view has
 no WebTransport, so our page would take its WebSocket there (*theory*; *corrected 2026-12-25, [`computer-native-reasons.md`](computer-native-reasons.md) §6*: it read that the page does not run
 on Linux as shipped, but the page has not needed shared memory since `ad333f40f`). Electron is large and we ship its Chromium's
 security updates ourselves.

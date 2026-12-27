@@ -42,7 +42,7 @@ and every C.
 | **the background** | the same for every app: Android cuts a backgrounded app's network after 5 s, so nothing stays ready without a foreground service (*source*, AOSP android-16.0.0_r1); iOS may take an app's sockets at each suspension (*source*, Apple TN2277) | the same; ours can re-dial the moment the app is in front |
 | **memory signals** | none to the page; in an app, Android's system may end the web view's renderer by itself and the app must catch it; Apple documents no limit for the web content process (*source*, [`resources-by-route.md`](evidence/resources-by-route.md) §5) | A: the part hears `onTrimMemory` and `os_proc_available_memory` (*source*), but the frames sit in the web process. B, C: the frames sit in the app's own process, which hears both |
 | **decoders** | the page's WebAssembly with SIMD128; one thread on an iOS app scheme, never isolated (*measured*, simulator, *FR* §4); WebCodecs AV1 exact in Android's WebView (*measured*, emulator, *FR* §7) | A: the page's. B, C: OpenJPH, dav1d, XXH3 built natively; OpenJPH has **no SIMD on Arm** (*read*) |
-| **paint** | the page's WebGL2 `R16UI` in a worker (*FR* n2, n3); on WebKit it stalled about 15 s and lost its context on macOS runners (*measured*), passed on the iOS 26.5 simulator (*measured*), a real Apple GPU **not known**; nothing in Lockdown Mode (*measured*, simulator) | A: the page's. B, C: our wgpu painter, GL ES or Vulkan, Metal (*FR* §5) |
+| **paint** | the page's WebGL2 `R16UI` in a worker (*FR* n2, n3); on WebKit its transferred canvas stalled about 15 s and lost its context on macOS runners (*measured*), in a call WebKit's source makes on any GPU (*read*); PR 796's bitmap hand-off does not make that call, never stalled there, and painted exact, stepped, jumped and played cine in our WKWebView shell on the iOS 18.6 and 26.2 simulators (*read*, *measured*, behaviour only, [`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md) §2); iOS 17 or later (*source*, §1); nothing in Lockdown Mode (*measured*, simulator) | A: the page's. B, C: our wgpu painter, GL ES or Vulkan, Metal (*FR* §5) |
 | **gestures** | the page's | A: the page's. B: the page's, each crossing as one 16–200-byte message. C: written again in each toolkit |
 | **stores** | an app either way: Google Play 25 USD once, Apple 99 USD a year (*source*, [`page-kept-whole.md`](evidence/page-kept-whole.md) §5); App Store 4.2 "elevate it beyond a repackaged website" bears hardest on a page unchanged, 2.5.2 on a page fetched at run time (*theory* from *RC* §5's sources); 1.4.1, a medical app's closer review, for all | the same; Play's target API 36 from 2026-08-31 (*source*, *RC* §5) |
 
@@ -86,8 +86,9 @@ and its source.
   Wi-Fi (not run: §Results); on the iPhone, painted ≠ decoded, a decode over 500 ms on one thread, or a web-content
   peak over 1.50 × Safari's ([`iphone-cell.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-cell-kit/docs/app/evidence/iphone-cell.md)).
 * **Android**: viable by its sources and its trials (§Results); its cost on a phone **not known**.
-* **iPhone**: viable if WebKit paints the page on a real Apple GPU (**not known**) and the reader is not in Lockdown
-  Mode, where WKWebView's page has no WebAssembly, WebGL2 or WebTransport (*measured*, iOS 26.5 simulator, *FR* §7).
+* **iPhone**: viable if the page paints by the bitmap hand-off (PR 796, reviewed, not merged), the phone runs iOS 17 or
+  later, and the reader is not in Lockdown Mode ([`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md); *corrected 2026-12-26*: it read "if
+  WebKit paints the page on a real Apple GPU", whose cause the hand-off removes from the paint's path), where WKWebView's page has no WebAssembly, WebGL2 or WebTransport (*measured*, iOS 26.5 simulator, *FR* §7).
   Every link tried waits on the page's main thread (§Results).
 
 The links, each against the baseline:
@@ -187,7 +188,8 @@ Not checked here: the server restart's 0.4 s reset under B ([`server-restart.md`
 Named, not filled by a guess; each is open until a source or a run answers it:
 
 1. What does A cost an Android phone beside the baseline and a C app, with our QUIC in the app's own process and every arm on one Wi-Fi?
-2. Does WebKit paint the page on a real Apple GPU without the runners' 15 s stalls (0 and A on the iPhone)?
+2. Does the page's paint by the bitmap hand-off hold on a real iPhone? WebKit's source shows the call that stalled the runners is not made
+   ([`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md) §2); no device has run it.
 3. What memory may WKWebView's web content process hold before iOS ends it? Apple documents no limit.
 4. Does iOS's `requiredInterfaceType` on a second `NWConnection` choose the network as `Network.bindSocket` does? Not read.
 5. Does Network.framework's `.handover` move a QUIC connection? Untried.
@@ -243,8 +245,10 @@ building it is, from the platforms' own documents: what it keeps of our viewer, 
 that a web page cannot (choose the network, hear of a change, move the connection, hear of low memory), what it costs
 by reasoning, what would rule it out, and whether it can work on Android and on the iPhone.
 
-Every way that keeps our page needs the page's drawing to hold up in Apple's web engine on a real iPhone, which nobody
-has seen, and none works for a reader in Lockdown Mode. The ways with no web page all work on emulators and simulators;
+Every way that keeps our page draws in Apple's web engine on the iPhone. The freeze seen on test Macs came from one
+way of handing the picture to the screen; the fix waiting for review (PR 796) hands it over another way, which Apple's
+engine's own code shows cannot hit that freeze. Nobody has run it on a real iPhone yet, it needs iOS 17 or later, and
+none of these ways works for a reader in Lockdown Mode. The ways with no web page all work on emulators and simulators;
 their price is every screen written again and a second viewer to keep beside the browser's.
 
 The results come after, each saying what really ran. Checking that found one serious fault: the test that said keeping

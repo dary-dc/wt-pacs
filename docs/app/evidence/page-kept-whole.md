@@ -275,7 +275,8 @@ Theory, each with what would show it:
 
 * **The loopback over the bar on a phone.** The port's carrier then comes back: `app-session.ts` 191 lines, Kotlin 53,
   and on Android Chromium's UI-thread send. The kit on the S23 decides it.
-* **iOS's page on a device.** Its memory, its decode on one thread for good, the WebKit paint stall: `decision.md`
+* **iOS's page on a device.** Its memory, its decode on one thread for good, the paint by the bitmap hand-off (the stall's call not made,
+  [`page-paint-on-iphone.md`](page-paint-on-iphone.md); *corrected 2026-12-26*: it read "the WebKit paint stall"): `decision.md`
   step 4. Below iOS 26, no cache between visits; and never cross-origin isolated (§6). This is not the transport's size, but it may end the route on iOS.
 * **Migration's server side**, if a move earns its place on the phone: `quic-part-levers.md`'s steering. This is server
   work, not the app's.

@@ -92,7 +92,7 @@ their minors. Its review's fixes landed 12-26.
   every route by every channel** (2026-12-25): [`channels-native-code.md`](../app/evidence/channels-native-code.md),
   [`channels-cross-platform.md`](../app/evidence/channels-cross-platform.md), [`routes-wide-search.md`](../app/evidence/routes-wide-search.md),
   [`engine-without-web-view.md`](../app/evidence/engine-without-web-view.md), [`routes-by-channel.md`](../app/evidence/routes-by-channel.md);
-  read, theory, provisional; PRs 864 to 868. Owed: the planner on one engine.
+  theory, provisional; PRs 864 to 868. Owed: the planner on one engine.
 * **Every channel on computers** (2026-12-25): [`../app/evidence/channels-desktop.md`](../app/evidence/channels-desktop.md),
   read; PR 875, reviewed, no blocker.
 * **A view our GPU painter draws in a Valdi screen, and in a Skip one** (2026-12-25): [`routes-wide-search.md`](../app/evidence/routes-wide-search.md) §7;
@@ -105,6 +105,9 @@ their minors. Its review's fixes landed 12-26.
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **Every feature against every way to build the app, by the documents** (2026-12-26): [`../app/evidence/features-by-theory.md`](../app/evidence/features-by-theory.md);
   read, official sources only; `claude/app-features-by-theory`, a draft PR; `features-native-routes.md` corrected in place. Review next.
+* **The iPhone's paint** (2026-12-26): [`page-paint-on-iphone.md`](../app/evidence/page-paint-on-iphone.md), WebKit's
+  documents and source, PR 796's page on two iOS simulators, behaviour only, workflow `iphone-paint-corrected`. Owed:
+  the hand-off on a device.
 
 ## Owed
 

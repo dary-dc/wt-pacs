@@ -32,7 +32,10 @@ is met, or done without at a cost we can name, in Android's WebView (current, 15
 cost, n36, C8) and in WKWebView on iOS 26 and 27, but for the
 paint (n2) on WebKit: Safari's view worker stalls about 15 s after a paint and loses its WebGL2 context on every round
 on GitHub's macOS runners, and stalls again after a restore (a second loss not read; C7a) (*measured*, [`safari-draws-the-release.md`](../../client/evidence/safari-draws-the-release.md)
-§5), the one fix found is not built, and whether a real Apple GPU does the same is not known. Today's product no
+§5), the one fix found is not built, and whether a real Apple GPU does the same is not known. (*Corrected 2026-12-26*:
+the fix is built, PR 796's bitmap hand-off, reviewed and not merged, and it never stalled on those runners; WebKit's
+source shows the stalled call is the transferred WebGL canvas's commit, made on any GPU, and that the hand-off does not
+make it, [`page-paint-on-iphone.md`](page-paint-on-iphone.md) §2. Whether the hand-off holds on a device is not measured.) Today's product no
 longer needs cross-origin isolation (`client/transport/consumer.js` starts without it since `ad333f40f`), which removed
 the one need that differed most between web views.
 
@@ -84,7 +87,9 @@ the one need that differed most between web views.
 **The cells that would change the decision, all not known, all the probe's cases:** whether the paint holds on
 WebKit on a real Apple GPU (n2, n34: on the runners it stalls about 15 s every step or two, *measured*; if a device
 stalls too, every iOS route that keeps the page needs the bitmap hand-off, a structural change to `client/view/`,
-before it can carry the product; *added 2026-12-24*, C2); whether WebCodecs AV1 runs in each
+before it can carry the product; *added 2026-12-24*, C2; *corrected 2026-12-26*: the hand-off is built in the view worker's paint call alone, `client/view/` unchanged,
+PR 796, and by WebKit's source a device that ran today's paint would meet the same call, so the hand-off is the iOS
+paint whatever a device shows, [`page-paint-on-iphone.md`](page-paint-on-iphone.md)); whether WebCodecs AV1 runs in each
 web view and which iPhones decode it in hardware (none of our runs played the AV1 view in a shell); whether WebTransport
 in WKWebView on iOS 26.x and in Android's WebView carries a whole series (Safari stalls after 23 MiB on macOS 26,
 *measured*, `docs/transport/design.md` T9; WebView never run); how much memory one page may hold before the system ends
@@ -208,7 +213,7 @@ more. A number is the first version. **M** cells name the run (*VS* `viewer-in-a
 | # | A-net | A-app | TWA (Chrome) | I-net | I-app | cost without it |
 | --- | --- | --- | --- | --- | --- | --- |
 | n1 module workers | yes, 80 (S); **M** VS 133, 162 | as A-net | yes, 80 (S) | yes, 15; nested 15.5, their script loading 16.4 (S) | yes (S); **M** VS iOS 18.6, 26.2 | the product does not run |
-| n2 `OffscreenCanvas` WebGL2 in a worker | yes, 69 (S) | yes; **M** VS | yes, 69 (S) | **partly** (*corrected 2026-12-24*, C2: it read "yes, 17 (S)"): 17 (S); Safari 27.2 on GitHub's macOS runners stalls the view worker about 15 s after a paint and loses the context every round, and stalls again after a restore, a second loss not read (*corrected 2026-12-24*, C7a: it read "loses the context, every round, again after a restore") (**M** `safari-draws-the-release.md` §5, `where-safari-holds-the-asks.md` §13); a device's answer **not known** | **partly** (C2): painted on the iOS simulator in software (**M** VS; its steps waited up to 20 s each, so a 15 s stall would pass unseen, *derived*); as I-net otherwise | no paint; on WebKit, the bitmap hand-off (`where-safari-holds-the-asks.md` §11, proposed, not built) |
+| n2 `OffscreenCanvas` WebGL2 in a worker | yes, 69 (S) | yes; **M** VS | yes, 69 (S) | **partly** (*corrected 2026-12-24*, C2: it read "yes, 17 (S)"): 17 (S); Safari 27.2 on GitHub's macOS runners stalls the view worker about 15 s after a paint and loses the context every round, and stalls again after a restore, a second loss not read (*corrected 2026-12-24*, C7a: it read "loses the context, every round, again after a restore") (**M** `safari-draws-the-release.md` §5, `where-safari-holds-the-asks.md` §13); a device's answer **not known** (*added 2026-12-26*: PR 796's hand-off does not make the stalled call, [`page-paint-on-iphone.md`](page-paint-on-iphone.md) §2) | **partly** (C2): painted on the iOS simulator in software (**M** VS; its steps waited up to 20 s each, so a 15 s stall would pass unseen, *derived*); as I-net otherwise | no paint; on WebKit, the bitmap hand-off (`where-safari-holds-the-asks.md` §11, proposed, not built) |
 | n3 `R16UI`, `usampler2D` | yes, WebGL2 58 (S: WebGL2 is integer textures by spec); **M** VS (painted, \|Δ\| ≤ 1 at a fractional DPR) | as A-net | yes (S) | yes, 15 (S) | yes; **M** VS (\|Δ\| 0) | no exact paint |
 | n4 WASM SIMD | yes, 91 (S) | yes; **M** VS (HTJ2K exact) | yes, 91 (S) | yes, 16.4 (S) | yes; **M** VS | no exact frame |
 | n5 isolation, `SharedArrayBuffer` | partly: `SharedArrayBuffer` `false`, `threads-and-atomics` `false` (S: MDN); the allowlist and `Document-Isolation-Policy` (S: *AS* S10, S11); **M** VS: no on 133, yes on 162 | as A-net; **M** VS, AE | yes, 89 (S) with COOP and COEP | yes, 15.2 (S); **M** IS i1b: isolated over https | **no** (**M** IS i1, VS: never isolated, COOP and COEP sent) | lab and next only: one thread per decoder |

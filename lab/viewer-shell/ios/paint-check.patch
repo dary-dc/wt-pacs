@@ -1,0 +1,45 @@
+diff --git a/lab/viewer-shell/ios/run.sh b/lab/viewer-shell/ios/run.sh
+index a7221453f..717f29120 100755
+--- a/lab/viewer-shell/ios/run.sh
++++ b/lab/viewer-shell/ios/run.sh
+@@ -66,6 +66,7 @@ visit() {
+   xcrun simctl launch --terminate-running-process "$d" "$BUNDLE" --page "$page" --visit "$kind" >/dev/null
+   if [[ $kind == check ]]; then
+     result=$(wait_for "$d" check 420)
++    xcrun simctl io "$d" screenshot "$OUT/shown-$runtime-$round-$name.png" >/dev/null 2>&1 || true
+     sleep "$LINGER"
+   else
+     local before away
+@@ -74,6 +75,7 @@ visit() {
+     sleep 15
+     away=$(xcrun simctl launch "$d" "$BUNDLE" 2>&1 || true)
+     result=$(printf '{"before": %s, "relaunch": %s, "return": %s}' "$before" "$(python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$away")" "$(wait_for "$d" return 60)")
++    xcrun simctl io "$d" screenshot "$OUT/shown-$runtime-$round-$name.png" >/dev/null 2>&1 || true
+   fi
+   xcrun simctl terminate "$d" "$BUNDLE" || true
+   printf '{"system": "ios", "runtime": "%s", "link": "%s", "round": %s, "visit": "%s", "start": %s, "end": %s, "result": %s}\n' \
+@@ -88,8 +90,9 @@ for round in $(seq "$ROUNDS"); do
+     fresh "$d"
+     visit "$d" "$r" "$round" first check "$CHECK"
+     visit "$d" "$r" "$round" again check "$CHECK"
++    visit "$d" "$r" "$round" cine check "${CHECK/check=1/check=cine}"
+     fresh "$d"
+-    visit "$d" "$r" "$round" return return "/client/viewer/index.html?fill=0"
++    visit "$d" "$r" "$round" return return "/client/viewer/index.html?preset=on-demand"
+   done
+ done
+ python3 -I "$HERE/../verdict.py" "$OUT/rows.jsonl"
+diff --git a/lab/viewer-shell/serve.sh b/lab/viewer-shell/serve.sh
+index 50e34ccf8..ceedfe097 100644
+--- a/lab/viewer-shell/serve.sh
++++ b/lab/viewer-shell/serve.sh
+@@ -27,8 +27,7 @@ serve() {
+   SITE="$out/site"
+   rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
+   { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' \
+-      | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js \
+-      && echo client/transport/ts/dist/app-session.js; } \
++      | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js; } \
+     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
+   cp "$metadata" "$SITE/series/metadata"
+   local client=ws url="ws://127.0.0.1:$RELAY_PORT/"
