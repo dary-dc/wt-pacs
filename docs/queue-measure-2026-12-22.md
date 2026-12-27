@@ -318,6 +318,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | IPHONE-NAMED-BUFFER-LINK-FIX-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-REVIEW, 12-27) | 12-27 22:50 | IPHONE-NAMED-BUFFER-LINK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
 | CONTROLLERS-SAME-START-REVIEW | 12-27 19:40 | CONTROLLERS-SAME-START done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
+| CONTROLLERS-SAME-START-FIX (appended by CONTROLLERS-SAME-START-REVIEW, 12-27: B1) | 12-27 23:40 | — | on `claude/controllers-same-start`: B1 and m1–m5 of `docs/queue/CONTROLLERS-SAME-START-REVIEW/findings.md`; CI green; the verdict kept; no rerun | 12-29 23:00 |
+| CONTROLLERS-SAME-START-FIX-REVIEW (appended by CONTROLLERS-SAME-START-REVIEW, 12-27) | 12-27 23:40 | CONTROLLERS-SAME-START-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CLIENT-UNDER-ITS-KEY (the coordinating session, 12-27, the owner's word: a returning reader never runs an old module beside a new page) | 12-27 19:40 | — | `claude/client-under-its-key` from `claude/release-v0`, a draft PR into it; its cost at an open on `docs/client/evidence/stale-client-code.md` | 12-29 18:00 |
 | CLIENT-UNDER-ITS-KEY-REVIEW | 12-27 19:40 | CLIENT-UNDER-ITS-KEY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | IPHONE-NAMED-BUFFER-LIVE (the app-routes session, 12-27: can the iPhone share memory one way, app to page) | 12-27 17:30 | — | `docs/app/evidence/iphone-memory-doors.md` §iOS 27 answered, on `claude/iphone-named-buffer-live`; a draft PR into `claude/app-docs-gather` | 12-29 18:00 |
@@ -14028,6 +14030,22 @@ Blind, §Reviews: each arm proved by what carried the bytes; the mutant and the 
 ### CONTROLLERS-SAME-START-REVIEW (2026-12-27)
 
 Blind, §Reviews: the order redrawn from the seed, the arms from the banners, every median and count from the rows; the two arms for the phone follow from the protocol's rule as written.
+
+### CONTROLLERS-SAME-START-FIX (appended by CONTROLLERS-SAME-START-REVIEW, 2026-12-27)
+
+*Plan.* On `claude/controllers-same-start` (PR 1081), from `docs/queue/CONTROLLERS-SAME-START-REVIEW/findings.md`; no rerun, the verdict
+(`bbr-bound` 8, `bbr` 11, both to the phone) kept. Simplest first: (1) B1: `lab/controllers-same-start/README.md` line 3 names the ledger,
+`claude/work-ledger:docs/queue/CONTROLLERS-SAME-START/`, as `docs/client/evidence/congestion-controller.md` §3 does; (2) m1: `summary.py` marks a
+cell where an arm has fewer than 5 pairs as "no verdict for X" rather than a winner, the summary regenerated, the page's table replaced by it;
+(3) m2–m4 corrected in place on the page (ledger); (4) m5: `docs/client/design.html`'s server box and `docs/lines/transport.md` §Owed runs' T1 line
+made true, the line doc trimmed to stay within 12 288 bytes. Checked by: `summary.py` mutated (the pair floor back to 0) and the "no verdict"
+marks gone; the review's `recompute.py` may be read, not copied as a result; `scripts/check_links.py` clean and CI's gate green on the PR, read.
+Ends with the plain-prose explanation for the owner.
+
+### CONTROLLERS-SAME-START-FIX-REVIEW (appended by CONTROLLERS-SAME-START-REVIEW, 2026-12-27)
+
+Blind, §Reviews: CI green read on the PR; the no-verdict marks recomputed from the rows and the mutant redone; the verdict unchanged; nothing
+outside the findings changed. Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ### CLIENT-UNDER-ITS-KEY (the coordinating session, 2026-12-27)
 
