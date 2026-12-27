@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (route A's cost on one S23 joined, `claude/route-a-phone-cost-joined`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (`claude/route-a-phone-cost-idle`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -29,7 +29,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   from them: the hand-off on a device; the cause of iOS's two heights; the Android paint's fix; React
   Native's redial fix.
 * **Route A's cost on one S23** (2026-12-27): [`../app/README.md`](../app/README.md) §Results and gap 1, from the reviewed
-  record; `claude/route-a-phone-cost-joined`, draft PR into `claude/app-docs-gather`. What stays open: gap 1 there.
+  record; `claude/route-a-phone-cost-joined`, then `-idle` (processor at the fill's end), draft PRs into `claude/app-docs-gather`. Open: gap 1.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
