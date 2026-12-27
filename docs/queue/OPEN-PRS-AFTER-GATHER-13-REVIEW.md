@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 01:55 UTC
-heartbeat: 2026-12-27 01:55 UTC
+heartbeat: 2026-12-27 01:57 UTC
 by: EEF9wQKL
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge" (nothing to merge: a ledger table) or fix rows. Closes, de
 
 ## Resume
 
+2026-12-27 01:57 UTC: 02:20: ancestry rerun (45 close-999 all ancestors of f85ee6319; 54 close-now ancestors of release-v0; 106 by reason); 4 new PRs since 00:35 (1043-1046), 8 moved; findings: close-now holds 3 'close when #785 is decided' (785 open), 17 keeps with next 'none'. Next: spot-check replaced, write findings.
 2026-12-27 01:55 UTC: claimed. Next: the brief.
 
 ## Result
