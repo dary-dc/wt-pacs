@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 21:29 UTC
-heartbeat: 2026-12-27 22:17 UTC
+heartbeat: 2026-12-27 22:41 UTC
 by: q4ytEMJM
-outputs: claude/route-a-phone-kit-2 246b55e1f
+outputs: claude/route-a-phone-kit-2 cfd424fa0
 
 ## Resume
 
+2026-12-27 22:41 UTC: 2026-12-27 22:41 UTC: cfd424fa0: dry run 52177998678 read (whole visits all exact, burn's idle excess 3.07 s against its thread's 3.07; bugs: stale app cost results, empty capture, browser frames unseen by the frame timeline, canvas 1575 vs 1916, debug install) and fixed; rerun on cfd424fa0 next
 2026-12-27 22:17 UTC: 2026-12-27 22:17 UTC: dry run 52177998678 at 246b55e1f in its sitting step (kit built); next: its rows (gh api artifacts route-a-phone-kit-2-dry-run), fix, results section, draft PR
 2026-12-27 22:01 UTC: 2026-12-27 22:01 UTC: 246b55e1f: first dry run 52176177149 built the kit (release not debuggable, profileable; debug debuggable; both ABIs) and stopped at run.sh's mode; dry run 52177998678 at 246b55e1f running; next: read its rows, fix, results section, draft PR
 2026-12-27 21:45 UTC: 2026-12-27 21:45 UTC: c2fb9f9f4: protocol docs/app/evidence/links-on-a-phone.md pushed before any run; kit lab/page-whole/phone; workflow route-a-phone-kit-2 dry run on the emulator started; next: read its run (gh api actions/runs?branch=claude/route-a-phone-kit-2), fix, rows, results section, line doc, draft PR into claude/app-docs-gather
