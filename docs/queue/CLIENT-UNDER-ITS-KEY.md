@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 19:54 UTC
-heartbeat: 2026-12-27 20:32 UTC
+heartbeat: 2026-12-27 20:41 UTC
 by: YiURehjM
-outputs: claude/client-under-its-key 79bdba72bc, PR 1075
+outputs: claude/client-under-its-key e585a3bea5, PR 1075
 
 ## Plan
 
@@ -15,6 +15,7 @@ outputs: claude/client-under-its-key 79bdba72bc, PR 1075
 
 ## Resume
 
+2026-12-27 20:41 UTC: e585a3bea5: CI deploy job failed on the hosted viewer check (preload paths read with the key); fixed in check-page.js. Waiting on CI again.
 2026-12-27 20:32 UTC: PR 1075 open, result drafted in scratch; waiting on CI's gate (run 52167028461). Next: read CI, then ledger done.
 2026-12-27 20:29 UTC: draft PR 1075 into claude/release-v0 at 79bdba72bc. Local gate stops at prerequisites (no WASM client build here). Next: read CI's gate on PR 1075, then ledger done.
 2026-12-27 20:26 UTC: 80eb1d6df4: measured and written (84 opens, 2 void). Next: line doc, gate --brief to the ledger log, draft PR into claude/release-v0, result.
