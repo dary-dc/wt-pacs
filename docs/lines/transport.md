@@ -1,7 +1,7 @@
 # Transport
 
-Last verified 2026-12-26 (#959, gathers 11 to 13, #975, the list); 12-22 to 12-25 (#624 to #869); the rest
-2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git has them (`git show
+Last verified 2026-12-27 (the list); 12-26 (#959, gathers 11 to 13, #975); 12-22 to 12-25 (#624 to #869); the rest
+2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
 T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -9,7 +9,7 @@ T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`..
 
 ## Plan
 
-Not written: it comes from the owner's design session (worker-usage.md N2); its input is the open items below.
+Not written: the owner's design session's (worker-usage.md N2), from the items below.
 
 ## Goal
 
@@ -88,8 +88,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all of it pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
-* **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list). Owed: its cells under the release's
-  controller, in a browser; adopting it, the owner's.
+* **The list in the product**, off, fixed 12-27 (§PRs, [`WIRE.md`](../WIRE.md) §The list). Owed: the fix's review;
+  its cells under the release's controller, in a browser; adopting it, the owner's.
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 
