@@ -1,7 +1,7 @@
 # Three ways to show the worker's picture, in the product's viewer
 
 *2026-12-27, pre-registered before any run by the session that runs it, which wrote neither
-[`bitmap-hand-off.md`](bitmap-hand-off.md) nor [`safari-paint-documented-ways.md`](safari-paint-documented-ways.md) (at `dbb733b03`, on
+[`bitmap-hand-off.md`](bitmap-hand-off.md) nor `safari-paint-documented-ways.md` (at `dbb733b03`, on
 `claude/safari-paint-documented-ways`). Labels: **quoted** (opened and copied verbatim), **theory** (read in source, not run),
 **measured** (a row of a run, cited), **derived** (worked from measured rows).*
 
