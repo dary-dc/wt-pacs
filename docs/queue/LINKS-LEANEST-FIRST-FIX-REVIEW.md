@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 15:52 UTC
-heartbeat: 2026-12-27 15:52 UTC
+heartbeat: 2026-12-27 15:54 UTC
 by: k6Y8mWyR
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ## Resume
 
+2026-12-27 15:54 UTC: findings pushed (B1 plain words' §8 paragraph and closing still the socket as iPhone design; B2 socket's peak-memory and renderer lead understated); next: append FIX-2 and its review to the queue file, then done
 2026-12-27 15:52 UTC: claimed. Next: the brief.
 
 ## Result
