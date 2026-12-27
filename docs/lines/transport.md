@@ -70,7 +70,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Fill cut cost** (#612): a cut frame re-asked whole against resumed by offset, over 100 ms on 262 kB–1 MB frames; open
   for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md)).
 * **Defect hunt 2** (12-26, `claude/defect-hunt-server-2`), failing ignored tests: exact writes held without
-  bound (must-fix); silent dials crowding admission: fix and its tests (12-27, #1029) in review.
+  bound (must-fix); silent dials crowding admission: fix in review (#1029).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
   protocol. Studies: [connection-migration](../transport/evidence/connection-migration.md) §6, [migration-mechanics](../transport/evidence/migration-mechanics.md), [network-change](../transport/evidence/network-change.md),
   [reconnect-0rtt](../transport/evidence/reconnect-0rtt.md), [network-change-ranking](../transport/evidence/network-change-ranking.md), [apple-network-change](../transport/evidence/apple-network-change.md),
