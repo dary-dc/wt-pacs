@@ -204,6 +204,44 @@ message's delivery. Nothing is to be done on the relay for the first picture; it
 is the rest of its share. Rerun 1's lesson stays in the code's one pointer: a message per read costs the page more than
 it saves.
 
+## Rerun 3: only the opening envelope as it lands (run 52038967489, `758d42010`, 2026-12-27)
+
+**Why.** The change's review found an ask landing whole during a fill waiting for the fill's last byte (§Limit). The fix
+keeps forwarding as it lands for the session's opening envelope only and reads every later one whole before it takes the
+page's socket. Checked by a third test, an ask landing whole while a later fill is mid-envelope reaches the page first:
+it fails with every stream forwarded as it lands (the form of reruns 1 and 2), and the old whole read for the opening
+fails the two tests above. The check set before the run (the fix's brief, on `claude/work-ledger`): the tail stays under
+25 ms in every visit.
+
+**Fixtures and limits** as §The trace, another runner of the same kind, the job and its steps unchanged; **8 of 8 visits
+counted**, all 56 frames exact in both arms, over QUIC in both. Rows:
+[`relay-first-picture/run-52038967489/`](relay-first-picture/run-52038967489/) (one emulator service's address in
+`3-relay/events.txt` removed).
+
+| per round, ms | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| the tail: (a)'s page last byte less the relay's last read, *measured* | 8 | 12 | **36** | 10 |
+| the relay's last read of frame 0 to its last send, *measured* (`relay.log`) | 0 | 0 | 0 | 0 |
+| frame 1's whole read, after frame 0's last send, *measured* (`relay.log`) | 86 | 130 | 80 | 85 |
+| `dial` to the last byte, (a) − (b), *measured* | +202 | −182 | +161 | +160 |
+| the first picture, (a) − (b), *measured* | −117 | −320 | −76 | +143 |
+| the whole fill, (a) and (b), s, *measured* | 4.22, 4.63 | 4.43, 5.03 | 4.10, 4.55 | 4.53, 4.52 |
+
+**Verdict** (scope: this emulator, 4 rounds, `dbts_a1`). **The check is refuted in one visit:** round 3's tail was 36 ms.
+**Behaviour as designed** (*measured*): frame 0 went to the page in the millisecond of its last read in every visit, and
+every later frame after its whole read, in the order the frames ended. **Where the 36 ms lies** (*derived* from the two
+logs, one clock): after the relay's last send of frame 0, with nothing else on the page's socket for the next 80 ms (frame
+1 was not yet read whole), so it is the page's delivery of frame 0's last message, the segment this change does not touch;
+the opening's code is the same as in rerun 2, which gave 4 to 13 ms. Across the 8 visits since 64 KiB messages the tail is
+4 to 36 ms, against 25 to 46 ms with the whole read. `dial` to the last byte, (a) − (b), has both signs (mean +85 ms here,
+−27 in rerun 2) and the first picture's (a) − (b) both signs, as in §Results: no time is compared across the two runners.
+(a)'s fill ran level with (b)'s or faster in every round: reading later frames whole cost the fill nothing seen here.
+
+**The reader's cost and its action.** On the relay, none: its share of frame 0 after its last read is 0 ms. What is left
+is the web view's delivery of one 64 KiB message, once per opening, under 40 ms in every visit on this emulator; it is not
+the relay's and is not traced here (this page's §Decision names `ws-session.js` as the next segment if it matters). The
+jump during a fill no longer waits behind the fill.
+
 ## In plain words, for the owner (the relay's fix)
 
 The in-app relay used to wait for a whole picture before passing any of it on. It now passes each 64 KiB piece on as it
