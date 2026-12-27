@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:29 UTC
-heartbeat: 2026-12-27 19:58 UTC
+heartbeat: 2026-12-27 20:14 UTC
 by: M4BhK4BA
-outputs: claude/safari-paint-three-ways, 04ff4036b2, PR 1071
+outputs: claude/safari-paint-three-ways, 5d29092fb, PR 1071
 
 ## Resume
 
+2026-12-27 20:14 UTC: results, verdict and owner's words at 5d29092fb (§5–§8); next: append the fix row and its review to the queue file, PR body, ledger done
 2026-12-27 19:58 UTC: diagnose run 52160238975 queued behind an unplanned full repeat 52158863764 (triggered by the rows push 693eb69f8; reported as a repeat, not counted); local uncommitted: rows' /Users/runner/ -> ~/ (personal-path gate); push it only after the diagnose run starts (a push under lab/safari-draws replaces the pending run)
 2026-12-27 19:32 UTC: §5 written from counted run 52155497485 (rows committed); third way's bitmap arrives null in Safari; §6 diagnostic pre-registered and pushed at 04ff4036b2 ([diagnose], macOS only); next: read that run, write §6 result, verdict, design.md line, fix row if the viewer's
 2026-12-27 19:20 UTC: iOS controls of run 52155497485 committed (lab/safari-draws/rows/three-ways-52155497485/): 17 of 18 rows, every way 7/7 steps painted, no loss; 27.2's first load stayed on Safari's start page (a miss); next: macOS viewer jobs' artifacts, then §5
