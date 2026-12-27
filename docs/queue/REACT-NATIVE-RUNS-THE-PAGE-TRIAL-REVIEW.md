@@ -4,6 +4,21 @@ heartbeat: 2026-12-27 02:47 UTC
 by: EPPeMRos
 outputs: (none yet)
 
+## Plan
+
+Blind review (this session wrote none of the trial), of `claude/react-native-runs-the-page` 4fcf98491 (PR 1011) against
+the trial's brief and plan, by §Reviews:
+* C1: each `client/` module in the app diffed against `claude/release-v0` 2c2fc1849 (and the release's tip now); the
+  bundle-time rewrite (`transformer.js`) read for what it changes; `unchanged.sh` and its mutant rerun here.
+* C7: the built app read, not the file lists only: the APK's dex classes and the iOS binary's links from the CI
+  artifacts, if kept; otherwise from a rebuild in CI on a review branch.
+* The mutants redone: the verdicts recomputed from the committed rows with `verdict.mjs`; each check broken once
+  more by a mutant of my own where the rows allow it; the app's own mutants rerun in CI on
+  `claude/react-native-runs-the-page-review` (a new workflow file, that branch only).
+* The page: protocol pushed before the first counted run (70e6fffa2 before 52020444626's commit), rows match the
+  claims, numbers recomputed, scope kept; nothing outside the brief changed; the simpler form looked for.
+Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
+
 ## Resume
 
 2026-12-27 02:47 UTC: claimed. Next: the brief.
