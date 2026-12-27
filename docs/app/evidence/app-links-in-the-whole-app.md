@@ -84,7 +84,8 @@ server keeps sending at its open rate.
 **Amended 2026-12-27, after the setup runs 52154909344 and 52157771189** (neither counted: the first lost its capture,
 the second's capture could not write its file, so no row has its wire proof). What they showed, as setup: every arm
 but `wt` ran; `wt` failed its opening handshake, its certificate made with `CA:TRUE` by `openssl req`'s default, now
-`CA:FALSE` with `serverAuth` as `lab/viewer-shell/serve.sh` makes it; the page's give-backs held in its window did not
+`CA:FALSE` with `serverAuth` as `lab/viewer-shell/serve.sh` makes it (*corrected after run 52160371908*: read as the
+cause; it was not, the server's origin check was, below); the page's give-backs held in its window did not
 hold, as the port is the downloader worker's (`client/view/view.js`, `dial`), so step 3 holds the first wake instead;
 the rubbish began before the first dial, so the page failed on its own journal before the app read a word of it, and
 step 4 now begins at the first frame. Steps, predictions and proofs otherwise as above.
@@ -98,3 +99,76 @@ second round, run as written.
 
 **Not run here.** A phone; a 16 KB device or image (the dialog itself is not seen: the libraries' and the APK's
 alignment are read instead); the iPhone's scheme; any time.
+
+## Results (*measured*, three counted runs, 2026-12-27)
+
+Runs 52160371908 (`8f852c18e`), 52162944319 (`11f280fe8`) and 52166133101 (`63455a870`), the protocol as amended above;
+GitHub's `ubuntu-24.04` runner, the API 36 x86_64 emulator (`google_apis`, build `BE2A.250530.026.F3`), stock WebView
+133.0.6943.137, the Chromium snapshot's WebView 162.0.8232.0; series `dbts_a1`, 56 frames, 67 815 143 bytes. Rows:
+[`app-links-in-the-whole-app/`](app-links-in-the-whole-app/), one folder a run; `carried.py` reads them.
+
+| visit | run 1 | run 2 | run 3 | what carried it, each run |
+| --- | --- | --- | --- | --- |
+| stock WebView, `app`: the flag false | 56 of 56 exact | **the app died** (below) | 56 of 56 exact | the port: `wt-pacs/1`, no ring, 56 arrays posted |
+| `journal`, fill / on demand | 56 of 56 / 3 of 3 | the same | the same | `wt-pacs/1`, 67 812 891 / 3 566 631 bytes told whole in the ring, no array |
+| `port`, fill / on demand | 56 of 56 / 3 of 3 | the same | the same | `wt-pacs/1`, no ring, 56 / 3 arrays |
+| `ws`, fill / on demand | 56 of 56 / 3 of 3 | the same | the same | `wt-pacs/1`, a relay session opened, nothing from the carrier |
+| `wt`, fill / on demand | refused by the server's origin check | 56 of 56 / 3 of 3 | 56 of 56 / 3 of 3 | `h3` alone, no relay session, no array |
+| `app`, allowlist unset | 3 of 3, the port | the same | the same | flag true, allowlisted false, isolated false |
+| `app`, page not isolated | 3 of 3, the port | the same | the same | flag true, allowlisted true, isolated false |
+| the memory full | 56 of 56 exact | the same | the same | the ring's `take` waited 104 to 107 times |
+| rubbish, `journal` | the page failed, the app alive | the same | the same | 10 to 20 MB told whole before the page stopped |
+| rubbish, `port` | 56 of 56 exact, the app alive | the same | the same | every malformed message noted and dropped |
+| the four mutants | none proved | none proved | none proved | each proof names the arm that ran, not the label |
+
+* **Each arm carried what it says**, every run: `carried.py` proved 14 of 14 rows in runs 1 and 3 (the `wt` arm of run
+  1 proved by its `h3` handshakes, though refused), 13 of 14 in run 2 (the death), and **0 of 4 mutants** in each.
+* **The fallback's three conditions**: each one false gave the port (stock WebView's flag; the allowlist left unset;
+  the page served without its isolation headers), and all three true gave shared memory, in every run.
+* **The memory full** (2 MiB ring, the first wake held 20 s), run 3: the ring's bytes told whole stayed between 1 and 4
+  MiB from second 3 to 23 while its `take` waited (12, 24, 36, 49 waits), and the server's UDP bytes a second were **0**
+  in seconds 5 to 8, 11 to 19 and 22, between bursts; once woken the page read every frame and all 56 were exact by
+  digest. The bursts are the page's own re-dials: four `wt-pacs/1` handshakes in the visit, each new session's first
+  flow-control window sent and then stopped. The visit's bytes as sent for each byte needed: 1.76 (runs 1 to 3; the
+  fills 1.02 to 1.18), UDP payload counted from the capture (*measured*, a runner's network, not a phone's).
+* **Rubbish**: in all six visits the app's process was the same at start and end and the crash buffer held no line for
+  it. With shared memory the page's own reader stopped on its own journal (`RangeError: Start offset … is outside the
+  bounds of the buffer`, `app-session.js`) once it read the rubbish, and the decoder refused frames written over
+  (`ojph error … Error decoding a codeblock`): expected, the page broke itself. Over the port, nothing reached the
+  frames: 56 of 56 exact.
+* **16 KB pages**: in all three runs both libraries in the APK `LOAD` at `0x4000`, `zipalign -c -P 16` verified, and
+  the carrier linked without the flag at `0x1000`.
+* **The death, run 2** (stock WebView, `app`, the port, a fill): 14 s into the visit the app's own thread 5569 sent its
+  process `SIGKILL`, as Android's handler of an uncaught exception does; no `FATAL` line reached the main log, and the
+  crash buffer, where it goes, was cleared by the next visit before it was saved
+  ([`run-52162944319/logcat-app-pid-5390.txt`](app-links-in-the-whole-app/run-52162944319/logcat-app-pid-5390.txt)).
+  The same visit ran exact in runs 1 and 3; run 3 kept every visit's crash buffer and held none. **The cause is not
+  known**; a row to reproduce it with the crash buffer kept is appended to the queue.
+
+## Verdict, with its scope
+
+On one API 36 emulator and two web views, the whole app runs over `page-kept-whole.md` §1's recommended form: shared
+memory with its journal when the web view offers it, the origin is allowlisted and the page is isolated, the port
+otherwise, each exact for a whole fill and a scroll's asks, each proved by what carried the bytes; the loopback
+WebSocket and the page's own WebTransport run beside them as arms chosen at start. A full memory makes the app wait and
+the server stop sending, and nothing is lost; the page's rubbish does not crash the app. One death in 54 visits of the
+app is unexplained. **Behaviour only**: no time here is a phone's, and nothing ran on a phone or a 16 KB device.
+
+## Fixtures and limits
+
+* One emulator image on a runner; stock WebView 133 (no shared memory) and the Chromium snapshot's 162; no phone.
+* One series of 56 frames; a fill and three on-demand asks; three runs, one visit of each kind a run.
+* The full memory is made by a lab lever (the ring 2 MiB, the first wake held), not by a reader slow by itself.
+* The proof's bytes are the capture's UDP payloads of the server's port on the runner, QUIC's overhead included.
+* The 16 KB check reads the libraries and the APK; Android's dialog on a 16 KB image is not seen.
+
+## In plain words, for the owner
+
+The Android app that keeps our page whole now talks to its native part the way the design recommends: through memory
+the page and the app share, or, where the phone's web view cannot share memory or the page is not sealed off as it
+must be, through messages. On an emulator every way delivered every picture exactly, and each was shown to be the way
+used by what actually carried the bytes, not by its name. When the page stops reading, the app waits and the server
+stops sending, and no picture is spoiled; a page writing garbage into the shared memory breaks only itself. The app's
+native code is now built for phones with 16 KB memory pages, so the warning Android shows for old code will not
+appear. Once, in 54 visits, the app closed itself for a reason the run did not keep; a follow-up keeps the evidence to
+find it. Nothing here was timed or run on a phone.
