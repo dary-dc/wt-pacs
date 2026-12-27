@@ -1,0 +1,8 @@
+23:39:27 build
+23:39:44 iOS-27-2: create, boot, install
+23:39:51 boot: exit 0 after 6 s
+23:41:06 bootstatus: exit 0 after 73 s
+23:44:09 install: exit 0 after 182 s
+23:45:59 container: exit 0 after 109 s
+23:46:09 check-auto launch: exit 0 after 8 s
+23:46:48 round 1 check-auto: {"native":{"carried":{"buffer":{"counts":{"bytes":67812891,"fullWaits":170,"maxOwed":8,"messages":1069,"overwrites":0,"slotWrites":1069,"texts":2},"freeAt":"answer","pageAligned":true,"slotBytes":1048
