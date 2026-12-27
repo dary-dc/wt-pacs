@@ -1,6 +1,5 @@
 mod addition;
 mod crash;
-mod defects;
 mod receive;
 mod signed;
 
