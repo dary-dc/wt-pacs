@@ -205,7 +205,9 @@ async function visit(arm, cell, round) {
         const at = await pageNow(tab);
         row.restartFilled = await waitFor(tab, filledFn, null, 60000);
         const log = await tab.evaluate(() => globalThis.__watch);
-        row.afterRestartMs = row.restartFilled ? log.find((r) => r.t >= at && /fill \d+ ms/.test(r.status)).t - at : null;
+        const filled = log.find((r) => /fill \d+ ms/.test(r.status));
+        row.filledBeforeRestart = Boolean(filled && filled.t < at);
+        row.afterRestartMs = row.restartFilled && !row.filledBeforeRestart ? filled.t - at : null;
       } else {
         await waitFor(tab, filledFn, null, 60000);
       }
