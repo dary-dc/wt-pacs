@@ -133,6 +133,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | CHANGE-DURING-RESUME-DIAL-REVIEW | 12-27 00:15 | CHANGE-DURING-RESUME-DIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | OVERTAKEN-DIAL-NO-EFFECTS (appended by CHANGE-DURING-RESUME-DIAL-REVIEW, 12-27: F1) | 12-27 02:20 | — | `claude/overtaken-dial-no-effects` from `claude/change-during-resume-dial` `e1729cad9`; a draft PR into `claude/release-gather-13` | 12-29 20:00 |
 | OVERTAKEN-DIAL-NO-EFFECTS-REVIEW | 12-27 02:20 | OVERTAKEN-DIAL-NO-EFFECTS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| OVERTAKEN-FALLBACK-NO-EFFECTS (appended by OVERTAKEN-DIAL-NO-EFFECTS-REVIEW, 12-27: F1) | 12-27 02:45 | — | `claude/overtaken-fallback-no-effects` from `claude/overtaken-dial-no-effects` `5002d55a3`; a draft PR into `claude/release-gather-13` | 12-29 20:00 |
+| OVERTAKEN-FALLBACK-NO-EFFECTS-REVIEW | 12-27 02:45 | OVERTAKEN-FALLBACK-NO-EFFECTS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | EXACT-DECODER-KEPT (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: T3 with F3, T4 with F2) | 12-26 21:10 | — | `claude/exact-decoder-kept` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
 | EXACT-DECODER-KEPT-REVIEW | 12-26 21:10 | EXACT-DECODER-KEPT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | EXACT-DECODER-HANG (appended by EXACT-DECODER-KEPT-REVIEW, 12-26: F1, m1, m2) | 12-26 22:10 | — | `claude/exact-decoder-hang` from `claude/exact-decoder-kept` `3b1d81a37`; a draft PR into `claude/release-gather-13` | 12-29 12:00 |
@@ -13234,6 +13236,14 @@ Blind, §Reviews: the new test and the suite rerun, the mutants redone (the `ove
 ### OVERTAKEN-DIAL-NO-EFFECTS-REVIEW
 
 Blind, §Reviews: the new test and the suite rerun, the mutants redone, a first dial's fallback and `remember` unchanged. Ends "ready to merge: branch, commit" or fix rows.
+
+### OVERTAKEN-FALLBACK-NO-EFFECTS (appended by OVERTAKEN-DIAL-NO-EFFECTS-REVIEW, 2026-12-27: F1)
+
+*Plan.* From `docs/queue/OVERTAKEN-DIAL-NO-EFFECTS-REVIEW/findings.md` F1. Decided: `client/transport/downloader.js`'s `dialEither` only; a WebSocket fallback dial overtaken while it dials changes nothing the current one reads. Simplest first: (a) the review's form (`f1-form-tried.diff`, 1 line): `if (ep !== epoch) return next;` after the fallback's connect, before the flip (`dialOnce` closes what it returns); (b) the flip and `remember` under one `ep === epoch` test. Ruled out: (a) if a test of a first dial's fallback, of `remember` or of the probe goes red. Checked by: a new test from `f1-scratch-test.diff` (a resume's WebTransport dial unreached, its WebSocket dial overtaken by a change, then landing: the last `carrier` false, the next change dials WebTransport), seen failing on `5002d55a3`; its mutant (the new line dropped); the downloader suite green; `scripts/gate.sh` (say what it could not run). `docs/lines/client.md` is at 12 286 bytes: trim it to stay within 12 288. What it removes: a false carrier report and a WebSocket-first next dial after a switch during the fallback dial.
+
+### OVERTAKEN-FALLBACK-NO-EFFECTS-REVIEW
+
+Blind, §Reviews: the new test and the suite rerun, the mutant redone, a first dial's fallback, `remember` and the probe unchanged. Ends "ready to merge: branch, commit" or fix rows.
 
 ### EXACT-DECODER-KEPT (appended by DEFECT-HUNT-PAGE-2-REVIEW, 2026-12-26: T3 with F3, T4 with F2)
 
