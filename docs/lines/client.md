@@ -27,7 +27,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 on `ws` (PR 746).
 
-Safari's hold: bitmap hand-off, PR 796; cells read shown, both paths ([evidence](../client/evidence/bitmap-hand-off.md)).
+Safari: PR 796 ([1](../client/evidence/bitmap-hand-off.md)) or MDN's way ([2](../client/evidence/safari-paint-documented-ways.md), 12-27).
 
 **Known, not carried by a row:**
 
@@ -62,7 +62,7 @@ Safari's hold: bitmap hand-off, PR 796; cells read shown, both paths ([evidence]
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
 | #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each in the release by another merge |
-| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
+| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: rows with the owner's decisions of 11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
 
 ## Owed runs
 
