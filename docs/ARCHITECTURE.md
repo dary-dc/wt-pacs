@@ -686,7 +686,10 @@ the spread; 9 600/9 600 frames exact. The 4-core container is decode-bound here,
 session's `epoch` is the only counter: it fences a dead session's callbacks, and a resume keeps the
 records (§Re-dial and re-issue). `resuming` is the whole resumption, re-dials and waits between them; `dialling`
 is one handshake, shared by whoever needs a session: a command that awaited only `dialling` dials
-beside a resumption sleeping between tries (a clause holds it). The record keeps four states, each
+beside a resumption sleeping between tries (a clause holds it). A resume does not wait for a dial under way (it may hang
+on the network just left): it dials at once, and the older dial's session is closed when it lands, its waiters joined to
+the newer dial, so no session but the one in use is left open. A change to a new network during a resume's own dial
+starts no second resume: it overtakes that dial the same way, and the resume dials the new network at once. The record keeps four states, each
 read: `wire` is what a resume owes, `reading` a frame being read from the downloader's cache (owed to no session, so
 never asked; added 2026-12-01, [`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §11.6), `queued` what
 dispatch may take, `decoding` neither, until the page's ack. What the
