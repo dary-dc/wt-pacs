@@ -88,6 +88,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | HOW-THE-APP-IS-STACKED-FIX (appended by HOW-THE-APP-IS-STACKED-REVIEW, 12-26: B1 three names collide, B2 class (a)'s process; M1 stale citations, M2 terms) | 12-27 00:00 | — | `claude/how-the-app-is-stacked`, a commit on PR 1016; read, not run | 12-28 20:00 |
 | CHANGE-DURING-RESUME-DIAL (appended by DIAL-ONE-SESSION-REVIEW, 12-26: F1 with m1, m2) | 12-27 00:15 | — | `claude/change-during-resume-dial` from `claude/dial-one-session` `48fbc4c1e`; a draft PR into `claude/release-gather-13` | 12-29 20:00 |
 | NATIVE-REDIAL-ASKS-OWED-FIX (appended by REACT-NATIVE-RUNS-THE-PAGE-TRIAL, 12-26: `client/native`'s `sessions` redials after an idle timeout with the view's last want, delivered frames included; a fill sent 4× over) | 12-26 23:45 | — | `claude/native-redial-owed` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
+| WINDOW-REDIAL-ASKS-OWED (appended by NATIVE-REDIAL-ASKS-OWED-FIX-REVIEW, 12-27: the window's `redialling` redials after each idle timeout with the view's last want, delivered frames included; without a cache a fill each time, with one a decode of each) | 12-27 03:30 | — | `claude/window-redial-owed` from `claude/native-redial-owed` at `6f9a2ee8ea`, a draft PR into `claude/release-v0` | 12-29 20:00 |
+| WINDOW-REDIAL-ASKS-OWED-REVIEW (appended by NATIVE-REDIAL-ASKS-OWED-FIX-REVIEW, 12-27) | 12-27 03:30 | WINDOW-REDIAL-ASKS-OWED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX (appended by SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW, 12-26: a WebKit fix of a stream send held to its timeout, 324364@main, is missed; the bitmap on the transferred canvas keeps a synchronous flush the page's hand-off does not) | 12-27 00:00 | SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW done | `claude/safari-paint-documented-ways` from `709ab7bff`, PR 1023 pushed on; reading only | 12-28 16:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE-FIX-REVIEW (appended by SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, 12-26) | 12-27 00:00 | SAFARI-HOLD-WITHOUT-OUR-CODE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | VIEW-DIALS-WHILE-HIDDEN-REVIEW | 12-27 00:00 | VIEW-DIALS-WHILE-HIDDEN done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-31 12:00 |
@@ -13139,6 +13141,25 @@ the delivered set empty); the view's tests unchanged. Bytes quoted as sent per b
 
 Blind, §Reviews: the test read against `sessions` and `download`, run on the tip and on the fix, its mutant redone; a
 new want after a redial still asks what it names.
+
+### WINDOW-REDIAL-ASKS-OWED (appended by NATIVE-REDIAL-ASKS-OWED-FIX-REVIEW, 2026-12-27)
+
+*Found* (*measured*, behaviour only, a scratch test not committed, in one cloud container: `view.rs`'s 4-frame series, the server's idle
+timeout 300 ms, `redialling(.., cache None, ..)` with a want of frames 0 and 1 set once, as the window sets it, each job answered done
+at once): 14 deliveries of the 2 frames in 2.1 s, both frames again on every session. `window.rs` sends its want only on an intent
+(`ask`), never as frames arrive, and `redialling` hands each new session `want.clone()` and redials while it is not empty: an idle
+window holds a session and, every idle timeout, refetches its whole last want (no `--cache`) or decodes it again from the cache.
+PR 1042's `docs/native/design.md` line already names `redialling` under the rule "asks only that"; it is not true there yet.
+*Plan, the simplest form.* The owed want of PR 1042's `sessions` (the view's want less each frame `Done` under it, replaced whole by a
+new want) moved into one function both `sessions` and `redialling` start from, so it is written once; `download`, `Asking`, the window
+and the views unchanged. Nothing else is added. *Checked by* the twin of `a_redial_asks_none_of_the_frames_delivered` for `redialling`
+(fails on `6f9a2ee8ea` and on the mutant that keeps no frame out of the owed want), `sessions`' test unchanged and green, and the
+count above before and after, as frame bytes delivered per byte needed.
+
+### WINDOW-REDIAL-ASKS-OWED-REVIEW (2026-12-27)
+
+Blind, §Reviews: both tests run on the parent and the fix, the mutants redone; a frame refetched after a failed cache read
+(`Done.refetch`) is still asked; the design line true for both.
 
 ### PAGE-WHOLE-PHONE-PREBUILT (the app-routes session, 2026-12-26)
 
