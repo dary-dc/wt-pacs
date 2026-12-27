@@ -352,9 +352,9 @@ device.</p>
 <section id="p-srv" hidden>
 <span class="tag built">built on the tip</span>
 <h3>The server</h3>
-<p>Serves the frames the downloader asks for, in the order asked. <code>cubic-restart</code> is the default congestion
-controller; <code>bbr</code> and <code>bbr-bound</code> stay options; real-world runs decide (the owner, 2026-11-11;
-<a href="evidence/congestion-controller.md">congestion controller</a>). The reports' endpoint is proposed
+<p>Serves the frames the downloader asks for, in the order asked. <code>bbr</code> is the default congestion
+controller; <code>bbr-bound</code> and <code>cubic-restart</code> stay options. On eight lab links <code>bbr-bound</code> lost fewest
+reads, then <code>bbr</code>; the phone decides between them (<a href="evidence/congestion-controller.md">congestion controller</a> §3). The reports' endpoint is proposed
 (<a href="evidence/what-a-load-report-sends.md">the load report</a>).</p>
 </section>
 
