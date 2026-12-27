@@ -1,6 +1,7 @@
 # When the page's process ends, do the shells bring the reader back?
 
-*Written 2026-12-27 by the row that built the recovery, its protocol before any row of a run was read. Emulation only:
+*Written 2026-12-27 by the row that built the recovery, its protocol pushed (`7bab70623`) before any row of a run was
+read; four cells of §3 changed later, each quoted in §3's *Changed after*. Emulation only:
 behaviour; no memory limit and no time here is a phone's. Labels: **source** (quoted), **read** (code read, file and
 line), **measured** (a run, named with its fixture), **derived**, **theory**.*
 
@@ -31,10 +32,19 @@ open, for each way the page's process ends.
 
 | cause | Android emulator | iOS simulator |
 |---|---|---|
-| **fill**: the page's process crashed as the first page fills | at its first picture, `loadUrl("chrome://crash")` (the documented test) from the page's own paint (`crash=first`) | `kill -SEGV` on the runtime's `WebContent` process (the Mac's own), once a first slice is kept |
+| **fill**: the page's process crashed as the first page fills | at its first picture, `loadUrl("chrome://crash")` (the documented test) from the page's own paint (`crash=first`) | `kill -SEGV` on the runtime's `WebContent` process (the Mac's own) as the relay sends that page life its first frame (`to the page: frame` in its log) |
 | **rest**: ended by the system after the fill and the cache's writes (20 s) | `kill -9` (root) on the `sandboxed_process` renderers, as the low-memory killer ends one | `kill -KILL` on `WebContent`, as jetsam ends one |
 | **memory**: a low-memory signal | `am send-trim-memory … RUNNING_CRITICAL`, then the kept slice asked | `notifyutil -p com.apple.system.lowmemory` in the simulator, and UIKit's memory warning in the app (private `_performMemoryWarning`, lab only) |
 | **app**: the app's own process ended in the background, opened again | home, `kill -9` the app, `am start` | the Settings app in front, `kill -KILL` the app, `simctl launch` |
+
+*Changed after* (old words quoted). At `67305c2da` (2026-12-27 19:40), after the tools' run 52158304644 was read: the
+fill's cause "just after it showed a third of the way in", and Android's fill "`loadUrl("chrome://crash")` (the
+documented test)" alone, became the first picture and `crash=first` (the third of the way in moved to the later causes);
+iOS's fill gained "once a first slice is kept"; iOS's memory cell "`memory_pressure -S -l critical` on the Mac,
+`notifyutil -p com.apple.system.lowmemory` in the simulator" lost the Mac's half (it left the simulator not booted, *The
+runs*) and gained UIKit's warning. At 2026-12-27 21:30, after review found every iOS kill of run 52161237666 came once
+the relay had sent all 56 (no death in a fill), iOS's fill "once a first slice is kept" became "as the relay sends that
+page life its first frame", before the rerun.
 
 Three rounds a system with the recovery, one round with the mutant (the fill alone). On Android the later causes run
 a third of the way in (slice 18 of 56: the fill's page died at slice 1). Android twice: the image's own
