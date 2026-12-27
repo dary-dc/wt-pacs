@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:webf/webf.dart';
 
 final host = Platform.isAndroid ? '10.0.2.2' : '127.0.0.1';
+const bodyText = 'console.log("TEXT " + JSON.stringify(document.body.textContent.replace(/\\s+/g, " ").trim().slice(0, 600)))';
 const dialling = 'series=dbts_a1&port=4433&n=96&size=512x512&bits=12&lossy=8.4.6&fp=0123456789abcdef';
 
 class Page {
@@ -24,7 +25,7 @@ List<Page> pages() {
   final probe = 'probe/probe.html?host=$host&ws=8001';
   return [
     for (final (origin, base) in [('assets', 'assets:///'), ('http', 'http://$host:8000/')]) ...[
-      Page('probe-$origin', '$base$probe', 14, drags: true),
+      Page('probe-$origin', '$base$probe', 15, drags: true),
       Page('viewer-$origin', '${base}client/viewer/index.html', 15),
       Page('viewer-dial-$origin', '${base}client/viewer/index.html?$dialling', 15),
       Page('list-$origin', '${base}client/viewer/list.html', 12),
@@ -76,6 +77,7 @@ class Trial extends StatefulWidget {
 class _TrialState extends State<Trial> {
   final picture = GlobalKey();
   Page? page;
+  WebFController? shown;
 
   @override
   void initState() {
@@ -84,21 +86,25 @@ class _TrialState extends State<Trial> {
   }
 
   Future<void> run() async {
-    final view = MediaQuery.of(context);
-    row('app', 'device', {'size': '${view.size}', 'viewPadding.top': view.viewPadding.top, 'dpr': view.devicePixelRatio});
     for (final p in pages()) {
       row(p.name, 'open', p.url);
       setState(() => page = p);
       if (p.drags) {
-        await Future.delayed(const Duration(seconds: 5));
+        await Future.delayed(const Duration(seconds: 4));
         await drag(p.name, 'slider', const Offset(40, 220), const Offset(300, 220));
         await Future.delayed(const Duration(seconds: 1));
         await drag(p.name, 'pad', const Offset(60, 400), const Offset(280, 400));
-        await Future.delayed(Duration(seconds: p.seconds - 6));
+        await log.flush();
+        await Future.delayed(Duration(seconds: p.seconds - 5));
       } else {
         await Future.delayed(Duration(seconds: p.seconds));
       }
+      await shown?.view.evaluateJavaScripts(bodyText);
+      await Future.delayed(const Duration(milliseconds: 500));
       await snapshot(p.name);
+      if (!mounted) return;
+      final view = MediaQuery.of(context);
+      row(p.name, 'device', {'size': '${view.size}', 'viewPadding.top': view.viewPadding.top, 'dpr': view.devicePixelRatio});
     }
     row('app', 'done', pages().length);
     await log.flush();
@@ -148,7 +154,10 @@ class _TrialState extends State<Trial> {
                   onLoad: (_) => row(p.name, 'load', 'onLoad'),
                   onLoadError: (error, _) => row(p.name, 'loadError', error),
                 ),
-                setup: (controller) => controller.onJSLog = (level, message) => row(p.name, 'log', message, level),
+                setup: (controller) {
+                  shown = controller;
+                  controller.onJSLog = (level, message) => row(p.name, 'log', message, level);
+                },
               ),
       ),
     );

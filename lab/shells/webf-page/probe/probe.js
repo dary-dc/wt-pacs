@@ -21,25 +21,24 @@ say("webgl2", attempt(() => String(document.createElement("canvas").getContext("
 say("2d", attempt(() => String(document.createElement("canvas").getContext("2d"))));
 
 const slider = document.getElementById("slider");
-say("slider", attempt(() => ({ type: slider.type, value: slider.value, rect: rectOf(slider) })));
+const layout = () => {
+  say("slider", attempt(() => ({ type: slider.type, value: slider.value, rect: rectOf(slider) })));
+  say("env(safe-area-inset-top)", attempt(() => ({ paddingTop: getComputedStyle(notch).paddingTop, rect: rectOf(notch) })));
+  say("flutter-box", attempt(() => ({ tag: box.tagName, rect: rectOf(box), holder: rectOf(document.getElementById("holder")) })));
+  say("pad", attempt(() => rectOf(pad)));
+};
 slider.addEventListener("input", () => say("slider input", slider.value));
 slider.addEventListener("change", () => say("slider change", slider.value));
 
 const notch = document.getElementById("notch");
-say("env(safe-area-inset-top)", attempt(() => getComputedStyle(notch).paddingTop));
-
 const box = document.getElementById("box");
-say("flutter-box", attempt(() => ({ tag: box.tagName, rect: rectOf(box), after: rectOf(document.getElementById("after")) })));
+setTimeout(layout, 3000);
 
 const pad = document.getElementById("pad");
-const seen = {};
 for (const type of ["touchstart", "touchmove", "touchend", "pointerdown", "pointermove", "pointerup", "mousedown", "mousemove", "click"]) {
-  pad.addEventListener(type, () => {
-    seen[type] = (seen[type] ?? 0) + 1;
-    if (seen[type] === 1) say(`pad ${type}`, "first");
-  });
+  pad.addEventListener(type, () => hit(type));
+  document.addEventListener(type, () => hit(`document ${type}`));
 }
-say("pad", attempt(() => rectOf(pad)));
 
 for (const [name, binaryType] of [["websocket arraybuffer", "arraybuffer"], ["websocket default", null]]) {
   attempt(() => {
@@ -62,7 +61,7 @@ const modules = [
   }
 })();
 
-setTimeout(() => say("pad events", seen), 11000);
+setTimeout(() => say("pad events", seen), 12000);
 
 function rectOf(el) {
   const r = el.getBoundingClientRect();
