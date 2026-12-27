@@ -24,7 +24,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
 `rewrite-with-chosen-quic.md` corrected in place. Left out, named: PRs 1015 and 1023 (the client's Safari pages, on
 `claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`). Then PRs 1014, 1018 and 1013 merged.
 
-* **The page's process ended** (12-27): [`route-a-process-gone.md`](../app/evidence/route-a-process-gone.md): both recover;
+* **The page's process ends** (12-27): [`route-a-process-gone.md`](../app/evidence/route-a-process-gone.md): both recover;
   owed: the ring freed.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
