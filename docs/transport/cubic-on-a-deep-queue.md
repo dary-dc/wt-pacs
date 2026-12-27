@@ -224,6 +224,13 @@ response are a stack change), not the release.
 
 ## 5 · Verdict, with its scope
 
+*Corrected 2026-12-27 by the trial (measured, [`evidence/cubic-queue-cap.md`](evidence/cubic-queue-cap.md) §The run):*
+**retired.** Prediction 2 is refuted for both gains: beside a Cubic neighbour on 500 packets the capped flow held its
+4-packet floor until a let-go at ~4 s and kept 36 % of the line against `cubic-restart`'s 52 %. Prediction 1 is refuted
+by a let-go in every R1D visit: when the link's rate falls, the drain round's BDP is too large to empty the reader's own
+queue. 3 holds; 4 fails at *g* = 2 by 0.6 %; 5 fails on K01's fill (×1.18–1.27). The text below is the theory as it
+stood; its "within 0.4–3 s" and "the fill within 0.4 %" did not survive those cells.
+
 **One candidate (theory):** the capped `cubic-restart` of §1. On the reader's own cellular queue it removes all but
 one base round trip of the queue a jump waits behind (914 → 215 ms at the median, 1 710 → 1 037 at the slow tail,
 derived, and over a whole fill by the model), the fill within 0.4 % (model); on a shared or stale-minimum path the

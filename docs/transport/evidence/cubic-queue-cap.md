@@ -4,7 +4,7 @@
 counted run (the commit is cited in the results). The candidate is the one of
 [`../cubic-on-a-deep-queue.md`](../cubic-on-a-deep-queue.md) at `a5ae4a590` (PR 1019, reviewed ready to merge), with its
 let-go by a drain round. Labels: **(S)** a source's words or figure; **(D)** arithmetic shown; **(M)** measured, on
-file; **theory**; **model** (the page's round model, or the review's `probe_check.py`). Nothing here is measured yet.*
+file; **theory**; **model** (the page's round model, or the review's `probe_check.py`). Measured since: §The run, 2026-12-27.*
 
 **The decision.** Whether the capped controller goes to the owner as the release's fix for the deep queue a phone's
 cellular link keeps, is retired, or goes to the owner with a measured cost. **Outcomes, written before any run:**
@@ -197,3 +197,103 @@ Syntax-checked and its line reader tested; not run here (no demo series, no trac
 10; the drain reader: 1. 39 mutants, each failing at least one test; the list is in the work ledger. *Not covered:* the
 flag Cubic is handed in `on_ack` goes through the same function as `on_end_acks`'s, tested through `on_end_acks`
 only (quinn's `RttEstimator` cannot be built outside it).
+
+## The run, 2026-12-27
+
+*By a worker session that wrote neither the page, the protocol nor the build. The protocol as written, at
+`67f74ccb3` (the build's head; the protocol at `6e77c52df`), nothing rewritten. All (M) below is this run's, on the
+relay in this kind of 4-core container: relay on core 3 under `chrt -f 50`, the rest on cores 0–2; long cells first
+(144 visits, 02:28–03:42 UTC), then the viewer cells (320 visits, 04:00–04:51 UTC), nothing else running.* Raw rows:
+[`rows-long-2026-12-27.jsonl`](../../../lab/cubic-queue-cap/rows-long-2026-12-27.jsonl) and
+[`rows-viewer-2026-12-27.jsonl`](../../../lab/cubic-queue-cap/rows-viewer-2026-12-27.jsonl); read by
+[`long_summary.py`](../../../lab/cubic-queue-cap/long_summary.py) and
+[`viewer_summary.py`](../../../lab/cubic-queue-cap/viewer_summary.py) into the two `summary-*-2026-12-27.txt` beside them.
+
+**Fixtures.** As §Fixtures and limits: `dbts_b1-q8-g8` built here by `scripts/demo-series.sh dbts_b1` (the transport's
+WASM built with wasm-pack 0.15.0); W3 and W4 from `lab/link-recordings/fetch.sh`, their SHA-256s checked by it; the long
+cells' 100 random 64 KiB frames. Viewer cells: eight rounds, `SEED=20261227`, arms `C,B,Q2,Q3`; long cells: six
+rounds, arms `C,Q2,Q3`. One visit kept out: round 4, K01, `Q3`, the relay's `VOID`. No other error.
+
+**Where the host saturates.** `C` on CELL-LONG: 30.00 Mbit/s mean in all six rounds (the link's rate), so the long
+cells are not host-bound (§Where the host saturates: under 27 marks them). K0, not judged: `C`'s fill 1 615 ms, `B`'s
+1 539 (M), as K1's. No Wi-Fi visit read a least round trip over 12 ms. Nothing here is claimed past 30 Mbit/s or for a phone.
+
+### Each prediction (M)
+
+| | `Q2` | `Q3` | verdict |
+| --- | --- | --- | --- |
+| **P1** R1D jump, ≤ 1.2 × `B`'s 1 721 ms (`C` 2 963) | 1 328 | 1 366 | in bound |
+| P1 R2D jump, ≤ 1.2 × `B`'s 772 ms (`C` 1 198) | 682 | 697 | in bound |
+| P1 sent ÷ needed, below `C`'s 1.747 · 1.986 | 1.650 · 1.570 | 1.648 · 1.588 | holds |
+| P1 fill ÷ `C`, R1D · R2D (median, range) | 0.99 (0.98–1.07) · 0.95 (0.94–0.96) | 0.99 (0.98–1.00) · 0.95 (0.95–0.97) | R1D within; R2D faster, outside the range rule |
+| P1 let-gos, R1D · R2D · CELL-LONG · CELL-HELD | 8/8 · 0/8 · 0/6 · 0/6 | 8/8 · 0/8 · 0/6 · 0/6 | **refuted** (any let-go) |
+| P1 rate ÷ `C`, CELL-LONG · CELL-HELD | 0.996 (0.987–1.005) · 0.993 (0.985–0.995) | 0.996 (0.991–1.000) · 0.989 (0.981–0.990) | CELL-LONG within; CELL-HELD outside the range rule |
+| **P2** share − `C`'s share, NB20 (points) | −14.5, 3.0, −8.1, −14.0, −7.5, −3.8 | −2.4, 1.1, −4.9, −7.8, −4.2, 6.9 | `Q2` two rounds past 10 |
+| P2 share − `C`'s share, NB500 (points) | −15.9, −15.5, −14.3, −18.4, −16.3, −10.9 | −13.4, −17.5, −19.6, −20.5, −17.2, −12.5 | **refuted**, both arms, every round |
+| **P3** STEP-RTT: let-go after the step · first window ≥ 27 Mbit/s starts | 6/6 at 0.39–0.40 s · 0–0.5 s | 6/6 at 0.45–0.46 s · 0–0.5 s | holds |
+| **P4** STEP-RATE rate ÷ `C`, ≥ 0.95 | 0.944 (0.941–0.950) | 0.964 (0.963–0.974) | **refuted** for `Q2` |
+| **P5** WIFI jump · fill ÷ `C` | 0.57 (0.51–0.67) · 0.89 (0.86–0.90) | 0.57 (0.51–0.63) · 0.90 (0.86–0.91) | faster, outside the range rule |
+| P5 R1I pause · fill ÷ `C` | 1.00 · 0.97 | 1.02 · 0.89 | within |
+| P5 R2I pause · fill ÷ `C` | 1.01 (1.01–1.02) · 1.01 (1.01–1.02) | 1.01 · 1.01 (1.00–1.01) | median in bound; `Q2` outside the range rule by 1 % |
+| P5 K01 · K1 fill ÷ `C` | **1.27 (1.03–2.96)** · 1.03 (0.95–1.34) | **1.18 (0.98–2.88)** · 1.07 (0.98–1.23) | **refuted** on K01, both arms |
+| P5 P50 · P30 loss, ≤ `C`'s + 1 point (`C` 3.80 · 1.88 %) | 1.31 · 0.75 % | 2.62 · 2.46 % | holds |
+| P5 WIFI-LONG rate ÷ `C` · let-gos · `Q2` sojourn p50 ≤ 15 ms | 0.999 (0.989–1.008) · 0/6 · 10.0 ms | 1.001 · 0/6 | holds |
+
+*Read, not registered (M):* the cap bound where it held: sojourn p50 on CELL-LONG `C` 106.5, `Q2` 26.2, `Q3` 52.5 ms
+(the page's 26 and 52, D); WIFI-LONG 122.6 · 10.0 · 20.3; R2D's bottleneck queue p50 224 · 24 · 50 ms. The let-go's
+time on NB20 2.28–2.35 s (one `Q3` run 4.48), on NB500 3.97–4.61 s (the model's 2.1–3.0 s is for queues to 725 ms; 960 ms
+here is past it). STEP-RATE: no let-go; the queue's p99 376 · 637 ms against `C`'s 1 343.
+**W1 (M):** WIFI-HELD, `Q2` let go in 5 of 6 runs, at 14.2, 16.3, 16.3, 16.3 and 26.5 s (the model's 2–16 s holds
+three; one past it, one none); `Q3` 5 of 6, 6.1–24.6 s; the whole run's rate ÷ `C` 0.999 and 1.000.
+
+**The range rule.** §Order and seeds' "within the noise" asks a range spanning 1.00. Where `Q` is faster in every round
+(WIFI's jump and fill, R2D's fill), or where `C` sits at the link's own rate so no arm can pass it (CELL-HELD's rate),
+the range cannot span 1.00 and the literal reading is "outside the noise". It is reported so above, the direction named,
+and none of these rows decides the outcome below; it is the review's to say whether the rule meant one-sided.
+
+**Each loser checked once for losing to its build.** Every `Q` server log names its controller
+(`congestion=cubic-bdp2`, `cubic-bdp3`); every `Q` visit that held past 2 s has drain lines; one controller per visit
+(`controller` counts up by one, no address change); no `VOID` but the one kept out. No fault found, nothing rerun.
+
+### Why, read from the drain lines (theory unless marked)
+
+* **NB500 and NB20 (P2).** At the fill's start the neighbour's queue is already in the round trip, so the first
+  rounds' rate is tiny (0.09–0.23 Mbit/s, M: the NB500 drain lines) and the cap holds the window at its 4-packet floor;
+  the alarm's drain round reads 640–810 ms against a 57 ms least, resets, and lets go one long round later, at ~4 s (M).
+  By then the neighbour holds the 960 ms queue, and a late Cubic does not win its share back in 30 s: 36 % against
+  `C`'s 52 % (M). The spiral of the bound retired before, shortened to 4 s, not gone.
+* **R1D, R1I (P1).** W3's rate falls 3.6× in places (`links-from-recordings.md`); a drain round sized from the
+  largest rate of the last 10 rounds is a BDP too large after the fall, so the queue does not empty and the read least
+  sits at 1.28–2.14 × the least in the round-0 lines read: a miss on the reader's own queue, twice, let-go at 1.1–2.3 s in every visit (M). The
+  jump on R1D still came in at 1 328 ms, under `B`'s: it is asked at 2.6–3.0 s, after the let-go, while `cubic-restart`
+  is still growing from the capped window it was handed, so the queue has not yet filled (sojourn p50 523 against
+  `C`'s 609 ms over the visit, M). That saving is a start-up's, not the cap's, and does not last a fill.
+* **K01 (P5).** Under 0.1 % random loss a capped flow is told application-limited, so Cubic does not grow; a loss
+  cuts the window below the cap, and Cubic regrows from there with `t` restarted. Two rounds of the eight, `Q` took
+  2.9 × `C`'s fill; not checked further.
+
+### Verdict, with its scope
+
+**The candidate is retired** (the outcome table: P2 refuted for both arms). `cubic-restart` stays as the release's
+next controller, with K1's measured cost on the deep queue (the jump 1.7 × `B`'s on R1D and 1.6 × on R2D in this run, M).
+P1 is refuted too, by a let-go on R1D in every visit: the drain round misreads the reader's own queue when the link's
+rate falls. P3 holds; P4 fails for `Q2` by 0.6 %; K01's fill is a cost of 18–27 % at the median for the arms.
+What the cap does where it holds is measured: on a constant 30 Mbit/s cellular-like link and on Wi-Fi, the queue
+26 ms instead of 107–123, the rate within 1 %, the Wi-Fi jump 0.57 × `C`'s. Scope: the relay's tail drop, two recorded
+traces and constant or synthetic links, all at or under 30 Mbit/s; quinn's Cubic as the neighbour; headless Chromium
+with software decode in one 4-core container; no radio, no phone.
+
+### For the owner, in plain words
+
+We tested the fix for the half second a jump waits on mobile data: keep only about two round trips of data in the
+network, and check every two seconds that the delay is ours. Where the line is ours and steady, it works as the page
+said: the queue in the network fell from about a tenth of a second to a fortieth, downloads were no slower, and on the
+Wi-Fi stand-in a jump came in nearly twice as fast. But it failed two of the tests that decide it. Beside another
+download on a deep line, it starved itself for four seconds before giving way and ended with about a third of the line
+instead of half: the same trap that sank a similar idea before. And on the recorded mobile link whose speed drops
+sharply, its check mistook the phone's own line for someone else's and switched itself off in every run within two
+seconds. The jump there was still fast, but only because the switch-off came early in the download. With random loss
+the background load was also a fifth slower. So the fix is dropped: the release keeps today's controller, and the cost
+we already measured, a jump about 1.6 to 1.7 times BBR's on the deep mobile links, stands. What would have to change for
+another try is how the check sizes its quiet moment when the link slows, and how the limit starts when the line is
+already full; both are new design, not a tuning of this one.
