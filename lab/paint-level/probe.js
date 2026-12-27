@@ -5,7 +5,7 @@
 import { Painter } from "../../client/paint/painter.js";
 import { paintReference, toSource } from "../../client/paint/reference.js";
 import { tableShape, windowTable } from "../../client/paint/voi.js";
-import { start, paint } from "../../client/paint/paint-worker.js";
+import { start, paint, PLACE } from "../../client/paint/paint-worker.js";
 
 const CSS = { w: 100, h: 72 };
 const KEPT = 40;
@@ -121,6 +121,7 @@ void main() {
 /**
  * A texture of known bytes, uploaded (no shader write), sampled at 1:1 as the place pass samples it: at each pixel's
  * own coordinate, or through the viewer's quad (its corners and coordinates interpolated), at x0, y0 in a W × H target.
+ * `FETCH` is the viewer's own place shader on the quad, which reads texels and weighs them itself.
  */
 function place(filter, quad, { w = 64, h = 64, W = w, H = h, x0 = 0, y0 = 0 } = {}) {
   const gl = new OffscreenCanvas(W, H).getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
@@ -129,8 +130,9 @@ function place(filter, quad, { w = 64, h = 64, W = w, H = h, x0 = 0, y0 = 0 } = 
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl[filter]);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl[filter]);
+  const sampling = filter === "FETCH" ? gl.NEAREST : gl[filter];
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, sampling);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, sampling);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -143,7 +145,7 @@ out vec2 uv;
 void main() {
   uv = coord[gl_VertexID];
   gl_Position = vec4(corner[gl_VertexID], 0.0, 1.0);
-}`, `#version 300 es
+}`, filter === "FETCH" ? PLACE : `#version 300 es
 precision highp float;
 uniform sampler2D picture;
 in vec2 uv;
@@ -167,6 +169,10 @@ void main() {
   if (quad) {
     gl.uniform2fv(gl.getUniformLocation(p, "corner"), box.flatMap(([cx, cy]) => [((x0 + cx * w) / W) * 2 - 1, 1 - ((y0 + cy * h) / H) * 2]));
     gl.uniform2fv(gl.getUniformLocation(p, "coord"), box.flat());
+    // At 1:1 the source position is the fragment's, moved by the box's corner, with y from the target's top.
+    gl.uniform2fv(gl.getUniformLocation(p, "origin"), [-x0, H - y0]);
+    gl.uniform2fv(gl.getUniformLocation(p, "perX"), [1, 0]);
+    gl.uniform2fv(gl.getUniformLocation(p, "perY"), [0, -1]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   } else gl.drawArrays(gl.TRIANGLES, 0, 3);
   const px = new Uint8Array(W * H * 4);
@@ -221,6 +227,7 @@ async function run() {
   for (const filter of ["LINEAR", "NEAREST"]) {
     out.place.push(place(filter, false), place(filter, true, inside), place(filter, true, over), place(filter, true, demo));
   }
+  out.place.push(place("FETCH", true), place("FETCH", true, inside), place("FETCH", true, over), place("FETCH", true, demo));
   out.viewer = await viewer(list.find((c) => c.name === "grey8 tight 1:1"));
   out.viewerDemo = await viewer(demoSized(), { width: 1082, height: 2273, dpr: 2.625 });
   return out;

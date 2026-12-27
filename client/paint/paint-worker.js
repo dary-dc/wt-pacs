@@ -37,7 +37,7 @@ void main() {
 }`;
 
 // reference.js's bilinear, in the same order of operations; the GPU's filter is not used: its coordinate may be coarse.
-const PLACE = `#version 300 es
+export const PLACE = `#version 300 es
 precision highp float;
 precision highp int;
 uniform highp sampler2D picture;
