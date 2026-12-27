@@ -1,0 +1,29 @@
+K0    Q2 let-go 0/8 | reads 0 misses 0 | queue p50 24-26 ms
+K0    Q3 let-go 0/8 | reads 0 misses 0 | queue p50 50-52 ms
+K01   Q2 let-go 0/8 | reads 7 misses 0 | least 26.3-26.4 ms, margin 6.6 ms | queue p50 0-2 ms
+K01   Q3 let-go 0/7 | reads 6 misses 0 | least 26.3-26.4 ms, margin 6.6 ms | queue p50 0-29 ms
+K1    Q2 let-go 6/8 at 2.11-6.28 s | reads 29 misses 13 at 1.27-1.30x (7.0-8.0 ms over) | least 26.3-26.5 ms, margin 6.6 ms | queue p50 0-0 ms
+K1    Q3 let-go 8/8 at 2.10-10.39 s | reads 26 misses 17 at 1.27-1.30x (7.1-8.0 ms over) | least 26.2-26.4 ms, margin 6.6 ms | queue p50 0-0 ms
+P30   Q2 let-go 0/8 | reads 8 misses 0 | least 26.6-26.7 ms, margin 6.7 ms | queue p50 2-2 ms
+P30   Q3 let-go 0/8 | reads 8 misses 0 | least 26.6-26.7 ms, margin 6.7 ms | queue p50 2-3 ms
+P50   Q2 let-go 0/8 | reads 0 misses 0 | queue p50 1-1 ms
+P50   Q3 let-go 0/8 | reads 0 misses 0 | queue p50 1-2 ms
+R1D   Q2 let-go 8/8 at 1.09-1.87 s | reads 36 misses 18 at 1.25-5.85x (6.8-129.7 ms over) | least 26.5-27.0 ms, margin 6.7 ms | queue p50 508-626 ms
+R1D   Q3 let-go 8/8 at 1.65-2.31 s | reads 37 misses 22 at 1.26-5.82x (6.9-128.5 ms over) | least 26.5-27.5 ms, margin 6.7 ms | queue p50 393-542 ms
+R1I   Q2 let-go 8/8 at 0.95-1.90 s | reads 38 misses 20 at 1.26-2.95x (7.1-52.4 ms over) | least 26.7-27.0 ms, margin 6.7 ms | queue p50 50-60 ms
+R1I   Q3 let-go 8/8 at 0.71-5.00 s | reads 35 misses 22 at 1.26-2.53x (6.8-41.9 ms over) | least 26.5-27.8 ms, margin 6.8 ms | queue p50 50-59 ms
+R2D   Q2 let-go 0/8 | reads 9 misses 1 at 1.25-1.25x (6.8-6.8 ms over) | least 26.7-27.0 ms, margin 6.7 ms | queue p50 23-24 ms
+R2D   Q3 let-go 0/8 | reads 9 misses 1 at 1.27-1.27x (7.1-7.1 ms over) | least 26.7-26.9 ms, margin 6.7 ms | queue p50 50-51 ms
+R2I   Q2 let-go 8/8 at 16.52-16.57 s | reads 26 misses 18 at 1.26-1.56x (6.9-15.0 ms over) | least 26.5-26.9 ms, margin 6.7 ms | queue p50 24-25 ms
+R2I   Q3 let-go 8/8 at 16.50-16.54 s | reads 24 misses 16 at 1.26-1.55x (7.0-14.7 ms over) | least 26.7-27.0 ms, margin 6.7 ms | queue p50 27-28 ms
+WIFI  Q2 let-go 0/8 | reads 8 misses 0 | least 10.6-10.8 ms, margin 2.7 ms | queue p50 9-11 ms
+WIFI  Q3 let-go 0/8 | reads 9 misses 1 at 1.27-1.27x (2.8-2.8 ms over) | least 10.6-10.7 ms, margin 2.7 ms | queue p50 20-21 ms
+R2I Q2 afterPauseMs / C: median 1.008 (1.005-1.024), slower every round
+R2I Q3 afterPauseMs / C: median 1.012 (0.988-1.025)
+R2I Q2 fillMs / C: median 1.013 (1.010-1.020), slower every round
+R2I Q3 fillMs / C: median 1.011 (1.003-1.014), slower every round
+K01 Q2 fillMs / C: median 1.270 (1.030-2.956), slower every round
+K01 Q3 fillMs / C: median 1.179 (0.979-2.878)
+K01 C round:fill ms[drain lines] 0:1665[0] 1:1727[0] 2:1802[0] 3:2235[0] 4:1545[0] 5:4216[0] 6:1797[0] 7:2183[0]
+K01 Q2 round:fill ms[drain lines] 0:1816[0] 1:5106[2] 2:1856[0] 3:3006[1] 4:1847[0] 5:4940[2] 6:3873[1] 7:3000[1]
+K01 Q3 round:fill ms[drain lines] 0:1676[0] 1:4971[2] 2:1765[0] 3:2720[1] 5:4720[2] 6:2403[0] 7:2575[1]
