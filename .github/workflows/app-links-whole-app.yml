@@ -186,4 +186,5 @@ jobs:
             out/app/*.jsonl
             out/app/server.*
             out/app/tshark.log
+            out/app/crash.txt
             out/emulator.log

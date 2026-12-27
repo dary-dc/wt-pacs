@@ -146,6 +146,8 @@ are its counts.
   the allowlist would leave the page's ring `null` (its start script tests `globalThis.SharedArrayBuffer`) while the
   app writes the ring. The first version's shell chooses shared memory only when both features are offered and the
   page reports itself isolated. Every web view measured so far offered both (WebView 159 on the S23, 162 on the emulator).
+  *Built 2026-12-27* in the whole app (`lab/page-whole/android`): the three conditions, each one false falling to the
+  port, every arm exact on an emulator (*measured*, behaviour only, [`app-links-in-the-whole-app.md`](app-links-in-the-whole-app.md)).
 
 ### The loopback WebSocket, the fallback: its two costs
 

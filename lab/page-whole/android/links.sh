@@ -86,7 +86,9 @@ visit() {
   sudo kill -INT "$(cat "$CAP/tshark.pid")" || true
   timeout 30 bash -c "while sudo kill -0 $(cat "$CAP/tshark.pid") 2> /dev/null; do sleep 0.5; done" || true
   sudo chmod a+r "$CAP/visit.pcap" || true; cat "$CAP/tshark.log" >> "$OUT/tshark.log"
-  crash=$(adb logcat -b crash -d | grep -c "$PKG" || true)
+  adb logcat -b crash -d > "$CAP/crash.txt" || true
+  crash=$(grep -c "$PKG" "$CAP/crash.txt" || true)
+  [[ $crash == 0 ]] || { echo "== $WEBVIEW $label $name"; cat "$CAP/crash.txt"; } >> "$OUT/crash.txt"
   printf '{"webview": "%s", "label": "%s", "arm": "%s", "visit": "%s", "drop": "%s", "pid_start": "%s", "pid_end": "%s", "crash_lines": %s, "wire": %s, "relay_log": %s, "result": %s}\n' \
     "$WEBVIEW $webview" "$label" "$arm" "$name" "$drop" "$pid" "$(adb shell pidof "$PKG" | tr -d '\r')" "$crash" "$(wire "$CAP/visit.pcap")" \
     "$(file relay.log | grep -E ' session [0-9]+ (opened|ended)' | tail -40 | python3 -I -c 'import json, sys; print(json.dumps(sys.stdin.read().splitlines()))')" "$result" >> "$OUT/${ROWS:-rows.jsonl}"
