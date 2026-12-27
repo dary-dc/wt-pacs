@@ -1,0 +1,16 @@
+## Frameworks/hermesvm.framework/hermesvm
+   links: no WebKit, SafariServices or AuthenticationServices
+   undefined symbols: none of WKWebView, UIWebView, SFSafariViewController, ASWebAuthenticationSession
+   strings: none of WKWebView, UIWebView, SFSafariViewController, WebKit
+## Frameworks/React.framework/React
+   links: no WebKit, SafariServices or AuthenticationServices
+   undefined symbols: none of WKWebView, UIWebView, SFSafariViewController, ASWebAuthenticationSession
+   strings: none of WKWebView, UIWebView, SFSafariViewController, WebKit
+## Frameworks/ReactNativeDependencies.framework/ReactNativeDependencies
+   links: no WebKit, SafariServices or AuthenticationServices
+   undefined symbols: none of WKWebView, UIWebView, SFSafariViewController, ASWebAuthenticationSession
+   strings: none of WKWebView, UIWebView, SFSafariViewController, WebKit
+## RnPage
+   links: no WebKit, SafariServices or AuthenticationServices
+   undefined symbols: none of WKWebView, UIWebView, SFSafariViewController, ASWebAuthenticationSession
+   strings: none of WKWebView, UIWebView, SFSafariViewController, WebKit

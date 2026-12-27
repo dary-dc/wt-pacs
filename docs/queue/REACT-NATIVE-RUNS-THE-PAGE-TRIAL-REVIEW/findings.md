@@ -26,9 +26,24 @@ into `claude/app-docs-gather`), 2026-12-27, against the row's brief and plan and
   C++ object lent and has not had back; a copy, from Hermes or from the copy mutant, cannot share a live Rust
   allocation's address, so the form is sound. C6: `paint.wgsl` read back against `voi.js`'s table at each sample; it
   tests the shader's sampling and lookup, not the table itself (the table is `voi.js`'s, unchanged).
-* **C7 and the mutants redone in CI**: the trial's workflow copied to `.github/workflows/react-native-page-review.yml` on
-  `claude/react-native-runs-the-page-review` (`571a165a1`, a push to that branch only), the built app then read for a
-  web view. Results below.
+* **C7 and the mutants redone in CI** (*measured*, behaviour only): the trial's workflow copied to
+  `.github/workflows/react-native-page-review.yml` on `claude/react-native-runs-the-page-review` (a push to that branch
+  only; `571a165a1`, then two fixes to the read steps alone, `8e990c58e` and `4e955db84`), the built app then read for a web
+  view. Three runs, 52046951968, 52050304797, 52051088519, each two launches per system, each launch the counted run and
+  its four mutants (rows in `run-*/` here; the same fixtures as §10: `dbts_a1`, 56 HTJ2K frames; GitHub's `ubuntu-24.04`
+  Android 36 `google_apis` x86_64 emulator under SwiftShader, `macos-15`'s iOS simulator):
+  * every mutant fails its check in all 12 launches; C1 runtime, C3, C4, C5, C6 hold in all 12 (56 of 56 each,
+    56 deliveries for 56 frames, 30 or 31 shown in 3 s at 10 fps in order, painted max |Δ| 0 against the shader mutant's 1);
+  * **C2 held in 11 of 12**: Android launch 2 of 52046951968 holds the socket but reads 0 bytes received (B3);
+  * **C7, read in the built app.** Android: the 14 dex files name 10 `android.webkit` types; the only instruction naming
+    `android.webkit.WebView` is `androidx.core.text.util.LinkifyCompat`'s `invoke-static WebView.findAddress` (text
+    address matching); no `new-instance` of it, no class extending an `android.webkit` class (`webview-read.txt`).
+    React Native 0.89.1's own `react-android` classes name only `CookieManager`, `ValueCallback` and `MimeTypeMap`
+    (*read*, its Maven AAR, `javap`). iOS: none of the app's four Mach-O files (the app, `React`, `ReactNativeDependencies`,
+    `hermesvm`) links WebKit, SafariServices or AuthenticationServices, imports a `WKWebView`, `UIWebView`,
+    `SFSafariViewController` or `ASWebAuthenticationSession` symbol, or holds one of those names as a string.
+    **No web view in the built app, on either system (read)**, wider than the trial's read (the APK's file list, the
+    main binary's links).
 * **Nothing outside the brief changed**: the diff is the app, its workflow, its rows, the evidence page, the line doc,
   and the lab workspace's member line. Merged onto `claude/app-docs-gather` in a scratch tree: no conflict, every line doc
   within 12 288 bytes, `scripts/comment_budget.sh` ok.
@@ -54,15 +69,33 @@ view route *derived*. CLAUDE.md §Docs: a result changes, in the same commit, th
 and The answer's form-B counts corrected in place (*corrected*, with the trial's run), the README's row moved to
 *measured* (emulator and simulator, behaviour only), with its link.
 
+**B3. Android's C2 does not reproduce.** In 1 of the review's 6 Android launches (52046951968, launch 2) C2 is false:
+the app's process holds its UDP socket, the visit filled 56 of 56, and `netstats.txt` carries no `rb=` row for the
+app's uid (the `-A4` after the uid's name caught a list of uids instead of its history). The bytes part of the check
+reads a per-uid bucket of 7 200 s that, read at all, is cumulative over the launches (m2), and every protocol's. *Fix,
+simplest first:* the bytes read as the difference of the uid's received bytes across the counted run (read before its
+open and at its hold, both in the rows), retried until the uid's history is there, a reading never found written as
+unread rather than as 0; ruled out if the emulator's counters lag the hold, then the iOS form (packets from the
+socket's local port to the server's) on the emulator's interface. *Checked by* four Android launches with C2 holding
+in each, and its mutant failing.
+
 ## Minors (for the gathering row)
 
 * m1. §Fixtures and limits still reads "Nothing built or run; no phone, emulator or simulator" (the theory page's);
   the trial's fixtures are in §10 and §11 only.
-* m2. §11's C2 cell "the uid received 70.7 MB by the hold" stands under "launch 1 / 2"; launch 2's `netstats.txt` is
+* m2. (with B3) §11's C2 cell "the uid received 70.7 MB by the hold" stands under "launch 1 / 2"; launch 2's `netstats.txt` is
   cumulative over launch 1's five runs (990.5 MB, 354.4 MB at `e0e8a17df`), so only launch 1's is the fill's.
 * m3. The iOS C2 mutant's process changed after `70e6fffa2` without a *corrected* label.
 * m4. Small files written anew not counted in §11's list (entry, globals, index; 7 lines).
 * m5. The Rust core is built from the branch's `client/native` (its base, `claude/app-docs-gather`, carries the client
   socket's receive buffer, 37 lines not in the release), while the JavaScript is the release's; §10 names only the latter.
-* m6. Android's C2 ties the app's UDP socket and the uid's received bytes, not the bytes to that socket (iOS does, by
+* m6. (with B3) Android's C2 ties the app's UDP socket and the uid's received bytes, not the bytes to that socket (iOS does, by
   the packets' source port); the uid's bytes are every protocol's.
+
+## Verdict
+
+Not ready to merge: three blockers, fixed by REACT-NATIVE-RUNS-THE-PAGE-TRIAL-FIX on `claude/react-native-runs-the-page`
+(PR 1011), its review REACT-NATIVE-RUNS-THE-PAGE-TRIAL-FIX-REVIEW. What stands, within the fixtures: React Native 0.89.1
+ran the release's planner files unchanged on a worker runtime, with our Rust QUIC in the app's process, every frame's
+hash equal to the server's, lent with no copy and painted equal to the table; every mutant failed; and the built app
+holds no web view on either system (*read*). Nothing here is a phone's, and no time is quoted.

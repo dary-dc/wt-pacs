@@ -200,6 +200,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | REACT-NATIVE-RUNS-THE-PAGE-FIX-REVIEW | 12-26 18:03 | REACT-NATIVE-RUNS-THE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL (the app-routes session, 12-26: the page's own modules inside React Native, no web view) | 12-26 17:20 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done, REACT-NATIVE-RUNS-THE-PAGE-REVIEW done | `lab/shells/react-native-page` and a Results section on `claude/react-native-runs-the-page`, its PR updated; CI on a new workflow | 12-30 04:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW | 12-27 00:00 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| REACT-NATIVE-RUNS-THE-PAGE-TRIAL-FIX (appended by REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW, 12-27: C1 blind to bundle-time changes and a swapped module unlisted; the result not in §1, The answer or the app page; Android's C2 bytes not reproducing) | 12-27 04:15 | — | `claude/react-native-runs-the-page`, PR 1011 updated; CI on its workflow | 12-29 16:00 |
+| REACT-NATIVE-RUNS-THE-PAGE-TRIAL-FIX-REVIEW (appended by REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW, 12-27) | 12-27 04:15 | REACT-NATIVE-RUNS-THE-PAGE-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | APP-FEATURES-BY-THEORY (the app-routes session, 12-26: for every feature and every way to build the app: can it work, by the documents, and how) | 12-26 17:05 | — | `docs/app/evidence/features-by-theory.md` on `claude/app-features-by-theory` from `claude/app-docs-gather`, a draft PR into it; reading only, nothing run | 12-28 12:00 |
 | APP-FEATURES-BY-THEORY-REVIEW | 12-26 17:05 | APP-FEATURES-BY-THEORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | APP-PIECES-OF-WORK (the app-routes session, 12-26: what has to be built, replaced and kept in step in each way, in place of line counts) | 12-26 17:05 | — | `docs/app/evidence/pieces-of-work.md` on `claude/app-pieces-of-work` from `claude/app-docs-gather`, a draft PR into it; reading only | 12-28 12:00 |
@@ -13157,6 +13159,29 @@ Blind, §Reviews: each finding's fix opened at its source; nothing else of the p
 ### REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW (2026-12-26)
 
 Blind, §Reviews: the diff of each module against `client/`; no web view in the built app, read in the app; the mutants redone.
+
+### REACT-NATIVE-RUNS-THE-PAGE-TRIAL-FIX (appended by REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW, 2026-12-27)
+
+*Found* (`docs/queue/REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW/findings.md` B1 to B3, at `4fcf98491`). *Plan, the simplest form:*
+**B1** `unchanged.sh` reads `metro.config.js`'s `SWAPPED` and `transformer.js`'s `REWRITES` (by `require`, no copy of
+them) and its row names every swapped and every rewritten `client/` file; it holds only when the files the page says run
+unchanged are neither; its new mutant (one rewrite added for `controller.js`) fails it, as the present mutant still must.
+§11's list names `decode/wasm-glue.js` as replaced by a stand-in, with its reason; `metro.config.js`'s comment says two
+modules are swapped. **B2** §1's rows for `consumer.js` and `view-worker.js`, and The answer's form-B counts, corrected
+in place to what ran (*corrected*, with the run); `docs/app/README.md`'s React Native row moved to *measured*
+(emulator and simulator, behaviour only) with its link, in the same commit. **B3** Android's C2 reads the uid's
+received bytes as the difference across the counted run (before its open, at its hold, both in the rows), retried
+until the uid's history is there, a reading never found written as unread, not 0; ruled out if the counters lag the
+hold: then packets from the socket's local port to the server's port on the emulator's interface. The minors m1 to m6
+of the findings taken where they touch the same lines. *Checked by:* C1 and its two mutants run (no emulator needed);
+one workflow run, two launches per system, every check and mutant as before and C2 holding in each Android launch;
+the merge onto `claude/app-docs-gather` with the line-doc size and comment budget. No other change to the app.
+
+### REACT-NATIVE-RUNS-THE-PAGE-TRIAL-FIX-REVIEW (appended by REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1's new mutant redone and one more of the reviewer's own (a module added to `SWAPPED`); the page's
+§1, The answer and the README row read against §11; B3's rows read for each launch's two readings; nothing else in the
+app changed. Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ### NATIVE-REDIAL-ASKS-OWED-FIX (appended by REACT-NATIVE-RUNS-THE-PAGE-TRIAL, 2026-12-26)
 
