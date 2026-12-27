@@ -1,7 +1,7 @@
 # Open PRs after gather 13: which one word closes
 
 OPEN-PRS-AFTER-GATHER-13, 2026-12-27. The 400 PRs open at 00:35 UTC, read by the GitHub REST API (`open.json`); rewritten in place by
-OPEN-PRS-AFTER-GATHER-13-FIX at 02:20 UTC (406 open: six new, eight moved), §Since the fix.
+OPEN-PRS-AFTER-GATHER-13-FIX at 02:15 UTC (406 open: six new, eight moved), §Since the fix.
 
 **Method.** `cmp.py` (here) gives each PR's head against gather 13 (`claude/release-gather-13` `f85ee6319`, PR 999) and
 `claude/release-v0` `2c2fc1849`: ancestry first; when neither holds it, the share of the PR's own added lines (merge-base
@@ -36,7 +36,7 @@ Head an ancestor of `f85ee6319` (999 merged by a merge commit; see above):
 
 ## Keep (147), with the next step and its owner
 
-"the coordinator's gather row" names no row yet: none in the queue names these PRs (checked 02:20 UTC).
+"the coordinator's gather row" names no row yet: none in the queue names these PRs (checked 02:15 UTC).
 
 * 998, 1020, 1025, 1026, 1029, 1030, 1032, 1034, 1035, 1036, 1037: close once 1044 is merged (by hand: 998 alone is into release-v0)
 * 880, 882, 897, 900, 925, 967, 982: a gather row for reviewed studies the release does not cite (the coordinator; none names it yet)
@@ -145,7 +145,7 @@ Head an ancestor of `f85ee6319` (999 merged by a merge commit; see above):
 
 871, 875, 878, 881, 885, 888, 889, 896, 901, 906, 909, 920, 923, 928, 929, 931, 938, 943, 947, 948, 952, 953, 956, 957, 961, 966, 970, 971, 974, 977, 981, 983, 984, 989, 995, 996, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1016, 1017, 1018, 1022, 1024, 1040
 
-## Since the fix (02:20 UTC)
+## Since the fix (02:15 UTC)
 
 * New since 00:35: 1043, 1045, 1048 (into `claude/release-gather-13`), 1044, 1046, 1047 (into `claude/release-v0`).
   Moved: 1016, 1017, 1018, 1040 (app, not judged), 1019, 1023, 1029, 1041. Each has its row in §Every PR; none is an

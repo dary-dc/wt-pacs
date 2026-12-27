@@ -62,7 +62,7 @@ CARRIED_NEXT = {694: ('replaced', 'by #861, merged since (gather 8)', 'close'),
     409: ('carried', 'kept on its branch, carried by `claude/phone-run-2`', 'the owner: archive on its branch (its rows are on claude/phone-run-2), close'),
     436: ('carried', 'kept on its branch: merged into `claude/phone-run-2` by PHONE-ROUND-2-PREP', 'the owner: archive on its branch (merged into claude/phone-run-2), close'),
     526: ('carried', 'not adopted: element playback shelved (the owner, 12-15), kept on its branch (`codecs.md`)', 'the owner: archive on its branch, close')}
-MERGED = {854, 861}  # closed and merged, by the REST API 2026-12-27 02:20 UTC
+MERGED = {854, 861}  # closed and merged, by the REST API 2026-12-27 02:15 UTC
 PAGES_CARRIED = {524, 794, 876}
 # Carried keeps whose step names no one: who takes it.
 STEP_OWNER = {388: 'the coordinator', 389: 'the coordinator', 505: "the coordinator, after the owner's D2", 513: 'the coordinator',

@@ -1,4 +1,4 @@
-# OPEN-PRS-AFTER-GATHER-13-FIX: checks (measured, 2026-12-27 02:30 UTC, git and the REST API in a cloud container)
+# OPEN-PRS-AFTER-GATHER-13-FIX: checks (measured, 2026-12-27 02:16 UTC, git and the REST API in a cloud container)
 
 * `table.py . .` on the new inputs: 406 rows; close now 157, close once 999 is merged 45, keep 147, app 57 (disjoint, 406).
 * The review's `anc.py` on the new lists: `('close_now', 0, 0)` 54 (heads ancestors of `2c2fc1849`), `('close_now', 1, 1)` 103
