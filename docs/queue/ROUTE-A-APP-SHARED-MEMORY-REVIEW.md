@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 20:43 UTC
-heartbeat: 2026-12-27 21:23 UTC
+heartbeat: 2026-12-27 21:24 UTC
 by: cuGJGw2y
-outputs: (none yet)
+outputs: claude/route-a-app-shared-memory-review 0fca1279f, run 52169332201, findings.md; fix rows appended; no PR
 
 ## Resume
 
@@ -14,3 +14,12 @@ outputs: (none yet)
 2026-12-27 20:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, not ready to merge: fix rows appended (ROUTE-A-APP-SHARED-MEMORY-FIX and its review). Blind review of `claude/route-a-app-shared-memory` `bdd11dd8e` (PR 1076); findings: `docs/queue/ROUTE-A-APP-SHARED-MEMORY-REVIEW/findings.md`.
+Rerun from the branch, run 52169332201 (API 36 emulator, WebView 133 and 162, `dbts_a1`, behaviour only; rows on `claude/route-a-app-shared-memory-review` `2336ade79`): each arm proved 14 of 14, mutants 0 of 4, fills exact; the fallback's three conditions each gave the port; the memory full exact, 1.76 bytes sent per byte needed. The three counted runs' rows recomputed as written. The unit test's mutant redone: it fails.
+B1: in all eight rubbish visits no malformed port message reached the app (0 notes): by then the page's worker holds the port. Posted before that, 12 of 12 were noted and the app stayed alive (probe, both arms).
+B2: one buffer posted on a session's port kills the app (`Carrier.onMessage` reads `data` unguarded; IllegalStateException, both arms, measured).
+B3: without the isolation check the app dies (WebView refuses the shared memory to a page that is not isolated), not the "null ring" `page-kept-whole.md` §1 predicts.
+M1: the held visit's 1.76 has no action. Five minors in the findings.
+Probes and rows were pushed before the run (work-ledger 9e4388f97). Gate: comment budget ok; the full gate not run here (the review branch is not for merging); CI's gate did not run.
+In plain words: the app works over every link and its safety checks are real, but one rubbish test never reached the app. A page can still crash it with a single message of the wrong kind. The fix is a one-line check, queued with its review.
