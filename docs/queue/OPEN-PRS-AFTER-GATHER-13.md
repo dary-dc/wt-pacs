@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 00:32 UTC
-heartbeat: 2026-12-27 00:36 UTC
+heartbeat: 2026-12-27 00:42 UTC
 by: 1MFWdwwH
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: the ancestry and content tests re-runnable from scripts in `docs/que
 
 ## Resume
 
+2026-12-27 00:42 UTC: 01:15: cmp.py run (400 PRs vs f85ee6319); old verdicts carried; new PRs read against status files. Next: write table.md, the gather row, push.
 2026-12-27 00:36 UTC: 00:50: plan pushed; open PRs listed (400); cmp.py (docs/queue/OPEN-PRS-AFTER-GATHER-13/) running over all against f85ee6319. Next: carry 1-3 verdicts, judge the 151 new and updated PRs, write table.md.
 2026-12-27 00:32 UTC: claimed. Next: the brief.
 
