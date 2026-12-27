@@ -535,6 +535,12 @@ function sliceRiver(
   assertEq(minOf([]), null, "minOf empty");
 }
 
+// distributionStats orders its values as numbers, not as text: 9 is below 10 and 100.
+{
+  const d = distributionStats([100, 9, 10]);
+  assertEq([d!.min, d!.median, d!.max], [9, 10, 100], "distributionStats sorts numerically");
+}
+
 // judgeIntegrity unit
 {
   const j = judgeIntegrity({
