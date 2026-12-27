@@ -99,6 +99,20 @@ timed in the progress rows and given 5 to 20 min, as the other harness gives the
 * **Counted:** the first job at or after this amendment's commit whose iOS 27 rows reach `done`; P1 and P2 read from
   its `named-buffer` and `worker` rows.
 
+**Amendment, 2026-12-27 20:10 UTC, pushed before the run it governs, by the session that runs it** (so not blind; the
+review of run 52155015626 found the app building the scheme's frame inside each timed fetch, and the live check's
+discriminator never mutated). The scheme arm alone changes: the app builds pattern A once at start and answers every
+`frame.bin` with that `Data`; the per-request fill is removed. The page, its seeded order and every other arm are
+unchanged.
+
+* **P8** (*theory*, the review's: a checked scalar fill at 0.5 to 1 ns a byte). The scheme arm costs 2.0 to 2.5 ms a
+  MiB, below run 52155015626's 3.00, and stays above the buffer's string through `loop16` (about 1.2). Refuted by: the
+  scheme's median within 0.2 ms of 3.00, or under the buffer's `loop16` median.
+* **Step 6** gains a third mutant, `stale`: the app's `write-live` writes nothing. Its `live` and `liveOff` rows must
+  read `heldAfter: A`, `freshAfter: A`; B on either means the check cannot tell a share from a later copy.
+* **Counted:** the first `iphone-named-buffer-live.yml` job at or after the commit that builds the frame once whose
+  iOS 27 rows reach `done`; the table, P7 and the verdict restated from it, run 52155015626 kept beside it.
+
 ## Results (*measured*, behaviour; times only between arms of one app on one runner)
 
 **Runs.** Setup runs, each listed with its rows under [`iphone-memory-doors/runs/`](iphone-memory-doors/runs/):
