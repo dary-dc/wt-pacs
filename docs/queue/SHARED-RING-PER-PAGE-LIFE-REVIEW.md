@@ -4,6 +4,16 @@ heartbeat: 2026-12-27 21:41 UTC
 by: fXPuqQiF
 outputs: (none yet)
 
+## Plan
+
+Review of PR 1078 (`claude/shared-ring-per-page-life` at 768b60a389) against SHARED-RING-PER-PAGE-LIFE's brief, blind (§Reviews).
+(1) Protocol 463bf88220 before the counted run 52172501933 (its head_sha and created time from the API).
+(2) Mapped bytes recomputed from `rings.jsonl` / `maps-carrier.txt`: flat 16 MiB on the branch over 3 deaths, 32/48/64 on the parent.
+(3) The mutants redone: the 3 Rust tests run, each mutant applied and shown failing; the reset removed shown failing (Rust).
+(4) The reset's order against a dead page's last read, read in `lib.rs`, `android.rs`, `MainActivity.kt`: what makes the reset wait for every session to release the ring, and what the page can still read from a stale view.
+(5) Nothing outside the brief changed; the simpler form looked for; the merge of the parent clean; gate steps runnable here.
+Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-27 21:41 UTC: claimed. Next: the brief.
