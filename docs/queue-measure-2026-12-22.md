@@ -278,6 +278,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-PHONE-COST-FIX-REVIEW (appended by ROUTE-A-PHONE-COST-REVIEW, 12-27) | 12-27 17:00 | ROUTE-A-PHONE-COST-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | ROUTE-A-PHONE-COST-JOINED (the app-routes session, 12-27) | 12-27 16:00 | ROUTE-A-PHONE-COST-REVIEW done, ROUTE-A-PHONE-COST-FIX-REVIEW done, FEATURES-APPLE-QUIC-MOVES-REVIEW done | `docs/app/README.md` gap 1, §Results and the plain words, on `claude/route-a-phone-cost-joined` from `claude/app-docs-gather`; a draft PR into it | 12-29 22:00 |
 | ROUTE-A-PHONE-COST-JOINED-REVIEW | 12-27 16:00 | ROUTE-A-PHONE-COST-JOINED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| ROUTE-A-PHONE-COST-IDLE (the app-routes session, 12-27: route A's lead over Chrome in processor time is Chrome's own work after the fill) | 12-27 18:00 | ROUTE-A-PHONE-COST-JOINED-REVIEW done | `docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md` on `claude/work-ledger`, and every page that repeats its (a) ÷ (c), corrected in place, on `claude/route-a-phone-cost-idle`; a draft PR into `claude/app-docs-gather` | 12-29 20:00 |
+| ROUTE-A-PHONE-COST-IDLE-REVIEW | 12-27 18:00 | ROUTE-A-PHONE-COST-IDLE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SAFARI-PAINT-THREE-WAYS (the app-routes session, 12-27: the owner wants PR 796 and MDN's synchronous display seen in the real viewer) | 12-27 17:30 | — | `docs/client/evidence/safari-paint-three-ways.md` and the third way built, on `claude/safari-paint-three-ways`; a draft PR, not for merging | 12-29 18:00 |
 | SAFARI-PAINT-THREE-WAYS-REVIEW | 12-27 17:30 | SAFARI-PAINT-THREE-WAYS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-APP-SHARED-MEMORY (the app-routes session, 12-27: the packaged app has only ever run over the loopback WebSocket) | 12-27 17:30 | — | `lab/page-whole/android` over shared memory and over the message port, on `claude/route-a-app-shared-memory`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
@@ -13829,3 +13831,11 @@ Blind, §Reviews: the write after sharing proved to be after; the source lines o
 ### APP-FIGURES-SUPERSEDED-REVIEW (2026-12-27)
 
 Blind, §Reviews: five choices taken at random and traced afresh to their newest run.
+
+### ROUTE-A-PHONE-COST-IDLE (the app-routes session, 2026-12-27)
+
+*Plan.* Recomputation and text; no run. The record's processor ratio (a) ÷ (c) 0.93 is read 15 s after the fill. From `samples.jsonl` of the seven rounds, summed processor by sample (this session's reading, to be recomputed, not trusted): at the second sample after the launch (about 4.3 s, the fill over) (a) 7.70 s and (c) 7.31, ratio by round 1.01, 1.06, 1.08, 0.98, 1.02, 1.09, 1.05; at the last, 7.75 and 8.30. Between them (a) adds about 0.05 s and Chrome about 1 s, in its browser-side processes, not the page's (3.55 then 3.56). So the lead is Chrome's idle work, and up to the end of the fill (a) costs a few per cent more. Correct the record and every page that repeats the ratio, both readings given with their moment, old words quoted; by process, at both moments, for the four arms. Say what the run cannot: which of the seconds before the fill's end are start-up, page and paint, and that a difference between links of about 0.6 s at this size is near the spread between rounds.
+
+### ROUTE-A-PHONE-COST-IDLE-REVIEW (2026-12-27)
+
+Blind, §Reviews: the by-sample table recomputed from the raw rows with a script of its own.
