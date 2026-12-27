@@ -53,7 +53,7 @@ impl Admission {
     }
 
     /// Half of either bound is taken: a dial whose address is not proved must prove it before
-    /// it takes a place. Every place counts, established or not, or forged dials would never be retried.
+    /// it takes a place. Every place counts, established or not: docs/WIRE.md §How many sessions a server admits
     pub(super) fn crowded(&self, peer: IpAddr) -> bool {
         let open = self.0.open.lock().expect("admission lock");
         let from_client = open.by_client.get(&client_of(peer)).copied().unwrap_or(0);
@@ -242,5 +242,15 @@ mod tests {
         held.iter_mut().flatten().for_each(Admitted::established);
         assert!(gate.admit(ip("192.0.2.1")).is_none(), "half of the places established, one address past its bound was admitted");
         assert!(gate.admit(ip("203.0.113.2")).is_some(), "half of the places established, another address was refused");
+    }
+
+    /// **A place marked established twice is counted once**: dropped, it leaves nothing established.
+    #[test]
+    fn a_place_marked_established_twice_is_counted_once() {
+        let gate = admission(4, 4);
+        let mut place = established(&gate, "192.0.2.1").expect("a place");
+        place.established();
+        drop(place);
+        assert_eq!(gate.0.open.lock().expect("admission lock").established, 0, "a place marked twice left a count behind");
     }
 }
