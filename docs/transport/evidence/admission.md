@@ -350,8 +350,9 @@ Chromium builds at a busy server. That is a small cost, but not none.
    web.dev's *bfcache* (read 2026-12-27): "The `beforeunload` event won't make your pages ineligible for bfcache in
    modern browsers' bfcache". Against it, the same standard: a 204 or 205 response, or `Content-Disposition:
    attachment`, "cause navigation to abort and the navigable to stay on its original active document". A page closed
-   at `beforeunload` can therefore stay shown with no session, and no event says so. **Survives**, with a reopen for
-   that case.
+   at `beforeunload` can therefore stay shown with no session, and no event says so. **Survives**. *Corrected
+   2026-12-27:* this design first added a reopen for that case, a reload at the next touch or key; it cancelled a
+   slow leave the reader asked for and was removed (the next section). The viewer starts no such navigation.
 2. *Wait in `pagehide` for the workers' `closed`.* An event handler returns before any reply can arrive: steps 10.2
    and 10.3 run one after the other, with no await. A synchronous wait means spinning the main thread on a
    `SharedArrayBuffer` the worker sets. That needs cross-origin isolation, and the product's pages send no COOP/COEP
@@ -363,8 +364,8 @@ Chromium builds at a busy server. That is a small cost, but not none.
 4. *Nothing.* This is a valid outcome if (1) does not give the place back.
 
 **Chosen: (1).** `viewer.js` also calls `view.close()` on `beforeunload`. A second call is a no-op, because the view's
-triggers are already aborted. If the page is still running after a navigation that did not unload it, the reader's
-next touch or key reloads it. Theory: the close gains the time from `beforeunload` until the browser checks the
+triggers are already aborted. ~~If the page is still running after a navigation that did not unload it, the reader's
+next touch or key reloads it.~~ (removed, the next section.) Theory: the close gains the time from `beforeunload` until the browser checks the
 page, at least the browser's request for the next page. The 26 of 26 pages kept above show that the close, once run,
 gives the place back. It removes nothing: the `pagehide` close stays, for a leave that fires no `beforeunload`
 (web.dev: "avoid using it unless absolutely necessary"; which leaves fire it on a phone is not measured).
@@ -395,13 +396,44 @@ back still sees a reload, as before, because a restored page reloads on `pagesho
 `beforeunload` gives the place back at every leave (0 of 30 refused, against 20 of 30). **Kept.** On Chromium 159 the
 `pagehide` close stays. The new path's cost there is not run under the real cache, and the gate's stand-in sends no
 `beforeunload`. Not measured: a leave that fires no `beforeunload` (the `pagehide` close alone, as before), the
-reload on the next touch after a navigation that unloads nothing, and other engines.
+reload on the next touch after a navigation that unloads nothing (removed, the next section), and other engines.
 
 **For the owner, in plain words.** The page now hangs up a little earlier, at the moment the reader starts to leave
 rather than when the old page is being put away. On the older Chrome that was enough: in 30 tries the reader's place
 came back every time, against 10 of 30 before. As a side effect, the browser could keep the old page for a quick
-step back every time. If a link that the reader follows turns out to be a download and the page stays, the page
-reloads at the reader's next touch.
+step back every time. ~~If a link that the reader follows turns out to be a download and the page stays, the page
+reloads at the reader's next touch.~~ That reload sent a reader who tapped while a slow next page loaded back to the
+viewer, and it was removed (the next section).
+
+## 2026-12-27: the `beforeunload` close without a reload at the next touch
+
+**Decision.** How does a page closed at `beforeunload` treat a navigation that does not unload it, without cancelling
+one that does? Outcomes: the reload's listeners are dropped if the viewer starts no navigation that does not unload and
+the close still gives the place back; else a reopen that cannot fire before the navigation ends.
+
+**Found** (the fix's review, Chromium 141 on a stand-in page, `lab/page-cache-hold/touch-during-leave.mjs`): the
+`pointerdown` and `keydown` listeners added at `beforeunload` reload the page. A tap or a key while a next page that
+answers 1.5 s later is on its way reaches that page 0 of 30 and 0 of 30, against 30 of 30 without them.
+
+**Chosen: drop the two listeners and their comment.** The viewer starts no navigation that does not unload (*read*,
+`client/viewer/index.html` and `viewer.js`): its links are the list's `/` and the images' credit, both pages, and the
+report button saves through `a.download`, which fired no `beforeunload` on Chromium 159 (the review). A navigation
+that did not unload would leave the page shown with no session, as any closed view; the product makes none. It
+removes two lines and a comment; the `beforeunload` close and the idempotent `View.close()` stay.
+
+**Checks.** The gate's `--leave` drives the product's viewer: a page left for a next page that Playwright answers
+1.5 s later, tapped and keyed 300 ms into the wait, must reach that next page. Here, Chromium 159: green with the
+change, red with the listeners put back (the viewer reloaded). The stand-in now injects `viewer.js`'s `beforeunload`
+listener as it stands (its view a stub), so it fails again if the reload returns: 3 of 3 a cell reached, and 0 of 3
+with the listeners put back, Chromium 159.
+
+**Protocol** (pre-registered 2026-12-27 by the worker that runs it, before its counted run).
+`.github/workflows/page-cache-hold-fix-2.yml`, the same job as the fix's (GitHub `ubuntu-24.04`, Chromium 141 under
+playwright 1.56.1): (1) `lab/page-cache-hold/interleave.sh 30`, seed 20261229, the fix at `da2e3de60c` (its rows'
+label `unchanged`) against this change (label `fix`, its rev in the workflow). *Prediction*: this change refused 1 s
+after the leave in 0 of 30 at all three ways, as the fix was; one refusal refutes it. (2)
+`touch-during-leave.mjs 30`: *prediction* the viewer's listener reaches the next page 30 of 30, tap and key.
+Behaviour only: no time from the runner is quoted.
 
 ## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
 
