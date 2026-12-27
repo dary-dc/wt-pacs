@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 02:18 UTC
-heartbeat: 2026-12-27 02:18 UTC
+heartbeat: 2026-12-27 02:22 UTC
 by: ue5t3xxb
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ outside them is a finding. (3) Every changed claim struck or marked *Corrected* 
 
 ## Resume
 
+2026-12-27 02:22 UTC: 02:40 cited lines re-read at d953bbedb: C's two copies hold; found the placeholder's layer copy (PlaceholderRenderingContext.cpp:56–59, tryCopyToLayer clones) and D's page paint copy (bitmaprenderer does not delegate display, HTMLCanvasElement::paint draws the buffer): §3–§5 'second copy D does not' refuted; next: m1 REST, m2 grep, size step, findings, done with fix rows
 2026-12-27 02:18 UTC: claimed. Next: the brief.
 
 ## Result
