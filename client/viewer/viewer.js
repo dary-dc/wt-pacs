@@ -116,6 +116,7 @@ view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.ke
 // A browser may end a left page's sessions only at the idle timeout, or keep them past its check of the page, and a page
 // restored from the back-forward cache has none: docs/transport/evidence/admission.md §2026-12-22, §2026-12-27.
 addEventListener("beforeunload", () => {
+  view.close();
   // A navigation that unloads nothing (a 204, a download) leaves this page closed: the reader's next touch reloads it.
   for (const type of ["pointerdown", "keydown"]) addEventListener(type, () => location.reload(), { once: true });
 });
