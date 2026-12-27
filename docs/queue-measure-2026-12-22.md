@@ -284,6 +284,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-PHONE-COST-IDLE-REVIEW | 12-27 18:00 | ROUTE-A-PHONE-COST-IDLE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SAFARI-PAINT-THREE-WAYS (the app-routes session, 12-27: the owner wants PR 796 and MDN's synchronous display seen in the real viewer) | 12-27 17:30 | — | `docs/client/evidence/safari-paint-three-ways.md` and the third way built, on `claude/safari-paint-three-ways`; a draft PR, not for merging | 12-29 18:00 |
 | SAFARI-PAINT-THREE-WAYS-REVIEW | 12-27 17:30 | SAFARI-PAINT-THREE-WAYS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SAFARI-PAGE-BITMAP-NULL (appended by SAFARI-PAINT-THREE-WAYS, 12-27: the third way's posted bitmap reaches the page as `null` in Safari) | 12-27 20:20 | — | `docs/client/evidence/safari-paint-three-ways.md` §9 and, if the viewer's, its fix, on `claude/safari-paint-three-ways`; draft PR 1071 updated | 12-29 18:00 |
+| SAFARI-PAGE-BITMAP-NULL-REVIEW | 12-27 20:20 | SAFARI-PAGE-BITMAP-NULL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-APP-SHARED-MEMORY (the app-routes session, 12-27: the packaged app has only ever run over the loopback WebSocket) | 12-27 17:30 | — | `lab/page-whole/android` over shared memory and over the message port, on `claude/route-a-app-shared-memory`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
 | ROUTE-A-APP-SHARED-MEMORY-REVIEW | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-PHONE-KIT-2 (the app-routes session, 12-27: a phone run able to tell the links apart in the whole app) | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the protocol and a phone kit, on `claude/route-a-phone-kit-2`; a draft PR into `claude/app-docs-gather`; no phone run | 12-29 20:00 |
@@ -13814,6 +13816,22 @@ First, reading (`safari-paint-documented-ways.md` at `dbb733b03` §3, WebKit `d9
 ### SAFARI-PAINT-THREE-WAYS-REVIEW (2026-12-27)
 
 Blind, §Reviews: the arms proved to be what they are named, the source lines opened, each mutant voids its arm.
+
+### SAFARI-PAGE-BITMAP-NULL (appended by SAFARI-PAINT-THREE-WAYS, 2026-12-27)
+
+*Plan.* Decision: is the third way's fault (`?paint=page-bitmap`: each bitmap the view worker posts arrives at the page as `null` in
+Safari 27.2, `safari-paint-three-ways.md` §5, runs 52155497485 and 52158863764) Safari's or the viewer's. Simplest first: (1) make
+`lab/safari-draws/post-probe-worker.js` record each case's error and post each result as it lands (§6's probe stopped silently in Safari,
+4 of 4), and add the viewer's own shape: a WebGL2 canvas resized, drawn, `readPixels`'d and fenced as `paint-worker.js` does, then
+posted; (2) in the viewer, record in the worker each bitmap's width before the post, and on the page what arrives. Pre-register on §9;
+the `[diagnose]` arms of `safari-paint-three-ways.yml`, macOS only, at most two runs. If a case arrives in Safari and the viewer's does
+not, fix the viewer's by the simplest form (what it removes named), the viewer check's `--paint page-bitmap` and a mutant showing it;
+then rerun §3's Safari `page-bitmap` arms. If no WebGL2 post arrives in Safari, say so with the cases: the third way is not available in
+Safari 27.2 on these runners. Behaviour only; virtual GPUs.
+
+### SAFARI-PAGE-BITMAP-NULL-REVIEW (2026-12-27)
+
+Blind, §Reviews: each case's result traced to its row; the fix, if any, mutated; the claim "Safari's" or "the viewer's" against the cases.
 
 ### ROUTE-A-APP-SHARED-MEMORY (the app-routes session, 2026-12-27)
 
