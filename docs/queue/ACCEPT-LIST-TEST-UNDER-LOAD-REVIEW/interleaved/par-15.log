@@ -1,0 +1,38 @@
+
+running 1 test
+test transport::server::tests::the_accept_says_list_only_when_offered_or_by_default ... FAILED
+
+failures:
+
+---- transport::server::tests::the_accept_says_list_only_when_offered_or_by_default stdout ----
+wt_url=https://127.0.0.1:60758/
+cert_sha256=bb09a5ecc9296a27fb8c584c64720a41f17e10154e063b99ff72eb69c763a9c1
+series=/tmp/wtpacs-test-23898-0/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:40782/
+cert_sha256=9e052441b2de42334df302bfc4db457ae0cde5cb44b5cc86b04d9e002597a88e
+series=/tmp/wtpacs-test-23898-1/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+
+thread 'transport::server::tests::the_accept_says_list_only_when_offered_or_by_default' (23899) panicked at server/src/transport/server.rs:3930:17:
+assertion `left == right` failed: ?list=default: the want was not walked in its order
+  left: [1, 2]
+ right: [2, 1]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transport::server::tests::the_accept_says_list_only_when_offered_or_by_default
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.08s
+

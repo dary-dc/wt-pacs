@@ -1,0 +1,83 @@
+
+running 1 test
+test transport::server::tests::the_accept_says_list_only_when_offered_or_by_default ... FAILED
+
+failures:
+
+---- transport::server::tests::the_accept_says_list_only_when_offered_or_by_default stdout ----
+wt_url=https://127.0.0.1:52454/
+cert_sha256=c33379d93d1713422337250faf8a0ce460e9e48332847804f1a5a888a567e738
+series=/tmp/wtpacs-test-23848-0/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:39146/
+cert_sha256=ef225536878eac0ae32d3bdedec46a16e45799b4a0025f7ad820d6ddef75b042
+series=/tmp/wtpacs-test-23848-1/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:53476/
+cert_sha256=e9f42225f98a46012f1152c4f57dbee8934f733087751d0c88a6a4c79207976c
+series=/tmp/wtpacs-test-23848-2/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:39958/
+cert_sha256=6634d5f6b2a3a8c647aad47f6409d357587314c8eaae3641257ca008fcb5b4aa
+series=/tmp/wtpacs-test-23848-3/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:56083/
+cert_sha256=3acfb87378f8dd695e916b3ea107c88e19c967aecf714a464d5eee6e2805b175
+series=/tmp/wtpacs-test-23848-4/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:43015/
+cert_sha256=9ecfea2c3fe42c15da65bb1693f04f21ab1fdc1dded624bb0dc467c6f698b860
+series=/tmp/wtpacs-test-23848-5/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:49127/
+cert_sha256=876be6339be58e99fb45b2ebb5b98068d355d36af032bf49f7011ccc2f3d47fb
+series=/tmp/wtpacs-test-23848-6/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+
+thread 'transport::server::tests::the_accept_says_list_only_when_offered_or_by_default' (23849) panicked at server/src/transport/server.rs:3930:17:
+assertion `left == right` failed: ?ask=fill:0-0&list=default: the want was not walked in its order
+  left: [1, 2]
+ right: [2, 1]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transport::server::tests::the_accept_says_list_only_when_offered_or_by_default
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.23s
+
