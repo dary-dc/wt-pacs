@@ -143,6 +143,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | CUBIC-QUEUE-CAP-REWORK-REVIEW (appended by CUBIC-QUEUE-CAP-RUN, 12-27) | 12-27 05:00 | CUBIC-QUEUE-CAP-REWORK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CUBIC-QUEUE-CAP-REWORK-FIX (appended by CUBIC-QUEUE-CAP-REWORK-REVIEW, 12-27: B1) | 12-27 05:45 | CUBIC-QUEUE-CAP-RUN-FIX done | doc only, on `claude/cubic-queue-cap`: §7 of `cubic-on-a-deep-queue.md` corrected in place for B1 and m1–m3 of `docs/queue/CUBIC-QUEUE-CAP-REWORK-REVIEW/findings.md`; the verdict none kept | 12-29 23:00 |
 | CUBIC-QUEUE-CAP-REWORK-FIX-REVIEW (appended by CUBIC-QUEUE-CAP-REWORK-REVIEW, 12-27) | 12-27 05:45 | CUBIC-QUEUE-CAP-REWORK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| CUBIC-QUEUE-CAP-REWORK-FIX-2 (appended by CUBIC-QUEUE-CAP-REWORK-FIX-REVIEW, 12-27: B1) | 12-27 06:05 | — | doc only, on `claude/cubic-queue-cap` from `77ced7c30`: two sentences of §7 of `cubic-on-a-deep-queue.md` for B1 and m1 of `docs/queue/CUBIC-QUEUE-CAP-REWORK-FIX-REVIEW/findings.md`; the verdict none kept | 12-29 23:00 |
+| CUBIC-QUEUE-CAP-REWORK-FIX-2-REVIEW (appended by CUBIC-QUEUE-CAP-REWORK-FIX-REVIEW, 12-27) | 12-27 06:05 | CUBIC-QUEUE-CAP-REWORK-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CUBIC-QUEUE-CAP-RUN-FIX (appended by CUBIC-QUEUE-CAP-RUN-REVIEW, 12-27) | 12-27 05:30 | — | doc only, on `claude/cubic-queue-cap`: the page's §The run corrected in place for B1 and m1–m4 of `docs/queue/CUBIC-QUEUE-CAP-RUN-REVIEW/findings.md` | 12-29 23:00 |
 | CUBIC-QUEUE-CAP-RUN-FIX-REVIEW (appended by CUBIC-QUEUE-CAP-RUN-REVIEW, 12-27) | 12-27 05:30 | CUBIC-QUEUE-CAP-RUN-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | DEFECT-HUNT-SERVER-2 (the coordinating session, 12-26: what changed in the server, ingest and deploy since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-SERVER-2/page.md` on the ledger; failing tests on `claude/defect-hunt-server-2` from `claude/release-gather-13` | 12-28 12:00 |
@@ -2177,6 +2179,23 @@ steps. Ends with the plain-prose explanation for the owner.
 
 Blind, §Reviews: each corrected number recomputed from the raw rows, the labels read, nothing outside §7 changed but
 `design.md`'s line. Ends "ready to merge: branch, commit" or fix rows.
+
+### CUBIC-QUEUE-CAP-REWORK-FIX-2 (appended by CUBIC-QUEUE-CAP-REWORK-FIX-REVIEW, 2026-12-27)
+
+*Plan.* Doc only, §7 of `docs/transport/cubic-on-a-deep-queue.md` on `claude/cubic-queue-cap` from `77ced7c30`, no
+rerun, the verdict **none** kept. From `docs/queue/CUBIC-QUEUE-CAP-REWORK-FIX-REVIEW/findings.md`: (1) B1: "It fits K1's
+22 misses under 10 packets and R1D's 26" restated on what the rows show: of R1D's 26 under 10 packets, 10 are the
+19–130 ms rate-fall misses, 16 are 6.8–15.6 ms (0.25–0.71 × the least), 6 within K1's 0.27–0.30 × band; the "about a
+quarter of the least" sentence limited to the misses it describes; (2) m1: R1I (and R2D) in the "Not explained" list, or
+the list marked as examples. Simplest form: edit the two sentences in place; `design.md`'s line only if a word of it
+moves. Checked by: each number recomputed from the rows (the review's `recount.py` may be read, not copied as a result);
+the gate's comment-budget and line-doc steps on the branch merged onto `claude/release-v0`. Ends with the plain-prose
+explanation for the owner.
+
+### CUBIC-QUEUE-CAP-REWORK-FIX-2-REVIEW (appended by CUBIC-QUEUE-CAP-REWORK-FIX-REVIEW, 2026-12-27)
+
+Blind, §Reviews: each corrected number recomputed from the raw rows, nothing outside §7 changed but `design.md`'s line
+and the line doc's status line. Ends "ready to merge: branch, commit" or fix rows.
 
 ### CUBIC-QUEUE-CAP-RUN-FIX (appended by CUBIC-QUEUE-CAP-RUN-REVIEW, 2026-12-27)
 
