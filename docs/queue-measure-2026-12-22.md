@@ -1974,6 +1974,12 @@ claims and each mutated; the gate run. RUN: the protocol as written, no rewritin
 host's saturation named; the verdict with its scope, the page and `design.md`'s one line corrected in place; it appends
 its review row, and a fix row if a prediction fails. Each ends with the plain-prose explanation for the owner.
 
+*Added by CUBIC-QUEUE-CAP-PROTOCOL (2026-12-27):* the protocol (`docs/transport/evidence/cubic-queue-cap.md` on
+`claude/cubic-queue-cap` at `6e77c52df`, PR 1045) §What the build supplies is BUILD's list: the arms at g = 2 and 3,
+each a `--congestion` value; one drain-round line a round; the relay's `delay <ms>` datagram and `--jitter-hold-ms`;
+a long-cell driver from `neighbour_cells.sh` (relay arguments per cell, the `lab-levers` binary, `window` every 250 ms,
+the sojourn, the drain lines); the STEP-RATE trace's script. Each tested and mutated; nothing timed.
+
 ### DEFECT-HUNT-SERVER-2 (the coordinating session, 2026-12-26)
 
 *Decides:* whether gather 13 goes in with a known defect. *Plan.* As DEFECT-HUNT (12-22, at `aa8e4958e`), its eleven defects and fifteen suspicions read first, so that none is found twice; say which of them still stand at `claude/release-gather-13` `f85ee6319`. Then the server, `common/`, `ingest/` and `deploy/`, what changed since first (`git diff aa8e4958e...`), then what those changes touch: admission when crowded, a session replaced by its page's next one, the restart's reset, the WebSocket's dead reader, reports kept by the server, the disk readers.
