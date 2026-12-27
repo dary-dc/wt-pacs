@@ -36,6 +36,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
 
+Safari's hold: bitmap hand-off, PR 796; cells read shown, both paths ([evidence](../client/evidence/bitmap-hand-off.md)).
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).

@@ -290,7 +290,9 @@ first: if real hardware does not hold, the restore (built) bounds the runners' w
 holds, the hand-off is built and measured on the product, Safari's arms and Chrome's step-to-screen time interleaved.
 (*Corrected 2026-12-23* by §13: the restore does not bound the runners' wait, a restored context holds again, so the
 hand-off is owed on these runners whatever real hardware shows; the owner's check decides only whether readers on
-real hardware are hit as well.)
+real hardware are hit as well. *Superseded 2026-12-23* by §17: the same hand-off made in the worker, onto a
+`bitmaprenderer` context of the transferred canvas, frees the thread too, keeps the page's canvas transferred and sends
+no frame through the page's thread; it changes the view worker's paint call only, and `client/view/view.js` stays.)
 
 ## 12. For the owner (2026-12-23)
 
@@ -346,3 +348,251 @@ rows [`lab/redial-after-drop/rows/restore-1/`](../../../lab/redial-after-drop/ro
   the restore turns a permanent freeze into repeated ones. By this section's rule, §11's hand-off is owed on these
   runners whatever real hardware shows. Not read: whether the context was lost a second time (the page's status keeps
   the first loss's text after a restore).
+
+## 14. What WebKit's source says about the hold (a reading, 2026-12-23)
+
+*Decides:* whether readers on real Apple devices are likely hit by the hold (§12, PR 731); no Apple device is at hand,
+so the source carries what it can. *Read at* WebKit's `safari-7625.2.8.18-branch`, `d953bbedb`: the runners' own Safari
+27.2 is WebKit 7625.2.8.18 (its GPU process reports "Version: 21625 (21625.2.8.18.4)", "Source Version:
+7625002008018004", **measured**, §15). The GPU process's and ANGLE's files were first read at `safari-7626-branch`,
+`2c302603f` (WebKit-7626.1.17); the lines cited below from them are the runners' own, at `d953bbedb` (*corrected
+2026-12-23*: they were cited at *7626*); only the layout tests in (3) are still read at *7626*. Paths are under `Source/`. Every claim is
+*theory*, read and not run, unless §15 is cited for it.
+
+**(1) The path, call by call.**
+
+* A draw on a transferred `OffscreenCanvas` posts its commit as a task of the worker's own:
+  `scriptContext->postTask(... commitToPlaceholderCanvas(); ...)` (`WebCore/html/OffscreenCanvas.cpp:417`), so the commit
+  runs after the paint's task returns, outside every call `beat.js` timed: §8's "between tasks".
+* The commit (`OffscreenCanvas.cpp:404–409`): `m_context->prepareForDisplay();` when
+  `m_context->compositingResultsNeedUpdating()` (`:404`), then
+  `surfaceBufferToImageBuffer(CanvasRenderingContext::SurfaceBuffer::DisplayBuffer)`, then `setPlaceholderBuffer(...)`.
+* `surfaceBufferToImageBuffer` makes a new image buffer on the worker's rendering backend and **waits for it** before
+  copying WebGL's buffer into it: `m_readDisplayBuffer = createImageBufferForWebGLContextReads(...)`, then
+  `buffer->flushDrawingContext();` under the comment "FIXME: Remote ImageBuffers do not flush the buffers that are drawn
+  to a buffer." (`WebCore/html/canvas/WebGLRenderingContextBase.cpp:797,807–810`). For a buffer with draws pending the
+  flush is a synchronous call to the GPU process, `sendSync(Messages::RemoteImageBuffer::FlushContextSync());`
+  (`WebKit/WebProcess/GPU/graphics/RemoteImageBufferProxy.cpp:438`). §15 finds the worker in exactly this call.
+* `drawImage` of a WebGL canvas onto a 2D one reads through the same function (`makeRenderingResultsAvailable`, §15's
+  stacks), so `copied` takes the same wait. `transferToImageBitmap` does not: it reaches `WebGLRenderingContextBase::transferToImageBuffer`
+  (`OffscreenCanvas.cpp:291`), which makes its buffer, prepares, copies and paints with **no** `flushDrawingContext`
+  (`WebGLRenderingContextBase.cpp:878–885`). That is why the bitmap hand-off
+  is not held (*derived*; measured §10, §15).
+* **The ~15 s.** The worker's channels to the GPU process are made with `gpuProcessTimeoutDuration()`, which is
+  `constexpr Seconds defaultTimeoutDuration = 15_s;` unless the process is being debugged
+  (`WebKit/WebProcess/WebProcess.cpp:1565–1566`; the channels' construction,
+  `RemoteRenderingBackendProxy.cpp:111`, `RemoteGraphicsContextGLProxy.cpp:88`).
+* **Why the context is then lost.** The failed send logs "RemoteGraphicsContextProxy::sendSync - failed" and calls `didBecomeUnresponsive();` (`RemoteImageBufferProxy.cpp:173`),
+  which reaches the UI process, whose handler logs "GPUProcess with PID %d became unresponsive, terminating it" and calls
+  `terminate();` (`WebKit/UIProcess/GPU/GPUProcessProxy.cpp:844–845`). Every WebGL context then sees its channel close
+  and is lost (`abandonGpuProcess(); markContextLost();`, `RemoteGraphicsContextGLProxy.cpp:606–607`), a real
+  loss that WebGL restores once the GPU process is relaunched: the loss 0–0.52 s after the worker resumes in §8, though
+  in §15's rows it can come first (`macos-26` `transferred-8`: lost at 15.09 s, the worker's silence ending at 15.69 s),
+  and the restore within 0.67 s (§9, §10). §15's log shows this sequence in every held round.
+* **Which read holds.** §8, §10, §13 and §15 agree on one rule: on a context, the first read through
+  `surfaceBufferToImageBuffer` passes and the second holds (the restore's repaint is a new context's first). Why the
+  second sync is not answered is **not decided by the source** read here: the read keeps its buffer
+  and returns it with no flush while no new draw is made (`:795–796`); a frame's `prepareForDisplay` drops it
+  (`m_readDisplayBuffer = nullptr;`, `:5691`), so the next read makes a new one and flushes it (`:907` drops it too, but
+  on a size change, which the stand-in never makes). The source shows neither why that new buffer has a draw pending to
+  flush, nor what the second read inherits from the first. (*Corrected 2026-12-23*: this said each read makes a new
+  buffer.)
+
+**(2) What frees the wait on a real GPU, and what the virtual machine lacks.** Nothing frees it: the source has no
+wait without a deadline, and §15 measured that the GPU process is **not working** during the hold: its WebGL and
+rendering work queues sit in `semaphore_wait_trap`, their idle wait for work, in 8 of 8 held rounds, while the worker
+waits on "semaphore owned by com.apple.WebKit.GPU". So the hold is not a slow virtual GPU finishing late; it is a
+request the GPU process never answers (*derived*). The one difference between the images in the log, the web content
+process refused an IOSurface ("IOSurface open failed: e00002e2 (likely sandbox violation)"), appears on `macos-26` only,
+and both images hold. *What would hold a real device too* (theory): the same request left unanswered, which nothing read
+ties to the virtual machine; *what would spare it*: a timing or a GPU-process state particular to these machines, not
+found in the source read. Neither is shown.
+
+**(3) WebKit's own record.** No layout test in the tree read (*7626*) reads a worker's WebGL canvas twice and checks
+the frame reached the screen: `LayoutTests/webgl/webgl-worker.html` reads results back,
+`fast/canvas/offscreen-nested-worker-serialization.html` paints a 2D canvas once in a nested worker. The mac expectations
+mark `offscreencanvas-transfer-image-bitmap.html` "[ Pass Timeout ]" on Sequoia debug arm64 (bug 296300). WebKit's bug
+search for "transferControlToOffscreen", "OffscreenCanvas placeholder", "OffscreenCanvas context lost" and "GPU
+process unresponsive WebGL" (2026-12-23) finds no report of this hold; the nearest, 274301 ("render not work in
+offscreencanvas in some case", Safari 17.4.1), hands a canvas between workers. How other public viewers show a worker's
+WebGL in Safari: see (5).
+
+**(4) Whether any fault is ours.** None the source or the stacks make one. The commit is posted at any draw, with or
+without `requestAnimationFrame` (`OffscreenCanvas.cpp:417`). The product sets the canvas's size only when it changes
+(`client/paint/paint-worker.js:232`); the stand-in never does (512 × 512 from the page) and holds as the product. The
+view worker is the page's worker, not nested (`client/view/view.js:25,53`), as the stand-in's is. The wait is inside
+WebKit's own read of the canvas, reached by any page that shows a worker's WebGL on a transferred canvas or draws it
+onto another canvas.
+
+**(5) How other public viewers put a worker's WebGL on screen** (a survey of their own code and docs, 2026-12-23).
+None found hands the frame off by `bitmaprenderer`, in the worker or in the page; the two that draw WebGL in a worker
+do it as the product does, and the one medical viewer read draws on the page's thread.
+
+* three.js, example `webgl_worker_offscreencanvas.html` (branch `dev` at `db4f9a24cd39`): the page's canvas transferred,
+  the renderer in the worker, drawn on every animation frame (`jsm/offscreen/scene.js`: `new THREE.WebGLRenderer( {
+  antialias: true, canvas: canvas } )`, `self.requestAnimationFrame( animate )`). For Safari it checks only the
+  version: "If it's Safari, then check the version because Safari < 17 doesn't support OffscreenCanvas with a WebGL
+  context." then `supportOffScreenWebGL = safariVersion >= 17;`, and `canvas2.transferControlToOffscreen()`.
+* Babylon.js, its documentation's *Using Offscreen Canvas* (`BabylonJS/Documentation`, `master`): "Starting with
+  Babylon.js v4.1, you can create an engine inside a worker by initializing it with an offscreen canvas.", with `var
+  offscreen = canvas.transferControlToOffscreen();` and `worker.postMessage({ canvas: offscreen }, [offscreen]);`. No
+  word on Safari.
+* Cornerstone3D (`cornerstonejs/cornerstone3D`, `main` at `48fccf0f4e9d`), the rendering library of a public medical
+  viewer: no worker draws; WebGL renders into an offscreen canvas on the page's thread, copied to each viewport's 2D
+  canvas by `onScreenContext.drawImage( offScreenCanvas, … )` (`packages/core/src/RenderingEngine/ContextPoolRenderingEngine.ts`),
+  the read §15's `copied` held on, but in a worker; whether it holds on the page's thread is not read.
+* WebKit bug 286707, "OffscreenCanvas with WebGL goes blank" (NEW, 2025-01-29, Safari 18): "When displaying a canvas
+  that has been transferred to an offscreen canvas, the offscreen canvas may go blank", after Safari is in the
+  background; not this hold, the nearest report found.
+
+So the engines that show a worker's WebGL in Safari use the product's shape, with continuous animation frames, and
+none was found that measured Safari on demand; the worker-side `bitmaprenderer` hand-off of §17 is not found in use
+(*searched*: the three repositories and docs above and a web search, not an exhaustive survey).
+
+## 15. Where Safari waits, read on the runner; a copied hand-off (pre-registered 2026-12-23, by the session that runs it)
+
+*Noted 2026-12-23*: pre-registered and run by one session, as its brief asked; the standing rule asks for a session
+that does not run it. §17 is pre-registered and run by one session too, as its brief asked.
+
+*Decision*: whether §14's reading of WebKit's source holds on the runner, and whether a hand-off that keeps the frame off
+the page's thread (`copied`) frees the hold as `bitmap` does. If it does, it is proposed beside §11's; if not, §11's stays
+the only fix found.
+
+*Theory* (§14, from the source, not checked): the hold is a synchronous call from the worker's thread to Safari's GPU
+process in the canvas's commit to its placeholder, which gives up after WebKit's 15 s; the web process then reports the
+GPU process unresponsive, the UI process terminates it, and the context is lost and restored when it relaunches.
+
+**The run**: `handoff.py --stacks`, §10's stand-in with one more arm: `copied` paints into the worker's own
+`OffscreenCanvas` and draws it with `drawImage` onto the transferred canvas's 2D context. Arms `transferred`, `bitmap`,
+`copied` in Safari, the same three in Chrome, two rounds each, seed 1224, both runner images, workflow
+`safari-hold-source.yml`. In every Safari round, from the last step's send, `held_stacks.sh` samples every thread of
+Safari's GPU and web content processes for 4 s (`spindump`), and after the round keeps the WebKit log's lines of the
+last 75 s that name a timeout, an unresponsive or terminated process, a lost context or the GPU process. The first run in
+which every arm reads is counted. *Fixtures and limits*: §10's; the runners' virtual GPU; `spindump` and `log` as root.
+
+*Predictions* (theory):
+
+* `transferred` holds as in §10 (6 of 6 there). During its hold, the stacks show the worker's thread in the web content
+  process waiting in a synchronous send under `OffscreenCanvas::commitToPlaceholderCanvas`; the log shows a failed
+  synchronous send and the GPU process terminated as unresponsive, within 1 s of the loss. **Refuted** if the log names
+  no unresponsive or terminated GPU process in a round that lost its context (the loss then has another source), or if
+  the worker's thread is not in that commit during the hold.
+* The GPU process's stacks name what its work queue waits on; the source does not predict it (§14 (2)), so any reading
+  is reported as found.
+* `bitmap`: no hold, as in §10. `copied`: the source does not decide it: it holds if the wait is in the placeholder's
+  path (shared by every context), not if it is in WebGL's display buffer (§14 (1)). Chrome: no hold in any arm.
+
+**Result, run 51339378722** (rig `54f0ec093`, 2026-12-23 13:05–13:18 UTC, both images, 12 rounds each, no void;
+*measured*, rows [`lab/redial-after-drop/rows/stacks-1/`](../../../lab/redial-after-drop/rows/stacks-1/): `handoff.txt`,
+each Safari round's `stacks/<arm>-<order>-log.txt` and `stacks-summary.txt` per image; the full `spindump`s, 8 MB each,
+only in the run's artifacts. Safari 27.2 = WebKit 7625.2.8.18 on both images; times from the first step).
+
+| arm | paints done (of 8) | worker's longest silence | context |
+|---|---|---|---|
+| `transferred` (Safari) | 2, the other six at 15.06–15.09 s; 4 of 4 rounds | 15.55–15.77 s | lost at 15.09–15.77 s, restored within 0.63 s |
+| `copied` (Safari) | 1, the other seven at 15.03–15.12 s; 4 of 4 | 15.58–15.96 s | lost at 15.58–15.96 s, restored within 0.04 s |
+| `bitmap` (Safari) | 8; 4 of 4 | 0.11–0.16 s | never lost |
+| Chrome, each arm | 8; 12 of 12 | 0.24–0.56 s | never lost |
+
+* **The prediction holds: the hold is a synchronous request the GPU process never answers.** In 8 of 8 held rounds the
+  log has "RemoteGraphicsContextProxy::sendSync - failed, name:RemoteImageBuffer_FlushContextSync,
+  error:FailedToAcquireReplyBufferSpan" at 15.01–15.03 s, then within 0.01 s "GPUProcess with PID … became
+  unresponsive, terminating it" and "gpuProcessExited: reason=Unresponsive"; in the 4 `bitmap` rounds, none. Each
+  round's log kept the last 75 s, longer than the gap between rounds, so a log can hold its predecessor's lines
+  (`bitmap-11` holds `copied-10`'s failure): these lines are given to rounds by their times (*added 2026-12-23*).
+* **The worker waits in WebKit's read of the canvas**, 8 of 8: `transferred` in the commit task
+  (`OffscreenCanvas::scheduleCommitToPlaceholderCanvas` → `WebGLRenderingContextBase::surfaceBufferToImageBuffer` →
+  `RemoteImageBufferProxy::flushDrawingContext` → `semaphore_timedwait_trap`), `copied` in its `drawImage`
+  (`CanvasBase::makeRenderingResultsAvailable` → the same two), "blocked by semaphore owned by com.apple.WebKit.GPU".
+  Refines §14 as first pushed (`26c542901`), which placed it in the worker's copy to the layer: the read before it.
+* **The GPU process is idle meanwhile**: its "RemoteGraphicsContextGL work queue" and "RemoteRenderingBackend work queue"
+  threads are in `semaphore_wait_trap` in every sample (200–344 a round; *corrected 2026-12-23*, was "all 243
+  samples", one round's count), 8 of 8 rounds, as in the `bitmap` rounds. So nothing in it waits
+  on the GPU (*derived*).
+* **`copied` holds: refuted as a fix.** A 2D canvas fed by `drawImage` reads the WebGL canvas the same way, and holds
+  one read earlier (its first step, the canvas's second read). Only the bitmap hand-off avoids the read (§14 (1)).
+* Not read: why the GPU process leaves the request unanswered (a lost wake-up, a request to a buffer it has not made,
+  or another cause: the stacks show only that it is idle); whether a real Apple GPU changes that. The error's name
+  narrows it (*theory*, added 2026-12-23): `FailedToAcquireReplyBufferSpan` is returned when, after the message is
+  written to the stream buffer and `wakeUpServer` called, no reply appears within the timeout
+  (`WebKit/Platform/IPC/StreamClientConnection.h:388–394` at `d953bbedb`); with the GPU process's stream queue idle, the
+  request was most likely never read (a missed wake-up among the causes), not read and left unfinished.
+
+## 16. For the owner (2026-12-23)
+
+We read Safari's own source code at the exact version the test machines run, and caught Safari in the act. When our
+viewer's drawing thread hands a picture to the screen, Safari first copies the picture inside its graphics helper
+process and asks that process to confirm the copy. On the test machines, from the second picture on, the confirmation
+never comes. Safari waits its built-in 15 seconds, decides the graphics helper is hung, kills it, and starts a new one,
+which is why the picture is lost and then comes back. During those 15 seconds the helper was not busy at all; it was
+idle, waiting for work. So this is not the test machines' slow virtual graphics chip; it is a request Safari loses
+inside itself. That makes it more plausible, though not shown, that a real Mac or iPhone is hit too. Drawing the picture
+onto a second canvas instead hits the same wait; handing it over as an image (the bitmap hand-off) never goes through
+that step, and never froze. **Recommendation: build the bitmap hand-off now** (§11, held for your check; *corrected 2026-12-23* by §17: build it
+in the worker, onto the canvas the page already hands it, not through the page),
+measured on the product with Chrome's step-to-screen time interleaved, rather than wait for a device: it is small,
+it avoids the step that hangs by Safari's own code, and the device check then only tells how urgent it was. Reporting
+the hang to WebKit, with the test page, is yours to decide.
+
+*Added 2026-12-23 (§17).* We then tried the same image hand-off without involving the page at all: the drawing thread
+turns its finished picture into an image and puts it on the screen canvas it already owns. It never froze either, on
+both test machines, every time. So the fix to build is that smaller one: only the drawing thread's last step changes,
+the page stays as it is, and no picture has to travel through the page's own thread, which a busy page would delay.
+Still owed: that the picture really appears (the test checked the calls, not the screen) and what it costs per frame,
+both measured on the viewer itself.
+
+## 17. The worker's own bitmap hand-off (pre-registered 2026-12-23, by the session that runs it, which wrote neither §1–§16 nor their review)
+
+*Decision*: which hand-off §16 recommends. **Held** (the new arm holds as `transferred` does): §16 keeps §11's, frames
+through the page's thread to a page-side `bitmaprenderer`. **Not held** (it paints as `bitmap` does): §16 recommends the
+worker's own, which keeps the transferred canvas, sends no frame through the page's thread and leaves `client/view/view.js`
+as it is; the change is then the view worker's paint call only. Either way the held bitmap hand-off's brief is restated by
+the coordinator from the result.
+
+**The arm** `worker-bitmap`, in §10's stand-in: the page transfers its canvas, as `transferred` does; the worker paints
+into an `OffscreenCanvas` of its own (the WebGL canvas, as in `bitmap`), and after each paint calls
+`transferToImageBitmap()` on it and `transferFromImageBitmap` on a `bitmaprenderer` context of the transferred canvas, in
+the worker. Chrome's twin `chrome-worker-bitmap`. The run: `handoff.py --stacks`, arms `transferred`, `bitmap`,
+`worker-bitmap` and the same three in Chrome, two rounds each, seed 1224, interleaved, both runner images, workflow
+`safari-hold-source.yml`. `held_stacks.sh log` now keeps the log since the round began (§15's kept the last 75 s, so its
+attribution of lines to rounds is by their times). The first run in which every arm reads is counted. *Fixtures and limits*: §10's and §15's; the runners'
+virtual GPU; the stand-in, not the product's viewer, so no number here is a reader's wait.
+
+*Prediction* (theory, from the source at `d953bbedb`): not held. `transferToImageBitmap` reaches `transferToImageBuffer`,
+which has no `flushDrawingContext` (`WebGLRenderingContextBase.cpp:878–885`); the transferred canvas's commit then reads
+`ImageBitmapRenderingContext::surfaceBufferToImageBuffer`, which returns its buffer with no flush
+(`WebCore/html/canvas/ImageBitmapRenderingContext.cpp:110–120`). So no read in the path waits on the GPU process: every
+paint done within 2 s of its send, the worker's longest silence under 2 s, the context never lost, no
+`FlushContextSync` failure in the round's log. The source does not decide whether `setPlaceholderBuffer` with a buffer that
+has draws pending waits elsewhere. **Refuted** if `worker-bitmap` holds in any round (a silence over 2 s, or a lost
+context); the round's stacks then say where. `transferred` holds and `bitmap` does not, as in §10 and §15; Chrome: no
+silence over 1 s in any arm.
+
+**Result, run 51347854385** (rig `4ec1cf074`, the pre-registration's own commit, created 13:48:00 UTC after its push;
+2026-12-23 13:50–13:59 UTC, both images, 12 rounds each, no void; *measured*, rows
+[`lab/redial-after-drop/rows/worker-bitmap-1/`](../../../lab/redial-after-drop/rows/worker-bitmap-1/): `handoff.txt`, each
+Safari round's `stacks/<arm>-<order>-log.txt` and `stacks-summary.txt` per image; Safari 27.2 and Chrome 159 on both;
+times from the first step).
+
+| arm | paints done (of 8) | worker's longest silence | context | `FlushContextSync` failure in the round's log |
+|---|---|---|---|---|
+| `transferred` (Safari) | 2, the other six at 15.04–15.11 s; 4 of 4 rounds | 15.40–15.71 s | lost at 15.06–15.71 s, restored within 0.36 s | 4 of 4 |
+| `worker-bitmap` (Safari) | 8, the last at 3.74–3.94 s; 4 of 4 | 0.12–0.13 s | never lost | 0 of 4 |
+| `bitmap` (Safari) | 8; 4 of 4 | 0.12–0.23 s | never lost | 0 of 4 |
+| Chrome, each arm | 8; 12 of 12 | 0.25–0.36 s | never lost | (not read) |
+
+* **The prediction holds: the worker's own bitmap hand-off is not held**, 4 of 4, both images: every paint done at its
+  step (the last at 3.74–3.94 s), the worker never silent past 0.13 s, the context never lost, and no failed flush or unresponsive
+  GPU process in its rounds' logs (each now cut at its round's start). Its stacks find the GPU process's work queues idle
+  as in every other round. So a `bitmaprenderer` on the **transferred** canvas, fed in the worker, avoids the held read
+  as the page-side one does (*measured*), as the source predicted: its commit reads an unaccelerated buffer of the
+  bitmap context with no flush (`ImageBitmapRenderingContext.cpp:110–120`; the buffer is `RenderingMode::Unaccelerated`,
+  *theory*).
+* `transferred` and `bitmap` repeat §10 and §15; Chrome holds in no arm.
+* *Limits*: the stand-in, not the product's viewer (no controller, store, downloader, decoders or session), so these
+  times are not a reader's wait; the runners' virtual GPU; two rounds an arm an image. **Not measured**: that the frame
+  reached the screen (no arm here reads the screen; the worker's calls returned), what the extra
+  `transferToImageBitmap` costs a frame, and any real Apple GPU.
+
+*Verdict, with its scope*: on these runners, the worker's own hand-off frees Safari's view worker as §11's does, without
+sending each frame through the page's thread. §16's recommendation moves to it (corrected there).

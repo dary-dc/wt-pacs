@@ -4,7 +4,7 @@
 <canvas id="c" width="512" height="512" style="width: 512px; height: 512px"></canvas>
 <script type="module">
 // Driven by lab/redial-after-drop/handoff.py: the product's painter in a worker, its frame handed off by `arm`.
-// docs/client/evidence/where-safari-holds-the-asks.md §10
+// docs/client/evidence/where-safari-holds-the-asks.md §10, §15
 const arm = new URLSearchParams(location.search).get("arm");
 const el = document.getElementById("c");
 const worker = new Worker("./handoff-worker.js", { type: "module" });
@@ -16,10 +16,10 @@ worker.onmessage = ({ data }) => {
   log.events.push({ kind: data.kind, i: data.i, error: data.error, at: Date.now() });
 };
 if (arm === "bitmap") {
-  worker.postMessage({ kind: "start" });
+  worker.postMessage({ kind: "start", arm });
 } else {
   const offscreen = el.transferControlToOffscreen();
-  worker.postMessage({ kind: "start", canvas: offscreen }, [offscreen]);
+  worker.postMessage({ kind: "start", arm, canvas: offscreen }, [offscreen]);
 }
 globalThis.paint = (i) => worker.postMessage({ kind: "paint", i });
 </script>
