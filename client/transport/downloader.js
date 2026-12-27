@@ -1027,18 +1027,15 @@ async function connect() {
   }
 }
 
-/**
- * A first dial is tried as a re-dial is, until it opens: Chromium fails a full server's refusal as it fails a dark path.
- * A series the server refused (WIRE.md §Refusing a series) is its answer, tried `tries` times. docs/ARCHITECTURE.md §A dial that never settles
- */
+/** A first dial is dialled until it opens, a refused series `tries` times: docs/ARCHITECTURE.md §Re-dial and re-issue */
 async function firstDial() {
   for (let n = 1; ; n++) {
     const dialledAt = performance.now();
     try {
       return await connect();
     } catch (e) {
-      const answered = /^session closed/.test(e?.message);
-      if (!cfg.survival || closed || (answered && n >= deadlines.tries)) throw e;
+      const seriesRefused = /^session closed/.test(e?.message);
+      if (!cfg.survival || closed || (seriesRefused && n >= deadlines.tries)) throw e;
       toConsumer({ kind: "unopened", reason: String(e?.message ?? e) });
       await sleepUnlessNetwork(deadlines.redialMs - (performance.now() - dialledAt));
       if (closed) throw e;
