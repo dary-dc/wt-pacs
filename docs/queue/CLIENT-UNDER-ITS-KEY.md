@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 19:54 UTC
-heartbeat: 2026-12-27 20:03 UTC
+heartbeat: 2026-12-27 20:07 UTC
 by: YiURehjM
-outputs: claude/client-under-its-key d7d6d8bdd
+outputs: claude/client-under-its-key ee1f1c01d5
 
 ## Plan
 
@@ -15,6 +15,7 @@ outputs: claude/client-under-its-key d7d6d8bdd
 
 ## Resume
 
+2026-12-27 20:07 UTC: ee1f1c01d5: open-tab case closed by keeping the last build's files (volume client-builds, keep-client.sh at start), tested with five mutants. Next: docs (stale-client-code.md dated section, design.md, deploy/README.md), then the measurement page pushed, then the lab/page-open run.
 2026-12-27 20:03 UTC: d7d6d8bdd: the two-build test passes keyed; mutants fail it (today's headers shows page 2 over module 1 and worker 1; key held; expires dropped). Local nginx: the Ubuntu 1.24 package unpacked in the scratchpad (NGINX_ROOT), not installed. Next: the open tab over a deploy — list the late loads, choose, test.
 2026-12-27 19:58 UTC: 2a0e8f7f2: relative names, client-key.sh (build-time page rewrite + nginx include), equivalence and web-files checks. Next: run check_equivalence --local with the scratch nginx, then the two-build test deploy/nginx/client-key.test.mjs.
 2026-12-27 19:54 UTC: claimed. Next: the brief.
