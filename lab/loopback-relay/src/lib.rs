@@ -360,30 +360,43 @@ async fn server_fod(session: u64, mut rx: quinn::RecvStream, to_page: ToPage) ->
     }
 }
 
+/// Only the opening envelope forwards as it lands: a later one may be a fill an ask ranked above it would wait behind,
+/// `docs/app/evidence/relay-first-picture.md` §Limit.
 async fn media(session: u64, connection: quinn::Connection, to_page: ToPage) {
+    let mut opening = true;
     while let Ok(mut uni) = connection.accept_uni().await {
         note(session, format_args!("from the server: a stream"));
         let to_page = to_page.clone();
+        let as_it_lands = std::mem::take(&mut opening);
         tokio::spawn(async move {
-            while let Ok(()) = forward_envelope(session, &mut uni, &to_page).await {}
+            if as_it_lands
+                && forward_as_it_lands(session, &mut uni, &to_page)
+                    .await
+                    .is_err()
+            {
+                return;
+            }
+            while let Ok(envelope) = read_envelope(&mut uni).await {
+                if forward_whole(session, &envelope, &to_page).await.is_err() {
+                    return;
+                }
+            }
         });
     }
 }
 
 /// The head, then each 64 KiB as it lands: a message per read falls behind on the page, relay-first-picture.md §Rerun 1.
-/// Errs at a clean end too: the stream is done either way.
-async fn forward_envelope(
+async fn forward_as_it_lands(
     session: u64,
     uni: &mut quinn::RecvStream,
     to_page: &ToPage,
 ) -> Result<()> {
     let mut head = [0u8; FRAME_HEAD_LEN];
     uni.read_exact(&mut head).await?;
-    let len = envelope_len(head[..4].try_into()?).map_err(anyhow::Error::msg)?;
-    let index = u32::from_be_bytes(head[4..].try_into()?);
+    let index = frame_index(&head);
+    let mut left = envelope_len(head[..4].try_into()?).map_err(anyhow::Error::msg)? - INDEX_LEN;
     let mut page = to_page.lock().await;
     page.send(Message::binary(head.to_vec())).await?;
-    let mut left = len - INDEX_LEN;
     while left > 0 {
         let mut message = vec![0u8; left.min(MESSAGE_BYTES)];
         uni.read_exact(&mut message).await?;
@@ -395,6 +408,33 @@ async fn forward_envelope(
     }
     note(session, format_args!("to the page: frame {index}"));
     Ok(())
+}
+
+async fn forward_whole(session: u64, envelope: &[u8], to_page: &ToPage) -> Result<()> {
+    let index = frame_index(envelope);
+    note(session, format_args!("from the server: frame {index}"));
+    let mut page = to_page.lock().await;
+    for message in envelope.chunks(MESSAGE_BYTES) {
+        page.feed(Message::binary(message.to_vec())).await?;
+    }
+    page.flush().await?;
+    note(session, format_args!("to the page: frame {index}"));
+    Ok(())
+}
+
+/// Errs at a clean end too: the stream is done either way.
+async fn read_envelope(uni: &mut quinn::RecvStream) -> Result<Vec<u8>> {
+    let mut head = [0u8; FRAME_HEAD_LEN];
+    uni.read_exact(&mut head).await?;
+    let len = envelope_len(head[..4].try_into()?).map_err(anyhow::Error::msg)?;
+    let mut envelope = head.to_vec();
+    envelope.resize(FRAME_HEAD_LEN + len - INDEX_LEN, 0);
+    uni.read_exact(&mut envelope[FRAME_HEAD_LEN..]).await?;
+    Ok(envelope)
+}
+
+fn frame_index(envelope: &[u8]) -> u32 {
+    u32::from_be_bytes(envelope[4..FRAME_HEAD_LEN].try_into().unwrap_or_default())
 }
 
 #[cfg(target_os = "android")]
@@ -530,7 +570,7 @@ mod tests {
         );
     }
 
-    /// A second stream that lands whole while the first is mid-envelope reaches the page after the first's last byte.
+    /// A second stream that lands whole while the opening one is mid-envelope reaches the page after the opening's last byte.
     #[test]
     fn two_streams_envelopes_never_interleave_on_the_page() {
         let (first, second) = (envelope(0, 200_000), envelope(1, 50_000));
@@ -552,6 +592,36 @@ mod tests {
         assert!(
             received == [first, second].concat(),
             "the first envelope whole, then the second"
+        );
+    }
+
+    /// After the opening, a frame that lands whole while a fill frame is mid-envelope reaches the page first: the
+    /// relay keeps the order the server ranked (asks above fills), not the order the streams were opened.
+    #[test]
+    fn an_ask_landing_whole_during_a_fill_reaches_the_page_first() {
+        let (opening, fill, ask) = (envelope(0, 1000), envelope(1, 200_000), envelope(2, 50_000));
+        let (o, f, a) = (opening.clone(), fill.clone(), ask.clone());
+        let received = through_the_relay(
+            |connection, first_seen| async move {
+                let mut zero = connection.open_uni().await.unwrap();
+                zero.write_all(&o).await.unwrap();
+                zero.finish().unwrap();
+                first_seen.await.unwrap();
+                let mut one = connection.open_uni().await.unwrap();
+                one.write_all(&f[..FRAME_HEAD_LEN + 1000]).await.unwrap();
+                tokio::time::sleep(Duration::from_millis(100)).await;
+                let mut two = connection.open_uni().await.unwrap();
+                two.write_all(&a).await.unwrap();
+                two.finish().unwrap();
+                tokio::time::sleep(Duration::from_millis(500)).await;
+                one.write_all(&f[FRAME_HEAD_LEN + 1000..]).await.unwrap();
+                one.finish().unwrap();
+            },
+            opening.len() + fill.len() + ask.len(),
+        );
+        assert!(
+            received == [opening, ask, fill].concat(),
+            "the opening, then the ask's frame, then the fill's"
         );
     }
 }
