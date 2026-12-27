@@ -6,7 +6,8 @@ The protocol: `docs/queue/RELEASE-NEXT-WHOLE/protocol.md` on `claude/work-ledger
 | --- | --- |
 | `fixture.py OUT OJPH_COMPRESS PACK_SERIES` | the synthetic series: 64 frames of 1024×1024 at 12 bits, lossless HTJ2K, digests, `sizes.json` |
 | `run.mjs` | the visits: each arm's page and server behind `lab/scripts/link_impair.py`, one JSON row a visit |
-| `rows/` | the rows, one file a link |
+| `summary.py ROWS` | the protocol's verdict: each arm's median, and each pair's median difference with its count of worse rounds |
+| `rows/` | the rows, one file a link; `edge.jsonl` the host's edge (2 Gbit/s: 17 of 18 visits void) |
 
 ```bash
 for a in v0:2c2fc1849 g13:f85ee6319 next:edf816bd5; do git worktree add --detach /tmp/rnw/${a%%:*} ${a#*:}; done

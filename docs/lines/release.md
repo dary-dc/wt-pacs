@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-26 (§In flight, gathers 7 to 13; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
+Last verified 2026-12-27 (§In flight, gathers 7 to 13; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -91,7 +91,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 * **Gathers 7, 9, 10** (12-25): in the release (#854, #892, #912; 839 reverted, open).
 
 * **Gather 12** (12-26, `claude/release-gather-12`, on #975): 921, 930, 932, 917, 890, 927, 958, 922, 898, 973, 969, 924, 985, 988; 979 reverted; out: 986, 987, 959.
-* **Gather 13** (12-26, `claude/release-gather-13`, on #994): 979 back, 992, 991, 986, 987, 917 at their reviewed commits; a re-dial check made load-proof. With 959: `claude/release-next`, PR 1021, to deploy.
+* **Gather 13** (12-26, `claude/release-gather-13`, on 994): 979 back, 992, 991, 986, 987, 917 as reviewed, a re-dial check hardened; +959 `claude/release-next`, PR 1021 deploys; run 12-27: RELEASE-NEXT-WHOLE.
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
