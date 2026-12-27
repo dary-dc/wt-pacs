@@ -473,7 +473,8 @@ function size() {
 }
 /** Sets a height index.html's layout takes from the picture; the canvas's observer resizes the view. */
 function makeRoom(name, element) {
-  document.body.style.setProperty(name, `${element.getBoundingClientRect().height}px`);
+  // Not in the bar's observer callback: the canvas it resizes is observed at the bar's depth, a loop error in Chromium.
+  requestAnimationFrame(() => document.body.style.setProperty(name, `${element.getBoundingClientRect().height}px`));
 }
 /** The bar's or the counts' height followed, once `delivered` has measured the canvas. */
 function watchRoom() {
