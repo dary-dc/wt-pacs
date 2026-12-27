@@ -489,10 +489,8 @@ function serveWant() {
   }
 }
 
-/** Never under `cfg.list` false, nor under a keep part, which is fetched a group a run and timed by its runs. docs/WIRE.md §The list */
+/** The list neither offered nor taken under `cfg.list` false, nor under a keep part, fetched a group a run and timed by its runs. docs/WIRE.md §The list */
 const listOff = () => cfg.list === false || cfg.keepMs > 0;
-
-/** The want's frames sent as one list, once the session's server has said it takes one. */
 const listed = () => session?.takesList === true && !listOff() && !session.stats().closed;
 let listSent = { session: null, frames: [] };
 
