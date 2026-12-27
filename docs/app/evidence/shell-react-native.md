@@ -272,7 +272,9 @@ the cause named; a check that fails in both → the plain shell's defect, not Re
 [`run-51991751345-b83920a3f`](shell-react-native/run-51991751345-b83920a3f/) (the same, with a touch visit on Android),
 [`run-51997414594-16d37cba2`](shell-react-native/run-51997414594-16d37cba2/) (Android alone, the touch visit's finger turned down),
 [`run-52015336373-545780eb1`](shell-react-native/run-52015336373-545780eb1/) (iOS alone, the layout check below: `fill` and `cine`, six
-rounds, 24 visits, seeds as above); fixtures and limits as above. The first run's iOS `return` rows carry a second `[]` after `udp_owner_stopped`, a defect of the script fixed at
+rounds, 24 visits, seeds as above), [`run-52020024786-15e792c82`](shell-react-native/run-52020024786-15e792c82/) (iOS, the
+branch's tip; its first attempt could not launch the plain app just installed, at its third visit; re-run once
+2026-12-27, green: 12 visits, `fill` and `cine` 56 of 56 exact, every read-back `worst` 0); fixtures and limits as above. The first run's iOS `return` rows carry a second `[]` after `udp_owner_stopped`, a defect of the script fixed at
 `b83920a3f`, and are read with it removed.
 
 | check | Android (emulator) | iOS (simulator) |
