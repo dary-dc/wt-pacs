@@ -1,0 +1,28 @@
+{
+ "input": 162,
+ "read": 10684609,
+ "w5m": 0,
+ "w1h": 149796,
+ "out": 54654,
+ "requests": 85,
+ "side_requests": 0,
+ "start_load": 44239,
+ "peak_context": 179207,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.429,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-27T21:05:14.467Z",
+ "through": "2026-12-27T21:37:44.767Z",
+ "session_id": "bda69c04-5d77-546a-bf75-ea796a257d71",
+ "line": "usage: 85 requests (0 subagent), read 10685k, write 0 5m + 150k 1h, input 162, output 55k, start load 44k, peak context 179k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$4.43 at list price, claude-opus-5-5, through 2026-12-27 21:37 UTC",
+ "branch": "claude/shared-ring-per-page-life",
+ "remote_session": "cse_01BSzJmyrDFdTQazVpSyyJrd",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
