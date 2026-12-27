@@ -56,7 +56,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Controllers and links** (12-26, gathered in #975): theory [controllers](../transport/controllers.md),
   [in code](../transport/controllers-in-code.md), [links-and-needs](../transport/links-and-needs.md), [the QUIC stack](../transport/server-quic-stack.md);
   measured [reordering](../transport/evidence/reordering-on-quinn.md), [recordings](../transport/evidence/links-from-recordings.md),
-  [the candidate](../transport/evidence/candidate-on-a-relay.md) (`lab-levers`), [K1, K2](../transport/evidence/controller-tests.md); [deep queue](../transport/cubic-on-a-deep-queue.md).
+  [the candidate](../transport/evidence/candidate-on-a-relay.md), [K1, K2](../transport/evidence/controller-tests.md); [deep queue](../transport/cubic-on-a-deep-queue.md).
 * **T2** initial window: `bbr`'s 240 000 B; 38 400 was against Cubic's 12 000 (#915); `--initial-rtt-ms`. Decides: the cells at loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay. The cap also cut a session's memory through the relay; on a fast link unmeasured (PR 631).
@@ -75,11 +75,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [reconnect-0rtt](../transport/evidence/reconnect-0rtt.md), [network-change-ranking](../transport/evidence/network-change-ranking.md), [apple-network-change](../transport/evidence/apple-network-change.md),
   emulator: [emulator-network-switch](../transport/evidence/emulator-network-switch.md), [http3-switch](../transport/evidence/http3-switch.md).
   Owed: the handover cell on a phone; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
-* **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
+* **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured**, two macOS
   runners, #607; [safari-session](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
-* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
-  PR 494's branch was merged; the owner's call on the data cost on a metered link.
+* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release
+  (PR 494); the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([adr/telemetry-in-production](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
@@ -89,7 +89,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all of it pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
-
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
 
 ## PRs
@@ -116,6 +115,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
   (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965. Not run.
 * Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); tools built 12-26, run owed.
+* The deep-queue cap: [protocol](../transport/evidence/cubic-queue-cap.md), #1045; build, run.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner
@@ -126,7 +126,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
-* Whether to post `apple-network-change.md` §6's question to WebKit or Apple; who wrote forum thread 795547's "No." (§6; a browser only).
+* Who wrote forum thread 795547's "No." (`apple-network-change.md` §6; a browser only).
 * The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: built and checked on loopback in headless
   Chromium only ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
 
