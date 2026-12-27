@@ -1,0 +1,61 @@
+kept out (VOID or no fill): none
+
+CELL-HELD
+  cubic-restart n 6 mean 30.01 Mbit/s (30.00-30.27) sojourn p50 106.5 p99 117.2 ms
+  cubic-bdp2    n 6 mean 29.81 Mbit/s (29.75-29.85) sojourn p50 23.6 p99 31.4 ms let-gos 0/6 runs at [None, None, None, None, None, None] s drain rounds [14, 16, 14, 15, 15, 14]
+  cubic-bdp3    n 6 mean 29.70 Mbit/s (29.65-29.70) sojourn p50 48.2 p99 57.7 ms let-gos 0/6 runs at [None, None, None, None, None, None] s drain rounds [14, 14, 14, 14, 14, 15]
+  cubic-bdp2 / C rate median 0.993 range 0.985-0.995 (n 6) within the noise: False
+  cubic-bdp3 / C rate median 0.989 range 0.981-0.990 (n 6) within the noise: False
+
+CELL-LONG
+  cubic-restart n 6 mean 30.00 Mbit/s (30.00-30.00) sojourn p50 106.5 p99 115.9 ms
+  cubic-bdp2    n 6 mean 29.87 Mbit/s (29.61-30.14) sojourn p50 26.2 p99 27.5 ms let-gos 0/6 runs at [None, None, None, None, None, None] s drain rounds [14, 14, 14, 14, 14, 14]
+  cubic-bdp3    n 6 mean 29.87 Mbit/s (29.73-30.01) sojourn p50 52.5 p99 53.4 ms let-gos 0/6 runs at [None, None, None, None, None, None] s drain rounds [14, 14, 14, 14, 14, 14]
+  cubic-bdp2 / C rate median 0.996 range 0.987-1.005 (n 6) within the noise: True
+  cubic-bdp3 / C rate median 0.996 range 0.991-1.000 (n 6) within the noise: True
+
+NB20
+  cubic-restart n 6 mean 2.78 Mbit/s (2.34-2.87) sojourn p50 36.3 p99 43.6 ms share 57.4, 55.1, 50.8, 55.8, 56.3, 47.2
+  cubic-bdp2    n 6 mean 2.16 Mbit/s (2.09-2.90) sojourn p50 34.4 p99 43.6 ms share 43.0, 58.1, 42.7, 41.8, 48.7, 43.4 let-gos 6/6 runs at [2.304, 2.338, 2.332, 2.309, 2.324, 2.331] s drain rounds [2, 2, 2, 2, 2, 2]
+  cubic-bdp3    n 6 mean 2.67 Mbit/s (2.29-2.81) sojourn p50 35.3 p99 43.6 ms share 55.0, 56.2, 45.9, 48.0, 52.0, 54.2 let-gos 6/6 runs at [2.309, 2.352, 2.283, 2.352, 2.287, 4.48] s drain rounds [2, 2, 2, 2, 2, 3]
+  cubic-bdp2 / C rate median 0.851 range 0.743-1.053 (n 6) within the noise: False
+  cubic-bdp2 share - C share, points: [-14.5, 3.0, -8.1, -14.0, -7.5, -3.8]
+  cubic-bdp3 / C rate median 0.937 range 0.846-1.159 (n 6) within the noise: False
+  cubic-bdp3 share - C share, points: [-2.4, 1.1, -4.9, -7.8, -4.2, 6.9]
+
+NB500
+  cubic-restart n 6 mean 2.58 Mbit/s (2.34-2.62) sojourn p50 1021.5 p99 1158.7 ms share 51.9, 51.7, 51.0, 52.7, 52.4, 46.6
+  cubic-bdp2    n 6 mean 1.81 Mbit/s (1.74-1.84) sojourn p50 1042.8 p99 1158.6 ms share 36.0, 36.2, 36.7, 34.4, 36.1, 35.7 let-gos 6/6 runs at [3.969, 3.969, 3.971, 3.97, 3.97, 3.973] s drain rounds [2, 2, 2, 2, 2, 2]
+  cubic-bdp3    n 6 mean 1.73 Mbit/s (1.59-1.97) sojourn p50 1058.7 p99 1153.2 ms share 38.6, 34.2, 31.4, 32.2, 35.2, 34.1 let-gos 6/6 runs at [3.982, 4.609, 3.976, 3.984, 3.983, 4.043] s drain rounds [2, 2, 2, 2, 2, 2]
+  cubic-bdp2 / C rate median 0.711 range 0.661-0.763 (n 6) within the noise: False
+  cubic-bdp2 share - C share, points: [-15.9, -15.5, -14.3, -18.4, -16.3, -10.9]
+  cubic-bdp3 / C rate median 0.681 range 0.621-0.765 (n 6) within the noise: False
+  cubic-bdp3 share - C share, points: [-13.4, -17.5, -19.6, -20.5, -17.2, -12.5]
+
+STEP-RATE
+  cubic-restart n 6 mean 16.56 Mbit/s (16.46-16.61) sojourn p50 107.5 p99 1343.0 ms
+  cubic-bdp2    n 6 mean 15.63 Mbit/s (15.60-15.67) sojourn p50 26.6 p99 375.6 ms let-gos 0/6 runs at [None, None, None, None, None, None] s drain rounds [50, 49, 48, 48, 49, 51]
+  cubic-bdp3    n 6 mean 15.98 Mbit/s (15.93-16.03) sojourn p50 52.7 p99 636.7 ms let-gos 0/6 runs at [None, None, None, None, None, None] s drain rounds [28, 28, 28, 28, 28, 28]
+  cubic-bdp2 / C rate median 0.944 range 0.941-0.950 (n 6) within the noise: False
+  cubic-bdp3 / C rate median 0.964 range 0.963-0.974 (n 6) within the noise: False
+
+STEP-RTT
+  cubic-restart n 6 mean 29.95 Mbit/s (29.68-30.21) sojourn p50 59.2 p99 114.5 ms recovered [0.25, 0.25, 0.25, 0.25, 0.25, 0.25] s
+  cubic-bdp2    n 6 mean 29.82 Mbit/s (29.68-29.98) sojourn p50 50.1 p99 63.5 ms let-gos 6/6 runs at [10.395, 10.386, 10.396, 10.396, 10.396, 10.397] s drain rounds [6, 6, 6, 6, 6, 6] recovered [0.5, 0.0, 0.5, 0.5, 0.5, 0.5] s
+  cubic-bdp3    n 6 mean 29.63 Mbit/s (29.62-29.64) sojourn p50 52.8 p99 63.5 ms let-gos 6/6 runs at [10.451, 10.458, 10.459, 10.459, 10.455, 10.452] s drain rounds [6, 6, 6, 6, 6, 6] recovered [0.0, 0.0, 0.0, 0.5, 0.5, 0.5] s
+  cubic-bdp2 / C rate median 0.996 range 0.983-1.001 (n 6) within the noise: True
+  cubic-bdp3 / C rate median 0.990 range 0.981-0.998 (n 6) within the noise: False
+
+WIFI-HELD
+  cubic-restart n 6 mean 30.00 Mbit/s (30.00-30.27) sojourn p50 122.6 p99 132.4 ms
+  cubic-bdp2    n 6 mean 30.06 Mbit/s (29.75-30.08) sojourn p50 11.5 p99 131.4 ms let-gos 5/6 runs at [14.245, 16.296, 16.281, 26.477, 16.277, None] s drain rounds [8, 11, 10, 17, 9, 17]
+  cubic-bdp3    n 6 mean 30.01 Mbit/s (29.87-30.07) sojourn p50 67.0 p99 131.0 ms let-gos 5/6 runs at [None, 14.326, 24.638, 10.23, 6.137, 22.51] s drain rounds [15, 8, 16, 6, 4, 14]
+  cubic-bdp2 / C rate median 0.999 range 0.992-1.003 (n 6) within the noise: True
+  cubic-bdp3 / C rate median 1.000 range 0.991-1.002 (n 6) within the noise: True
+
+WIFI-LONG
+  cubic-restart n 6 mean 30.00 Mbit/s (30.00-30.27) sojourn p50 122.6 p99 131.9 ms
+  cubic-bdp2    n 6 mean 30.09 Mbit/s (29.68-30.23) sojourn p50 10.0 p99 10.9 ms let-gos 0/6 runs at [None, None, None, None, None, None] s drain rounds [14, 14, 14, 14, 14, 14]
+  cubic-bdp3    n 6 mean 30.15 Mbit/s (29.89-30.16) sojourn p50 20.3 p99 22.0 ms let-gos 0/6 runs at [None, None, None, None, None, None] s drain rounds [14, 14, 14, 14, 15, 14]
+  cubic-bdp2 / C rate median 0.999 range 0.989-1.008 (n 6) within the noise: True
+  cubic-bdp3 / C rate median 1.001 range 0.996-1.005 (n 6) within the noise: True
