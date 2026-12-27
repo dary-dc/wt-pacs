@@ -25,7 +25,7 @@ decision table reads **"stands"**: route A is refuted by none of its three bound
 
 | ratio, paired by round | peak memory | processor | the bound | predicted |
 | --- | --- | --- | --- | --- |
-| (a) ÷ (c) | 0.90 (0.85–0.93) | 0.93 (0.88–0.99) | 1.5 | 0.9–1.2: processor holds, memory at its lower edge (0.897) |
+| (a) ÷ (c) | 0.90 (0.85–0.93) | 0.93 (0.88–0.99) at the visit's end; **1.05 (0.98–1.09) at the fill's end** (below) | 1.5 | 0.9–1.2: processor holds, memory at its lower edge (0.897) |
 | (a) ÷ (d) | 1.33 (1.31–1.37) | 1.83 (1.71–1.91) | 2.5, memory | memory at most 2.05: holds |
 | (a) ÷ (b) | 1.01 (0.99–1.18) | 1.01 (0.94–1.06) | none | processor 1.00–1.25: holds |
 
@@ -49,6 +49,29 @@ inside the sampler's error (the second bullet below). The resolved reading is th
   and 7 (across a round's end). It stayed over Compose's own visits, its cost there not measured.
 * **Compose is a trial, not a whole viewer**: no tools, no study list. Chrome Beta is 161, the web view 159.
 * Processor time is the arm's own processes', start-up included, over the visit and its 15 s linger; the system's share is not in it.
+  *Corrected 12-27* (the processor cell of (a) ÷ (c) read "0.93 (0.88–0.99)" alone, and the app's page took it as route A costing "a little less"
+  processor than Chrome): that ratio is read at the visit's last sample, about 15 s after the fill. *Measured*, recomputed by sample from
+  `visits.tar.gz` with [`tools/idle.py`](ROUTE-A-PHONE-COST-IDLE/tools/idle.py) (output [`by-sample.txt`](ROUTE-A-PHONE-COST-IDLE/by-sample.txt)), ticks
+  counted as `costs.py` counts them (its last sample equals `cpu_ticks` in all 28 visits). At the second sample after the launch, 4.3–4.4 s from it and
+  1.2–3.3 s after the fill's end in every visit, **(a) costs 7.70 s against Chrome's 7.31: (a) ÷ (c) 1.05 (0.98–1.09)**, by round 1.01, 1.06, 1.08, 0.98,
+  1.02, 1.09, 1.05. In the 13 s after, (a) adds 0.09 s (0.04–0.24) and Chrome 0.97 (0.81–1.14), in its browser process (0.76) and its other
+  processes (0.19), not its page's renderer (0.01). So Chrome's lead at the end is its own idle work after the fill; up to the fill's end (a) costs a
+  few per cent more. Seconds by process, median (range) of seven rounds:
+
+  | arm | at the fill's end: app or browser | page's renderer | other | total | at the visit's end: app or browser | renderer | other | total |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | (a) route A | 4.19 (4.13–4.46) | 3.46 (3.44–3.63) | — | 7.70 (7.57–7.94) | 4.27 (4.17–4.59) | 3.47 (3.46–3.68) | — | 7.75 (7.63–8.18) |
+  | (b) the page's own WebTransport | 4.11 (3.97–4.33) | 3.58 (3.46–3.80) | — | 7.76 (7.43–8.13) | 4.24 (4.02–4.40) | 3.59 (3.46–3.81) | — | 7.85 (7.50–8.21) |
+  | (c) Chrome | 3.27 (3.10–3.61) | 3.55 (3.48–3.86) | 0.49 (0.41–0.56) | 7.31 (7.12–7.89) | 4.14 (3.82–4.35) | 3.56 (3.49–3.88) | 0.63 (0.60–0.80) | 8.30 (7.93–9.03) |
+  | (d) Compose | 4.28 (4.03–4.46) | — | — | 4.28 (4.03–4.46) | 4.28 (4.05–4.47) | — | — | 4.28 (4.05–4.47) |
+
+  "App or browser" is the arm's main process (for (a) and (b) the app, the relay inside it in (a); for (c) `com.chrome.beta`); "other" is Chrome's
+  privileged process and its zygote. The other ratios move little: (a) ÷ (d) 1.82 (1.71–1.90) at the fill's end, (a) ÷ (b) 1.01 (0.94–1.05). Every bound
+  still holds at both moments. *What this run cannot say*: which of the seconds up to the fill's end are start-up, the page and its paint (the samples
+  are 2.2 s apart and the first falls before the fill); nor whether the link explains (a)'s cost: *derived*, the links sitting's loopback
+  WebSocket over `journal`, 10.2 and 12.4 s a GiB decode off and on, times (a)'s about 0.065 GiB over loopback, is 0.66 to 0.81 s, near the spread
+  between rounds here (0.37 s for (a) and 0.77 for Chrome at the fill's end, 0.55 and 1.10 at the visit's end), and that sitting ran client and server
+  on the phone.
 * **The path**: 2.16 GB left the laptop by Ethernet, 25 kB by its Wi-Fi. The phone's Wi-Fi was the only radio in the way.
 
 **Fixtures and limits.** One S23 (SM-S911B, Android 16, 4 KB pages) on its USB cable at 100 % charge, 32.7 to 37.4 °C; one series, `dbts_a1`; one 5 GHz

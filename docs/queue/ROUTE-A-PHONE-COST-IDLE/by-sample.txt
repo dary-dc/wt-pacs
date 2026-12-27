@@ -1,0 +1,28 @@
+last sample's sum == rows.jsonl cpu_ticks in all 28 visits: True
+
+## second sample after the launch
+(a) relay since launch s 4.39 (4.25–4.43) | since fill end s 2.28 (1.15–2.48) | total 7.70 (7.57–7.94) | app 4.19 (4.13–4.46) renderer 3.46 (3.44–3.63) helpers 0.00 (0.00–0.00)
+(b) own since launch s 4.38 (4.31–4.47) | since fill end s 2.32 (2.28–2.43) | total 7.76 (7.43–8.13) | app 4.11 (3.97–4.33) renderer 3.58 (3.46–3.80) helpers 0.00 (0.00–0.00)
+(c) chrome since launch s 4.34 (4.28–4.40) | since fill end s 2.11 (1.93–3.27) | total 7.31 (7.12–7.89) | app 3.27 (3.10–3.61) renderer 3.55 (3.48–3.86) helpers 0.49 (0.41–0.56)
+(d) compose since launch s 4.34 (4.15–4.39) | since fill end s 1.94 (1.90–3.03) | total 4.28 (4.03–4.46) | app 4.28 (4.03–4.46) renderer 0.00 (0.00–0.00) helpers 0.00 (0.00–0.00)
+relay/chrome by round 1.01 1.06 1.08 0.98 1.02 1.09 1.05 median 1.05
+relay/compose by round 1.82 1.71 1.82 1.81 1.81 1.85 1.90 median 1.82
+relay/own by round 1.02 0.98 0.98 1.01 1.05 1.02 0.94 median 1.01
+
+## last sample
+(a) relay since launch s 17.43 (17.20–19.38) | since fill end s 15.43 (15.06–16.14) | total 7.75 (7.63–8.18) | app 4.27 (4.17–4.59) renderer 3.47 (3.46–3.68) helpers 0.00 (0.00–0.00)
+(b) own since launch s 17.41 (17.22–17.52) | since fill end s 15.36 (15.10–15.52) | total 7.85 (7.50–8.21) | app 4.24 (4.02–4.40) renderer 3.59 (3.46–3.81) helpers 0.00 (0.00–0.00)
+(c) chrome since launch s 17.94 (17.62–18.35) | since fill end s 16.06 (15.51–16.61) | total 8.30 (7.93–9.03) | app 4.14 (3.82–4.35) renderer 3.56 (3.49–3.88) helpers 0.63 (0.60–0.80)
+(d) compose since launch s 18.59 (16.55–18.86) | since fill end s 16.32 (15.24–16.47) | total 4.28 (4.05–4.47) | app 4.28 (4.05–4.47) renderer 0.00 (0.00–0.00) helpers 0.00 (0.00–0.00)
+relay/chrome by round 0.91 0.94 0.98 0.88 0.92 0.99 0.93 median 0.93
+relay/compose by round 1.83 1.71 1.83 1.86 1.83 1.90 1.91 median 1.83
+relay/own by round 1.02 0.98 0.97 1.01 1.06 1.04 0.94 median 1.01
+
+## samples per visit, fill end vs sample times (relay r1)
+[0.0, 1.9, 4.2, 6.4, 8.6, 10.8, 12.9, 15.0, 17.2] t0 -2.0 t1 1.8
+
+## added between the second and the last sample, median (range) by visit
+(a) relay total 0.09 (0.04–0.24) | app 0.08 (0.04–0.19) renderer 0.01 (0.00–0.05) helpers 0.00 (0.00–0.00)
+(b) own total 0.08 (0.04–0.23) | app 0.07 (0.04–0.23) renderer 0.01 (0.00–0.04) helpers 0.00 (0.00–0.00)
+(c) chrome total 0.97 (0.81–1.14) | app 0.76 (0.72–0.87) renderer 0.01 (0.00–0.02) helpers 0.19 (0.09–0.31)
+(d) compose total 0.01 (0.00–0.03) | app 0.01 (0.00–0.03) renderer 0.00 (0.00–0.00) helpers 0.00 (0.00–0.00)
