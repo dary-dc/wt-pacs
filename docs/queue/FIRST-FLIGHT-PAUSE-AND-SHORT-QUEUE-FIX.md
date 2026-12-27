@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 04:24 UTC
-heartbeat: 2026-12-27 05:35 UTC
+heartbeat: 2026-12-27 05:36 UTC
 by: C6U6scFN
-outputs: claude/first-flight-pause-short-queue a7e386e4d, PR 1054
+outputs: claude/first-flight-pause-short-queue 751595282, PR 1054; ledger 268f1434c
 
 ## Resume
 
@@ -17,3 +17,10 @@ outputs: claude/first-flight-pause-short-queue a7e386e4d, PR 1054
 2026-12-27 04:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Fix: `link_impair.py` refuses `--queue-pkts` beside `--queue-ms`/`--queue-bytes` (50 packets when none is given); `run.mjs` passes one and each row records the queue that ran (`4a6a732ce`, `62de23b00`). `link_impair_check.sh`'s new refusal check passes on the fix and fails on the old relay (refused 0). Its three other FAILs (Gilbert-Elliott, a trace queue, two pairs) show the same values on the old relay: they came before this change, are in the lab check only, and cost no reader. Grep of `lab/`: no other caller passes both.
+**Measured** (protocol `0091547fc` runs 2 and 3 as written, same seeds; rows `first-flight-q10-pkts.jsonl` `f57ec04a7`, `first-flight-q32-pkts.jsonl` `b6a80f592`; 120 visits, 0 void): the queues ran as named (median overflow ~100 / ~630 / ~1 850 at 10 / 32 / 1.29 MB). Behind 32 packets `iw240k` loses nothing against `iw12k`: first picture −198 ms (0 of 5 worse), fill −105, jump +9 (3 of 5, under the bar). Behind 10, **no `cubic-restart` arm fills in 60 s**, the default included: 28–60 of 64 frames, ~4 of 103 Mbit/s, 0.45 % overflow (*derived*: Mathis's bound ≈ 4.6 Mbit/s). `iw240k` still beats `iw12k` on every read there (first picture −1 223 ms); `iw38k` loses inside the stall. `bbr` fills behind 10 in 5.8 s but overflows ~2 packets for each one delivered (m1 named).
+Verdict, by the protocol's rule: `iw240k` loses in no cell, so 240 000 is proposed. Corrected in place, dated: the row's page (correction retracted, P3/P4, verdict, new section), the parent page's queue line, the protocol's §Tool, `run.mjs`, `README.md`. Appended: SHORT-QUEUE-FILL-CAUSE and its review.
+Fixtures and limits: one 4-core cloud container, a userspace relay on loopback, one flow, one synthetic series of 64 × 0.97 MB, headless Chromium; no phone. Times compared only between interleaved arms. Gate `--quick` stopped at prerequisites: there is no WASM client build here and no tool is installed (log on the ledger). CI did not run.
+In plain words: the test tool had silently ignored the "small buffer" setting, so the earlier "10 and 32 packets" results were really from a big buffer. With the setting working, a 240 000-byte start still never loses and shows the first picture 0.2 s sooner (32 packets) to 1.2 s sooner (10 packets). It also showed something new: behind a 10-packet buffer our server, at any start size, delivers only about half the series in a minute. A new row looks for why.
+Owner decision: make 240 000 B the initial window under `cubic-restart`?
