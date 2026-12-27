@@ -34,6 +34,13 @@ object Lab {
         "  for (const w of words) for (let i = 0; i < 64; i++) w[i < 8 ? i : r() % w.length] = r();" +
         "  port.postMessage(junk[r() % junk.length]); port.postMessage(new Uint8Array(16).buffer); setTimeout(tick, 20); })(); })"
 
+    /** A review's probe: the same rubbish on the app's port before the page hands it to its worker, then a dial of its own and a buffer on that session's port. */
+    private fun probe(session: Boolean) = "viewerApp.then(({ port }) => { const junk = ['', 'x', '{}', '[1]', '{\"link\":\"read\"}'," +
+        " '{\"link\":\"read\",\"at\":\"x\"}', '{\"link\":\"read\",\"at\":-1}', '{\"link\":\"read\",\"at\":1e12}', '{\"link\":\"read\",\"at\":0}'," +
+        " '{\"link\":\"dial\"}', '{\"link\":\"dial\",\"url\":7}']; for (const j of junk) port.postMessage(j); port.postMessage(new Uint8Array(16).buffer);" +
+        " if (!$session) return; const c = new MessageChannel();" +
+        " port.postMessage(JSON.stringify({ link: 'dial', url: '' }), [c.port2]); setTimeout(() => c.port1.postMessage(new Uint8Array(16).buffer), 500); })"
+
     private val ui = Handler(Looper.getMainLooper())
     private val events = JSONArray()
     private lateinit var files: File
@@ -57,7 +64,7 @@ object Lab {
         sample()
         return when (visit) {
             "fill", "hold" -> CHECK
-            "rubbish" -> "/client/viewer/index.html?check=1&deadline=90"
+            "rubbish", "probe-port", "probe-session" -> "/client/viewer/index.html?check=1&deadline=90"
             "on-demand" -> "$CHECK&preset=on-demand"
             else -> "/client/viewer/index.html?preset=on-demand"
         }
@@ -73,8 +80,9 @@ object Lab {
         when (visit) {
             "hold" -> Carrier.holdFirstWakeMs = app.intent.getIntExtra("holdS", 20) * 1000L
             "rubbish" -> webView.evaluateJavascript(rubbish(app.intent.getIntExtra("rubbishS", 10)), null)
+            "probe-port", "probe-session" -> webView.evaluateJavascript(probe(visit == "probe-session"), null)
         }
-        if (visit in listOf("fill", "on-demand", "hold", "rubbish")) return poll(webView, RESULT) { write(visit, it) }
+        if (visit in listOf("fill", "on-demand", "hold", "rubbish", "probe-port", "probe-session")) return poll(webView, RESULT) { write(visit, it) }
         webView.evaluateJavascript(app.assets.open("drive.js").bufferedReader().readText(), null)
         run(webView, if (visit == "return") "before()" else "first()") { write(visit, it) }
     }
