@@ -86,8 +86,10 @@ range is of two; the server on `bbr-bound`; 20 of 20 visits ran. × `wt` is the 
   165 to 2 734. The bar divides by `wt`, stalls and redials included, so every × `wt` above carries them. Why the web
   view's connection stops delivering is not known; about 4 s is the client's own stall deadline and redial wait
   (*theory*, not tested).
-* **Where the loopback is lower:** the app's UI thread (`ws` 0.07 and 0.09 s a GiB, `journal` 0.80 and 0.98) and peak
-  memory decode on (`ws` 329 MiB, `journal` 370).
+* **Where the loopback is lower** (`ws` against `journal`): the app's UI thread (0.069 against 0.797 s a GiB decode off,
+  0.089 against 0.98 on), peak memory both ways (254.5 against 266.25 MiB decode off, 329.45 against 369.95 on) and the
+  renderer's main thread decode off (0.569 against 0.648 s a GiB). (Corrected 2026-12-27: it read "the app's UI thread
+  … and peak memory decode on (`ws` 329 MiB, `journal` 370)".)
 * `shared` decode on has one counted round of two (the phone's battery read 40.1 °C at its start); `journal` and
   `shared` are not told apart there. An Android dialog lay over the app in every visit, the same for every arm, its
   cost not measured (the carrier's library not aligned to 16 KB pages).
@@ -112,9 +114,10 @@ The loopback WebSocket against `app-session.ts`, at `90916d34f` (*derived* from 
 
 **Recommendation (this row's, following the owner's preference; not the owner's verdict):** the first version takes
 `app-session.ts`: on Android shared memory with its journal where the web view offers it and the page is isolated,
-else the message port; on the iPhone the app's scheme. The loopback WebSocket stays as the fallback on both. Its one
-measured lead is the app's UI thread and, decode on, peak memory; its costs are a listener, a port and a key per launch,
-and a reopening at every iOS return. The other sections' line counts (§4, §6) were written for the loopback's form, and
+else the message port; on the iPhone the app's scheme. The loopback WebSocket stays as the fallback on both. Its
+measured leads over `journal` are the app's UI thread, peak memory both ways and the renderer's main thread decode off
+(the bullet above; corrected 2026-12-27, it read "Its one measured lead is the app's UI thread and, decode on, peak
+memory"); its costs are a listener, a port and a key per launch, and a reopening at every iOS return. The other sections' line counts (§4, §6) were written for the loopback's form, and
 are its counts.
 
 ### What isolation asks of the Android shell, and what falls back to what
@@ -637,9 +640,13 @@ no more than the browser's own connection on the test machines. The leaner-looki
 its message channel, cost more in total, and shared memory still rests on a test library." That rested on a figure
 taken before shared memory had its journal. Measured since, on one Samsung S23 (one day, both ends on the phone, so no
 network's time) and on one emulator: shared memory with its journal costs about a third of the processor the browser's
-own connection costs with decoding off and about three quarters with it on, and on the emulator about half and four
-fifths of the inside-the-phone socket's. The message channel sits between them. The socket is the leaner only on the
-app's own screen thread and, with decoding on, in peak memory. Shared memory still rests on a test (alpha) library.
+own connection costs with decoding off and about three quarters with it on (that connection stalled in three of its
+four counted visits, so both ratios carry its stalls), and on the emulator about half and four fifths of the
+inside-the-phone socket's. The message channel sits between them. The socket is the leaner on the app's own screen
+thread, in peak memory with decoding off and on (254.5 against 266.25 MiB, 329.45 against 369.95) and on the page's own
+main thread with decoding off (0.569 against 0.648 s a GiB). Shared memory still rests on a test (alpha) library.
+(Corrected 2026-12-27: the socket's lead read "only on the app's own screen thread and, with decoding on, in peak
+memory".)
 
 This page's recommendation, following your stated preference and not a verdict of yours: on Android, shared memory
 where the web view offers it, else the message channel; on the iPhone, the app's own page address; the socket inside
@@ -660,11 +667,15 @@ those inside the phone alone, and the test machine showed that, even with the ap
 does go is the connection to our server: after 30 silent seconds both ends give up, exactly as they do for the viewer
 in a browser. At the return the app dials once more, and the slice asked was on screen each of the 12 times tried.
 On the iPhone, Apple says plainly that it may take a sleeping app's sockets, the one inside the phone included, without
-saying when. So the iPhone app must open its inside socket again each time it comes back, and start the page again if
-iOS threw the page away. In all, coming back costs about 30 more lines across the Rust piece and the two small apps,
-and none in the page. The iPhone part could not be tried without an iPhone.
+saying when. With the form recommended above there is no socket of ours inside the iPhone to open again: at the return
+only the connection to our server is dialled again, and the page started again if iOS threw it away. Only the socket
+kept as the fallback has to be opened again each time. The iPhone part could not be tried without an iPhone.
+(Corrected 2026-12-27: this read "So the iPhone app must open its inside socket again each time it comes back, and
+start the page again if iOS threw the page away. In all, coming back costs about 30 more lines across the Rust piece
+and the two small apps, and none in the page." That is the fallback's return, and its count; the recommended form's
+return is not counted in lines.)
 
-Nothing here ran on a real phone. The next real step is the 25-minute kit on the S23, which says whether the
-inside-the-phone socket holds on a phone (*added 2026-12-27:* the S23 ran the links 12-26, §1; the socket's return is still
-untried there). Two things are yours to decide: allowing a release workflow to hold the
+On a real phone, one Samsung S23 ran the links on 12-26 (§1), the figures above; leaving the app and coming back has
+run only on the emulator, and on no phone. (Corrected 2026-12-27: this read "Nothing here ran on a real phone. The next
+real step is the 25-minute kit on the S23, which says whether the inside-the-phone socket holds on a phone".) Two things are yours to decide: allowing a release workflow to hold the
 stores' signing keys, and whether a first version may leave the iPhone out until one is at hand.
