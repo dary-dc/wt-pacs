@@ -44,6 +44,7 @@ final class Carrier: NSObject, URLSessionWebSocketDelegate {
   static let relay = "ws://127.0.0.1:47100/"
   static var sessions: [String: Carrier] = [:]
   static var next = 0
+  static var carried = 0
   let id: String
   let task: WKURLSchemeTask
   var socket: URLSessionWebSocketTask!
@@ -92,6 +93,7 @@ final class Carrier: NSObject, URLSessionWebSocketDelegate {
 
   func record(_ kind: UInt8, _ payload: Data) {
     guard answered, !stopped else { return }
+    if kind == 0 { Carrier.carried += payload.count }
     var head = Data([kind])
     withUnsafeBytes(of: UInt32(payload.count).littleEndian) { head.append(contentsOf: $0) }
     task.didReceive(head + payload)
@@ -124,10 +126,11 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
     if ["/channels/stream", "/channels/pong", "/channels/next"].contains(url.path) { return Channels.current!.scheme(task, url) }
     if url.path == "/channels/probe" { return Shell.probed(task, url) }
     if url.path.hasPrefix("/carrier/") { return Carrier.control(task, url) }
-    guard let body = try? Data(contentsOf: site.appendingPathComponent(url.path)) else {
+    guard var body = try? Data(contentsOf: site.appendingPathComponent(url.path)) else {
       task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: headers)!)
       return task.didFinish()
     }
+    if url.path == "/wt/dev-transport.json", let link = Shell.link { body = Shell.transport(body, link) }
     let fields = headers.merging(["Content-Type": mimeType(url.path), "Content-Length": String(body.count)]) { $1 }
     task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: fields)!)
     task.didReceive(body)
@@ -145,6 +148,9 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
 
 final class Shell: NSObject, WKNavigationDelegate {
   static var probes: [String] = []
+  /// `--link buffer|scheme|ws|auto` names the page's link over the site's transport file; auto is the buffer where the
+  /// system offers it, else the scheme. docs/app/evidence/iphone-named-buffer-link.md
+  static var link: String?
   let visit = launchArgument("visit") ?? "check"
   var webView: WKWebView!
   var native: [String: Any] = ["events": [String]()]
@@ -161,7 +167,17 @@ final class Shell: NSObject, WKNavigationDelegate {
     for v in ["check", "before", "return", "channels", "cost", "load", "https", "wt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(AppScheme(), forURLScheme: "viewer")
+    if let asked = launchArgument("link") {
+      // No visit reads the last one's cache, so each carries the whole series over its link.
+      config.websiteDataStore = .nonPersistent()
+      Shell.link = offerLink(asked, to: config.userContentController)
+    }
+    if Shell.link != nil && visit == "check", let url = Bundle.main.url(forResource: "main-meter", withExtension: "js") {
+      let meter = try! String(contentsOf: url, encoding: .utf8)
+      config.userContentController.addUserScript(WKUserScript(source: meter, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+    }
     webView = WKWebView(frame: window.bounds, configuration: config)
+    NamedLink.current?.webView = webView
     webView.navigationDelegate = self
     if #available(iOS 16.4, *) { webView.isInspectable = true }
     window.rootViewController!.view.addSubview(webView)
@@ -190,9 +206,32 @@ final class Shell: NSObject, WKNavigationDelegate {
     }
   }
 
+  func offerLink(_ asked: String, to controller: WKUserContentController) -> String {
+    native["linkAsked"] = asked
+    guard asked == "buffer" || asked == "auto" else { return asked }
+    let slots = Int(launchArgument("slots") ?? "") ?? 8
+    guard NamedLink.offer(to: controller, slots: slots) != nil else {
+      note("no named buffer on this system")
+      return asked == "auto" ? "scheme" : "none"
+    }
+    let source = try! String(contentsOf: Bundle.main.url(forResource: "named-link", withExtension: "js")!, encoding: .utf8)
+    let prefix = "const SLOW_MS = \(Int(launchArgument("slow-ms") ?? "") ?? 0);\n"
+    controller.addUserScript(WKUserScript(source: prefix + source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+    return "buffer"
+  }
+
+  /// The site's transport file with the link's client and address; the relay's address kept for ws.
+  static func transport(_ body: Data, _ link: String) -> Data {
+    var t = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]
+    let (client, url) = ["buffer": ("app", "port:"), "scheme": ("app", "viewer://app/carrier"), "ws": ("ws", Carrier.relay)][link] ?? ("app", "none:")
+    t["client"] = client
+    t["ws_url"] = url
+    return try! JSONSerialization.data(withJSONObject: t)
+  }
+
   /// The check's result once the page has set it: lab/viewer/hooks.js.
   func poll() {
-    let read = "JSON.stringify({result: globalThis.__viewerResult ?? null, userAgent: navigator.userAgent, isolated: globalThis.crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable})"
+    let read = "JSON.stringify({result: globalThis.__viewerResult ?? null, namedLink: globalThis.__namedLinkStats ?? null, mainMeter: globalThis.__mainMeter ?? null, userAgent: navigator.userAgent, isolated: globalThis.crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable})"
     webView.evaluateJavaScript(read) { value, _ in
       let read = parsed(value) as? [String: Any] ?? [:]
       guard let result = read["result"], !(result is NSNull) else {
@@ -202,6 +241,9 @@ final class Shell: NSObject, WKNavigationDelegate {
       self.native["userAgent"] = read["userAgent"]
       self.native["crossOriginIsolated"] = read["isolated"]
       self.native["createWritable"] = read["createWritable"]
+      self.native["link"] = Shell.link ?? NSNull()
+      self.native["carried"] = ["buffer": NamedLink.current?.report ?? NSNull(), "bufferPage": read["namedLink"] ?? NSNull(), "schemeBytes": Carrier.carried]
+      self.native["mainMeter"] = read["mainMeter"] ?? NSNull()
       write("check", ["page": result, "native": self.native])
     }
   }
@@ -222,12 +264,18 @@ final class Shell: NSObject, WKNavigationDelegate {
     task.didFinish()
   }
 
+  func carried() -> [String: Any] {
+    ["link": Shell.link ?? NSNull(), "buffer": NamedLink.current?.report ?? NSNull(), "schemeBytes": Carrier.carried]
+  }
+
   func load() {
     let source = try! String(contentsOf: Bundle.main.url(forResource: "load", withExtension: "js")!, encoding: .utf8)
     let order = launchArgument("order") ?? "idle,wheel,slider"
     webView.callAsyncJavaScript(source + "\nreturn JSON.stringify(await shellLoad(order.split(',')))", arguments: ["order": order], in: nil, in: .page) { result in
       let page = (try? result.get()).map(parsed) ?? ["error": String(describing: result)]
-      write("load", ["page": page, "order": order, "native": self.native])
+      self.webView.evaluateJavaScript("JSON.stringify(globalThis.__namedLinkStats ?? null)") { stats, _ in
+        write("load", ["page": page, "order": order, "native": self.native, "carried": self.carried(), "bufferPage": parsed(stats)])
+      }
     }
   }
 
@@ -279,10 +327,24 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
   func application(
     _ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // A build with a scene manifest (iOS 27's SDK, named-link.sh) gets its window from SceneDelegate.
+    if Bundle.main.object(forInfoDictionaryKey: "UIApplicationSceneManifest") != nil { return true }
     window = UIWindow(frame: UIScreen.main.bounds)
     window!.rootViewController = UIViewController()
     window!.makeKeyAndVisible()
     shell.start(in: window!)
     return true
+  }
+}
+
+@objc(SceneDelegate)
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+    window = UIWindow(windowScene: scene as! UIWindowScene)
+    window!.rootViewController = UIViewController()
+    window!.makeKeyAndVisible()
+    (UIApplication.shared.delegate as! AppDelegate).shell.start(in: window!)
   }
 }
