@@ -121,6 +121,13 @@ starts the one server, runs the four arms in a seeded order a round, and writes 
 bytes are measured in the dry run below; *theory:* a visit moves `dbts_a1`'s 68 MB once, so 7 rounds × 4 arms move about
 1.9 GB over the laptop's Wi-Fi.
 
+**A leftover dialog closed before each visit** (added 2026-12-27, before any counted phone visit). On a phone Android shows "Android App
+Compatibility" over Compose's trial, whose arm64 libraries are not aligned to 16 KB pages (`libcompose_app_core.so`, `libdecode.so`,
+`libandroidx.graphics.path.so`, `libjnidispatch.so`; it names none of the page's APK). The dialog is the system's, so it outlives `force-stop`: in
+the uncounted first pass on the S23 it lay over arm (a)'s visit, the one after Compose's. In the seeded orders (a) follows (d) in four rounds of
+seven, (b) in one, (c) in none, so it would have fallen unevenly. `run.sh` now looks for that window before each visit, presses Back only while it is
+there, and writes `dialog.txt`. Over Compose's own visits it stays, as its build makes it; its cost there is not measured.
+
 ## Fixtures and limits
 
 `dbts_a1` (56 HTJ2K frames, about 1.21 MB each, `resources-by-route.md`). One series, one view, cold visits. The dry run:

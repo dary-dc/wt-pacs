@@ -138,6 +138,16 @@ print(json.dumps(sorted({int(f[1].split(":")[1], 16) for f in (l.split() for l i
     adb shell cat /proc/net/udp /proc/net/udp6 | awk -v uid="$uid" '$8 == uid'; } > "$1/udp.txt"
 }
 
+# One app's 16 KB alignment dialog stays over the next app's visit: docs/app/evidence/page-whole-phone-cost.md
+leftover_dialog() {
+  local tries
+  for tries in 0 1 2 3; do
+    adb shell dumpsys window windows | grep -E 'Window\{[0-9a-f]+ u0 android\}' > /dev/null || { echo "closed_by_backs=$tries" > "$1/dialog.txt"; return; }
+    adb shell input keyevent KEYCODE_BACK; sleep 1
+  done
+  echo "still there" > "$1/dialog.txt"
+}
+
 visit() {
   local round=$1 arm=$2 dir="$OUT/$1-$2" pkg prefixes t0 t1 got
   mkdir -p "$dir"
@@ -147,6 +157,7 @@ visit() {
     compose) pkg=$COMPOSE prefixes=$COMPOSE ;;
   esac
   for p in "$APP" "$COMPOSE" "$CHROME"; do adb shell am force-stop "$p"; done
+  leftover_dialog "$dir"
   adb shell pm clear "$pkg" > /dev/null
   [[ $arm == chrome ]] && { adb shell pm grant "$CHROME" android.permission.POST_NOTIFICATIONS || true; }
   if [[ $arm == compose ]]; then
