@@ -180,6 +180,7 @@ export class View {
   }
 
   close() {
+    if (this.#triggers.signal.aborted) return;
     this.#triggers.abort();
     for (const d of this.#downloaders) d.postMessage({ kind: "close" });
     // Past the consumer's own close deadline, the page ends the downloaders it started.
