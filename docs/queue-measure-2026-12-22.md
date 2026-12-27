@@ -22,6 +22,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 * **A fix leaves the code better by its design, not with one more flag (the owner, 2026-12-23).** A fix row names the simplest form that gives the behaviour and what it removes.
 * **A problem found gets its action the same day (the owner, 2026-12-22).** A row that measures or reads a defect or a waste the reader, the server or the network pays for appends its fix row and that row's review before it ends,
   or says in its Result why nothing is to be done. "Open" and "noted" are not actions.
+* **A new figure reaches the old choices (the owner, 2026-12-27).** A row that measures or corrects an arm greps `docs/app`, `docs/native` and `docs/client` for every earlier figure of that arm and every choice resting on one, and corrects each in place
+  or appends the fix row before it ends. A choice between ways names, beside it, the run each of its figures comes from.
 * **The real thing (the owner, 2026-12-22).** A claim about what a reader sees is measured on the product's viewer; one about the product's transport, on its client and server. A stand-in is for isolating a cause: its page says
   what it lacks, and its number is never given as the reader's wait.
 * **A measurement earns its row by a decision.** Its page opens with the decision, each possible outcome and what each leads to, the
@@ -276,6 +278,20 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-PHONE-COST-FIX-REVIEW (appended by ROUTE-A-PHONE-COST-REVIEW, 12-27) | 12-27 17:00 | ROUTE-A-PHONE-COST-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | ROUTE-A-PHONE-COST-JOINED (the app-routes session, 12-27) | 12-27 16:00 | ROUTE-A-PHONE-COST-REVIEW done, ROUTE-A-PHONE-COST-FIX-REVIEW done, FEATURES-APPLE-QUIC-MOVES-REVIEW done | `docs/app/README.md` gap 1, §Results and the plain words, on `claude/route-a-phone-cost-joined` from `claude/app-docs-gather`; a draft PR into it | 12-29 22:00 |
 | ROUTE-A-PHONE-COST-JOINED-REVIEW | 12-27 16:00 | ROUTE-A-PHONE-COST-JOINED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SAFARI-PAINT-THREE-WAYS (the app-routes session, 12-27: the owner wants PR 796 and MDN's synchronous display seen in the real viewer) | 12-27 17:30 | — | `docs/client/evidence/safari-paint-three-ways.md` and the third way built, on `claude/safari-paint-three-ways`; a draft PR, not for merging | 12-29 18:00 |
+| SAFARI-PAINT-THREE-WAYS-REVIEW | 12-27 17:30 | SAFARI-PAINT-THREE-WAYS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| ROUTE-A-APP-SHARED-MEMORY (the app-routes session, 12-27: the packaged app has only ever run over the loopback WebSocket) | 12-27 17:30 | — | `lab/page-whole/android` over shared memory and over the message port, on `claude/route-a-app-shared-memory`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
+| ROUTE-A-APP-SHARED-MEMORY-REVIEW | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| ROUTE-A-PHONE-KIT-2 (the app-routes session, 12-27: a phone run able to tell the links apart in the whole app) | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the protocol and a phone kit, on `claude/route-a-phone-kit-2`; a draft PR into `claude/app-docs-gather`; no phone run | 12-29 20:00 |
+| ROUTE-A-PHONE-KIT-2-REVIEW | 12-27 17:30 | ROUTE-A-PHONE-KIT-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| ROUTE-A-DOWNSIDES (the app-routes session, 12-27: what route A costs or risks, from the platforms' own pages) | 12-27 17:30 | — | `docs/app/evidence/route-a-downsides.md` on `claude/route-a-downsides`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
+| ROUTE-A-DOWNSIDES-REVIEW | 12-27 17:30 | ROUTE-A-DOWNSIDES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| ROUTE-A-PROCESS-GONE (the app-routes session, 12-27: neither shell handles the page's process ending) | 12-27 17:30 | ROUTE-A-DOWNSIDES-REVIEW done | both shells' recovery, tried on an emulator and a simulator, on `claude/route-a-process-gone`; a draft PR into `claude/app-docs-gather` | 12-29 20:00 |
+| ROUTE-A-PROCESS-GONE-REVIEW | 12-27 17:30 | ROUTE-A-PROCESS-GONE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| IPHONE-NAMED-BUFFER-LIVE (the app-routes session, 12-27: can the iPhone share memory one way, app to page) | 12-27 17:30 | — | `docs/app/evidence/iphone-memory-doors.md` §iOS 27 answered, on `claude/iphone-named-buffer-live`; a draft PR into `claude/app-docs-gather` | 12-29 18:00 |
+| IPHONE-NAMED-BUFFER-LIVE-REVIEW | 12-27 17:30 | IPHONE-NAMED-BUFFER-LIVE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| APP-FIGURES-SUPERSEDED (the app-routes session, 12-27: a choice was relayed on a figure a later run had overtaken) | 12-27 17:30 | ROUTE-A-PHONE-COST-JOINED-REVIEW done | `docs/app` corrected in place, on `claude/app-figures-superseded`; a draft PR into `claude/app-docs-gather` | 12-29 20:00 |
+| APP-FIGURES-SUPERSEDED-REVIEW | 12-27 17:30 | APP-FIGURES-SUPERSEDED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
@@ -13756,3 +13772,60 @@ Blind, §Reviews: each new figure recomputed from `docs/phone-rows/raw/2026-12-2
 ### ROUTE-A-PHONE-COST-JOINED-REVIEW (2026-12-27)
 
 Blind, §Reviews: each number traced to the record, no viability word changed by a trial.
+
+### SAFARI-PAINT-THREE-WAYS (the app-routes session, 2026-12-27)
+
+*Plan.* Decision: which way, if any, the viewer paints with in Safari for macOS. Branch from `claude/release-v0` with `claude/safari-bitmap-handoff` merged in; nothing merged, the owner reads the result first. Three arms in the **product's viewer**, not a stand-in: (1) today's transferred canvas; (2) PR 796, `bitmaprenderer` on the transferred canvas in the worker; (3) MDN's "synchronous display": `transferToImageBitmap()` in the paint worker, the bitmap posted to the page, `transferFromImageBitmap()` on a visible canvas there. Build (3) in its simplest form, shown exact by the viewer's own check.
+First, reading (`safari-paint-documented-ways.md` at `dbb733b03` §3, WebKit `d953bbedb`): is there any form of 796 whose commit to the placeholder makes no call that waits on the GPU process? List every path from a worker's canvas to a placeholder; if none, say so with the lines, and that (3) is then 796 without the call. Then the run, pre-registered: GitHub's macOS images with Safari 27.2, `where-safari-holds-the-asks.md`'s steps, arms interleaved; a WebKit simulator of iOS 26 and 27 and Chrome as controls. Read per arm: waits over 10 s, contexts lost, exactness, the page's main thread busy time, ms a step and a cine paint, and **with the page's main thread held on purpose**, whether a step still shows (the cost only (3) should pay). State the limits: virtual GPUs, no real Mac or iPhone. IOS-27-PAINT-STEPS found iOS 27.2 not held: say what that leaves of the need on an iPhone.
+
+### SAFARI-PAINT-THREE-WAYS-REVIEW (2026-12-27)
+
+Blind, §Reviews: the arms proved to be what they are named, the source lines opened, each mutant voids its arm.
+
+### ROUTE-A-APP-SHARED-MEMORY (the app-routes session, 2026-12-27)
+
+*Plan.* `lab/page-whole/android` holds the page whole with our Rust in the app, but its link is the loopback WebSocket only. Give it `page-kept-whole.md` §1's recommended form at `claude/links-leanest-first` `c523860f46`: `client/transport/ts/app-session.ts`, unchanged, over (1) shared memory with its journal, (2) the message port, from `lab/viewer-shell/android/carrier`; the loopback WebSocket and the page's own WebTransport stay as arms chosen at start. Shared memory is chosen only when both WebView features are offered **and** the page reports itself isolated (the gap §1 names); else the port. The Rust library is aligned to 16 KB pages, so Android's dialog no longer lies over the app. Checked on an emulator: a whole fill and a scroll exact by digest in each arm; each arm proved by what carried the bytes, not by its label; a mutant for each proof; memory full with a slow reader (nothing overwritten, the sender waits, the server's sending slows: the last step seen, not assumed); the page writing rubbish into the shared words (the app must not crash: Android calls the contents "untrusted input"). Behaviour only; no time quoted as a phone's.
+
+### ROUTE-A-APP-SHARED-MEMORY-REVIEW (2026-12-27)
+
+Blind, §Reviews: each arm's proof, the fallback's three conditions, the full-memory and rubbish cases rerun from the branch.
+
+### ROUTE-A-PHONE-KIT-2 (the app-routes session, 2026-12-27)
+
+*Plan.* The S23 run of 2026-12-27 is sound for what it asked, and cannot tell two links apart: its fill was 67.8 MB, so by the links sitting transport and link are about 1 s of 7.75 s, and rounds spread by about 0.5 s. Write the protocol, before any run, and the kit that can. Arms, all in the packaged app: shared memory with its journal, message port, loopback WebSocket, page's own WebTransport; Chrome Beta beside them. Never `com.android.chrome`. Server off the phone, over Wi-Fi. The visit has three parts read apart: start to first picture, a long steady fill (at least 1 GiB, or as `link-total-cost.md`'s visit), idle. Processor and memory **by process** (app; renderer; for Chrome its browser, GPU and renderer) at half a second or faster in the fill, the reader's own cost given; the kernel's network time stated as in or out. **Sensitivity shown first:** an arm with a known added cost must be seen as that cost; the smallest difference the run resolves is written before the results. **No pass-or-fail ratio:** the 1.5 and 2.5 of the earlier run had no derivation. The page gives differences with their spread and what each means to the phone (seconds of processor a study, MiB against the phone's free memory); the owner sets what is significant. Fairness: seeded interleaving, same start state, same screen and canvas size, no dialog over any arm, thermal state read. Dry run on an emulator only.
+
+### ROUTE-A-PHONE-KIT-2-REVIEW (2026-12-27)
+
+Blind, §Reviews: could each stated outcome really come out of this run; the sensitivity arm; the kit's commands never name `com.android.chrome`.
+
+### ROUTE-A-DOWNSIDES (the app-routes session, 2026-12-27)
+
+*Plan.* Reading. The owner wants route A's downsides known in full, not listed from memory. For Android and iPhone, each item with the mechanism, an official source quoted, how often or under what condition, whether a page in the browser and a fully native app have it too, what the first version does about it, and what stays open: (1) the page's process ended by the system (`onRenderProcessGone`, `webViewWebContentProcessDidTerminate`), why, with what memory limit on iOS for the web content process and for the app (WebKit's source; the increased-memory entitlement reaches which process?), what is lost; (2) the app's own process ended, foreground and background; (3) the app suspended or frozen: QUIC, sockets, shared memory; (4) work crossing the app's UI thread and the page's main thread on the iPhone; (5) shared memory: alpha library (Android's own definition of alpha), the isolation allowlist's security note, contents untrusted, web views without it; (6) the web view updating apart from the app; which versions; (7) two processes' memory against one; (8) Apple's review rules on apps that are mostly a web view, quoted; (9) upkeep: the pieces new to us, who updates QUIC and TLS, signing, stores; (10) what page and app lose against the browser (updates at once, no install). Close with a table: item, who else has it, our answer, what is untested. Pages already read are linked, not repeated.
+
+### ROUTE-A-DOWNSIDES-REVIEW (2026-12-27)
+
+Blind, §Reviews: every quote opened; one more downside looked for on each system.
+
+### ROUTE-A-PROCESS-GONE (the app-routes session, 2026-12-27)
+
+*Plan.* Build and try the recovery ROUTE-A-DOWNSIDES names, on an Android emulator and an iOS simulator, each cause forced: the page's process killed in a fill and at rest (`chrome://crash`; the web content process ended), the app's process killed and reopened, a low-memory signal. Read: does the app survive, is the same series and slice back, is the frame cache kept and nothing sent twice, does the Rust side drop its dead session and shared memory. Mutant: the handler removed, the blank view or crash seen. The memory limits of a real iPhone stay owed; say so.
+
+### ROUTE-A-PROCESS-GONE-REVIEW (2026-12-27)
+
+Blind, §Reviews: each death proved to have happened; each mutant.
+
+### IPHONE-NAMED-BUFFER-LIVE (the app-routes session, 2026-12-27)
+
+*Plan.* Decision: can the iPhone's app share memory with our page one way (app writes, page reads), the page's answers going back as script messages. iOS 27's `addBuffer:name:contentWorld:` maps a page-aligned read-only region into the page's process by the source (`iphone-memory-doors.md` §Doors read). That page got no row from the app on iOS 27, but IOS-27-PAINT-STEPS ran an app's web view on the iOS 27.2 simulator (run 51822029491, `claude/engine-fixes-for-the-app`): start from its harness and find first where the other app stopped. Then the page's own P1 and P2: does the page see a write the app makes **after** the buffer was added (live) or not (a snapshot); can a worker read it; the cost of the page's string into bytes against the scheme handler's, arms interleaved. If live: the protocol in words, how the page learns of a write and the app of a read, and what a full memory does. If a snapshot: what one buffer a frame costs, and whether an old one is freed. At most three runner jobs; if the simulator still gives nothing, end with where it stops.
+
+### IPHONE-NAMED-BUFFER-LIVE-REVIEW (2026-12-27)
+
+Blind, §Reviews: the write after sharing proved to be after; the source lines opened at the tag the simulator runs.
+
+### APP-FIGURES-SUPERSEDED (the app-routes session, 2026-12-27)
+
+*Plan.* Text only. The pages chose the loopback WebSocket on shared memory's 1.30, a figure from before the journal; a later run had it at 0.45. Sweep `docs/app` (README and evidence) for every choice, order or "why not" and the figure it rests on; for each, look for a later run of the same arm in `docs/`, `docs/queue/` and `docs/phone-rows/`; correct in place, old words quoted. In `docs/app/README.md` keep one short table: the choice, the figures it rests on, each figure's run and date, whether from a phone, an emulator or theory. Choices that stand on theory alone say so.
+
+### APP-FIGURES-SUPERSEDED-REVIEW (2026-12-27)
+
+Blind, §Reviews: five choices taken at random and traced afresh to their newest run.
