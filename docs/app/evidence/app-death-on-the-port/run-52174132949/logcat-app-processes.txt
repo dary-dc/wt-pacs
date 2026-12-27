@@ -1,0 +1,282 @@
+12-27 21:41:35.924   587  1328 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:41:35.953   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:41:39.306   587  1327 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 5275
+12-27 21:41:39.609   587   673 I ActivityManager: Start proc 5278:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:41:55.278   587  1835 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 5521
+12-27 21:41:55.284   587  1835 I ActivityManager: Killing 5278:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 5521
+12-27 21:41:55.318   448   448 I Zygote  : Process 5278 exited due to signal 9 (Killed)
+12-27 21:41:55.543   587  1327 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:41:55.600   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:41:58.964   587  1835 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 5558
+12-27 21:41:59.278   587   673 I ActivityManager: Start proc 5561:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:42:13.548   587  1815 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 5767
+12-27 21:42:13.551   587  1815 I ActivityManager: Killing 5561:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 5767
+12-27 21:42:13.593   448   448 I Zygote  : Process 5561 exited due to signal 9 (Killed)
+12-27 21:42:13.658   587  1815 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:42:13.753   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:42:17.517   587  1824 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 5809
+12-27 21:42:17.844   587   673 I ActivityManager: Start proc 5812:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:42:31.990   587  1640 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 6040
+12-27 21:42:31.991   587  1640 I ActivityManager: Killing 5812:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 6040
+12-27 21:42:32.107   587   646 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:42:32.129   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:42:32.150   448   448 I Zygote  : Process 5812 exited due to signal 9 (Killed)
+12-27 21:42:35.726   587  1640 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 6085
+12-27 21:42:36.072   587   673 I ActivityManager: Start proc 6088:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:42:49.281   587   983 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 6291
+12-27 21:42:49.283   587   983 I ActivityManager: Killing 6088:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 6291
+12-27 21:42:49.424   448   448 I Zygote  : Process 6088 exited due to signal 9 (Killed)
+12-27 21:42:49.470   587  1824 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:42:49.594   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:42:53.315   587   983 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 6334
+12-27 21:42:53.650   587   673 I ActivityManager: Start proc 6337:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:43:07.806   587  1837 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 6548
+12-27 21:43:07.812   587  1837 I ActivityManager: Killing 6337:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 6548
+12-27 21:43:07.861   448   448 I Zygote  : Process 6337 exited due to signal 9 (Killed)
+12-27 21:43:07.953   587  1826 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:43:08.110   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:43:11.721   587  1826 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 6593
+12-27 21:43:12.024   587   673 I ActivityManager: Start proc 6596:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:43:26.274   587  1801 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 6803
+12-27 21:43:26.276   587  1801 I ActivityManager: Killing 6596:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 6803
+12-27 21:43:26.416   448   448 I Zygote  : Process 6596 exited due to signal 9 (Killed)
+12-27 21:43:26.524   587  1382 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:43:26.547   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:43:29.990   587  1382 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 6845
+12-27 21:43:30.293   587   673 I ActivityManager: Start proc 6848:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:43:43.501   587  1825 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 7050
+12-27 21:43:43.504   587  1825 I ActivityManager: Killing 6848:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 7050
+12-27 21:43:43.639   448   448 I Zygote  : Process 6848 exited due to signal 9 (Killed)
+12-27 21:43:43.739   587   983 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:43:43.758   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:43:47.434   587   983 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 7091
+12-27 21:43:47.731   587   673 I ActivityManager: Start proc 7094:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:44:02.217   587  1832 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 7334
+12-27 21:44:02.219   587  1832 I ActivityManager: Killing 7094:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 7334
+12-27 21:44:02.278   448   448 I Zygote  : Process 7094 exited due to signal 9 (Killed)
+12-27 21:44:02.308   587  1824 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:44:02.329   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:44:05.767   587   727 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 7377
+12-27 21:44:06.074   587   673 I ActivityManager: Start proc 7380:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:44:19.748   587   983 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 7586
+12-27 21:44:19.749   587   983 I ActivityManager: Killing 7380:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 7586
+12-27 21:44:19.777   448   448 I Zygote  : Process 7380 exited due to signal 9 (Killed)
+12-27 21:44:19.958   587   983 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:44:19.972   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:44:23.440   587  1824 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 7623
+12-27 21:44:23.730   587   673 I ActivityManager: Start proc 7626:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:44:38.194   587  1824 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 7835
+12-27 21:44:38.195   587  1824 I ActivityManager: Killing 7626:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 7835
+12-27 21:44:38.225   448   448 I Zygote  : Process 7626 exited due to signal 9 (Killed)
+12-27 21:44:38.381   587  1640 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:44:38.399   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:44:42.106   587  1640 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 7874
+12-27 21:44:42.391   587   673 I ActivityManager: Start proc 7877:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:44:56.523   587   983 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 8097
+12-27 21:44:56.526   587   983 I ActivityManager: Killing 7877:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 8097
+12-27 21:44:56.659   587   983 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:44:56.726   448   448 I Zygote  : Process 7877 exited due to signal 9 (Killed)
+12-27 21:44:56.785   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:45:00.321   587  1382 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 8137
+12-27 21:45:00.611   587   673 I ActivityManager: Start proc 8140:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:45:14.873   587  1382 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 8347
+12-27 21:45:14.876   587  1382 I ActivityManager: Killing 8140:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 8347
+12-27 21:45:15.031   448   448 I Zygote  : Process 8140 exited due to signal 9 (Killed)
+12-27 21:45:15.034   587  1804 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:45:15.075   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:45:18.485   587  1836 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 8384
+12-27 21:45:18.800   587   673 I ActivityManager: Start proc 8387:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:45:33.068   587  1836 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 8591
+12-27 21:45:33.072   587  1836 I ActivityManager: Killing 8387:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 8591
+12-27 21:45:33.227   448   448 I Zygote  : Process 8387 exited due to signal 9 (Killed)
+12-27 21:45:33.229   587  1327 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:45:33.237   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:45:36.552   587  1801 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 8629
+12-27 21:45:36.854   587   673 I ActivityManager: Start proc 8633:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:45:51.171   587  1825 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 8837
+12-27 21:45:51.176   587  1825 I ActivityManager: Killing 8633:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 8837
+12-27 21:45:51.198   448   448 I Zygote  : Process 8633 exited due to signal 9 (Killed)
+12-27 21:45:51.432   587  1812 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:45:51.437   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:45:54.911   587  1825 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 8880
+12-27 21:45:55.207   587   673 I ActivityManager: Start proc 8883:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:46:09.201   587  1730 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 9088
+12-27 21:46:09.203   587  1730 I ActivityManager: Killing 8883:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 9088
+12-27 21:46:09.354   448   448 I Zygote  : Process 8883 exited due to signal 9 (Killed)
+12-27 21:46:09.384   587  1328 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:46:09.393   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:46:12.897   587  1803 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 9126
+12-27 21:46:13.195   587   673 I ActivityManager: Start proc 9129:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:46:27.562   587  1803 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 9334
+12-27 21:46:27.563   587  1803 I ActivityManager: Killing 9129:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 9334
+12-27 21:46:27.881   587  1801 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:46:27.948   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:46:28.024   448   448 I Zygote  : Process 9129 exited due to signal 9 (Killed)
+12-27 21:46:31.601   587  1837 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 9390
+12-27 21:46:31.917   587   673 I ActivityManager: Start proc 9394:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:46:46.317   587  1730 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 9598
+12-27 21:46:46.318   587  1730 I ActivityManager: Killing 9394:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 9598
+12-27 21:46:46.421   448   448 I Zygote  : Process 9394 exited due to signal 9 (Killed)
+12-27 21:46:46.443   587  1092 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:46:46.462   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:46:50.277   587  1226 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 9640
+12-27 21:46:50.563   587   673 I ActivityManager: Start proc 9643:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:47:04.738   587  1730 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 9849
+12-27 21:47:04.742   587  1730 I ActivityManager: Killing 9643:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 9849
+12-27 21:47:04.858   587  1730 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:47:04.883   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:47:04.886   448   448 I Zygote  : Process 9643 exited due to signal 9 (Killed)
+12-27 21:47:08.577   587  1835 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 9890
+12-27 21:47:08.889   587   673 I ActivityManager: Start proc 9894:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:47:22.370   587  1812 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 10097
+12-27 21:47:22.371   587  1812 I ActivityManager: Killing 9894:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 10097
+12-27 21:47:22.443   448   448 I Zygote  : Process 9894 exited due to signal 9 (Killed)
+12-27 21:47:22.445   587  1586 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:47:22.452   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:47:25.799   587  1826 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 10137
+12-27 21:47:26.113   587   673 I ActivityManager: Start proc 10140:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:47:40.426   587  1384 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 10349
+12-27 21:47:40.431   587  1384 I ActivityManager: Killing 10140:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 10349
+12-27 21:47:40.487   448   448 I Zygote  : Process 10140 exited due to signal 9 (Killed)
+12-27 21:47:52.300   587   672 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: installPackageLI
+12-27 21:47:52.304   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: pkg removed
+12-27 21:47:52.564   587  1803 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:47:52.573   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:47:55.704   587  1090 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 10503
+12-27 21:47:56.020   587   673 I ActivityManager: Start proc 10506:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:48:06.583   587  1826 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 10732
+12-27 21:48:06.585   587  1826 I ActivityManager: Killing 10506:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 10732
+12-27 21:48:06.692   448   448 I Zygote  : Process 10506 exited due to signal 9 (Killed)
+12-27 21:48:06.796   587  1803 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:48:06.805   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:48:10.343   587  1825 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 10768
+12-27 21:48:10.802   587   673 I ActivityManager: Start proc 10771:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:48:21.438   587  1803 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 10987
+12-27 21:48:21.439   587  1803 I ActivityManager: Killing 10771:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 10987
+12-27 21:48:21.495   448   448 I Zygote  : Process 10771 exited due to signal 9 (Killed)
+12-27 21:48:21.561   587  1803 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:48:21.574   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:48:24.844   587  1640 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 11027
+12-27 21:48:25.165   587   673 I ActivityManager: Start proc 11030:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:48:36.015   587  1640 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 11233
+12-27 21:48:36.017   587  1640 I ActivityManager: Killing 11030:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 11233
+12-27 21:48:36.083   448   448 I Zygote  : Process 11030 exited due to signal 9 (Killed)
+12-27 21:48:36.127   587  1640 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:48:36.177   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:48:39.557   587  1835 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 11271
+12-27 21:48:39.892   587   673 I ActivityManager: Start proc 11274:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:48:54.623   587  1092 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 11487
+12-27 21:48:54.625   587  1092 I ActivityManager: Killing 11274:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 11487
+12-27 21:48:54.824   587   726 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:48:54.829   448   448 I Zygote  : Process 11274 exited due to signal 9 (Killed)
+12-27 21:48:54.870   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:48:58.380   587  1384 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 11526
+12-27 21:48:58.824   587   673 I ActivityManager: Start proc 11529:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:49:09.695   587  1384 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 11734
+12-27 21:49:09.699   587  1384 I ActivityManager: Killing 11529:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 11734
+12-27 21:49:09.726   448   448 I Zygote  : Process 11529 exited due to signal 9 (Killed)
+12-27 21:49:09.822   587   726 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:49:09.845   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:49:13.520   587   728 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 11770
+12-27 21:49:14.044   587   673 I ActivityManager: Start proc 11774:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:49:28.477   587   728 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 11983
+12-27 21:49:28.479   587   728 I ActivityManager: Killing 11774:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 11983
+12-27 21:49:28.518   448   448 I Zygote  : Process 11774 exited due to signal 9 (Killed)
+12-27 21:49:28.600   587  1837 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:49:28.604   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:49:31.938   587  1382 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 12022
+12-27 21:49:32.336   587   673 I ActivityManager: Start proc 12025:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:49:46.629   587  1382 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 12238
+12-27 21:49:46.633   587  1382 I ActivityManager: Killing 12025:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 12238
+12-27 21:49:46.804   448   448 I Zygote  : Process 12025 exited due to signal 9 (Killed)
+12-27 21:49:46.872   587  1804 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:49:46.994   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:49:50.628   587  1226 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 12275
+12-27 21:49:51.075   587   673 I ActivityManager: Start proc 12278:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:50:05.267   587   726 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 12491
+12-27 21:50:05.269   587   726 I ActivityManager: Killing 12278:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 12491
+12-27 21:50:05.289   448   448 I Zygote  : Process 12278 exited due to signal 9 (Killed)
+12-27 21:50:05.437   587   726 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:50:05.482   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:50:09.143   587   726 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 12529
+12-27 21:50:09.576   587   673 I ActivityManager: Start proc 12532:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:50:20.414   587  1092 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 12737
+12-27 21:50:20.415   587  1092 I ActivityManager: Killing 12532:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 12737
+12-27 21:50:20.448   448   448 I Zygote  : Process 12532 exited due to signal 9 (Killed)
+12-27 21:50:20.579   587   726 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:50:20.622   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:50:24.180   587  1804 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 12775
+12-27 21:50:24.686   587   673 I ActivityManager: Start proc 12778:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:50:35.305   587  1226 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 12992
+12-27 21:50:35.306   587  1226 I ActivityManager: Killing 12778:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 12992
+12-27 21:50:35.333   448   448 I Zygote  : Process 12778 exited due to signal 9 (Killed)
+12-27 21:50:35.467   587  1835 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:50:35.469   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:50:38.712   587   644 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 13030
+12-27 21:50:39.343   587   673 I ActivityManager: Start proc 13033:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:50:53.835   587  1812 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 13244
+12-27 21:50:53.837   587  1812 I ActivityManager: Killing 13033:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 13244
+12-27 21:50:53.882   448   448 I Zygote  : Process 13033 exited due to signal 9 (Killed)
+12-27 21:50:54.030   587  1804 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:50:54.076   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:50:57.789   587  1328 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 13282
+12-27 21:50:58.275   587   673 I ActivityManager: Start proc 13286:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:51:12.377   587  1586 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 13499
+12-27 21:51:12.379   587  1586 I ActivityManager: Killing 13286:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 13499
+12-27 21:51:12.432   448   448 I Zygote  : Process 13286 exited due to signal 9 (Killed)
+12-27 21:51:12.488   587  1838 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:51:12.595   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:51:16.232   587  1586 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 13538
+12-27 21:51:16.640   587   673 I ActivityManager: Start proc 13541:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:51:27.489   587  1838 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 13744
+12-27 21:51:27.491   587  1838 I ActivityManager: Killing 13541:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 13744
+12-27 21:51:27.536   448   448 I Zygote  : Process 13541 exited due to signal 9 (Killed)
+12-27 21:51:27.642   587  1730 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:51:27.703   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:51:31.099   587   646 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 13784
+12-27 21:51:31.435   587   673 I ActivityManager: Start proc 13787:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:51:46.803   587  1838 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 14002
+12-27 21:51:46.805   587  1838 I ActivityManager: Killing 13787:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 14002
+12-27 21:51:46.837   448   448 I Zygote  : Process 13787 exited due to signal 9 (Killed)
+12-27 21:51:46.997   587  1801 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:51:47.018   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:51:50.446   587  1838 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 14039
+12-27 21:51:50.873   587   673 I ActivityManager: Start proc 14042:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:52:05.307   587  1327 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 14254
+12-27 21:52:05.309   587  1327 I ActivityManager: Killing 14042:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 14254
+12-27 21:52:05.455   587  1812 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:52:05.803   448   448 I Zygote  : Process 14042 exited due to signal 9 (Killed)
+12-27 21:52:05.816   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:52:09.476   587  1838 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 14295
+12-27 21:52:09.996   587   673 I ActivityManager: Start proc 14298:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:52:25.370   587  1812 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 14512
+12-27 21:52:25.376   587  1812 I ActivityManager: Killing 14298:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 14512
+12-27 21:52:25.408   448   448 I Zygote  : Process 14298 exited due to signal 9 (Killed)
+12-27 21:52:25.610   587  1801 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:52:25.628   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:52:29.355   587  1837 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 14549
+12-27 21:52:30.044   587   673 I ActivityManager: Start proc 14553:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:52:40.686   587  1812 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 14754
+12-27 21:52:40.691   587  1812 I ActivityManager: Killing 14553:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 14754
+12-27 21:52:40.863   448   448 I Zygote  : Process 14553 exited due to signal 9 (Killed)
+12-27 21:52:40.924   587  1812 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:52:40.958   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:52:44.424   587  1812 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 14791
+12-27 21:52:44.815   587   673 I ActivityManager: Start proc 14794:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:52:55.650   587  1815 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 14999
+12-27 21:52:55.651   587  1815 I ActivityManager: Killing 14794:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 14999
+12-27 21:52:55.777   587  1090 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:52:55.787   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:52:55.810   448   448 I Zygote  : Process 14794 exited due to signal 9 (Killed)
+12-27 21:52:59.185   587  1382 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 15033
+12-27 21:52:59.664   587   673 I ActivityManager: Start proc 15037:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:53:09.991   587  1384 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 15242
+12-27 21:53:09.993   587  1384 I ActivityManager: Killing 15037:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 15242
+12-27 21:53:10.023   448   448 I Zygote  : Process 15037 exited due to signal 9 (Killed)
+12-27 21:53:10.171   587  1090 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: clear data
+12-27 21:53:10.189   587   697 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=-1: clearApplicationUserData
+12-27 21:53:13.377   587   644 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 15282
+12-27 21:53:13.679   587   673 I ActivityManager: Start proc 15285:net.wtpacs.pagewhole/u0a216 for next-top-activity {net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity}
+12-27 21:53:27.869   587  1826 I ActivityManager: Force stopping net.wtpacs.pagewhole appid=10216 user=0: from pid 15495
+12-27 21:53:27.870   587  1826 I ActivityManager: Killing 15285:net.wtpacs.pagewhole/u0a216 (adj 0): stop net.wtpacs.pagewhole due to from pid 15495
+12-27 21:53:28.007   448   448 I Zygote  : Process 15285 exited due to signal 9 (Killed)
