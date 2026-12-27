@@ -263,6 +263,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | APP-ROUTES-JOINED-FIX-REVIEW | 12-27 07:15 | APP-ROUTES-JOINED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | APP-ROUTES-JOINED-FIX-2 (appended by APP-ROUTES-JOINED-FIX-REVIEW, 12-27: React Native's no-web-view trial dropped, not moved; the plain words call possible what the table calls not known) | 12-27 07:55 | — | `docs/app/README.md` on `claude/app-routes-joined`, PR 1064 updated | 12-29 20:00 |
 | APP-ROUTES-JOINED-FIX-2-REVIEW | 12-27 07:55 | APP-ROUTES-JOINED-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| LINKS-LEANEST-FIRST (the app-routes session, 12-27: the owner prefers memory shared or passed over a socket inside the phone; the pages chose the socket on a figure since overtaken) | 12-27 13:30 | — | `docs/app/README.md` §A and `docs/app/evidence/page-kept-whole.md` §1 corrected in place, on `claude/links-leanest-first` from `claude/app-docs-gather`; a draft PR into it | 12-29 20:00 |
+| LINKS-LEANEST-FIRST-REVIEW | 12-27 13:30 | LINKS-LEANEST-FIRST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
@@ -13680,3 +13682,14 @@ wording), m4 if (a) or (c) removes it.
 
 Blind, §Reviews: the page check rerun on the fix and on `83f93b4a3`, the iOS run's rows reread from its artifact, the
 simpler form looked for (what it removes). Ends "ready to merge: branch, commit" or fix rows.
+
+### LINKS-LEANEST-FIRST (the app-routes session, 2026-12-27)
+
+*Plan.* Text and design only, no code, nothing run. The owner's word (12-27): in route A the page and the native part talk by shared or passed memory where the platform offers it; a socket is the fallback, not the default.
+`page-kept-whole.md` §1 chose the loopback WebSocket partly because shared memory cost 1.30 times the page's own WebTransport in processor. That was before the journal: with it, shared memory is 0.45 (decode off) and 0.79 (on) of the socket's, and a frame asked alone is no later when the server runs its loss bound (`docs/native/evidence/ring-fewer-notices.md` §Rerun 3, one emulator). Correct it in place, the old claim quoted.
+Decided: (1) the links table of `docs/app/README.md` §A ordered shared memory, message passing, the app's scheme, then sockets, each with its formal name, its standing (stable, alpha, none), copies, threads crossed and what it needs. (2) §1 of `page-kept-whole.md` compares two whole designs, piece by piece and never by lines: the loopback WebSocket (listener, port, the launch's key and cookie, the listener lost on iOS in the background, no change in the page) against `client/transport/ts/app-session.ts` (Android: a message port, with shared memory where the web view offers it; iPhone: the scheme), which is one page-side client for both systems; its cost to the browser's page (what it loads when no app is there: nothing, or named). (3) What isolation asks of the Android shell, and what falls back to what when a web view lacks shared memory. (4) The S23's links sitting may land meanwhile: take its numbers if its row is on the ledger, else name it as owed.
+Every platform claim from its official page, opened. No verdict in the owner's name: a recommendation says whose it is. *Done when* no page of `docs/app` still gives 1.30 as shared memory's cost without the journal's figure beside it. `docs/lines/app.md` keeps under 12 288 bytes.
+
+### LINKS-LEANEST-FIRST-REVIEW (2026-12-27)
+
+Blind, §Reviews: each figure traced to its run, the two designs' pieces checked in the code at the commits named, each official quote opened.
