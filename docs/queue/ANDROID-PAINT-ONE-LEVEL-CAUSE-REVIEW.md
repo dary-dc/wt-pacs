@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 05:20 UTC
-heartbeat: 2026-12-27 05:20 UTC
+heartbeat: 2026-12-27 05:22 UTC
 by: BuB7Ub2h
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit", or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-27 05:22 UTC: 05:40: rows recounted (both runs) all match the page; local headless Chromium probe rerun at DPR 1 and 2.625 matches the page's claim. Next: run.sh/Lab.kt/workflow diff read, the miss's cause, comment budget, line-doc size on scratch merge, findings file.
 2026-12-27 05:20 UTC: claimed. Next: the brief.
 
 ## Result
