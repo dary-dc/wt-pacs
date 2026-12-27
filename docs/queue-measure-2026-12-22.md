@@ -296,6 +296,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-PROCESS-GONE-REVIEW | 12-27 17:30 | ROUTE-A-PROCESS-GONE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-NAMED-BUFFER-LIVE (the app-routes session, 12-27: can the iPhone share memory one way, app to page) | 12-27 17:30 | — | `docs/app/evidence/iphone-memory-doors.md` §iOS 27 answered, on `claude/iphone-named-buffer-live`; a draft PR into `claude/app-docs-gather` | 12-29 18:00 |
 | IPHONE-NAMED-BUFFER-LIVE-REVIEW | 12-27 17:30 | IPHONE-NAMED-BUFFER-LIVE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| IPHONE-NAMED-BUFFER-LIVE-FIX (appended by IPHONE-NAMED-BUFFER-LIVE-REVIEW, 12-27) | 12-27 19:35 | — | B1, B2, m1–m3 of `docs/queue/IPHONE-NAMED-BUFFER-LIVE-REVIEW/findings.md` on `claude/iphone-named-buffer-live`, one runner job, PR 1074 updated | 12-29 18:00 |
+| IPHONE-NAMED-BUFFER-LIVE-FIX-REVIEW (appended by IPHONE-NAMED-BUFFER-LIVE-REVIEW, 12-27) | 12-27 19:35 | IPHONE-NAMED-BUFFER-LIVE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | APP-FIGURES-SUPERSEDED (the app-routes session, 12-27: a choice was relayed on a figure a later run had overtaken) | 12-27 17:30 | ROUTE-A-PHONE-COST-JOINED-REVIEW done | `docs/app` corrected in place, on `claude/app-figures-superseded`; a draft PR into `claude/app-docs-gather` | 12-29 20:00 |
 | APP-FIGURES-SUPERSEDED-REVIEW | 12-27 17:30 | APP-FIGURES-SUPERSEDED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | APP-FIGURES-SUPERSEDED-FIX (appended by APP-FIGURES-SUPERSEDED-REVIEW, 12-27) | 12-27 19:00 | — | `docs/app` corrected in place on `claude/app-figures-superseded`, PR 1073 updated | 12-29 18:00 |
@@ -13852,6 +13854,14 @@ Blind, §Reviews: each death proved to have happened; each mutant.
 ### IPHONE-NAMED-BUFFER-LIVE-REVIEW (2026-12-27)
 
 Blind, §Reviews: the write after sharing proved to be after; the source lines opened at the tag the simulator runs.
+
+### IPHONE-NAMED-BUFFER-LIVE-FIX (appended by IPHONE-NAMED-BUFFER-LIVE-REVIEW, 2026-12-27: blockers B1, B2; m1–m3)
+
+*Plan.* From `docs/queue/IPHONE-NAMED-BUFFER-LIVE-REVIEW/findings.md`. B1, text only: the link's rule becomes a read-only mapping whose start and length are multiples of `vm_page_size` (live at `WebKit-7625.2.8.10.7`, measured; at `WebKit-7626.1.17.10.8` `wrapMapWithZeroedEdges` shares only such a span, derived); the unaligned span "live on the 625 train, a snapshot from 626 by source", in §Verdict, §The named buffer as a link, P1's verdict and `link-share-or-pass.md`'s two corrections, old words quoted. B2: `Doors.swift` builds the scheme's frame once at start and answers `frame.bin` with it (the per-request `pattern` removed, nothing added); m2's mutant (`write-live` writes nothing; predicted `heldAfter` and `freshAfter` A) in the same app; one counted job on the row's workflow, the amendment pushed before it; the string table, P7, the verdict, the owner's text and every copy of the scheme's 3.00 (`leanest-link-on-the-iphone.md`, `routes-compared.md` K-c2, `docs/app/README.md`) restated from it. m1: quote the tag's `Configurations/Version.xcconfig` for 8625 ↔ 7625, labelled derived. m3: the table's caption says the parts are separate medians. If the runner job gives nothing, B2 ends with the frame fix pushed, the 3.00 marked "includes the app building each frame" wherever it stands, and where the job stopped.
+
+### IPHONE-NAMED-BUFFER-LIVE-FIX-REVIEW (appended by IPHONE-NAMED-BUFFER-LIVE-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the frame built once and nothing else in the scheme arm changed; the amendment before the counted run; the table recomputed from the new rows; the new mutant read A where predicted; B1's words against both tags; every copy of the old 3.00 restated.
 
 ### APP-FIGURES-SUPERSEDED (the app-routes session, 2026-12-27)
 
