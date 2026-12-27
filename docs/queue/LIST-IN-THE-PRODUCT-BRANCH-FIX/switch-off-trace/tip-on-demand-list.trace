@@ -1,0 +1,20 @@
+wire-trace worker 7.0.0.1:39523/client/view/view-worker.js
+wire-trace worker 0.1:39523/client/transport/downloader.js
+wire-trace worker 127.0.0.1:39523/client/decode/decoder.js
+wire-trace worker 127.0.0.1:39523/client/decode/decoder.js
+wire-trace worker 127.0.0.1:39523/client/decode/decoder.js
+wire-trace server dial /?ask=fill:0-0&list=default
+wire-trace server frame-out 0 38331
+wire-trace server fod-out {"op":"list"}
+wire-trace page frame-in 0 38331
+wire-trace server fod-in {"op":"want","order":[]}
+wire-trace page fod-in {"op":"list"}
+wire-trace page fod-out {"op":"want","order":[]}
+wire-trace server fod-in {"op":"want","order":[[1,1]]}
+wire-trace server frame-out 1 38331
+wire-trace page fod-out {"op":"want","order":[[1,1]]}
+wire-trace server fod-in {"op":"want","order":[[2,2]]}
+wire-trace server frame-out 2 38331
+wire-trace page fod-out {"op":"want","order":[[2,2]]}
+wire-trace page frame-in 1 38331
+wire-trace page frame-in 2 38331

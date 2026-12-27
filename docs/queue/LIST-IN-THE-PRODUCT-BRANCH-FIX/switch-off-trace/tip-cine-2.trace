@@ -1,0 +1,12 @@
+wire-trace worker 7.0.0.1:38535/client/view/view-worker.js
+wire-trace worker 0.1:38535/client/transport/downloader.js
+wire-trace worker 127.0.0.1:38535/client/decode/decoder.js
+wire-trace worker 127.0.0.1:38535/client/decode/decoder.js
+wire-trace worker 127.0.0.1:38535/client/decode/decoder.js
+wire-trace server dial /?ask=fill:0-2&list=default
+wire-trace server frame-out 0 38331
+wire-trace server frame-out 1 38331
+wire-trace server frame-out 2 38331
+wire-trace page frame-in 0 38331
+wire-trace page frame-in 1 38331
+wire-trace page frame-in 2 38331
