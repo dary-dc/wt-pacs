@@ -151,9 +151,10 @@ jobs:
           APK="$APP/android/app/build/outputs/apk/release/app-release.apk"
           D=$(mktemp -d) && unzip -q -o "$APK" 'classes*.dex' -d "$D"
           DEXDUMP="$ANDROID_HOME/build-tools/37.0.0/dexdump"
+          ls -l "$DEXDUMP"
           {
             echo "# android.webkit types each dex names (its string table)"
-            for f in "$D"/classes*.dex; do grep -a -o 'Landroid/webkit/[A-Za-z0-9_$]*;' "$f" | sort | uniq -c | sed "s|^|$(basename "$f") |"; done
+            for f in "$D"/classes*.dex; do { grep -a -o 'Landroid/webkit/[A-Za-z0-9_$]*;' "$f" || true; } | sort | uniq -c | sed "s|^|$(basename "$f") |"; done
             echo "# instructions naming android.webkit.WebView, by method"
             for f in "$D"/classes*.dex; do "$DEXDUMP" -d "$f" 2>/dev/null | awk -v f="$(basename "$f")" '/^  Class descriptor/ {c=$4} /^    #[0-9]+ +: \(in / {m=$0} /Landroid\/webkit\/WebView;/ && / (new-instance|invoke-|const-class|check-cast|instance-of)/ {print f, c, m; print "   ", $0}'; done
             echo "# classes whose superclass is in android.webkit"
