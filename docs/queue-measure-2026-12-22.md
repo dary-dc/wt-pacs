@@ -265,6 +265,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | APP-ROUTES-JOINED-FIX-2-REVIEW | 12-27 07:55 | APP-ROUTES-JOINED-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LINKS-LEANEST-FIRST (the app-routes session, 12-27: the owner prefers memory shared or passed over a socket inside the phone; the pages chose the socket on a figure since overtaken) | 12-27 13:30 | — | `docs/app/README.md` §A and `docs/app/evidence/page-kept-whole.md` §1 corrected in place, on `claude/links-leanest-first` from `claude/app-docs-gather`; a draft PR into it | 12-29 20:00 |
 | LINKS-LEANEST-FIRST-REVIEW | 12-27 13:30 | LINKS-LEANEST-FIRST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| LINKS-LEANEST-FIRST-FIX (appended by LINKS-LEANEST-FIRST-REVIEW, 12-27) | 12-27 15:40 | LINKS-LEANEST-FIRST-REVIEW done | `docs/app/evidence/page-kept-whole.md` §The decision and §In plain words corrected in place, on `claude/links-leanest-first`; PR 1067 | 12-29 21:00 |
+| LINKS-LEANEST-FIRST-FIX-REVIEW (appended by LINKS-LEANEST-FIRST-REVIEW, 12-27) | 12-27 15:40 | LINKS-LEANEST-FIRST-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:30 |
 | FEATURES-APPLE-QUIC-MOVES (the app-routes session, 12-27: Apple documents a QUIC connection's move, the study says it does not) | 12-27 15:15 | LINKS-LEANEST-FIRST-REVIEW done | `docs/app/evidence/features-by-theory.md` and the pages that repeat it corrected in place, on `claude/features-apple-quic-moves` from `claude/app-docs-gather`; a draft PR into it | 12-29 21:00 |
 | FEATURES-APPLE-QUIC-MOVES-REVIEW | 12-27 15:15 | FEATURES-APPLE-QUIC-MOVES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:30 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
@@ -13695,6 +13697,14 @@ Every platform claim from its official page, opened. No verdict in the owner's n
 ### LINKS-LEANEST-FIRST-REVIEW (2026-12-27)
 
 Blind, §Reviews: each figure traced to its run, the two designs' pieces checked in the code at the commits named, each official quote opened.
+
+### LINKS-LEANEST-FIRST-FIX (appended by LINKS-LEANEST-FIRST-REVIEW, 2026-12-27)
+
+*Plan.* Text only, nothing run. From `docs/queue/LINKS-LEANEST-FIRST-REVIEW/findings.md` B1, on `claude/links-leanest-first` at `390b08a33c`, pushed to PR 1067. Decided: (1) `page-kept-whole.md` §In plain words, for the owner: the sentence "Of the ways tried, that inside-the-phone socket is the only one … shared memory still rests on a test library" and the paragraph above it that describes the socket as the design, corrected in place, the old words quoted, saying in plain words what §1 now measures (one S23, one emulator) and recommends, as this row's recommendation, not the owner's. (2) §The decision's *Answer*: say its line counts are the loopback's form, the fallback, and what `app-session.ts` adds or removes, by pieces named in §1, never by new line counts. (3) m1 in the same subject: "WebView 162 only" in `features-by-route.md` l. 272 and `routes-without-a-link.md` l. 94, with the S23's WebView 159. Simplest: edit those sentences only; §2 to §7 stay as the head note says. *Done when* no section of `page-kept-whole.md` outside §2 to §7 gives the socket as the leanest or the design. `docs/lines/app.md` keeps under 12 288 bytes (12 262 now: trim as it adds).
+
+### LINKS-LEANEST-FIRST-FIX-REVIEW (appended by LINKS-LEANEST-FIRST-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1 and m1 closed against the findings, each new figure traced to §1's table, nothing else of the pages changed.
 
 ### FEATURES-APPLE-QUIC-MOVES (the app-routes session, 2026-12-27)
 
