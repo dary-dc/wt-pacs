@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 20:27 UTC
-heartbeat: 2026-12-27 20:27 UTC
+heartbeat: 2026-12-27 20:28 UTC
 by: wMD1sXAB
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended (fix + its review) to
 
 ## Resume
 
+2026-12-27 20:28 UTC: 2026-12-27 20:28 UTC: plan pushed; §1 arms read against the diff (e208489b60) and §2's WebKit lines reopened at d953bbedb, as quoted; noted: two WebKit lines that yield a null bitmap (OffscreenCanvas.cpp:286-287 empty size; SerializedScriptValue.cpp:3482-3487 failed detach -> jsNull). Next: paint check + mutants per way at 5d29092fb in a scratch worktree
 2026-12-27 20:27 UTC: claimed. Next: the brief.
 
 ## Result
