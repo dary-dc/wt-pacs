@@ -14,7 +14,8 @@ counted from named lines; the first usable version now includes noticing (§6). 
 
 *Corrected 2026-12-27:* §1 chose the loopback WebSocket on a shared-memory figure taken before its journal; it now
 compares the loopback with `app-session.ts` piece by piece, carries the S23's links sitting, and recommends the second,
-the loopback kept as the fallback. §2 to §7 still describe the loopback's form.
+the loopback kept as the fallback. §2 to §7, and §8's sockets, still describe the loopback's form; §The decision's
+counts and §In plain words now say so.
 
 ## The decision
 
@@ -30,6 +31,13 @@ carry a better WebTransport and nothing is ported back.
 changed. Its native part is one Rust library shared by both systems, about 285 lines when finished, of which 220 exist
 today as `lab/loopback-relay`. Around it sit about 120 lines of Kotlin and about 70 of Swift, most of them the shell
 that serves the page. What would make it large is named in §7. None of it is the link.
+
+*Corrected 2026-12-27:* these counts are the loopback's form (§4, §6), which §1 now keeps as the fallback. The design
+§1 recommends, `app-session.ts`, removes from it the relay's WebSocket server, the port bound at each launch, the
+launch's key on the link and iOS's reopening of the listener at each return; it adds the carrier's shared memory and
+its journal, or the port's messages, on Android (`lab/viewer-shell/android/carrier`), the shell's isolation for shared
+memory (§1, the allowlist and `Document-Isolation-Policy`), and on iOS an in-process call behind the scheme, not built.
+Android's page server, a loopback socket in both designs, stays. Those pieces are not counted in lines here.
 
 ## 1. The link on each system, and its fallback
 
@@ -593,7 +601,7 @@ shared Rust to about 299.
 ## Fixtures and limits
 
 Every count is at `b9af2ae54`, by the rule in §4. Every ratio quoted is a reviewed page's: one API 36 x86_64 emulator
-(WebView 162; §8's cell, its stock WebView 133), one iOS 26.2 simulator, or Linux runners. The one phone input is sitting A's A5 (one S23, one series).
+(WebView 162; §8's cell, its stock WebView 133), one iOS 26.2 simulator, or Linux runners. The phone inputs are sitting A's A5 and the links sitting of 2026-12-26 (§1), each one S23, one series.
 No iPhone and no Mac were used. Tauri's network API and Apple's signing pages were not read. §1's sources (RFC 6265,
 Fetch, HTML, WHATWG WebSockets, `CookieManager`, socket(7)) were read 2026-12-25; whether this WebView follows them is
 step 4's check, not read in Chromium's source. Every
@@ -608,10 +616,14 @@ needs a still, unplugged device, nor of a kill under memory pressure.
 
 Yes: the app that keeps our viewer page whole and makes only the network part native can be small.
 
-Its native part is one piece of Rust that both phones share, about 285 lines, of which 220 already run in the lab. It
-takes the server's frames over our QUIC connection and hands them to the page over a WebSocket inside the phone. The
-page already speaks that WebSocket, so not one line of the page's network code changes. Around it, Android needs
-about 120 lines of Kotlin and the iPhone about 70 of Swift, mostly to show the page.
+Its native part is one piece of Rust that both phones share. It takes the server's frames over our QUIC connection and
+hands them to the page inside the phone. The page already has a client for each way of handing them over, so not one
+line of the page's network code changes.
+
+*Corrected 2026-12-27.* This paragraph read: "It takes the server's frames over our QUIC connection and hands them to
+the page over a WebSocket inside the phone. The page already speaks that WebSocket", with "about 285 lines, of which
+220 already run in the lab", "about 120 lines of Kotlin and the iPhone about 70 of Swift, mostly to show the page".
+Those counts are of that socket's form, now the fallback; the form recommended below is not counted in lines.
 
 The review caught one thing wrong on Android, now corrected: there the app serves the page from a small server inside
 the phone, which other apps can reach too. So the app makes a fresh secret at each start, gives it only to its own web
@@ -620,9 +632,19 @@ keeps its cache and settings between starts; if another app already holds that p
 rather than show anything. The first usable version now includes noticing a network change, which the page calls the
 point of the app.
 
-Of the ways tried, that inside-the-phone socket is the only one that cost no more than the browser's own connection on
-the test machines. The leaner-looking ways, Android's shared memory and its message channel, cost more in total, and
-shared memory still rests on a test library.
+*Corrected 2026-12-27.* This paragraph read: "Of the ways tried, that inside-the-phone socket is the only one that cost
+no more than the browser's own connection on the test machines. The leaner-looking ways, Android's shared memory and
+its message channel, cost more in total, and shared memory still rests on a test library." That rested on a figure
+taken before shared memory had its journal. Measured since, on one Samsung S23 (one day, both ends on the phone, so no
+network's time) and on one emulator: shared memory with its journal costs about a third of the processor the browser's
+own connection costs with decoding off and about three quarters with it on, and on the emulator about half and four
+fifths of the inside-the-phone socket's. The message channel sits between them. The socket is the leaner only on the
+app's own screen thread and, with decoding on, in peak memory. Shared memory still rests on a test (alpha) library.
+
+This page's recommendation, following your stated preference and not a verdict of yours: on Android, shared memory
+where the web view offers it, else the message channel; on the iPhone, the app's own page address; the socket inside
+the phone kept as the fallback on both. That drops the socket's listener, its port and its key at each start, and the
+iPhone's reopening of it at each return.
 
 On a network that blocks UDP, the native part should give up on QUIC after about a second and carry the same frames
 over an ordinary web connection itself. It should also remember that network. The reader then waits about a second
@@ -643,5 +665,6 @@ iOS threw the page away. In all, coming back costs about 30 more lines across th
 and none in the page. The iPhone part could not be tried without an iPhone.
 
 Nothing here ran on a real phone. The next real step is the 25-minute kit on the S23, which says whether the
-inside-the-phone socket holds on a phone. Two things are yours to decide: allowing a release workflow to hold the
+inside-the-phone socket holds on a phone (*added 2026-12-27:* the S23 ran the links 12-26, §1; the socket's return is still
+untried there). Two things are yours to decide: allowing a release workflow to hold the
 stores' signing keys, and whether a first version may leave the iPhone out until one is at hand.

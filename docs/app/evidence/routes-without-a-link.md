@@ -91,7 +91,7 @@ buffer (**not measured**). A call, not a copy of the frame, and no second proces
 | message port (binary) | yes, from WebView 116 | not binary to iOS 26; from 27 app to page only, a string on the main thread | the carrier, 195 lines, shared by K-b to K-d; 135 lines of Kotlin | S23: 3.52 ms a paced frame, 59.0 ms a 34 MB fill (*LL* §6) |
 | scheme the app answers | `shouldInterceptRequest` | streamed piece by piece from iOS 11 (run on the simulator) | the carrier; 87 lines of Swift | S23: 10.98 ms, 299.5 ms (*LL* §6) |
 | loopback WebSocket | the shell's loopback origin | from the app's scheme only; Apple advises closing the socket at every background | none in the page | **not measured** (the probe listened on `::1`); 1.17–6.54 ms a frame (*theory*, *LL* §3) |
-| shared memory | an alpha library, WebView 162 only | none found | a ring | S23: 1.30 ms, 27.8 ms (*LL* §6) |
+| shared memory | an alpha library; offered on WebView 162 (emulator) and 159 (the S23, `page-kept-whole.md` §1), not 133 | none found | a ring | S23: 1.30 ms, 27.8 ms (*LL* §6) |
 | messages only, no frame through the page (K-h; *corrected 2026-12-25*: it read "controls only", under "with its link") | not tried (§7.4) | the page keeps the controls, the app paints under it; a gesture a message | 166 Swift, 248 Rust; the page's paint dropped | behaviour only, simulator (*RC* §2) |
 
 The network on the same phone, another evening: 53–65 ms a frame, 6.9–8.4 s a fill (*measured*, *LL* §1). "**No link
