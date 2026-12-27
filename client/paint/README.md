@@ -55,8 +55,11 @@ centred, then rounded down to a whole device pixel, then moved by the pan (CSS p
 image the canvas is opaque black.
 
 **How it paints.** Pass 1 windows the frame through the table into an RGBA8 texture at source size
-(`texelFetch`, one table lookup per sample). Pass 2 draws one quad that samples that texture `LINEAR`,
-`CLAMP_TO_EDGE`. WebGL2 cannot filter integer textures, so bilinear filtering needs the 8-bit picture. A
+(`texelFetch`, one table lookup per sample). Pass 2 draws one quad over the image's box; each fragment maps its
+`gl_FragCoord` back to the source (the placement's inverse, as uniforms), reads the four texels around it with
+`texelFetch`, edges clamped, and weighs them in `highp` by `reference.js`'s own formula. The GPU's filter is not used:
+on Android's emulator it blends a neighbour in at texel centres on a large texture
+([`page-whole-android.md`](../../docs/app/evidence/page-whole-android.md) §Why the paint is one level off). A
 window change repeats pass 1 without an upload; a view change repeats only pass 2. The textures are kept while the
 frame's size and format hold, a new frame uploading into them; the table is built and uploaded again only when its key
 changes: the window, the photometric, the rescale, and the frame's bits, sign, components and depth cut, never its samples.
@@ -105,9 +108,10 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 
 * **Every exact cell equals the reference to the code**: 54 cells × 2 DPRs, edges included. *Was* "50": the
   suite has 15 on each grey frame and 9 on RGB.
-* **The fractional cells differ, as measured, not claimed**: at most 1 code on fit and zooms 2 and 0.5,
-  1–2 on zoom 1.37 (0.45–4.0 % of samples), and 1–5 on the fractional pan (0.6–4.0 %). Filtering
-  weights in fixed point would explain this; not checked.
+* **The fractional cells differ, as measured, not claimed**: at most 1 code on every fractional cell, 0–0.9 % of
+  samples (2026-12-27, the place pass's own weights). *Was* 1–2 on zoom 1.37 and 1–5 on the fractional pan through the
+  GPU's `LINEAR` filter (fixed-point weights would explain it); what is left would be float32 against the reference's
+  float64 (both *theory*, not checked).
 
 **Mutants**, each seen where it fails:
 
@@ -115,9 +119,10 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 | --- | --- |
 | the signed offset dropped | 15 exact cells (every signed one) |
 | the rounding turned the other way; LINEAR and LINEAR_EXACT swapped; the −0.5 of LINEAR dropped; MONOCHROME1 not inverted | `voi.test.mjs`. The table is shared by both renderers, so the cells cannot see it |
-| `NEAREST` in place of `LINEAR` | no exact cell (1:1 samples texel centres); 20 fractional cells move, the fractional pan's \|Δ\| 1 → 26 |
+| the weights' half-texel offset dropped | 69 exact cells; 25 fractional cells move, the fractional pan's \|Δ\| 1 → 25 |
+| the weights dropped (the top-left texel) | no exact cell (1:1 weighs one texel); 25 fractional cells move, \|Δ\| 1 → 34 |
 | the window after the filter | no exact cell; 10 fractional cells move, \|Δ\| 1 → 8 |
-| the quad moved by 1/512 px | nothing on SwiftShader: it needs a fractional cell judged against a GPU's reference |
+| the quad moved by 1/512 px | no exact cell; 24 fractional cells move, by at most 1 code |
 | no size limit; the height unbounded; a frame at the limit refused; the canvas not cleared on a refusal | the limit probe (`limits()` in `check.html`, run by `check.mjs` after the cells) |
 | the viewport's bound dropped | nothing on SwiftShader, whose `MAX_VIEWPORT_DIMS` equals its `MAX_TEXTURE_SIZE` (8192) |
 | the table's key without bits; without sign; the kept frame texture not bound before its upload | the table probe (`tables()` in `check.html`, five 4 × 4 frames of other bits, sign or samples in a row, each against its own table's entry) |
