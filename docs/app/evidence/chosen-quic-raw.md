@@ -99,6 +99,33 @@ starts). The emulator's capture now appends (`>>`): in run 52000444565 tcpdump's
 `--- wifi off` marker, so that run's split before and after is lost. The next run's Android rows are a rerun, reported
 in a dated section; its iOS rounds repeat the counted ones unchanged.
 
+## Amended for NetworkConnection, before its run (2026-12-27, a later session)
+
+A blind review found the iOS verdict rests on the API tried (`NWConnectionGroup`, a plain `NWConnection`), not on the one
+made for this: iOS 26's `NetworkConnection<QUIC>`. Apple's reference (*source*,
+developer.apple.com/documentation/network/networkconnection, iOS 26.0), quoted verbatim: `openStream(directionality:)`
+"Initiate a new data stream over QUIC. When invoked with no parameters, the default stream type will be bidirectional.";
+`inboundStreams(_:)` "Handle inbound streams and provide a closure on which callback handlers will be executed. When the
+NetworkConnection<QUIC> state moves to ready, the internal listener is registered with the system and can receive
+incoming streams on the multiplexing instance."; `QUIC.TLS.certificateValidator(_:)` "Set a block to provide custom
+verification of the peer's credentials during the TLS handshake."
+
+**Decision:** three more iOS arms on `NetworkConnection(to:) { QUIC(alpn: ["wt-pacs/1"]) }` (`ios/Connection.swift`), the
+same transport parameters, the same check and pin through `certificateValidator`: **connection-fill**,
+**connection-asks**, **connection-wrong-cert**, as fill, asks and wrong-cert. `inboundStreams` is called first (it
+starts the connection, so no server stream arrives unheard); after `ready`, the control stream is the first
+`openStream(directionality: .bidirectional)`; each server stream is read by its envelope's length. They join the seeded
+order beside the group's arms, which stay, so the two APIs interleave on one runner (`run-ios.sh`, three rounds of six).
+The app records the control stream's id and every inbound stream's id. `mutants.sh` now alters the first
+connection-fill visit and reads that visit's own line (ok before, not ok after), since the group's visits fail the run
+for missing frames whatever is altered. The server is unchanged.
+
+**Prediction** (*theory*): the first `openStream` is stream 0, and 56 of 56 frames arrive exact in every connection-fill
+and connection-asks visit; connection-wrong-cert is refused in the handshake (the server: "error 46"). **Refuted by:** a
+control stream id other than 0, any frame missing, twice or not equal, or a wrong-pin session that opens. If the arms
+carry the series, the iOS verdict and the server's change 1 below are corrected in place; if not, the stream ids and the
+refusal are recorded and the verdict stands with its scope widened to both APIs.
+
 ## Results
 
 *Measured, behaviour only, on GitHub's runners (§What is run). Raw rows: [`chosen-quic-raw/`](chosen-quic-raw/), one
