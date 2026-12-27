@@ -1,0 +1,2 @@
+crw-rw---- 1 root kvm 10, 232 Dec 27 00:09 /dev/kvm
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)

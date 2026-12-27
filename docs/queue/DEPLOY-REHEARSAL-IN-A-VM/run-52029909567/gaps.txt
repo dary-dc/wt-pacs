@@ -1,0 +1,6 @@
+page 443: no answer 9.9 s from phase old to old
+page 443: no answer 12.4 s from phase update-reboot to update-reboot
+page 443: no answer 11.6 s from phase back-reboot to back-reboot
+server tcp 4433: no answer 22.9 s from phase old to update
+server tcp 4433: no answer 13.4 s from phase update-reboot to update-reboot
+server tcp 4433: no answer 30.6 s from phase back to forward

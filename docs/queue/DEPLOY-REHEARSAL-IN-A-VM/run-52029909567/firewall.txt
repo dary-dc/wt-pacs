@@ -1,0 +1,15 @@
+before ufw allow 4433: 443 200, tcp 4433 000, 80 000
+Rule added
+Rule added (v6)
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere                  
+[ 2] 443/tcp                    ALLOW IN    Anywhere                  
+[ 3] 4433                       ALLOW IN    Anywhere                  
+[ 4] 22/tcp (v6)                ALLOW IN    Anywhere (v6)             
+[ 5] 443/tcp (v6)               ALLOW IN    Anywhere (v6)             
+[ 6] 4433 (v6)                  ALLOW IN    Anywhere (v6)             
+
+after ufw allow 4433: 443 200, tcp 4433 404, 80 000

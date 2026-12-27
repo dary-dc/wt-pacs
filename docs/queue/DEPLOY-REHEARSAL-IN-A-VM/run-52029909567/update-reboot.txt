@@ -1,0 +1,100 @@
+boot id f525b368-d731-4939-9972-2c39041f4a2c -> f46d338d-0a10-421b-afc1-40e187b5d410
+== boot-1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
++ PS4='+ ${EPOCHREALTIME} '
++ 1798330582.567484 COMMIT=1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
++ 1798330582.567492 NAME=viewer.test
++ 1798330582.567494 ADDR=10.0.2.15
++ 1798330582.567495 LISTEN=443
++ 1798330582.567497 SITES=/etc/nginx/sites-enabled
++ 1798330582.567499 FROM=/root/r/series
++ 1798330582.567501 SERIES=us_cine_smoke
++ 1798330582.567502 NEW=1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
++ 1798330582.567504 INNER=8765
++ 1798330582.567511 CHAIN=/etc/ssl/host/viewer.test.chain
++ 1798330582.567513 KEY=/etc/ssl/host/viewer.test.key
++ 1798330582.567515 CORES='--cpus 2'
++ 1798330582.567517 VISIT_REPORTS=1
++ 1798330582.567518 SERVER_FLAGS=
++ 1798330582.567520 R=/root/r
++ 1798330582.567524 set -o pipefail
++ 1798330582.567529 H2=
+++ 1798330582.568072 nginx -v
+++ 1798330582.568235 sed -n 's#^nginx version: nginx/\([0-9.]*\).*#\1#p'
++ 1798330582.569844 v=1.24.0
++ 1798330582.570202 nginx -V
++ 1798330582.570277 grep -q -- --with-http_v2_module
+++ 1798330582.572181 printf '1.25.1\n%s\n' 1.24.0
+++ 1798330582.572236 sort -V
+++ 1798330582.572312 head -n1
++ 1798330582.573885 '[' 1.24.0 = 1.25.1 ']'
+nginx 1.24.0; HTTP/2 for this site: no
++ 1798330582.573960 echo 'nginx 1.24.0; HTTP/2 for this site: no'
++ 1798330582.574281 came_back
++ 1798330582.574306 cat /proc/sys/kernel/random/boot_id
+f46d338d-0a10-421b-afc1-40e187b5d410
++ 1798330582.575369 uptime -s
+2026-12-27 00:16:10
++ 1798330582.578321 for u in nginx docker ufw
+++ 1798330582.578599 systemctl is-enabled nginx
+++ 1798330582.582437 systemctl is-active nginx
+nginx enabled active
++ 1798330582.585503 echo 'nginx enabled active'
++ 1798330582.585533 for u in nginx docker ufw
+++ 1798330582.585804 systemctl is-enabled docker
+++ 1798330582.589440 systemctl is-active docker
+docker enabled active
++ 1798330582.592480 echo 'docker enabled active'
++ 1798330582.592510 for u in nginx docker ufw
+++ 1798330582.592787 systemctl is-enabled ufw
+++ 1798330582.596363 systemctl is-active ufw
+ufw enabled active
++ 1798330582.599335 echo 'ufw enabled active'
++ 1798330582.599587 ufw status
++ 1798330582.599689 head -n1
+Status: active
++ 1798330582.651506 docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}'
+wt-pacs-server ghcr.io/dary-dc/wt-pacs-server:1a5f523243b4f87f1013ac2853f1e0a3dcb445a9 Up 3 seconds (healthy)
+wt-pacs-server-previous ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a Exited (0) 24 seconds ago
++ 1798330582.696955 docker inspect -f '{{.Name}} restarts={{.RestartCount}} started={{.State.StartedAt}}' wt-pacs-server
+/wt-pacs-server restarts=0 started=2026-12-27T00:16:19.136749403Z
++ 1798330582.709841 ls -l /srv/wt-pacs /srv/wt-pacs-wt
+lrwxrwxrwx 1 root  root   59 Dec 27 00:16 /srv/wt-pacs -> /srv/wt-pacs-pages/1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
+
+/srv/wt-pacs-wt:
+total 24
+-rw-r--r-- 1 10001 systemd-journal  160 Dec 27 00:16 dev-transport.json
+drwxr-xr-x 2 10001 systemd-journal 4096 Dec 27 00:16 grey
+drwxr-xr-x 2 10001 systemd-journal 4096 Dec 27 00:16 grey300
+-rw-r--r-- 1 10001 systemd-journal   37 Dec 27 00:16 index.json
+drwxr-xr-x 3 10001 systemd-journal 4096 Dec 27 00:16 root
+drwxr-xr-x 2 10001 systemd-journal 4096 Dec 27 00:16 us_cine_smoke
++ 1798330582.711868 healthy
+++ 1798330582.712192 seq 30
++ 1798330582.713844 for _ in $(seq 30)
+++ 1798330582.714162 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+healthy
++ 1798330582.725719 '[' healthy = healthy ']'
++ 1798330582.725750 echo healthy
++ 1798330582.725757 return
++ 1798330582.725776 check 1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
++ 1798330582.726077 docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798330582.726202 grep -Fx 'true ghcr.io/dary-dc/wt-pacs-server:1a5f523243b4f87f1013ac2853f1e0a3dcb445a9'
+true ghcr.io/dary-dc/wt-pacs-server:1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
+++ 1798330582.738951 readlink /srv/wt-pacs
++ 1798330582.739845 '[' /srv/wt-pacs-pages/1a5f523243b4f87f1013ac2853f1e0a3dcb445a9 = /srv/wt-pacs-pages/1a5f523243b4f87f1013ac2853f1e0a3dcb445a9 ']'
+++ 1798330582.740173 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798330582.796773 transport='{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}'
++ 1798330582.797102 grep -F '"wt_url": "https://viewer.test:4433/id/'
++ 1798330582.797274 grep -F '"cert_sha256": ""'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}
++ 1798330582.798850 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798330582.799053 grep -i '^cross-origin-embedder-policy: require-corp'
+Cross-Origin-Embedder-Policy: require-corp
++ 1798330582.820098 curl -fsS https://viewer.test/series/metadata
++ 1798330582.820190 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
+++ 1798330582.840953 sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p'
++ 1798330582.842590 reports_url=https://viewer.test:4433/visit-report
++ 1798330582.842624 '[' 1 = 1 ']'
++ 1798330582.842875 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated","visit":"check"}' https://viewer.test:4433/visit-report
++ 1798330582.842955 grep -x 204
+204

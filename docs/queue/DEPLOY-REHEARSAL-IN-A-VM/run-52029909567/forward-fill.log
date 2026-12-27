@@ -1,0 +1,4 @@
+hosted, client ts: 300/300 received, 300 exact, routes {"htj2k":300}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 1334 ms, first exact on screen 1148 ms, readbacks 0:0 150:0 299:0 299:0, page heard 18 messages, 0 with pixels, cache: 0 of 300 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+hosted, client ws: 300/300 received, 300 exact, routes {"htj2k":300}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 375 ms, first exact on screen 215 ms, readbacks 0:0 150:0 299:0 299:0, page heard 17 messages, 0 with pixels, cache: 0 of 300 read
+viewer check: every frame complete, exact and drawn (chromium, ws)
