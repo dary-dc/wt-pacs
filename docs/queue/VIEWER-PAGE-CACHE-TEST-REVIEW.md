@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 04:52 UTC
-heartbeat: 2026-12-27 04:52 UTC
+heartbeat: 2026-12-27 04:54 UTC
 by: Be6ovXgP
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-27 04:54 UTC: 04:58: diff read (tests+docs only, viewer.js net zero), mutants equal C14/C15, CI runs read (f19bdf/562a1f green; 64dca3 red only at the new assertion; 678e60 red at all three ways), ledger rows recomputed: all match. Next: local rerun of --leave base/C14/C15 at 562a1f7e45 in /tmp/rv worktree, then findings + done.
 2026-12-27 04:52 UTC: claimed. Next: the brief.
 
 ## Result
