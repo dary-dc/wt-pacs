@@ -103,7 +103,7 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **React Native with no web view** (2026-12-26): [`../app/evidence/react-native-runs-the-page.md`](../app/evidence/react-native-runs-the-page.md);
-  trialled, PR 1011; reviewed 12-27, its fix owed; owed: the redial fix in `client/native`.
+  trialled, PR 1011; reviewed 12-27, its fix owed; the redial fix in `client/native` owed.
 
 ## Owed
 
