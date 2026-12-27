@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 06:14 UTC
-heartbeat: 2026-12-27 06:14 UTC
+heartbeat: 2026-12-27 06:20 UTC
 by: g6TgQfAQ
-outputs: (none yet)
+outputs: claude/ios-page-heights, 63b7f8726, PR 1056
 
 ## Resume
 
+2026-12-27 06:20 UTC: fix (b) rAF pushed on claude/ios-page-heights 63b7f8726; B1 reproduced on parent 7 of 8 check.mjs steps; next: interleaved fix/parent page-check rows, late.mjs 3x, then pre-register and run ios-page-heights.yml
 2026-12-27 06:14 UTC: claimed; on claude/ios-page-heights at 520e2c68f; next: reproduce B1 with check.mjs --cine/--phones (ts), pick option (b) rAF unless it fails
 2026-12-27 06:14 UTC: claimed. Next: the brief.
 
