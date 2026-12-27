@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 07:50 UTC
 heartbeat: 2026-12-27 07:55 UTC
 by: DVDot4gX
-outputs: (none yet)
+outputs: review only, claude/app-routes-joined adf75e17c not merged, PR 1064; findings docs/queue/APP-ROUTES-JOINED-FIX-REVIEW/findings.md
 
 ## Plan
 
@@ -15,3 +15,13 @@ Decided: a review only, nothing merged (the row says not merged). (1) The fix's 
 2026-12-27 07:50 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-27: blind review of `claude/app-routes-joined` at `adf75e17c` (PR 1064). Ready to merge: no; APP-ROUTES-JOINED-FIX-2 and its review appended. Findings: `docs/queue/APP-ROUTES-JOINED-FIX-REVIEW/findings.md`.
+B1 to B5 closed at their sources. Every changed cell before §Results was opened at its `features-by-theory.md` key, and each word matches. Route 0's Android run is named as a stand-in (`probe.md` l. 16, 82). The Android paint's failure is read from `shell-capacitor.md` l. 227–229 and `shell-react-native.md` l. 283. The all-Rust row matches the flick branch's l. 258 and 377–381; the drag-fix branch's app lacks the flick's `TouchArea`, and neither branch holds the other. No line count is left as a cost.
+Nothing else changed but the minors named, with one exception, which is blocker N1.
+N1: React Native's no-web-view trial (`react-native-runs-the-page.md` §11) was taken out of the C table and not put in §Results. The README no longer links that reviewed page.
+N2: the plain words say every no-page way is "possible by their documents". The table says MAUI and all Rust on the iPhone, and Valdi on both, are not known.
+Minors m1 to m5 (one of them new: "only Tauri adds a link") are in the findings.
+Checked on a scratch merge onto `claude/app-docs-gather`: line docs within 12 288 bytes (`app.md` 12 275); links 3 unresolved, all already on the target. The rest of the gate was not run, and CI did not run.
+The line doc on `claude/app-routes-joined` was not touched. It is another row's branch, and it has 13 bytes left.
+In plain words: the fix does what was asked. Each way is now called possible on the platforms' own documents, and our tests are listed after them. Two slips remain. One React Native test fell off the page when the cells were rewritten. The closing summary says every way without a web page is possible, but on the iPhone three of them are still unknown. Both are a few lines to fix.
