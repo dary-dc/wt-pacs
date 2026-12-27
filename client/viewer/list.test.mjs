@@ -80,14 +80,16 @@ function viewerGraph() {
 /** What head.js links for one series' metadata, run as the page runs it. */
 function headLinks(meta) {
   const links = [];
-  const document = { head: { append: (l) => links.push(l.href) }, createElement: () => ({}) };
+  const document = { currentScript: { src: "https://host/client/viewer/head.js" }, head: { append: (l) => links.push(l.href) }, createElement: () => ({}) };
   const fetch = async (u) => ({ ok: true, json: async () => (u.endsWith("metadata") ? meta : {}) });
-  vm.runInNewContext(read("client/viewer/head.js"), { document, fetch, location: { search: "?series=s" }, URLSearchParams, Promise });
+  vm.runInNewContext(read("client/viewer/head.js"), { document, fetch, location: { search: "?series=s" }, URL, URLSearchParams, Promise });
   return new Promise((r) => setTimeout(() => r(links), 10));
 }
 
+const codeOfRoot = (metas) => codeOf(metas).map((f) => `/client/${f}`);
+
 /** The list fetches every file of the viewer's code but the strip's (opened by a lab setting), and nothing it does not serve. */
-const code = new Set(codeOf([exact, view(8)]));
+const code = new Set(codeOfRoot([exact, view(8)]));
 const graph = [...viewerGraph()].filter((f) => f !== "/client/viewer/strip.js");
 assert.deepEqual(graph.filter((f) => !code.has(f)), []);
 for (const f of code) assert.ok(fs.existsSync(path.join(ROOT, f)) || f.includes("/ts/dist/"), f);
@@ -103,12 +105,12 @@ assert.match(read("client/viewer/index.html"), /<link rel="preload" href="\/clie
 const dav1d = ["/client/decode/av1-dav1d.js", "/client/decode/wasm/built/dav1d/dav1d.js", "/client/decode/wasm/built/dav1d/dav1d.wasm"];
 for (const meta of [view(8), exact, undigested]) {
   const linked = (await headLinks(meta)).filter((f) => f.startsWith("/client/decode/"));
-  assert.deepEqual(linked.filter((f) => !codeOf([meta]).includes(f)), []);
-  assert.deepEqual(codeOf([meta]).filter((f) => !codeOf([]).includes(f) && !linked.includes(f) && !dav1d.includes(f)), []);
+  assert.deepEqual(linked.filter((f) => !codeOfRoot([meta]).includes(f)), []);
+  assert.deepEqual(codeOfRoot([meta]).filter((f) => !codeOfRoot([]).includes(f) && !linked.includes(f) && !dav1d.includes(f)), []);
 }
 
 /** The list warms dav1d's three files for an AV1 view: its module, glue and WASM. */
-assert.deepEqual(dav1d.filter((f) => !codeOf([view(8)]).includes(f)), []);
+assert.deepEqual(dav1d.filter((f) => !codeOfRoot([view(8)]).includes(f)), []);
 
 /** The view preloads no dav1d file, for any series: its decoder worker fetches dav1d at start or on WebCodecs' refusal (docs/client/evidence/dav1d-fetched-on-need.md). */
 for (const meta of [view(8), exact]) assert.deepEqual((await headLinks(meta)).filter((f) => dav1d.includes(f)), []);

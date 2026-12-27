@@ -42,13 +42,15 @@ if [ "$LOCAL" -eq 0 ]; then
   RUNTIME="${RUNTIME:-$(command -v podman || command -v docker)}"
   IMAGE="${IMAGE:-wt-pacs-web:latest}"
   # The page and nginx files the image carries, against this tree's: deploy/web-files.sh's and the Containerfile's.
-  in_image='cd /srv/wt-pacs && find client -type f ! -path "client/transport/ts/dist/*" ! -path "client/transport/wasm/pkg/*" -exec sha256sum {} + &&
-    sha256sum /etc/nginx/templates/wt-pacs.conf.template /etc/nginx/templates/websocket.conf /usr/local/bin/entrypoint.sh | sed "s#  /.*/#  deploy/nginx/#"'
+  # Its pages are compared without the build key, which they name (deploy/nginx/client-key.sh).
+  in_image='cd /srv/wt-pacs && find client -type f ! -path "client/transport/ts/dist/*" ! -path "client/transport/wasm/pkg/*" ! -name "*.html" -exec sha256sum {} + &&
+    for f in $(find client -name "*.html"); do sed "s#\"/client/[0-9a-f]\{16\}/#\"/client/#g" "$f" | sha256sum | sed "s#  -\$#  $f#"; done &&
+    sha256sum /etc/nginx/templates/wt-pacs.conf.template /etc/nginx/templates/websocket.conf /usr/local/bin/entrypoint.sh /usr/local/bin/client-key.sh | sed "s#  /.*/#  deploy/nginx/#"'
   in_tree() {
     local t; t=$(mktemp -d)
     "$ROOT/deploy/web-files.sh" "$t" && (cd "$t" && find client -type f -exec sha256sum {} +)
     rm -rf "$t"
-    sha256sum deploy/nginx/wt-pacs.conf.template deploy/nginx/websocket.conf deploy/nginx/entrypoint.sh
+    sha256sum deploy/nginx/wt-pacs.conf.template deploy/nginx/websocket.conf deploy/nginx/entrypoint.sh deploy/nginx/client-key.sh
   }
   image=$("$RUNTIME" run --rm --entrypoint sh "$IMAGE" -c "$in_image" 2>/dev/null | LC_ALL=C sort -k2) && [ -n "$image" ] \
     || { echo "no image $IMAGE: docker compose -f deploy/compose.yml build web" >&2; exit 2; }
@@ -92,9 +94,10 @@ if [ "$LOCAL" -eq 1 ]; then
   # The image's wasm stage builds these; here they are the tree's build.
   install -D -m 0644 -t "$NG/root/client/transport/wasm/pkg" "$ROOT"/client/transport/wasm/pkg/transport_wasm{.js,_bg.wasm} \
     || { kill $PY; exit 2; }
+  "$ROOT/deploy/nginx/client-key.sh" "$NG/root" "$NG/client-key.conf"
   ln -s "$WT" "$NG/root/wt"
   sed -e 's#\${SERIES}#'"$SERIES-oq"'#g' -e 's#\${TLS_LISTEN}##' -e 's#\${VISIT_REPORT}##' -e 's#\${WEBSOCKET}##' \
-    -e 's#\${WT_ORIGINS}#https://127.0.0.1:4433 wss://127.0.0.1:4433#' -e "s#/srv/wt-pacs#$NG/root#g" -e "s#/studies/#$SEVERAL/#g" \
+    -e 's#\${WT_ORIGINS}#https://127.0.0.1:4433 wss://127.0.0.1:4433#' -e "s#/srv/wt-pacs#$NG/root#g" -e "s#/studies/#$SEVERAL/#g" -e "s#/etc/nginx/client-key\*.conf#$NG/client-key.conf#" \
     -e 's#\${HTTP_LISTEN}#127.0.0.1:'"$NG_PORT"'#' "$ROOT/deploy/nginx/wt-pacs.conf.template" > "$NG/server.conf"
   printf 'pid %s/nginx.pid;\nerror_log %s/error.log error;\nevents {}\nhttp {\n  access_log off;\n  default_type application/octet-stream;\n' "$NG" "$NG" > "$NG/nginx.conf"
   for d in client_body proxy fastcgi uwsgi scgi; do printf '  %s_temp_path %s/tmp;\n' "$d" "$NG"; done >> "$NG/nginx.conf"
@@ -112,6 +115,8 @@ for port in "$PY_PORT" "$NG_PORT"; do
   for _ in $(seq 40); do curl -sf "http://127.0.0.1:$port/" -o /dev/null && break; sleep 0.25; done
 done
 
+# The image's pages name their code under the build key (deploy/nginx/client-key.sh); their bytes are compared without it.
+KEY=$(curl -s "http://127.0.0.1:$NG_PORT/" | grep -oE '"/client/[0-9a-f]{16}/' | head -1 | cut -d/ -f3)
 fail=0
 if [ -n "${CERT_PEM:-}" ]; then cert_chain "$CERT_PEM" 1 || fail=1
 else cert_chain "$ROOT/server/dev-cert/cert.pem" 0 || fail=1; fi
@@ -120,6 +125,7 @@ probe() {  # port path -> "status|coop|coep|corp|ctype|cache-control|sha"
   local h; h=$(curl -sS -D- -o /tmp/body.$$ "$url" 2>/dev/null)
   # The image's entrypoint adds the transport's hint to the viewer's page, asserted below.
   case $2 in / | /client/viewer/index.html | "/?series="*) sed -i '/^<link rel="dns-prefetch"/d' /tmp/body.$$ ;; esac
+  if [ -n "$KEY" ] && printf '%s' "$h" | grep -qi '^content-type: text/html'; then sed -i "s#\"/client/$KEY/#\"/client/#g" /tmp/body.$$; fi
   local get; get() { printf '%s' "$h" | grep -i "^$1:" | head -1 | tr -d '\r' | cut -d' ' -f2-; }
   printf '%s|%s|%s|%s|%s|%s|%s' \
     "$(printf '%s' "$h" | head -1 | awk '{print $2}')" \
@@ -188,5 +194,18 @@ server=$(curl -sS -o /dev/null -D- "http://127.0.0.1:$NG_PORT/" | grep -i '^serv
 if [ "$server" = "nginx" ]; then printf '  ok   %-38s %s\n' "Server header" "$server"
 else printf '  MISS %-38s "%s", not "nginx"\n' "Server header" "$server"; fail=1; fi
 
-[ $fail -eq 0 ] && echo "equivalent on ${#PATHS[@]} paths, ${#HIDDEN[@]} hidden; the WASM client's build served; gzip, the CSP, the Server header and the PEM's chain hold" || echo "NOT equivalent"
+# The code under the build key: the same bytes and isolation, kept by the browser for good; another key is no build's.
+if [ -z "$KEY" ]; then printf '  MISS %-38s the page names no build key\n' /; fail=1
+else
+  for p in /client/viewer/viewer.js /client/decode/wasm/built/openjph/openjph.wasm; do
+    a=$(probe "$NG_PORT" "$p" | cut -d'|' -f1-5,7); b=$(probe "$NG_PORT" "/client/$KEY${p#/client}")
+    if [ "$a" = "$(printf '%s' "$b" | cut -d'|' -f1-5,7)" ] && [ "$(printf '%s' "$b" | cut -d'|' -f6)" = "max-age=315360000" ]; then
+      printf '  ok   %-38s %s\n' "/client/<key>${p#/client}" "$b"
+    else printf '  DIFF %-38s\n    unkeyed %s\n    keyed   %s\n' "/client/<key>${p#/client}" "$a" "$b"; fail=1; fi
+  done
+  s=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$NG_PORT/client/0123456789abcdef/viewer/viewer.js")
+  if [ "$s" = 404 ]; then printf '  ok   %-38s 404, not this build\n' "/client/<another key>/"
+  else printf '  OPEN %-38s %s\n' "/client/<another key>/" "$s"; fail=1; fi
+fi
+[ $fail -eq 0 ] && echo "equivalent on ${#PATHS[@]} paths, ${#HIDDEN[@]} hidden; the WASM client's build served; the code under its key; gzip, the CSP, the Server header and the PEM's chain hold" || echo "NOT equivalent"
 exit $fail

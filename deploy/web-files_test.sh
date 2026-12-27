@@ -41,5 +41,8 @@ lets() { grep '^!' "$1" | LC_ALL=C sort; }
 for bad in "WEB_SET=lab" "VIEWS=element" "VIEWS="; do
   if env "$bad" deploy/web-files.sh "$web/bad" >/dev/null 2>&1; then echo "web-files.sh took $bad"; fail=1; fi
 done
+# Claim: no script names its code under /client/ but relative to itself, so the pages' build key reaches all of it (nginx/client-key.sh).
+absolute=$(cd "$web/product" && grep -lE "[\"'\`]/client/" $(find client -name '*.js') || true)
+[ -z "$absolute" ] || { echo "these scripts name /client/, which the build key does not reach: $absolute"; fail=1; }
 [ "$fail" -eq 0 ] || exit 1
-echo "every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the nine"
+echo "every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the nine; every script names its code relative to itself"
