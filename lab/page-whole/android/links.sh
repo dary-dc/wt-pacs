@@ -54,13 +54,13 @@ wait_for() {
 wire() {
   local alpn bytes
   alpn=$(tshark -r "$1" -Y 'tls.handshake.type == 1' -T fields -e tls.handshake.extensions_alpn_str 2>/dev/null | sort | uniq -c |
-    python3 -I -c 'import json, sys; print(json.dumps({l.split()[1]: int(l.split()[0]) for l in sys.stdin if len(l.split()) > 1}))')
+    python3 -I -c 'import json, sys; print(json.dumps({l.split()[1]: int(l.split()[0]) for l in sys.stdin if len(l.split()) > 1}))' || true)
   bytes=$(tshark -r "$1" -Y "udp.srcport == $SERVER_PORT" -T fields -e frame.time_epoch -e udp.length 2>/dev/null | python3 -I -c 'import collections, json, sys
 s = collections.Counter()
 for l in sys.stdin:
     t, n = l.split()
     s[int(float(t))] += int(n)
-print(json.dumps(sorted(s.items())))')
+print(json.dumps(sorted(s.items())))' || true)
   printf '{"alpn": %s, "server_udp_bytes_by_s": %s}' "${alpn:-null}" "${bytes:-null}"
 }
 
@@ -72,14 +72,15 @@ visit() {
   [[ $name == rubbish ]] && secs=150
   adb shell pm clear "$PKG" > /dev/null
   adb logcat -b crash -c
-  sudo tshark -q -i any -f "udp port $SERVER_PORT" -w "$OUT/visit.pcap" 2> /dev/null &
-  local cap=$!
-  sleep 2
+  sudo sh -c 'tshark -q -i any -f "udp port $1" -w "$2/visit.pcap" > "$2/tshark.log" 2>&1 & echo $! > "$2/tshark.pid"' - "$SERVER_PORT" "$OUT"
+  sleep 3
   adb shell "am start -W -S -n $PKG/.MainActivity --es visit $name --es link $link ${extra[*]}" > /dev/null
-  pid=$(adb shell pidof "$PKG" | tr -d '\r')
+  pid=$(adb shell pidof "$PKG" | tr -d '\r' || true)
   result=$(wait_for "$name" "$secs")
   sleep 1
-  sudo kill -INT $cap; wait $cap 2> /dev/null || true; sudo chmod a+r "$OUT/visit.pcap"
+  sudo kill -INT "$(cat "$OUT/tshark.pid")" || cat "$OUT/tshark.log"
+  timeout 30 bash -c "while sudo kill -0 $(cat "$OUT/tshark.pid") 2> /dev/null; do sleep 0.5; done" || true
+  sudo chmod a+r "$OUT/visit.pcap" || true
   crash=$(adb logcat -b crash -d | grep -c "$PKG" || true)
   printf '{"webview": "%s", "label": "%s", "arm": "%s", "visit": "%s", "drop": "%s", "pid_start": "%s", "pid_end": "%s", "crash_lines": %s, "wire": %s, "relay_log": %s, "result": %s}\n' \
     "$WEBVIEW $webview" "$label" "$arm" "$name" "$drop" "$pid" "$(adb shell pidof "$PKG" | tr -d '\r')" "$crash" "$(wire "$OUT/visit.pcap")" \

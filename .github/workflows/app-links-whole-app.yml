@@ -184,5 +184,6 @@ jobs:
             out/*.txt
             out/*.sha256
             out/app/*.jsonl
-            out/app/server.log
+            out/app/server.*
+            out/app/tshark.log
             out/emulator.log
