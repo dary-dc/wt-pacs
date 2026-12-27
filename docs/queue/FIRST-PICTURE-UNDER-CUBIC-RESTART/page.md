@@ -35,9 +35,10 @@ of `bbr`: it is 58 ms *faster*. Not refuted: `iw240k` gains the first picture an
 **Not measured here**, and where a 240 000 B flight could cost: the pause and restart cells (`cubic-restart` restarts from the initial window
 after a silence, so a 15 s idle would also send 240 000 B at once); a link whose queue is shallower than 240 000 B (this relay's holds 1.29 MB), where
 the first flight could lose packets; a phone. *Corrected 2026-12-27 by FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE (its `page.md`), read from the source:*
-`cubic-restart` restarts only on a loss that closes a silence, never on an idle spell (`server/src/transport/restart.rs` `on_sent`); and this
-relay's queue was 50 packets (72.5 KB, `link_impair.py`'s `--queue-pkts` default binds before `--queue-ms`), not 1.29 MB: the 240 000 B flight
-already ran behind a queue a third its size. Both cells and queues of 10 and 32 packets were then run: no loss. **Limits**: one 4-core cloud container, headless Chromium, software WebGL, a userspace relay on loopback;
+`cubic-restart` restarts only on a loss that closes a silence, never on an idle spell (`server/src/transport/restart.rs` `on_sent`); ~~and this
+relay's queue was 50 packets, not 1.29 MB~~ (*retracted 2026-12-27, FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-FIX*: `link_impair.py` then dropped
+`--queue-pkts` beside `--queue-ms`, so this page's 1.29 MB was right). Both cells were then run behind 1.29 MB, and queues of 10 and 32 packets
+behind 10 and 32 indeed (that page's §Behind 10 and 32 packets): `iw240k` loses in none; behind 10 packets no `cubic-restart` arm fills in 60 s. **Limits**: one 4-core cloud container, headless Chromium, software WebGL, a userspace relay on loopback;
 one synthetic series of 0.97 MB a frame; times compared only between these interleaved arms, never given as a phone's.
 
 ## For the owner, in plain words

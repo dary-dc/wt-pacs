@@ -59,6 +59,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | RELAY-BYTES-BALANCE-REVIEW | 12-27 04:00 | RELAY-BYTES-BALANCE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-FIX (appended by FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-REVIEW, 12-27: the 10- and 32-packet queues never ran; `link_impair.py` zeroes `--queue-pkts` beside `--queue-ms`) | 12-27 04:20 | — | on `claude/first-flight-pause-short-queue` (PR 1054): the relay refuses the two together, `run.mjs` passes one; q10 and q32 rerun by the protocol as written; the pages corrected in place | 12-29 20:00 |
 | FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-FIX-REVIEW | 12-27 04:20 | FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-FIX done | blind, §Reviews; the numbers recomputed from the new rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
+| SHORT-QUEUE-FILL-CAUSE (appended by FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-FIX, 12-27: behind a 10-packet queue no `cubic-restart` arm fills in 60 s, ~4 of 103 Mbit/s; `bbr` fills in 5.8 s) | 12-27 05:30 | — | the cause read and shown on one visit; the smallest fix in `server/src/transport/` or the reason none is owed; `claude/short-queue-fill-cause` from `claude/release-v0`; its page; not merged | 12-29 20:00 |
+| SHORT-QUEUE-FILL-CAUSE-REVIEW | 12-27 05:30 | SHORT-QUEUE-FILL-CAUSE done | blind, §Reviews; the cause reproduced on one visit; a fix timed interleaved against its parent; not merged | 12-29 23:00 |
 | ACCEPT-LIST-TEST-UNDER-LOAD-REVIEW | 12-27 03:00 | ACCEPT-LIST-TEST-UNDER-LOAD done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | RELEASE-GATHER-15-REVIEW | 12-27 03:00 | RELEASE-GATHER-15 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | DEPLOY-REHEARSAL-IN-A-VM (the remote coordinator, 12-26: DEPLOY-LAB-HOST is blocked on root; a virtual machine on a runner has it, and can be rebooted) | 12-27 00:00 | DEPLOY-BY-HAND-PROOF done | `docs/queue/DEPLOY-REHEARSAL-IN-A-VM/page.md`; the job on `claude/deploy-rehearsal-vm` from `claude/deploy-by-hand-proof` | 12-28 12:00 |
@@ -1927,6 +1929,17 @@ Not PR 959, not CHANGE-DURING-RESUME-DIAL, nothing of the list. Nothing is pushe
 ### FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-FIX-REVIEW
 
 *Plan.* Blind: the relay's check seen failing on its mutant; each new row's queue read off the relay's own overflow counts (they must differ by depth); medians and pair counts recomputed; the in-place corrections read; the verdict against the protocol's rule.
+
+### SHORT-QUEUE-FILL-CAUSE (appended by FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-FIX, 2026-12-27)
+
+*Found* (**measured**, `docs/queue/FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE/page.md` §Behind 10 and 32 packets; rows `lab/release-whole/rows/first-flight-q10-pkts.jsonl` on `claude/first-flight-pause-short-queue` `f57ec04a7`): behind `link_impair.py --queue-pkts 10` on the cellular link (103/19 Mbit/s, 46 ms), every `cubic-restart` visit, the shipped 12 000 B default included, shows 28 to 60 of 64 frames in 60 s, ~4 Mbit/s, with ~100 packets overflowed in ~23 000 (0.45 %); behind 32 packets the same arms fill in ~6.5 s; `bbr` fills behind 10 in 5.8 s while overflowing ~2 packets a packet delivered. *Derived*: Mathis's bound at 0.45 % and 46 ms is ≈ 4.6 Mbit/s, so the loss rate alone accounts for the rate; why loss is that frequent behind 10 packets is not read.
+*Question, one:* what makes `cubic-restart` lose a packet every ~230 behind a 10-packet queue: bursts larger than the queue (quinn's pacing bursts, 10 to 256 packets, `connection/pacing.rs`), the relay's queue in packets against 1 452 B datagrams, or the controller (a rebuild to the initial window on each loss, `restart.rs` `on_congestion_event`)? *Leads to:* the bursts: the smallest change that keeps a burst within a short queue, timed interleaved against its parent at 10, 32 and 1.29 MB; the controller: the fix in `restart.rs` with its test mutated; the relay: fix `lab/`, note in place on the pages that quoted it; a 10-packet queue on a 103 Mbit/s path is outside what readers meet (sourced): say so, nothing to fix.
+*Plan, simplest first.* (1) Read pacing and the controller's window through one visit (`--drop-log`, quinn's path stats or a lab-only log line: window, bursts, each loss's time); (2) plain `cubic` beside `cubic-restart` behind 10 packets, 3 rounds, interleaved; (3) the smallest fix by the outcome above, its test mutated; no new flag. Sources for real cellular queue depths, quoted.
+*Limits:* one container, a userspace relay, one flow; container times only between interleaved arms.
+
+### SHORT-QUEUE-FILL-CAUSE-REVIEW
+
+*Plan.* Blind: the cause reproduced on one visit; any fix's test seen failing on its mutant and timed interleaved against its parent on the cells it could move; the sources read.
 
 ### ACCEPT-LIST-TEST-UNDER-LOAD (the remote coordinator, 2026-12-27)
 

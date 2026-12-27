@@ -52,3 +52,8 @@ shown, or an error shown is a loss on one occurrence.
 **Limits, stated in advance.** One 4-core cloud container, headless Chromium, software WebGL, loopback below a userspace relay
 (`docs/rig-limits.md` §3); one synthetic series; no phone, no real path, no other flow on the link; container times quoted only between
 these interleaved arms, never as a phone's.
+
+*Corrected 2026-12-27, FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-FIX* (the protocol otherwise unchanged): §Tool's "binds before `--queue-ms 100`" was
+wrong: `link_impair.py` then set the packet limit to 0 beside `--queue-ms`, so runs 2 and 3 first ran behind 1.29 MB. The relay now refuses the
+pair and `run.mjs` passes one (`claude/first-flight-pause-short-queue` `4a6a732ce`); runs 2 and 3 were made again as written, to
+`rows/first-flight-q{10,32}-pkts.jsonl`.
