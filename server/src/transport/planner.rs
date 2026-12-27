@@ -197,7 +197,7 @@ impl Planner {
             if self.open.contains(from) || self.open.delivered(from) {
                 continue;
             }
-            let names = self.walk.iter().flat_map(|&[a, b]| range(a, b)).filter(|&f| !self.open.contains(f)).take(ASKS_AHEAD - 1).collect();
+            let names = self.walk.iter().flat_map(|&[a, b]| range(a, b)).filter(|&f| !self.open.contains(f) && !self.open.delivered(f)).take(ASKS_AHEAD - 1).collect();
             return Some(Step::Serve { frame: from, next: Next::Walk { names, want: self.wants, place } });
         }
     }
@@ -261,8 +261,8 @@ mod tests {
     }
 
     /// Each walked frame carries its list's number and its place in that list's order, a frame passed over keeping its
-    /// place, so a later list ranks above an earlier one. Mutants: the place not reset at a list; a passed-over frame
-    /// not counted.
+    /// place, so a later list ranks above an earlier one; a frame the walk will pass over is not read ahead. Mutants:
+    /// the place not reset at a list; a passed-over frame not counted; a delivered frame named ahead.
     #[test]
     fn a_walked_frame_carries_its_lists_number_and_its_place_in_it() {
         let open = OpenFrames::default();
@@ -271,7 +271,9 @@ mod tests {
         assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, next: walk(&[1, 2, 3], 1, 0) });
         assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 1, next: walk(&[2, 3], 1, 1) });
         open.start(7);
-        plan.push(Command::Want(vec![[7, 8]]));
+        open.start(9);
+        open.deliver(9, Duration::from_secs(60));
+        plan.push(Command::Want(vec![[7, 9]]));
         assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 8, next: walk(&[], 2, 1) });
     }
 
