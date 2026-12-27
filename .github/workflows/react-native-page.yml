@@ -111,11 +111,12 @@ jobs:
           ls -l "$APP/core/android/rust/x86_64" "$APP/core/android/native/x86_64"
       - name: The app's JavaScript and the native object's bindings
         run: cd "$APP" && npm ci --no-audit --no-fund && (cd core && ../node_modules/.bin/nitrogen > /dev/null)
-      - name: C1, the client/ files the bundle holds, then its mutant
+      - name: C1, the client/ files the bundle holds, then its two mutants
         run: |
           mkdir -p out
           "$APP/unchanged.sh" "$RELEASE" | tee out/unchanged.jsonl
           MUTATE=1 "$APP/unchanged.sh" "$RELEASE" | tee -a out/unchanged.jsonl
+          MUTATE=rewrite "$APP/unchanged.sh" "$RELEASE" | tee -a out/unchanged.jsonl
       - name: Gradle
         run: |
           curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"

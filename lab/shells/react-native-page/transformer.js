@@ -25,3 +25,4 @@ module.exports.transform = (args) => {
   const src = args.filename.endsWith(".wgsl") ? `module.exports = ${JSON.stringify(args.src)};` : rewrite(args.filename, args.src);
   return upstream.transform({ ...args, src });
 };
+module.exports.REWRITES = REWRITES;

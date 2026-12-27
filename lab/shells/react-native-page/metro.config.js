@@ -1,4 +1,4 @@
-// The page's modules are taken from the repository by path; the only module swapped is the painter.
+// The page's modules are taken from the repository by path; two are swapped: the painter, and the decoders' glue for a stand-in.
 const path = require("path");
 const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
 const { getBundleModeMetroConfig } = require("react-native-worklets/bundleMode");
@@ -23,3 +23,5 @@ const config = {
 };
 
 module.exports = getBundleModeMetroConfig(mergeConfig(getDefaultConfig(__dirname), config));
+// Not enumerable, so Metro's validation of its options does not see it; unchanged.sh reads it.
+Object.defineProperty(module.exports, "SWAPPED", { value: SWAPPED });

@@ -30,7 +30,7 @@ wait_for() {
 }
 
 # C2: quinn's socket is unconnected, so no far end is listed: the UDP sockets of PID's uid, each held by PID or not
-# (by its inode under /proc/PID/fd), and the bytes that uid received, from the system's own count.
+# (by its inode under /proc/PID/fd); the bytes are received()'s, read before the launch and at the hold.
 sockets() {
   local pid=$1 who=$2 uid inodes
   uid=$(adb shell stat -c %u "/proc/$pid" | tr -d '\r')
@@ -40,18 +40,40 @@ sockets() {
   echo "{\"who\":\"$who\",\"pid\":$pid,\"uid\":$uid}"
 }
 
+# The bytes UID has received by the system's own count, its untagged rows summed over sets and buckets, as one JSON row;
+# polled and read again until its history is listed, else "unread"; listed counts every uid's untagged rows.
+received() {
+  local uid=$1 at=$2 tries=$3 dump row
+  for _ in $(seq "$tries"); do
+    adb shell dumpsys netstats --poll >/dev/null 2>&1 || true
+    dump=$(adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r')
+    row=$(awk -v uid="$uid" '
+      / ident=.* tag=0x0$/ { listed++; mine = index($0, " uid=" uid " set=") > 0; next }
+      / ident=/ { mine = 0; next }
+      mine && match($0, / rb=[0-9]+/) { rb += substr($0, RSTART + 4, RLENGTH - 4); rows++ }
+      END { printf "%s %d %d", rows ? rb : "unread", rows, listed }' <<<"$dump")
+    read -r rb rows listed <<<"$row"
+    [[ $rb == unread ]] || break
+    sleep 3
+  done
+  grep -E " uid=$uid set=.* tag=0x0$" -A3 <<<"$dump" >"$dir/netstats-$at.txt" || true
+  [[ $rb == unread ]] && rb='"unread"'
+  echo "{\"at\":\"$at\",\"uid\":$uid,\"rb\":$rb,\"rows\":$rows,\"listed\":$listed}"
+}
+
 round() {
-  local round=$1 dir="$OUT/$1" pid
+  local round=$1 dir="$OUT/$1" pid uid
   mkdir -p "$dir"
   adb shell am force-stop "$PKG"
   adb shell pm clear "$PKG" >/dev/null
+  uid=$(adb shell pm list packages -U "$PKG" | tr -d '\r' | grep -oE 'uid:[0-9]+' | cut -d: -f2)
+  received "$uid" before 10 >"$dir/received.jsonl"
   adb shell "am start -W -n $PKG/.MainActivity" >/dev/null
   if wait_for hold.json 600; then
     pid=$(adb shell pidof "$PKG" | tr -d '\r')
     { sockets "$pid" app; sockets "$(adb shell pidof zygote64 | tr -d '\r' | awk '{print $1}')" mutant-zygote; } >"$dir/sockets.jsonl"
     adb shell "cat /proc/$pid/status" | grep -E '^(Name|Uid|Threads):' >"$dir/process.txt"
-    adb shell dumpsys netstats --poll >/dev/null 2>&1 || true
-    adb shell dumpsys netstats detail | grep -E "uid=$(adb shell stat -c %u "/proc/$pid" | tr -d '\r')( |$)" -A4 >"$dir/netstats.txt" || true
+    received "$uid" hold 20 >>"$dir/received.jsonl"
   else
     echo "no hold.json within 600 s" >>"$dir/timeout.txt"
   fi
