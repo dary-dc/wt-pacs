@@ -113,7 +113,7 @@ interleaved on that runner; none is a phone's time.
 
 | visit | 3 rounds | what shows it |
 | --- | --- | --- |
-| fill (the page's check) | 56 of 56 exact, 3 of 3 | the check's `received` and `exact`; the relay's log's last 40 lines (all `run.sh` keeps) hold no `no QUIC answer`; no session's `opened` line is among them, so QUIC rests on that absence |
+| fill (the page's check) | 56 of 56 exact, 3 of 3; **the paint read back one level off its CPU reference, 36 of 36 read-backs in these rows** (`worst` 1 in the rows, not reported here until 2026-12-27: §Why the paint is one level off) | the check's `received` and `exact`; the relay's log's last 40 lines (all `run.sh` keeps) hold no `no QUIC answer`; no session's `opened` line is among them, so QUIC rests on that absence |
 | on demand (the check's on-demand steps) | 3 of 3 asked, 3 exact, 3 of 3 | the same |
 | doors, from `adb shell` (uid 2000) while the page is open | **403** at both doors, 3 of 3: the page and the transport file with no cookie or a wrong one, the relay's upgrade with no key or a wrong one | the app's two listening ports found by its uid (10216) in `/proc/net/tcp`; the page itself loaded and filled, so the web view sent the cookie on the load, the module imports, the workers and the fetches |
 | UDP dropped, on demand | exact, 3 of 3; the relay's log: `no QUIC answer in 1s`, then the server's WebSocket | |
@@ -208,6 +208,47 @@ page's state is true and no ask is sent into a dead connection; it does not shor
 dial and a first frame on a fresh connection, about 1.5 s here, with either relay. What would shorten it is a
 connection ready before the ask (dialled at the return, or kept alive in the background); both are a fix of their own
 and a phone's measurement, not this one's.
+
+## Why the paint is one level off (measured, runs 52053596982 and 52056130390, 2026-12-27)
+
+*Decides* whether a reader on Android sees the grey levels the decoder made, and whether the viewer's exactness claim
+holds there. Found by a review (*measured*): every Android read-back of the viewer's fill, in this page's counted rows
+and in two other trials, has `worst` 1 against `lab/viewer/check-view.js`'s CPU reference; the iOS simulator's WebKit
+0 of 64. Three causes were open (*theory*, simplest first): (a) the emulator's GL rounds the window pass's float-to-byte
+write; (b) a value at .5 that a GPU may round either way; (c) WebView's compositor touching the canvas.
+
+*How.* A probe page, `lab/paint-level/probe.js`, opened as a fourth visit of the plain shell (`paint`), interleaved with
+the fill in a seeded order (3 and 3), workflow `android-paint-level`: the painter suite's 74 cells of
+`client/paint/cells.mjs` through the painter, then each pass alone on its own context: (1) every byte b written as
+b / 255 to an RGBA8 texture and to the canvas; (2) a texture of known bytes, uploaded, sampled at 1:1 by the place pass's
+own shader, `LINEAR` and `NEAREST`, at four geometries; (3) the paint module itself on a 12-bit frame of the demo
+series' size. The fill's read-backs now list their first differing pixels. Same emulator, image and WebView as above;
+renderer "Android Emulator OpenGL ES Translator (Google SwiftShader)", DPR 2.625, canvas 1082 × 2273 device pixels.
+
+| what | run 52056130390 (each paint visit the same) | reads |
+| --- | --- | --- |
+| the fill's read-backs | 4 of 4 `worst` 1, 33 to 3015 channel values differ; every listed one is the reference less 1 | the defect, reproduced |
+| (1) b / 255 written, texture and canvas | 0 of 256 wrong, both | not (a) |
+| the suite's cells at whole device pixels | 0 differ but the four `pan` cells (`worst` 1): their pan, 3 CSS px, is 7.875 device px at this DPR, not whole; local headless Chromium at DPR 2.625 gives the same four | the cells' frames, 80 × 48 at most, are too small to show it |
+| (2) place, 64 × 64 texture: alone, inside a larger target, over its left edge | 0 wrong, `LINEAR` and `NEAREST` | |
+| (2) place, 1142 × 1785 texture at −30, 244 in 1082 × 2273, the fill's geometry | **`LINEAR` 172 254 of 1 931 370 wrong by one; `NEAREST` 0** | the place pass's bilinear filter |
+| (3) the paint module, 12-bit noise of that size, at 1:1 | `worst` 6, 2 292 756 of 9 837 544 values, as many up as down; every listed pixel samples its source at a texel's centre (.5, .5) | the same, larger where neighbours differ more |
+
+*Verdict (measured, this emulator).* Not (a), (b) or (c): at 1:1 every device pixel's centre falls on a texel's centre,
+where bilinear filtering must return the texel itself, and this GL returns a blend with a neighbour once the texture is
+large: the texture coordinate it filters at is not exactly the centre. The window pass is exact; `NEAREST` is exact.
+*Theory* (not isolated here): a coordinate carried at about 16 bits across the texture, 1142 / 65 536 ≈ 0.017 texel,
+which is the size of blend that shifts a level where neighbours differ by 30 or more; whether texture size or target
+size sets it was not separated. *Not measured:* any phone's GPU; local headless Chromium (SwiftShader through Vulkan)
+is exact at the same geometry, and the iOS simulator is exact.
+
+*Action.* The place pass depends on the GPU's filtering precision where the contract (`client/paint/README.md`) and
+the reference compute bilinear in exact arithmetic. The fix row ANDROID-PAINT-PLACE-FIX (`docs/queue-measure-2026-12-22.md`)
+takes the filter out of the GPU's hands: the place pass fetches the four texels with `texelFetch` and weighs them by the
+reference's own formula from `gl_FragCoord`, so 1:1 is exact on any GPU, with its mutant and the 12 fill visits at
+`worst` 0. Misses: one of the three `paint` visits of run 52056130390 timed out before its page loaded; run 52053596982's
+three probe visits (before the geometry was added) agree with the rest. Raw rows: `lab/page-whole/rows/paint-52053596982/`,
+`lab/page-whole/rows/paint-52056130390/`.
 
 ## Verdict, with its scope
 
