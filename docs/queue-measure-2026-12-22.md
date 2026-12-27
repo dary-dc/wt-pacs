@@ -65,6 +65,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | CHOSEN-QUIC-RAW-TRIAL-FIX (appended by CHOSEN-QUIC-RAW-TRIAL-REVIEW, 12-27: B1 the iOS arm not run on iOS 26's `NetworkConnection` QUIC API; m1, m2) | 12-27 00:45 | CHOSEN-QUIC-RAW-TRIAL-REVIEW done | `claude/chosen-quic-raw`, pulled first; PR 1018 updated; the protocol amended before the run; macOS runner, behaviour only; not merged | 12-29 18:00 |
 | CHOSEN-QUIC-RAW-TRIAL-FIX-REVIEW (appended by CHOSEN-QUIC-RAW-TRIAL-REVIEW, 12-27) | 12-27 00:45 | CHOSEN-QUIC-RAW-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CUBIC-ON-A-DEEP-QUEUE-REVIEW | 12-27 00:15 | CUBIC-ON-A-DEEP-QUEUE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| CUBIC-ON-A-DEEP-QUEUE-FIX (appended by CUBIC-ON-A-DEEP-QUEUE-REVIEW, 12-27: B1 the let-go rule trips on the reader's own queue; M1 quinn's Cubic `t` runs while capped) | 12-27 01:00 | CUBIC-ON-A-DEEP-QUEUE-REVIEW done | `claude/cubic-on-a-deep-queue`, pulled first; the page and design.md's line corrected in place; PR 1019 updated; theory, nothing run | 12-28 12:00 |
+| CUBIC-ON-A-DEEP-QUEUE-FIX-REVIEW (appended by CUBIC-ON-A-DEEP-QUEUE-REVIEW, 12-27) | 12-27 01:00 | CUBIC-ON-A-DEEP-QUEUE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | REACT-NATIVE-SHELL-TRIAL-REVIEW | 12-27 00:00 | REACT-NATIVE-SHELL-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | CAPACITOR-SHELL-REVIEW | 12-27 00:00 | CAPACITOR-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | HOW-THE-APP-IS-STACKED-FIX (appended by HOW-THE-APP-IS-STACKED-REVIEW, 12-26: B1 three names collide, B2 class (a)'s process; M1 stale citations, M2 terms) | 12-27 00:00 | — | `claude/how-the-app-is-stacked`, a commit on PR 1016; read, not run | 12-28 20:00 |
@@ -103,7 +105,7 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | LIST-UNDER-CUBIC (the coordinating session, 12-26: the list's deciding cells, in the product, under the controller the release takes) | 12-26 18:55 | LIST-IN-THE-PRODUCT-BRANCH done | `claude/list-under-cubic` from `claude/list-in-the-product`: lab code and rows only; a draft PR into it | 12-28 12:00 |
 | RELEASE-NEXT-WHOLE-REVIEW | 12-27 00:15 | RELEASE-NEXT-WHOLE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | CUBIC-ON-A-DEEP-QUEUE (the coordinating session, 12-26: the main cost of the release's next controller, on the link a phone has most) | 12-26 18:30 | — | `docs/transport/cubic-on-a-deep-queue.md` on `claude/cubic-on-a-deep-queue` from `claude/release-gather-13`, a draft PR into it; theory, nothing run | 12-28 12:00 |
-| CUBIC-QUEUE-CAP-PROTOCOL (appended by CUBIC-ON-A-DEEP-QUEUE, 12-26: its one candidate's trial, pre-registered by a session that builds nothing) | 12-27 00:15 | CUBIC-ON-A-DEEP-QUEUE-REVIEW done | `docs/transport/evidence/cubic-queue-cap.md` §Protocol on `claude/cubic-queue-cap` from the reviewed page's branch, pushed before any build; a draft PR into the branch the review names | 12-29 12:00 |
+| CUBIC-QUEUE-CAP-PROTOCOL (appended by CUBIC-ON-A-DEEP-QUEUE, 12-26: its one candidate's trial, pre-registered by a session that builds nothing) | 12-27 00:15 | CUBIC-ON-A-DEEP-QUEUE-FIX-REVIEW done (moved by CUBIC-ON-A-DEEP-QUEUE-REVIEW, 12-27: B1 changes the candidate) | `docs/transport/evidence/cubic-queue-cap.md` §Protocol on `claude/cubic-queue-cap` from the reviewed page's branch, pushed before any build; a draft PR into the branch the review names | 12-29 12:00 |
 | CUBIC-QUEUE-CAP-BUILD | 12-27 00:15 | CUBIC-QUEUE-CAP-PROTOCOL done | the capped controller as a `lab-levers` arm on `claude/cubic-queue-cap`, each test mutated; nothing timed | 12-29 18:00 |
 | CUBIC-QUEUE-CAP-RUN | 12-27 00:15 | CUBIC-QUEUE-CAP-BUILD done | the protocol run as written on the relay (no lab host, no phone), raw rows committed, its review appended | 12-29 23:00 |
 | DEFECT-HUNT-SERVER-2 (the coordinating session, 12-26: what changed in the server, ingest and deploy since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-SERVER-2/page.md` on the ledger; failing tests on `claude/defect-hunt-server-2` from `claude/release-gather-13` | 12-28 12:00 |
@@ -1923,6 +1925,26 @@ merge: branch, commit" or fix rows.
 *Question, one:* what is the smallest change that keeps that queue short under `cubic-restart`, and costs a fill nothing? Theory and sources only. *Leads to:* one candidate with its predictions and the row that tries it in the lab; or none, with the reason, and the owner takes the controller knowing the cost.
 *Plan.* First `docs/queue/CONTROLLER-DECISION/page.md` §5, `links-and-needs.md` and `write-ahead.md`: what they already answer is cited, not worked again. Then each place where the queue can be held short, simplest first: at our server's window (a ceiling from the least round trip and the delivery rate, as BBR bounds its flight, on quinn's public trait); in the page or the native client (a receive window sized by the measured rate, as the 2012 IMC study of cellular bufferbloat did in the phone; what a browser's page can and cannot set); in the asks (fewer bytes owed at once); in the network (L4S and queue management in 5G, what operators run, sourced).
 For each: the jump and the fill on the cellular p50 and p90, Wi-Fi, a wired link, and on what refutes it (a radio whose rate rises tenfold in a second, a least round trip that is stale after a handover, an idle session); lines of code; what it does when its reading is wrong. No fixed cap on a session's rate or bytes: the owner refuses server caps, and a ceiling that follows the link must be shown to be another thing. Official sources quoted verbatim. Ends with the plain-prose explanation for the owner.
+
+### CUBIC-ON-A-DEEP-QUEUE-FIX (appended by CUBIC-ON-A-DEEP-QUEUE-REVIEW, 2026-12-27)
+
+*Found:* `docs/queue/CUBIC-ON-A-DEEP-QUEUE-REVIEW/findings.md` B1: under the cap the smoothed RTT is *g · least · r̂/r*,
+at or above the let-go threshold *g × least* on the reader's own queue (Little's law; a round model lets go at 2–2.5 s
+with any noise), so the 914 → 215 ms holds only at a transfer's start; no smoothed-RTT test tells our queue from a
+neighbour's. M1: quinn's Cubic keeps `t` running while app-limited. *Plan, simplest first:* (1) a let-go signal that
+changes our own window to see whose queue it is (a drain round as BBR's ProbeRTT: in flight to about one BDP or 4
+packets for one round every few seconds; the RTT falls near the least: ours, hold; it does not: let go, or take the new
+least), its cost in fill derived per link of §1's table; (2) if no such signal costs the fill less than its noise,
+the page ends with no candidate and that reason, and CUBIC-QUEUE-CAP-PROTOCOL, -BUILD, -RUN are marked retired. Either
+way: §1's rule, the derivation of the cells over a whole fill (not its first seconds), §5's predictions (a refuted
+prediction 1 no longer read as "the queue is elsewhere"), the owner's §6 and design.md's one line corrected in place,
+the review's round model rerun against the new rule; M1 and m1–m5 handled. Theory only; ends with the plain-prose
+explanation for the owner.
+
+### CUBIC-ON-A-DEEP-QUEUE-FIX-REVIEW (appended by CUBIC-ON-A-DEEP-QUEUE-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1 and M1 closed as the findings ask (the new signal's own steady state recomputed against its
+threshold, the round model rerun), m1–m5 handled, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### CUBIC-QUEUE-CAP-PROTOCOL (appended by CUBIC-ON-A-DEEP-QUEUE, 2026-12-26)
 

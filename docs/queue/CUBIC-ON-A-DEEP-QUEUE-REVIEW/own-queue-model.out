@@ -1,0 +1,4 @@
+rate noise ±0%, RTT jitter 0–0 ms: [(None, 52), (None, 52), (None, 52)]
+rate noise ±5%, RTT jitter 0–0 ms: [(45, 133), (48, 133), (46, 133)]
+rate noise ±0%, RTT jitter 0–5 ms: [(48, 136), (46, 135), (47, 136)]
+rate noise ±10%, RTT jitter 0–8 ms: [(42, 139), (42, 137), (41, 138)]
