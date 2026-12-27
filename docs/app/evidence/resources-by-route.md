@@ -8,7 +8,7 @@ What is not known is said.
 
 ## In plain words
 
-On the emulator, the app that keeps our page, with its QUIC outside the phone (below), used about twice the memory of the Compose app. **Both held the same frames**:
+On the emulator, the app that keeps our page, with its QUIC outside the phone (below), used about twice the memory of the Compose app (*since 2026-12-27*: with our QUIC inside the app, on one S23, a third more: [`../README.md`](../README.md) §Results). **Both held the same frames**:
 the whole series, 218 MiB. The gap is the web engine. Its second process holds about 270 MiB besides the frames at the
 peak of the fill, and about half of that is gone once the fill ends. Three WebAssembly decoders keep their memory for
 good, where Compose has one native decoder. Copies wait in memory to be written to the cache. And the engine has a base
@@ -160,9 +160,13 @@ start, its six JavaScript engines, the digests, the link's chunks. The provider'
 ## 4. The emulator's 1.98 × and 1.73 ×, by parts, and what a phone changes
 
 These are K's, the page with a Kotlin WebSocket and its QUIC on the runner (D2), not the page kept over our transport
-in the app: that adds the second row of the table below (*corrected 2026-12-26*).
+in the app: that adds the second row of the table below (*corrected 2026-12-26*). *Since 2026-12-27*, the page kept
+over our transport on one S23: 1.33 × Compose at peak, 1.83 × its processor ([`../README.md`](../README.md) §Results).
 
-**1.98 × at peak** = (frames 217.7 + K's non-frame 410.2) ÷ (frames 217.7 + C's non-frame 100.2). K's 410.2 is the
+The by-parts arithmetic below is the raw reading; recomputed 2026-12-25 with other apps' processes out the ratios are 1.90 × at peak and 1.49 × after
+([`client-cost-emulated.md`](client-cost-emulated.md) §Recomputed).
+
+**1.98 × at peak** (raw) = (frames 217.7 + K's non-frame 410.2) ÷ (frames 217.7 + C's non-frame 100.2). K's 410.2 is the
 median of the sums less the frames; the medians per process, the renderer's 271.3, the provider's 23.8 and the app's
 110.3, sum to 405.4. Of the renderer's 271.3, 131.6 is the fill's transient (the cache's ≤ 64.7, the ring's ≤ 9.6,
 ≥ ~57 not known by part), ≤ 48 is heaps, ~13 is workers and ≥ ~79 is the engine at rest (§1). **1.56 × after** is the
