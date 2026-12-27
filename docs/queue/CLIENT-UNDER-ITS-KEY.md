@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 19:54 UTC
-heartbeat: 2026-12-27 19:54 UTC
+heartbeat: 2026-12-27 19:58 UTC
 by: YiURehjM
-outputs: (none yet)
+outputs: claude/client-under-its-key 2a0e8f7f2
 
 ## Plan
 
@@ -15,6 +15,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-27 19:58 UTC: 2a0e8f7f2: relative names, client-key.sh (build-time page rewrite + nginx include), equivalence and web-files checks. Next: run check_equivalence --local with the scratch nginx, then the two-build test deploy/nginx/client-key.test.mjs.
 2026-12-27 19:54 UTC: claimed. Next: the brief.
 
 ## Result
