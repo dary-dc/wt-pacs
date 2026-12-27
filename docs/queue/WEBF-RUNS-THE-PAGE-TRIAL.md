@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 02:50 UTC
-heartbeat: 2026-12-27 03:02 UTC
+heartbeat: 2026-12-27 03:14 UTC
 by: oyuVeJTv
-outputs: claude/webf-runs-the-page 1b4f45108b, PR 1013
+outputs: claude/webf-runs-the-page 36cf82ad80, PR 1013
 
 ## Resume
 
+2026-12-27 03:14 UTC: Run 1 (52047931555) rows committed: over HTTP the viewer throws ReferenceError Worker at view.js:25 via viewer.js:59 on both; from assets its static imports fail. 36cf82ad80 pushed (probe after layout, page text, adb swipe, series list); run 52049234462 running; next: download it, write §6 in docs/app/evidence/webf-runs-the-page.md
 2026-12-27 03:02 UTC: 1b4f45108b pushed (compile fix); run 52047931555 webf-page running; next: read its jobs, download artifacts webf-page-ios/-android, write §6
 2026-12-27 02:57 UTC: 6d153b71d8 pushed: lab/shells/webf-page and .github/workflows/webf-page.yml on claude/webf-runs-the-page; next: read run webf-page (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/webf-runs-the-page), fix, then download artifacts and write §6 Results
 2026-12-27 02:51 UTC: Claimed 02:52; reading WebF 0.24.27's Dart API, then lab/shells/webf-page (Flutter app, probe page, run scripts) and .github/workflows/webf-page.yml on claude/webf-runs-the-page
