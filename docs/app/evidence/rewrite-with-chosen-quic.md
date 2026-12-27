@@ -27,15 +27,18 @@ library reaches the server unchanged only through WebTransport; one that gives o
    reaches us over `wt-pacs/1` (*read*).
 2. **One library documents a WebTransport client on both phones: `web-transport-ffi`** (moq-dev/web-transport, 0.4.0,
    2026-12-25): quinn under UniFFI, a Swift package for iOS 16 and a Kotlin package for Android `minSdk` 24, the
-   certificate pinned by its raw SHA-256 (L9). It is the only library documented on both phones that leaves our server unchanged. It exposes no
+   certificate pinned by its raw SHA-256 (L9). It is the only library documented on both phones that leaves our server unchanged. 0.4.0 exposes no
    socket choice, no move and no 0-RTT, and "Each session buffers at most 10 MB of stream data you have not read. The
    limit is not configurable" (L9). Its Maven package is one day old (0.4.0 of 2026-12-25, one version) and the Swift build is a tarball (*corrected 2026-12-27*: this said two months old, against the versions in §1).
 3. **Apple's Network framework stays the iPhone's zero-size choice, for raw QUIC only.** No WebTransport API is
    documented by Apple (the likely pages answer 404; Safari 26.4 "Added support for WebTransport." for the web only,
-   L11). Its QUIC options carry no congestion controller, no move and no 0-RTT; iOS 26 adds
+   L11). Its QUIC options carry no congestion controller and no 0-RTT; its QUIC moves by `.handover` on `NWParameters`,
+   Apple's sample "Enable connection migration on NWParameters for QUIC" (WWDC22 10078, L11; untried; *corrected 2026-12-27*:
+   this said no move); iOS 26 adds
    `QUIC.TLS.certificateValidator` for a custom check (L11).
 4. **Android's own stacks stay out of reach of our server.** Cronet and HttpEngine are HTTP only and expose no
-   WebTransport class (L4, *read* `api.txt`); Cronet "dropped its best-effort iOS implementation as of version M108"
+   WebTransport class (L4, *read* `api.txt`); HttpEngine's "0-RTT connection establishment between sessions" with its
+   disk cache (`addQuicHint`, L4) is for those HTTP requests, so not for our server; Cronet "dropped its best-effort iOS implementation as of version M108"
    (L4).
 5. **No toolkit but Swift and Kotlin has a binding of its own to any of these** (§2): Flutter, React Native and .NET
    reach a C library through `dart:ffi`, a C++ Turbo Module or P/Invoke, written by us; Dart packages over quinn exist
@@ -60,7 +63,7 @@ session, so a tag is not proof a release page was published.
 | picoquic | C · MIT · Private Octopus | date tags only, several a day | not documented | not documented | C |
 | quinn | Rust · MIT OR Apache-2.0 · quinn-rs | 0.11.12 09-14, 0.11.11 06-22, 0.11.9 2025-08-27 | not documented: "tested on Linux, macOS and Windows"; no iOS job | not documented in prose; CI tests on an Android emulator (*read*) | Rust; **no C API** ("potentially a C or C++ API") |
 | noq (quinn fork) | Rust · MIT OR Apache-2.0 · n0-computer | 1.7.0 12-09, 1.6.0 12-02, 1.5.0 11-19 | "Broad platform support, including Linux, Windows, macOS, android, iOS and wasm" | the same; CI Android build and emulator test (*read*) | Rust; no C API |
-| `web-transport-ffi` | Rust under UniFFI · MIT OR Apache-2.0 · moq-dev | 0.4.0 12-25, 0.3.0 11-23, 0.2.2 10-14 | "Requires Swift 5.9 or later and macOS 12 or iOS 16 or later" | "Android consumers need `minSdk` 24 or higher"; "The Android target is opt-in" at build | Swift, Kotlin (Python) |
+| `web-transport-ffi` | Rust under UniFFI · MIT OR Apache-2.0 · moq-dev | 0.4.1 12-27 (not read here), 0.4.0 12-25, 0.3.0 11-23, 0.2.2 10-14 | "Requires Swift 5.9 or later and macOS 12 or iOS 16 or later" | "Android consumers need `minSdk` 24 or higher"; "The Android target is opt-in" at build | Swift, Kotlin (Python) |
 | kwik (+ flupke) | Java · **LGPL** · one maintainer | 0.12.5 12-04, 0.12.4 11-30, 0.12.3 11-15 | not documented | a changelog line only ("signature algorithm on Android"); flupke: "a custom build is necessary" | Java |
 | Network.framework | the OS · Apple | with the OS | `NWProtocolQUIC` from iOS 15.0; `QUIC` struct iOS 26.0 | **no** (Apple only) | Swift, C (`nw_*`) |
 | swift-network-evolution | Swift · Apache-2.0 · Apple | 0.9.0 12-06, 0.8.0 11-18, 0.7.0 11-09 | "apps should use the Network.framework that comes with the operating system" | "Android API 23+"; "all types … marked as SPI and subject to change" | Swift (SPI) |
@@ -78,9 +81,9 @@ session, so a tag is not proof a release page was published.
 | LSQUIC | **server only**, off by default, a build option | the app owns sockets; client moves only to the server's preferred address | `sess_resume` | CUBIC, BBRv1 (default), BBRv3; fixed | BoringSSL; "If the function pointer is not set, no verification is performed" (`ea_verify_cert`) |
 | picoquic | **yes**, client and server, over its own HTTP/3 (h3zero); also the draft-02 setting `0x2b603742` | `picoquic_probe_new_path`; multipath | "enabled by default" | NewReno (default), CUBIC, BBR, Prague and more; **pluggable** | picotls; a root file or a callback, no system store; "fail open" without a root file |
 | quinn · noq | **no** (moq-dev's `web-transport-quinn` and `-noq` add it) | `Endpoint::rebind(UdpSocket)`, every connection at once; noq adds `open_path` from a chosen local IP | `into_0rtt` | quinn Bbr, Cubic, NewReno; noq Bbr3, Cubic, NewReno | rustls; a custom `ServerCertVerifier` |
-| `web-transport-ffi` | **yes**, client and server | **not exposed**: one shared socket per address family | **not exposed** | Default, CUBIC, BBR | OS trust store, or "The pin is the raw SHA-256 digest" |
+| `web-transport-ffi` 0.4.0 | **yes**, client and server | **not exposed**: one shared socket per address family | **not exposed** | Default, CUBIC, BBR | OS trust store, or "The pin is the raw SHA-256 digest" |
 | kwik (+ flupke) | flupke: draft-13, "still experimental" | `migrate(Duration)`: "a new UDP port on the same interface" | yes | NewReno, fixed window | its own TLS, "not security tested"; a `X509TrustManager` |
-| Network.framework | **no** API documented | none on the QUIC options; `multipathServiceType` not said to apply to QUIC; `betterPathUpdateHandler`: "try establishing a new connection"; `requiredInterfaceType` | `allowFastOpen` (not said to apply to QUIC) | not exposed | the OS; `sec_protocol_options_set_verify_block`, iOS 26 `certificateValidator` |
+| Network.framework | **no** API documented | none on the QUIC options; `.handover` on `NWParameters` for QUIC (WWDC22 10078, untried; *corrected 2026-12-27*: this said `multipathServiceType` not said to apply to QUIC); `betterPathUpdateHandler`: "try establishing a new connection"; `requiredInterfaceType` | `allowFastOpen` (not said to apply to QUIC) | not exposed | the OS; `sec_protocol_options_set_verify_block`, iOS 26 `certificateValidator` |
 | System.Net.Quic | no | MsQuic's default, not exposed | — | not exposed | `SslClientAuthenticationOptions` |
 
 **Size added:** documented by none (searched every README and docs folder). The one number read is Cronet's
@@ -183,7 +186,8 @@ Release rows are tags or registry versions (GitHub release pages refused). No li
   https://github.com/google/quiche/blob/211fce416c9fd61ffe79113e79d0c835e5465409/README.md
 * L4 Cronet at Chromium `6814d8080cc28c15c816e2c215f9d7551e56f276`: `components/cronet/README.md`,
   `components/cronet/android/api.txt`; Google Maven `org.chromium.net` group index and `cronet-bundled-500.1.0.pom`;
-  https://developer.android.com/reference/android/net/http/HttpEngine
+  https://developer.android.com/reference/android/net/http/HttpEngine; …/HttpEngine.Builder `addQuicHint`: "Note that
+  enableHttpCache ( HTTP_CACHE_DISK ) is needed to take advantage of 0-RTT connection establishment between sessions." (2026-12-27)
 * L5 LSQUIC at `1eea1d9745edc9d46ce40c916b27140385af0804`: `README.md` L44, L57, L170–182; `include/lsquic.h`
   L446–450, L518–523, L1512–1523; `src/liblsquic/lsquic_hcso_writer.c` L192–198. https://github.com/litespeedtech/lsquic/blob/1eea1d9745edc9d46ce40c916b27140385af0804/README.md
 * L6 ngtcp2 at `f5cfb3ca8885bb1fb89d5ade598df2c02f8e5d31`, nghttp3 at `3017646cd0023404dbdf2a2af5301d7c827c245f`:
@@ -203,7 +207,8 @@ Release rows are tags or registry versions (GitHub release pages refused). No li
   `core/src/main/java/tech/kwik/core/QuicClientConnection.java` L54–67) and flupke at
   `1c7872569ac6a9c4cc4d26c30226f4a9b21e40c1` (`readme.md`, `android/readme.md`).
 * L11 Apple: https://developer.apple.com/documentation/network/nwprotocolquic and `/options`,
-  `/network/quic/tls-swift.struct/certificatevalidator(_:)`, `/network/nwparameters/multipathservicetype-swift.enum/handover`,
+  `/network/quic/tls-swift.struct/certificatevalidator(_:)`, `/network/nwparameters/multipathservicetype-swift.enum/handover`, https://developer.apple.com/videos/play/wwdc2022/10078/ (code at 6:29,
+  "Enable connection migration on NWParameters for QUIC": `NWParameters.quic(alpn:)`, `multipathServiceType = .handover`),
   `/network/nwconnection/betterpathupdatehandler`, `/network/nwparameters/allowfastopen`,
   `/security/sec_protocol_options_set_verify_block(_:_:_:)`, `/safari-release-notes/safari-26_4-release-notes`;
   `network/nwprotocolwebtransport` and `foundation/urlsessionwebtransporttask` answered 404.

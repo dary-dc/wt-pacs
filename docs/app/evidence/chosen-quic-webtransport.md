@@ -17,7 +17,7 @@ our server's WebTransport unchanged and carries a series exact from an app holdi
 
 ## What is run
 
-* **The library, as published** (read): `web-transport-ffi` 0.4.0, tag `web-transport-ffi-v0.4.0` at
+* **The library, as published** (read): `web-transport-ffi` 0.4.0 (0.4.1 came out 2026-12-27, not read or run here), tag `web-transport-ffi-v0.4.0` at
   `a33cd830f4545c04b50dc7f23e583d4302622bfd`. iOS: the release's `web-transport-ffi-0.4.0-swift.tar.gz` (SHA-256
   `264b6a41d8603b99e5af425cb2272bc985a23928da9b40a570595d5700ce0293`), its generated Swift compiled with the app and its
   prebuilt simulator library linked. Android: Maven's `dev.moq:web-transport:0.4.0` (the AAR's SHA-256
