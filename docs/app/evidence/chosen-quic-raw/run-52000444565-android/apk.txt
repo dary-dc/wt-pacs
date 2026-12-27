@@ -1,0 +1,5 @@
+apk_bytes=24349516
+  2693464  1981-01-01 01:01   classes.dex
+      580  1981-01-01 01:01   classes2.dex
+    24220  1981-01-01 01:01   classes3.dex
+ 23412744  1981-01-01 01:01   lib/x86_64/libquicvisit.so

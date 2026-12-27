@@ -1,0 +1,1 @@
+{"failures":[],"sessions":[{"port":4433,"checked":1,"opened":false,"peer_cert_sha256":"2a16d6f5376d38d9460136e855344161271407aa03cdeb9678989514394354ac","state":"no answer in 30.0 s"}],"arm":"wrong-cert","events":[],"refusals":[],"frames":{}}

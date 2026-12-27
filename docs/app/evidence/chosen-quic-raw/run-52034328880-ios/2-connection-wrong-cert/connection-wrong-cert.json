@@ -1,0 +1,1 @@
+{"arm":"connection-wrong-cert","failures":[],"sessions":[{"opened":false,"checked":1,"port":4433,"peer_cert_sha256":"d9d55a09544551867ae9f3ea050715ea99212193565c5be5cc3d114fcee00585","state":"no answer in 30.0 s"}],"events":["inbound streams: "],"frames":{},"refusals":[]}

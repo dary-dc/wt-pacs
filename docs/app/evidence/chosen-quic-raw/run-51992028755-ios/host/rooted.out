@@ -1,0 +1,11 @@
+wt_url=https://127.0.0.1:4434/
+cert_sha256=a11ad8f2efb55cda2b467db27cbb30d6bc65f0a8fd41ae1f081379cb99d18d43
+series=demo/dbts_a1.sbnd
+frames=56
+[2m2026-12-26T18:57:49.040412Z[0m [33m WARN[0m [2mseries_server::transport::banner[0m[2m:[0m RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-26T18:57:49.040439Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4434/ [3mseries[0m[2m=[0mdemo/dbts_a1.sbnd

@@ -1,0 +1,1 @@
+{"failures":[],"refusals":[],"sessions":[],"arm":"probe-plain-then-group","events":["plain: preparing, stream ?","plain: ready, stream 0","group: waiting(POSIXErrorCode(rawValue: 50): Network is down)","group: ready","plain: failed(POSIXErrorCode(rawValue: 60): Operation timed out), stream 0","group: failed(POSIXErrorCode(rawValue: 22): Invalid argument)"],"frames":{}}

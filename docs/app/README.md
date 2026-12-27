@@ -222,7 +222,7 @@ Beside the rewrite over our Rust (*RQ* §4, *PW* §C, §D; *derived*):
 | the server | raw QUIC (`wt-pacs/1`) shipped, off by default today: `client/native` speaks raw QUIC only (*PW* §B) | unchanged with `web-transport-ffi`; raw QUIC shipped with the others |
 | the transport's levers | ours (the socket's network, quinn's `Endpoint::rebind`) | the library's: none of those with `web-transport-ffi` |
 | one behaviour across phones and the browser | the Rust session on every phone | only if both phones take the same library |
-| size, run | large; trials on emulators and simulators for every C toolkit but MAUI, Valdi and an engine alone | largest; nothing run |
+| size, run | large; trials on emulators and simulators for every C toolkit but MAUI, Valdi and an engine alone | largest; the transport alone run (§Results) |
 
 ### Ruled out, each by its source
 
@@ -266,6 +266,7 @@ from an emulator, a simulator or a runner is a phone's; a ratio stands only betw
 | the page untouched through our proxy keeps its socket across four Wi-Fi switches | `page-relay` as an `adb shell` process on the emulator (*measured*, [`page-through-our-proxy.md`](evidence/page-through-our-proxy.md)) | the proxy inside an app; any change on iOS | yes, as the page says: no relay inside an app |
 | B ends the idle wait at a change on the system's word, 178–459 ms over 3 rounds | `app-painter` with our core inside the app (*measured*, emulator, [`under-page-whole.md`](https://github.com/dary-dc/wt-pacs/blob/claude/under-page-whole-fix-2/docs/native/evidence/under-page-whole.md)) | a phone; its second fix's blocker (a session dying right after its dial waits for a gesture) | yes, behaviour |
 | D: `web-transport-ffi` opens our server's WebTransport unchanged, no Rust of ours in the app | the library as published (0.4.0, its Swift archive and Android AAR), wrong pin refused, 56 of 56 exact by fill and by asks; on the emulator Wi-Fi turned off with no stream in flight, the session kept (*measured*, Android 16 emulator, iOS 26.5 simulator, [`chosen-quic-webtransport.md`](evidence/chosen-quic-webtransport.md)) | a phone; any time; whether the server saw a new address at the change | yes, behaviour only |
+| D: raw QUIC (`wt-pacs/1`) from a library or system client | quiche on Android: 56 of 56 exact and a move from Wi-Fi to cellular carried; on iOS Network framework's iOS 26 `NetworkConnection` 56 of 56 exact, the server unchanged, a wrong certificate refused; its older `NWConnectionGroup` put the asks on a stream the server does not read, no frame (*measured*, one Android emulator, iOS 26.5 simulator, [`chosen-quic-raw.md`](evidence/chosen-quic-raw.md)) | a phone; any time; an iPhone before iOS 26 | yes, behaviour only |
 | A packed in React Native: the plain shell's checks on both systems, the QUIC client in the app's own process | the plain shell's relay, page server and visits compiled into a React Native 0.81.6 app, our own web view component, both apps interleaved, 2 runs (*measured*, API 36 emulator, iOS 18.6 simulator, [`shell-react-native.md`](evidence/shell-react-native.md) §Trial) | a phone; any time; iOS touches by the system; `react-native-webview` | yes, behaviour only; on iOS the page at one of two heights in both shells alike (*corrected 2026-12-26*: was one React Native layout of eight), its cause queued; on Android the paint one level from the decode in both shells alike, a failure of the viewer's check (*corrected 2026-12-27*: was read as passing); its cause, the place pass's filter on the emulator's renderer, is found on a branch not joined here (§What is not in yet) |
 | React Native runs part of our page itself, with no web view | with no web view it ran the page's planner and consumer unchanged on a worker runtime, a frame lent from Rust's memory with no copy and painted equal to the decoded one (*measured*, emulator and simulator, behaviour only, [`react-native-runs-the-page.md`](evidence/react-native-runs-the-page.md) §11); never the page's workers, WebAssembly, WebGL or screens (*derived*, there). React Native 0.89.1, `react-native-worklets` 0.15.0, `react-native-webgpu` 0.30.0, `client/` at `2c2fc1849`; 56 of 56 frames in two launches a system, each of the six checks with a mutant failing in it; the Android 36 `google_apis` x86_64 emulator under SwiftShader's Vulkan, an iPhone 11 simulator on iOS 26.2 (there, §11 and its fixtures) | a phone; any time; the WebAssembly hasher, stood in by a module that throws and never called (there, §11) | yes, behaviour only |
 | A packed in Capacitor: its own server serves the page from the app's files, the plain shell's checks on both systems | the plain shell's relay in a Capacitor 9.2.1 app, `https://localhost` (Android) and `capacitor://localhost` (iOS), against the plain shell, interleaved, 2 rounds, a mutant without the key (*measured*, API 36 emulator WebView 133, iOS 26.2 simulator, [`shell-capacitor.md`](evidence/shell-capacitor.md) §Results) | a phone; any time; Capacitor's JSON bridge as a link | yes, behaviour only; on Android the paint one level from the decode in every arm, the plain shell's included, as React Native's row (*corrected 2026-12-27* there) |
@@ -295,7 +296,7 @@ Named, not filled by a guess; each is open until a source or a run answers it:
 13. Can the Apple certificate be made without a Mac? Not sourced.
 14. How does a phone count GPU memory per process (`dumpsys meminfo`)? Not read per process.
 15. Does the relay inside the app keep its listener and its QUIC through a freeze and come back? Run only with the relay on the host.
-16. Does a QUIC library we did not write carry a series exact from our server on both phones (D)? Read, not run.
+16. Does a QUIC library we did not write carry a series exact on a phone (D)? Run on an emulator and a simulator only.
 
 ## The owner's choices
 
@@ -329,7 +330,7 @@ version re-dials rather than moves, and whether the server's loss bound becomes 
   ([`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/android-paint-level/docs/app/evidence/page-whole-android.md)
   §Why the paint is one level off, PR 1059, reviewed, its fix queued), on the plain shell's branch; WebF running the
   page (PR 1013), its fix still open; the Flutter, Compose and MAUI shells, held: they would re-test the plain shell's web view; Tauri's, read and not run;
-* in flight: the two trials of D (*RQ* §3), the copies on the painted frame's wait, the page keeping its controls' third fix, Valdi's trial, and the
+* in flight: the copies on the painted frame's wait, the page keeping its controls' third fix, Valdi's trial, and the
   phone kit with our QUIC inside the app (gap 1);
 * reviews owed: the page's dial at every change (PR 921), Android's gain's fix, the features by route's fix, the 16 KB
   pages, the native client's long read, the server restart's reset, the receive cost on computers, the painter under
@@ -356,8 +357,8 @@ JavaScript only interpreted, its speed not known); Compose, React Native and Flu
 toolkit lets our picture be drawn), MAUI and all Rust on Android on that condition. **Not known**: MAUI and all Rust
 on the iPhone, and Valdi on both. *Corrected 2026-12-27*: this read "possible by their documents, most of them on a
 condition", against the table's four cells not known. Swift and Kotlin, Compose, React Native, Flutter
-and all Rust ran on emulators and simulators, while MAUI, our JavaScript on the system's engine, Valdi and D were only
-read. Their price is every screen written again and a second viewer to keep beside the browser's.
+and all Rust ran on emulators and simulators, while MAUI, our JavaScript on the system's engine, Valdi were only
+read, and of D only the connection ran. Their price is every screen written again and a second viewer to keep beside the browser's.
 
 Your page can be packed by any of seven shells; every one shows it in the same system web view, so none changes how
 a frame reaches the page. Capacitor and React Native were built and did what the plain shell does, its one failure
@@ -365,7 +366,7 @@ included: on the Android emulator the picture is one level off the decoded one i
 counts as a failure; its cause is found on a branch not joined here. Tauri is read, not built; Flutter, Compose and
 MAUI would only re-test that web view. Each way is now described by what it keeps, replaces and must keep in step with the browser's
 viewer, not by counts of lines: only route A makes a change to the viewer in one place. A fourth way, D, buys a QUIC
-library and keeps none of our client code; it is read, not run.
+library and keeps none of our client code; its connection was tried on an emulator and a simulator, its viewer is not built.
 
 What each way can do is now taken from the platforms' documents alone; our tests sit after them as checks, never as
 the reason a way is called possible. The results come after, each saying what really ran. Checking that found one serious fault: the test that said keeping
