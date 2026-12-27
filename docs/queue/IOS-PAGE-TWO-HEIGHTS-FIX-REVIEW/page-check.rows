@@ -1,0 +1,50 @@
+# run_check.sh's steps runnable here (ts client; wasm-pack absent), headless Chromium (Playwright's), grey-16 x3; 2026-12-27T09:10:40Z
+1 parent [check.mjs --client ts --cine] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+1 parent [check.mjs --client ts --preset on-demand] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+1 parent [check.mjs --strip] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+1 parent [check.mjs --strip --preset wider] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+1 parent [check.mjs --strip --preset on-demand] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+1 parent [check.mjs --phones] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+1 parent [check.mjs --leave] exit=0 loop=0 :: 
+1 parent [check.mjs --cine --tabs] exit=1 loop=4 :: FAIL: series (htj2k), first tab: uncaught: ResizeObserver loop completed with undelivered notifications.|FAIL: series (htj2k), first tab: an empty store read frames: undefined held, read [undefined], 
+1 parent [level-check.mjs] exit=0 loop=0 :: 
+1 parent [finger-check.mjs] exit=0 loop=0 :: 
+1 parent [series-check.mjs] exit=0 loop=0 :: 
+1 parent [fallback-check.mjs] exit=0 loop=0 :: 
+1 fix [check.mjs --client ts --cine] exit=0 loop=0 :: 
+1 fix [check.mjs --client ts --preset on-demand] exit=0 loop=0 :: 
+1 fix [check.mjs --strip] exit=0 loop=0 :: 
+1 fix [check.mjs --strip --preset wider] exit=0 loop=0 :: 
+1 fix [check.mjs --strip --preset on-demand] exit=0 loop=0 :: 
+1 fix [check.mjs --phones] exit=0 loop=0 :: 
+1 fix [check.mjs --leave] exit=0 loop=0 :: 
+1 fix [check.mjs --cine --tabs] exit=0 loop=0 :: 
+1 fix [level-check.mjs] exit=0 loop=0 :: 
+1 fix [finger-check.mjs] exit=0 loop=0 :: 
+1 fix [series-check.mjs] exit=0 loop=0 :: 
+1 fix [fallback-check.mjs] exit=0 loop=0 :: 
+2 fix [check.mjs --client ts --cine] exit=0 loop=0 :: 
+2 fix [check.mjs --client ts --preset on-demand] exit=0 loop=0 :: 
+2 fix [check.mjs --strip] exit=0 loop=0 :: 
+2 fix [check.mjs --strip --preset wider] exit=0 loop=0 :: 
+2 fix [check.mjs --strip --preset on-demand] exit=0 loop=0 :: 
+2 fix [check.mjs --phones] exit=0 loop=0 :: 
+2 fix [check.mjs --leave] exit=0 loop=0 :: 
+2 fix [check.mjs --cine --tabs] exit=0 loop=0 :: 
+2 fix [level-check.mjs] exit=0 loop=0 :: 
+2 fix [finger-check.mjs] exit=0 loop=0 :: 
+2 fix [series-check.mjs] exit=0 loop=0 :: 
+2 fix [fallback-check.mjs] exit=0 loop=0 :: 
+2 parent [check.mjs --client ts --cine] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+2 parent [check.mjs --client ts --preset on-demand] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+2 parent [check.mjs --strip] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+2 parent [check.mjs --strip --preset wider] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+2 parent [check.mjs --strip --preset on-demand] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+2 parent [check.mjs --phones] exit=1 loop=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|
+2 parent [check.mjs --leave] exit=0 loop=0 :: 
+2 parent [check.mjs --cine --tabs] exit=1 loop=4 :: FAIL: series (htj2k), first tab: uncaught: ResizeObserver loop completed with undelivered notifications.|FAIL: series (htj2k), first tab: an empty store read frames: undefined held, read [undefined], 
+2 parent [level-check.mjs] exit=0 loop=0 :: 
+2 parent [finger-check.mjs] exit=0 loop=0 :: 
+2 parent [series-check.mjs] exit=0 loop=0 :: 
+2 parent [fallback-check.mjs] exit=0 loop=0 :: 
+done

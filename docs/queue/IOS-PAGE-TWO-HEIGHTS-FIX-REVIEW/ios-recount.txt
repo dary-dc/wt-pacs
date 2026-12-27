@@ -1,0 +1,4 @@
+shell-parent {(('1179x1998',), 759): 12, 'exact=56/56': 12, 'errors=None': 12}
+fix {(('1179x2277',), 852): 12, 'exact=56/56': 12, 'errors=None': 12}
+page-parent {(('1179x2277',), 852): 8, 'exact=56/56': 12, 'errors=None': 12, (('1179x2556',), 852): 4}
+order [(1, 'fix'), (1, 'fix'), (1, 'fix'), (1, 'fix'), (1, 'fix'), (1, 'fix'), (1, 'fix'), (1, 'fix'), (1, 'fix')]

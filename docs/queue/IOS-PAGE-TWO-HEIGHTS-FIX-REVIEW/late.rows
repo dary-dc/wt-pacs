@@ -1,0 +1,7 @@
+# late.mjs (the cause review's) mode css, 390x760, dpr 1; fix = viewer.js at 63b7f8726; mutant = the fix without the canvas's observer line; interleaved, mutant first in odd rounds; 2026-12-27T09:25:49Z
+1 mutant {"mode":"css","box":"390x613","sent":["start 390x731"],"readbacks":["390x731"],"exact":3,"n":3} 
+1 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x731","size 390x706","size 390x613"],"readbacks":["390x706"],"exact":3,"n":3} 
+2 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x731","size 390x706","size 390x613"],"readbacks":["390x706"],"exact":3,"n":3} 
+2 mutant {"mode":"css","box":"390x613","sent":["start 390x731"],"readbacks":["390x731"],"exact":3,"n":3} 
+3 mutant {"mode":"css","box":"390x613","sent":["start 390x731"],"readbacks":["390x731"],"exact":3,"n":3} 
+3 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x731","size 390x706","size 390x613"],"readbacks":["390x706"],"exact":3,"n":3} 
