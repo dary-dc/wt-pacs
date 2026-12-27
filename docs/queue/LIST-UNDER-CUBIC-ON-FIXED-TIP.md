@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:53 UTC
-heartbeat: 2026-12-27 14:58 UTC
+heartbeat: 2026-12-27 14:59 UTC
 by: CY5pnGfC
 outputs: claude/list-under-cubic 914f66cd1, PR 1041
 
 ## Resume
 
+2026-12-27 14:59 UTC: 14:59 resumed by a new session at 914f66cd1 (old container gone): sets 1-3 whole; set 4 89/324 rows (round 0 whole, round 1 to r150 BURST L,B). Next: build lab-levers release + fixtures, run r150 BURST T round 1 alone, then c725 round 1, then FIRST=2 RUNS=4
 2026-12-27 14:58 UTC: claimed, a resume (by CY5pnGfC). Next: this Resume and the output branch's tip.
 2026-12-27 10:42 UTC: 10:42 914f66cd1: set 2 running, 777 rows pushed in all (scratchpad set*.sh). Next: set 2 via set2r.sh; set34.sh waits for it, checks test 1, runs set 3 (SMALL r40,c725) and set 4 (gestures); then write results §5
 2026-12-27 10:17 UTC: 10:17 84737d379: set 2 running, 750 rows pushed in all (scratchpad set*.sh). Next: set 2 via set2r.sh; set34.sh waits for it, checks test 1, runs set 3 (SMALL r40,c725) and set 4 (gestures); then write results §5
