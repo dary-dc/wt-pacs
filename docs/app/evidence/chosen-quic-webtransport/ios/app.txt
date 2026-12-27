@@ -1,0 +1,4 @@
+bundle_kib=13180 executable_bytes=13487136
+/tmp/app/ChosenQuic.app/_CodeSignature/CodeResources
+/tmp/app/ChosenQuic.app/ChosenQuic
+/tmp/app/ChosenQuic.app/Info.plist

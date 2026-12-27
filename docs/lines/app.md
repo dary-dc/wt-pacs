@@ -27,7 +27,7 @@ open). B1–B5, N1, N2 fixed 12-27; review next.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
   React Native around our page and with no web view, Capacitor, how an app is stacked, which toolkits run the page. Owed
-  from them: D's two trials; the hand-off on a device; the cause of iOS's two heights; the Android paint's fix; React
+  from them: the hand-off on a device; the cause of iOS's two heights; the Android paint's fix; React
   Native's redial fix; WebF's study and trial.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)

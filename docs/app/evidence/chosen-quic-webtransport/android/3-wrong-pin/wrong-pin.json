@@ -1,0 +1,1 @@
+{"arm":"wrong-pin","sessions":[{"opened":false,"error":"uniffi.web_transport.WebTransportException$Connect: v1=connection error: the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer"}],"events":[],"failures":[],"refusals":[],"frames":{}}

@@ -1,0 +1,1 @@
+frame 0's digest altered in 1-fill: verdict exit 1; {"visit": "1-fill", "ok": false, "exact": 55, "of": 56, "wrong": [0], "missing": [], "sessions": [{"opened": true}], "events": [], "failures": [], "refusals": []}

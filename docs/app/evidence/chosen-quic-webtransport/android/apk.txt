@@ -1,0 +1,6 @@
+apk_bytes=12623161
+  4598940  1981-01-01 01:01   classes.dex
+     1356  1981-01-01 01:01   classes2.dex
+    40536  1981-01-01 01:01   classes3.dex
+   126912  1981-01-01 01:01   lib/x86_64/libjnidispatch.so
+ 10786864  1981-01-01 01:01   lib/x86_64/libweb_transport_ffi.so
