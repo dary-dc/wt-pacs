@@ -290,6 +290,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-PHONE-KIT-2-REVIEW | 12-27 17:30 | ROUTE-A-PHONE-KIT-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-DOWNSIDES (the app-routes session, 12-27: what route A costs or risks, from the platforms' own pages) | 12-27 17:30 | — | `docs/app/evidence/route-a-downsides.md` on `claude/route-a-downsides`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
 | ROUTE-A-DOWNSIDES-REVIEW | 12-27 17:30 | ROUTE-A-DOWNSIDES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| ROUTE-A-DOWNSIDES-FIX (appended by ROUTE-A-DOWNSIDES-REVIEW, 12-27) | 12-27 19:25 | — | §1's iOS limit corrected in place, *RR* §5 with it; m1–m3 and two downsides; on `claude/route-a-downsides`, PR 1072 updated | 12-29 12:00 |
+| ROUTE-A-DOWNSIDES-FIX-REVIEW (appended by ROUTE-A-DOWNSIDES-REVIEW, 12-27) | 12-27 19:25 | ROUTE-A-DOWNSIDES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-PROCESS-GONE (the app-routes session, 12-27: neither shell handles the page's process ending) | 12-27 17:30 | ROUTE-A-DOWNSIDES-REVIEW done | both shells' recovery, tried on an emulator and a simulator, on `claude/route-a-process-gone`; a draft PR into `claude/app-docs-gather` | 12-29 20:00 |
 | ROUTE-A-PROCESS-GONE-REVIEW | 12-27 17:30 | ROUTE-A-PROCESS-GONE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-NAMED-BUFFER-LIVE (the app-routes session, 12-27: can the iPhone share memory one way, app to page) | 12-27 17:30 | — | `docs/app/evidence/iphone-memory-doors.md` §iOS 27 answered, on `claude/iphone-named-buffer-live`; a draft PR into `claude/app-docs-gather` | 12-29 18:00 |
@@ -13824,6 +13826,14 @@ Blind, §Reviews: could each stated outcome really come out of this run; the sen
 ### ROUTE-A-DOWNSIDES-REVIEW (2026-12-27)
 
 Blind, §Reviews: every quote opened; one more downside looked for on each system.
+
+### ROUTE-A-DOWNSIDES-FIX (appended by ROUTE-A-DOWNSIDES-REVIEW, 2026-12-27: blocker B1; m1–m3)
+
+*Plan.* From `docs/queue/ROUTE-A-DOWNSIDES-REVIEW/findings.md`, on `claude/route-a-downsides` (PR 1072). Decided: the page's text, nothing run. (1) B1: §1's *The iOS limit* bullet corrected in place as `docs/adr/disk-access.md` §2 corrects (the claim, what refutes it, the corrected claim): `MemoryPressureHandler`'s thresholds are the Linux ports' (`ENABLE(PERIODIC_MEMORY_MONITOR)` off on Cocoa); on an iPhone WebKit's UI process polls every 30 s and ends a page's process above 2 GB, the comment's jetsam figure 1.5 GB soft, 2 GB hard, the task limit on iPads or past 3 GB available (each line as the findings cite it, *read*, which iOS ships it not read); the same correction in the Result-level sentences (the README's line, the owner paragraph) and in `resources-by-route.md` §5's "Apple states no figure" (a new figure reaches the old choices); (2) m1: §4 names the loopback's own costs by link (*PK* §1's ports other apps can dial; the cleartext leave), a table row; (3) m2, m3 as worded; (4) the two downsides of the findings, a line or two each with their quotes (S25–S27): Android's 16 KB pages in item 9 (what decides it: `readelf -lW` on the built `.so`), iOS's 15 % origin quota in item 7 or 10, each a table cell. Ruled out: new items beyond these, rewording what holds. Checked by: the diff touches only those lines; each quote found verbatim at its source; link check and line-doc size on the branch merged onto `claude/app-docs-gather`.
+
+### ROUTE-A-DOWNSIDES-FIX-REVIEW (appended by ROUTE-A-DOWNSIDES-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1 and m1–m3 closed, each WebKit line reopened at `283b9ea4d`, the new quotes opened, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### ROUTE-A-PROCESS-GONE (the app-routes session, 2026-12-27)
 
