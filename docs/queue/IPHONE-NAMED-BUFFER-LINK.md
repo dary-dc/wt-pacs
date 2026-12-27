@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 19:50 UTC
-heartbeat: 2026-12-27 20:29 UTC
+heartbeat: 2026-12-27 20:57 UTC
 by: Pah8PrjW
 outputs: claude/iphone-named-buffer-link 2c704ca95
 
@@ -23,6 +23,7 @@ Protocol page `docs/app/evidence/iphone-named-buffer-link.md` pushed before the 
 
 ## Resume
 
+2026-12-27 20:57 UTC: 21:55 UTC: setup run 52164673714 iOS 27.2: ws exact 56/56, buffer and scheme failed on the missing app-session.js (fixed); setup run 52167115713 going; next: read it, push the reader without [setup] for the counted run
 2026-12-27 20:29 UTC: 21:20 UTC: setup run 52164673714: iOS 26.5 auto picked the scheme (no named buffer), but the page's app-session.js was not built (--product); workflow fixed at 2c704ca95, next setup run queued behind the iOS 27 job; next: read iOS 27 rows, then the counted run
 2026-12-27 20:10 UTC: 20:55 UTC: setup run 52163333078 stopped at the build (open() shadowed); fixed at 536f965cd, setup run 52164673714 going; local gate cannot run (no WASM client in this container, no wasm-pack; nothing installed); next: read the run, fix, counted run
 2026-12-27 19:58 UTC: 20:35 UTC: built at 49839e3b8 on claude/iphone-named-buffer-link (NamedLink.swift, named-link.js, named-link.sh, workflow, protocol page); setup run going; next: read run, fix, counted run, results
