@@ -304,7 +304,8 @@ impl App {
 }
 
 /// The view's session, filled or asked frame by frame, and the exact series' once its first frame is asked. A session that
-/// ends, fails an ask, or whose network is gone, is dialled again while it owes frames: an idle one is closed by its timeout.
+/// ends, fails an ask, or whose network is gone, is dialled again while it owes frames and the app is shown: an idle one is
+/// closed by its timeout.
 async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedReceiver<Ask>, held: &Mutex<Held>) -> Result<()> {
     let start = Instant::now();
     let ms = || start.elapsed().as_secs_f64() * 1000.0;
@@ -324,11 +325,13 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
     let mut exact_dial: Option<JoinHandle<Result<Session>>> = None;
     // Zero again only once a frame lands or the network changes: a server that accepts and closes is not dialled in a spin.
     let (mut view_wait, mut exact_wait) = (Duration::ZERO, Duration::ZERO);
+    let mut shown = true;
     loop {
-        if vs.is_none() && view_dial.is_none() && (owed() || !pending.is_empty()) {
+        if shown && vs.is_none() && view_dial.is_none() && (owed() || !pending.is_empty()) {
+            note(format!("view dial after {} ms", view_wait.as_millis()));
             view_dial = Some(dial_aside(&view.0, view.1, view_wait));
         }
-        if let (None, None, Some(((url, cert, _), ..)), false) = (&es, &exact_dial, &exact_series, exact_pending.is_empty()) {
+        if let (true, None, None, Some(((url, cert, _), ..)), false) = (shown, &es, &exact_dial, &exact_series, exact_pending.is_empty()) {
             exact_dial = Some(dial_aside(url, *cert, exact_wait));
         }
         tokio::select! {
@@ -396,11 +399,19 @@ async fn serve(view: Spec, n: usize, on_demand: bool, mut asks: mpsc::UnboundedR
                         }
                     }
                 }
-                Some(Ask::Shown(shown)) => note(format!("{}: {}", if shown { "shown" } else { "hidden" }, datagrams(vs.as_ref()))),
-                Some(Ask::NetworkChanged) => {
-                    for d in [view_dial.take(), exact_dial.take()].into_iter().flatten() {
-                        d.abort();
+                Some(Ask::Shown(now)) => {
+                    shown = now;
+                    note(format!("{}: {}", if shown { "shown" } else { "hidden" }, datagrams(vs.as_ref())));
+                    if !shown {
+                        if view_dial.is_some() {
+                            note("view dial aborted: hidden".into());
+                        }
+                        abort_dials(&mut view_dial, &mut exact_dial);
                     }
+                    (view_wait, exact_wait) = (Duration::ZERO, Duration::ZERO);
+                }
+                Some(Ask::NetworkChanged) => {
+                    abort_dials(&mut view_dial, &mut exact_dial);
                     (view_wait, exact_wait) = (Duration::ZERO, Duration::ZERO);
                     if let Some(s) = vs.take() {
                         s.close();
@@ -479,6 +490,12 @@ fn dial_aside(url: &str, cert: [u8; 32], wait: Duration) -> JoinHandle<Result<Se
         tokio::time::sleep(wait).await;
         dial_bounded(&url, cert, &Windows::default(), HELD_UNREAD).await
     })
+}
+
+fn abort_dials(view: &mut Option<JoinHandle<Result<Session>>>, exact: &mut Option<JoinHandle<Result<Session>>>) {
+    for d in [view.take(), exact.take()].into_iter().flatten() {
+        d.abort();
+    }
 }
 
 fn datagrams(s: Option<&Session>) -> String {
