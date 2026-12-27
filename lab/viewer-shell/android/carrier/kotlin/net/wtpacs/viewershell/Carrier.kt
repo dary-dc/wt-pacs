@@ -50,6 +50,10 @@ class Carrier(private val port: WebMessagePortCompat, url: String, server: Strin
     fun close() = live { Native.close(session) }
 
     companion object {
+        /** Before the page's own scripts: the shared memory and the port the app posts once the page has loaded. */
+        const val PORT_SCRIPT = "{ let ring = null, journal = null; globalThis.viewerApp = new Promise((r) => addEventListener('message', (e) => {" +
+            " if (globalThis.SharedArrayBuffer && e.data instanceof SharedArrayBuffer) { if (ring) journal = e.data; else ring = e.data; }" +
+            " if (e.data === 'app-port') r({ port: e.ports[0], ring, journal }); })); }"
         const val RING_BYTES = 16 shl 20
         /** Four words of header and 4095 records of four: client/transport/ts/app-session.ts's `Journal`. */
         const val JOURNAL_BYTES = 16 shl 12

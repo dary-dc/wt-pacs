@@ -1,67 +1,85 @@
 package net.wtpacs.pagewhole
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.system.Os
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import net.wtpacs.viewershell.Carrier
+import net.wtpacs.viewershell.Native
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 
 /**
- * The lab's visits, none of them the app's (lab/page-whole/android/run.sh). Started with `visit` (fill, on-demand, first
- * or return), it picks the page and writes files/<visit>.json once the page answers; a later start with `step` (a slice,
- * 1-based, or `after`) asks it and writes files/step-<step>.json. The relay's stderr goes to files/relay.log, and what
- * the page and the web view said to files/events.json.
+ * The lab's visits, none of them the app's (lab/page-whole/android/run.sh). Started with `visit` (fill, on-demand, first,
+ * return, hold or rubbish), it picks the page and writes files/<visit>.json once the page answers, with what carried the
+ * frames; a later start with `step` (a slice, 1-based, or `after`) asks it and writes files/step-<step>.json. The relay's
+ * stderr goes to files/relay.log, and what the page and the web view said to files/events.json.
  */
 object Lab {
     private const val CHECK = "/client/viewer/index.html?check=1&deadline=300"
     private const val RESULT = "globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, isolated: crossOriginIsolated}) : null"
+
+    /** The page's give-backs held for `s` seconds from the first, so the app's memory fills behind a slow reader. */
+    private fun hold(s: Int) = "{ const post = MessagePort.prototype.postMessage, held = []; let until = 0;" +
+        " MessagePort.prototype.postMessage = function (m, ...r) {" +
+        "  if (typeof m !== 'string' || !m.startsWith('{\"link\":\"read\"')) return post.call(this, m, ...r);" +
+        "  if (!until) { until = performance.now() + ${s * 1000}; setTimeout(() => { for (const [p, a] of held.splice(0)) post.call(p, a); }, ${s * 1000}); }" +
+        "  if (performance.now() < until) held.push([this, m]); else post.call(this, m, ...r); }; }"
+
+    /** For `s` seconds, random words over both shared memories and rubbish on the app's port, as any page could. */
+    private fun rubbish(s: Int) = "viewerApp.then(({ port, ring, journal }) => { const end = performance.now() + ${s * 1000};" +
+        " const r = () => Math.random() * 2 ** 32 >>> 0, words = [ring, journal].filter(Boolean).map((b) => new Uint32Array(b));" +
+        " const junk = ['', 'x', '{}', '[1]', '{\"link\":\"read\"}', '{\"link\":\"read\",\"at\":\"x\"}', '{\"link\":\"read\",\"at\":-1}'," +
+        "  '{\"link\":\"read\",\"at\":1e12}', '{\"link\":\"read\",\"at\":0}', '{\"link\":\"dial\"}', '{\"link\":\"dial\",\"url\":7}'];" +
+        " (function tick() { if (performance.now() > end) return;" +
+        "  for (const w of words) for (let i = 0; i < 64; i++) w[i < 8 ? i : r() % w.length] = r();" +
+        "  port.postMessage(junk[r() % junk.length]); port.postMessage(new Uint8Array(16).buffer); setTimeout(tick, 20); })(); })"
+
     private val ui = Handler(Looper.getMainLooper())
     private val events = JSONArray()
     private lateinit var files: File
+    private lateinit var app: MainActivity
+    private var visit: String? = null
+    private val counts = JSONArray()
 
-    fun attach(activity: Activity, webView: WebView): String? {
-        val visit = activity.intent.getStringExtra("visit") ?: return null
+    fun attach(activity: MainActivity, webView: WebView): String? {
+        visit = activity.intent.getStringExtra("visit") ?: return null
+        app = activity
         files = activity.filesDir
         Os.dup2(FileOutputStream(File(files, "relay.log"), true).fd, 2)
         WebView.setWebContentsDebuggingEnabled(true)
-        val drive = activity.assets.open("drive.js").bufferedReader().readText()
         webView.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
                 note("console ${m.messageLevel()} ${m.sourceId()}:${m.lineNumber()} ${m.message()}")
                 return true
             }
         }
-        webView.webViewClient = object : WebViewClient() {
-            private var finished = false
-
-            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) =
-                note("http ${response.statusCode} ${request.url}")
-
-            override fun onPageFinished(view: WebView, url: String) {
-                if (finished) return
-                finished = true
-                note("loaded $url")
-                if (visit == "fill" || visit == "on-demand") return poll(webView, RESULT) { write(visit, it) }
-                webView.evaluateJavascript(drive, null)
-                run(webView, if (visit == "return") "before()" else "first()") { write(visit, it) }
-            }
-        }
         note("visit $visit")
+        sample()
         return when (visit) {
-            "fill" -> CHECK
+            "fill", "hold" -> CHECK
+            "rubbish" -> "/client/viewer/index.html?check=1&deadline=90"
             "on-demand" -> "$CHECK&preset=on-demand"
             else -> "/client/viewer/index.html?preset=on-demand"
         }
+    }
+
+    /** Before the app gives its port, so a lab script is in place when the page's link starts. */
+    fun loaded(webView: WebView, url: String) {
+        val visit = visit ?: return
+        note("loaded $url")
+        when (visit) {
+            "hold" -> webView.evaluateJavascript(hold(app.intent.getIntExtra("holdS", 20)), null)
+            "rubbish" -> webView.evaluateJavascript(rubbish(app.intent.getIntExtra("rubbishS", 10)), null)
+        }
+        if (visit in listOf("fill", "on-demand", "hold", "rubbish")) return poll(webView, RESULT) { write(visit, it) }
+        webView.evaluateJavascript(app.assets.open("drive.js").bufferedReader().readText(), null)
+        run(webView, if (visit == "return") "before()" else "first()") { write(visit, it) }
     }
 
     fun step(webView: WebView, intent: Intent) {
@@ -70,13 +88,28 @@ object Lab {
         run(webView, if (step == "after") "after()" else "ask($step)") { write("step-$step", it) }
     }
 
-    private fun note(event: String) {
+    fun note(event: String) {
         if (events.length() < 200) events.put("${System.currentTimeMillis()} $event")
         if (::files.isInitialized) File(files, "events.json").writeText(events.toString())
     }
 
+    /** The ring's counts each second, the last 600: when the memory filled, the writer waited and went on. */
+    private fun sample() {
+        val ring = app.facts.optLong("ring")
+        if (ring != 0L && counts.length() < 600) counts.put(JSONArray().put(System.currentTimeMillis()).put(JSONObject(Native.ringCounts(ring))))
+        ui.postDelayed(::sample, 1000)
+    }
+
+    /** What carried the frames, beside the label asked: the ring's counts and the messages posted on the session's port. */
+    private fun carried(): JSONObject {
+        val ring = app.facts.optLong("ring")
+        return JSONObject(app.facts.toString())
+            .put("ringCounts", if (ring == 0L) JSONObject.NULL else JSONObject(Native.ringCounts(ring)))
+            .put("postedTexts", Carrier.texts.get()).put("postedArrays", Carrier.arrays.get()).put("countsBySecond", counts)
+    }
+
     private fun write(name: String, page: Any) {
-        File(files, "$name.json").writeText(JSONObject().put("page", page).put("events", events).toString())
+        File(files, "$name.json").writeText(JSONObject().put("page", page).put("carried", carried()).put("events", events).toString())
     }
 
     /** Polls `read`, a JSON string or null, every half second until it is not null. */

@@ -16,8 +16,10 @@ android {
     // SITE: the page's tree and its transport file (lab/page-whole/android/run.sh); LAB: the lab's scripts.
     sourceSets["main"].assets.srcDirs(System.getenv("SITE") ?: "site", System.getenv("LAB") ?: "lab")
     androidResources { noCompress += listOf("wasm") }
-    // lab/loopback-relay as a cdylib, built for the ABI by the workflow.
+    // lab/loopback-relay and lab/viewer-shell/android/carrier as cdylibs, each linked for 16 KB pages by the workflow.
     sourceSets["main"].jniLibs.srcDirs("jniLibs")
+    // The carrier's Kotlin face, beside its Rust.
+    sourceSets["main"].java.srcDirs("../../../viewer-shell/android/carrier/kotlin")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
