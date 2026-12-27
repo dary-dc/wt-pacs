@@ -130,7 +130,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   and the radio's sleep after a quiet read is a wake's to take off, not a controller's, unless the server sends first; no controller of six has the five properties the needs ask for ([`links-and-needs.md`](links-and-needs.md)).
   *Theory, the deep queue under `cubic-restart` (2026-12-26, corrected 2026-12-27):* one candidate, its window capped at twice the delivery
   rate times the least round trip, a drain round every 2 s telling whose queue it is and letting go when the round trip does not fall: a jump
-  914 → 215 ms at the cellular median over a whole fill (derived, a fluid model), the fill within 0.4 % (model); not built ([`cubic-on-a-deep-queue.md`](cubic-on-a-deep-queue.md)); its trial pre-registered ([`evidence/cubic-queue-cap.md`](evidence/cubic-queue-cap.md)).
+  914 → 215 ms at the cellular median over a whole fill (derived, a fluid model), the fill within 0.4 % (model); built as two lab arms, not run ([`cubic-on-a-deep-queue.md`](cubic-on-a-deep-queue.md)); its trial pre-registered ([`evidence/cubic-queue-cap.md`](evidence/cubic-queue-cap.md)).
   From source, quinn 0.11.19's `bbr` keeps the largest inter-ACK sample of the connection's life, never applies its
   pacing rate and moves nothing on a loss (**source**, 2026-12-25, [`controllers-in-code.md`](controllers-in-code.md) §1, §6).
   The candidate after the release, `cubic-classify-bound` (`lab-levers` only): ×2.0 `cubic-restart`'s rate at 0.1 % random

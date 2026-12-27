@@ -148,3 +148,52 @@ The fix passes only if the jump gets about as fast as with BBR, the download is 
 gives way within the times the page predicted. If it starves beside another download or after the delay jumps, it is
 dropped and today's controller stays. Nothing here is a phone's time; the lab machine carries about 41 Mbit/s, so every
 link is run at 30 Mbit/s or less.
+
+## The build, 2026-12-27
+
+*By a worker session that wrote neither the page nor the protocol and runs nothing counted. Nothing timed; the relay
+visits below are behaviour checks of the build, 4–12 s, one each, without `chrt`, and no number of theirs is a result.*
+
+**The arms.** `Q2` is `--congestion cubic-bdp2`, `Q3` `--congestion cubic-bdp3`, both `lab-levers` only (a default
+build refuses them, tested): [`server/src/transport/bdp_cap.rs`](../../../server/src/transport/bdp_cap.rs) around
+`restart.rs`'s controller, on quinn's public trait alone. The page's §1 rule, line for line: a round ends at the first
+acknowledgement of a packet sent after it began; its rate is the bytes acknowledged over its span; the filter keeps
+the largest of the last 10, an application-limited round entering only when larger; the window is
+min(Cubic's, max(*g* · rate · `RttEstimator::min()`, 4 packets)), no cap before the first rate; while the cap binds
+Cubic is told the flow is application-limited; every 2 s of holding, or at the alarm, the window is one BDP for two
+rounds and the second round's least sample is read against 1.25 × the least; a miss resets the filter to that round's
+rate and reads one more round, a second miss lets go for the controller's life.
+
+**One departure, the alarm: (g + 1) × the least, not 3 ×.** Identical at *g* = 2. The page puts the alarm at 3 × because
+it "sits above the cap's own *2 · m · r̂/r*" (§1); at *g* = 3 the cap's own round trip is *3 · m · r̂/r* ≥ 3 *m* (derived, the
+page's Little's law), so a 3 × alarm sounds in the steady state it is meant to sit above. Seen on the relay at 3 × (a
+WIFI-LONG visit, 4 s, `Q3`): 29 drain rounds, every one by the alarm and each read `hold`, the smoothed round trip climbing back
+to 3 × the least after each (behaviour). At (g + 1) ×, the same visit of 6 s: 2 drain rounds, both by the clock,
+sojourn p50 near the 20 ms that (g − 1) × the least predicts (behaviour). Built as (g + 1) × so `Q3` tests the cap
+and not its alarm; the run's review reads this choice, and if it holds the literal 3 ×, `Q3`'s rows test that alarm.
+
+**The drain round line**, one per verdict at info: `drain round controller=<n> at_ms=<since built> cause=Clock|Alarm
+least_ms rate_mbit_s read_least_ms verdict="hold"|"reset"|"let-go"`. The controller is not told its session, so
+`controller` counts the controllers a server process built: one per connection, and a new one on an address change.
+
+**The relay** ([`lab/scripts/link_impair.py`](../../../lab/scripts/link_impair.py)): `delay <ms>` sets the one-way delay of
+both directions from each pipe's next packet (a lower delay can reorder packets under `--jitter-mode reorder`; the
+trial only raises it); `--jitter-hold-ms N` draws one offset per N ms of bottleneck departures and delivers in order.
+*Fixed on the way:* a `window` datagram cleared the exit tally with its own, so a run polled every 250 ms read only its
+last poll's sojourn at exit; the exit tally now counts the whole run, `window` its own span (no harness on
+`a5ae4a590` read both).
+
+**The long cells** ([`lab/scripts/long_cells.py`](../../../lab/scripts/long_cells.py)): §Cells' eight links and their
+relay arguments, the order and seeds of §Order and seeds (`--plan` prints them), one JSON row a visit: the 250 ms
+windows of each flow, the mean after 2 s, the exit tally's sojourn p50 and p99, `VOID`, window-harness's own rate
+(`null`: the visit never filled), every drain line of the measured server. It builds the release with `lab-levers`,
+pins the relay to core 3 under `chrt -f 50` and the rest to 0–2 (`NO_CHRT=1` drops `chrt`), and writes the STEP-RATE
+trace: 500 opportunities in 2 s, then 5 000, looped at 4 s, a 16.5 Mbit/s mean as the relay reads it.
+**The viewer cells** (`lab/controller-tests/run.mjs`): arms `Q2`, `Q3` from a `lab-levers` `target/release/series-server`,
+the `WIFI` link (cell J), `SEED` for the seeds' base (20261226 unless set), and each visit's drain lines in its row.
+Syntax-checked and its line reader tested; not run here (no demo series, no traces in this container).
+
+**Tests, each mutated.** The server: 14 under `lab-levers` and one in the default build; the relay: 6; the long cells:
+10; the drain reader: 1. 39 mutants, each failing at least one test; the list is in the work ledger. *Not covered:* the
+flag Cubic is handed in `on_ack` goes through the same function as `on_end_acks`'s, tested through `on_end_acks`
+only (quinn's `RttEstimator` cannot be built outside it).

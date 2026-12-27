@@ -85,7 +85,9 @@ Lee, Rhee, *Tackling Bufferbloat in 3G/4G Networks*, IMC 2012, §5.2).
   *r̂ · m*, a queue of *(r̂/r − 1) · m*, so its round trip is *m · r̂/r* plus the jitter's least: under 1.25 × m while
   r̂/r < 1.25. A max of 10 samples with ±10 % noise sits near 1.08 (model), so the pass has ~0.17 m of margin; a filter
   that reads more than 25 % over the link (ack aggregation beyond that) fails it, and the cap lets go: today's Cubic.
-  The alarm at 3 × least sits above the cap's own *2 · m · r̂/r* (2.0–2.2 m with that noise).
+  The alarm at 3 × least sits above the cap's own *2 · m · r̂/r* (2.0–2.2 m with that noise). *Built 2026-12-27 as
+  (g + 1) × least, the same at g = 2: at g = 3 a 3 × alarm sits on the cap's own round trip
+  ([`evidence/cubic-queue-cap.md`](evidence/cubic-queue-cap.md) §The build).*
 * While the cap binds, Cubic is told the flow is application-limited, so it does not grow a window it cannot use
   (read: quinn's Cubic returns early on an app-limited ack, `congestion/cubic.rs:102`; RFC 9438 §5.8: "CUBIC does not
   increase its congestion window if a flow is application limited", as on file in `controllers.md`). **After a let-go
