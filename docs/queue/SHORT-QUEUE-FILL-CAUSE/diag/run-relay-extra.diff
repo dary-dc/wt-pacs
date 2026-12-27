@@ -1,0 +1,4 @@
+120c120
+<   const r = spawnKept("python3", [path.join(ROOT, "lab/scripts/link_impair.py"), "--udp", `${listen}:${serverPort}`, "--delay-ms", String(link.oneWay),
+---
+>   const r = spawnKept("python3", [path.join(ROOT, "lab/scripts/link_impair_diag.py"), ...(process.env.RELAY_EXTRA ? process.env.RELAY_EXTRA.split(" ") : []), "--udp", `${listen}:${serverPort}`, "--delay-ms", String(link.oneWay),
