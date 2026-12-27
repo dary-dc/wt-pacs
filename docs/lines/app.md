@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (`claude/app-figures-superseded`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 19:30 (`claude/app-figures-superseded`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -30,26 +30,27 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   Native's redial fix.
 * **Route A's cost on one S23** (2026-12-27): [`../app/README.md`](../app/README.md) §Results and gap 1, from the reviewed
   record; `claude/route-a-phone-cost-joined`, then `-idle` (processor at the fill's end), draft PRs into `claude/app-docs-gather`. Open: gap 1.
-* **Figures a later run overtook** (2026-12-27): `claude/app-figures-superseded`, stacked on PRs 1067, 1069 and 1070, draft PR
-  into `claude/app-docs-gather`: each corrected in place, old words quoted; README §Each choice and the runs under it.
+* **Figures a later run overtook** (2026-12-27): `claude/app-figures-superseded`, on PRs 1067, 1069, 1070, draft PR 1073
+  into `claude/app-docs-gather`: corrected in place, old words quoted; README §Each choice and the runs under it. Its review's
+  fixes (Tauri's runs, 1.90 ×) in; their review owed.
 
-* **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
+* **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
-* **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md); read, not run;
+* **Each way judged** (2026-12-24): [`routes-compared.md`](../app/evidence/routes-compared.md); read, not run;
   PR 707.
 * **Computers** (2026-12-24): [`app-on-computers.md`](../app/evidence/app-on-computers.md), seven ways; theory; PR 831.
 * **The native decision** (2026-12-24): [`../app/decision.md`](../app/decision.md), its §1 (what each change keeps), §3 (0-RTT
   at the open, "not now" provisional), §7 (what native removes and when); theory first; PR 823. `migrating-client.md`,
   `candidate-discovery.md` and `native-migration.md` corrected in step. What it owes on a phone is its §Owed.
-* **What each family costs the device** (2026-12-24): [`../app/evidence/client-cost-emulated.md`](../app/evidence/client-cost-emulated.md),
+* **What each family costs the device** (2026-12-24): [`client-cost-emulated.md`](../app/evidence/client-cost-emulated.md),
   one emulator, ratios only; **not route A's cost** (corrected 12-26).
 * **The page inside an app, on a phone: the kit and the commands** (2026-12-24): job `app-shell-phone-cell.yml`, the
   commands for [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone, `client-cost-emulated.md`
   §On a phone and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md), each run once on an emulator,
   the fallback form (`LINK=fallback`) among them; PR 844; nothing on a phone.
-* **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md);
+* **Where the resources go, by route** (2026-12-24): [`resources-by-route.md`](../app/evidence/resources-by-route.md);
   theory; three defects of the run to their fix row; PR 832.
-* **The page's needs against every way** (2026-12-24): [`../app/evidence/features-by-route.md`](../app/evidence/features-by-route.md),
+* **The page's needs against every way** (2026-12-24): [`features-by-route.md`](../app/evidence/features-by-route.md),
   33 needs crossed with the web views; read; the floor WebView 120.
 * **The needs, used on emulators and simulators** (2026-12-25): [`../app/evidence/features-by-route/probe.md`](../app/evidence/features-by-route/probe.md),
   the probe `lab/devices/features-probe/`, workflows `app-features-probe`, `wkwebview-webtransport`, `wkwebview-paint-steps`,
