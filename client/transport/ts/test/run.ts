@@ -115,14 +115,16 @@ async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
   assert(cut.length === 1 && cut[0].startsWith("1 truncated: 10 of 100 bytes") && cut[0].endsWith("closed=true"), `reset WebSocket: the cut frame is named with the session closed (${cut})`);
 }
 
-/** The list: offered as `list=1` only when asked, the server's word taken once, and a `want` sent whole whose frames
+/** The list: offered as `list=1` or `list=default` only when asked, the server's word taken once, and a `want` sent whole whose frames
  *  are pushed as a fill's are, a frame the next list drops included. Mutants: `listOfferUrl` not applied; `takesList`
  *  not checked in `onControl` (two calls); `takesAny` not set (frame 7 dropped). */
 async function aListIsOfferedTakenOnceAndPushed() {
   StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16 };
   await TransportSession.connect("https://stub/", HASH);
   assert(!/list=/.test(StubTransport.last!.url), `no list offered unless asked (${StubTransport.last!.url})`);
-  const session = await TransportSession.connect("https://stub/?x=1", HASH, { list: true });
+  await TransportSession.connect("https://stub/", HASH, { list: "default" });
+  assert(StubTransport.last!.url === "https://stub/?list=default", `the deployment's list offered (${StubTransport.last!.url})`);
+  const session = await TransportSession.connect("https://stub/?x=1", HASH, { list: "1" });
   const stub = StubTransport.last!;
   assert(stub.url === "https://stub/?x=1&list=1", `the list offered at the dial (${stub.url})`);
   let told = 0;

@@ -3,7 +3,7 @@
 
 use crate::media::frame_store::{FrameSpan, FrameStore};
 use crate::media::read_path::{FillReader, ReadMode, ReadStats, TileReader, TILE_SLOTS};
-use crate::transport::link::Link;
+use crate::transport::link::{Link, Served};
 use crate::transport::planner::Next;
 use anyhow::Result;
 use bytes::Bytes;
@@ -22,14 +22,18 @@ pub(crate) trait FramePipeline: Send {
     /// `frame` and `next` come from the planner, which has already refused anything out of range.
     async fn serve(&mut self, frame: u32, next: &Next) -> Result<()> {
         let body = self.read(frame, next).await?;
-        self.write(frame, body, matches!(next, Next::Tiles(_))).await
+        let served = match *next {
+            Next::Fill { .. } => Served::Fill,
+            Next::Tiles(_) => Served::Ask,
+            Next::Walk { want, place, .. } => Served::Walk { want, place },
+        };
+        self.write(frame, body, served).await
     }
 
     /// The frame's bytes, by the reader `next` names, with `next`'s reads started underneath.
     async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes>;
 
-    /// `ask` is a frame asked by name, not one a fill recites.
-    async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()>;
+    async fn write(&mut self, frame: u32, body: Bytes, served: Served) -> Result<()>;
 
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()>;
 
@@ -108,7 +112,7 @@ fn ahead(store: &FrameStore, from: u32, next: &Next) -> Vec<FrameSpan> {
     let span = |f: &u32| f.checked_sub(from).filter(|&i| i < store.frame_count()).map(|i| store.frame_span(i));
     match next {
         Next::Fill { after, .. } => after.iter().filter_map(span).collect(),
-        Next::Tiles(names) => names.iter().filter_map(span).collect(),
+        Next::Tiles(names) | Next::Walk { names, .. } => names.iter().filter_map(span).collect(),
     }
 }
 
@@ -143,8 +147,8 @@ impl FramePipeline for ProductPipeline {
         self.read_store(frame, next).await
     }
 
-    async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()> {
-        self.link.send_frame(frame, body, ask).await
+    async fn write(&mut self, frame: u32, body: Bytes, served: Served) -> Result<()> {
+        self.link.send_frame(frame, body, served).await
     }
 
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
@@ -180,7 +184,7 @@ impl ProductPipeline {
                     .read(span, ahead.first().copied())
                     .await
             }
-            Next::Tiles(_) => {
+            Next::Tiles(_) | Next::Walk { .. } => {
                 tile.get_or_insert_with(|| {
                     let reader = TileReader::new(*read_mode, Arc::clone(store), TILE_SLOTS);
                     #[cfg(feature = "lab-levers")]
@@ -255,9 +259,9 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
         read
     }
 
-    async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()> {
+    async fn write(&mut self, frame: u32, body: Bytes, served: Served) -> Result<()> {
         let envelope_len = INDEX_LEN + body.len();
-        let written = self.inner.write(frame, body, ask).await;
+        let written = self.inner.write(frame, body, served).await;
         match &written {
             Ok(()) => self.tap.emit_sent(envelope_len),
             Err(_) => self.tap.emit_failed(),
@@ -311,7 +315,7 @@ mod tests {
             Ok(Bytes::new())
         }
 
-        async fn write(&mut self, _frame: u32, _body: Bytes, _ask: bool) -> Result<()> {
+        async fn write(&mut self, _frame: u32, _body: Bytes, _served: Served) -> Result<()> {
             if !self.write_delay.is_zero() {
                 tokio::time::sleep(self.write_delay).await;
             }

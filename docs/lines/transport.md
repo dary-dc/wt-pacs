@@ -1,15 +1,15 @@
 # Transport
 
-Last verified 2026-12-27 (#959, gathers 11-13, #975, the list); 12-22 to 12-25 (#624 to #869); the rest
-2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git has them (`git show
+Last verified 2026-12-27 (the list); 12-26 (#959, gathers 11 to 13, #975); 12-22 to 12-25 (#624 to #869); the rest
+2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
-[`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
+[transport/design](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
 T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
 **measured**, **derived**, **theory**.
 
 ## Plan
 
-Not written: it comes from the owner's design session (worker-usage.md N2); its input is the open items below.
+Not written: the owner's design session's (worker-usage.md N2), from the items below.
 
 ## Goal
 
@@ -38,7 +38,7 @@ WebTransport wire whose open choices are each decided by evidence on a real link
 Sources: [transport/design](../transport/design.md) §What it is, §Rules; [design/wire](../design/wire.md)
 §1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
 [transport/design](../transport/design.md) §Decided. A dial deadline that doubles up to 120 s
-(`claude/release-2026-12-07`, in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
+(`claude/release-2026-12-07`, in the release): [ARCHITECTURE](../ARCHITECTURE.md) §Re-dial and re-issue.
 
 **The lab host** (since 2026-12-08, [design/lab-host](../design/lab-host.md)): one small VM, rootful Docker, its ceiling
 [host-ceiling](../transport/evidence/host-ceiling.md); a pull runner, a
@@ -52,7 +52,7 @@ The questions, one line each (the evidence: the design's §The questions by numb
 their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on a phone's real links. `bbr-bound` capped at its floor
-  by one small loss before its first full round: fixed on `claude/bbr-bound-first-round`, not rerun ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1).
+  by one small loss before its first full round: fixed on `claude/bbr-bound-first-round`, not rerun ([conclusions](../transport/transport-conclusions.md) §1).
 * **Controllers and links** (12-26, gathered in #975): theory [controllers](../transport/controllers.md),
   [in code](../transport/controllers-in-code.md), [links-and-needs](../transport/links-and-needs.md), [the QUIC stack](../transport/server-quic-stack.md);
   measured [reordering](../transport/evidence/reordering-on-quinn.md), [recordings](../transport/evidence/links-from-recordings.md),
@@ -88,8 +88,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
-* **The list in the product**, off. Under `cubic-restart` its r150 small jump is 1.01 × today's (bar 1.00):
-  stopped; bound alone 0.85 × ([evidence](../design/evidence/list-under-cubic.md)). Owed: why.
+* **The list in the product**, off, fixed 12-27 (§PRs, [`WIRE.md`](../WIRE.md) §The list). Before the fix, under
+  `cubic-restart`: r150 small jump 1.01 × today's, stopped; bound 0.85 × ([evidence](../design/evidence/list-under-cubic.md), #1041).
+  Owed: the fix's review, its rerun; adopting it, the owner's.
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 
@@ -113,7 +114,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * A network change split on a phone (network-change.md §6, measurements 1–3) with #583's tools, driven by `switches.py`
   timed from ready with §7's offsets (#614). Not run: logcat's line and `ip monitor` unseen on a phone.
 * T6's cell T, with cells D and J, on the deployed viewer (`lab/phone/viewer_cells.py`, #591 in #601); the phone's HTJ2K
-  decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
+  decode by size and C9's shared frames, cells E and M ([evidence](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
   the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server

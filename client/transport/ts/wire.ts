@@ -29,10 +29,12 @@ export function openingAskUrl(url: string, fill: { from: number; to: number }): 
   return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
 }
 
-/** `list=1` on the address: the page offers its list, and a server that takes it says so first on control: docs/WIRE.md §The list. */
-export function listOfferUrl(url: string): string {
-  return `${url}${url.includes("?") ? "&" : "?"}list=1`;
+/** `list=1` (this visit's) or `list=default` (as the deployment says) on the address: the page reads the server's `list`, said first on control. docs/WIRE.md §The list */
+export function listOfferUrl(url: string, offer: ListOffer): string {
+  return `${url}${url.includes("?") ? "&" : "?"}list=${offer}`;
 }
+
+export type ListOffer = "1" | "default";
 
 /** Max `envelope_len`; the definition is docs/WIRE.md §The envelope. */
 export const MAX_FRAME_LEN = 64 * 1024 * 1024;

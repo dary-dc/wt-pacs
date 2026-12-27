@@ -36,7 +36,7 @@ export class TransportSession extends FrameSession {
     let transport: WebTransport;
     try {
       const url = fill ? openingAskUrl(wtUrl, fill) : wtUrl;
-      transport = new WebTransport(options.list ? listOfferUrl(url) : url, pinned);
+      transport = new WebTransport(options.list ? listOfferUrl(url, options.list) : url, pinned);
       await settleWithin(transport.ready, () => transport.close(), options.dialMs);
     } catch (e) {
       // The server never reached, as against a series refused behind `ready`: the downloader may dial the WebSocket.

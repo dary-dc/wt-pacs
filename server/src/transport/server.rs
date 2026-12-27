@@ -72,8 +72,8 @@ pub struct ServeConfig {
     /// A page origin admitted, `scheme://host[:port]`; repeatable. None: a page on the host it dials. docs/WIRE.md
     #[arg(long = "allow-origin", value_name = "ORIGIN", value_parser = parse_origin)]
     pub allow_origins: Vec<String>,
-    /// Every WebTransport session is told at its accept that the server takes the page's list, so a page without
-    /// `?list=` sends it; off, only a page dialling with `list=1` is told. docs/WIRE.md §The list
+    /// A page dialling with `list=default` is told at its accept that the server takes its list, as one dialling with
+    /// `list=1` always is; a dial with neither, an older page's, never is. docs/WIRE.md §The list
     #[arg(long, default_value_t = false)]
     pub list_default: bool,
     #[cfg(feature = "lab-levers")]
@@ -440,7 +440,11 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     // Read before the first frame: the whole point of an opening ask is to serve behind the accept
     // rather than behind the client's control stream. `docs/ARCHITECTURE.md`.
     let opening = parse_opening_ask(&url, store.frame_count());
-    let list = sessions.list_default || query(&url, "list") == Some("1");
+    let list = match query(&url, "list") {
+        Some("1") => true,
+        Some("default") => sessions.list_default,
+        _ => false,
+    };
 
     #[cfg(feature = "telemetry")]
     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
@@ -785,7 +789,7 @@ mod tests {
             self.seen.push((frame, next.clone()));
             Ok(bytes::Bytes::new())
         }
-        async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _ask: bool) -> Result<()> {
+        async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _served: crate::transport::link::Served) -> Result<()> {
             Ok(())
         }
         async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
@@ -816,7 +820,7 @@ mod tests {
                 self.last = Some(std::time::Instant::now());
                 Ok(bytes::Bytes::new())
             }
-            async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _ask: bool) -> Result<()> {
+            async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _served: crate::transport::link::Served) -> Result<()> {
                 Ok(())
             }
             async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
@@ -3751,6 +3755,63 @@ mod tests {
         server.abort();
     }
 
+    /// A relay to the server on `port` that holds every datagram, each way, for `delay`.
+    async fn delaying_relay(port: u16, delay: Duration) -> SocketAddr {
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let back = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+        let relay = front.local_addr().expect("relay addr");
+        tokio::spawn(async move {
+            let (mut up, mut down, mut client) = (vec![0u8; 65536], vec![0u8; 65536], None);
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        let (back, datagram) = (back.clone(), up[..n].to_vec());
+                        tokio::spawn(async move { tokio::time::sleep(delay).await; back.send(&datagram).await.ok() });
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        let Some(to) = client else { continue };
+                        let (front, datagram) = (front.clone(), down[..n].to_vec());
+                        tokio::spawn(async move { tokio::time::sleep(delay).await; front.send_to(&datagram, to).await.ok() });
+                    }
+                }
+            }
+        });
+        relay
+    }
+
+    /// Under the list a frame the page stops while the server is still writing it is a stop, not a delivery: a want sent
+    /// right behind the stop has it written again, on a link whose round trip outlasts the gap between them. Mutant: the
+    /// stop during the write recorded as delivered (the want passes over it, as one that crossed a delivery).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_frame_stopped_during_its_write_is_written_again_for_the_next_want() {
+        let mut fx = Fixture::new(1);
+        let big = vec![7u8; 2 << 20];
+        fx.series = fx.dir.join("big.sbnd");
+        series_bundle::write_bundle(&fx.series, br#"{"frameCount":1}"#, &[&big[..]]).expect("write series");
+        let (port, server) = serving(ServeConfig { raw_quic: true, ..fx.config() }).await;
+        let relay = delaying_relay(port, Duration::from_millis(50)).await;
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&client, &fx, relay).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        let want = fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, 0]] }).unwrap();
+        control.write_all(&want).await.expect("want");
+        let mut first = connection.accept_uni().await.expect("frame 0's stream");
+        let mut head = [0u8; 8];
+        first.read_exact(&mut head).await.expect("frame 0's head");
+        first.stop(0u32.into()).expect("stop frame 0");
+        control.write_all(&want).await.expect("the want again");
+        let mut again = tokio::time::timeout(Duration::from_secs(10), connection.accept_uni())
+            .await
+            .expect("the stopped frame was not written again")
+            .expect("frame 0's second stream");
+        let bytes = tokio::time::timeout(Duration::from_secs(20), again.read_to_end(usize::MAX)).await.expect("slow").expect("frame 0 again");
+        let (idx, codestream) = unwrap(&bytes[4..]).expect("envelope");
+        assert_eq!((idx, codestream.len()), (0, big.len()));
+        server.abort();
+    }
+
     /// **The 200 outranks the session's streams.** Streams ranked above 0 written behind the accept, on a link that loses
     /// the server's first sends after the CONNECT, do not hold the resent 200: the dial still ends within 2 s. No product
     /// path ranks a frame above 0 before `ready` (the opening is a fill, at or under 0), so a bare wtransport server
@@ -3828,12 +3889,60 @@ mod tests {
     }
 
 
-    /// **The accept's word.** A session dialled with `list=1`, or any under `--list-default`, is told first on its
-    /// control stream that the server takes the list, and a `want` then walks; one dialled without either is told
-    /// nothing, its first control message today's. Mutant: the dial's `list=1` not read (the first case fails).
+    /// **An older page under `--list-default`.** A dial without `list=`, as every page before the list makes, with an
+    /// opening ask and without, gets as its first control message one the base's `FodMsg` (`1a5f52324`, no `list` op)
+    /// decodes: the WASM client's control reader stops at a message it cannot decode. Mutant: `--list-default` telling
+    /// every session (the old decoder fails on `{"op":"list"}`).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_older_pages_first_control_message_decodes_under_list_default() {
+        use crate::transport::wire::QuicStream;
+        #[derive(Debug, serde::Deserialize)]
+        #[serde(tag = "op", rename_all = "snake_case")]
+        #[allow(dead_code)]
+        enum BaseFodMsg {
+            RequestFrame { frame: u32 },
+            StreamFrames { from: u32, to: u32 },
+            EndStream,
+            FrameError { frame_index: u32, #[serde(default)] reason: String },
+        }
+        for query in ["", "?ask=fill:0-1"] {
+            let fx = Fixture::new(6);
+            let (port, server) = serving(ServeConfig { list_default: true, ..fx.config() }).await;
+            let connection = dial(port, fx.cert_hash, query).await;
+            let (mut send, mut recv) = connection.open_bi().await.expect("open control").await.expect("control");
+            write_fod_msg(&mut send, &FodMsg::RequestFrame { frame: 99 }).await.expect("ask out of range");
+            let first = tokio::time::timeout(Duration::from_secs(5), async {
+                let mut len = [0u8; 4];
+                recv.quic().read_exact(&mut len).await.expect("length");
+                let mut body = vec![0u8; u32::from_le_bytes(len) as usize];
+                recv.quic().read_exact(&mut body).await.expect("body");
+                serde_json::from_slice::<BaseFodMsg>(&body).map_err(|e| format!("{e}: {}", String::from_utf8_lossy(&body)))
+            })
+            .await
+            .expect("no message");
+            assert!(matches!(first, Ok(BaseFodMsg::FrameError { frame_index: 99, .. })), "dial {query:?}: {first:?}");
+            server.abort();
+        }
+    }
+
+    /// **The accept's word.** A session dialled with `list=1`, or with `list=default` under `--list-default`, is told
+    /// first on its control stream that the server takes the list, and a `want` then walks; any other is told nothing,
+    /// its first control message today's; the same behind an opening ask, whose frame 0 is not the want's. Mutants: the
+    /// dial's `list=1` not read (the first case fails); `list=default` told without `--list-default`; `list` not said on
+    /// the opening ask's path.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn the_accept_says_list_only_when_offered_or_by_default() {
-        for (query, list_default, told) in [("?list=1", false, true), ("", true, true), ("", false, false), ("?list=0", false, false)] {
+        let cases = [
+            ("?list=1", false, true),
+            ("?list=default", true, true),
+            ("?list=default", false, false),
+            ("", false, false),
+            ("?list=0", true, false),
+            ("?ask=fill:0-0&list=1", false, true),
+            ("?ask=fill:0-0&list=default", true, true),
+            ("?ask=fill:0-0", true, false),
+        ];
+        for (query, list_default, told) in cases {
             let fx = Fixture::new(6);
             let (port, server) = serving(ServeConfig { list_default, ..fx.config() }).await;
             let connection = dial(port, fx.cert_hash, query).await;
@@ -3843,10 +3952,12 @@ mod tests {
             if told {
                 assert_eq!(first, Some(FodMsg::List), "{query} under default {list_default}");
                 write_fod_msg(&mut send, &FodMsg::Want { order: vec![[2, 1]] }).await.expect("want");
-                for frame in [2, 1] {
+                let mut walked = Vec::new();
+                while walked.len() < 2 {
                     let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no frame").expect("uni");
-                    assert_eq!(read_envelope(&mut media).await.0, frame, "the want was not walked in its order");
+                    walked.extend(Some(read_envelope(&mut media).await.0).filter(|&f| f != 0));
                 }
+                assert_eq!(walked, [2, 1], "{query}: the want was not walked in its order");
             } else {
                 assert!(matches!(first, Some(FodMsg::FrameError { frame_index: 99, .. })), "{query} was told {first:?}");
             }

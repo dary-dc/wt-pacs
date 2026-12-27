@@ -489,14 +489,15 @@ function serveWant() {
   }
 }
 
-/** The want's frames sent as one list, once the session's server has said it takes one and `cfg.list` is not false. docs/WIRE.md §The list */
-const listed = () => session?.takesList === true && cfg.list !== false && !session.stats().closed;
+/** The list neither offered nor taken under `cfg.list` false, nor under a keep part, fetched a group a run and timed by its runs. docs/WIRE.md §The list */
+const listOff = () => cfg.list === false || cfg.keepMs > 0;
+const listed = () => session?.takesList === true && !listOff() && !session.stats().closed;
 let listSent = { session: null, frames: [] };
 
 /** The want's frames not held, in its order, as one `want` whenever they change but by landing. */
 function sendWant(wire) {
-  const owed = listSent.frames.filter((i) => wanted.has(i));
-  if (listSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
+  const owed = listSent.session === session ? listSent.frames.filter((i) => wanted.has(i)) : [];
+  if (owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
   // A frame dropped keeps its record: the server finishes what it has begun, and it lands if it comes.
   for (const i of wanted) if (!wire.includes(i)) wanted.delete(i);
   for (const i of wire) if (!records.has(i)) record(i, "fill", now());
@@ -958,7 +959,7 @@ async function openSession(opening) {
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
   if (opening) options.fill = opening;
-  if (cfg.list === true) options.list = true;
+  if (!listOff()) options.list = cfg.list === true ? "1" : "default";
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
   const next = await dialEither(options, first).catch((e) => {
@@ -1037,7 +1038,7 @@ async function remember(host, failed) {
 function adopt(next) {
   session = next;
   // A server that takes the list is sent it at once, whatever the asks and the run in flight. docs/WIRE.md §The list
-  next.onList = () => session === next && cfg.list !== false && serveWant();
+  next.onList = () => session === next && !listOff() && serveWant();
   dialMs = deadlines.dialMs;
   owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
