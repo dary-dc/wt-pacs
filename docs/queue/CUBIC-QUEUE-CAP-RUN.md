@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 02:24 UTC
-heartbeat: 2026-12-27 04:53 UTC
+heartbeat: 2026-12-27 04:55 UTC
 by: 2P8UgBvP
-outputs: claude/cubic-queue-cap 6fb884f8b, PR 1045
+outputs: claude/cubic-queue-cap f9521e4d3, PR 1045
 
 ## Resume
 
@@ -21,3 +21,15 @@ outputs: claude/cubic-queue-cap 6fb884f8b, PR 1045
 2026-12-27 02:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ran the protocol as written on the relay: 144 long-cell visits and 320 viewer-cell visits (`claude/cubic-queue-cap` f9521e4d3, raw rows in lab/cubic-queue-cap/, results in docs/transport/evidence/cubic-queue-cap.md §The run). One visit was kept out (VOID).
+The candidate is retired. P2 is refuted for both arms: on NB500 the capped flow's share was 11–21 points under cubic-restart's in every round, held at 4 packets until a let-go at ~4 s.
+P1 is refuted: it let go in every R1D visit when the trace's rate fell. The jumps were in bound: Q2 took 1 328 ms on R1D and 682 on R2D, against B's 1 721 and 772.
+P3 holds. P4 fails for Q2 (0.944 against 0.95). P5 fails on K01's fill (x1.18 and x1.27).
+Where the cap held: the queue was 26 ms against 107, the rate within 1 %, and Wi-Fi's jump 0.57 x C's.
+Host: C held 30.00 Mbit/s on CELL-LONG, so these cells are not host-bound. Scope: rates of 30 Mbit/s and under, two traces, no phone.
+Corrected in place: the page's §5, design.md's line and the line doc. PR 1045's body was updated.
+The protocol's range rule could not pass a Q that was faster in every round. This is named in the results for the review.
+Gate --quick stops at check_links.py on 3 links it also fails at 67f74ccb3, the build's head. The steps past it were not run; CI is to be read.
+Appended: CUBIC-QUEUE-CAP-RUN-REVIEW, CUBIC-QUEUE-CAP-REWORK and its review.
+Owner: cubic-restart stays with the jump's measured cost on deep mobile queues (1.6–1.7 x BBR's here), unless the rework row finds one change that fixes both refuted cells.
