@@ -149,6 +149,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SAFARI-PAINT-DOCUMENTED-WAYS (the app-routes session, 12-26: the whole public record of the hold, and every documented way to show a worker's picture) | 12-26 17:50 | — | `docs/client/evidence/safari-paint-documented-ways.md` on `claude/safari-paint-documented-ways` from `claude/safari-bitmap-handoff`, a draft PR into it; reading only | 12-28 04:00 |
 | SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW | 12-26 17:50 | SAFARI-PAINT-DOCUMENTED-WAYS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW, 12-26) | 12-27 00:00 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
+| SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2 (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-REVIEW, 12-27: B1 the bitmap on the transferred canvas copies each frame twice by the source, and §4–§5 weigh it as free) | 12-27 02:05 | — | `claude/safari-paint-documented-ways` from `c1dc5f7c1`, PR 1023 pushed on; reading only | 12-28 20:00 |
+| SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-REVIEW, 12-27) | 12-27 02:05 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 16:00 |
 | PAGE-WHOLE-PHONE-PREBUILT (the app-routes session, 12-26: the phone kit's app built by CI, so the laptop needs no Android SDK) | 12-26 17:30 | — | `claude/page-whole-phone-prebuilt` from `claude/page-whole-phone-kit` `eebbe38fc`, a draft PR into it; the APKs as a run's artifact | 12-27 06:00 |
 | PAGE-WHOLE-PHONE-PREBUILT-REVIEW | 12-26 17:30 | PAGE-WHOLE-PHONE-PREBUILT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-27 12:00 |
 | WHICH-TOOLKITS-RUN-OUR-PAGE (the app-routes session, 12-26: which toolkits run the page's own browser code, and which only pack it) | 12-26 17:20 | — | `docs/app/evidence/which-toolkits-run-our-page.md` on `claude/which-toolkits-run-our-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-27 20:00 |
@@ -13087,6 +13089,14 @@ Blind, §Reviews: an own search first, with other words, for a report or a fix i
 ### SAFARI-PAINT-DOCUMENTED-WAYS-FIX-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW, 2026-12-26)
 
 Blind, §Reviews: the commit and its absence from the branches re-read; the clone's flush re-read at the lines cited; every changed claim corrected in place; nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2 (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-REVIEW, 2026-12-27: B1)
+
+*Plan.* From `docs/queue/SAFARI-PAINT-DOCUMENTED-WAYS-FIX-REVIEW/findings.md` B1 and m1–m2; on `claude/safari-paint-documented-ways` from `c1dc5f7c1`, PR 1023, reading only, nothing run. Decided: corrected in place, a dated *Corrected* line where a claim changes, as the first fix did; the recommendation (D) and C measured not held stay. Simplest form: (1) §3's cost cells by the source at `d953bbedb`, labelled theory: C makes `transferToImageBuffer`'s copy (`WebGLRenderingContextBase.cpp:868–891`) and the placeholder clone's copy (`ImageBuffer.cpp:245–265, 283–286`) and the synchronous flush each frame; A's cell gains the clone (B and G "as A"); D's stays one copy, a post and a put on the page's thread; (2) §4's C paragraph and §5's C sentence give both sides: C spares the page's thread and costs a GPU-side copy and a waiting round trip on the worker per frame that D does not; what either costs in time is not measured; (3) m1: the quote on 332832 alone, 332839 by its title; m2: the two ledger paths without row names (e.g. "the searches' raw rows are on `claude/work-ledger`", with the commit). Ruled out: a run or a new search. Checked by: each cited line re-opened at `d953bbedb`; the line-doc size step on a scratch merge onto `claude/safari-bitmap-handoff`; §5 reread in plain words. What it removes: one cost claim the source refutes.
+
+### SAFARI-PAINT-DOCUMENTED-WAYS-FIX-2-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the cited lines re-read at `d953bbedb`; every changed claim corrected in place; nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### EXACT-WRITES-BOUNDED (appended by DEFECT-HUNT-SERVER-2-REVIEW, 2026-12-26: S4 with F1)
 
