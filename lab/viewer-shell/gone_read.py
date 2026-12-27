@@ -33,9 +33,9 @@ def sends(path):
             if (m := re.match(r"([\d.]+) session \d+ to the page: frame (\d+)$", line.rstrip()))]
 
 
-def around_kill(sent, start_s, r):
+def around_kill(sent, start_s, r, until_s):
     before = {f for t, f in sent if start_s < t <= r["at"] / 1000}
-    after = {f for t, f in sent if r["at"] / 1000 < t <= r["end"] / 1000}
+    after = {f for t, f in sent if r["at"] / 1000 < t <= until_s}
     return f"at the kill {len(before)} frames sent; after it {len(after)}, {len(after & before)} of them again"
 
 
@@ -75,7 +75,7 @@ def main():
         sent = sends(log) if os.path.exists(log) else []
         print(" ".join(map(str, key)))
         life = 0
-        for r in rs:
+        for i, r in enumerate(rs):
             ended, back, step = verdict(r, life)
             life = (r.get("slice") or {}).get("life") or 0
             events = [e.split(" ", 1)[1] for e in ((r.get("result") or {}).get("native") or (r.get("slice") or {})).get("events", [])][-4:] \
@@ -84,7 +84,8 @@ def main():
                   f"shown {(r.get('slice') or {}).get('shown')!r} life {(r.get('slice') or {}).get('life')} "
                   f"step {step.get('ms') if isinstance(step, dict) else None} ms; {'; '.join(events)}")
             if r["cause"] == "fill" and sent:
-                print(f"    {around_kill(sent, last_end[key[0]], r)}")
+                until = rs[i + 1]["at"] / 1000 if i + 1 < len(rs) else max(x["end"] for x in rs) / 1000
+                print(f"    {around_kill(sent, last_end[key[0]], r, until)} (until the next cause)")
             if r["recover"] == "none" and r["system"] == "android":
                 print("    the app's id is read before the shell starts it, so `ended` cannot show its end: the crash log does")
         if sessions:
