@@ -961,6 +961,7 @@ async function dialEither(options, first, ep) {
     if (!cfg.fallback || ep !== epoch || !(overWebSocket || e?.unreached)) throw e;
     // Both failing is a server down: the first error stands and nothing is remembered.
     next = await (await carrier(other)).connect(dial.url, dial.certHash, options).catch(() => { throw e; });
+    if (ep !== epoch) return next;
     overWebSocket = !overWebSocket;
     if (first) void remember(host, overWebSocket);
   }

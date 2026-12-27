@@ -25,11 +25,11 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 Outside `claude/release-v0`, for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
-12-25: gathers 7, 9, 10 in (#854, #892, #912); #839 reverted, open.
+12-25: gathers 7, 9, 10 in (#854, #892, #912); #839 reverted, open
 12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed), #902 (three pages corrected), #919 (schema 7's `where`).
 12-26, gather 12: #930 (page failures: 2 more), #924 (no type: `online` and a return count as a switch).
-12-26, gather 13: #979 (what is owed never failed by the re-dials, back with its rig fix), #992 (the cache's copy off the picture's wait), #987 (frame buffer reuse: none, the ring closed; theory).
-12-26: the page's second hunt, 6 defects (`DEFECTS=1`), ledger `DEFECT-HUNT-PAGE-2/page.md`; two left sessions fixed: `claude/dial-one-session`; 12-27: `claude/change-during-resume-dial` and `claude/overtaken-dial-no-effects`.
+12-26, gather 13: #979 (owed frames not failed by re-dials; rig fixed), #992 (the cache's copy off the picture's wait), #987 (frame buffer reuse: none, ring closed; theory).
+12-26: page hunt 2, 6 defects (`DEFECTS=1`), ledger `DEFECT-HUNT-PAGE-2/page.md`; two left sessions fixed: `claude/dial-one-session`; 12-27: `claude/change-during-resume-dial`, `claude/overtaken-dial-no-effects`, `claude/overtaken-fallback-no-effects`.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
