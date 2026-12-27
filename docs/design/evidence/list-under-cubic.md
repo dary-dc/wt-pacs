@@ -188,5 +188,70 @@ of r150; test 4 reads it (§1's measure, set 4).
 **Set 4** began 2026-12-27 09:23 UTC. Its container stopped after 89 visits (round 0 whole; round 1 through r40 and
 r150 to BURST's L and B, the last row at about 10:40); those rows are kept. It was resumed at 15:03 UTC in a new container of the
 same size, on a build from the same commit: round 1's r150 BURST T alone (round 1's order, so its arms' order is
-unchanged), then round 1's c725, then rounds 2–5 (**so set 4's round 1 spans two containers**). Results follow when the
-set ends.
+unchanged), then round 1's c725, then rounds 2–5 (**so set 4's round 1 spans two containers**). It ended at 18:20 UTC:
+324 visits, 20 VOID (all at c725: T 4, B 7, L 9 of 108 each), none failed, every L visit listed and no T or B visit did. Rows:
+[`fixed-tip-gestures.jsonl`](../../../lab/want-message/rows/fixed-tip-gestures.jsonl). **Measured**; medians of
+`under_cubic.py`, 6 visits a cell less its VOID ones, ms, the stop (JUMPS and BURST their means).
+
+| cell | r40 T / B / L | L ÷ T | r150 T / B / L | L ÷ T | c725 T / B / L (VOID) | L ÷ T |
+| --- | --- | --- | --- | --- | --- | --- |
+| NORMAL | 4 / 4 / 4 | 1.000 | 4 / 4 / 4 | 1.000 | 4 / 4 / 5 (2 / 0 / 1) | 1.250 |
+| RUN | 3 957 / 3 958 / 1 524 | **0.385** | 4 067 / 4 067 / 1 902 | **0.468** | 4 / 4 / 5 (0 / 0 / 1) | 1.250 |
+| FLICK | 4 184 / 4 180 / 2 870 | **0.686** | 4 288 / 4 291 / 3 068 | **0.715** | 762 / 760 / 934 (1 / **3** / 2) | 1.226 |
+| JUMPS | 3 206 / 3 207 / 974 | **0.304** | 3 243 / 3 243 / 1 084 | **0.334** | 577 / 577 / 689 (1 / 2 / **3**) | 1.193 |
+| TURN-CLOCK | 4 / 4 / 1 608 (1 161–2 055) | 402 | 4 / 4 / 1 302 (1 300–1 304) | 326 | 4 / 5 / 5 (0 / 0 / 1) | 1.111 |
+| BURST | 2 195 / 2 196 / 1 767 | 0.805 | 2 214 / 2 214 / 1 768 | 0.799 | 282 / 282 / 319 (0 / 2 / 1) | 1.132 |
+
+B ÷ T is 0.997–1.001 in every cell but TURN-CLOCK, where it is 1.125 (r40, r150) and 1.111 (c725): medians of 4.5 and 4 ms,
+or 5 and 4.5, on a step whose frame was already held, recorded in whole milliseconds. L's first picture is at most 14 ms
+later than T's in any cell (B's and L's within 19 ms either way), under every link's round trip. No visit re-dialled, missed a step, or
+handed a frame twice. *Corrected after set 4's rows were read, `ef28a40eb`:* `under_cubic.py` counted a frame's entries in
+`landed`, which also holds an ask made after the frame left the memory window and not answered by the visit's end; at c725
+TURN-CLOCK every arm's 6 visits carried 13 such asks (frames 7–19), and it read them as frames handed twice. It now counts
+landings, and for `dbts_b1` divides the bytes arrived by the distinct frames landed (a gesture's visit ends before the series
+is whole). By that measure (**derived**) every T and B visit is 1.000; three L visits at c725 are not: TURN-CLOCK round 3
+1.028 with no frame owed (about one frame's bytes twice), FLICK round 5 1.036 and BURST round 2 0.975 with 8 and 3 frames
+still arriving, which the measure cannot separate from bytes sent twice.
+
+**The tests, as §3 wrote them, on sets 1–4.**
+
+1. **Passes** (set 2): no second dial in any arm on any link.
+2. **Passes** (set 1): B 0.822, L 0.999 of T. L's prediction (0.3–0.8) refuted; B's held.
+3. **Fails, by the rule as written**: B over 1.10 × T at TURN-CLOCK on all three links (1.111–1.125), a difference of half a
+   millisecond on a held frame; nowhere else is B over 1.002 × T in set 4, and in set 3 it is 0.109 (r40) and 1.002 (c725).
+   The prediction (B within 1.10 × T everywhere) is refuted by that cell only; B under T on SMALL r40 held.
+4. **Fails, on every link.** At r40 and r150 the stops are under 0.90 × T (RUN 0.385 and 0.468, FLICK 0.686 and 0.715,
+   JUMPS 0.304 and 0.334), but TURN-CLOCK is 1 608 and 1 302 ms against T's 4: over 1.05 × and by more than 17 ms. At c725
+   RUN (1.250) and FLICK (1.226) are not under 0.90 × T (JUMPS 1.193 has 3 of its 6 L visits VOID: the host's limit, not
+   claimed); and the list's bytes came twice, in set 3 (SMALL c725, 1.072, a whole series) and in one gesture visit. The
+   first picture passes everywhere. The prediction (passes at r40 and r150; ties of 0.9–1.1 at c725) is refuted on both:
+   TURN-CLOCK fails where it was to pass, and at c725 the list is 13–25 % slower, not tied.
+5. **Passes**: no T visit re-dialled, handed a frame twice or missed a step.
+
+Why TURN-CLOCK loses is **not shown** here. Read from the rows: T and B show the turn's frame in 4 ms, already held; L's
+turn waits a frame's transfer or two (r150 1.30 s in all 6 visits; r40 two-moded, 1.16 or 2.05 s), so under the list the
+frames turned back to were not held when the gesture turned. That the list's want, naming the frames ahead, let the ones
+passed leave the memory window or never finish is **theory**, untested.
+
+**Verdict: by link only**, which on these links means off on every one. With the switch off no test shows a difference: T re-dialled
+none of its 288 visits of sets 2 and 4 nor 36 of sets 1 and 3, handed no frame twice, missed no step (test 5). With it on, the
+list fails test 4 on every link run: TURN-CLOCK at r40 and r150, RUN and FLICK and bytes sent twice at c725. **Step 1, the
+bound alone**: passes tests 2 and 1 and every cell of test 3 but TURN-CLOCK, which it fails by the rule's letter on half a
+millisecond; by the rule, it fails. **Step 3, the list**: fails. A reviewer recomputes each from the rows with
+`under_cubic.py` (sets 1 and 3: `fixed-tip-small.jsonl`; 2: `fixed-tip-opening.jsonl`; 4: `fixed-tip-gestures.jsonl`).
+
+**Scope.** Two 4-core cloud containers for set 2 and two for set 4 (each resumed in a new one after a stop), headless
+Chromium, the TS client, the userspace relay, no loss; r40 and r150 at 20 Mbit/s with a 170-packet queue, c725 at
+103 Mbit/s with its 725 ms buffer, where 71 of the 324 visits of sets 2–4 were VOID (the relay late) and two cells of set 4 lost
+half theirs; `dbts_b1`'s 50 frames padded to their sizes, and 600 frames of 50 000 B. No phone, no loss on the link, no
+WebSocket. No time here is a reader's on a phone.
+
+**For the owner, in plain words.** With the server's fix in, the ordered list is now much faster than today on the slow
+test links when a reader scrolls or jumps through a study: about a third to two thirds of today's wait. But it fails the
+rules written before the run in two places. When a reader scrolls forward and then back, today's viewer shows the image
+they turn back to at once, because it still holds it; with the list on, it waits 1.3 to 2 seconds for it. And on the
+fast cellular test link, with its large buffer, the list is 13 to 25 % slower than today and sometimes brings an image's
+bytes twice. With the list off, the product behaves exactly as today. So the list stays off. The server's pacing limit
+alone, with today's requests, is a tie with today everywhere but one check, where it is half a thousandth of a second
+slower on an image already on screen; the rule written before the run counts that as a failure, and this page says so
+rather than reading the rule differently.
