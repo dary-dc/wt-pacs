@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 19:54 UTC
-heartbeat: 2026-12-27 20:29 UTC
+heartbeat: 2026-12-27 20:32 UTC
 by: YiURehjM
 outputs: claude/client-under-its-key 79bdba72bc, PR 1075
 
@@ -15,6 +15,7 @@ outputs: claude/client-under-its-key 79bdba72bc, PR 1075
 
 ## Resume
 
+2026-12-27 20:32 UTC: PR 1075 open, result drafted in scratch; waiting on CI's gate (run 52167028461). Next: read CI, then ledger done.
 2026-12-27 20:29 UTC: draft PR 1075 into claude/release-v0 at 79bdba72bc. Local gate stops at prerequisites (no WASM client build here). Next: read CI's gate on PR 1075, then ledger done.
 2026-12-27 20:26 UTC: 80eb1d6df4: measured and written (84 opens, 2 void). Next: line doc, gate --brief to the ledger log, draft PR into claude/release-v0, result.
 2026-12-27 20:22 UTC: 7f457117b: harness pushed. Running the counted run: ROWS=lab/page-open/rows/header-policy.jsonl RTTS=40,80 NGINX_ROOT=<scratch nginx> node lab/page-open/header-policy.mjs 5 > header-policy.txt. Then: results into stale-client-code.md, design.md, deploy/README.md, line doc, PR.
