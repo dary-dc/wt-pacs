@@ -5,6 +5,8 @@ iPhone apart), computers second. **Nothing here is decided, and the owner has no
 was rewritten 2026-12-26 to lead with what each route *is* by its sources; the results come after, each with what ran
 and what did not. The work in flight: [`../lines/app.md`](../lines/app.md). Whether to build the network part native,
 step by step: [`decision.md`](decision.md).
+New to phone apps (processes, toolkits, web views, bindings, what crosses between them): read
+[`how-the-app-is-stacked.md`](how-the-app-is-stacked.md) first.
 
 Labels: **source** (quoted from the page named), **read** (code or documentation read at a commit), **measured** (a run,
 its fixture named), **derived** (arithmetic on those), **theory** (reasoned, not checked). **Viable** words: *viable*

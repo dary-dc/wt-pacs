@@ -21,6 +21,8 @@ their minors. Its review's fixes landed 12-26.
 
 * **A rewrite with a QUIC library we choose** (2026-12-26): [`rewrite-with-chosen-quic.md`](../app/evidence/rewrite-with-chosen-quic.md);
   read; its review next; two trials owed.
+* **How an app is stacked, from the start** (12-26): [`../app/how-the-app-is-stacked.md`](../app/how-the-app-is-stacked.md);
+  read, not run; `claude/how-the-app-is-stacked`, fixed 12-27, its check next.
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
 * **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md); read, not run;
