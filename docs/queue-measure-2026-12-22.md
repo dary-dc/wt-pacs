@@ -292,6 +292,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-APP-SHARED-MEMORY-REVIEW | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | APP-DEATH-ON-THE-PORT-CAUSE (appended by ROUTE-A-APP-SHARED-MEMORY, 12-27) | 12-27 21:15 | ROUTE-A-APP-SHARED-MEMORY done | the cause of the app's one death on the port, its crash kept, and its fix, on `claude/app-death-on-the-port` from `claude/route-a-app-shared-memory`; a draft PR into it | 12-29 20:00 |
 | APP-DEATH-ON-THE-PORT-CAUSE-REVIEW | 12-27 21:15 | APP-DEATH-ON-THE-PORT-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| ROUTE-A-APP-SHARED-MEMORY-FIX (appended by ROUTE-A-APP-SHARED-MEMORY-REVIEW, 12-27: B1 to B3, M1) | 12-27 21:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the carrier's guard, the rubbish visit that reaches the ports, `app-links-in-the-whole-app.md` and `page-kept-whole.md` §1 corrected in place, on `claude/route-a-app-shared-memory`; draft PR 1076 updated | 12-29 20:00 |
+| ROUTE-A-APP-SHARED-MEMORY-FIX-REVIEW (appended by ROUTE-A-APP-SHARED-MEMORY-REVIEW, 12-27) | 12-27 21:30 | ROUTE-A-APP-SHARED-MEMORY-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-PHONE-KIT-2 (the app-routes session, 12-27: a phone run able to tell the links apart in the whole app) | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the protocol and a phone kit, on `claude/route-a-phone-kit-2`; a draft PR into `claude/app-docs-gather`; no phone run | 12-29 20:00 |
 | ROUTE-A-PHONE-KIT-2-REVIEW | 12-27 17:30 | ROUTE-A-PHONE-KIT-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-DOWNSIDES (the app-routes session, 12-27: what route A costs or risks, from the platforms' own pages) | 12-27 17:30 | — | `docs/app/evidence/route-a-downsides.md` on `claude/route-a-downsides`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
@@ -13872,6 +13874,14 @@ Blind, §Reviews: each arm's proof, the fallback's three conditions, the full-me
 ### APP-DEATH-ON-THE-PORT-CAUSE-REVIEW (2026-12-27)
 
 Blind, §Reviews: the stack read from the rows, the fix's mutant rerun, or the count of visits without a death.
+
+### ROUTE-A-APP-SHARED-MEMORY-FIX (appended by ROUTE-A-APP-SHARED-MEMORY-REVIEW, 2026-12-27)
+
+*Plan.* From `docs/queue/ROUTE-A-APP-SHARED-MEMORY-REVIEW/findings.md` (run 52169332201, rows on `claude/route-a-app-shared-memory-review` `2336ade79`). (1) **B2**: `Carrier.onMessage` drops any message whose `type` is not `WebMessageCompat.TYPE_STRING` before reading `data` (the simplest form: one check where the defect is; it removes the app's death on a page's buffer), and the lab shell's dial reads `url` with `optString`; shown by the review's `probe-session` visit (take `Lab.kt`'s probe and `links.sh`'s line from the review's branch): the app dies without the fix, alive with it, both arms. (2) **B1**: the rubbish visit posts its port messages as `viewerApp` resolves, before the page's worker takes the port (the probe's form, folded into `rubbish`), so its noted count is read from the rows; then run the protocol once, as written plus that visit and `probe-session`. (3) **B3**: `page-kept-whole.md` §1's gap sentence and `app-links-in-the-whole-app.md`'s "closes the gap" corrected in place: without the isolation check the app dies (`Cannot send SharedArrayBuffer to a frame that is not cross-origin isolated`, the review's mutant), the Results' rubbish lines and the verdict's and plain words' claim corrected in place to what the new rows show (runs 1 to 3: the port's rubbish reached nothing). Grep `docs/app`, `docs/native`, `docs/client` for each (§Rules, *A new figure*). (4) **M1**: the held visit's 1.76: name whose timer re-dials and why each re-dial resends its first window, then append its fix row and review, or say in the Result why nothing is to be done. Minors m1 to m5 answered or left with a reason. Behaviour only.
+
+### ROUTE-A-APP-SHARED-MEMORY-FIX-REVIEW (appended by ROUTE-A-APP-SHARED-MEMORY-REVIEW, 2026-12-27)
+
+Blind, §Reviews: `probe-session` rerun with and without the guard, the rubbish visit's noted count read from the rows, each corrected sentence against the rows, M1's cause or reason checked.
 
 ### ROUTE-A-PHONE-KIT-2 (the app-routes session, 2026-12-27)
 
