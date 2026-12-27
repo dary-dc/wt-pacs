@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 01:25 UTC
-heartbeat: 2026-12-27 02:21 UTC
+heartbeat: 2026-12-27 02:40 UTC
 by: QdcabtFQ
 outputs: claude/ios-page-heights 83f93b4a3
 
 ## Resume
 
+2026-12-27 02:40 UTC: fixes' run 52040445224 visiting since 02:02 (36 visits); next as before
 2026-12-27 02:21 UTC: fixes' run 52040445224 still visiting (36 visits); next as before
 2026-12-27 02:01 UTC: cause results ce1c297a7; gate --parts lab,native OK (product part: wasm-pack absent here, not run); fixes' run 52040445224 visiting; next: its artifact to lab/page-whole/rows/ios-heights-fix-52040445224, results, verdict, plain words, line doc, PR into claude/page-whole-iphone
 2026-12-27 01:50 UTC: fixes 83f93b4a3 (viewer.js ResizeObserver on canvas; App.swift .never), pre-registered bca89c382; fixes' run 52040445224 (3 arms x12) started; 52040319628 (rows commit) cancelled, not counted; next: read its artifact, commit rows to lab/page-whole/rows/ios-heights-fix-52040445224, results+verdict in page-whole-iphone.md, gate, PR
