@@ -93,3 +93,39 @@ its reader last asked. The fix is rule **a** in the window's downloader, `native
 under Xvfb with every paint thread among it. `sessions` was not reused: it would need the
 cache, the depth and the bounded read as three more parameters at its four callers, and it retries a failed dial where
 the window ends. No time from this is a reader's; the `ui` paint thread fills the series once and is unchanged.
+
+## A redial asks only what is owed (2026-12-27)
+
+*Found* (*measured*, the React Native trial, run 52020444626 at `334706678` on `claude/react-native-runs-the-page`, PR 1011): with the page's store as
+the view, `sessions` redialled after each idle timeout and the new session asked the view's whole last want, delivered
+frames included, since the store does not resend its want as frames arrive. Each of 56 frames was delivered about 4
+times in the trial's runs. Rule **a** stands; what it asked was wrong.
+
+*The fix* (`claude/native-redial-owed`): `sessions` keeps the want less each frame delivered under it, and a new session
+starts from that. The running session is not told, so its asks are unchanged; a new want from the view replaces it whole.
+Once all is delivered the owed want is empty and no session is dialled. `download`, `Asking` and the view are unchanged.
+
+*Checked* by `view::tests::a_redial_asks_none_of_the_frames_delivered` (frame 0 delivered, frame 1 held at a decoder,
+the session ended by a 300 ms idle timeout: the next session asks frame 1 only, then none, and a later want of frame 0
+brings it). It fails on `claude/release-v0` at `2c2fc1849` and on a mutant that never removes a delivered frame, four
+runs of each; it passes five runs of five on the fix.
+
+*Counted* (*measured*, protocol in the row's status file before the run; a scratch test, not committed, in
+`view.rs`'s test module: the synthetic 56-frame series of `series(56)`, 152 110 frame bytes, the server's idle timeout
+300 ms, loopback in one cloud container, the want `0..56` set once and never resent as the store does, each job answered
+done at once with no decode; 2.1 s, seven idle timeouts; arms interleaved a b b a b a a b). Rows:
+[`idle-session-redial/redial-asks-owed.txt`](idle-session-redial/redial-asks-owed.txt).
+
+| arm | runs | frame bytes delivered per byte needed | deliveries | sessions dialled |
+| --- | --- | --- | --- | --- |
+| a, the release tip | 4 | 3.00×, all 4 | 168 | 3 |
+| b, the fix | 4 | 1.00×, all 4 | 56 | 1 |
+
+Limits: frame payload bytes reaching the decoders, not the wire's (the trial's first fill was 1.04× on the wire, its
+framing); **a**'s ratio grows by one fill per idle timeout, so its value is the window's, not a constant; the stand-in
+view has no store, no paint and no decode; nothing here is a phone's.
+
+*For the owner.* When a connection went quiet and was replaced, the new one asked the server again for every image the
+viewer had asked for at the start, even those it already had, so a series of 56 images came 3 to 4 times. The
+downloader now remembers what it has handed on and asks the new connection only for the rest; once everything is in,
+it does not reconnect at all. On the test series, before: 3.00× the bytes needed in 2.1 s; after: 1.00×.

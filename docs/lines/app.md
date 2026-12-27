@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (how the relay names its series, a proposal, #969 in gather 12); 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (a redial asks only what is owed); 2026-12-26 (how the relay names its series, a proposal, #969 in gather 12); 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -58,6 +58,10 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **How the app's relay names its series** (2026-12-26): [`../design/raw-quic-series.md`](../design/raw-quic-series.md);
   read, a proposal for the owner: the relay dials WebTransport, no server change owed; reviewed, its link and the tie's scope fixed (per frame: theory), the fix reviewed; #969 in gather 12.
+* **A redial asks only what is owed** (2026-12-27): `client/native::view::sessions` gives a new session the want less
+  what it delivered; [`idle-session-redial.md`](../native/evidence/idle-session-redial.md) §A redial asks only what is owed;
+  `claude/native-redial-owed`, reviewed, in gather 15 (`claude/release-gather-15`). The React Native trial core's own
+  stand-in (PR 1011's branch) is removed there once this lands.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
