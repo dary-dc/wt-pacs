@@ -417,6 +417,23 @@ mod tests {
         assert!(served(&mut plan).is_empty(), "a view ask no longer ended the fill");
     }
 
+    /// The boundary of `exact_from`: an ask for entry `n`, the first exact one, keeps the fill; entry `n - 1` ends it.
+    #[test]
+    fn the_first_exact_entry_keeps_the_fill_and_the_last_view_entry_ends_it() {
+        let mut plan = Planner::new(8).exact_from(Some(4));
+        plan.push(Command::Fill { from: 0, to: 3 });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        let mut arrived = Some(Command::Frame(4));
+        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 4, .. }));
+        assert_eq!(frames_of(&served(&mut plan)), vec![1, 2, 3], "the first exact entry ended the fill");
+
+        plan.push(Command::Fill { from: 0, to: 2 });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        let mut arrived = Some(Command::Frame(3));
+        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 3, .. }));
+        assert!(served(&mut plan).is_empty(), "the last view entry kept the fill");
+    }
+
     /// An `Err` in hand makes `next` return it.
     #[test]
     fn a_reader_error_is_the_session_error() {
