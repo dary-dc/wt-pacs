@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 20:18 UTC
-heartbeat: 2026-12-27 20:18 UTC
+heartbeat: 2026-12-27 20:19 UTC
 by: WXRhRmLj
-outputs: (none yet)
+outputs: claude/safari-paint-three-ways, PR 1071
 
 ## Resume
 
+2026-12-27 20:19 UTC: Claimed 20:18. Read §5–§6, the probe and the viewer's page-bitmap path on claude/safari-paint-three-ways 5d29092fb. Next: probe per-case errors and results as they land, viewer shape case, viewer width record; §9 pre-registered; [diagnose] push.
 2026-12-27 20:18 UTC: claimed. Next: the brief.
 
 ## Result
