@@ -244,6 +244,23 @@ least one visit not at 2277, if the insets still come late under `.never` (the c
 in 2). *Refuted:* any fix visit not at 2277; a mutant arm equal to the fix in all 12, which would say that fix is not
 what decides it.
 
+### The fixes' results (measured, run 52040445224 at `83f93b4a3`, the protocol at `bca89c382`, 2026-12-27)
+
+Raw rows: [`lab/page-whole/rows/ios-heights-fix-52040445224`](../../../lab/page-whole/rows/ios-heights-fix-52040445224),
+one folder per arm and round. The same simulator, Xcode and series as the cause's run; 56 of 56 exact in each of the
+36 visits.
+
+| arm | read-backs | `innerHeight` | the insets at load |
+| --- | --- | --- | --- |
+| fix | **1179×2277 in 12 of 12** | 852 pt | 0 + 0, then 59 + 34 |
+| page parent | 1179×2277 in 9, **1179×2556 in 3** (rounds 2, 4, 11) | 852 pt | 0 + 0 |
+| shell parent | 1179×1998 in 12 of 12 | 759 pt | 0 + 0 |
+
+Every prediction held. With the shell's fix alone, a visit whose insets came after the page listened for them got the
+full screen, the picture under the cut-out and the home bar (3 of 12); with the page's alone, the insets were always
+followed and always taken twice. In the fix's arm the view was sized at 852 pt and again at 759 pt in 3 visits, the
+canvas's observer following the late insets.
+
 ## Verdict, with its scope
 
 **One Rust library serves both systems: yes**, as built, with one line of `cfg` and a C entry like Android's JNI. **Swift
@@ -251,6 +268,12 @@ near 70: 88, just past the 1.25 × the protocol set**, the excess being the per-
 app's entry, which the estimate left out; the scheme itself came in under its estimate. What iOS needs of its own:
 the scheme in place of a page server (no cookie, no fixed port), a network named by the shell, and the relay started
 on the monitor's first path. Scope: one iOS 26.2 simulator on one runner, the lab's series, behaviour only.
+
+**Two heights: both causes ours, both fixed** (2026-12-27). The shell's web view took the safe area out of the page's
+viewport as well as the page's CSS (the web view now leaves it to the page, one line); the page sized its view from a
+window `resize` it listened for only after connecting (the canvas's own box now decides, in place of that listener and
+`makeRoom`'s call). Together: 12 of 12 visits at the screen less the insets once. Scope: one iOS 18.6 simulator, an
+iPhone 16, the `fill` visit, behaviour only; the React Native shell's web view was not changed here.
 
 ## Fixtures and limits
 
@@ -267,5 +290,7 @@ exact, another program on the device was turned away without the app's secret, a
 over the fallback after the one-second wait. Coming back after a minute away, the app used to send its first request
 into a connection that had died while it was away, then retry; Android's fix, in the shared Rust part, now ends that
 connection the moment it dies, so the first request goes once, on a new connection (3 of 3, with nothing of iOS
-changed). That first image still waits for the new connection, about half a second on the simulator. What only a real iPhone
+changed). That first image still waits for the new connection, about half a second on the simulator. The picture's height also
+changed from one open to the next: the app took the screen's notch and home bar away twice, and the page sometimes
+missed being told about them; both are fixed, and every open now has the same height. What only a real iPhone
 can show: a change of Wi-Fi to mobile, how the phone freezes the app, memory, and real times.
