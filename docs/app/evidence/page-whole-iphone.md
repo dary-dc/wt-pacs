@@ -223,14 +223,15 @@ Raw rows: [`lab/page-whole/rows/ios-heights-52038135017`](../../../lab/page-whol
 | `innerHeight` at every note | 759 pt | 759 pt |
 | insets as the CSS resolves them, at load | 0 + 0 | 0 + 0 |
 | the view's first size | 393×759 (9; the 1st visit: 393×666, the insets came 34 ms before it) | 393×759 |
-| the window's `resize`, insets now 59 + 34, the canvas 393×666 | 100 to 400 ms after load | the same |
+| the window's `resize`, insets now 59 + 34, the canvas 393×666 | 63 to 702 ms after the page's `DOMContentLoaded` note, 340 to 787 ms after its time origin | the same |
 | a size sent after it | 393×666, at once | **none** |
 
 The shell's web view had safe area 59 + 34 pt and its scroll view's adjusted inset 59 + 34 pt at load (0 + 0 at the
 result, after the page's layout), in all 12. **H1 holds**: each read-back is the last size sent, 12 of 12. **H3
 holds**: `innerHeight` is 759 pt in 12 of 12, so every visit takes the insets twice, once in the web view and once in
-the CSS. **H2 holds as to the taller visits** (sized at 0 + 0, never sized again); the shorter ones too sized first at
-0 + 0 in 11 of 12 visits, and were sized again by the window's `resize`. The two taller visits are those where that
+the CSS. **H2 holds as to the taller visits** (sized at 0 + 0, never sized again); 9 of the 10 shorter ones too sized first
+at 0 + 0 (11 of all 12), and were sized again by the window's `resize`. *Derived* (the rows do not note when the
+listener was added; it follows from the code read and the absent size): the two taller visits are those where that
 `resize` came before the page listened: `viewer.js` added its listener after `await connectView()` and the pair's
 check (*read*, at `956fa267d`), so a viewport change during the connection was lost. Both causes are ours: the page's
 (any browser, any change of the viewport while it connects, *theory* past this simulator) and the shell's.
