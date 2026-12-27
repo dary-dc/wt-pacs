@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (the routes' pages joined on `claude/app-routes-joined`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (route A's cost on one S23 joined, `claude/route-a-phone-cost-joined`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -28,6 +28,8 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   React Native around our page and with no web view, Capacitor, how an app is stacked, which toolkits run the page. Owed
   from them: the hand-off on a device; the cause of iOS's two heights; the Android paint's fix; React
   Native's redial fix.
+* **Route A's cost on one S23** (2026-12-27): [`../app/README.md`](../app/README.md) §Results and gap 1, from the reviewed
+  record; `claude/route-a-phone-cost-joined`, draft PR into `claude/app-docs-gather`. What stays open: gap 1 there.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
   §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
@@ -38,7 +40,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   at the open, "not now" provisional), §7 (what native removes and when); theory first; PR 823. `migrating-client.md`,
   `candidate-discovery.md` and `native-migration.md` corrected in step. What it owes on a phone is its §Owed.
 * **What each family costs the device** (2026-12-24): [`../app/evidence/client-cost-emulated.md`](../app/evidence/client-cost-emulated.md),
-  one emulator, ratios only; **not route A's cost**: that arm's QUIC ran off the device (corrected 12-26).
+  one emulator, ratios only; **not route A's cost** (corrected 12-26).
 * **The page inside an app, on a phone: the kit and the commands** (2026-12-24): job `app-shell-phone-cell.yml`, the
   commands for [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone, `client-cost-emulated.md`
   §On a phone and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md), each run once on an emulator,
@@ -59,7 +61,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   WebKit's source and two iOS 26 simulators, behaviour only, workflow `iphone-memory-doors`; `claude/iphone-memory-doors`
   (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. Owed: where the app stops on iOS 27, then its named buffer; the app's own data-channel peer.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
-  §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
+  §Where the start stops; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),
   one emulator and one simulator, ratios only, the phone's kit (`link-total-cost-kit`) and its commands; workflow
   `link-total-cost`; on `claude/link-total-cost`, draft PR 908 into `claude/app-docs-gather`. The `app` client's
@@ -78,8 +80,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   the loopback link; an iPhone for the socket reclaim.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
-  `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
- ; its fix's review owed.
+  `page-through-our-proxy`; PR 909. Its fix's review owed.
 * **Every way to share or pass a frame, against the page's own transports** (2026-12-25):
   [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
   WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
@@ -112,5 +113,5 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
 ## Owed
 
 * The page's own WebTransport in each web view, from Android's loopback origin and on iOS 27 (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
-  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed, and its memory and processor (the emulator's ratios to check); §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
+  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed, and B's and C's memory and processor; §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
 * The owner's choices: [`../app/README.md`](../app/README.md) §The owner's choices.
