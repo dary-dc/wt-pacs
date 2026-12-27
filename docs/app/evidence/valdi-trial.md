@@ -44,7 +44,7 @@ standing "to a trial of behaviour"; this runs the smallest trial it specifies.
 * **Rows**: every view event, attribute, touch and paint is a JSON row in the app's files (`trial/rows.jsonl`) with the
   thread it ran on; the first paint of each slice on each surface, up to 12, is read back (the presented texture when
   the surface allows `COPY_SRC`, else the same paint offscreen; the row says which).
-* **The planner's check, a second app** (*added 2026-12-26 21:40 UTC, before its first counted run*) (`apps/planner`, `modules/planner_check`), so a failure there leaves the
+* **The planner's check, a second app** (*added at `e14b8a8a3`, 2026-12-26 21:31:40 UTC, 14 s after run 52011607670 was asked; no run had returned the planner's line before it: that run and 52000521707 both failed to build the planner's app*) (`apps/planner`, `modules/planner_check`), so a failure there leaves the
   painter's app standing: at its creation the screen calls `want(16, 32)` in a Valdi Rust module (`modules/planner`,
   `valdi_rust_module`, the want order of `client/native/src/view.rs` written again in 8 lines, since Bazel's
   `rules_rust` does not build our Cargo crates), then fills `client/view/store.js`, made CommonJS by `commonjs.sh`, with
@@ -91,7 +91,7 @@ decoded study. One finger only. Valdi's main at one commit, not a release.
 
 ## Results
 
-Protocol pushed at `e5a6bd1b4`, the planner's check added at `e14b8a8a3`, each before its first counted run.
+Protocol pushed at `e5a6bd1b4`, before its first counted run; the planner's check added at `e14b8a8a3`, before any run returned its line (§The app, as built).
 Behaviour only; fixtures as §Fixtures. Raw rows: [`valdi-trial/`](valdi-trial/), one folder a run.
 
 ### The build (measured, GitHub's runners, cold: no Bazel cache but the downloads)
@@ -169,7 +169,7 @@ Every check of both phones but rotation on Android, in one run:
 
 Android's rotation is therefore not shown: what a `<custom-view>` made by class name gets is the application, not the
 activity (*measured*). A view that needs its activity (orientation, a dialog, the activity's theme) has to be made by a
-`viewFactory` the host builds (`native-customviews.md`, its first example), which this trial did not; nothing in our
+`viewFactory` the host builds (*theory*, from `native-customviews.md`, its first example; no run made one); nothing in our
 product code is affected, so no fix row: it is a cost of Valdi's Android integration to weigh if it is chosen.
 ## Verdict (*derived*, scope: one emulator and one simulator, behaviour only, Valdi main at one commit)
 
@@ -190,7 +190,7 @@ on an Android emulator and an iPhone simulator on GitHub's machines. On both, th
 the reference picture, pixel for pixel; dragging the slider changed the slice; touching the picture went straight to
 our code; removing and re-adding the picture worked cleanly; and the picture on screen matched what we painted byte for
 byte. Turning the phone worked on the iPhone simulator; on Android our view could not ask for it, because Valdi gives a
-view like ours the app rather than its screen, which a different way of creating the view would fix. A call from Valdi's TypeScript into a small Rust function worked on both, and our existing frame-store
+view like ours the app rather than its screen, which a different way of creating the view should fix (*theory*: not tried). A call from Valdi's TypeScript into a small Rust function worked on both, and our existing frame-store
 JavaScript ran inside Valdi once it was converted to an older JavaScript dialect, because Valdi's build tool rejects
 the newer syntax we use.
 
