@@ -26,8 +26,8 @@ spread to 655 ms, `iw240k`'s stay within 406–464.
 First picture, open: 327 / 301 / 282 / 277 ms (`iw12k` / `iw38k` / `iw240k` / `bbr`). Every arm's gap to `iw12k` is under 50 ms, as predicted: no gain or loss by the rule.
 Jump 199 / 201 / 192 / 156 ms; scroll 63 of 63 in every arm.
 
-**Every arm**: every frame exact in every counted visit; one dial a visit; bytes sent per byte needed 1.02 (open, scroll) and 1.09–1.13 (jump) in all
-three `cubic-restart` arms; `bbr`'s scroll on cellular 1.18.
+**Every arm**: every frame exact in every counted visit; one dial a visit; bytes sent per byte needed 1.06 (open, scroll) and 1.13 (jump) on cellular, 1.09 and 1.20 on Wi-Fi, in all
+three `cubic-restart` arms; `bbr`'s scroll on cellular 1.70, its jump 1.49 (*corrected 2026-12-27, RELAY-BYTES-BALANCE*: 1.02, 1.09–1.13 and 1.18 were bytes delivered past the relay's queue; sent adds what it dropped, derived, `docs/queue/RELAY-BYTES-BALANCE/page.md`).
 
 **Predictions** (*derived*, pre-registered): `iw38k` −50 to −100 ms: −78, held. `iw240k` −100 to −190: −202, 12 ms past the band. `iw240k` within 50 ms
 of `bbr`: it is 58 ms *faster*. Not refuted: `iw240k` gains the first picture and loses neither jump nor scroll.

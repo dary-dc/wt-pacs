@@ -17,7 +17,7 @@ Done. Measured, protocol pushed first (`24033bbdf`). One `series-server` build o
 Cellular, first picture of a fresh visit, medians: 12 000 gives 621 ms, 38 400 gives 541 (−78, 5/5 pairs), 240 000 gives 419 (−202, 5/5), `bbr` 474. 240 000 is also 58 ms faster than `bbr` (5/5). The jump visit and the scroll visit show the same within 10 ms.
 240 000 keeps PR 959's gains. The jump is 305 ms against the default's 316 (`bbr` 739). Scroll steps shown in time: 63 of 63 (`bbr` 42).
 Wi-Fi: every gap under 50 ms. 2 of 60 visits void there (the host near its edge); none of 60 on cellular.
-Every frame exact. Bytes sent per byte needed: 1.02, and 1.09–1.13 in the jump cell, the same in every `cubic-restart` arm.
+Every frame exact. Bytes sent per byte needed: 1.06 to 1.09, and 1.13 to 1.20 in the jump cell, the same in every `cubic-restart` arm (*corrected 2026-12-27, RELAY-BYTES-BALANCE*: 1.02 and 1.09–1.13 were delivered bytes).
 Predictions held, except 240 000's gain, 12 ms past its band.
 Not measured: the pause and restart cells (after a silence `cubic-restart` restarts from the initial window), a queue shallower than 240 000 B, a phone. Limits: one 4-core cloud container, headless Chromium with software WebGL, a userspace relay, one synthetic series of 0.97 MB a frame.
 The gate stops at its prerequisites here: no WASM client, and no tool was installed. CI did not run. The comment budget and the line-doc size were checked by hand.

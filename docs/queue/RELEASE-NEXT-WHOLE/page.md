@@ -22,7 +22,7 @@ which holds 972, 975 and 994), and `claude/release-next` `edf816bd5` (**next** =
 | the same on Wi-Fi | 123 | 129 | 170 | 959: +35 ms in 5 of 5 pairs, under the 50 ms floor |
 | on demand, the first ask after 15 s idle, cellular | 245 ms | 199 | 155 | better each step, not in every pair |
 | scrolling at 10 frames/s: steps shown before the next one, cellular (of 63) | 44 | 44 | 63 | 959; on Wi-Fi 63 in every arm; the wait at the stop 3 ms everywhere |
-| bytes sent for each byte needed | 1.02–1.18 | 1.02–1.17 | 1.02–1.11 | at most 1.18, on the scroll under `bbr` |
+| bytes sent for each byte needed | 1.02–2.01 | 1.02–1.99 | 1.02–1.18 | (*corrected 2026-12-27, RELAY-BYTES-BALANCE*: 1.02–1.18, 1.02–1.17, 1.02–1.11 were bytes delivered past the relay's queue; sent adds what it dropped, derived at 1 452 B a packet, `docs/queue/RELAY-BYTES-BALANCE/page.md`); the most on cellular: v0 restart 2.01, g13 open 1.99 |
 
 No frame was ever not exact: 0 of every frame received, in 89 counted cellular visits and 81 Wi-Fi ones. No visit opened a frame under another frame's number (the page checks each index's digest).
 Each restart redialled once (2 sessions). The fill at open is the same in all three arms: 5.2–5.3 s on cellular and 2.4–2.6 s on Wi-Fi.

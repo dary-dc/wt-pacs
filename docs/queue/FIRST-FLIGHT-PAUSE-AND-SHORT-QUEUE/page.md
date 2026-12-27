@@ -29,7 +29,7 @@ off every row's banner: `iw12k` `congestion=cubic-restart` (12 000 B, the shippe
 | 10 pkts, pause | frame 64 after the idle | 152 | 150 (−1, 2 of 4) | 146 (−6, 0) | 231 (+79, 5: **loss**) |
 
 The first picture in the jump and pause visits, and fill in the open and jump visits, follow the same pattern at every depth
-(`summary.py` on each file). Bytes delivered per byte needed: 1.02 (open, pause), 1.08–1.09 (jump) in all three `cubic-restart` arms at every depth.
+(`summary.py` on each file). Bytes delivered per byte needed: 1.02 (open, pause), 1.08–1.09 (jump) in all three `cubic-restart` arms at every depth; sent: 1.06 (open), 1.02 (pause), 1.13 (jump), 1.11 (restart); `bbr` up to 1.97 (derived, `docs/queue/RELAY-BYTES-BALANCE/page.md`).
 
 **Overflowed packets**: 1 850–1 860 a fresh connection in every `cubic-restart` arm, at 10, 32 and 50 packets alike (0 in every pause visit,
 twice that in `restart`, two connections). A drop log on two uncounted visits (`iw12k`, `iw240k`, q10 open) puts ~1 840 of them in one
@@ -46,7 +46,7 @@ no phone, no real path; Wi-Fi not run (time went to the drop log). Container tim
 
 **Not balanced, and its row**: the relay's delivered bytes (1.02 × needed) leave no room for ~1 850 dropped full packets to be sent again
 (2.7 MB, 4 % of the needed bytes), so either the bytes read or the overflow count does not mean what its name says. The "bytes per byte
-needed" figures quoted across this harness rest on it: RELAY-BYTES-BALANCE is appended.
+needed" figures quoted across this harness rest on it: RELAY-BYTES-BALANCE is appended. (*corrected 2026-12-27, RELAY-BYTES-BALANCE*: both counts are right: both are delivered bytes, the resends inside them and the dropped copies not, so the server sent ≈ 1.06 × needed; `docs/queue/RELAY-BYTES-BALANCE/page.md`.)
 
 ## For the owner, in plain words
 
