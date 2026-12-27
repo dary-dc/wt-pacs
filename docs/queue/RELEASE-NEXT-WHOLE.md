@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:20 UTC
-heartbeat: 2026-12-27 01:45 UTC
+heartbeat: 2026-12-27 01:55 UTC
 by: PQJU2rj4
 outputs: claude/release-next-whole 5ee79c959
 
 ## Resume
 
+2026-12-27 01:55 UTC: cellular 5 rounds pushed; wifi 3 of 5 rounds pushed, running detached (/tmp/rnw/all.sh). Next: summary.py per link, page.md, the fix row for the first picture under cubic-restart
 2026-12-27 01:45 UTC: cellular 5 rounds pushed; wifi running detached (/tmp/rnw/all.sh). Next: summary.py per link, page.md
 2026-12-27 01:26 UTC: cellular 0-2 and 16 of round 3 pushed (the first driver was stopped by a time limit); resumed detached: /tmp/rnw/all.sh (cellular 3-5 then wifi 0-5; run.mjs skips visits already in the rows). Next: summary.py per link and page.md
 2026-12-27 01:15 UTC: cellular rounds 0-2 pushed; 3-4 running. Next: /tmp/rnw/drive.sh wifi 0 5, then summary.py and page.md
