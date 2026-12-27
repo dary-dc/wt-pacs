@@ -1,0 +1,11 @@
+{
+  "name": "shell-capacitor",
+  "private": true,
+  "description": "The product's page whole and our relay inside a Capacitor app: docs/app/evidence/shell-capacitor.md",
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/cli": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  }
+}
