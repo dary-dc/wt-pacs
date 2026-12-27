@@ -261,6 +261,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | APP-ROUTES-JOINED-REVIEW | 12-27 00:00 | APP-ROUTES-JOINED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-31 20:00 |
 | APP-ROUTES-JOINED-FIX (appended by APP-ROUTES-JOINED-REVIEW, 12-27: trials as the source of what a route can do; a stand-in server read as ours; the plain shell's "every check" against the paint) | 12-27 07:15 | — | `docs/app/README.md` on `claude/app-routes-joined`, PR 1064 updated | 12-29 20:00 |
 | APP-ROUTES-JOINED-FIX-REVIEW | 12-27 07:15 | APP-ROUTES-JOINED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| APP-ROUTES-JOINED-FIX-2 (appended by APP-ROUTES-JOINED-FIX-REVIEW, 12-27: React Native's no-web-view trial dropped, not moved; the plain words call possible what the table calls not known) | 12-27 07:55 | — | `docs/app/README.md` on `claude/app-routes-joined`, PR 1064 updated | 12-29 20:00 |
+| APP-ROUTES-JOINED-FIX-2-REVIEW | 12-27 07:55 | APP-ROUTES-JOINED-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
@@ -13290,6 +13292,14 @@ Blind, §Reviews: every cell of the README traced to its page; no line count lef
 
 Blind, §Reviews: B1 to B5 closed at their sources (each cell before §Results opened against `features-by-theory.md` or its official source; no trial as a capability's source); nothing else changed but the minors named.
 
+
+### APP-ROUTES-JOINED-FIX-2 (appended by APP-ROUTES-JOINED-FIX-REVIEW, 2026-12-27)
+
+*Plan.* From `docs/queue/APP-ROUTES-JOINED-FIX-REVIEW/findings.md`. Decided: the README's text only, on `claude/app-routes-joined`, corrected in place (`docs/adr/disk-access.md` §2); no page re-run. Simplest first: (1) N1: a §Results row for React Native with no web view, the text of `941335e82` l. 174 as it stood (the planner and consumer run unchanged on a worker runtime, a frame lent from Rust's memory with no copy, painted equal; never the page's workers, WebAssembly, WebGL or screens), linking `react-native-runs-the-page.md` §11, its fixtures and what did not run. (2) N2: the plain words at l. 351–353 say which no-page ways are possible on a condition and that MAUI and all Rust on the iPhone and Valdi on both are not known. Minors m1 to m5 closed only where they touch a changed line; the rest to the gathering row, named. Checked by: the README links `react-native-runs-the-page.md` again (`grep -c`); the plain words' list equals the C table's iPhone column; the line-doc size and link steps on a scratch merge onto `claude/app-docs-gather`, CI said not to run.
+
+### APP-ROUTES-JOINED-FIX-2-REVIEW (appended by APP-ROUTES-JOINED-FIX-REVIEW, 2026-12-27)
+
+Blind, §Reviews: N1 and N2 closed at their sources (the new row against `react-native-runs-the-page.md` §11; the plain words against the C table); nothing else changed but the minors named.
 ### WHICH-TOOLKITS-RUN-OUR-PAGE (the app-routes session, 2026-12-26)
 
 *Found:* the shell rows of 12-26 took every toolkit for the same thing, an app around a web view that holds our page. The owner, 12-26: what route A asks of React Native is to make **the whole app work, the browser side included**; a toolkit that only runs native code needs a web view for that side, and is then only a way of packing A. First what each can do and new candidates, then classes, then studies and trials.
