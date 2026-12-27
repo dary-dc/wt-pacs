@@ -338,11 +338,13 @@ if part product; then
     run 10 bash client/contract/run_wire.sh
   fi
 
-  step "deploy: the web host's nginx answers as dev-server.py, and serves the page's files alone"
+  step "deploy: the web host's nginx answers as dev-server.py, serves the page's files alone, and its code under the build key"
   if ! command -v nginx >/dev/null; then
-    skip "the web host's check (deploy/check_equivalence.sh --local) — no nginx"
+    skip "the web host's check (deploy/check_equivalence.sh --local) and the build key's (deploy/nginx/client-key.test.mjs) — no nginx"
   else
     run 1 bash deploy/check_equivalence.sh --local
+    if [[ $browser -eq 1 ]]; then run 1 env NODE_PATH="$(npm root -g)" node deploy/nginx/client-key.test.mjs
+    else skip "a returning browser runs a deploy's code whole (deploy/nginx/client-key.test.mjs) — --no-browser"; fi
   fi
 
   if [[ $quick -eq 0 ]]; then
