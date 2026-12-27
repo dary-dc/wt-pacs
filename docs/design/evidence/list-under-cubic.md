@@ -99,7 +99,11 @@ range and a loss by the rule. The prediction (L ÷ T 0.3–0.8) is refuted; B's 
 there** (§2), set 2 killed before its first visit finished, and sets 2–4 were not run: tests 1, 3, 4 and 5 have no rows.
 Under `bbr-bound` the list's jump was a third of its own unrepaired begin (`list-jump-begin.md` §3); under
 `cubic-restart` it is not faster than today's at all, while the bound alone under today's asks is 15 % faster. Why is
-**not shown** here. Also seen, not a test: under L every frame was viewable in about half T's time (13.9 s against
+**not shown** here. The likeliest cause is **read**, not measured: the build's review found that its walk ranks every
+frame of a later list below every frame begun under an earlier one (finding B1,
+`docs/queue/LIST-IN-THE-PRODUCT-BRANCH-REVIEW/findings.md` on `claude/work-ledger`), the first half of the small jump's
+cause under `bbr-bound` (`list-small-jump.md`), so the jumped frame waits behind what the bound let begin. Its fix is
+queued on the build's branch; these cells are owed again on the fixed tip. Also seen, not a test: under L every frame was viewable in about half T's time (13.9 s against
 26.5 s; 30 MB at 20 Mbit/s is 12 s), with a third of T's window at the session's end (441 against 1 399 kB, median).
 
 **Verdict, by the tests run: by link only.** With the switch on, the list fails the r150 small-frame jump against today
@@ -117,5 +121,6 @@ quick jump across a study of small images any faster than today: about 0.58 s ei
 under the lab's other setting, it was about three times faster. The rule written before the run said the list must not be
 slower than today on this one check, and by 5 thousandths of a second it was, so the trial stopped there as written. The
 list stays off. Two other things showed up. The server's pacing limit alone, with today's requests, made that jump 15 %
-faster. And with the list on, the whole study arrived in about half the time. Why the list loses its jump advantage under
-this setting is not known yet, and a follow-up is queued to find out.
+faster. And with the list on, the whole study arrived in about half the time. Why it lost its advantage is not measured, but a
+review of the build has already found the likely reason: the server puts the image you jumped to behind images it
+started earlier. That fix is queued, and this check is owed again once it is in.
