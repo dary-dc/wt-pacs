@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 00:17 UTC
-heartbeat: 2026-12-27 00:21 UTC
+heartbeat: 2026-12-27 00:26 UTC
 by: SgZuJf3S
-outputs: (none yet)
+outputs: docs/queue/IPHONE-PAINT-CORRECTED-REVIEW/findings.md (f1eedf367); reviewed claude/iphone-paint-corrected 49077f100, PR 1024, not merged
 
 ## Plan
 
@@ -22,3 +22,13 @@ Ends "ready to merge: branch, commit" or fix rows (+ their reviews) appended to 
 2026-12-27 00:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Blind review of `claude/iphone-paint-corrected` 49077f100 (draft PR 1024 into `claude/app-docs-gather`): no blocker. **ready to merge: claude/iphone-paint-corrected, 49077f100** (not merged, as the row says).
+Pre-registration: §3 and its predictions in cc77029eb before every counted run, unchanged to the tip (git, Actions API).
+Rows: both runs' rows byte-equal to the workflow artifacts; table.py reproduces both tables (36/36 check visits exact, read-backs |Δ| 0, cine 13–15 frames, returns 6/6 in run 2). Measured, behaviour only: macos-15's iPhone 16 simulator, iOS 18.6 and 26.2, one 56-frame series, WebSocket through a loopback relay; no phone, no real GPU, no time.
+Sources: every quoted source opened 12-27 and matched verbatim (webkit.org blog 14445, MDN BCD, WebKit main's five files, App Store 2.5.6, Apple's EU and Japan pages, Android WebView, GeckoView, WebKit bugs).
+git grep: no app page still carries the old condition uncorrected.
+Gate on the merge onto the target: --quick --parts lab,native green; product part needs the WASM client build, not made here; CI did not run.
+Minors m1–m5 (no fix row, wording only) in docs/queue/IPHONE-PAINT-CORRECTED-REVIEW/findings.md; m1: "a real iPhone would not be spared" says more than the source, which shows only that the same call is made on every Apple device.
+Line doc not touched: the review merges nothing; app.md is 37 bytes under its limit.
+For the owner, in plain words: the corrected pages are right. The test checks out, every source says what the page quotes, and the iPhone's condition now reads "the viewer uses PR 796's way of handing pictures to the screen, iOS 17 or later, not Lockdown Mode". One sentence overstates things: we know a real iPhone takes the same step that froze on the test Macs, not that it would freeze there too. Speed on a real phone is still untested.
