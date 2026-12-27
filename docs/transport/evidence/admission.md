@@ -435,6 +435,28 @@ after the leave in 0 of 30 at all three ways, as the fix was; one refusal refute
 `touch-during-leave.mjs 30`: *prediction* the viewer's listener reaches the next page 30 of 30, tap and key.
 Behaviour only: no time from the runner is quoted.
 
+**Measured, interleaved** (run 52076957224, `eee3f15d6c`, this change at `69dcea3762`; GitHub `ubuntu-24.04`, Chromium
+141.0.7390.37 under playwright 1.56.1; rows `lab/page-cache-hold/rows-52076957224.tsv` and `touch-52076957224.tsv`):
+
+| page | runs | refused 1 s after the leave: real cache | another page, no cache | tab closed | restored |
+| --- | --- | --- | --- | --- | --- |
+| the fix, with the reload, `da2e3de60c` | 30 | 0 | 0 | 0 | 30 |
+| this change, without it, `69dcea3762` | 30 | **0** | 0 | 0 | **30** |
+
+The stand-in, same run: the viewer's listener as it stands reached the next page 30 of 30 (tap) and 30 of 30 (key),
+as without any listener (30, 30), against 0 and 0 with the reload (the review's run 52073278683). Both predictions held.
+
+**Verdict**, scope Chromium 141 (playwright 1.56.1) on a GitHub `ubuntu-24.04` runner, loopback, one page at a time,
+`--max-sessions-per-address 1`, a leave by `goto` for `about:blank`; the tap on a stand-in page and, in the gate, on the
+product's viewer on this container's Chromium 159: dropping the reload costs the `beforeunload` close nothing (0 of 30
+refused) and a reader's tap no longer cancels a slow leave. **Kept.** Not measured: a navigation that does not unload,
+which the viewer does not start, and other engines.
+
+**For the owner, in plain words.** The earlier fix added a "reload when touched" safety net for a case the viewer never
+causes. It backfired: a reader who tapped while the next page was still loading was sent back to the viewer. The net is
+gone. The early hang-up stays and still gives the reader's place back every time (30 of 30), and a tap while waiting
+now lands on the page the reader asked for (30 of 30). The gate now tests that tap on the real viewer.
+
 ## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
 
 The question: in published mode nginx's `location /id/` dials `server:4433` itself, and the server counted a WebSocket
