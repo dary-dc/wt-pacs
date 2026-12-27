@@ -300,7 +300,8 @@ no bottleneck queue, every miss is 7.0–8.0 ms over a 26.4 ms least, 22 of 26 r
 17 at 10–16, none of 12 at 16–32; on R1D 26 of 44 under 10 (none of its 14 at 8–10), 14 of 24 at 10–32, none of 5 at
 32 or more, 27 of the 40 by 6.8–15.6 ms and 13 by 19–130 ms (the rate fall); R2I 34 of 36 at 16–32, none under 16,
 6.9–15.0 ms; WIFI-HELD on a 10 ms least 11 of 14 at 10–16 and 22 of 121 at 16–32, none under 10, by 2.2–4.4 ms;
-CELL-LONG 0 of 168, WIFI-LONG 0 of 169. The excess is about a quarter of the least, on either least. The client's QUIC stack, from its source (google/quiche `main` at `211fce416`,
+CELL-LONG 0 of 168, WIFI-LONG 0 of 169. The excess is about a quarter of the least on K1's misses (0.27–0.30 ×) and on
+each cell's smallest, on either least (0.25–0.27 ×); R2I's and WIFI-HELD's reach about half, R1D's 4.85 ×. The client's QUIC stack, from its source (google/quiche `main` at `211fce416`,
 fetched 2026-12-27; the pin of the trial's Chromium not checked): `quic_ack_decimation_delay, 0.25f, "The fraction of
 a min_rtt when doing ack decimation, this fraction can be overridden by connection option AKD3."`;
 `quic_max_retransmittable_packets_before_ack, 10, "Once ack decimation starts, the receiver sends an immediate ack
@@ -311,8 +312,9 @@ rtt_stats.min_rtt() * ack_decimation_delay_)` after the first `kMinReceivedBefor
 under 10 packets only, and not isolated** (no client-side ack log): a read round of fewer packets than the receiver
 acknowledges at once has only delayed acknowledgements, each up to a quarter of the least late, so §1's pass margin of
 1.25 × sits on the receiver's own delay and the host's milliseconds tip it over. It fits K1's 22 misses under 10
-packets and R1D's 26, though not R1D's 14 passes at 8–10. **Not explained:** the misses on drains of 10 packets or
-more, R2I's 34, WIFI-HELD's 33, K1's 8 at 10–16 and R1D's 14 at 10–32. One reading would keep the account, rounds
+packets. Of R1D's 26 it fits the 6 at 6.8–8.0 ms (0.25–0.30 ×); 10 more at 8.4–15.6 ms (0.32–0.59 ×) are over K1's
+band, and the last 10 at 19–130 ms (0.71–4.85 ×) are the rate fall; nor does it fit R1D's 14 passes at 8–10. **Not explained:** the misses on drains of 10 packets or
+more, among them R2I's 34, WIFI-HELD's 33, R1I's 18 of 28, K1's 8 at 10–16, R1D's 14 at 10–32 and R2D's 2 at 16–32. One reading would keep the account, rounds
 that sent fewer packets than their drain allowed (application-limited, after R2I's pause say), which the drain line
 does not record: **untested**. By the read's excess, 14 of R1D's 16 let-gos have at least one read at most 1.45 × the
 least among their two, K1's 14 all, R2I's 16 all, WIFI-HELD's 10 all; by its drain's size, that read is on 10 packets
