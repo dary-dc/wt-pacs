@@ -1655,8 +1655,8 @@ async function aDialThatNeverSettlesIsDialledAgain(DownloaderClient: DownloaderC
   c.close();
 }
 
-/** Once every try has hung, the client says so rather than waiting for ever. */
-async function aDialThatNeverSettlesAtAllIsNamed(DownloaderClient: DownloaderCtor, check: Check) {
+/** Dials that hang past `tries`, each closed at its doubling `dialMs`, are dialled on until one opens. docs/ARCHITECTURE.md §Re-dial and re-issue */
+async function aDialThatKeepsHangingIsDialledUntilOneOpens(DownloaderClient: DownloaderCtor, check: Check) {
   const dialMs = 100;
   const { connect } = begin(DownloaderClient, {
     decode: false, survival: { ...QUICK, dialMs }, hangDials: QUICK.tries,
@@ -1667,7 +1667,7 @@ async function aDialThatNeverSettlesAtAllIsNamed(DownloaderClient: DownloaderCto
     settle(5000).then(() => "still pending at 5 s"),
   ]);
   const ms = Math.round(performance.now() - t0);
-  check(/did not settle/.test(outcome), `dial: after ${QUICK.tries} dials that hung, connect fails and names why (${outcome}, ${ms} ms)`);
+  check(outcome === "started", `dial: after ${QUICK.tries} dials that hung, the next opens and connect starts (${outcome}, ${ms} ms)`);
 }
 
 /** A closed client ends every worker it started: the downloader's, and each decoder's. */
@@ -1902,8 +1902,8 @@ async function anUndefinedOptionKeepsItsDefault(DownloaderClient: DownloaderCtor
 }
 
 /**
- * A first dial that fails is tried again as a re-dial is, `tries` dials in all, then fails `connect` naming why: Chromium fails a
- * handshake that heard nothing for 4 s, a dark path, as it fails a refusal.
+ * A first dial the server did not answer is tried again as a re-dial is, past `tries`, and starts once one opens: Chromium fails a
+ * handshake that heard nothing for 4 s, a dark path, as it fails a full server's refusal.
  */
 async function aFailedFirstDialIsTriedAsARedialIs(DownloaderClient: DownloaderCtor, check: Check) {
   const outcome = (connect: Promise<{ close(): void }>) =>
@@ -1913,8 +1913,8 @@ async function aFailedFirstDialIsTriedAsARedialIs(DownloaderClient: DownloaderCt
     ]);
   const twice = await outcome(begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: QUICK.tries - 1 }).connect);
   check(twice === "started", `dial: a first dial failed ${QUICK.tries - 1} times starts on the next (${twice})`);
-  const always = await outcome(begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: QUICK.tries }).connect);
-  check(/dial refused/.test(always), `dial: a first dial failed ${QUICK.tries} times fails connect and names why (${always})`);
+  const past = await outcome(begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: 3 * QUICK.tries }).connect);
+  check(past === "started", `dial: a first dial the server did not answer ${3 * QUICK.tries} times starts on the next (${past})`);
 }
 
 /** A first dial that fails after the client is closed is not tried again, though the downloader's worker lives on. */
@@ -2058,7 +2058,7 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aSessionThatNeverDeliversIsRedialledUntilOneDoes,
     aSessionDyingBetweenFramesIsResumedEachTime,
     aDialThatNeverSettlesIsDialledAgain,
-    aDialThatNeverSettlesAtAllIsNamed,
+    aDialThatKeepsHangingIsDialledUntilOneOpens,
     aFailedRedialNamesWhatItWasAskedFor,
     aCloseDuringARedialAdoptsNoSession,
     anAskAloneOnAClosedSessionIsReasked,

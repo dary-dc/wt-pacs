@@ -1722,8 +1722,12 @@ sits behind the records rather than behind a session-level retry. **A resume is 
 resume happened, as `telemetry()`'s `resumedAt`.
 
 Deadlines `{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`; `survival: false` turns it off,
-an object overrides them; nothing runs when nothing dies. **`tries` bounds a first dial and an idle re-dial** (a network
-change with nothing owed); a session that is accepted and then dies or stays silent before delivering is dialled again
+an object overrides them; nothing runs when nothing dies. **`tries` bounds an idle re-dial** (a network
+change with nothing owed) **and a first dial whose series the server refused** (`session closed…`, [`WIRE.md`](WIRE.md) §Refusing a series);
+a first dial the server did not answer, a full server's refusal included, is dialled `redialMs` apart until it opens, each
+failure told to the page as `unopened` and shown on the status line (*changed 2026-12-27*: `tries` bounded every first dial, so
+a reader turned away by a full server stopped after 7 dials with an uncaught page error and never got a picture once a place
+freed, [`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-27); a session that is accepted and then dies or stays silent before delivering is dialled again
 `redialMs` after the last, as a refused dial is (*changed 2026-12-26*: `tries` bounded the re-dials since a frame
 last arrived, across resumptions, and once they were spent what was owed was failed).
 *Corrected 2026-10-03:* `tries` bounded the dials in one resumption only, so a server that accepted
@@ -1840,13 +1844,13 @@ Chromium nor QUIC's idle timeout ends it. An overloaded server that stalls a CON
 
 **The deadline.** The TS and WebSocket clients take `dialMs`: a dial whose `ready` has not settled is
 closed and rejected as a `DialTimeoutError`. The downloader passes 5 s — two lost handshake flights,
-derived, not measured — and retries `tries` times, the first dial included. *Corrected 2026-12-22, in place:* this
+derived, not measured — and dials again, the first dial included (§Re-dial and re-issue). *Corrected 2026-12-22, in place:* this
 said a dial refused outright is reported at once; Chromium fails a handshake that heard nothing for 4 s with the same
 "Opening handshake failed." as a refusal, so a viewer opened under a 3.5 s blackout failed to start, 14 of 14; every
 first dial that fails is now tried as a re-dial is, and starts, 7 of 7
 ([`transport/evidence/start-under-a-blackout.md`](transport/evidence/start-under-a-blackout.md)). **Chrome's `close()` on a connecting dial rejects `ready` at once**, so the deadline
 must reject before it closes; the fake transport rejects the same way. Against the held server the
-downloader fails at **29.1 s**, five dials 1 s apart, naming the deadline. Not built: `dialMs` in the
+downloader failed at **29.1 s**, five dials 1 s apart, naming the deadline (*changed 2026-12-27*: a first dial unanswered is now dialled on, §Re-dial and re-issue; not rerun). Not built: `dialMs` in the
 WASM client.
 
 ### Resumption and 0-RTT

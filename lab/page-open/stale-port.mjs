@@ -1,6 +1,6 @@
 /**
  * A dialling link whose port went stale, in headless Chromium: the page must refuse it by name once the series' transport file
- * lands, whatever its dial did; a link to the served port, or a page from the list, with nothing listening fails its connect. Its downloader stops. No series server:
+ * lands, whatever its dial did, and its downloader stops; a link to the served port, or a page from the list, with nothing listening dials on and says so. No series server:
  * an HTTPS host of this tree's client, one AV1 view's metadata and its transport file. docs/client/evidence/open-dial-first.md §1
  *
  *   NODE_PATH=$(npm root -g) node lab/page-open/stale-port.mjs [CLIENT_ROOT]
@@ -47,7 +47,7 @@ async function opened(port) {
   page.on("worker", (w) => isDownloader(w) && (downloaders++, w.on("close", () => downloaders--)));
   const q = new URLSearchParams(port ? { series: id, port, n: 24, size: "512x512", bits: 12, lossy: "8.8.10.12", fp: meta.sourceFingerprint } : { series: id });
   await page.goto(`https://127.0.0.1:${host.address().port}/?${q}`);
-  await page.waitForFunction(() => document.getElementById("status").textContent.includes("error"), null, { timeout: 30000 }).catch(() => {});
+  await page.waitForFunction(() => /error|dialling again/.test(document.getElementById("status").textContent), null, { timeout: 30000 }).catch(() => {});
   const status = await page.textContent("#status");
   await page.waitForTimeout(1000);
   const left = downloaders;
@@ -56,11 +56,11 @@ async function opened(port) {
 }
 
 let failed = 0;
-for (const [port, want, stopped] of [[4999, /error: refused: the link dials https:\/\/127\.0\.0\.1:4999\/.*open the series from the list again/, true], [SERVED, /error: connect: /, true], [null, /error: connect: /, true]]) {
+for (const [port, want, stopped] of [[4999, /error: refused: the link dials https:\/\/127\.0\.0\.1:4999\/.*open the series from the list again/, true], [SERVED, /server full or out of reach, dialling again: /, false], [null, /server full or out of reach, dialling again: /, false]]) {
   const { status, downloaders } = await opened(port);
   const ok = want.test(status) && (!stopped || downloaders === 0);
   failed += !ok;
-  console.log(`${ok ? "ok" : "FAILED"}: ${port ? `link port ${port}` : "from the list"}, served ${SERVED}: ${status.slice(status.indexOf("error"))}; downloaders left ${downloaders}`);
+  console.log(`${ok ? "ok" : "FAILED"}: ${port ? `link port ${port}` : "from the list"}, served ${SERVED}: ${status.slice(status.search(/error|server full/))}; downloaders left ${downloaders}`);
 }
 await browser.close();
 host.close();

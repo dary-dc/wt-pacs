@@ -50,7 +50,7 @@ list again") and its downloader is ended.
   2026-12-04* (the second review's N2): the first correction said it held for a silent port after the 5 s dial deadline,
   but in Chromium a silent port failed at 4.3 s with `Opening handshake failed`, which is not a `DialTimeoutError`, so it
   was not re-dialled either (*measured*, loopback). A refused port, the usual case, failed the first dial at once with
-  `connect: …`, because `firstDial` retries only a timeout. `lab/page-open/stale-port.mjs` opens a link to a refused port in headless
+  `connect: …`, because `firstDial` retries only a timeout (*changed 2026-12-27*: a first dial unanswered is now dialled until it opens, and the page says "server full or out of reach, dialling again", [`../../transport/evidence/admission.md`](../../transport/evidence/admission.md) §2026-12-27). `lab/page-open/stale-port.mjs` opens a link to a refused port in headless
   Chromium: at `1693b4b1d` the page said `connect: the downloader failed to start`, and with the check it says
   `refused: the link dials https://127.0.0.1:4999/…, the transport file names "https://127.0.0.1:4433/…": open the
   series from the list again`. What the link does not carry (window, rescale, the exact series' name) comes from the

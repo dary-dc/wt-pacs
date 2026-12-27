@@ -43,6 +43,7 @@ export class DownloaderClient {
   #onFrame;
   #onError;
   #onEnded;
+  #onUnopened;
   #ready;
   #resolveReady;
   #rejectReady;
@@ -65,6 +66,7 @@ export class DownloaderClient {
     this.#onFrame = opts.onFrame ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
     this.#onEnded = opts.onEnded ?? (() => {});
+    this.#onUnopened = opts.onUnopened ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
     // The downloader is the page's, linked here by a port; the page sees its script fail. docs/client/evidence/frame-store-owner.md §3, *Built*
     this.#worker = opts.port;
@@ -77,9 +79,9 @@ export class DownloaderClient {
 
   /** Every option but the page's own goes to the downloader, so must survive structured clone. */
   static async connect(url, certHash, opts) {
-    const { onFrame, onError, onEnded, port, heldAcks, ...rest } = opts;
+    const { onFrame, onError, onEnded, onUnopened, port, heldAcks, ...rest } = opts;
     const config = configOf(rest);
-    return DownloaderClient.#open({ onFrame, onError, onEnded, port, heldAcks }, () => startAndDial(port, url, certHash, config));
+    return DownloaderClient.#open({ onFrame, onError, onEnded, onUnopened, port, heldAcks }, () => startAndDial(port, url, certHash, config));
   }
 
   /** A downloader the page already started and dialled (`View.dial`): docs/client/evidence/frame-store-owner.md §3. */
@@ -118,6 +120,7 @@ export class DownloaderClient {
     if (m.kind === "uncached") return void this.kept.delete(m.index);
     if (m.kind === "telemetry") return void this.#telemetry.shift()?.({ ...m, cached: { ...this.#cached } });
     if (m.kind === "ended") return void this.#onEnded({ cause: m.cause, code: m.code });
+    if (m.kind === "unopened") return void this.#onUnopened(m.reason);
     if (m.kind === "carrier") return void (this.#overWebSocket = m.overWebSocket);
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.

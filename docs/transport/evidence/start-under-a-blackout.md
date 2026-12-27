@@ -74,7 +74,7 @@ not finish, so `took` is not a fill time for those.
 
 * **The failure to start is the product's, in both revisions**: a first dial that Chromium's 4 s handshake idle timeout
   ends was never tried again, so a viewer opened while its path is dark for longer than that does not start. Fixed
-  (`client/transport/downloader.js` `firstDial`): a first dial is tried as a re-dial is, `tries` dials 1 s apart.
+  (`client/transport/downloader.js` `firstDial`): a first dial is tried as a re-dial is, `tries` dials 1 s apart (*changed 2026-12-27*: until one opens, and its clause now holds that; [`admission.md`](admission.md) §2026-12-27).
   Clause `aFailedFirstDialIsTriedAsARedialIs` (`client/contract/dispatch-rig.ts`) failed on the unchanged code, and
   catches a mutant that tries one dial too many. *Its cost (derived):* a dial the server or the certificate truly
   refuses is reported after 5 dials and 4 s of waits rather than at once.

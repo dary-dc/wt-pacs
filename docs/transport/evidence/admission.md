@@ -320,3 +320,51 @@ so their earlier runs above keep their meaning; neither rerun.
 **For the owner, in plain words.** Readers who share one public address, a hospital's or an office's, could open only
 16 pages at once even on an idle server. Now they open as many as they need while the server is under half full; once
 it is half full, each address is held to 16 again, so one site cannot crowd out the rest.
+
+## 2026-12-27: a reader turned away by a full server waits for a place
+
+**Found** (*measured* by the release review on 2026-12-27, 29 of 29 visits in three builds; rerun below): a page whose first
+dial the full server refused dialled 6 times, threw an uncaught page error ("the downloader failed to start: Opening
+handshake failed.") and showed nothing after the place freed. Chromium fails a refusal with the same "Opening handshake
+failed." as a dark path ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §A dial that never settles), so the page cannot
+tell "full" from "not there"; a re-dial after a drop already dials on, `redialMs` apart, whichever it is.
+
+**Change** (client only; [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Re-dial and re-issue): a first dial the server
+did not answer follows the re-dial's rule and is dialled `redialMs` apart until it opens; each failure reaches the page as
+`unopened`, and the status line reads "server full or out of reach, dialling again: …" until a frame arrives. A series the
+server refused behind `ready` (`session closed…`, [`../../WIRE.md`](../../WIRE.md) §Refusing a series) is the server's
+answer and keeps its `tries`. What goes: the `tries` bound on a first dial the server never answered, and with it the
+start's failure, the page error, and the reload a reader needed.
+
+**Protocol**, pushed before the first counted run (`claude/work-ledger` `1e94f86fb5`): `lab/release-whole/run.mjs` from
+`claude/release-next-whole` `e64156c69` run as written, `--cells refused --link cellular --rounds 5`, the parent
+(`edf816bd5d`) and the fix (`7b03813c93`) interleaved in its seeded order, one `series-server` build for both: a first tab
+holds the one place of `--max-sessions 1`, a second reader opens 10 s later, then the first tab closes.
+
+**Results** (*measured*, behaviour; raw rows `claude/work-ledger:docs/queue/FULL-SERVER-FIRST-DIAL-WAITS/rows/`):
+
+| arm | frame 1 after the place freed | page errors | the second reader's dials refused | `afterCloseMs` |
+| --- | --- | --- | --- | --- |
+| parent | 0 of 5 | 5 of 5, the start's failure | 6 each, then none | null ×5 |
+| fix | **5 of 5**, every frame exact (64 of 64) | 0 of 5 | 9 each across the wait, then admitted | 1 155, 1 334, 2 401, 2 600, 2 941 ms |
+
+Each refused dial cost the server one Initial and its `CONNECTION_REFUSED`: 2 to 4 packets, at most 254 bytes back to the
+client (the relay's tally). One waiting reader is about **54 refusals a minute** (*derived*: 9 in the 10 s wait), each
+before the handshake; 256 waiting readers would be about 230 a second. Not measured: many waiting at once, what they cost a
+crowded server's accept loop, and whether a browser holds dials back after many failures (none seen in 10 dials).
+A page whose pinned certificate the browser refuses fails with the same message and dials on too, reading the transport file before each dial where one is named, so a restarted server's new certificate is taken (*derived* from `openSession`; not run). `afterCloseMs` is up to one `redialMs` plus a dial and the first frame; times are this container's, between interleaved
+arms only.
+
+**Fixtures and limits.** One cloud container (4 cores), headless Chromium with the software painter, loopback behind the
+userspace relay at the cellular link (103/19 Mbit/s, 23 ms each way); the synthetic 64-frame 1024×1024 12-bit lossless
+series; every row's relay self-timing is marked void (the host's timer, not the link, so times are not the link's). One
+waiting reader at a time; WebTransport only (the harness's transport file names no WebSocket).
+
+**Verdict, with its scope.** In this harness a reader turned away by a full server gets the picture once a place frees,
+without reloading, 5 of 5, against 0 of 5 before; one browser, one waiting reader.
+
+**For the owner, in plain words.** When the server was full, a second reader's page tried six times in six seconds, gave
+up with an error and stayed blank even after the first reader left, until the reader reloaded. Now the page keeps trying
+once a second, says on its status line that the server is full or out of reach, and shows the picture one to three
+seconds after a place frees. Each try costs the server one tiny refused packet exchange, about 54 a minute for each waiting
+reader.

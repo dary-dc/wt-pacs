@@ -524,7 +524,7 @@ still owe is issued on the new one — the fill's remainder as a run and any out
 nothing that arrived re-fetched and nothing re-decoded. A resume is the same request, so the page's waiters and records stay valid and the only thing it is
 told is when each resume happened, as `telemetry()`'s `resumedAt` (`null`, with `arrivals`, once the client has closed). `survival: false` turns it off; an object overrides
 `{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`, where the re-dials start `redialMs` apart until a frame arrives and go on
-while anything is owed, refused or accepted and silent alike; `tries` bounds only a first dial and an idle re-dial (*changed 2026-12-26*:
+while anything is owed, refused or accepted and silent alike; a first dial the server did not answer goes on the same way until it opens, each failure told to the page as `unopened`; `tries` bounds only a refused series' first dial and an idle re-dial (*changed 2026-12-27*: every first dial; [`docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md) §2026-12-27) (*changed 2026-12-26*:
 ~~`tries` counts the re-dials since a frame last arrived, so sessions that are accepted and never deliver end in the owed frames
 named~~, which lost a fill at a Wi-Fi gone silent, [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §Re-dial and re-issue). A dial whose `ready` has not settled by
 `dialMs` is closed and counts as a failed try, the first dial included. Given `transportFile`, the transport file's
