@@ -1,0 +1,5 @@
+2026-12-27, claude/shared-ring-per-page-life at 768b60a389, this container:
+scripts/gate.sh --quick --brief: stopped at its prerequisites (gate.log): client/transport/wasm/pkg missing, wasm-pack not installed here; not installed (the procedure: no tool installed).
+Run instead: cargo test -p viewer-shell-carrier 21 of 21; cargo clippy --all-targets -D warnings clean; cargo fmt --check clean;
+scripts/comment_budget.sh ok; scripts/check_links.py 3 unresolved, all on files this branch does not touch; every line doc within 12 288 bytes on the merged tree.
+The Kotlin compiled and ran in CI run 52172501933 (ring-per-process workflow, green). CI's gate did not run: the PR is into claude/route-a-process-gone.
