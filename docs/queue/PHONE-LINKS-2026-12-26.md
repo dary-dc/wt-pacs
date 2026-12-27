@@ -62,3 +62,13 @@ folder before the stalls were seen. The path samples (`path.jsonl.gz`, in `visit
 **Left out of the raw rows**: 222 lines of `socket-drops.txt` that were other apps' sockets.
 
 **The phone given back**: the lab app and its folder removed, mobile data and the screen as they were. No browser used.
+
+## A reading added after the run (2026-12-27)
+
+**Not pre-registered**: written when the rows above already existed, so it is a second look at them, not a test. The page's own rule and its
+outcome stand as reported. The owner, 2026-12-27, prefers the cheapest link over the socket: name also the arm with the least processor time a
+GiB, decode on, whose asked frame is on the bar, whether or not `ws` is on it.
+
+It names **`journal`**: 30.9 s a GiB, its asked frame inside the bar decode off and on. `shared` is next at 31.1 with one counted round of two,
+so those two are not told apart here; `port` 33.7; `ws` 43.3. Beside it, peak memory decode on: `journal` 370 MiB, `ws` 329 MiB.
+No second links sitting was run: the app-routes session, told of this record, asked for none.
