@@ -23,7 +23,7 @@ their minors. Its review's fixes landed 12-26.
 D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `engine-without-web-view.md` and
 `rewrite-with-chosen-quic.md` corrected in place. Left out, named: PRs 1015 and 1023 (the client's Safari pages, on
 `claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`), PR 1013 (WebF, a fix
-open). Review B1–B5 fixed 12-27; its review next.
+open). B1–B5, N1, N2 fixed 12-27; review next.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
   React Native around our page and with no web view, Capacitor, how an app is stacked, which toolkits run the page. Owed
