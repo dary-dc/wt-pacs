@@ -1,0 +1,15 @@
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== scripts/unset_settings.sh
+exit 0
+== python3 scripts/check_links_test.py
+Ran 4 tests in 0.006s
+
+OK
+exit 0
+== scripts/check_personal_paths.sh
+no personal path
+exit 0
+== check_links
+checked 602 files, 5830 links, 7315 backticked paths (469 named beside their commit or removal); 3 unresolved
