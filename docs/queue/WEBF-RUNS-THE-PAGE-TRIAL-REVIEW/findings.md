@@ -10,7 +10,7 @@ Blind review (session PWLiUxrJ, wrote none of the page, its fixes or the trial) 
   only; the Android and iOS projects are `flutter create`'s template, the workflow adding only `INTERNET` and cleartext to the manifest.
 * **Rows are the artifacts.** The six artifacts of runs 52047931555, 52049234462, 52050445792 (downloaded by `gh api`) equal the
   committed `runs/` files byte for byte; only `done`, `emulator.log`, `flutter-build.log`, `logcat.txt`, `console.txt` (and run 2's
-  `pubspec.lock`) are left out, by the folder's `.gitignore`.
+  `pubspec.lock`) are not committed.
 * **Protocol before the runs.** §5 is unchanged from `7efcfd091b` (2026-12-27 02:21) to the tip; the first run's commit `6d153b71d8`
   is 02:57.
 * **Cases against log lines** (run 3, both phones, recomputed; every console line is logged twice, once quoted, and counted once):
@@ -35,7 +35,7 @@ Blind review (session PWLiUxrJ, wrote none of the page, its fixes or the trial) 
 **B1. The Android-over-HTTP miss is explained by a cause its rows refute, and that cell is not as the page says.** §6 *Misses*:
 "the page's load ended after Dart's and the swipe's drags, so its listeners were not yet there". The probe attaches every touch,
 pointer and mouse listener synchronously at its module's top level, right after its first `CASE location` line
-(`probe/probe.js:12-48`). On Android over HTTP that line arrived at 1417 ms (run 2), 1185 ms (run 3) and 1689 ms (run 4) after
+(`probe/probe.js:12`, `:40-44`). On Android over HTTP that line arrived at 1417 ms (run 2), 1185 ms (run 3) and 1689 ms (run 4) after
 the page opened; Dart's drags came at 4.0 to 6.9 s and WebF's `onLoad` at 12.8, 10.3 and 12.3 s. So the listeners were there, and
 **no event reached even `<webf-toucharea>`** (run 3: `CASE pad events {}`), where the same probe from the app's files got Dart's and
 the swipe's. What is common to the three is a drag before `onLoad`; that WebF dispatches no touch before its load ends is a
