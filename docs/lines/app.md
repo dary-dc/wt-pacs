@@ -63,7 +63,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   `claude/relay-forward-as-read`, draft PR 1017 into `claude/relay-first-picture`; job `relay-forward-as-read.yml`, run
   51991858629): the tail after its last read 4 to 13 ms; a message per read was worse (run 51989314751). Its review's B1 (12-27): every
   stream taking the socket at its head made an ask wait behind a fill; now only the opening envelope forwards as it lands (`758d42010`,
-  run 52038967489). Owed: the fix's review.
+  run 52038967489: frame 0 still in the ms of its last read, the page's tail 8 to 36 ms). Owed: the fix's review.
 * **The page kept whole, built once on Android** (2026-12-26): [`../app/evidence/page-whole-android.md`](../app/evidence/page-whole-android.md),
   `lab/loopback-relay` as a library and `lab/page-whole/android`, the emulator and this container, behaviour only,
   workflow `page-whole-android`; `claude/page-whole-android`, draft PR 966 into `claude/page-kept-whole`. The return's
