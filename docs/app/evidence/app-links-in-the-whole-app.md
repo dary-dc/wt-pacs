@@ -97,6 +97,20 @@ on `127.0.0.1:47200`. `links.sh` now starts the server with `--allow-origin http
 `lab/viewer-shell/serve.sh` does for its fallback form. The run is kept and counted; the next, at that fix, is its
 second round, run as written.
 
+**Amended 2026-12-27, after the review's rerun 52169332201** (at `e4d0d3038`, branch
+`claude/route-a-app-shared-memory-review`), pushed before the run it amends. Step 4's malformed messages went to a port
+the page had already handed to its downloader worker (`client/view/view.js`, `dial`, transfers `viewerApp`'s `port`),
+so none reached the app: no `port:` note in any of the eight rubbish visits. Step 4 now posts the eleven messages and
+the buffer once, as `viewerApp` resolves, before the page's worker takes the port; the words over the shared memories
+as before. **Step 7, a buffer on a session's port** (`probe-session`, `journal` and `port`): the same messages, then a
+dial of the page's own with a port and, 0.5 s later, a 16-byte `ArrayBuffer` on that port. The review measured the app
+dead on it in both arms (`IllegalStateException: Wrong data accessor type detected` from `Carrier.onMessage`): at this
+amendment `Carrier.onMessage` drops a message that is not text before reading it (`WebMessageCompat.getData()`
+does `checkType(TYPE_STRING)`, androidx.webkit 1.19.0-alpha04, *source*), and the lab shell reads a dial's `url` with
+`optString`. `carried.py` prints each row's `port:` notes, and the `journal` proof now also requires no array posted.
+**Predictions** (*theory*): the 14 rows and 4 mutants as before; each rubbish and probe visit 12 `port:` notes and the
+app alive; `port` rubbish 56 of 56 exact. **Refuted by** a death in a rubbish or probe visit, or fewer than 12 notes.
+
 **Not run here.** A phone; a 16 KB device or image (the dialog itself is not seen: the libraries' and the APK's
 alignment are read instead); the iPhone's scheme; any time.
 
