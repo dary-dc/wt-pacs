@@ -49,7 +49,7 @@ class MainActivity : Activity() {
         webView = WebView(this)
         val page = Lab.attach(this, webView) ?: PAGE
         link = intent.getStringExtra("link") ?: "app"
-        val transport = JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText())
+        val transport = transport()
         var connect = "ws://127.0.0.1:*"
         when (link) {
             "ws" -> {
@@ -109,7 +109,7 @@ class MainActivity : Activity() {
         facts.put("offered", offered).put("isolated", isolated == "true").put("link", if (shared) "journal" else "messages")
         val ring = if (shared) openRing() else 0L
         facts.put("ring", ring)
-        val transport = JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText())
+        val transport = transport()
         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
             override fun onMessage(port: WebMessagePortCompat, message: WebMessageCompat?) {
@@ -138,6 +138,8 @@ class MainActivity : Activity() {
         }.mapAndCreateByteBuffer().also { mappings += it }
         return Native.ringOpen(posted("carrier", bytes), posted("journal", Carrier.JOURNAL_BYTES))
     }
+
+    private fun transport() = Lab.named(intent, JSONObject(assets.open("wt/dev-transport.json").bufferedReader().readText()))
 
     private fun end(why: String) {
         Toast.makeText(this, why, Toast.LENGTH_LONG).show()

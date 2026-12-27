@@ -72,6 +72,13 @@ object Lab {
         }
     }
 
+    /** The series' server a lab start names (`wt_url`, `cert_sha256`) in place of the one built in. */
+    fun named(intent: Intent, transport: JSONObject): JSONObject {
+        if (visit == null) return transport
+        for (k in listOf("wt_url", "cert_sha256")) intent.getStringExtra(k)?.let { transport.put(k, it) }
+        return transport
+    }
+
     /** Where the page may post its lab result, beside its link: lab/page-whole/phone/collect.py. */
     fun post(intent: Intent): String = intent.getStringExtra("post")?.takeIf { visit != null } ?: ""
 

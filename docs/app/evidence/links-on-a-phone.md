@@ -1,0 +1,164 @@
+# Which of the app's links costs a reader least on a phone, in the whole app?
+
+**Protocol, written 2026-12-27 before any run of it**, by the row that built its kit, from the brief the app-routes session
+wrote. The kit: `lab/page-whole/phone/`, workflow `route-a-phone-kit-2` (artifact `route-a-phone-kit-2`: the APKs;
+`route-a-phone-kit-2-dry-run`: the emulator's rows). Nothing here has run on a phone. The dry run's section, at the end,
+is an emulator's: behaviour and order only, no time a phone's.
+
+## Why a second sitting
+
+The S23 run of 2026-12-27 (`docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md` on the work ledger) answered what it asked and
+cannot tell two links apart. *Derived*: its fill was 67.8 MB (0.063 GiB); by the links sitting's processor a GiB, decode
+on (`PHONE-LINKS-2026-12-26.md`: `journal` 30.9, `port` 33.7, `ws` 43.3, `wt` 40.4 s a GiB, two rounds each), transport
+and link are about 2–2.7 s of its 7.75 s, the links' gap about 0.8 s, and its rounds spread by 0.37–1.10 s. It also set a
+debug build of the app (`assembleDebug`) beside the browser's release build, cleared the browser before each visit (a
+first run every time) and read memory every 2.2 s. This sitting changes each of those, and nothing else is claimed from it.
+
+## The decision
+
+Which link route A's Android app keeps for the page: shared memory with its journal (`page-kept-whole.md` §1's choice,
+the port its fallback), the port alone, or the loopback WebSocket; the page's own WebTransport and a browser beside them
+as the references a reader would otherwise have.
+
+| outcome (each difference against `journal`, paired by round) | it leads to |
+| --- | --- |
+| no link resolved from `journal` in any part (below the sensitivity's δ, or rounds of both signs) | the port alone is enough on this phone: the journal's three conditions (`page-kept-whole.md` §1) are not paid for; a row to drop shared memory is proposed to the owner |
+| `port` or `ws` above `journal` by more than δ in the fill or the paint, every round | §1's choice holds, the port as the fallback |
+| `ws`, `port` or `wt` below `journal` by more than δ, every round | §1's choice is reopened with this run's figures beside it |
+| `journal` beside the browser | given as seconds of processor a study and MiB against the phone's free memory; **the owner sets what is significant** (no pass-or-fail ratio: the 1.5 and 2.5 of the earlier run had no derivation) |
+| an arm outside its predicted interval (§Predicted) | a part is not understood: explained before anything is concluded |
+| the sensitivity arm not seen as its known cost (its error over the predicted δ_max below) | the run resolves nothing at that size: no difference under its error is read |
+
+## Arms
+
+All in one packaged app, `lab/page-whole/android` (`net.wtpacs.pagewhole`), the product's viewer whole, our Rust in the
+app's process; the link chosen at start (`MainActivity.kt`):
+
+| arm | the link | proved by (`read.py` `proved`, `on_the_wire`) |
+| --- | --- | --- |
+| `journal` | `app-session.ts` on shared memory and its journal | the app's facts: link `journal`, the ring written; the server's capture: `wt-pacs/1` |
+| `port` | `app-session.ts` on the message port | link `messages`, no ring, arrays posted; `wt-pacs/1` |
+| `ws` | the loopback WebSocket to the app's relay | asked `ws`, a relay session opened, nothing posted; `wt-pacs/1` |
+| `wt` | the page's own WebTransport in the web view | asked `wt`, no relay session, nothing posted, no ring, the page not over a socket; `h3` alone |
+| `burn` | `journal`, plus a known cost (§Sensitivity) | as `journal` |
+| `browser` | the same page from the laptop in **Chrome Beta** (`com.chrome.beta`), its own WebTransport | DevTools answers as that package; the page not over a socket; `h3` alone |
+
+`run.sh` refuses any browser but `com.chrome.beta`, `.dev`, `.canary` or `org.chromium.chrome`: the stable channel is
+never driven, cleared or named. The series' server runs on the laptop; the phone reaches it over Wi-Fi (`ADDR`). The
+capture of the server's side (`CAPTURE=`) needs tshark on the laptop; without it the proof is the app's side alone, and
+the result says so.
+
+## The visit
+
+Each arm, each round, two visits in a seeded order (`random.Random(20261227 + round)` over arm × visit):
+
+* **`whole`**: the viewer (`/client/viewer/index.html?post=…&trace=sawtooth-filled&cine=10`), read in five parts on the
+  device's clock: **start** (the `am start` to the first exact picture, `firstShown`), **fill** (to the study's last
+  frame, `issuedAt + fillMs`), **scroll** (the lab's sawtooth, 25 slices a second, from the fill's end:
+  `lab/viewer/trace.js`), **cine** (10 s at the series' rate, on the view worker's clock), **idle** (30 s, the page open,
+  nothing asked).
+* **`cost`**: the link-cost page (`lab/link-total-cost/page.js`, the shipped downloader, decode on) asking every frame
+  again until **1 GiB** has arrived (`BYTES`), its fills' window bracketed by 6 s of idle as `link-total-cost.md`'s visit is.
+
+The page posts its lab result to `collect.py` on the laptop, every arm the same way; the app's facts (what carried the
+bytes, the burn's own clock) are read after, outside the count.
+
+## What is read
+
+* **Processor by process**, every **0.25 s** (`sample.sh`, on the device, one `ps` and one `cat` a process each tick):
+  utime + stime of each of the arm's processes and each of their threads. The app arms: the app (its web view's GPU
+  work runs there: `VizWebView`, `Chrome_InProcGp`, `RenderThread`) and the web view's renderer. The browser: its
+  browser process, its GPU process and its renderer. A part's figure is linear between the samples at its bounds.
+  The **reader's own cost** is the sum. **The kernel's network time**: a process's own system calls are in it; the
+  receive path's softirq is not (it runs on whatever was interrupted, or `ksoftirqd`): the device's whole softirq over
+  each part is given beside, as **out**. The sampler's own cost is its children's time, in each visit's last line.
+* **Memory**: each process's RSS at every sample (the peak a part, by process); PSS by `dumpsys meminfo -c` every 2 s
+  (`lab/app-client-cost/sample.py`), the visit's peak. A sampled peak only under-reads.
+* **Painting**: **asked** is the page's own (the trace's steps, cine's ticks); **painted** is the draw's GPU fence
+  (`settle=fence`, `client/paint/README.md` §When a paint has executed) and cine's draw log (`client/view/clock.js`);
+  **shown** is SurfaceFlinger's present of that layer's frame, from Perfetto's frame timeline (`frames.pbtxt`, read by
+  `frames.py`): "Was the frame early, on time or late" (perfetto.dev, *FrameTimeline*), which "requires Android 12(S) or
+  higher". A frame shown is **late** unless "On-time Present", **dropped** when the timeline drops it; the scroll's and
+  the cine's frames are counted apart, and the processor of the painting threads by name. **Read from the drawing
+  buffer only**: nothing. Exactness is each frame's digest where the frame is held (`lab/viewer/levers.js`), not the
+  screen; no screenshot is compared.
+* **Each part's processor, paint threads, peak RSS and softirq**, first picture ms, the cost visit's s a GiB; then by
+  arm the median (range) and each arm's paired difference from `journal` by round (`read.py` `table`).
+
+A visit is a **miss** when its page is not exact, its arm not proved, a window cannot be bounded, or it starts with a
+thermal status above 0. Misses are reported, never dropped silently.
+
+## Builds
+
+**Release, not debuggable**, for every app arm: `assembleRelease`, signed with a key made by `build.sh`, with
+`<profileable android:shell="true" />`. The source: "Debuggable apps incur significant and varied performance
+degradation and aren't useful for measuring timing accurately. This element is strongly recommended for local
+performance measurements" (developer.android.com, *&lt;profileable&gt;*). R8 is off in both builds (the lab's classes
+stay whole). **Debug beside release, once**: `SITTING=debug`, arms `journal` (release) and `debug` (the same link, the
+debug build), each visit after a fresh install of its build. Its difference answers what the earlier run's debug build
+cost (its `Jit thread pool` took 0.8–1.0 s of 1.6–2.1 s by the first sample); it is not mixed into the links' table.
+
+## Fairness
+
+* **The same start**: no `pm clear` of any arm (it makes the browser's next start a first run). One uncounted warm visit
+  of each arm and each visit first, so every counted visit is a second use; after every visit its page's storage and
+  cache are emptied by DevTools (`Storage.clearDataForOrigin`, `Network.clearBrowserCache`) and the browser's tab closed,
+  outside the count. Each visit starts after both apps are stopped and 5 s quiet.
+* **The same screen and canvas**: brightness fixed (128, manual), kept on, upright; the web view's height set to the
+  browser's page height in device pixels, read in the browser's warm visit (`heightPx`); every visit's viewport and
+  canvas are kept (`view.json`).
+* **No dialog over any arm**: windows of another app are closed by Back before each visit, the count kept.
+* **Thermal state read** before and after each visit; each visit waits up to 5 minutes for status 0 and a battery under
+  38 °C, the wait kept.
+
+## Sensitivity, shown first
+
+The `burn` arm is `journal` with a thread in the app's process (`lab-burn`, `Lab.kt`) spending **100 ms of processor
+each second** for the whole visit and holding **64 MiB** written. Its cost is known by its own clock and by its thread's
+ticks in the samples. Each part's `burn − journal`, paired by round, against the burn thread's ticks in that part: the
+largest error over the rounds is **δ, the smallest difference this run resolves** in that part; it is written by
+`read.py` before the arms' differences. Memory's δ is the error against 64 MiB. *Predicted*: at most a tenth of the part's
+`journal` figure; a δ above it is reported as the outcome's last row.
+
+## Predicted, each arm, from its parts
+
+*Derived*, before the run, from the two S23 sittings (one phone, 2026-12-26 and 2026-12-27, one series); every source a
+debug build and the server on the phone or a first-run browser, so each interval is wide, its width part guess:
+
+| arm | the fill, s a GiB, decode on | start to the opening fill's end, s |
+| --- | --- | --- |
+| `journal` | 28–36 (links sitting 30.9, its two rounds ±8 %, ±15 % for Wi-Fi in place of loopback: the 15 % assumed) | 5.8–6.6: the earlier (a) 7.63–8.18 with the loopback socket, less 0.8–1.0 for the debug build's compiler, less 0.78 for the link over 0.063 GiB |
+| `port` | 30–40 (33.7) | 6.0–6.8 |
+| `ws` | 38–51 (43.3) | 6.6–7.4 |
+| `wt` | 35–47 (40.4; three of its four counted visits stalled there) | 6.5–7.4: the earlier (b) 7.50–8.21, less the compiler |
+| `browser` | 35–47 (as `wt`: the same QUIC) | at most 7.31 (the earlier Chrome at the fill's end, first runs), the second use's saving not known |
+
+Memory: `journal`'s 15 s reading about 680 MiB (*derived*: the earlier (a) 642, plus the links sitting's journal − ws
+peak, 41); the browser's about 735 (its earlier reading). **Paint per frame has no phone source**: no interval is
+predicted; the scroll and the cine are read and given.
+
+## Bearable, from the phone
+
+* **Memory**: no source gives a size Android leaves an app before it ends it; it depends on the phone's other work. The
+  kit records `MemTotal`, `MemAvailable` and the low-memory killer's properties; each arm's peak is given against
+  `MemAvailable` before its visit. Not set here: **the owner's**.
+* **A paint**: one refresh, read from the device (`dumpsys display`); a frame shown later than its on-time present is late.
+* **Energy a study**: not measured by this kit, no source: **the owner's**.
+
+## Budget and commands
+
+*Derived*: a visit about a minute on the phone (1 GiB at the earlier Wi-Fi's rate, 30 s idle, 10 s cine), twelve a round,
+the warm visits a round: **5 rounds about 80 minutes**, screen on, plus the debug sitting's 3 rounds about 15.
+
+```bash
+# On the laptop, the branch checked out; the phone on its cable, on the same Wi-Fi; Chrome Beta installed and opened once.
+gh run download <run> -n route-a-phone-kit-2 -D kit          # the APKs and their sums
+cargo build --release -p series-server
+scripts/demo-series.sh demo dbts_a1                           # demo/dbts_a1.sbnd and its metadata
+python3 -m venv /tmp/frames && /tmp/frames/bin/pip install perfetto
+ADDR=<the laptop's Wi-Fi address> PYTHON=/tmp/frames/bin/python CAPTURE=<its Wi-Fi interface> OUT=phone \
+  lab/page-whole/phone/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit
+ADDR=… SITTING=debug ROUNDS=3 OUT=phone-debug lab/page-whole/phone/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit
+```
+
+`phone/table.txt` is the table; `phone/rows.jsonl` a row a visit. The run's rows are committed whole.
