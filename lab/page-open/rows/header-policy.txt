@@ -1,0 +1,22 @@
+84 opens, 2 cells void; medians
+rtt  policy    open            requests code 304s  bytes     code bytes  first picture ms
+40   today     cold                  34   31    0    204003      197964      453  (n=4)
+40   today     warm                   3    0    0      1745           0      131  (n=4)
+40   today     after a deploy         3    0    0      5725           0      129  (n=4)
+40   no-cache  cold                  66   63   32    224217      218178      450  (n=5)
+40   no-cache  warm                  66   63   63     40096       38276      363  (n=5)
+40   no-cache  after a deploy        66   63   32    223953      218178      369  (n=5)
+40   key       cold                  34   31    0    206320      200258      451  (n=4)
+40   key       warm                   3    0    0      1745           0      132  (n=4)
+40   key       after a deploy        34   31    0    206008      200258      247  (n=4)
+80   today     cold                  34   31    0    204003      197964      855  (n=5)
+80   today     warm                   3    0    0      1745           0      214  (n=5)
+80   today     after a deploy         3    0    0      5725           0      214  (n=5)
+80   no-cache  cold                  66   63   32    224217      218178      856  (n=5)
+80   no-cache  warm                  66   63   63     40096       38276      685  (n=5)
+80   no-cache  after a deploy        66   63   32    223953      218178      689  (n=5)
+80   key       cold                  34   31    0    206320      200258      855  (n=5)
+80   key       warm                   3    0    0      1745           0      214  (n=5)
+80   key       after a deploy        34   31    0    206008      200258      448  (n=5)
+key 40 ms round 2: VOID, the relay was late
+today 40 ms round 4: VOID, the relay was late

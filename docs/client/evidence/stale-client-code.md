@@ -164,3 +164,44 @@ policy at one round trip in a fresh profile: a cold open, a warm open, then a de
 and an open after it. Cells in `lab/order.mjs`'s seeded order, round by round. Each open: requests and bytes sent from
 that site's nginx log, the first picture from the viewer's own report (frame 0 in the page, ms from navigation). Rows:
 `lab/page-open/rows/header-policy.jsonl`.
+
+### Its cost at an open (measured, 2026-12-27)
+
+Run at `7f457117b` (protocol `a0a6c7423`), five rounds, 84 opens, two cells void (the relay late, dropped). Medians, n = 4
+or 5 a row; the page and the series' two JSON files are in the requests and bytes, the code alone in *code*. Rows:
+[`lab/page-open/rows/header-policy.jsonl`](../../../lab/page-open/rows/header-policy.jsonl), the table as printed beside it.
+
+| round trip | policy | open | requests | code (304) | bytes sent | first picture, ms |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 40 | today's | cold | 34 | 31 (0) | 204 003 | 453 |
+| | | warm | 3 | 0 | 1 745 | 131 |
+| | | after a deploy | 3 | 0 | 5 725 | 129 — **build 1's code** |
+| | `no-cache` | cold | 66 | 63 (32) | 224 217 | 450 |
+| | | warm | 66 | 63 (63) | 40 096 | 363 |
+| | | after a deploy | 66 | 63 (32) | 223 953 | 369 |
+| | the key | cold | 34 | 31 (0) | 206 320 | 451 |
+| | | warm | 3 | 0 | 1 745 | 132 |
+| | | after a deploy | 34 | 31 (0) | 206 008 | 247 |
+| 80 | today's | cold / warm / after a deploy | 34 / 3 / 3 | | 204 003 / 1 745 / 5 725 | 855 / 214 / 214 |
+| | `no-cache` | cold / warm / after a deploy | 66 / 66 / 66 | | 224 217 / 40 096 / 223 953 | 856 / 685 / 689 |
+| | the key | cold / warm / after a deploy | 34 / 3 / 34 | | 206 320 / 1 745 / 206 008 | 855 / 214 / 448 |
+
+Every arm's spread is within 10 ms of its median but `no-cache`'s after a deploy at 40 ms (384). **Verdict, within
+these fixtures:** the key costs a warm open nothing (3 requests, no code, the first picture as today's), and a cold one
+1.01× today's bytes (2.3 KB more: the keyed names and the lifetime's two headers on 31 answers, *derived*). Its price is
+the first open after a deploy: the whole client again, 206 KB where a one-module deploy changed 3.7 KB, about 25× the
+bytes needed (page and module, 8.2 KB) and 2.9 round trips more than a warm open (115 ms at 40, 234 ms at 80); a deploy
+that changes every file needs all of it, 1.0×. Today's sends 5.7 KB after the same deploy because it runs build 1's
+modules. `no-cache` is confirmed out: every warm open asks all 63 again and waits 5.8 round trips more (231 ms at 40,
+471 ms at 80), 23× the bytes a warm open needs; its cold open asks each preloaded file twice (the 32 304s).
+
+*Nothing to do on the key's price:* a key a file, the one way under it, rewrites every import specifier at build (a
+bundler step) for 198 KB once a deploy. *Lab only:* the result hook's modules import `clock.js` unkeyed, a second copy
+beside the page's (left out of the counts; `now` holds no state).
+
+Fixtures and limits: this container (4 cores), headless Chromium 159 from Playwright 1.63; nginx 1.24 (Ubuntu's
+package, unpacked) on the deploy template, **plaintext HTTP/1.1, not the deploy's TLS and HTTP/2** (HTTP/2 would carry
+`no-cache`'s 63 revalidations on one connection: *theory*, not run); `lab/scripts/link_impair.py`'s userspace relay,
+delay only, no loss or rate limit; the series server's debug build on 12 HTJ2K frames of 512² (`decode_c512`); the dev
+web set, its hook's requests left out; build 1 a day old, build 2 just made, one byte appended to `screen.js`. Times
+are only between these interleaved arms on this machine, never a phone's.
