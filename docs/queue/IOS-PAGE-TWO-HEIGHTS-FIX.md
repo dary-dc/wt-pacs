@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 06:14 UTC
-heartbeat: 2026-12-27 06:32 UTC
+heartbeat: 2026-12-27 06:40 UTC
 by: g6TgQfAQ
 outputs: claude/ios-page-heights, 63b7f8726, PR 1056
 
 ## Resume
 
+2026-12-27 06:40 UTC: page-check rows 136a80a61 pushed; counted run 52070117254 started; next: late.mjs css x3 fix vs 956fa267d, then wait on the run (HOST_WAIT not needed: CI)
 2026-12-27 06:32 UTC: page check round 1 done (fix 12/12 pass; parent 7 fail with the loop error); round 2 running; next: rows into lab/page-whole/rows, push (starts the counted run), late.mjs
 2026-12-27 06:24 UTC: fix 63b7f8726 + pre-registration 366c0838e + m1-m3 pushed; page check fix/parent interleaved running locally (scratchpad pagecheck.sh); next: commit its rows under lab/page-whole/rows (starts the counted ios-page-heights run), late.mjs 3x, wait on the run
 2026-12-27 06:20 UTC: fix (b) rAF pushed on claude/ios-page-heights 63b7f8726; B1 reproduced on parent 7 of 8 check.mjs steps; next: interleaved fix/parent page-check rows, late.mjs 3x, then pre-register and run ios-page-heights.yml
