@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (why Android's paint is one level off, `claude/android-paint-level`; the page kept whole built once on iOS's simulator, `claude/page-whole-iphone`; the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (the place pass's own weights, `claude/android-paint-place`; why Android's paint is one level off, `claude/android-paint-level`; the page kept whole built once on iOS's simulator, `claude/page-whole-iphone`; the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -69,7 +69,11 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **Why Android's paint is one level off** (2026-12-27): [`../app/evidence/page-whole-android.md`](../app/evidence/page-whole-android.md)
   §Why the paint is one level off, `lab/paint-level` as a visit of the plain shell, the emulator, behaviour only,
   workflow `android-paint-level`; `claude/android-paint-level`, draft PR into `claude/page-whole-iphone`. Cause: the
-  place pass's bilinear filter at texel centres on a large texture. Owed: its blind review; ANDROID-PAINT-PLACE-FIX.
+  place pass's bilinear filter at texel centres on a large texture. Owed: its blind review.
+* **The place pass's own weights** (2026-12-27): the same page §The place pass's fix, `client/paint/paint-worker.js`,
+  run 52063176083 of workflow `android-paint-level`; `claude/android-paint-place`, draft PR into
+  `claude/android-paint-level`. The fill exact 48 of 48 on the emulator, the parent's 24 of 24 one level off; about
+  0.5 ms a paint more at 512² on SwiftShader. Owed: its blind review; a phone's GPU.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
