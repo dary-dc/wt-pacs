@@ -42,8 +42,10 @@ ends leaves one more 16 MiB held: `ringsNeverFreed` counted 2 after one death ([
 
 ## 4. Predictions (*theory*) and what refutes them
 
-* Parent: the app process's mappings named `carrier` sum to 16 MiB × (deaths + 1); branch: 16 MiB at every reading.
-  Refuted by a branch reading above 16 MiB after any death.
+* Parent: the app process's mappings named `carrier` grow by a whole multiple of 16 MiB at each death; branch: the
+  same sum at every reading (16 MiB if the app alone maps it; the WebView, in the app's process, may map it once more).
+  Refuted by a branch reading above its first after any death. (Amended before any run, 2026-12-27: it read "sum to
+  16 MiB × (deaths + 1); branch: 16 MiB at every reading", which assumed one mapping per ring.)
 * A buffer already posted to a destroyed view is accepted by the next view (nothing in androidx.webkit forbids it);
   refuted by the new page receiving no ring (`link` falls back) or `postWebMessage` throwing.
 * The reset finds held places after a death in the fill (the dead page had places told but not read): `native.reset`

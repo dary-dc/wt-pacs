@@ -46,7 +46,7 @@ class MainActivity : Activity() {
     private var channels: Channels? = null
     private lateinit var page: String
     private var lives = 0
-    private var rings = 0
+    private val resets = JSONArray()
     /** Set while a page asks back the slice the last one showed, so [track] does not store the new page's first. */
     private var restoring = false
     /** `crash=first`: the first page crashed at its first picture, while it still fills; never in an activity the system restores. */
@@ -170,22 +170,31 @@ class MainActivity : Activity() {
         val journaled = shared && asked == "journal"
         native.put("link", if (journaled) "journal" else if (shared) "shared" else "messages")
         // Posted to the window, the ring first: a SharedArrayBuffer over a port is refused (measured, viewer-without-socket.md).
-        fun posted(name: String, bytes: Int) = SharedArrayBuffer.allocate(name, bytes).also {
-            WebViewCompat.postWebMessage(webView, WebMessageCompat(it), Uri.parse(ORIGIN))
+        fun posted(b: SharedArrayBuffer) = WebViewCompat.postWebMessage(webView, WebMessageCompat(b), Uri.parse(ORIGIN))
+        val link = if (shared) processLink ?: Link(journaled).also { processLink = it } else null
+        if (link != null) {
+            val dropped = Native.ringReset(link.ring)
+            if (dropped < 0) {
+                note("the ring still held by an ended life's session")
+                val view = webView
+                ui.postDelayed({ if (view === webView) givePort() }, 50)
+                return
+            }
+            resets.put(dropped)
+            native.put("ringResets", resets)
+            posted(link.memory)
+            link.journal?.let(::posted)
         }
-        val memory = if (shared) posted("carrier", Carrier.RING_BYTES) else null
-        val journal = if (journaled) posted("journal", Carrier.JOURNAL_BYTES) else null
-        // Held for the process's life, as the ring is: Rust writes the mappings these buffers name (Native.ringOpen).
-        fun mapped(b: SharedArrayBuffer) = b.mapAndCreateByteBuffer().also { mappings += it }
-        val ring = memory?.let { Native.ringOpen(mapped(it), journal?.let(::mapped)) } ?: 0L
-        if (ring != 0L) native.put("ringsNeverFreed", ++rings)
+        val ring = link?.ring ?: 0L
+        val life = link?.let { ++it.life }
         val (address, cert) = server()
         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
             override fun onMessage(port: WebMessagePortCompat, message: WebMessageCompat?) {
                 val m = runCatching { JSONObject(message?.data ?: "") }.getOrNull() ?: return
                 when (m.optString("link")) {
-                    "read" -> if (!Native.giveBack(ring, m.getInt("at"))) note("a place given back that was not held: ${m.getInt("at")}")
+                    "read" -> if (life != link?.life) note("a give-back from an ended page life, dropped")
+                        else if (!Native.giveBack(ring, m.getInt("at"))) note("a place given back that was not held: ${m.getInt("at")}")
                     "dial" -> {
                         val session = message?.ports?.firstOrNull() ?: return note("a dial brought no port")
                         note("dial")
@@ -207,6 +216,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         current?.close()
+        webView.destroy()
         server.close()
         super.onDestroy()
     }
@@ -319,11 +329,21 @@ class MainActivity : Activity() {
         }
     }
 
+    /** The ring and its journal, made once: Rust writes the mappings held here, so they live as the process does. */
+    private class Link(journaled: Boolean) {
+        val memory: SharedArrayBuffer = SharedArrayBuffer.allocate("carrier", Carrier.RING_BYTES)
+        val journal: SharedArrayBuffer? = if (journaled) SharedArrayBuffer.allocate("journal", Carrier.JOURNAL_BYTES) else null
+        private val mapped = listOfNotNull(memory, journal).map { it.mapAndCreateByteBuffer() }
+        val ring = Native.ringOpen(mapped[0], mapped.getOrNull(1))
+        /** The page life the ring is posted to; a give-back from any other is dropped. */
+        var life = 0
+    }
+
     companion object {
         const val PORT = 47200
         const val PAINTED = "shell: painted"
-        /** Every ring's mapping: a recreated activity's old session may still be writing the last one. */
-        private val mappings = mutableListOf<java.nio.ByteBuffer>()
+        /** The process's one shared link, given to each page life; the first life's `link=journal` or not decides its journal. */
+        private var processLink: Link? = null
         const val ORIGIN = "http://127.0.0.1:$PORT"
 
         /** Before the page's own scripts: the shared memory and the port the app posts once the page has loaded. */
