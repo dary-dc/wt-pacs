@@ -42,7 +42,7 @@ had only ever run over the loopback WebSocket. This trial gives it that link and
 
 ## Protocol
 
-One run of `.github/workflows/route-a-app-shared-memory.yml` on GitHub's `ubuntu-24.04` runner, the API 36 x86_64
+One run of `.github/workflows/app-links-whole-app.yml` on GitHub's `ubuntu-24.04` runner, the API 36 x86_64
 emulator (`google_apis`), the demo's series `dbts_a1`, the server on the runner at `10.0.2.2:4433`. Visits by
 `lab/page-whole/android/links.sh`; each row's proof by `lab/page-whole/android/carried.py`.
 
