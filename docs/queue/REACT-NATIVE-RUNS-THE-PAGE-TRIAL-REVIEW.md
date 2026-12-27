@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 02:47 UTC
-heartbeat: 2026-12-27 03:04 UTC
+heartbeat: 2026-12-27 03:24 UTC
 by: EPPeMRos
-outputs: claude/react-native-runs-the-page-review 571a165a1 (CI run 52046951968)
+outputs: claude/react-native-runs-the-page-review 8e990c58e (CI runs 52046951968, next)
 
 ## Plan
 
@@ -21,6 +21,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-27 03:24 UTC: 03:24 UTC: run 52046951968 Android: C1-C6 hold and mutants fail in launch 1; launch 2 C2 false (netstats.txt holds no rb row for the uid though 56 filled: the instrument, B3); the APK's dex names android.webkit.WebView once, the instruction read failed (grep under pipefail), fixed 8e990c58e, its run going. iOS of 52046951968 still in its rounds. Next: both runs' artifacts; which class names WebView.
 2026-12-27 03:04 UTC: 03:04 UTC: still waiting on run 52046951968; next: its artifacts (review-android, review-ios: webview-read.txt, verdict.jsonl), then findings.md and the fix rows.
 2026-12-27 02:54 UTC: 02:54 UTC: findings so far (not pushed as a file yet): B1 C1 blind to bundle-time changes + wasm-glue.js stand-in unlisted; B2 §1, The answer and docs/app/README.md's row not corrected to the measured result; minors: Fixtures and limits stale, launch 2's netstats cumulative, C2 mutant's change unlabelled, client/native from the base branch not the release. Merge onto app-docs-gather clean, line docs and comment budget ok. Waiting on run 52046951968.
 2026-12-27 02:53 UTC: 02:53 UTC: C1 rerun here (holds; its mutant fails) and a mutant of my own: a bundle-time rewrite of controller.js in transformer.js passes C1 (B1 candidate, with wasm-glue.js's unlisted stand-in). Review branch claude/react-native-runs-the-page-review 571a165a1: the trial's workflow copied, its built app read for a web view; run 52046951968 going. Next: wait (gh api repos/dary-dc/wt-pacs/actions/runs/52046951968), read out/webview-read.txt and verdicts of both artifacts, then findings.
