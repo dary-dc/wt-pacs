@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (React Native's trial). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (React Native's trial, corrected). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -104,7 +104,8 @@ their minors. Its review's fixes landed 12-26.
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **React Native around our page** (2026-12-26): [`shell-react-native.md`](../app/evidence/shell-react-native.md); draft
   PR 1006. Trial (`lab/shells/react-native`, CI, 4 runs): viable on both systems as the plain shell; the iOS page's two
-  heights are both shells', not React Native's. Owed: the heights' cause, the trial's review.
+  heights and Android's paint one level from the decode (a check failed, *corrected 12-27*: was read as passing) are both
+  shells', not React Native's. Owed: both causes, the correction's review.
 
 ## Owed
 

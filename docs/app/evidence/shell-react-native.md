@@ -277,8 +277,8 @@ rounds, 24 visits, seeds as above); fixtures and limits as above. The first run'
 
 | check | Android (emulator) | iOS (simulator) |
 | --- | --- | --- |
-| `fill`: 56 frames, every hash the server's, the paint read back against the decode | 56 of 56 exact, 0 errors, in each of 12 visits, both arms; the four read-backs' SHA-256 the same in both arms | 56 of 56 exact, read-backs equal to the decode, 8 visits; one React Native visit (second run, round 2) painted at 1179×2277 against 1179×1998 in the other seven. **Corrected by the layout check (fourth run): both arms paint at either size**, 1179×2277 in 3 of 12 plain visits and 5 of 12 React Native visits; at each size the four read-backs' SHA-256 are the same in both arms, every one exact |
-| `cine` played by the viewer check | 56 of 56 exact, 15 frames shown in cine, both arms, 12 visits | the same, 8 visits, every size 1179×1998 (the fourth run: either size in both arms, as `fill`) |
+| `fill`: 56 frames, every hash the server's, the paint read back against the decode | 56 of 56 exact, 0 errors, in each of 12 visits, both arms; the four read-backs' SHA-256 the same in both arms. **Corrected 2026-12-27: the paint is not equal to the decode, in either arm** (this was read as passing): every Android read-back, 96 of 96 (`fill` and `cine`, both arms, three runs), is one level from the CPU reference at its worst (`worst` 1), which the viewer's own check fails (`client/viewer/check.mjs` 557); renderer the emulator's SwiftShader. Failing in both arms, it is the plain shell's, not React Native's; its cause is queued | 56 of 56 exact, read-backs equal to the decode, 8 visits; one React Native visit (second run, round 2) painted at 1179×2277 against 1179×1998 in the other seven. **Corrected by the layout check (fourth run): both arms paint at either size**, 1179×2277 in 3 of 12 plain visits and 5 of 12 React Native visits; at each size the four read-backs' SHA-256 are the same in both arms, every one exact |
+| `cine` played by the viewer check | 56 of 56 exact, 15 frames shown in cine, both arms, 12 visits; read-backs one level from the decode in both arms, as `fill` (*corrected 2026-12-27*) | the same, 8 visits, every size 1179×1998 (the fourth run: either size in both arms, as `fill`) |
 | `return`: first frame, a jump, five wheel steps, 60 s away, a step on return | every step painted, both arms, 12 visits | the same, 8 visits |
 | `change` (Wi-Fi off, then on), a slice asked after each | painted after each, both arms, 12 visits | not run (the brief: Android only) |
 | touches by the system's input | one finger down the picture from slice 1: 10 to 13 frames received before the next ask, against 1 with no finger, and the slider's slice 28 already on screen, both arms, 4 visits (third run; the second run's finger went up from slice 1, where the page rightly stays, in both arms) | not run: the simulator takes no scripted touch without a tool we do not install |
@@ -323,7 +323,9 @@ not been adapted to React Native WebView yet" (*source*, RW `docs/Custom-iOS.md`
 one view manager a system, the same lines the plain shell's view takes.
 
 **Verdict (viability only, scope: the emulator and the simulator above, one series, the release's viewer).** Route A
-packs in React Native on both systems with our page and transport unchanged: every check equal to the plain shell's,
+packs in React Native on both systems with our page and transport unchanged: every check equal to the plain shell's
+(*corrected 2026-12-27*: equal, not all passing; on Android the paint is one level from the decode in both arms, a
+failure of the viewer's check that is the plain shell's, not React Native's, its cause queued),
 the QUIC client in the app's own process, the relay started before React Native's screens, the iOS page painting
 at one of two heights in both shells alike, exact at each (its cause queued). Not shown here: any time,
 memory or first picture on a phone, and on iOS a touch by the system; touches on Android counted by the frames they
@@ -341,9 +343,11 @@ ready-made web view people use with React Native already sends the page's WebSoc
 change to its code, but cannot serve our page from the app without changing it; for that we would write our own small
 web view component, which React Native's own guide shows how to do. Apple allows an app to download script for its own
 screens within limits, so React Native's screens could be updated without the store; our page updates from our server
-in any app. Built on an Android emulator and an iOS simulator beside the plain app, our page in React Native showed every
+in any app. Built on an Android emulator and an iOS simulator beside the plain app, our page in React Native received every
 frame exact, played, stepped and came back after the app was away exactly as in the plain app, and our connection ran
-inside the app; the app is about three and a half to six times the plain one's size. On the iPhone simulator the page sometimes laid itself
+inside the app; the app is about three and a half to six times the plain one's size. On the Android emulator the picture
+on screen differed from the decoded one by one level of 256 in places, which our own check counts as a failure, in the
+plain app exactly as in React Native: not React Native's doing, and its cause is queued. On the iPhone simulator the page sometimes laid itself
 out taller, by the screen's notch and home bar, in the plain app as often as in React Native: that is decided by our page
 or the phone's web engine, not by React Native, and its cause is queued. React Native works for this; what
 it adds is weight and upgrades, and what it gives is only screens beside the page, which we do not have yet.
