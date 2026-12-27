@@ -1,7 +1,7 @@
 /**
  * The painter's worker half, and the view worker's paint module: WebGL2 on the page's transferred canvas.
  * Pass 1 windows the frame through the table into an RGBA8 texture at source size; pass 2 draws one quad
- * that samples it bilinearly. client/paint/README.md §How it paints
+ * that weighs four of its texels by the reference's bilinear formula. client/paint/README.md §How it paints
  */
 import { tableShape, windowTable } from "./voi.js";
 import { now } from "../view/clock.js";
@@ -32,20 +32,31 @@ void main() {
 
 const VERT_QUAD = `#version 300 es
 uniform vec2 corner[4];
-uniform vec2 coord[4];
-out vec2 uv;
 void main() {
-  uv = coord[gl_VertexID];
   gl_Position = vec4(corner[gl_VertexID], 0.0, 1.0);
 }`;
 
+// reference.js's bilinear, in the same order of operations; the GPU's filter is not used: its coordinate may be coarse.
 const PLACE = `#version 300 es
 precision highp float;
-uniform sampler2D picture;
-in vec2 uv;
+precision highp int;
+uniform highp sampler2D picture;
+uniform vec2 origin;
+uniform vec2 perX;
+uniform vec2 perY;
 out vec4 frag;
+vec3 at(ivec2 i, ivec2 n) {
+  return texelFetch(picture, clamp(i, ivec2(0), n - 1), 0).rgb;
+}
 void main() {
-  frag = vec4(texture(picture, uv).rgb, 1.0);
+  ivec2 n = textureSize(picture, 0);
+  vec2 t = origin + gl_FragCoord.x * perX + gl_FragCoord.y * perY - 0.5;
+  vec2 c = floor(t);
+  vec2 f = t - c;
+  ivec2 i = ivec2(c);
+  vec3 top = at(i, n) * (1.0 - f.x) + at(i + ivec2(1, 0), n) * f.x;
+  vec3 bottom = at(i + ivec2(0, 1), n) * (1.0 - f.x) + at(i + ivec2(1, 1), n) * f.x;
+  frag = vec4(top * (1.0 - f.y) + bottom * f.y, 1.0);
 }`;
 
 let gl = null;
@@ -117,7 +128,7 @@ function upload(frame, f, same) {
     new f.View(frame.pixels, frame.byteOffset ?? 0, width * height * frame.components));
   if (!sized) {
     gl.deleteTexture(picture);
-    picture = texture(gl.RGBA8, width, height, gl.LINEAR);
+    picture = texture(gl.RGBA8, width, height, gl.NEAREST);
   }
   cached.frame = { width, height, internal: f.internal };
   return true;
@@ -149,8 +160,8 @@ function windowPass(frame, display, f, key) {
 }
 
 /**
- * The image's box on the canvas, in device pixels, and the source coordinate at each corner:
- * centred, rounded down to a whole pixel, then panned; the display is the image turned clockwise, then flipped.
+ * The image's box on the canvas, in device pixels, and its inverse: the source position at `gl_FragCoord` (0, 0) and its
+ * change per device pixel. Centred, rounded down to a whole pixel, then panned; the display is the image turned clockwise, then flipped.
  */
 function placement(frame, view, width, height, dpr) {
   const v = { fit: true, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false, ...view };
@@ -163,19 +174,22 @@ function placement(frame, view, width, height, dpr) {
   const x0 = Math.floor((width - s * dw) / 2) + v.panX * dpr;
   const y0 = Math.floor((height - s * dh) / 2) + v.panY * dpr;
   // Corners in strip order: top-left, top-right, bottom-left, bottom-right of the display box.
-  const display = [[0, 0], [1, 0], [0, 1], [1, 1]];
-  const corner = display.map(([cx, cy]) => [((x0 + cx * s * dw) / width) * 2 - 1, 1 - ((y0 + cy * s * dh) / height) * 2]);
-  // Image-space (u, v) in [0, 1] at a display corner: undo the flips, then the clockwise turn.
-  const coord = display.map(([cx, cy]) => {
-    const a = v.flipH ? 1 - cx : cx;
-    const b = v.flipV ? 1 - cy : cy;
-    return [[a, b], [b, 1 - a], [1 - a, 1 - b], [1 - b, a]][q];
-  });
-  return { corner, coord };
+  const corner = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([cx, cy]) => [((x0 + cx * s * dw) / width) * 2 - 1, 1 - ((y0 + cy * s * dh) / height) * 2]);
+  // A fragment's source position: its canvas position (y from the top), into the display, the flips undone, then the turn.
+  const source = (fx, fy) => {
+    let a = (fx - x0) / s;
+    let b = (height - fy - y0) / s;
+    if (v.flipH) a = dw - a;
+    if (v.flipV) b = dh - b;
+    return [[a, b], [b, h - a], [w - a, h - b], [w - b, a]][q];
+  };
+  const origin = source(0, 0);
+  const minus = ([x, y]) => [x - origin[0], y - origin[1]];
+  return { corner, origin, perX: minus(source(1, 0)), perY: minus(source(0, 1)) };
 }
 
 function placePass(display, width, height, dpr) {
-  const { corner, coord } = placement(cached.frame, display.view, width, height, dpr);
+  const { corner, origin, perX, perY } = placement(cached.frame, display.view, width, height, dpr);
   const { p, at } = program("place", VERT_QUAD, PLACE);
   gl.viewport(0, 0, width, height);
   gl.clearColor(0, 0, 0, 1);
@@ -185,7 +199,9 @@ function placePass(display, width, height, dpr) {
   gl.bindTexture(gl.TEXTURE_2D, picture);
   gl.uniform1i(at("picture"), 0);
   gl.uniform2fv(at("corner"), corner.flat());
-  gl.uniform2fv(at("coord"), coord.flat());
+  gl.uniform2fv(at("origin"), origin);
+  gl.uniform2fv(at("perX"), perX);
+  gl.uniform2fv(at("perY"), perY);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 

@@ -126,11 +126,13 @@ precision highp usampler2D;
 uniform \${sampler} samples;
 uniform usampler2D table;
 uniform int offset;
-in vec2 uv;
+uniform vec2 origin;
+uniform vec2 perX;
+uniform vec2 perY;
 out vec4 frag;
 void main() {
   ivec2 n = textureSize(samples, 0);
-  vec2 t = uv * vec2(n) - 0.5;
+  vec2 t = origin + gl_FragCoord.x * perX + gl_FragCoord.y * perY - 0.5;
   ivec2 i = ivec2(floor(t));
   vec2 f = t - floor(t);
   float a = float(texelFetch(samples, clamp(i, ivec2(0), n - 1), 0).r);
@@ -145,7 +147,8 @@ let placeSampler = "usampler2D";
 let placeOffset = 0;
 `;
   const MUTANTS = {
-    "NEAREST for LINEAR": { "paint-worker.js": [["picture = texture(gl.RGBA8, width, height, gl.LINEAR);", "picture = texture(gl.RGBA8, width, height, gl.NEAREST);"]] },
+    "the weights' half-texel offset dropped": { "paint-worker.js": [["gl_FragCoord.y * perY - 0.5;\n  vec2 c", "gl_FragCoord.y * perY;\n  vec2 c"]] },
+    "the weights dropped (the top-left texel)": { "paint-worker.js": [["vec2 f = t - c;", "vec2 f = vec2(0.0);"]] },
     "the quad moved by 1/512 px": { "paint-worker.js": [["const x0 = Math.floor((width - s * dw) / 2) + v.panX * dpr;", "const x0 = Math.floor((width - s * dw) / 2) + v.panX * dpr + 1 / 512;"]] },
     "the window after the filter": { "paint-worker.js": [
       ["let gl = null;", `${AFTER}let gl = null;`],
