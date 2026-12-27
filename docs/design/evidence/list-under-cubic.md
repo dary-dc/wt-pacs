@@ -186,7 +186,7 @@ At c725 the list's visits brought about 7 % of the series' bytes a second time w
 of r150; test 4 reads it (§1's measure, set 4).
 
 **Set 4** began 2026-12-27 09:23 UTC. Its container stopped after 89 visits (round 0 whole; round 1 through r40 and
-r150 to BURST's L and B, the last row at about 10:40); those rows are kept. It was resumed at 15:30 UTC in a new container of the
+r150 to BURST's L and B, the last row at about 10:40); those rows are kept. It was resumed at 15:03 UTC in a new container of the
 same size, on a build from the same commit: round 1's r150 BURST T alone (round 1's order, so its arms' order is
 unchanged), then round 1's c725, then rounds 2–5 (**so set 4's round 1 spans two containers**). Results follow when the
 set ends.
