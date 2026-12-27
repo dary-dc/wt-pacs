@@ -367,6 +367,10 @@ fi
 if part lab; then
   step "lab: the variant order and its predecessor split"
   run 1 node lab/order.test.mjs
+  step "lab: the relay's held jitter and delay datagram; the long cells' order, seeds, readings and STEP-RATE trace"
+  run 1 python3 lab/scripts/link_impair_test.py
+  run 1 python3 lab/scripts/long_cells_test.py
+  run 1 node --test lab/controller-tests/tally.test.mjs
   step "lab: the downloader-cost row counts each resume, a result without them refused"
   run 1 node lab/downloader-cost/row.test.mjs
 

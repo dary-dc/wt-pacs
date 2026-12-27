@@ -10,3 +10,8 @@ export function readTally(text) {
   const [, bytes, p50, p99] = flows[0];
   return { delivered, lost, overflowed, codel, deliveredBytes: bytes, sentBytes: Math.round((bytes / delivered) * (delivered + lost + overflowed + codel)), queueP50Ms: p50, queueP99Ms: p99 };
 }
+
+/** The server log's drain round lines from `text`, without a terminal's colours. */
+export function drainLines(text) {
+  return text.split("\n").filter((l) => l.includes("drain round")).map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim());
+}

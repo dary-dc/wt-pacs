@@ -1,6 +1,8 @@
 //! QUIC transport knobs. Cubic with nothing else set is quinn's stock configuration byte for byte.
 
 #[cfg(feature = "lab-levers")]
+use crate::transport::bdp_cap::BdpCapConfig;
+#[cfg(feature = "lab-levers")]
 use crate::transport::bounded_classify::BoundedClassifyConfig;
 use crate::transport::loss_bound::LossBoundConfig;
 use crate::transport::restart::SlowStartRestartConfig;
@@ -24,6 +26,12 @@ pub enum Congestion {
     /// Lab only: `cubic-restart` skipping the cut on a loss that met no queue, under a 2 % loss bound a round. `bounded_classify.rs`.
     #[cfg(feature = "lab-levers")]
     CubicClassifyBound,
+    /// Lab only: `cubic-restart` held to 2 BDPs until a drain round finds the queue is not ours. `bdp_cap.rs`.
+    #[cfg(feature = "lab-levers")]
+    CubicBdp2,
+    /// Lab only: the same, held to 3 BDPs.
+    #[cfg(feature = "lab-levers")]
+    CubicBdp3,
 }
 
 impl Congestion {
@@ -41,6 +49,10 @@ impl Congestion {
             Self::BbrBound => Arc::new(LossBoundConfig::new(bbr)),
             #[cfg(feature = "lab-levers")]
             Self::CubicClassifyBound => Arc::new(BoundedClassifyConfig::new(Arc::new(SlowStartRestartConfig::new(cubic)))),
+            #[cfg(feature = "lab-levers")]
+            Self::CubicBdp2 => Arc::new(BdpCapConfig::new(Arc::new(SlowStartRestartConfig::new(cubic)), 2.0)),
+            #[cfg(feature = "lab-levers")]
+            Self::CubicBdp3 => Arc::new(BdpCapConfig::new(Arc::new(SlowStartRestartConfig::new(cubic)), 3.0)),
         }
     }
 
@@ -52,6 +64,10 @@ impl Congestion {
             Self::BbrBound => "bbr-bound",
             #[cfg(feature = "lab-levers")]
             Self::CubicClassifyBound => "cubic-classify-bound",
+            #[cfg(feature = "lab-levers")]
+            Self::CubicBdp2 => "cubic-bdp2",
+            #[cfg(feature = "lab-levers")]
+            Self::CubicBdp3 => "cubic-bdp3",
         }
     }
 }
@@ -295,5 +311,20 @@ mod tests {
         assert_eq!(built.initial_window(), 38_400);
         let bounded = built.into_any().downcast::<crate::transport::bounded_classify::BoundedClassify>();
         assert!(bounded.expect("a BoundedClassify").into_inner().into_any().downcast::<crate::transport::restart::SlowStartRestart>().is_ok());
+    }
+
+    /// `cubic-bdp2` and `cubic-bdp3` wrap `cubic-restart`, so they differ from the release's start in the cap alone,
+    /// at gains 2 and 3, and the initial window reaches them.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn the_bdp_caps_wrap_cubic_restart() {
+        for (arm, name) in [(Congestion::CubicBdp2, "cubic-bdp2"), (Congestion::CubicBdp3, "cubic-bdp3")] {
+            assert_eq!(arm.as_str(), name);
+            let built = arm.factory(Some(38_400)).build(std::time::Instant::now(), 1200);
+            assert_eq!(built.initial_window(), 38_400);
+            let cap = built.into_any().downcast::<crate::transport::bdp_cap::BdpCap>().expect("a BdpCap");
+            assert_eq!(cap.gain(), if arm == Congestion::CubicBdp2 { 2.0 } else { 3.0 });
+            assert!(cap.into_inner().into_any().downcast::<crate::transport::restart::SlowStartRestart>().is_ok());
+        }
     }
 }

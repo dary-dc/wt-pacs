@@ -4,11 +4,12 @@
 //   TREE=. DIR=demo-series ID=dbts_b1-q8-g8 TRACES=lab/.traces/links ARMS=C,B LINKS=R1,R2,R1D,R2D,DEEP18 \
 //     CELLS=J,P RUNS=6 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/controller-tests/run.mjs
 //   CANDIDATE_BIN=<a lab-levers series-server from claude/controller-candidate> adds arm Q.
+//   ARMS=C,B,Q2,Q3 with a lab-levers target/release/series-server: the BDP cap at g = 2 and 3; SEED sets the seeds' base.
 import { spawn } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { readTally } from "./tally.mjs";
+import { drainLines, readTally } from "./tally.mjs";
 
 const env = process.env;
 const TREE = path.resolve(env.TREE || "."), DIR = path.resolve(env.DIR || "demo-series"), ID = env.ID || "dbts_b1-q8-g8";
@@ -38,17 +39,20 @@ const LINKS = {
   K1: ["--delay-ms", "13", "--rate-kbit", "103000", "--queue-ms", "725", "--loss", "1"],
   P50: ["--delay-ms", "13", "--rate-kbit", "50000", "--queue-pkts", "20"],
   P30: ["--delay-ms", "13", "--rate-kbit", "30000", "--queue-pkts", "20"],
+  WIFI: ["--delay-ms", "5", "--rate-kbit", "30000", "--queue-ms", "240"],
 };
 // J: a jump to the last frame 300 ms after frame 0 is shown, then the fill. P: the fill, a 12 s pause, the exact frame.
 const CELLS = { J: { to: "last", afterMs: 300 }, F: {}, P: { pauseMs: PAUSE_MS } };
 // Which cells each link runs: the plan of §Protocol.
-const PLAN = { R1: "J", R2: "J", R1D: "J", R2D: "J", DEEP18: "J", R1I: "P", R2I: "P", K01: "F", K1: "F", K0: "F", P50: "F", P30: "F" };
+const PLAN = { R1: "J", R2: "J", R1D: "J", R2D: "J", DEEP18: "J", R1I: "P", R2I: "P", K01: "F", K1: "F", K0: "F", P50: "F", P30: "F", WIFI: "J" };
 const SERVER = path.join(TREE, "target/release/series-server");
 const ARMS = {
   C: [SERVER, ["--congestion", "cubic-restart"], 4433], B: [SERVER, ["--congestion", "bbr"], 4443],
   ...(env.CANDIDATE_BIN ? { Q: [env.CANDIDATE_BIN, ["--congestion", "cubic-classify-bound"], 4453] } : {}),
+  Q2: [SERVER, ["--congestion", "cubic-bdp2"], 4463], Q3: [SERVER, ["--congestion", "cubic-bdp3"], 4473],
 };
-const UNITS = (env.ARMS || Object.keys(ARMS).join(",")).split(",");
+const UNITS = (env.ARMS || Object.keys(ARMS).filter((a) => !a.startsWith("Q") || a === "Q").join(",")).split(",");
+const SEED = Number(env.SEED || 20261226);
 const LINKS_ASKED = (env.LINKS || Object.keys(PLAN).join(",")).split(",");
 const CELLS_ASKED = (env.CELLS || "J,P,F").split(",");
 const { order } = await import(path.join(TREE, "lab/order.mjs"));
@@ -116,6 +120,7 @@ async function visit(arm, link, cell, seed) {
   const relay = run("taskset", ["-c", RELAY_CPU, "chrt", "-f", "50", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
     "--seed", String(seed), "--udp", `5433:${ARMS[arm][2]}`, "--tcp", "9700:8765", ...LINKS[link]]);
   let tally = "";
+  const logFrom = existsSync(LOG(arm)) ? statSync(LOG(arm)).size : 0;
   relay.stdout.on("data", (d) => (tally += d));
   relay.stderr.on("data", (d) => (tally += d));
   await ready(relay, /READY/);
@@ -180,6 +185,7 @@ async function visit(arm, link, cell, seed) {
   row.link_tally = readTally(tally);
   row.void = /VOID/.test(tally);
   row.relay = tally.match(/self-timing[^\n]*/)?.[0];
+  row.drain = drainLines(readFileSync(LOG(arm)).subarray(logFrom).toString());
   return row;
 }
 
@@ -188,7 +194,7 @@ for (let k = FIRST; k < FIRST + RUNS; k++) {
     if (!CELLS_ASKED.includes(PLAN[link])) continue;
     let prev = null;
     for (const arm of order(UNITS, k + LINKS_ASKED.indexOf(link))) {
-      const seed = 20261226 + k * 100 + LINKS_ASKED.indexOf(link);
+      const seed = SEED + k * 100 + LINKS_ASKED.indexOf(link);
       const row = { round: k, prev, seed, t: new Date().toISOString(), ...(await visit(arm, link, PLAN[link], seed)) };
       appendFileSync(OUT, JSON.stringify(row) + "\n");
       const q = row.link_tally;
