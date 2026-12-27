@@ -104,18 +104,18 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 ## Owed runs
 
-* The congestion controller on real links (T1); a device trace for survival (T8); the stall on an iPhone (T9).
+* The congestion controller on real links (T1); a device trace for survival (T8); an iPhone's stall (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * A network change split on a phone (network-change.md §6, measurements 1–3) with #583's tools, driven by `switches.py`
   timed from ready with §7's offsets (#614). Not run: logcat's line and `ip monitor` unseen on a phone.
 * T6's cell T, with cells D and J, on the deployed viewer (`lab/phone/viewer_cells.py`, #591 in #601); the phone's HTJ2K
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
-  the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
+  the phone's migration and H1–H3 cells with S (#586). Six short sittings, each alone, ~10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
   (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965. Not run.
-* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); tools built 12-26, run owed.
-* Deep-queue cap [run](../transport/evidence/cubic-queue-cap.md) #1045 retired 12-27; fix owed.
+* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); tools 12-26, run owed.
+* Deep-queue cap [run](../transport/evidence/cubic-queue-cap.md) #1045 retired 12-27, no rework (§7); fix owed.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner

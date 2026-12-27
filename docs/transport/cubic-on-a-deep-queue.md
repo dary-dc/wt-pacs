@@ -230,6 +230,8 @@ response are a stack change), not the release.
 by a let-go in every R1D visit: when the link's rate falls, the drain round's BDP is too large to empty the reader's own
 queue. 3 holds; 4 fails at *g* = 2 by 0.6 %; 5 fails on K01's fill (×1.18–1.27). The text below is the theory as it
 stood; its "within 0.4–3 s" and "the fill within 0.4 %" did not survive those cells.
+The one rework the outcome table allowed was weighed in theory and none was taken (§7): the deep-queue question is
+closed to the owner with `cubic-restart` and its cost.
 
 **One candidate (theory):** the capped `cubic-restart` of §1. On the reader's own cellular queue it removes all but
 one base round trip of the queue a jump waits behind (914 → 215 ms at the median, 1 710 → 1 037 at the slow tail,
@@ -279,3 +281,72 @@ instead can't be done from a browser, and does the same thing later; asking for 
 load; and the network's own fix (L4S) exists on only a few operators and needs a change to the QUIC library. Nothing
 here has been run: the next step is a lab trial against today's controller on the recorded mobile links and on the
 cell where the old idea starved, with the predictions above written down first.
+
+## 7 · One rework weighed, and none taken (theory, 2026-12-27)
+
+*Decides:* whether one rework of §1, theory only, removes the trial's two refuted cells (NB500, R1D) and the let-gos
+its review found on K1 and R2I ([`evidence/cubic-queue-cap.md`](evidence/cubic-queue-cap.md) §The run); or none, and
+the deep-queue question goes to the owner closed. Weighed by a session that wrote none of the page, the protocol, the
+build or the run. The two changes: **A**, no cap until a drain round first reads the queue as ours; **B**, the drain
+sized from the last round's rate, not the filter's. Read from the trial's raw rows by
+[`drain_misses.py`](../../lab/cubic-queue-cap/drain_misses.py) (its output
+[`drain-misses-2026-12-27.txt`](../../lab/cubic-queue-cap/drain-misses-2026-12-27.txt)); NB500 by the round model's
+shared queue (`shared()`, its output in [`.out`](cubic-on-a-deep-queue.out)).
+
+**What the misses are (derived from the measured drain lines).** A read misses when its least sample is over 1.25 ×
+the least. On K1, with no bottleneck queue, every miss is 7.0–8.0 ms over a 26.4 ms least (30 of 43 reads with a
+drain under 16 packets, none of 12 at 16–32); on R1D 40 of 68 reads under 32 packets miss, 27 by 6.8–15.6 ms, 13 by
+19–130 ms (the rate fall), and none of 5 at 32 or more; R2I 34 of 36 under 32 packets, 6.9–15.0 ms; WIFI-HELD on a
+10 ms least by 2.2–4.4 ms; CELL-LONG 0 of 168, WIFI-LONG 0 of 169. The excess is a quarter of the least, on either
+least, and it falls on sparse drains. The client's QUIC stack, from its source (google/quiche `main` at `211fce416`,
+fetched 2026-12-27; the pin of the trial's Chromium not checked): `quic_ack_decimation_delay, 0.25f, "The fraction of
+a min_rtt when doing ack decimation"`; `quic_max_retransmittable_packets_before_ack, 10, "Once ack decimation starts,
+the receiver sends an immediate ack after this many retransmittable packets"`; and `std::min(local_max_ack_delay_,
+rtt_stats.min_rtt() * ack_decimation_delay_)` after the first `kMinReceivedBeforeAckDecimation = 100` packets
+(`quic_received_packet_manager.cc`, `quiche_protocol_flags_list.h`, `quic_constants.h`). **Theory, consistent with the
+rows and not isolated** (no client-side ack log): a read round of fewer packets than the receiver acknowledges at once
+has only delayed acknowledgements, each a quarter of the least late, so §1's pass margin of 1.25 × sits exactly on the
+receiver's own delay and the host's milliseconds tip it over. Of R1D's 16 let-gos, 14 have at least one read of that
+size (at most 1.45 × the least) among their two; K1's 14 all, R2I's 16 all.
+
+**Each change against the refuted cells:**
+
+| cell | A (no cap until a read passes) | B (drain from the last round's rate) |
+| --- | --- | --- |
+| NB500 (P2) | **still loses**: share 34.9–42.7 % against `cubic-restart`'s 41.8–55.9 % over six seeds, 10 points or more under it in five seeds of six, more than 10 in three (model); the built rule 30.5–47.6 %. The drain still runs three deep-queue rounds of ~1 s at a few packets, whatever comes before it (theory) | no change: the read rounds are at the 4-packet floor either way (model: identical to the built rule) |
+| R1D (P1) | no change: the first read passed in 14 of 16 visits (M), so the cap starts as built | **still loses**: every let-go's second read is already sized from a round's own rate (§1's reset), at or under the last round's; a larger drain leaves no less queue (theory, a fluid queue), so B removes none of the 16 second misses, and a smaller drain is a sparser round, more ack-delayed reads |
+| K1, R2I | no change: first read passed in 12 and 14 of 16 (M) | no change: the misses are on rounds with no bottleneck queue (K1, p50 0 ms, M), so the drain's size does not move the read; a smaller drain makes it sparser |
+| STEP-RTT (P3, held) | no change: the cap starts at 2 s, the step is at 10 s | no change: after the ×3 step the last round delivered about 2/3 of r̂, the read is still at 3 × the least (theory), let-go as measured |
+
+The cells that held (CELL-LONG, WIFI-LONG, STEP-RATE): A leaves the opening fill's queue at today's until the first
+read, about 2 s; B's drain is at most the filter's, so it can only move a held read under the packets at which the
+misses start (theory). Neither cost was needed to decide: each change already loses a refuted cell, and by the brief's
+plan that is **none**.
+
+**Why no third change saves it (derived from the measured drain lines).** A wider margin: K1's ack-delayed reads sit
+at 1.27–1.30 × the least, NB20's neighbour's queue at 1.27–1.71 × (15.1–40.2 ms on 56.8): no margin passes the first
+and lets go on the second. A denser read round: a drain over the BDP leaves its own queue, and the BDP is under the
+receiver's 10 packets on R1D's slow stretches (3.8 Mbit/s × 27 ms ≈ 9 packets, D) and 24 on NB20 (D). The ack-delay
+field corrects only an ACK frame's largest packet, and §1's wrapper reads every acknowledged packet through quinn's
+public trait (not read further: a design of its own, not a rework). And on NB500 the cost is the read itself: two or
+three rounds of a reduced window behind a neighbour's 960 ms queue (theory, the model above).
+
+**The model's scope.** One flow against one Cubic in a fluid tail-drop queue, a drop at overflow landing on a flow
+with its in-flight share, from the same start; no pacing, no acknowledgement delay. It ranks and does not size: for
+the built rule it gives −10 points against `cubic-restart` at the median and a let-go at 1.85 s, the trial −16 and
+~4 s (M), so it understates the cost.
+
+**Verdict (theory, with the measured drain lines):** **none.** The candidate stays retired, §1 is not rewritten and no
+prediction is re-derived. The deep-queue question goes to the owner closed: `cubic-restart` with K1's measured cost
+(the jump 1.7 × `bbr`'s on R1D and 1.6 × on R2D, M). What a later design would have to answer first, from these rows:
+a read of "near the least" that a client's quarter-round acknowledgement delay cannot fail, and a share cell that a
+read lasting two deep-queue rounds cannot lose.
+
+*For the owner, in plain words.* Two repairs were proposed for the fix that failed its trial: switch the limit on only
+after the first check says the line is ours, and size the check from the latest speed. Worked through on paper and on
+a simple model, neither saves it. Beside another download the check itself takes two or three seconds on a deep line,
+whenever it runs, and that alone loses the share. And most of the check's false alarms were never about the line's
+speed: the browser deliberately waits a quarter of a round trip before acknowledging a few packets, and the check's
+allowance was exactly a quarter, so a quiet line looked busy. A wider allowance would also miss a real neighbour on a
+shallow line. So nothing is changed: the release keeps today's controller and its measured cost on deep mobile queues,
+a jump about 1.6 to 1.7 times BBR's.
