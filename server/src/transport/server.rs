@@ -3896,10 +3896,11 @@ mod tests {
     }
 
     /// **The accept's word.** A session dialled with `list=1`, or with `list=default` under `--list-default`, is told
-    /// first on its control stream that the server takes the list, and a `want` then walks; any other is told nothing,
+    /// first on its control stream that the server takes the list, and a `want` then walks, in the order the server opens
+    /// its streams (the client hands them over as each one's header is read); any other is told nothing,
     /// its first control message today's; the same behind an opening ask, whose frame 0 is not the want's. Mutants: the
     /// dial's `list=1` not read (the first case fails); `list=default` told without `--list-default`; `list` not said on
-    /// the opening ask's path.
+    /// the opening ask's path; the planner walking a range from its far end.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn the_accept_says_list_only_when_offered_or_by_default() {
         let cases = [
@@ -3925,8 +3926,11 @@ mod tests {
                 let mut walked = Vec::new();
                 while walked.len() < 2 {
                     let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no frame").expect("uni");
-                    walked.extend(Some(read_envelope(&mut media).await.0).filter(|&f| f != 0));
+                    let id = media.quic_stream().id();
+                    walked.extend(Some(read_envelope(&mut media).await.0).filter(|&f| f != 0).map(|f| (id, f)));
                 }
+                walked.sort();
+                let walked: Vec<u32> = walked.into_iter().map(|(_, f)| f).collect();
                 assert_eq!(walked, [2, 1], "{query}: the want was not walked in its order");
             } else {
                 assert!(matches!(first, Some(FodMsg::FrameError { frame_index: 99, .. })), "{query} was told {first:?}");

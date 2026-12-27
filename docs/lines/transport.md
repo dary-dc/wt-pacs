@@ -60,7 +60,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T2** initial window: the default's 12 000 B (`bbr` 240 000); 38 400 measured better (#915). Decides: loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay. The cap also cut a session's memory through the relay; on a fast link unmeasured (PR 631).
-* **T4** the window's kept part on by default: after T3. The relay, then a phone.
+* **T4** the window's kept part on by default: after T3; the relay, then a phone.
 * **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (`claude/exact-race-run:lab/exact-race/README.md`,
   outside the release). *Measured*, one cloud host, `dbts_b1`: C about half A's first press during a download; not decided
   by the protocol's rule; provisional on reading B, which the owner has not chosen.
@@ -87,8 +87,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The stacks compared** (PR 403): H3 and H2 `fetch` answer an ask during a fill faster (**measured**, `stacks.md` §6). Next: a decision page.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all of it pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
-* **The list in the product**, off, fixed 12-27 (§PRs, [`WIRE.md`](../WIRE.md) §The list). Owed: the fix's review;
+* **Lab host results unread**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
+* **The list in the product**, off, fixed 12-27 (§PRs, [`WIRE.md`](../WIRE.md) §The list). Owed: #1055's review;
   its cells under the release's controller, in a browser; adopting it, the owner's.
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
@@ -97,14 +97,15 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 | PR | what | state |
 | --- | --- | --- |
-| #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
-| #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
+| #391 | the transport's design inventory (`claude/transport-design`, not released) | draft |
+| #403 | the stacks compared (`claude/transport-arms`, not released) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #975 | ten controller and link studies (#941 to #965) | draft |
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
 | #959 | `cubic-restart` the default, `bbr` a flag | in `claude/release-next`, draft |
 | the list | steps 1–3 of the ledger's `LIST-PROPOSAL/page.md` (`claude/list-in-the-product`) | draft |
+| #1055 | the list's accept test: walk order by stream id | draft |
 
 ## Owed runs
 
@@ -114,7 +115,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   timed from ready with §7's offsets (#614). Not run: logcat's line and `ip monitor` unseen on a phone.
 * T6's cell T, with cells D and J, on the deployed viewer (`lab/phone/viewer_cells.py`, #591 in #601); the phone's HTJ2K
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
-  the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
+  the phone's migration and H1–H3 cells with S (#586). Six short sittings, each alone, about 10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
   (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965. Not run.
@@ -127,8 +128,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
 * A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
-* The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
-* A cellular arm, only if a server the phone reaches over the Internet is in scope.
+* 11-11's phone round: do its two failures under `bbr` withdraw it (T1)?
+* A cellular arm, only if a server reachable over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
 * The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: built and checked on loopback in headless
   Chromium only ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
