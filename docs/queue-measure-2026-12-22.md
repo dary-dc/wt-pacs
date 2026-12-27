@@ -286,6 +286,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SAFARI-PAINT-THREE-WAYS-REVIEW | 12-27 17:30 | SAFARI-PAINT-THREE-WAYS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SAFARI-PAGE-BITMAP-NULL (appended by SAFARI-PAINT-THREE-WAYS, 12-27: the third way's posted bitmap reaches the page as `null` in Safari) | 12-27 20:15 | — | `docs/client/evidence/safari-paint-three-ways.md` §9 and, if the viewer's, its fix, on `claude/safari-paint-three-ways`; draft PR 1071 updated | 12-29 18:00 |
 | SAFARI-PAGE-BITMAP-NULL-REVIEW | 12-27 20:15 | SAFARI-PAGE-BITMAP-NULL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SAFARI-PAINT-THREE-WAYS-FIX (appended by SAFARI-PAINT-THREE-WAYS-REVIEW, 12-27: B1, a 4 s last step on 796's way unreported) | 12-27 21:00 | SAFARI-PAGE-BITMAP-NULL done | `docs/client/evidence/safari-paint-three-ways.md` §5, §7, §8 corrected in place and the 4 s step's cause, on `claude/safari-paint-three-ways`; draft PR 1071 updated | 12-29 18:00 |
+| SAFARI-PAINT-THREE-WAYS-FIX-REVIEW (appended by SAFARI-PAINT-THREE-WAYS-REVIEW, 12-27) | 12-27 21:00 | SAFARI-PAINT-THREE-WAYS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-APP-SHARED-MEMORY (the app-routes session, 12-27: the packaged app has only ever run over the loopback WebSocket) | 12-27 17:30 | — | `lab/page-whole/android` over shared memory and over the message port, on `claude/route-a-app-shared-memory`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
 | ROUTE-A-APP-SHARED-MEMORY-REVIEW | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-PHONE-KIT-2 (the app-routes session, 12-27: a phone run able to tell the links apart in the whole app) | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the protocol and a phone kit, on `claude/route-a-phone-kit-2`; a draft PR into `claude/app-docs-gather`; no phone run | 12-29 20:00 |
@@ -13832,6 +13834,22 @@ Safari 27.2 on these runners. Behaviour only; virtual GPUs.
 ### SAFARI-PAGE-BITMAP-NULL-REVIEW (2026-12-27)
 
 Blind, §Reviews: each case's result traced to its row; the fix, if any, mutated; the claim "Safari's" or "the viewer's" against the cases.
+
+### SAFARI-PAINT-THREE-WAYS-FIX (appended by SAFARI-PAINT-THREE-WAYS-REVIEW, 2026-12-27)
+
+*Plan.* From `docs/queue/SAFARI-PAINT-THREE-WAYS-REVIEW/findings.md` B1 and m1. Decided: what §5, §7 and §8 tell the owner about PR 796's
+way in Safari. In Safari 27.2 on `macos-15` the seventh step of every `steps` round waits 4.03–4.08 s on `worker-bitmap` and `page-bitmap`
+(12 of 12 rounds, runs 52155497485 and 52158863764), none on `macos-26` or in Chrome; §8 says "never froze". (1) Correct §5, §7, §8 and
+`docs/client/design.md`'s line in place (`disk-access.md` §2's form), and m1's range. (2) The cause, simplest first, from the rows already
+committed: is it the step (the seventh alone, as the 500 ms arm's last), the image, or the way (both bitmap ways alike, so not the
+hand-off itself); read `page-safari.log`, `server.log` and the `__ways` log against `where-safari-holds-the-asks.md` §3's arm. If the rows
+cannot say, pre-register on the evidence page one `[diagnose]` run, `macos-15` only (a step's ask written, sent, decoded and shown), at most
+one. If it is the viewer's, append its fix row and review; if the harness's, say so and what the 4 s is. Behaviour only; virtual GPUs.
+Starts after SAFARI-PAGE-BITMAP-NULL so the two rows' pushes do not replace each other's workflow runs.
+
+### SAFARI-PAINT-THREE-WAYS-FIX-REVIEW (appended by SAFARI-PAINT-THREE-WAYS-REVIEW, 2026-12-27)
+
+Blind, §Reviews: each corrected sentence against the rows; the cause traced to its row or its run; a fix row's need, if any, checked.
 
 ### ROUTE-A-APP-SHARED-MEMORY (the app-routes session, 2026-12-27)
 
