@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-26 (gather 14: #998; gather 13: #991, #917; gather 12: #921, #958, #973, #924; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737 to #843, #750, #779, #781, #668, #624 to #681); the rest
+Last verified 2026-12-27 (gather 15: #1019, #936; gather 14: #998; gather 13: #991, #917; gather 12: #921, #958, #973, #924; gather 11: #915, #918, #946; #975); 2026-12-22 to 12-25 (#869, #737 to #843, #750, #779, #781, #668, #624 to #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by
@@ -90,6 +90,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
+* **The page's ask order** (#936, reviewed, gather 15): [ask-order](../transport/evidence/ask-order.md); write-ahead.md §1 (#937).
 
 ## PRs
 
