@@ -128,8 +128,8 @@ corrected above.
 
 *Pushed before the rerun's first counted visit, by the session that changed the relay.*
 
-**The change.** `lab/loopback-relay/src/lib.rs` `forward_envelope`: a media stream takes the page's socket at its
-envelope's head and sends the head, then each read as it lands (up to 64 KiB a message), until the envelope's last byte;
+**The change** (as run in reruns 1 and 2; narrowed to the opening envelope on 2026-12-27, §Limit and §Rerun 3).
+`lab/loopback-relay/src/lib.rs` `forward_envelope`: a media stream takes the page's socket at its envelope's head and sends the head, then each read as it lands (up to 64 KiB a message), until the envelope's last byte;
 a FoD message takes it for its one message. The whole-frame buffer, its copy and the writer task are gone. Checked by two
 tests, each mutated: the page has frame 0's first message while the server still holds its rest (fails on the old
 whole-envelope read), and a stream that lands whole while another is mid-envelope reaches the page after it (fails with
@@ -150,10 +150,18 @@ run 51977163871: 46, 39, 25, 43) to **under 10 ms in every visit**, and the segm
 visit. The first picture's (a) − (b) is reported, not predicted: the page's start and software paint swing 0.3 to 0.6 s
 (§Results).
 
-**Limit, *theory*.** A stream waiting for the socket is not read, so its bytes hold connection credit. The server sends
-by priority, earlier fills first and asks above them (`server/src/transport/link.rs` `take_priority`,
-`take_ask_priority`), so a stream mid-envelope on the socket waits only on bytes of higher rank; the relay stalls only
-if asks' frames worth the connection window (15 MiB, `client/native` `Windows`) land while one envelope is mid-way.
+**Limit, *theory*, corrected 2026-12-27 by the change's review (B1).** As first written this paragraph named only the
+credit stall: "a stream waiting for the socket is not read, so its bytes hold connection credit; [...] the relay stalls
+only if asks' frames worth the connection window (15 MiB, `client/native` `Windows`) land while one envelope is mid-way."
+It missed the larger cost. With every stream taking the socket at its head, a frame that lands whole while another is
+mid-envelope waits on the page for that one's last byte (*measured*, behaviour only, loopback: the review's probe). The
+server ranks every ask above every fill (`server/src/transport/link.rs` `take_ask_priority`; `docs/WIRE.md` "asks ranked
+first"), so a reader's jump during a fill would wait the rest of a fill frame: up to one frame's wire time, about 80 ms
+for `dbts_a1` on rerun 2's runner (*derived*) and about 0.5 s at 20 Mbit/s (*theory*), on every jump, against 25 to 46 ms
+saved once per opening. A FoD message would wait the same (m1). **The action** (§Rerun 3): only the session's opening
+envelope forwards as it lands; every later one is read whole before it takes the socket, as before the change, so the
+page gets frames in the order they end, the server's rank. What is left: an ask or a FoD message landing while the
+opening frame is still mid-envelope waits for that frame's rest, once per session, at most one frame (*theory*).
 
 ## Rerun 1: each read its own message (run 51989314751, `fb13e22ac`, 2026-12-26)
 
