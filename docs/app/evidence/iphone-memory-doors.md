@@ -225,36 +225,51 @@ container lookup 60 s; which of these stopped each is not shown (the jobs left n
 | a 1 MiB string posted to the worker, converted there | exact |
 | off the held main thread, answered before the hold's end (5 rounds) | `ping` 5, `rtc-send` 5 (54 to 411 ms before), `fetch` 0, `read-file` 0 |
 | file door, JavaScriptCore door | as on iOS 26 (rows) |
-| mutants | `native` spoils every arm the app's bytes feed (both buffers, the scheme, the file, `live` and `liveOff`); `page` spoils every `loop16` arm and `rtc-send`; neither touches the rest |
+| mutants | `native` spoils every arm the app's bytes feed (both buffers, the scheme, the file, `live` and `liveOff`); `page` spoils every `loop16` arm and `rtc-send`; neither touches the rest; `stale` (run 52163219143): below |
 
 The write is after the sharing: `addBuffer` runs before the web view exists, the page reads A from both strings, then
 asks `write-live`, the app writes B through its writable mapping and replies, and only then the page reads again.
 
+**iOS 27.2, counted again with the frame built once (2026-12-27).** Run **52163219143** at **`79a59ef93`** (the
+amendment at `41f25f202`, pushed before it): the same runner label, macOS, Xcode and simulator, WebKit 8625.2.8.10.7;
+118 counted rows and 38 for each of three mutants, every visit to `done`. Rows:
+[`runs/52163219143-79a59ef93-ios27/`](iphone-memory-doors/runs/52163219143-79a59ef93-ios27/). Every behaviour row
+reads as in run 52155015626 (`live` and `liveOff` A, then held B and fresh B; the worker without `webkit`; off the held
+main thread `ping` 5 and `rtc-send` 4 of 5, `fetch` and `read-file` 0). The `stale` mutant reads **A before, held A,
+fresh A** on `live` and `liveOff`, as the amendment predicted: the check tells a share from no write.
+
 Strings into bytes, 1 MiB, five rounds in the seeded order, median ms a MiB over 16 MiB an arm (get + convert; the
-two parts in brackets are each their own median, so they need not sum to the total's), each exact unless said; the ratio to the plain copy (0.19 ms a MiB, a 3 ms interval on a 1 ms clock):
+two parts in brackets are each their own median, so they need not sum to the total's), each exact unless said; the ratio to the plain copy of the same run (0.19 ms a MiB in both, a 3 ms interval on a 1 ms clock):
 
-| arm | ms a MiB | × copy |
-| --- | --- | --- |
-| plain copy (yardstick) | 0.19 | 1 |
-| `buffer16` (`heap`) → `loop16` | 1.19 (0.50 + 0.56) | 6.3 |
-| `bufferLive16` (`live`) → `loop16` | 1.19 (0.44 + 0.81) | 6.3 |
-| `buffer8` → `latin1` | 1.56 | 8.3 |
-| page's 16-bit string → `loop16` | 2.56 | 13.7 |
-| `bufferLive16` → WebAssembly, `charCodeAt` imported / string builtins | 2.94 / 3.13 | 15.7 / 16.7 |
-| **the app's scheme, `fetch` into an `ArrayBuffer`** | **3.00** | **16.0** |
-| any source → `encodeInto` | 7.3 to 8.8 | 39 to 47; **not exact** (1 556 480 bytes) |
+| arm | run 52163219143, ms a MiB | × copy | run 52155015626, ms a MiB |
+| --- | --- | --- | --- |
+| plain copy (yardstick) | 0.19 | 1 | 0.19 |
+| `buffer16` (`heap`) → `loop16` | 1.31 (0.38 + 1.00) | 6.9 | 1.19 (0.50 + 0.56) |
+| `bufferLive16` (`live`) → `loop16` | 1.19 (0.44 + 0.75) | 6.3 | 1.19 (0.44 + 0.81) |
+| `buffer8` → `latin1` | 1.44 | 7.6 | 1.56 |
+| page's 16-bit string → `loop16` | 3.38 | 17.8 | 2.56 |
+| `bufferLive16` → WebAssembly, `charCodeAt` imported / string builtins | 3.06 / 2.75 | 16.1 / 14.5 | 2.94 / 3.13 |
+| **the app's scheme, `fetch` into an `ArrayBuffer`** | **1.12** | **5.9** | 3.00, the app building each frame inside the fetch |
+| any source → `encodeInto` | 6.75 to 8.75 | 36 to 46; **not exact** (1 556 480 bytes) | 7.3 to 8.8 |
 
-The buffer's string costs 0.44 to 0.50 ms a MiB to get, though the source makes it over the mapping with no copy; why
-is not shown. Round against round, the buffer's `loop16` (0.81 to 1.56) and the scheme (2.56 to 3.13) do not overlap.
+The buffer's string costs 0.38 to 0.50 ms a MiB to get, though the source makes it over the mapping with no copy; why
+is not shown. With the frame built once, the scheme and the buffer's `loop16` overlap round against round (scheme 0.69
+to 1.81, `live` 0.94 to 1.56) and their medians are a clock step apart (0.06 ms a MiB): **a tie** on this runner. In run
+52155015626 they did not overlap (scheme 2.56 to 3.13), so about 1.9 ms of its 3.00 was the app's fill (*derived*, two
+runs of one runner label, each against its own copy: 16.0× then 5.9×), more than the review's 0.5 to 1 (*theory*).
 
 ## Verdict (scope: iOS 26.2, 26.5 and 27.2 simulators, behaviour; WebKit's source at the tags named)
 
-* **iOS 27.2: the named buffer is live, one way, read on the main thread only** (*measured*, run 52155015626). P1 holds
+* **iOS 27.2: the named buffer is live, one way, read on the main thread only** (*measured*, runs 52155015626 and 52163219143). P1 holds
   for the page-aligned span and is **refuted** for the span 16 bytes in, which is live too on the 625 train the
   simulator runs, where a span in a read-only region is wrapped whatever its alignment; from the 626 train an unaligned
   span is a snapshot by source (*derived*, §Doors), so there P1 holds as written. P2 holds, measured. P3 holds: no
-  exact arm within 2× of the copy (6.3× at best). **P7 is refuted**: the buffer's string through `loop16` costs 1.19 ms
-  a MiB against the scheme's 3.00, 0.4×, on this runner. A string the page already holds changes under it.
+  exact arm within 2× of the copy (6.3× at best). **P7 holds, by a clock step, and is a tie**: with the frame built
+  once (run 52163219143) the scheme costs 1.12 ms a MiB and the buffer's string through `loop16` 1.19, their rounds
+  overlapping. *Corrected 2026-12-27:* this read "**P7 is refuted**: the buffer's string through `loop16` costs 1.19 ms
+  a MiB against the scheme's 3.00, 0.4×, on this runner"; the 3.00 included the app building each frame. **P8 is
+  refuted**: the scheme fell below the buffer's `loop16`, not to 2.0–2.5. The `stale` mutant reads A where the
+  amendment predicted. A string the page already holds changes under it.
 
 * **P4, P5 and P6 hold (*measured*); P2 holds by source (*derived*: `buffers` is on `WebKitNamespace`, `Exposed=Window`,
   `W:Source/WebCore/page/WebKitNamespace.idl:34`; on iOS 26 there is no buffer for a worker to miss); P3 holds in
@@ -274,8 +289,9 @@ is not shown. Round against round, the buffer's `loop16` (0.81 to 1.56) and the 
   "read-only page-aligned mapping" and "its time not measured", then "any span of a read-only region is shared at the
   simulator's train"; the rule is the aligned mapping, live at `WebKit-7625.2.8.10.7` (*measured*) and the only span
   `wrapMapWithZeroedEdges` shares at `WebKit-7626.1.17.10.8` (*derived*); an unaligned span is live on the 625 train, a
-  snapshot from 626 by source. The pass costs 1.19 ms a MiB by the plain loop, 3.1 by the builtins, against the scheme's 3.00
-  (*measured*, iOS 27.2). **Off the main
+  snapshot from 626 by source. The pass costs 1.19 ms a MiB by the plain loop, 2.75 by the builtins, against the scheme's 1.12
+  with its frame built once, a tie by time (*measured*, iOS 27.2, run 52163219143; it read "3.1 by the builtins,
+  against the scheme's 3.00", the app's fill inside that figure); the buffer's gain is the copy it saves, not time. **Off the main
   thread:** the data channel, its copies not counted (*theory*: at least the WebSocket's, plus DTLS and SCTP in both
   processes).
 
@@ -288,8 +304,9 @@ is not shown. Round against round, the buffer's `loop16` (0.81 to 1.56) and the 
   `W:Source/WebCore/Modules/mediastream/RTCDataChannel.cpp:61-64`). Unknown, and the first thing such a trial settles:
   whether WebKit accepts the app's 127.0.0.1 candidate, the copies, and the processor per GiB beside the scheme.
 * *Corrected 2026-12-27:* this read "The named buffer stays a theory arm until the app runs on an iOS 27 simulator".
-  It ran: the named buffer is an **arm on iOS 27**, live, one memory shared once, the page's main thread paying about
-  0.4× the scheme's time to turn a MiB into bytes; its link in words is §The named buffer as a link. Its kit goes to the
+  It ran: the named buffer is an **arm on iOS 27**, live, one page-aligned memory shared once, the page's main
+  thread paying about the scheme's time to turn a MiB into bytes (1.19 against 1.12 ms, run 52163219143; *corrected
+  2026-12-27*, it read "about 0.4× the scheme's time", the scheme's figure then including the app's fill); its link in words is §The named buffer as a link. Its kit goes to the
   total-cost trial's form beside the data channel.
 * iOS 26.5's page already has `webkit.buffers` (*measured*), but its app side is not public there: at the tag read, the
   only public way in is `addBuffer:name:contentWorld:`, `WK_API_AVAILABLE(macos(27.0), ios(27.0), visionos(27.0))`
@@ -362,7 +379,7 @@ behaviour that depends on them is labelled. No iPhone, no phone time; the runner
 page's clock steps by a millisecond, so each string arm is timed over 16 MiB; even so the yardstick's 16 MiB takes 1 to
 11 ms, so its ratios carry about a millisecond's grain. The data channel was between two peers
 of one page over the simulator's own addresses, not from the app. One tag of WebKit; what an iOS build ships is closed.
-iOS 27: one job, one iPhone 16 simulator of iOS 27.2 on one `xcode-27` runner, five rounds; its WebKit 8625.2.8.10.7
+iOS 27: two counted jobs (52155015626; 52163219143 with the frame built once), each one iPhone 16 simulator of iOS 27.2 on one `xcode-27` runner, not shown to be the same machine, so times compare only within a job; five rounds; its WebKit 8625.2.8.10.7
 read at the open tag of the same train, `WebKit-7625.2.8.10.7` (*derived*: that tag's `Configurations/Version.xcconfig`
 has `MAJOR_VERSION = 625;` … `NANO_VERSION = 7;` (lines 24-28), `SYSTEM_VERSION_PREFIX[sdk=iphone*] = 8` (54) and
 `BUNDLE_VERSION_Production = $(SYSTEM_VERSION_PREFIX)$(FULL_VERSION);` (57), so an iOS build is 8625.2.8.10.7); no iOS 27.0 or 27.1 visit; a mapping of 1 MiB and 4 KiB, not a ring.
@@ -374,11 +391,16 @@ its memory, or by passing it with at most one copy, the way Android's new shared
 no for sharing: nothing public lets the page see the app's memory. On iOS 27 it is yes, one way: we finally ran the
 test app on GitHub's iOS 27.2 simulator (the earlier tries had stalled in the test harness, not in the app), and
 Apple's "named buffer" shares the app's memory with the page live. The app hands over a piece of memory once; when it
-later writes new bytes there, the page sees them, even in text it read before. So one shared region can carry every
+later writes new bytes there, the page sees them, even in text it read before. The piece of memory must start and end on
+the system's page boundaries: the simulator's WebKit shares any piece live, but the next WebKit, by its source, copies
+one that does not, and a copy would show old pictures without any error. So one shared region can carry every
 picture: the app writes a picture into a free slot and tells the page which one, the page reads it and says it is
 done, and the app never overwrites a slot the page has not finished; if all slots are full, the app stops reading from
 the network until one frees. Two limits: only the page's main thread can read it, not our background worker, and it
-arrives as text the page must turn back into bytes, about six times the cost of a plain copy on this machine. That is
-still less than half the time the app's present way (its web address scheme) took for the same megabyte, in the same
-runs. A WebRTC data channel remains the one way that skips the busy main thread. Both are now arms for the trial that
-counts each link's total cost; neither ran on a real iPhone. **No decision is asked of you by this row.**
+arrives as text the page must turn back into bytes, about six times the cost of a plain copy on this machine. A
+correction to what this page said before: the shared memory is **not** faster than the app's present way (its web
+address scheme). The first run had the test app build each picture anew inside the timed scheme fetch; with the picture
+built once, as the product does, the scheme takes 1.12 ms a megabyte and the shared memory 1.19, a tie on this machine.
+What the shared memory still saves is a copy of each picture, not time on this simulator; a phone may differ. A WebRTC
+data channel remains the one way that skips the busy main thread. Both are now arms for the trial that counts each
+link's total cost; neither ran on a real iPhone. **No decision is asked of you by this row.**
