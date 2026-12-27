@@ -139,6 +139,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | CUBIC-QUEUE-CAP-RUN-REVIEW (appended by CUBIC-QUEUE-CAP-RUN, 12-27) | 12-27 05:00 | CUBIC-QUEUE-CAP-RUN done | blind, §Reviews: `docs/transport/evidence/cubic-queue-cap.md` §The run on `claude/cubic-queue-cap` against its protocol; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CUBIC-QUEUE-CAP-REWORK (appended by CUBIC-QUEUE-CAP-RUN, 12-27: P1 and P2 refuted, the candidate retired) | 12-27 05:00 | CUBIC-QUEUE-CAP-RUN-REVIEW done | theory only, on `claude/cubic-queue-cap`: the one rework the outcome table allows, or none and the deep-queue question closed to the owner | 12-29 23:00 |
 | CUBIC-QUEUE-CAP-REWORK-REVIEW (appended by CUBIC-QUEUE-CAP-RUN, 12-27) | 12-27 05:00 | CUBIC-QUEUE-CAP-REWORK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| CUBIC-QUEUE-CAP-RUN-FIX (appended by CUBIC-QUEUE-CAP-RUN-REVIEW, 12-27) | 12-27 05:30 | — | doc only, on `claude/cubic-queue-cap`: the page's §The run corrected in place for B1 and m1–m4 of `docs/queue/CUBIC-QUEUE-CAP-RUN-REVIEW/findings.md` | 12-29 23:00 |
+| CUBIC-QUEUE-CAP-RUN-FIX-REVIEW (appended by CUBIC-QUEUE-CAP-RUN-REVIEW, 12-27) | 12-27 05:30 | CUBIC-QUEUE-CAP-RUN-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | DEFECT-HUNT-SERVER-2 (the coordinating session, 12-26: what changed in the server, ingest and deploy since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-SERVER-2/page.md` on the ledger; failing tests on `claude/defect-hunt-server-2` from `claude/release-gather-13` | 12-28 12:00 |
 | DEFECT-HUNT-SERVER-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-SERVER-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | EXACT-WRITES-BOUNDED (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: S4 with F1) | 12-26 19:30 | — | `claude/exact-writes-bounded` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
@@ -2134,11 +2136,28 @@ cells; or none, with the reason, and the deep-queue question goes to the owner c
 what each costs the cells that held (CELL-LONG, WIFI-LONG, STEP-RATE); (3) if either still loses a refuted cell in the
 model, none. No build, no run. Ends with the plain-prose explanation for the owner.
 
+*Added by CUBIC-QUEUE-CAP-RUN-REVIEW (2026-12-27):* the let-go has more causes than the rate fall (`docs/queue/CUBIC-QUEUE-CAP-RUN-REVIEW/findings.md` B1, M): on K1, a constant link with no bottleneck queue, the read misses 1.25 × a 26.4 ms least at 1.27–1.30 × and lets go in 6/8 · 8/8 visits; on R2I every let-go falls at 16.5 s, at the idle promotion after the pause. The rework's model answers both beside NB500 and R1D, or says why none can.
+
 ### CUBIC-QUEUE-CAP-REWORK-REVIEW (appended by CUBIC-QUEUE-CAP-RUN, 2026-12-27)
 
 Blind, §Reviews: the rework's model rerun by the reviewer, the refuted cells first. Ends "ready to merge: branch,
 commit" or fix rows.
 
+
+### CUBIC-QUEUE-CAP-RUN-FIX (appended by CUBIC-QUEUE-CAP-RUN-REVIEW, 2026-12-27)
+
+*Plan.* Doc only, `docs/transport/evidence/cubic-queue-cap.md` §The run on `claude/cubic-queue-cap`, corrected in place (no new
+section, no rerun): (1) the let-gos of every viewer cell reported (K1, R1I, R2I as well as R1D), from the raw rows; (2) the R1D
+bullet and the Verdict's P1 sentence give the three readings the drain lines allow, labelled: the rate fall (theory), a miss
+with no bottleneck queue on K1 (M, its source not isolated), the promotion after a quiet on R2I (M); (3) m1–m4 of
+`docs/queue/CUBIC-QUEUE-CAP-RUN-REVIEW/findings.md`; (4) `design.md`'s line and the line doc only if a word of theirs moves.
+Checked by: each number recomputed from the rows (the review's `recompute.py` may be read, not copied as a result); the gate's
+comment-budget and line-doc steps. Ends with the plain-prose explanation for the owner.
+
+### CUBIC-QUEUE-CAP-RUN-FIX-REVIEW (appended by CUBIC-QUEUE-CAP-RUN-REVIEW, 2026-12-27)
+
+Blind, §Reviews: each corrected number recomputed from the raw rows, the labels read, nothing outside §The run changed but
+the lines (4) allows. Ends "ready to merge: branch, commit" or fix rows.
 ### DEFECT-HUNT-SERVER-2 (the coordinating session, 2026-12-26)
 
 *Decides:* whether gather 13 goes in with a known defect. *Plan.* As DEFECT-HUNT (12-22, at `aa8e4958e`), its eleven defects and fifteen suspicions read first, so that none is found twice; say which of them still stand at `claude/release-gather-13` `f85ee6319`. Then the server, `common/`, `ingest/` and `deploy/`, what changed since first (`git diff aa8e4958e...`), then what those changes touch: admission when crowded, a session replaced by its page's next one, the restart's reset, the WebSocket's dead reader, reports kept by the server, the disk readers.
