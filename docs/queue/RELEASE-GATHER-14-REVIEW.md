@@ -6,6 +6,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-27 01:47 UTC: merges checked: second parents match, conflicts only merge-tree's (transport.md, client.md, downloader.test.mjs); next: mutants on c955fdc5c3 in /tmp/wt-r14 (server.rs, downloader.js), cargo/node tests, CI run 52037761203
 2026-12-27 01:47 UTC: claimed. Next: the brief.
 
 ## Result
