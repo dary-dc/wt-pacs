@@ -1,0 +1,45 @@
+link <bin: reads, misses, misses' read/least range
+  CELL-HELD <32: 1, 1, 1.26-1.26
+  CELL-HELD <inf: 172, 4, 1.25-2.14
+  CELL-LONG <inf: 168, 0
+  K01 <32: 3, 0
+  K01 <inf: 10, 0
+  K1 <8: 11, 9, 1.27-1.3
+  K1 <10: 15, 13, 1.27-1.3
+  K1 <16: 17, 8, 1.27-1.3
+  K1 <32: 12, 0
+  NB20 <8: 23, 22, 1.27-1.66
+  NB20 <10: 2, 2, 1.47-1.71
+  NB500 <8: 24, 24, 10.72-14.32
+  P30 <inf: 16, 0
+  R1D <8: 30, 26, 1.25-5.85
+  R1D <10: 14, 0
+  R1D <16: 9, 4, 1.28-1.3
+  R1D <32: 15, 10, 1.27-2.53
+  R1D <inf: 5, 0
+  R1I <8: 23, 22, 1.26-2.95
+  R1I <10: 22, 2, 1.31-1.5
+  R1I <16: 13, 10, 1.26-1.9
+  R1I <32: 13, 6, 1.28-2.53
+  R1I <inf: 2, 2, 1.27-1.29
+  R2D <32: 4, 2, 1.25-1.27
+  R2D <inf: 14, 0
+  R2I <32: 36, 34, 1.26-1.56
+  R2I <inf: 14, 0
+  STEP-RATE <8: 379, 90, 1.25-9.07
+  STEP-RATE <inf: 84, 0
+  STEP-RTT <32: 24, 24, 2.96-3.0
+  STEP-RTT <inf: 48, 0
+  WIFI <32: 17, 1, 1.27-1.27
+  WIFI-HELD <16: 14, 11, 1.26-1.51
+  WIFI-HELD <32: 121, 22, 1.25-1.49
+  WIFI-LONG <32: 164, 0
+  WIFI-LONG <inf: 5, 0
+  K1 {'let-gos': 14, 'with a near read': 14, 'every near read on >=10': 4, 'both reads on >=10': 4}
+  NB20 {'let-gos': 12, 'with a near read': 9}
+  NB500 {'let-gos': 12}
+  R1D {'let-gos': 16, 'with a near read': 14, 'every near read on >=10': 7, 'both reads on >=10': 4}
+  R1I {'let-gos': 16, 'with a near read': 16, 'every near read on >=10': 5, 'both reads on >=10': 5}
+  R2I {'let-gos': 16, 'with a near read': 16, 'every near read on >=10': 16, 'both reads on >=10': 16}
+  STEP-RTT {'let-gos': 12, 'both reads on >=10': 12}
+  WIFI-HELD {'let-gos': 10, 'with a near read': 10, 'every near read on >=10': 10, 'both reads on >=10': 10}
