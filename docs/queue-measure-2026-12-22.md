@@ -314,6 +314,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | IPHONE-NAMED-BUFFER-LINK-REVIEW | 12-27 19:15 | IPHONE-NAMED-BUFFER-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-NAMED-BUFFER-LINK-FIGURES (appended by IPHONE-NAMED-BUFFER-LINK, 12-27) | 12-27 22:15 | IPHONE-NAMED-BUFFER-LINK done | the buffer's figures on `claude/iphone-named-buffer-live` (PR 1074) given beside the link's, text only | 12-29 21:00 |
 | IPHONE-NAMED-BUFFER-LINK-FIGURES-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK, 12-27) | 12-27 22:15 | IPHONE-NAMED-BUFFER-LINK-FIGURES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| IPHONE-NAMED-BUFFER-LINK-FIX (appended by IPHONE-NAMED-BUFFER-LINK-REVIEW, 12-27) | 12-27 22:50 | IPHONE-NAMED-BUFFER-LINK-REVIEW done | B1, B2 of `docs/queue/IPHONE-NAMED-BUFFER-LINK-REVIEW/findings.md` on `claude/iphone-named-buffer-link` (PR 1080) | 12-29 21:00 |
+| IPHONE-NAMED-BUFFER-LINK-FIX-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-REVIEW, 12-27) | 12-27 22:50 | IPHONE-NAMED-BUFFER-LINK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
 | CONTROLLERS-SAME-START-REVIEW | 12-27 19:40 | CONTROLLERS-SAME-START done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
 | CLIENT-UNDER-ITS-KEY (the coordinating session, 12-27, the owner's word: a returning reader never runs an old module beside a new page) | 12-27 19:40 | — | `claude/client-under-its-key` from `claude/release-v0`, a draft PR into it; its cost at an open on `docs/client/evidence/stale-client-code.md` | 12-29 18:00 |
@@ -14055,3 +14057,21 @@ rewritten. Checked by: `grep -rn "1\.19\|0\.4" docs/app` on that branch, each hi
 ### IPHONE-NAMED-BUFFER-LINK-FIGURES-REVIEW (2026-12-27)
 
 Blind, §Reviews: each figure beside its run and its measure; nothing rewritten.
+
+### IPHONE-NAMED-BUFFER-LINK-FIX (appended by IPHONE-NAMED-BUFFER-LINK-REVIEW, 2026-12-27)
+
+*Plan.* On `claude/iphone-named-buffer-link` (PR 1080); findings `docs/queue/IPHONE-NAMED-BUFFER-LINK-REVIEW/findings.md`.
+Rerun rows on `claude/iphone-named-buffer-link-review` at `2fe7aa44a` (run 52178820880).
+**B1.** Make `--link auto` take buffer-slots where `addBuffer` answers. The simplest form is `PER_SLOT` true for `auto` as for `buffer-slots`.
+Nothing else changes, and the one-buffer arm stays only as an arm. Checked by a check visit with `--link auto` on iOS 27.2: exact, with a string a notice at the slot's
+(about 0.1 ms, not 1.3). Then mutate it (`auto` back to the one buffer) and watch the string a notice rise.
+**B2.** Settle Q4 between buffer-slots and the scheme, with ws as the control. Use six rounds or more, interleaved by seed, check visits only, in one job.
+Push the protocol before the run. It names the smallest ratio the rounds can show, taken from the spread of runs 52171714477 and 52178820880 (0.89 to 1.32).
+"No more than the scheme" holds only if buffer-slots is at or below the scheme in five of six rounds. Otherwise the decision's second row applies and the
+page says so. The review's rerun rows go beside the counted run's. The verdict and the plain words follow the outcome, with the old words quoted.
+In the same pass: m1 (the setup run that answered fully, named) and m3 (the one-buffer slow page's redials, sessions 17 to 24, read from the run's
+`relay.log` artifact, or said to be unread). Behaviour, and ratios within one job; no iPhone's time.
+
+### IPHONE-NAMED-BUFFER-LINK-FIX-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1's auto visit and its mutant rerun; B2's protocol pushed before its run, the ratios recomputed by round from the rows.
