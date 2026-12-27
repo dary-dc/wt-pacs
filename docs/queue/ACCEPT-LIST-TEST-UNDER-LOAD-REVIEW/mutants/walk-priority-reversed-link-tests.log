@@ -1,0 +1,24 @@
+
+running 7 tests
+test transport::link::tests::a_frame_waits_while_the_unsent_bytes_reach_the_congestion_window ... ok
+test transport::link::tests::each_stream_takes_the_next_rank_down ... ok
+test transport::link::tests::every_ask_ranks_above_every_fill_frame ... ok
+test transport::link::tests::a_later_lists_head_outranks_what_earlier_lists_began ... FAILED
+test transport::link::tests::exact_asks_rank_under_view_asks_and_new_headers_and_over_fill_frames ... ok
+test transport::link::tests::later_fill_frames_rank_strictly_below_earlier_ones ... ok
+test transport::link::tests::a_refusal_with_no_control_stream_returns_once_the_session_closes ... ok
+
+failures:
+
+---- transport::link::tests::a_later_lists_head_outranks_what_earlier_lists_began stdout ----
+
+thread 'transport::link::tests::a_later_lists_head_outranks_what_earlier_lists_began' (26132) panicked at server/src/transport/link.rs:351:9:
+a list's order is not its rank: [1, 2, 3]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transport::link::tests::a_later_lists_head_outranks_what_earlier_lists_began
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.00s
+

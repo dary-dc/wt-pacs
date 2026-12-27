@@ -1,0 +1,88 @@
+   Compiling series-server v0.1.0 (/tmp/rv-fix/server)
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> server/src/media/frame_store.rs:143:35
+    |
+143 |             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |                                   ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+143 -             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+143 +             if self.failing_reads.try_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> server/src/transport/server.rs:3319:41
+     |
+3319 |         wire_test(frames, |mut control, mut media| async move {
+     |                                         ----^^^^^
+     |                                         |
+     |                                         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `series-server` (lib test) generated 3 warnings (run `cargo fix --lib -p series-server --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.60s
+     Running unittests src/lib.rs (/tmp/rv-fix/target/debug/build/series-server/45f7ea0e0a4679e6/out/series_server-45f7ea0e0a4679e6)
+
+running 1 test
+test transport::server::tests::the_accept_says_list_only_when_offered_or_by_default ... FAILED
+
+failures:
+
+---- transport::server::tests::the_accept_says_list_only_when_offered_or_by_default stdout ----
+wt_url=https://127.0.0.1:41071/
+cert_sha256=81eb7aa5c80e8072d5ba2524ac922835e0feb409be0b9420835e5b7d738fb209
+series=/tmp/wtpacs-test-24577-0/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:39091/
+cert_sha256=b5005e440e2ad6029f67fc0542f985f260c5158169f392a6091b8f94a514232b
+series=/tmp/wtpacs-test-24577-1/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:37040/
+cert_sha256=f89538780fff8fadffca2c6dbb48bf85f657c339f3c738a4e01d2a9ba02213d7
+series=/tmp/wtpacs-test-24577-2/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:36692/
+cert_sha256=c6841336b5be84a17b4632f08b445d7c77a082c827687a2da42867c4bc5df457
+series=/tmp/wtpacs-test-24577-3/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+
+thread 'transport::server::tests::the_accept_says_list_only_when_offered_or_by_default' (24578) panicked at server/src/transport/server.rs:3936:17:
+ was told Some(List)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transport::server::tests::the_accept_says_list_only_when_offered_or_by_default
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `--lib`
