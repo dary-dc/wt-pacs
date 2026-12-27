@@ -12,7 +12,14 @@ APP="$OUT/build/Doors.app"
 mkdir -p "$APP"
 : >"$OUT/rows.jsonl"
 limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
-say() { echo "$(date -u +%T) $*" | tee -a "$OUT/progress.txt"; }
+say() { echo "$(date -u +%T) $*" | tee -a "$OUT/progress.txt" >&2; }
+timed() {
+  local label=$1 seconds=$2 t0=$SECONDS code=0
+  shift 2
+  limit "$seconds" "$@" || code=$?
+  say "$label: exit $code after $((SECONDS - t0)) s"
+  return $code
+}
 say build
 
 python3 -I - "$APP/Info.plist" "$BUNDLE" <<'PY'
@@ -32,18 +39,16 @@ cp -R "$HERE/page" "$APP/page"
 python3 -I "$HERE/strings_wasm.py" "$APP/page/strings.wasm"
 codesign --force --sign - "$APP"
 
-DEVICES=()
+DEVICES=() DATA=()
 trap 'for d in "${DEVICES[@]:-}"; do limit 60 xcrun simctl delete "$d" || true; done' EXIT
 
 visit() {
-  local device=$1 runtime=$2 mutant=$3 rounds=$4 data
-  data="$(limit 60 xcrun simctl get_app_container "$device" "$BUNDLE" data)/Documents"
+  local device=$1 runtime=$2 mutant=$3 rounds=$4 data=$5
   rm -f "$data/done" "$data/rows.jsonl"
   say "$runtime ${mutant:-counted}: launch, the app's data at ${data#"$HOME"}"
   for _ in 1 2 3; do
-    limit 300 xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" \
+    timed launch 300 xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" \
       --runtime "$runtime" --rounds "$rounds" --seed "$SEED" --mutant "$mutant" >/dev/null && break
-    say "launch exited $?"
     sleep 10
   done
   for _ in $(seq "${WAIT_S:-300}"); do [[ -e $data/done ]] && break; sleep 1; done
@@ -66,7 +71,15 @@ print(next(x["runtimeRoot"] for x in json.load(sys.stdin)["runtimes"] if x["iden
   echo "$runtime $DEVICE WebKit $(plutil -extract CFBundleVersion raw "$root/System/Library/Frameworks/WebKit.framework/Info.plist" 2>&1)" \
     | tee -a "$OUT/webkit.txt"
   DEVICES+=("$d")
-  { limit 900 xcrun simctl boot "$d"; limit 900 xcrun simctl bootstatus "$d" -b >/dev/null; limit 900 xcrun simctl install "$d" "$APP"; } >&2
-  visit "$d" "$runtime" "" "$ROUNDS"
+  timed boot 900 xcrun simctl boot "$d" >&2 || true
+  timed bootstatus 1200 xcrun simctl bootstatus "$d" -b >/dev/null || true
+  timed install 900 xcrun simctl install "$d" "$APP" >&2 || true
+  data=""
+  for _ in 1 2 3; do
+    data="$(timed container 300 xcrun simctl get_app_container "$d" "$BUNDLE" data)" && break
+  done
+  [[ -n $data ]] || { say "$runtime: no data container"; continue; }
+  DATA+=("$data/Documents")
+  visit "$d" "$runtime" "" "$ROUNDS" "$data/Documents"
 done
-for mutant in native page; do visit "${DEVICES[0]}" "$1" "$mutant" 1; done
+[[ -n ${DATA[0]:-} ]] && for mutant in native page; do visit "${DEVICES[0]}" "$1" "$mutant" 1 "${DATA[0]}"; done

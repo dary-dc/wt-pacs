@@ -85,7 +85,10 @@ is unchanged but for its `launch` and `scene` marks going to the simulator's log
 harness takes what ran an app's web view on the iOS 27.2 simulator (`ios-paint-steps.yml`, run 51822029491 on
 `claude/engine-fixes-for-the-app`): the newest Xcode, iOS 27.2, an iPhone 16, `simctl launch` without `--stdout` and
 `--stderr`, three tries; on a miss, the simulator's log of the app and WebKit. One runtime, so its mutants run there.
-`.github/workflows/iphone-named-buffer-live.yml`, at most three jobs.
+`.github/workflows/iphone-named-buffer-live.yml`, at most three jobs. *Setup, 2026-12-27:* job 52153548953 at
+`dca8ebf76` (Xcode 27.3, macOS 27.0.1, iOS 27.2 with WebKit 8625.2.8.10.7) stopped 5 min after the simulator was made, in
+its boot, install or the app's container lookup (the 60 s limit, most likely), before any launch; each step is now
+timed in the progress rows and given 5 to 20 min, as the other harness gives them none. Not counted.
 
 * **Step 3** gains two arms in the same seeded rounds: `scheme` (1 MiB `fetch`ed from the app's scheme into an
   `ArrayBuffer`, 16 times as one interval, as the yardstick) and `bufferLive16` (the live mapping's `asUTF16String`,
