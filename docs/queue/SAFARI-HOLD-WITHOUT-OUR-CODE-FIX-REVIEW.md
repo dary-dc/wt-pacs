@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 01:08 UTC
-heartbeat: 2026-12-27 01:09 UTC
+heartbeat: 2026-12-27 01:11 UTC
 by: Ax8hAF79
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-27 01:11 UTC: Recomputed: refusal, flush, unresponsive counts by grep match; §5.1 tables, m1, m5, m6 match rows; six m4 mutants caught; survivors: surface_refusals unresponsive=0, WebContent[ broadened, unsorted; ios flush-alone. Next: scratch merge, gate, findings, done.
 2026-12-27 01:09 UTC: B1 counts recomputed by grep: match surface-refusals.txt (17 held 27.2 rounds all refused; STP 0; bitmap rounds 1-12 not held). Next: mutants (m4 six + surface_refusals), m6/m1 checks, scratch merge.
 2026-12-27 01:08 UTC: claimed. Next: the brief.
 
