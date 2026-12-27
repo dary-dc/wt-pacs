@@ -349,7 +349,8 @@ exact, a wait of about 15 s at the second step, at a jump and at most returns (*
 [`safari-draws-the-release.md`](evidence/safari-draws-the-release.md) §4). **The bitmap hand-off built** (draft PR 796): in
 WebKit alone, the paint module draws on a WebGL2 canvas of its own and hands each paint to the transferred canvas as an
 `ImageBitmap`; with it the release never held in Safari, every check exact as read (the drawing buffer; Safari's screen
-is not readable), no wait over 10 s where 28–31 of 72 points
+is not readable), no wait over 10 s (a later run's seventh step waits 4.03–4.08 s in each of 12 `macos-15` rounds, none on
+`macos-26`: [`safari-paint-three-ways.md`](evidence/safari-paint-three-ways.md) §5, §10) where 28–31 of 72 points
 waited 13–17 s, no context lost (*measured*, three runs; for every browser it cost Chrome about 2 ms a step and 3 ms a cine
 paint, resolved at the level of whole rounds, so it is WebKit's alone by its pre-registered bound;
 [`bitmap-hand-off.md`](evidence/bitmap-hand-off.md) §5–§8). *Open:* whether a real Apple GPU holds (its GPU process is

@@ -252,7 +252,8 @@ Safari's drawing thread hand each finished picture to the screen as a ready-made
 the drawing back, which is where Safari got stuck. With it, Safari never froze: the viewer's own check passed with every
 picture exact as drawn (what Safari puts on its screen cannot be read on these machines; our paint test reads the
 screen's picture on both paths in Chrome's engine instead), and stepping, jumping and coming back from another tab showed each picture within about a second and a
-half, on both test Macs and both connections. In Chrome the same change made each picture take about 2 to 3
+half, on both test Macs and both connections (*corrected 2026-12-27*: a later run's seven quick steps found the last one
+waiting about 4 seconds on one of the Macs, every round: `safari-paint-three-ways.md` §5, §10). In Chrome the same change made each picture take about 2 to 3
 thousandths of a second longer to draw on these machines, a cost so small the test machines can only just see it. So the
 change is built for Safari and every iPhone browser only; other browsers draw as before. If you prefer one path for all
 browsers at that small cost, the earlier commit on the branch is that version. The recovery we added for the freeze

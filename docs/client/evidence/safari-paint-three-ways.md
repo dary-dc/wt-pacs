@@ -248,7 +248,7 @@ the rest.
 | Safari 27.2, rounds read | `transferred` | `worker-bitmap` (796) | `page-bitmap` (MDN's) |
 |---|---|---|---|
 | check: 80 of 80 exact, readbacks \|Δ\| 0 | 0 of 5: "the WebGL2 context was lost" | **4 of 4** | **0 of 5**: "null is not an object (evaluating 'bitmap.width')" in `put`, 4; the page's canvas unreadable ("invalid state"), 1 |
-| steps: waits over 10 s, of 7 a round | 6 of 7 in each of 4 rounds; the longest 15.57 s; context lost 4 of 4 | **0** in 5 rounds; the longest 4.06 s | 0 in 5 rounds; the longest 4.08 s — the *number*, not the picture (below) |
+| steps: waits over 10 s, of 7 a round | 6 of 7 in each of 4 rounds; the longest 15.57 s; context lost 4 of 4 | **0** in 5 rounds; the longest 4.06 s, the seventh step of each `macos-15` round (below) | 0 in 5 rounds; the longest 4.08 s, the seventh step of each `macos-15` round — the *number*, not the picture (below) |
 | cost: a step's paint, median | no result (held) | 4.61 ms (`macos-15`, n 60), 4.54 (`macos-26`, n 40) | 7.47 (n 60), 5.74 (n 20), the page's put failing |
 | cost: a cine paint, median | — | 7.60 ms (n 150), 7.73 (n 100) | 8.59 (n 150), 7.87 (n 50) |
 | cost: the page's thread busy through the cine, ms a second | — | 14.9, 15.4, 29.6; 12.8, 33.4 | 29.7, 30.1, 31.7; 9.3 |
@@ -265,7 +265,12 @@ the rest.
 | held page: the invert on the screen 3 s into a 6 s hold | **shown under hold**, 4 of 4 | **shown under hold**, 4 of 4 | **not shown until the hold ends**, 5 of 5 |
 
 * **P1 holds**: `transferred` is held in Safari as before, every round read.
-* **P2 holds**: PR 796's way passes the check and the steps in Safari on both images, rounds read.
+* **P2 holds, with a wait it did not predict** (*corrected 2026-12-27*: this said only "passes the check and the steps", which hid
+  it): PR 796's way passes the check, and no step waits over 10 s or loses its context. But on `macos-15` the **seventh step of every
+  round waits 4.03–4.08 s**, on `worker-bitmap` and `page-bitmap` alike: 6 of 6 rounds in this run and 6 of 6 in the repeat
+  52158863764 (`waitsMs` in each `ways.jsonl`; the other six steps 8–34 ms), and in both `[diagnose]` runs' `page-bitmap` steps (4.04,
+  4.07, 4.09 s and once 3.07 s). On `macos-26` and in Chrome no step waits over 0.32 s. `bitmap-hand-off.md` §5's longest, 1.42 and
+  1.53 s, timed its reader's points, not these seven steps. Its cause: §10.
 * **P3 refuted, by a fault**: in Safari the third way never shows a picture. Each bitmap reaches the page's `put` as `null`
   (the check's uncaught error), so the page's canvas keeps its 300 × 150 default through a whole cine; its steps "pass" only because the
   frame number is set by the worker's `shown` event, not by the canvas (*derived*). In Chrome the same code is exact and shown. Why
@@ -273,7 +278,8 @@ the rest.
 * **P4 holds in Chrome, void in Safari**: Chrome shows a paint made while the page's thread is held on the two ways that commit from the
   worker and not on `page-bitmap`, every round; Safari's canvas is black in every `screencapture`, as in its WebDriver screenshots
   (`bitmap-hand-off.md` §5), so the held page cannot be read in Safari on these runners.
-* **P5**: Chrome's cine paint costs about 11–14 ms more on both bitmap ways than on the transferred canvas, each image. Safari's
+* **P5**: Chrome's cine paint costs about 8–14 ms more on both bitmap ways than on the transferred canvas (*corrected 2026-12-27*:
+  was 11–14; `macos-26`'s `page-bitmap` is 7.6 ms more, and its `transferred` median is from one round, n 36), each image. Safari's
   cost rows for the third way measure a way that shows nothing, so they do not compare.
 * **P6 holds**: the simulators' Safari, iOS 26.5 (WebKit 8624.2.5.10.4) and 27.2 (8625.2.8.10.7), each way 7 of 7 steps painted, no loss,
   17 rows of 18 (27.2's first load stayed on Safari's start page, a miss); the longest view-worker silence 0.28 s (`steps.txt` per
@@ -312,7 +318,8 @@ On GitHub's `macos-15` and `macos-26` images (virtual GPUs), Safari 27.2, the pr
 loopback:
 
 * **PR 796's way is the only one of the three that shows the viewer's paints in Safari without the hold** (check exact as read in the
-  drawing buffer, no step over 10 s, no context lost; its screen unreadable there).
+  drawing buffer, no step over 10 s, no context lost; its screen unreadable there). *Corrected 2026-12-27:* not without a wait: on
+  `macos-15` its seventh step waits about 4 s in every round, the third way's too (§5 P2; the cause, §10).
 * **MDN's synchronous display shows nothing in Safari**: the view worker's posted bitmap arrives `null`, and so does every bitmap a
   worker posts there, 2D's included, with none of the viewer's code (§9, run 52166291258): Safari's, not the viewer's, so it is not a
   candidate in Safari on these runners. In Chrome it is exact and costs the page's thread what theory said: a paint made while that
@@ -328,8 +335,9 @@ Not measured: a real Mac or iPhone; the screen in Safari; the third way's cost i
 
 We built the third way, MDN's "synchronous display", where the painting worker sends each finished picture to the page and the page
 puts it on its canvas, and ran it beside today's way and PR 796's in the real viewer on two of GitHub's Mac machines and two iPhone
-simulators. In Safari on the Macs, today's way still freezes for about 15 seconds after a step; PR 796's way never froze and every
-picture checked exact. The third way did not work in Safari at all: the picture the worker sends arrives at the page empty, so
+simulators. In Safari on the Macs, today's way still freezes for about 15 seconds after a step; PR 796's way did not freeze like that and every
+picture checked exact, but on one of the two Macs the last of the seven steps waited about 4 seconds, every time (*corrected
+2026-12-27*: this said "never froze"; §5, and §10 for why). The third way did not work in Safari at all: the picture the worker sends arrives at the page empty, so
 nothing is drawn. A probe with none of our code found why (§9): in Safari on these machines no picture a worker sends
 ever arrives, so it is Safari's, not ours. In Chrome the third way works and is exact, and it shows the one cost we expected: if the page itself is busy, the new picture
 waits until the page is free, which does not happen with the other two ways. Reading Safari's code, every way of showing a
@@ -399,3 +407,33 @@ with none of the viewer's code makes a picture in a worker, plain or WebGL, and 
 in Safari on GitHub's Macs every one arrives empty, and the other two ways of sending one fail outright. The viewer shows the same:
 the worker sends an 800-pixel-wide picture and the page gets nothing. So there is nothing in our code to fix, and the third way cannot
 work in Safari on these machines; PR 796's way stays the only one that works there. Whether a real Mac does the same is not known.
+
+## 10. The four seconds at the seventh step on `macos-15` (pre-registered 2026-12-27 21:17 UTC, before its run)
+
+*Decision:* whether the wait §5 P2 found on PR 796's way is the viewer's (then a fix row and its review) or the harness's (then
+what the 4 s is, and §8 says so). *What the rows say* (*measured*, the four runs above): the wait is at the seventh step only,
+4.03–4.08 s (once 3.07 s), on both bitmap ways, every `macos-15` round, never on `macos-26` or in Chrome; every such round ends
+"received 8, exact 8" with no frame asked again. *What they cannot say:* the seventh step is also the last step and the 8th frame
+(index 7), so the rows cannot split "the last step" (what the driver does after it: a 500 ms sleep, then polls the page every 0.2 s)
+from "the 8th frame"; and they hold no stamp between the key and the number, so not where the 4 s is spent. `server.log` logs no ask
+at `info`; `page-safari.log` is the page server's one line; the `__ways` log was not kept. `transferred`'s hold is §5 P1's, not this.
+
+*The run:* one commit marked `[diagnose]`, `macos-15` only (the workflow's matrix narrowed under that mark), Safari only, PR 796's
+way, `diagnose-arms.txt`: `safari-wt-steps-worker-bitmap` (§3's seven steps) and `safari-wt-steps10-worker-bitmap` (the same, ten
+steps), two rounds each, seed 1228; **at most one run**. Each round keeps, on the runner's one clock: the driver's time before and
+after each key's call (`sent`, `back`), the page's whole `__ways` log (each number and status change, `Date.now()`), and the server's
+`ask written` per frame (`RUST_LOG=series_server::transport::link=debug`, the line `where-safari-holds-the-asks.md` §3 used). A
+step's stamps: sent → ask written (the server) → received (the status's `received` count reaching the step's frame: decoded and
+checked, `exact`) → shown (the number). Checked first here in Chromium is not possible (no Safari); `ways.py` parses.
+
+*Outcomes and what each leads to:*
+
+* **The last step**: in `steps10` the long wait moves to the tenth step and the seventh is quick. The viewer shows a step's frame
+  promptly but for the last one, so what differs is the driver's after-loop: the harness's. The stamps say which stage holds it.
+* **The 8th frame**: in `steps10` the seventh step still waits and the tenth is quick. Something at frame index 7 in the viewer or the
+  server: the stamps name the stage (ask not written, written but not received, received but not shown), and if it is the viewer's
+  a fix row and its review are appended.
+* **Neither**: no step waits over 1 s in either arm (the wait not reproduced), or both waits: said so, nothing decided.
+
+*Refuted* for "the last step" if `steps`'s seventh step waits but its ask is written late (the server's stamp, not the driver's
+polling, then holds the time).
