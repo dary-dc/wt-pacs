@@ -22,7 +22,7 @@ Ends "ready to merge: branch, commit" or fix rows plus their reviews in the queu
 
 ## Result
 
-Blocked on its own findings: two blockers, fix rows appended (not merged; ready to merge only after WEBF-RUNS-THE-PAGE-TRIAL-FIX and its review).
+Done: not ready to merge; two blockers append WEBF-RUNS-THE-PAGE-TRIAL-FIX and its review (nothing merged).
 Reviewed PR 1013, `claude/webf-runs-the-page` at `2a74475502`; findings in `docs/queue/WEBF-RUNS-THE-PAGE-TRIAL-REVIEW/findings.md`.
 Holding: the app has no web view (pubspec, both lockfiles, main.dart, template); the committed rows of runs 52047931555, 52049234462, 52050445792 equal their artifacts byte for byte; §5 unchanged since `7efcfd091b`, before the first run; every §6 case matches its log line (Worker at view.js:25 via viewer.js:59; assets: import and scheme failures; APIs undefined; webgl2 null; 12/15 imports from files; toucharea 1/12/1 on the iPhone); WebF's source lines quoted are as cited in the 0.24.27 archive; the workflow meets §CI machines.
 B1 (measured, from the rows): the Android-over-HTTP miss is blamed on listeners not yet attached, but the probe's listeners were attached at 1.2-1.7 s, drags at 4.0-6.9 s, WebF's onLoad at 10.3-12.8 s; no event reached even <webf-toucharea>. Cause unknown (no touch before onLoad is a hypothesis); "Android and iPhone agree in every case" is false for that cell.
