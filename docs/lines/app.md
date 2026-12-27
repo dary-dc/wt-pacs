@@ -103,9 +103,8 @@ their minors. Its review's fixes landed 12-26.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
 * **React Native around our page** (2026-12-26): [`shell-react-native.md`](../app/evidence/shell-react-native.md); draft
-  PR 1006. Trial (`lab/shells/react-native`, CI, 4 runs): viable on both systems as the plain shell; the iOS page's two
-  heights and Android's paint one level from the decode (a check failed, *corrected 12-27*: was read as passing) are both
-  shells', not React Native's. Owed: both causes, the correction's review.
+  PR 1006. Trial (CI, 4 runs): viable on both systems as the plain app; iOS's two heights and Android's paint one
+  level off (*corrected 12-27*) are both shells'. Owed: both causes, the correction's review.
 
 ## Owed
 
