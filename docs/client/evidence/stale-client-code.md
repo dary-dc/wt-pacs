@@ -190,7 +190,7 @@ Every arm's spread is within 10 ms of its median but `no-cache`'s after a deploy
 these fixtures:** the key costs a warm open nothing (3 requests, no code, the first picture as today's), and a cold one
 1.01× today's bytes (2.3 KB more: the keyed names and the lifetime's two headers on 31 answers, *derived*). Its price is
 the first open after a deploy: the whole client again, 206 KB where a one-module deploy changed 3.7 KB, about 25× the
-bytes needed (page and module, 8.2 KB) and 2.9 round trips more than a warm open (115 ms at 40, 234 ms at 80); a deploy
+bytes needed (page and module, 8.3 KB) and 2.9 round trips more than a warm open (115 ms at 40, 234 ms at 80); a deploy
 that changes every file needs all of it, 1.0×. Today's sends 5.7 KB after the same deploy because it runs build 1's
 modules. `no-cache` is confirmed out: every warm open asks all 63 again and waits 5.8 round trips more (231 ms at 40,
 471 ms at 80), 23× the bytes a warm open needs; its cold open asks each preloaded file twice (the 32 304s).
