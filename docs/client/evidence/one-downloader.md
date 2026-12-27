@@ -4,7 +4,7 @@ Written 2026-12-22 from `claude/release-v0` at `524e57ed0`, at the owner's quest
 two, and what would it cost?". **Options and theory only: nothing built, nothing run.** Labels: **measured** (a row timed it,
 named), **read** (code or a document read at `524e57ed0` unless another commit is named), **derived** (computed here from
 measured or read inputs, the arithmetic shown), **theory** (argued, untested), **source** (quoted verbatim; the external ones
-through `claude/exact-behind-fill:docs/design/exact-behind-fill.md` §6 at `050087d5b`, which fetched them 2026-12-12 and
+through [`docs/design/exact-behind-fill.md`](../../design/exact-behind-fill.md) §6 as at `050087d5b`, which fetched them 2026-12-12 and
 checked them word for word; not re-fetched here). Words are the [glossary](../../glossary.md)'s.
 
 **What it decides.** Whether to build a client with one downloader for an optimal-quality series and its exact series.
@@ -141,7 +141,7 @@ phone or a radio. The dial's round trips in (c) and a worker's memory in (a) are
 
 ## Sources
 
-Through `claude/exact-behind-fill:docs/design/exact-behind-fill.md` §6 (`050087d5b`), each quoted there word for word:
+Through [`docs/design/exact-behind-fill.md`](../../design/exact-behind-fill.md) §6 (as at `050087d5b`), each quoted there word for word:
 S2, RFC 9002 §7.2; S3, W3C WebTransport Editor's Draft of 4 December 2026, `serverCertificateHashes`; S5,
 draft-ietf-webtrans-http3, as quoted there from an earlier page (not re-fetched); S6, quinn 0.11.11 `src/send_stream.rs`, `set_priority`.
 Chrome Platform Status's WebTransport entry, through `docs/transport/evidence/connection-migration.md` §2 at `524e57ed0`

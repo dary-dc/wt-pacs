@@ -1,7 +1,7 @@
 # What the page shows when something fails
 
 **Question (the coordinating session, 2026-12-25).** Sixteen functions a reader meets when something fails were run
-by no test and no visit (`docs/what-the-tests-reach.md` §Results, *Page*, on `claude/code-not-run-is-tested` at `b32070028`, PR 876).
+by no test and no visit ([`docs/what-the-tests-reach.md`](../../what-the-tests-reach.md) §Results, *Page*, as at `b32070028`, PR 876).
 Does a test now reach each, and does what the page then shows read right to a reader? No new test lever in the product.
 
 ## Method (2026-12-25, measured)

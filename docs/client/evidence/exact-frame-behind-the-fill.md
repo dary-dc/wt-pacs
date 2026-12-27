@@ -1,8 +1,8 @@
 # The exact frame behind the fill: does pausing the fill shorten the lossless press?
 
 Row EXACT-PAUSES-FILL (`claude/work-ledger:docs/queue-measure-2026-12-22.md`), 2026-12-22, from `claude/release-v0` at
-`524e57ed0`. It runs [`docs/design/exact-behind-fill.md`](https://github.com/dary-dc/wt-pacs/blob/050087d5b/docs/design/exact-behind-fill.md)
-§5 (`claude/exact-behind-fill` `050087d5b`, cited *D:line*) as written. Labels: **measured** (this run's rows), **read**
+`524e57ed0`. It runs [`docs/design/exact-behind-fill.md`](../../design/exact-behind-fill.md)
+§5 (as at `050087d5b`, cited *D:line*) as written. Labels: **measured** (this run's rows), **read**
 (code), **derived**, **theory**. The presets the design calls *window* and *read-ahead* are named **nearby** and
 **wider** since 2026-12-16 ([glossary](../../glossary.md)); same presets.
 
