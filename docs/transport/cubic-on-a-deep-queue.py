@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Round-by-round fluid model of the capped cubic-restart with a drain round (cubic-on-a-deep-queue.md §1). Theory."""
+import math
 import random
 
 MTU, G, PROBE_EVERY, PASS, ALARM, FILTER, SECONDS = 1452, 2.0, 2.0, 1.25, 3.0, 10, 30.0
@@ -70,6 +71,89 @@ def run(link, noise=0.0, jitter=0.0, seed=0, fall_at=None, base_step_at=None, ne
     }
 
 
+# The shared queue with the flows' own start (§7): two Cubics' windows in one tail-drop FIFO, a drop at overflow
+# landing on a flow with its share of the in-flight; `rule` is cubic, built (§1), A (no cap until a read passes),
+# B (the drain sized from the last round's rate) or AB.
+class Cubic:
+    def __init__(self):
+        self.w, self.ssthresh, self.wmax, self.k, self.epoch, self.last_cut = 10 * MTU, math.inf, 0.0, 0.0, 0.0, -1.0
+
+    def grow(self, acked, now):
+        if self.w < self.ssthresh:
+            self.w += acked
+            return
+        target = 0.4 * MTU * (now - self.epoch - self.k) ** 3 + self.wmax
+        self.w += max(target - self.w, MTU / 100) * acked / self.w
+
+    def cut(self, now, rtt):
+        if now - self.last_cut < rtt:
+            return
+        self.wmax, self.last_cut, self.epoch = self.w, now, now
+        self.w = self.ssthresh = max(0.7 * self.w, 2 * MTU)
+        self.k = (self.wmax * 0.3 / (0.4 * MTU)) ** (1 / 3)
+
+
+def shared(rule, seed=0, rate_bps=5e6, base=0.056, buf_s=0.96, g=2.0, seconds=30.0, dt=0.001):
+    rnd = random.Random(seed)
+    c, buf = rate_bps / 8, rate_bps / 8 * buf_s
+    ours, theirs = Cubic(), Cubic()
+    mode = "free" if rule == "cubic" else ("pending" if "A" in rule else "hold")
+    samples, least, last_sample = [], base, None
+    round_start, round_len, round_bytes, round_least = 0.0, base, 0.0, math.inf
+    since, phase, let_go, t, got, total = 0.0, 0, None, 0.0, 0.0, 0.0
+    while t < seconds:
+        top = max(samples[-FILTER:]) if samples else None
+        size = last_sample if ("B" in rule and phase == 1) else top
+        if mode == "free" or top is None or (mode == "pending" and not phase):
+            w0 = ours.w
+        elif phase:
+            w0 = min(ours.w, max(size * least, 4 * MTU))
+        else:
+            w0 = min(ours.w, max(g * top * least, 4 * MTU))
+        capped = w0 < ours.w
+        inflight = w0 + theirs.w
+        q = min(max(0.0, inflight - c * base), buf)
+        rtt = base + q / c
+        if inflight - c * base > buf:
+            if rnd.random() < w0 / inflight:
+                ours.cut(t, rtt)
+            else:
+                theirs.cut(t, rtt)
+        share0 = w0 / inflight if q > 0 else None
+        d0 = c * dt * share0 if share0 is not None else w0 / rtt * dt
+        d1 = c * dt * (1 - share0) if share0 is not None else theirs.w / rtt * dt
+        theirs.grow(d1, t)
+        if not capped:
+            ours.grow(d0, t)
+        least, round_least = min(least, rtt), min(round_least, rtt)
+        round_bytes += d0
+        if t >= 2.0:
+            got, total = got + d0, total + d0 + d1
+        t += dt
+        if t - round_start < round_len:
+            continue
+        sample = round_bytes / (t - round_start)
+        samples.append(sample)
+        last_sample = sample
+        read = round_least
+        round_start, round_len, round_bytes, round_least = t, rtt, 0.0, math.inf
+        if mode == "free":
+            continue
+        if phase == 0:
+            since += round_len
+            if since >= PROBE_EVERY or rtt > (g + 1) * least:
+                phase, since = 1, 0.0
+        elif phase == 1:
+            phase = 2
+        elif read <= PASS * least:
+            phase, mode = 0, "hold"
+        elif phase == 2:
+            phase, samples = 3, [sample]
+        else:
+            mode, phase, let_go = "free", 0, t
+    return {"share %": round(100 * got / total, 1), "let go at s": let_go and round(let_go, 2)}
+
+
 if __name__ == "__main__":
     print("own queue, whole 30 s fill, from the cap's steady state:")
     for link in LINKS:
@@ -83,3 +167,8 @@ if __name__ == "__main__":
         for held in (buf, 1.5 * LINKS[link][1]):
             print(f"{link}, a Cubic neighbour holding {held * 1000:.0f} ms of queue from 0 s:",
                   [run(link, 0.05, 0.005, s, neighbour=held) for s in range(3)])
+    print("a Cubic neighbour from the same start, 5 Mbit/s, 56 ms, 500 · 20 packets (share of the line after 2 s, let-go):")
+    for rule in ("cubic", "built", "A", "B", "AB"):
+        for buf_s in (0.96, 20 * MTU * 8 / 5e6):
+            rows = [shared(rule, seed, buf_s=buf_s) for seed in range(6)]
+            print(f"  {rule}, {buf_s * 1000:.0f} ms:", [r["share %"] for r in rows], [r["let go at s"] for r in rows])
