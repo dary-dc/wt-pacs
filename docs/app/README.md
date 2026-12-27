@@ -113,8 +113,9 @@ and its source.
   §Results; *corrected 2026-12-27*: said every link tried waits on the page's main thread, but the WebRTC channel
   passes it).
 * **Downsides, in full** ([`route-a-downsides.md`](evidence/route-a-downsides.md), read, not run): the page's process
-  ended alone on both systems, the app told after; on iOS the increased-memory entitlement raises the app's limit, not
-  the page's process's (*derived* from WebKit's source); a WebView update kills the app (*source*); none by itself
+  ended alone on both systems, the app told after; on an iPhone WebKit ends it at 2 GB (*read*, WebKit's source;
+  *corrected 2026-12-27*: said a Linux-only threshold above the phone's RAM), and the increased-memory entitlement
+  raises the app's limit, not the page's process's (*derived* from WebKit's source); a WebView update kills the app (*source*); none by itself
   favours C.
 * **Packed in a toolkit**: §The shells of A, below.
 

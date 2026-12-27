@@ -34,17 +34,26 @@ would argue for C on that system. None found here does by itself (§The table); 
 * **iOS** (*source*, S10): "Web views use a separate process to render and manage web content. WebKit calls this
   method when the process for the specified web view terminates for any reason." The public method carries no reason.
   WebKit's private delegate does, `_webView:webContentProcessDidTerminateWithReason:` with
-  `_WKProcessTerminationReasonExceededMemoryLimit`, `…ExceededCPULimit`, `…RequestedByClient`, `…Crash` (*read*, S20;
-  private, not for a store app: *our reading*). WebKit's own reasons are wider: `ExceededMemoryLimit`,
+  `_WKProcessTerminationReasonExceededMemoryLimit`, `…ExceededCPULimit`, `…RequestedByClient`, `…Crash`,
+  `…ExceededSharedProcessCrashLimit` (iOS 18.2) (*read*, S20; private, not for a store app: *our reading*). WebKit's own reasons are wider: `ExceededMemoryLimit`,
   `ExceededCPULimit`, `IdleExit`, `Unresponsive`, `Crash`, `ExceededProcessCountLimit` and more
   (`Shared/ProcessTerminationReason.h:33-49`, *read*).
-* **The iOS limit, for the web content process.** WebKit kills its own process above a threshold that on a 64-bit
-  device is `ramSize() > 16 * GB ? 15 * GB : 7 * GB` plus `tabCount * GB` when active, and `3 * GB + tabCount * GB`
-  capped at `ramSize() * 0.9` when inactive (`WTF/wtf/MemoryPressureHandler.cpp:111-130`, *read*), logging "Unable to
-  shrink memory footprint of process … Killed" (`:200`). On a phone of 4–8 GB those are near or above the whole RAM, so
-  what ends the process first is jetsam (*derived*). Jetsam's per-process figure for web content: WebKit reads it only
-  as clamped ("availableMemory is clamped to the jetsam limit", *RR* §5, 2b); Apple states none (**not found**, as in
-  *RR* §5).
+* **The iOS limit, for the web content process** (*corrected 2026-12-27*). Said: WebKit kills its process above
+  `ramSize() > 16 * GB ? 15 * GB : 7 * GB` plus a GB a tab (`WTF/wtf/MemoryPressureHandler.cpp:111-130`), above a
+  phone's RAM, so jetsam ends it first, and no figure is stated. Refuted by WebKit's build flags: that code runs only
+  under `ENABLE(PERIODIC_MEMORY_MONITOR)` (`WebProcess/WebProcess.cpp:576`), off by default
+  (`WTF/wtf/PlatformEnable.h:513-514`) and set on only by the Linux ports, so those thresholds are not the iPhone's
+  (*read*). What runs on iOS is the UI process's `MemoryFootprintMonitor` (`ENABLE_UIPROCESS_PERIODIC_MEMORY_MONITOR 1`,
+  `WTF/wtf/PlatformEnableCocoa.h:1017-1018`): it polls every `30_s` and on an iPhone sets one limit,
+  `configurationWithLimit(2 * GB)`, for a foreground and a background page alike, with the comment "On iOS, the jetsam
+  limit can be 1.5GB (soft), 2GB (hard), or global Mach task limit based on device. Default to 2GB here to be safe."
+  (`UIProcess/MemoryFootprintMonitor.cpp:53-73`, *read*). iPads, and a process that reports more than 3 GB available,
+  move to the task limit `kern.max_task_pmem` (`:76-93`; `UIProcess/Cocoa/WebProcessProxyCocoa.mm:163-169`). Over the
+  limit, WebKit ends the process as `ExceededMemoryLimit` (`UIProcess/WebProcessProxy.cpp:2918-2929`) and the app sees
+  `webViewWebContentProcessDidTerminate` (*read*). **So**: on an iPhone the page's process is ended at 2 GB by WebKit,
+  and the comment puts jetsam's own at 1.5 GB soft, 2 GB hard (a comment in WebKit's source, not Apple's documentation,
+  which still states none); between two polls a spike meets jetsam first (*derived*). Which iOS release ships this
+  monitor is **not read**.
 * **Does the increased-memory entitlement reach the page's process?** The entitlement tells "the system that some of
   your app’s core features may perform better by exceeding the default app memory limit" (*source*, S11): it is the
   app's. The web content process is WebKit's own signed binary (`com.apple.WebKit.WebContent`), and WebKit's
@@ -143,7 +152,10 @@ the screen, the network on its own threads; no crossing.
 **How often.** Each frame through the scheme (*derived*); the delay's size **not measured**.
 
 **The first version.** The loopback WebSocket (*PK* §1), which crosses no app main thread (*derived*); the scheme is the
-fallback behind `TransportSession` (*PK* §5). **Open:** whether WebKit lets a page on the app's scheme open
+fallback behind `TransportSession` (*PK* §5). The loopback has its own costs, read before: ports other apps on the
+phone can dial, the relay's and on Android the page server's (*PK* §1, *Ports other apps can dial*), and on Android
+the cleartext leave for loopback (`android:usesCleartextTraffic="true"`,
+`lab/viewer-shell/android/app/src/main/AndroidManifest.xml:7`; [`shell-capacitor.md`](shell-capacitor.md)). **Open:** whether WebKit lets a page on the app's scheme open
 `ws://127.0.0.1` on a phone is **not documented** (*FT* [w21b]); the simulator trial is in §Results of the README.
 
 ## 5. Shared memory on Android: an alpha library, an allowlist, contents untrusted
@@ -194,8 +206,16 @@ fallback behind `TransportSession` (*PK* §5). **Open:** whether WebKit lets a p
 Measured on one emulator and read in full in *RR* §1, §4 and §5, not repeated: the app with the page kept used about
 1.98× the memory at peak and 1.73× the processor of an app with no page (*measured*, an emulator, the network on the
 test computer); on iOS nothing measured. What this page adds: on iOS the page's share sits in the one process whose
-limit neither the app's call measures nor the entitlement raises (item 1, *derived*). **Open:** both systems on a
+limit neither the app's call measures nor the entitlement raises, and which WebKit ends at 2 GB on an iPhone (item 1,
+*read*, *derived*). **Open:** both systems on a
 phone (*RR* §7's predictions).
+
+**The page's disk, iOS** (*source*, S27): "Starting in Safari 17.0, and in WebKit apps for iOS 17, iPadOS 17 and macOS
+Sonoma: For a browser app, the origin quota is up to 60% of the total disk space. For other apps, the origin quota is up
+to 15% of the total disk space." The page's series cache (`client/transport/cache.js`) lives in the web view's store, so
+in route A on an iPhone it has up to 15 % of the disk against Safari's 60 % (*derived*; the quota table is
+[`../../client/evidence/cache-in-opfs.md`](../../client/evidence/cache-in-opfs.md)). A native app keeps its own files
+under no origin quota.
 
 ## 8. Apple's review rules on an app that is mostly a web view
 
@@ -219,6 +239,15 @@ without permission from the website owner", and the site is ours (*RC* §5, R3).
   Play's review: "Certain apps may be subject to extended reviews, which may result in review times of up to 7 days or
   longer in exceptional cases" (*source*, S23). Apple's phased release "will release your app's update gradually over
   7 days" to "users with automatic updates" (*source*, S24).
+* **16 KB pages for our native library** (*source*, S25): "all apps targeting Android 15 (API level 35) and higher must
+  support 16 KB memory page sizes on 64-bit devices on Google Play. Starting February 1, 2027, if your app updates
+  don't support 16 KB memory page sizes, you won't be able to release these updates."; "NDK version r28 and higher
+  compile 16 KB-aligned by default."; for r27 or lower, "-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384".
+  Most of the lab's Android builds pin NDK `27.1.12297006` (`.github/workflows/app-client-cost.yml:61` and others;
+  `shell-capacitor.yml` and `flutter-app.yml` pin r28) and no file in `lab/`, `client/` or `.github/` sets
+  `max-page-size` (*read*, grep). Whether rustc's Android target aligns to 16 KB without the flag is **not read**;
+  `readelf -lW` on the built `.so` decides it. Play's target level moves yearly too: "Starting August 31, 2026: New apps
+  and app updates must target Android 16 (API level 36) or higher to be submitted to Google Play" (*source*, S26).
 * **Old apps against a new server** (*derived*): a reader keeps the app version they installed; no source read forces an
   update. The server then answers the oldest app still in use, where today it answers one page it serves itself.
 * **Others.** A native app has all of these and more (its own screens, decoder and painter). A page in the browser has
@@ -243,22 +272,25 @@ without permission from the website owner", and the site is ours (*RC* §5, R3).
 
 | item | the browser's page has it | a native app has it | our answer (first version) | untested |
 | --- | --- | --- | --- | --- |
-| 1 page's process ended | yes, the browser reloads | no | reload (iOS) or a new web view (Android), *PK* §8 | the recovery (ROUTE-A-PROCESS-GONE); how often; iOS's limit |
+| 1 page's process ended | yes, the browser reloads | no | reload (iOS) or a new web view (Android), *PK* §8 | the recovery (ROUTE-A-PROCESS-GONE); how often; which iOS ships WebKit's 2 GB limit |
 | 2 app's process ended | yes (the browser is an app) | yes | a cold start; no place saved | whether the place should survive |
 | 3 suspended, frozen | the same session lost | the same | *PK* §8's re-bind and re-dial | everything on a phone |
 | 4 two main threads (iOS) | one, the page's | none crossed | the loopback, no app main thread | loopback from the app's scheme on a phone; the scheme's delay |
+| 4′ the loopback's own costs | no | no | *PK* §1's fixed port and bind check; cleartext to loopback only (Android) | another app on the port |
 | 5 shared memory | no | in-process, no terms | not used | — (an owner choice) |
 | 6 web view updates | yes, with the browser | no (OS libraries only) | the page runs on every engine; a kill is item 2 | none owed |
 | 7 two processes' memory | one page among tabs | one process | none | both systems on a phone |
+| 7′ the page's disk (iOS) | 60 % of the disk | its own files, no origin quota | none | — |
 | 8 Apple's 4.2 | no review | met plainly | the network's choice and noticing | a reviewer's reading |
 | 9 upkeep | none | more | one page, no `client/` change | the version rule with the server |
+| 9′ 16 KB pages (Android) | no | yes | none yet | `readelf -lW` on the built `.so` |
 | 10 against the browser | — | the same | the page kept servable | — |
 
 ## Fixtures and limits
 
 Pages and source only: Android's developer pages and Chromium's WebView document (S1–S9), Apple's documentation
 through its data pages (S10–S19, S22–S24), WebKit at `283b9ea4d`. Not read: Android's crash and ANR rules beyond S5,
-deep links, Play's update rules, iOS's per-device limits (none found before either). Nothing here is a phone's
+deep links, Play's update rules; iOS's per-device jetsam limits beyond WebKit's comment (none found before either). Nothing here is a phone's
 behaviour; how often each item happens is not known for any.
 
 ## Sources (fetched 2026-12-27 UTC, verbatim where quoted)
@@ -285,12 +317,17 @@ behaviour; how often each item happens is not known for any.
 * S19 `developer.apple.com/documentation/safari-release-notes/safari-26_1-release-notes`.
 * S20 WebKit `283b9ea4d`: `Source/WebKit/UIProcess/API/Cocoa/WKNavigationDelegatePrivate.h:43-48,101`,
   `Source/WebKit/Shared/ProcessTerminationReason.h`, `Source/WTF/wtf/MemoryPressureHandler.cpp`,
-  `Source/WebKit/WebProcess/WebProcess.cpp:582-590`, `Source/WebKit/Scripts/process-entitlements.sh`,
-  `Source/WebKit/UIProcess/API/Cocoa/WKURLSchemeTask.mm`.
+  `Source/WebKit/WebProcess/WebProcess.cpp:576-595`, `Source/WebKit/Scripts/process-entitlements.sh`,
+  `Source/WebKit/UIProcess/API/Cocoa/WKURLSchemeTask.mm`, `Source/WTF/wtf/PlatformEnable.h`,
+  `Source/WTF/wtf/PlatformEnableCocoa.h`, `Source/WebKit/UIProcess/MemoryFootprintMonitor.cpp`,
+  `Source/WebKit/UIProcess/Cocoa/WebProcessProxyCocoa.mm`, `Source/WebKit/UIProcess/WebProcessProxy.cpp`.
 * S21 `webkit.org/blog/18178/webkit-features-for-safari-26-6/`.
 * S22 `developer.apple.com/app-store/review/guidelines/` (4.2, 4.2.2).
 * S23 `support.google.com/googleplay/android-developer/answer/9859751`.
 * S24 `developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/`.
+* S25 `developer.android.com/guide/practices/page-sizes`.
+* S26 `support.google.com/googleplay/android-developer/answer/11926878`.
+* S27 `webkit.org/blog/14403/updates-to-storage-policy/`.
 
 ## For the owner, in plain words
 
@@ -298,13 +335,16 @@ Route A puts our page inside the phone's own web view and lets our Rust hold the
 that the page lives in a second process the phone can end by itself. On both phones the app is told only afterwards,
 and it must rebuild the page or, on Android, the app dies with it; today's lab apps only write it in a log, and the
 row after this one builds and forces the recovery. On the iPhone that second process is where the pictures and
-decoders sit, and the extra-memory permission an app can ask for raises the app's limit, not that process's, by
-WebKit's own files (Apple does not say it). On Android, an update of the web view from the Play Store ends any app
+decoders sit; WebKit's own code ends it at 2 GB on an iPhone (corrected: we first read a limit that runs only on
+Linux), and the extra-memory permission an app can ask for raises the app's limit, not that process's, by WebKit's own
+files (Apple does not say either). On Android, an update of the web view from the Play Store ends any app
 using it, ours included, by Google's own page; it is then a fresh start, as after any other kill. On the iPhone, the
 app's custom address for the page passes every piece through the app's main thread and waits there, so the first
 version uses the local socket, which does not. The shared memory Android offers is an early ("alpha") library whose own
 page tells us to treat its contents as untrusted and to allow it only for origins we trust; the first version does
-not use it. The rest is what any app pays: the phone may kill or freeze it, stores review and sign it, and the
+not use it. Two smaller ones: on the iPhone the page's store gets up to 15 % of the disk in an app against 60 % in
+Safari, and from February 2027 Google Play refuses updates whose native library is not built for 16 KB pages, which a
+check on the built library decides. The rest is what any app pays: the phone may kill or freeze it, stores review and sign it, and the
 connection's security fixes become ours to ship rather than Chrome's or Safari's. Against the browser, the reader must
 install it and gets our updates later. None of these is a reason by itself to drop A for a fully native app; how often
 any of them happens on a phone is not known.
