@@ -69,3 +69,50 @@ the reset bytes in `native.reset` show whether the device would.
 `dbts_a1` as `scripts/demo-series.sh` makes it; `series-server --raw-quic` and `lab/loopback-relay` on the runner;
 GitHub's `ubuntu-24.04`, `android-36` `google_apis` x86_64 emulator (Pixel 6 profile, 4 GiB), the Chromium snapshot's
 WebView (the stock one offers no shared memory). Behaviour and mapped bytes only: no time, and no phone's memory limit.
+
+## Results (2026-12-27, *measured*, run 52172501933 at `e70a239eae`)
+
+Raw rows: [`ring-per-process/52172501933/`](ring-per-process/52172501933/) (`rings.jsonl` a row per death,
+`maps-carrier.txt` every `carrier` mapping read, `gone.jsonl` the recovery). Device: `android-36` `google_apis` x86_64,
+WebView `com.android.webview` 162.0.8232.0 (the snapshot). Every death proved: the renderers' ids change, the shell's
+`render process gone` event; the app's process id is the same through each arm's three deaths.
+
+| arm (order) | after death 1 | after death 2 | after death 3 | bytes the reset dropped, by life |
+| --- | --- | --- | --- | --- |
+| branch (1, 2, 6) | 1 mapping, 16 MiB | 1, 16 MiB | 1, 16 MiB | 0, then 4 143 267 / 3 779 916 / 5 051 775 at the fill's death, then 0, 0 |
+| parent (3, 4, 5) | 2 mappings, 32 MiB | 3, 48 MiB | 4, 64 MiB | — (`ringsNeverFreed` 2, 3, 4) |
+
+* On the branch the one mapping keeps its address through the three deaths (`maps-carrier.txt`): the same ring, posted
+  to each new view and accepted; the WebView maps it no second time in the app's process. Each parent death adds one.
+* The reset is needed on this fixture: the page that died in its fill held 3.8 to 5.1 MB of places told but unread.
+  Without it those places would stay held for the next life (the Rust mutant below). The pages killed at rest held none.
+* The app's TOTAL PSS (`dumpsys meminfo`, the same rows) after the third death: 142 to 145 MB on the branch, 158 to
+  159 MB on the parent. PSS counts only the pages touched, so it is not the 16 MiB a ring maps.
+* Recovery, `gone.sh`'s shared arm on the branch (3 rounds, `gone.jsonl`): fill, rest and app back 9 of 9 at the slice
+  kept (1, 18, 18), the memory signal ending nothing, the same as the parent's rows in
+  [route-a-process-gone.md](route-a-process-gone.md) §Results. Its step times are not compared: another run.
+* Not exercised on the device: no reset was refused (no `the ring still held` event) and no give-back came from an ended
+  life (no `dropped` event). Those two paths are shown by the Rust tests and the code alone.
+
+**Mutants** (`cargo test -p viewer-shell-carrier`, this container): each new test fails on its mutant and passes
+without it, 21 of 21.
+
+* `Places` not reset in `Ring::reset`: `a_reset_ring_takes_its_whole_size_again` fails ("the dead life's place was
+  still held", the whole-ring envelope waits 1 s).
+* the session check removed: `a_ring_a_session_holds_is_not_reset` fails (a reset while a clone is held).
+* the journal not reset: `a_reset_empties_the_journal` fails (`WRITTEN` still 1).
+
+## Verdict, with its scope
+
+One ring per process holds on the Android emulator: the shared memory the app maps stays at one 16 MiB ring through
+three page deaths, where the parent's build adds one per death, and the reader comes back as before. Scope: one
+emulator, one WebView build, the shared link without its journal (the journal's reset is shown by the Rust test only),
+behaviour and mapped bytes, no phone. Not shown: how a real phone's memory limit treats either build.
+
+## For the owner, in plain words
+
+On Android, when the page inside the app crashed and came back, the app used to set aside a fresh 16 MB block of shared
+memory for the new page and never release the old one, so three crashes cost 64 MB. Now the app keeps one block for
+its whole life and hands it to each new page after clearing what the dead page had left in it. On the emulator the
+memory stayed at one block through three crashes, and the viewer came back to the right slice every time. The clearing
+matters: the page that died mid-load had left about 4 MB marked as still in use.
