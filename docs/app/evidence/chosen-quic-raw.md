@@ -147,14 +147,16 @@ at its visits), 51996103093 (`0bf8dd51a`, iOS), 52000444565 (`374d013ae`, both, 
 What the server saw in the change (the rerun, `saw.py` on the runner's loopback): datagrams from one source port before
 the runner turned Wi-Fi off (6 413, none after) and from a second only after it (1 572, none before); the session ended
 `closed by peer: done`. Run 52000444565's capture lost its marker (above) but shows the same two sources. `mutants.sh`:
-one frame's digest altered, and one leaf hash altered, each made the verdict fail (exit 1), in every run.
+one frame's digest altered, and one leaf hash altered, each made the verdict fail (exit 1), in every run. On iOS the same two mutants also failed the verdict, but for the frames already missing, not for what they altered
+(`run-*-ios/mutants.txt`): they prove nothing there.
 
-**iOS, Network.framework: the check holds, no frame reaches the app** (runs 51996103093 and 52003489333, each 3 rounds):
+**iOS, `NWConnectionGroup`: the check holds, no frame reaches the app** (runs 51996103093, 52000444565 and 52003489333,
+3 rounds each, and run 51992028755's one round before it was cancelled: 20 fill and asks visits, 10 wrong-cert):
 
 | Arm | Seen |
 | --- | --- |
 | fill, asks | the handshake opens under `wt-pacs/1` and the verify block sees the product's leaf (its hash the pin) in every visit but run 51996103093's first, whose handshake had not ended within the 10 s it then waited (30 s since); 0 of 56 frames: the asks ride stream 4 and the server waits on stream 0 until QUIC's 30 s idle end |
-| wrong-cert | refused in all 6: the group never becomes ready; the server: "error 46" (`certificate_unknown`) |
+| wrong-cert | refused in all 10: the group never becomes ready; the server: "error 46" (`certificate_unknown`) |
 
 The probes, one visit each in two runs, alike in both: **`probe-plain`** gets stream 0, and the server reads its fill and
 sends (each time 14 reads begun; 11 769 to 13 526 datagrams sent, with `probe-plain-then-group`'s plain connection), but an `NWConnection` alone offers no handler for the server's
