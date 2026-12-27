@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 02:47 UTC
-heartbeat: 2026-12-27 02:53 UTC
+heartbeat: 2026-12-27 02:54 UTC
 by: EPPeMRos
 outputs: claude/react-native-runs-the-page-review 571a165a1 (CI run 52046951968)
 
@@ -21,6 +21,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-27 02:54 UTC: 02:54 UTC: findings so far (not pushed as a file yet): B1 C1 blind to bundle-time changes + wasm-glue.js stand-in unlisted; B2 §1, The answer and docs/app/README.md's row not corrected to the measured result; minors: Fixtures and limits stale, launch 2's netstats cumulative, C2 mutant's change unlabelled, client/native from the base branch not the release. Merge onto app-docs-gather clean, line docs and comment budget ok. Waiting on run 52046951968.
 2026-12-27 02:53 UTC: 02:53 UTC: C1 rerun here (holds; its mutant fails) and a mutant of my own: a bundle-time rewrite of controller.js in transformer.js passes C1 (B1 candidate, with wasm-glue.js's unlisted stand-in). Review branch claude/react-native-runs-the-page-review 571a165a1: the trial's workflow copied, its built app read for a web view; run 52046951968 going. Next: wait (gh api repos/dary-dc/wt-pacs/actions/runs/52046951968), read out/webview-read.txt and verdicts of both artifacts, then findings.
 2026-12-27 02:50 UTC: 02:50 UTC: read lib.rs, HybridCore.cpp, view-scope.js, painter.js, App.js, metro/transformer, unchanged.sh, verdict.mjs; protocol 70e6fffa2 before the counted run; verdicts recomputed from committed rows equal (52020444626, 52024681096; only done.json absent in the latter); found: wasm-glue.js swapped but not in the list. Next: npm ci + C1 mutants locally (/tmp/claude-0/rn worktree at 4fcf98491); review branch claude/react-native-runs-the-page-review for a CI rerun that reads dex/Mach-O for web view.
 2026-12-27 02:47 UTC: claimed. Next: the brief.
