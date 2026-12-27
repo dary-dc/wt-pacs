@@ -21,8 +21,9 @@ BROWSER = ["node client/contract/run.mjs", "bash client/contract/run_browser.sh"
 TS_BUILD = "bash client/transport/ts/build.sh >/dev/null"
 # Stage 2, survivors only: the gate's further steps that reach the mutant's code (page.md §Method).
 SUITES2 = {
-    "envelope": [CARGO + "native-client", "cargo test --quiet -p series-server --features telemetry", BROWSER[3]],
-    "server": [CARGO + "native-client", "cargo test --quiet -p series-server --features telemetry", BROWSER[3]],
+    # run_wire.sh fails here at the base itself (no WASM build): page.md §Method.
+    "envelope": [CARGO + "native-client", "cargo test --quiet -p series-server --features telemetry"],
+    "server": [CARGO + "native-client", "cargo test --quiet -p series-server --features telemetry"],
     "js": BROWSER,
     "ts": [TS_BUILD] + BROWSER,
     "tel": [f"bash {HERE}/js_unit.sh ."] + BROWSER,
@@ -45,7 +46,7 @@ def run(tree, cmd):
 
 def outcome(tree, mut, suites):
     path = Path(tree) / mut["file"]
-    src, times = path.read_text(), path.stat()
+    src = path.read_text()
     if src.count(mut["old"]) != 1:
         return "not-planted", f"old text occurs {src.count(mut['old'])} times", 0
     path.write_text(src.replace(mut["old"], mut["new"]))
@@ -62,9 +63,8 @@ def outcome(tree, mut, suites):
                 return ("killed" if built else "build-error"), cmd + " | " + " / ".join(failed)[:300], spent
         return "survived", "", spent
     finally:
+        # A new time, not its old one: cargo would take a crate put back with its old time for the mutant's build.
         path.write_text(src)
-        # Its old time too: the browser steps refuse a WASM build older than its sources (client/contract/browser_env.sh).
-        os.utime(path, ns=(times.st_atime_ns, times.st_mtime_ns))
         if mut["suite"] == "ts":
             run(tree, TS_BUILD)
         if mut["suite"] == "tel":

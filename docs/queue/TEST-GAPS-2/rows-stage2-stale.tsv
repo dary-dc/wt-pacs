@@ -1,0 +1,4 @@
+id	focus	suite	file	outcome	seconds	by
+S19	reports	server	server/src/transport/reports.rs	survived	76	
+S06	session	server	server/src/transport/server.rs	killed	37	cargo test --quiet -p native-client | transport::tests::a_restarted_server_resets_its_predecessors_session --- FAILED / thread 'transport::tests::a_restarted_server_resets_its_predecessors_session' (11482) panicked at client/native/src/transport.rs:465:9:
+S07	order	server	server/src/transport/planner.rs	survived	59	
