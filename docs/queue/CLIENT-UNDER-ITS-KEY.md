@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 19:54 UTC
-heartbeat: 2026-12-27 20:41 UTC
+heartbeat: 2026-12-27 21:02 UTC
 by: YiURehjM
-outputs: claude/client-under-its-key e585a3bea5, PR 1075
+outputs: claude/client-under-its-key e585a3bea, PR 1075
 
 ## Plan
 
@@ -27,3 +27,19 @@ outputs: claude/client-under-its-key e585a3bea5, PR 1075
 2026-12-27 19:54 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: draft PR 1075 (`claude/client-under-its-key` into `claude/release-v0`). PR 502's build key is written again on today's release, not merged; it replaces the code's heuristic lifetimes and PR 502's serve-time `sub_filter`.
+The scripts name their code relative to themselves. At the image's build, `client-key.sh` keys `client/` by its bytes and rewrites the pages. At the web container's start, `keep-client.sh` keeps this build and the last on the `client-builds` volume. nginx serves any kept key with `expires max`.
+Tested: `deploy/nginx/client-key.test.mjs`, in the gate, on the viewer under the deploy template with one Chromium profile:
+* After build 2, a returning visit runs build 2 alone. An unchanged client asks for no code.
+* A tab left open over a deploy loads its own build's late code (the strip, dav1d), and still does after a second deploy. The build before the last answers 404.
+* Five mutants fail it, among them today's headers: page 2 runs over modules 1.
+Late loads are listed in the evidence. The chosen answer, keeping the last build, costs the reader no bytes; loading the files at the start would add 98–337 KB to a cold open.
+Measured (`lab/page-open/header-policy.mjs`, 84 opens, interleaved, 40 and 80 ms, HTTP/1.1, this container):
+* A warm open with the key is the same as today's: 3 requests, no code, 132 / 214 ms to the first picture.
+* A cold open sends 1.01× today's bytes.
+* The first open after a deploy fetches the whole client, 206 KB (about 25× the bytes a one-module deploy needs) and 2.9 round trips more.
+* A `no-cache` warm open waits 5.8 round trips more.
+`docs/client/evidence/stale-client-code.md` §2026-12-27.
+Local gate stops at prerequisites (no WASM client build here); CI green on e585a3bea (gate, deploy; the new test passed there; one hosted-check fix). Not run: HTTP/2.
+For the owner: after a deploy, a returning reader used to be able to run the new page with old code cached from before. A reader now always runs exactly the deployed build. A reader who comes back without a deploy downloads no code. The first visit after each deploy downloads the client again (about 0.2 MB), as a first-time visitor does. A tab left open over a deploy keeps working on its own version. The server keeps the previous version for it; a tab left open over two deploys still breaks.
