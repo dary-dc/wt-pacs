@@ -1,5 +1,5 @@
 import { Component } from 'valdi_core/src/Component';
-import { want } from 'planner/src/Planner';
+import { keep, want } from 'planner/src/Planner';
 import { FrameStore } from './store';
 
 const SLICES = 32;
@@ -36,6 +36,11 @@ export class App extends Component<AppViewModel, AppComponentContext> {
       this.line = `failed: ${e}`;
     }
     console.log(`valdi-trial: ${this.line}`);
+    try {
+      keep(this.line);
+    } catch (e) {
+      console.log(`valdi-trial: not kept: ${e}`);
+    }
   }
 
   onRender(): void {

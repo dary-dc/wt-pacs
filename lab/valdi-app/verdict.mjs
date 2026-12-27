@@ -114,7 +114,8 @@ say("renderer", { renderer: renderer?.renderer, format: renderer?.format });
 
 // The screen after Add: the painter's rectangle against the paint kept for the slice shown, on the latest surface.
 const shot = path.join(out, "4-added.png");
-const last = [...painted].reverse().find((r) => r.detail.kept && r.detail.slice === slices.at(-1));
+const surface = where("attached").length + where("attach failed").length;
+const last = painted.findLast((r) => r.detail.kept?.file === `paint-${surface}-${slices.at(-1)}.rgba`);
 const added = rows.findLastIndex((r) => r.event === "view created");
 const placed = rows.slice(added).find((r) => r.detail?.screenX !== undefined);
 if (fs.existsSync(shot) && last && placed) {

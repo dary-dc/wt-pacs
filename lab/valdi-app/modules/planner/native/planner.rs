@@ -12,6 +12,11 @@ impl PlannerModule for Planner {
         order.sort_by_key(|&i| ((i - shown).abs(), i < shown));
         Ok(Array::from_vec(order.into_iter().map(|i| i as f64).collect()))
     }
+
+    fn keep(&self, line: &str) -> Result<(), String> {
+        let home = std::env::var("HOME").map_err(|e| e.to_string())?;
+        std::fs::write(std::path::Path::new(&home).join("Documents/planner.txt"), line).map_err(|e| e.to_string())
+    }
 }
 
 register_planner!(Planner::default);
