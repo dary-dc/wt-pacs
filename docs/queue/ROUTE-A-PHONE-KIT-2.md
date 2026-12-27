@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 21:29 UTC
-heartbeat: 2026-12-27 23:36 UTC
+heartbeat: 2026-12-27 23:56 UTC
 by: q4ytEMJM
 outputs: claude/route-a-phone-kit-2 b7e656bdb, draft PR 1083
 
 ## Resume
 
+2026-12-27 23:56 UTC: 2026-12-27 23:56 UTC: run 52188828695 in its sitting; next: its rows into the doc's dry-run section, done
 2026-12-27 23:36 UTC: 2026-12-27 23:36 UTC: b7e656bdb: draft PR 1083 into claude/app-docs-gather; dry-run section written from runs 52177998678 and 52182774965; run 52188828695 (86cb8ecf2) running for the wire proof and the browser's presents; next: its rows into the doc, done
 2026-12-27 23:34 UTC: 2026-12-27 23:34 UTC: 86cb8ecf2: run 52182774965 (cfd424fa0) read: 10 of 12 counted visits proved app-side, wt unproved by the relay's appended log (fixed), capture empty (tshark's folder, fixed), presents' layer list format (fixed); debug sitting 4 of 4; rerun 52188828695 86cb8ecf2; next: its rows, results section, draft PR
 2026-12-27 23:24 UTC: 2026-12-27 23:24 UTC: rerun 52182774965 at cfd424fa0 in its sitting since 22:56; next: rows, results section, draft PR
