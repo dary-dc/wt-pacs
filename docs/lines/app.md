@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (what WebF runs, `claude/webf-runs-the-page`; toolkits by what they run, `claude/which-toolkits-run-our-page`; the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (what WebF runs, `claude/webf-runs-the-page`; toolkits by what they run, `claude/which-toolkits-run-our-page`; the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -99,7 +99,7 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **Which toolkits run the page's browser code itself** (2026-12-26): [`../app/evidence/which-toolkits-run-our-page.md`](../app/evidence/which-toolkits-run-our-page.md);
   read; own engines run the planner only (C routes), the rest pack the page; `claude/which-toolkits-run-our-page`, draft PR into
   `claude/app-docs-gather`. WebF read in its source ([`webf-runs-the-page.md`](../app/evidence/webf-runs-the-page.md),
-  `claude/webf-runs-the-page`): screens in part, no Worker, WASM or WebGL, corrected. Owed: a review, the trial.
+  `claude/webf-runs-the-page`): screens in part, no Worker, WASM or WebGL, corrected twice; owed review, trial.
 * **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
 
 ## Owed

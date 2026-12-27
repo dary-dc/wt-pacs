@@ -22,9 +22,11 @@ Labels: **read** (a source line or a licence, quoted), **derived** (from what is
   no `setPointerCapture`; it has no `<input type="range">`; `env(safe-area-inset-*)` and `@starting-style` are parsed
   but not applied (*read*, §2); `URL.canParse`, `replaceChildren` and `insertCell` are absent. The viewer's entry
   module throws a `ReferenceError` at `viewer.js:59`, `View.boot()`, whose `new Worker` (`view/view.js:25`) finds no
-  `Worker`; a dialling link is refused one step earlier, at `:56`, where `URL.canParse` is missing (`dial-link.js:64`)
-  (*derived*). (*Corrected 2026-12-26*: this said the first throw was `crypto.randomUUID()` at `viewer.js:96`; line 59
-  runs first.)
+  `Worker`, whatever the link (*derived*): with no `WebTransport`, `head.js:36-38` sets `dialling` false, so the page
+  waits for the transport file, which names `wt_url`, and `viewer.js:296` gives `dial: null` without calling `dialOf`.
+  (*Corrected 2026-12-26*: this said the first throw was `crypto.randomUUID()` at `viewer.js:96`; line 59 runs first.
+  *Corrected 2026-12-27*: this said a dialling link is refused earlier, at `:56`, on `URL.canParse`; `head.js:38`
+  refutes it, as no link dials without `WebTransport`.)
 * **A Flutter texture can sit in its DOM** as a custom element whose rendering is a Flutter widget (`WidgetElement`,
   *read*). So our Rust painter can draw into a Flutter `Texture` placed among WebF's elements (*theory*: Flutter's
   texture registry, not read here). That is route B's form with a second engine to ship.
@@ -35,8 +37,8 @@ Labels: **read** (a source line or a licence, quoted), **derived** (from what is
   subscribers (*read*, §3). Our repository is MIT; an app shipping WebF is conveyed under GPL-3.0 with its source, or
   under WebF's commercial agreement (*derived*; not legal advice).
 * **Verdict** (*derived*): **runs the screens, and a texture sits in its DOM** — but the screens need porting
-  (pointer events, the range input, the safe-area insets, `URL.canParse`, `replaceChildren`, `crypto`) and everything under them is native. **It ranks
-  below route B in the web view**, where every one of those runs as it is (`features-by-route.md` §1), and adds a
+  (pointer events, the range input, the safe-area insets, `URL.canParse`, `replaceChildren`, `crypto`) and everything
+  under them is native. **It ranks below route B in the web view**, where every one of those runs as it is (`features-by-route.md` §1), and adds a
   second engine and a licence change for what the web view gives free.
 
 ## 1. What was read
@@ -52,7 +54,7 @@ releases", not read.
 **Method for the bridge** (*derived*). QuickJS binds a global or a class by its name as a string, so a name the bridge
 defines is in its binary. Each ask's name was searched as a whole word in `strings -n 3` of `libwebf.so` (arm64) and of
 the iOS `webf_bridge` and `quickjs` binaries. (*Corrected 2026-12-26*: this said 397 capitalised names were listed, by
-no stated rule; the strings that are one capitalised word, `^[A-Z][A-Za-z0-9]+$`, number 2 756 in `libwebf.so`.) **Checked**: names WebF documents are found (`ResizeObserver`,
+no stated rule; the strings that are one capitalised word, `^[A-Z][A-Za-z0-9]+$`, number 2 756 distinct in `libwebf.so`, 3 835 with repeats.) **Checked**: names WebF documents are found (`ResizeObserver`,
 `MessageChannel`, `CanvasRenderingContext2D`, `WebSocket`, `localStorage`, `matchMedia`, `structuredClone`,
 `TextDecoder`, `setTimeout`, `requestAnimationFrame`, `SharedArrayBuffer`); `Promise` and `ArrayBuffer` in QuickJS. An
 absence means no such string in the binary: a name built at run time would escape it, which no other evidence suggests.
@@ -142,7 +144,7 @@ Android emulator and the iOS simulator. Each prediction (*derived*, §2) and wha
 
 | case | predicted | reversed if |
 | --- | --- | --- |
-| the viewer's modules load | with a link that does not dial, `viewer.js` throws `ReferenceError` on `Worker` at line 59; the modules it imports load first | the page opens a study, or the throw is elsewhere |
+| the viewer's modules load | with any link, a dialling one's `port`, `n`, `size`, `bits`, `lossy`, `fp` included, `viewer.js` throws `ReferenceError` on `Worker` at line 59; the modules it imports load first | the page opens a study, the throw is elsewhere, or a dialling link is refused naming the link |
 | `typeof URL.canParse`, `"replaceChildren" in Element.prototype`, `"insertCell" in HTMLTableRowElement.prototype` | `"undefined"`, `false`, `false` | any is present |
 | the study list, `client/viewer/list.html` | not drawn: its load throws on `URL.canParse` | the list's rows show |
 | `typeof Worker`, `typeof WebAssembly`, `typeof OffscreenCanvas`, `typeof WebTransport`, `typeof VideoDecoder` | each `"undefined"` | any is defined |
@@ -163,7 +165,7 @@ no WebTransport, no private files and no `crypto`. Even our screens would need w
 pointer events our gestures use, has no slider input, and ignores the notch's safe-area insets. Our viewer's main
 module would stop when it loads, where it starts its background worker; and three of our screen files, among them the
 study list, call browser functions WebF lacks, so they fail too and only about 960 of our client's lines would run as
-they are (I first said `crypto` and about 1 000 to 1 250 lines: both were wrong). It can place a Flutter view among its elements, so our
+they are (*corrected 2026-12-26*: this said `crypto` and about 1 000 to 1 250 lines). It can place a Flutter view among its elements, so our
 Rust painter could draw there, which is the "native painter under our screens" shape. But a plain web view already
 runs every one of those features as it is, with no second engine, while WebF's free licence is the GPL, which would
 make the app's whole source GPL unless we pay for its commercial terms. So WebF ranks below keeping our page in the
