@@ -66,7 +66,7 @@ with the app (item 2).
 **The first version.** *PK* §8: iOS reloads the page in `webViewWebContentProcessDidTerminate` (~3 Swift lines),
 Android makes a new web view in `onRenderProcessGone` (~8 Kotlin lines) (*theory*, counts). Today's lab shells only log
 it: Android returns `true` and loads nothing, iOS logs "content process terminated" and leaves the view blank
-(`lab/viewer-shell/android/.../MainActivity.kt:251-255`, `lab/viewer-shell/ios/Shell.swift:266`, *read*).
+(`lab/viewer-shell/android/app/src/main/kotlin/net/wtpacs/viewershell/MainActivity.kt:251-255`, `lab/viewer-shell/ios/Shell.swift:266`, *read*).
 **Open:** the recovery, forced on an emulator and a simulator, is row ROUTE-A-PROCESS-GONE (queued).
 
 ## 2. The app's own process ended
