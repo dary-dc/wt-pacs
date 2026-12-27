@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-27 21:12 UTC
-heartbeat: 2026-12-27 21:32 UTC
+heartbeat: 2026-12-27 21:51 UTC
 by: 9CMZrkas
 outputs: claude/safari-paint-three-ways, c5a7ed419, PR 1071
 
@@ -13,3 +13,19 @@ outputs: claude/safari-paint-three-ways, c5a7ed419, PR 1071
 2026-12-27 21:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+B1 and m1 corrected in place (62d90e0a0): §5 P2 now gives the wait (the seventh step 4.03–4.08 s in 12 of 12 macos-15 rounds,
+runs 52155497485 and 52158863764, both bitmap ways; none on macos-26 or in Chrome), §7 and §8 no longer say "never froze", P5 says
+8–14 ms; client design.md's 796 line and bitmap-hand-off.md's owner text carry it. The rows could not split the last step from the
+8th frame, so §10 was pre-registered (62d90e0a0) before the one [diagnose] run 52172914196 (c9be1e156; macos-15 15.8.3, Safari 27.2,
+PR 796's way, 7 and 10 steps, 2 rounds each, the driver's stamps, the page's log, the server's asks; measured, rows c3de1c4ae).
+Result (89bc121c4): the 8th frame, not the last step (in 10 steps the seventh still waits 3.07–4.07 s and steps 8–10 arrive with it).
+Its ask is written at the step; the WebTransport session then ends 3.0 s later with the server still opening that frame's stream:
+transport design.md T9's known macOS 15 stall after 7 frames a session. The 3 s is the viewer's stall guard (stallMs), then the
+frames come over the WebSocket 0.04–1.05 s later. Not the paint, not the harness; no fix row: T9's fix is already the owner's open
+choice. transport design.md's T9 cell gains the reader's figure. Fixtures: GitHub macos-15 runner, virtual GPU, safaridriver,
+loopback, 80 copies of one 16-bit frame; behaviour, times compared within a round only. Container gate stops at prerequisites (no
+wasm-pack); CI gate green on c5a7ed419 (run 52174583837). PR 1071 body updated; line doc 12 287 bytes merged on claude/release-v0.
+For the owner: the 4-second pause on one of the test Macs is not caused by PR 796's way of drawing. On that Mac Safari's fast
+connection stops after the 7th picture of a session, a fault we already knew; the viewer waits 3 s, then fetches over its slower
+connection. Fixing it is the choice already waiting for you on that fault (a fresh connection before 7 pictures, or the slower one).
