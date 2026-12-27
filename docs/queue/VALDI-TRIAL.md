@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-26 18:18 UTC
-heartbeat: 2026-12-27 00:51 UTC
+heartbeat: 2026-12-27 01:29 UTC
 by: Q9A4W4cf
-outputs: claude/valdi-trial, 39addffd2, PR 1040
+outputs: claude/valdi-trial, e6620ed15, PR 1040
 
 ## Plan
 
@@ -37,3 +37,11 @@ If a stage's build does not stand in CI within the row: the result says what sto
 2026-12-26 18:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: claude/valdi-trial, e6620ed15, draft PR 1040 into claude/valdi-our-view (not merged). Evidence: docs/app/evidence/valdi-trial.md (protocol e5a6bd1b4, amended e14b8a8a3 before its first counted run); raw rows under docs/app/evidence/valdi-trial/.
+Both apps build cold in CI from Valdi main 2b02652b8 (Bazel 44-86 min a runner; Cargo 1.5-2.6 min); 1 496 lines of ours beside 10 500 bootstrap lines.
+Last run (52027598062), Android emulator and iOS simulator, behaviour only: 13/13 read-backs exact on each; the slider moves the slice; a touch on the painter reaches our view on the main thread with no JavaScript hop; leave and return drop and remake the surface; the screen equals the kept paint on both.
+A valdi_rust_module call and client/view/store.js run on both, but only after lowering store.js to ES2019: Valdi's minifier refuses #private, ?. and ?? (refutes routes-wide-search.md §7 item 4 for that file).
+valdi_rust_module is not in Valdi 1.0.0, hence main. Android rotation not shown: Valdi gives a class-named view the Application, not the Activity (no product fix: a cost of its Android integration).
+Gate: --quick stops at prerequisites here (WASM client unbuilt); link check (same 3 as base), comment budget, line-doc size, lab tests run by hand; CI's gate did not run.
+For the owner: Valdi does what it promised for our viewer's picture on both phones; its price is a Bazel build of about an hour and our Rust built beside it. No phone time or memory was measured.
