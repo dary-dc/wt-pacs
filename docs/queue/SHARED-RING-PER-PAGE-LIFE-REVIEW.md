@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 21:41 UTC
-heartbeat: 2026-12-27 21:42 UTC
+heartbeat: 2026-12-27 21:43 UTC
 by: fXPuqQiF
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-27 21:43 UTC: rows recomputed (18 of 18 match, flat 16 MiB vs 32/48/64); protocol 21:10:53 before run 21:14:37; next: cargo tests and the 3 mutants in /tmp/wt-rev
 2026-12-27 21:42 UTC: plan pushed; reading the code at 768b60a389; next: Rust tests and mutants in a worktree of the branch, rows recomputed, run vs protocol times
 2026-12-27 21:41 UTC: claimed. Next: the brief.
 
