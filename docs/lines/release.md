@@ -80,18 +80,19 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 
 ## In flight
 
-* **Gather 11** (12-26): `claude/release-gather-11`, draft PR into the release: 905 (the build and deploy simplified), 911, 915,
-  903, 844, 913, 914, 902, 918, 919, 946, each at its reviewed commit; out: 916, 917, 924 (fix reviews not passed). Its blind review next.
+* **Gather 11** (12-26): `claude/release-gather-11`, draft PR: 905, 911, 915, 903, 844, 913, 914, 902, 918, 919, 946 at
+  reviewed commits; out: 916, 917, 924 (fix reviews not passed). Its blind review next.
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
   12-24 (behind nginx a report counts the reader it names); review and host run owed; `BY-HAND.md` keeps them in the
   server: draft PR 818, CI green.
 
 * **The release on an Android emulator** (12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)): one fault,
   Wi-Fi's loss moving the page to the WebSocket; fixed by 759, 766, 746, in the release; 773 out (its read in `stacks_end_to_end.sh`).
-* **Gathers 7, 9, 10** (12-25): in the release (#854, #892, #912; 839 reverted, open).
+* **Gathers 7, 9, 10**: in the release (#854, #892, #912; 839 reverted, open).
 
 * **Gather 12** (12-26, `claude/release-gather-12`, on #975): 921, 930, 932, 917, 890, 927, 958, 922, 898, 973, 969, 924, 985, 988; 979 reverted; out: 986, 987, 959.
 * **Gather 13** (12-26, `claude/release-gather-13`, on #994): 979 back, 992, 991, 986, 987, 917 at their reviewed commits; a re-dial check made load-proof.
+* **Study pages** (12-27, `claude/study-pages-gather`): 524, 794, 876's pages; twelve out, why in its PR.
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
