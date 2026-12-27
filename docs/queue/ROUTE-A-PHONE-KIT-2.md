@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 21:29 UTC
-heartbeat: 2026-12-27 21:45 UTC
+heartbeat: 2026-12-27 22:01 UTC
 by: q4ytEMJM
-outputs: claude/route-a-phone-kit-2 c2fb9f9f4
+outputs: claude/route-a-phone-kit-2 246b55e1f
 
 ## Resume
 
+2026-12-27 22:01 UTC: 2026-12-27 22:01 UTC: 246b55e1f: first dry run 52176177149 built the kit (release not debuggable, profileable; debug debuggable; both ABIs) and stopped at run.sh's mode; dry run 52177998678 at 246b55e1f running; next: read its rows, fix, results section, draft PR
 2026-12-27 21:45 UTC: 2026-12-27 21:45 UTC: c2fb9f9f4: protocol docs/app/evidence/links-on-a-phone.md pushed before any run; kit lab/page-whole/phone; workflow route-a-phone-kit-2 dry run on the emulator started; next: read its run (gh api actions/runs?branch=claude/route-a-phone-kit-2), fix, rows, results section, line doc, draft PR into claude/app-docs-gather
 2026-12-27 21:38 UTC: 2026-12-27 21:38 UTC: 8b1ff0912 on claude/route-a-phone-kit-2 (from route-a-app-shared-memory bdd11dd8e): Lab visits whole/cost, burn arm, external files, sample.sh/collect.py/cdp.py/frames.py; next: page host, build.sh, run.sh, read.py, workflow, protocol page
 2026-12-27 21:29 UTC: claimed. Next: the brief.
