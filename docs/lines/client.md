@@ -26,9 +26,8 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 Outside `claude/release-v0`, for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-25: gathers 7, 9, 10 in (#854, #892, #912); #839 reverted, open.
-12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed), #902 (three pages corrected), #919 (schema 7's `where`).
-12-26, gather 12: #930 (page failures: 2 more), #924 (no type: `online` and a return count as a switch).
-12-26, gather 13: #979 (what is owed never failed by the re-dials, back with its rig fix), #992 (the cache's copy off the picture's wait), #987 (frame buffer reuse: none, the ring closed; theory).
+12-26, gathers 11, 12: #911 (decoder threads lab-only), #903, #930 (page failures: 9 fixed), #902, #919, #924.
+12-26, gather 13: #979 (owed frames not failed by re-dials), #992 (the cache's copy off the picture's wait), #987 (no frame buffer reuse; theory).
 12-26, gather 14: the page's second hunt's fixes, reviewed: two left sessions (#1034), exact decodes failed, crashed or hung (#1032,
   #1037), the restore's two (#1035), the unknown renderer (#1036).
 12-27, gather 15: #1043, #1048, #1051 (a change during a resume's dial; an overtaken dial changes nothing); the viewer cells' switch test (#886).
