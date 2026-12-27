@@ -1,0 +1,123 @@
+== bitmap-0
+com.apple.WebKit.GPU [6182]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [6182]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [6141]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    std::__1::unique_ptr<WebCore::WorkerDedicatedRunLoop::Task, std::__1::default_delete<WebCore::WorkerDedicatedRunLoop::Task>> WTF::MessageQueue<WebCore::WorkerDedicatedRunLoop::Task>::waitForMessageFil
+    bool WTF::Condition::waitUntilUnchecked<WTF::Lock>(WTF::Lock&, WTF::TimeWithDynamicClockType const&)
+    WTF::ParkingLot::parkConditionallyImpl(void const*, WTF::ScopedLambda<bool ()> const&, WTF::ScopedLambda<void ()> const&, WTF::TimeWithDynamicClockType const&)
+    WTF::ThreadCondition::timedWait(WTF::Mutex&, WTF::WallTime)
+    __psynch_cvwait
+    psynch_cvcontinue
+== bitmap-11
+com.apple.WebKit.GPU [19431]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [19431]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [21851]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    std::__1::unique_ptr<WebCore::WorkerDedicatedRunLoop::Task, std::__1::default_delete<WebCore::WorkerDedicatedRunLoop::Task>> WTF::MessageQueue<WebCore::WorkerDedicatedRunLoop::Task>::waitForMessageFil
+    bool WTF::Condition::waitUntilUnchecked<WTF::Lock>(WTF::Lock&, WTF::TimeWithDynamicClockType const&)
+    WTF::ParkingLot::parkConditionallyImpl(void const*, WTF::ScopedLambda<bool ()> const&, WTF::ScopedLambda<void ()> const&, WTF::TimeWithDynamicClockType const&)
+    WTF::ThreadCondition::timedWait(WTF::Mutex&, WTF::WallTime)
+    __psynch_cvwait
+    psynch_cvcontinue
+    psynch_cvcontinue (runnable)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    DYLD-STUB$$os_unfair_lock_unlock (running)
+== transferred-8
+com.apple.WebKit.GPU [6182]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [6182]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [17059]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600] (blocked by semaphore owned by com.apple.WebKit.GPU [6182])
+== transferred-9
+com.apple.WebKit.GPU [17891]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [17891]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [18748]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600] (blocked by semaphore owned by com.apple.WebKit.GPU [17891])
+== worker-bitmap-10
+com.apple.WebKit.GPU [19431]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [19431]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [20101]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    std::__1::unique_ptr<WebCore::WorkerDedicatedRunLoop::Task, std::__1::default_delete<WebCore::WorkerDedicatedRunLoop::Task>> WTF::MessageQueue<WebCore::WorkerDedicatedRunLoop::Task>::waitForMessageFil
+    bool WTF::Condition::waitUntilUnchecked<WTF::Lock>(WTF::Lock&, WTF::TimeWithDynamicClockType const&)
+    WTF::ParkingLot::parkConditionallyImpl(void const*, WTF::ScopedLambda<bool ()> const&, WTF::ScopedLambda<void ()> const&, WTF::TimeWithDynamicClockType const&)
+    WTF::ThreadCondition::timedWait(WTF::Mutex&, WTF::WallTime)
+    __psynch_cvwait
+    psynch_cvcontinue
+    ??? (kernel.release.vmapple + 34328) [0xfffffe0007d88618] (running)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    CFRunLoopGetNextTimerFireDate
+    __CFRunLoopCopyMode
+    _CFRuntimeSetInstanceTypeIDAndIsa
+    _CFRuntimeSetInstanceTypeID (running)
+== worker-bitmap-3
+com.apple.WebKit.GPU [6182]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [6182]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [10384]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    std::__1::unique_ptr<WebCore::WorkerDedicatedRunLoop::Task, std::__1::default_delete<WebCore::WorkerDedicatedRunLoop::Task>> WTF::MessageQueue<WebCore::WorkerDedicatedRunLoop::Task>::waitForMessageFil
+    bool WTF::Condition::waitUntilUnchecked<WTF::Lock>(WTF::Lock&, WTF::TimeWithDynamicClockType const&)
+    WTF::ParkingLot::parkConditionallyImpl(void const*, WTF::ScopedLambda<bool ()> const&, WTF::ScopedLambda<void ()> const&, WTF::TimeWithDynamicClockType const&)
+    WTF::ThreadCondition::timedWait(WTF::Mutex&, WTF::WallTime)
+    __psynch_cvwait
+    psynch_cvcontinue

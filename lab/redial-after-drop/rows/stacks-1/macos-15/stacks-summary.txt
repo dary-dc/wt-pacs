@@ -1,0 +1,173 @@
+== bitmap-0
+com.apple.WebKit.GPU [6470]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [6470]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [6417]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    std::__1::unique_ptr<WebCore::WorkerDedicatedRunLoop::Task, std::__1::default_delete<WebCore::WorkerDedicatedRunLoop::Task>> WTF::MessageQueue<WebCore::WorkerDedicatedRunLoop::Task>::waitForMessageFil
+    bool WTF::Condition::waitUntilUnchecked<WTF::Lock>(WTF::Lock&, WTF::TimeWithDynamicClockType const&)
+    WTF::ParkingLot::parkConditionallyImpl(void const*, WTF::ScopedLambda<bool ()> const&, WTF::ScopedLambda<void ()> const&, WTF::TimeWithDynamicClockType const&)
+    WTF::ThreadCondition::timedWait(WTF::Mutex&, WTF::WallTime)
+    __psynch_cvwait
+    psynch_cvcontinue
+    psynch_cvcontinue (runnable)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    JSC::Heap::acquireAccessSlow()
+    WTF::ParkingLot::parkConditionallyImpl(void const*, WTF::ScopedLambda<bool ()> const&, WTF::ScopedLambda<void ()> const&, WTF::TimeWithDynamicClockType const&)
+    WTF::ThreadCondition::timedWait(WTF::Mutex&, WTF::WallTime)
+    __psynch_cvwait
+    psynch_cvcontinue
+== bitmap-11
+com.apple.WebKit.GPU [21715]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [21715]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [22510]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    std::__1::unique_ptr<WebCore::WorkerDedicatedRunLoop::Task, std::__1::default_delete<WebCore::WorkerDedicatedRunLoop::Task>> WTF::MessageQueue<WebCore::WorkerDedicatedRunLoop::Task>::waitForMessageFil
+    bool WTF::Condition::waitUntilUnchecked<WTF::Lock>(WTF::Lock&, WTF::TimeWithDynamicClockType const&)
+    WTF::ParkingLot::parkConditionallyImpl(void const*, WTF::ScopedLambda<bool ()> const&, WTF::ScopedLambda<void ()> const&, WTF::TimeWithDynamicClockType const&)
+    WTF::ThreadCondition::timedWait(WTF::Mutex&, WTF::WallTime)
+    __psynch_cvwait
+    psynch_cvcontinue
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WTF::Detail::CallableWrapper<WebCore::ThreadTimers::setSharedTimer(WebCore::SharedTimer*)::$_0, void>::call()
+    WebCore::EventLoopTimer::fired()
+    WTF::Detail::CallableWrapper<WebCore::DOMTimer::DOMTimer(WebCore::ScriptExecutionContext&, WTF::Function<void (WebCore::ScriptExecutionContext&)>&&, WTF::Seconds, WebCore::DOMTimer::Type)::$_1, void>:
+    WebCore::DOMTimer::fired()
+    WebCore::ScheduledAction::execute(WebCore::WorkerGlobalScope&)
+    WebCore::ScheduledAction::executeFunctionInContext(JSC::JSGlobalObject*, JSC::JSValue, WebCore::ScriptExecutionContext&)
+    JSC::profiledCall(JSC::JSGlobalObject*, JSC::ProfilingReason, JSC::JSValue, JSC::CallData const&, JSC::JSValue, JSC::ArgList const&, WTF::NakedPtr<JSC::Exception>&)
+    ??? [0x12d0084e8]
+    ??? [0x12d03c044]
+    WebCore::jsBroadcastChannelPrototypeFunction_postMessage(JSC::JSGlobalObject*, JSC::CallFrame*)
+    WebCore::BroadcastChannel::postMessage(JSC::JSGlobalObject&, JSC::JSValue)
+    WebCore::SerializedScriptValue::create(JSC::JSGlobalObject&, JSC::JSValue, WTF::Vector<JSC::Strong<JSC::JSObject, (JSC::ShouldStrongDestructorGrabLock)0>, 0ul, WTF::CrashOnOverflow, 16ul, WTF::FastMal
+    WebCore::CloneSerializer::serialize(JSC::JSValue)
+    JSC::CloneSerializerBase<WebCore::CloneSerializer>::dumpString(WTF::String const&) (running)
+    WebCore::ScheduledAction::executeFunctionInContext(JSC::JSGlobalObject*, JSC::JSValue, WebCore::ScriptExecutionContext&)
+    JSC::JSLockHolder::JSLockHolder(JSC::VM&)
+    JSC::JSLock::didAcquireLock()
+    ??? (kernel.release.vmapple + 19728) [0xfffffe0007d84d10]
+    ??? (kernel.release.vmapple + 1769584) [0xfffffe0007f30070] (running)
+== copied-10
+com.apple.WebKit.GPU [20062]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [20062]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [20529]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::WorkerMessagingProxy::postMessageToWorkerGlobalScope(WebCore::MessageWithMessagePorts&&)::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecut
+    WebCore::EventTarget::dispatchEvent(WebCore::Event&)
+    WebCore::EventTarget::fireEventListeners(WebCore::Event&, WebCore::EventTarget::EventInvokePhase)
+    WebCore::EventTarget::innerInvokeEventListeners(WebCore::Event&, WTF::Vector<WTF::Ref<WebCore::RegisteredEventListener, WTF::RawPtrTraits<WebCore::RegisteredEventListener>, WTF::DefaultRefDerefTraits<
+    WebCore::JSEventListener::handleEvent(WebCore::ScriptExecutionContext&, WebCore::Event&)
+    WebCore::JSExecState::~JSExecState()
+    WebCore::JSExecState::didLeaveScriptContext(JSC::JSGlobalObject*)
+    WebCore::MicrotaskQueue::performMicrotaskCheckpoint(JSC::VM&)
+    JSC::MicrotaskQueue::drainWithoutUseCallOnEachMicrotask(JSC::JSGlobalObject*, JSC::VM&, JSC::TopExceptionScope&)
+    JSC::asyncFunctionGeneratorBodyCall(JSC::JSGlobalObject*, JSC::VM&, JSC::JSAsyncFunctionGenerator*, JSC::JSValue, JSC::JSGenerator::ResumeMode, JSC::MicrotaskCallCache*)
+    ??? [0x12c8084e8]
+    ??? [0x12c808068]
+    ??? [0x12c83c044]
+    WebCore::jsOffscreenCanvasRenderingContext2DPrototypeFunction_drawImage(JSC::JSGlobalObject*, JSC::CallFrame*)
+    WebCore::CanvasRenderingContext2DBase::drawImage(mpark::variant<WTF::Ref<WebCore::HTMLImageElement, WTF::RawPtrTraits<WebCore::HTMLImageElement>, WTF::DefaultRefDerefTraits<WebCore::HTMLImageElement>>
+    WebCore::CanvasRenderingContext2DBase::drawImage(WebCore::CanvasBase&, WebCore::FloatRect const&, WebCore::FloatRect const&)
+    WebCore::CanvasBase::makeRenderingResultsAvailable(WebCore::ShouldApplyPostProcessingToDirtyRect)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600] (blocked by semaphore owned by com.apple.WebKit.GPU [20062])
+== copied-3
+com.apple.WebKit.GPU [6470]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [6470]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [11188]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::WorkerMessagingProxy::postMessageToWorkerGlobalScope(WebCore::MessageWithMessagePorts&&)::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecut
+    WebCore::EventTarget::dispatchEvent(WebCore::Event&)
+    WebCore::EventTarget::fireEventListeners(WebCore::Event&, WebCore::EventTarget::EventInvokePhase)
+    WebCore::EventTarget::innerInvokeEventListeners(WebCore::Event&, WTF::Vector<WTF::Ref<WebCore::RegisteredEventListener, WTF::RawPtrTraits<WebCore::RegisteredEventListener>, WTF::DefaultRefDerefTraits<
+    WebCore::JSEventListener::handleEvent(WebCore::ScriptExecutionContext&, WebCore::Event&)
+    WebCore::JSExecState::~JSExecState()
+    WebCore::JSExecState::didLeaveScriptContext(JSC::JSGlobalObject*)
+    WebCore::MicrotaskQueue::performMicrotaskCheckpoint(JSC::VM&)
+    JSC::MicrotaskQueue::drainWithoutUseCallOnEachMicrotask(JSC::JSGlobalObject*, JSC::VM&, JSC::TopExceptionScope&)
+    JSC::asyncFunctionGeneratorBodyCall(JSC::JSGlobalObject*, JSC::VM&, JSC::JSAsyncFunctionGenerator*, JSC::JSValue, JSC::JSGenerator::ResumeMode, JSC::MicrotaskCallCache*)
+    ??? [0x12c8084e8]
+    ??? [0x12c808068]
+    ??? [0x12c83c044]
+    WebCore::jsOffscreenCanvasRenderingContext2DPrototypeFunction_drawImage(JSC::JSGlobalObject*, JSC::CallFrame*)
+    WebCore::CanvasRenderingContext2DBase::drawImage(mpark::variant<WTF::Ref<WebCore::HTMLImageElement, WTF::RawPtrTraits<WebCore::HTMLImageElement>, WTF::DefaultRefDerefTraits<WebCore::HTMLImageElement>>
+    WebCore::CanvasRenderingContext2DBase::drawImage(WebCore::CanvasBase&, WebCore::FloatRect const&, WebCore::FloatRect const&)
+    WebCore::CanvasBase::makeRenderingResultsAvailable(WebCore::ShouldApplyPostProcessingToDirtyRect)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600] (blocked by semaphore owned by com.apple.WebKit.GPU [6470])
+== transferred-8
+com.apple.WebKit.GPU [11559]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [11559]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [17623]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600] (blocked by semaphore owned by com.apple.WebKit.GPU [11559])
+== transferred-9
+com.apple.WebKit.GPU [18417]  Thread name "RemoteGraphicsContextGL work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.GPU [18417]  Thread name "RemoteRenderingBackend work queue"
+    semaphore_wait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600]
+com.apple.WebKit.WebContent [19411]  Thread name "WebCore: Worker"
+    WTF::Detail::CallableWrapper<WebCore::WorkerThread::createThread()::$_1, void>::call()
+    WebCore::WorkerOrWorkletThread::workerOrWorkletThread()
+    WebCore::WorkerOrWorkletThread::runEventLoop()
+    WebCore::WorkerDedicatedRunLoop::run(WebCore::WorkerOrWorkletGlobalScope*)
+    WebCore::WorkerDedicatedRunLoop::runInMode(WebCore::WorkerOrWorkletGlobalScope*, WebCore::ModePredicate const&)
+    WebCore::WorkerDedicatedRunLoop::Task::performTask(WebCore::WorkerOrWorkletGlobalScope*)
+    WTF::Detail::CallableWrapper<WebCore::OffscreenCanvas::scheduleCommitToPlaceholderCanvas()::$_0, void, WebCore::ScriptExecutionContext&>::call(WebCore::ScriptExecutionContext&)
+    WebCore::WebGLRenderingContextBase::surfaceBufferToImageBuffer(WebCore::CanvasRenderingContext::SurfaceBuffer)
+    WebKit::RemoteImageBufferProxy::flushDrawingContext()
+    semaphore_timedwait_trap
+    ??? (kernel.release.vmapple + 636416) [0xfffffe0007e1b600] (blocked by semaphore owned by com.apple.WebKit.GPU [18417])

@@ -1,5 +1,6 @@
 /**
- * The painter's worker half, and the view worker's paint module: WebGL2 on the page's transferred canvas.
+ * The painter's worker half, and the view worker's paint module: WebGL2 on the page's transferred canvas, or on a canvas
+ * of its own, each paint handed on as a bitmap (docs/client/evidence/safari-paint-three-ways.md §1).
  * Pass 1 windows the frame through the table into an RGBA8 texture at source size; pass 2 draws one quad
  * that samples it bilinearly. client/paint/README.md §How it paints
  */
@@ -51,6 +52,8 @@ void main() {
 let gl = null;
 let lost = null;
 let canvas = null;
+let screen = null;
+let present = null;
 const programs = new Map();
 let source = null;
 let tableTex = null;
@@ -198,6 +201,23 @@ function readback(width, height) {
   return rows;
 }
 
+/** WebKit's engine, Safari's and every iOS browser's: its read of a transferred WebGL canvas holds the worker, bitmap-hand-off.md §1. */
+export const holdsAtRead = (userAgent) => /AppleWebKit/.test(userAgent) && !/Chrome\//.test(userAgent);
+
+/** How a paint reaches the screen: drawn on the transferred canvas, or as a bitmap put there or on the page's: safari-paint-three-ways.md §1. */
+export const WAYS = ["transferred", "worker-bitmap", "page-bitmap"];
+export const wayFor = (userAgent) => (holdsAtRead(userAgent) ? "worker-bitmap" : "transferred");
+
+function show() {
+  present?.(canvas.transferToImageBitmap());
+}
+
+/** The page's half of "page-bitmap": a paint's bitmap on the page's canvas, sized to it first, as a bitmap is stretched to its canvas. */
+export function put(canvas, onScreen, bitmap) {
+  if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) [canvas.width, canvas.height] = [bitmap.width, bitmap.height];
+  onScreen.transferFromImageBitmap(bitmap);
+}
+
 /** Every object the context held is gone after a loss: the next paint makes them again; its limits are read again. */
 function prepare() {
   programs.clear();
@@ -209,9 +229,16 @@ function prepare() {
   largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
 }
 
-/** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return. */
-export function start(offscreen, onLost, onRestored = () => {}) {
-  canvas = offscreen;
+/**
+ * The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return.
+ * `target`: the transferred canvas, or for "page-bitmap" the function each paint's bitmap is given to.
+ */
+export function start(target, onLost, onRestored = () => {}, way = wayFor(navigator.userAgent)) {
+  if (!WAYS.includes(way)) throw new Error(`no way to paint called ${way}`);
+  screen = way === "page-bitmap" ? null : target;
+  canvas = way === "transferred" ? target : new OffscreenCanvas(screen?.width ?? 1, screen?.height ?? 1);
+  const onScreen = way === "worker-bitmap" ? screen.getContext("bitmaprenderer") : null;
+  present = way === "transferred" ? null : way === "page-bitmap" ? target : (bitmap) => onScreen.transferFromImageBitmap(bitmap);
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     lost = "the WebGL2 context was lost";
@@ -243,19 +270,24 @@ export function start(offscreen, onLost, onRestored = () => {}) {
 export async function paint({ frame, same, display, width, height, dpr, read, settle }) {
   if (lost) throw new Error(lost);
   const t0 = performance.now();
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
+  for (const c of screen ? [canvas, screen] : [canvas]) {
+    if (c.width !== width || c.height !== height) {
+      c.width = width;
+      c.height = height;
+    }
   }
   if (!frame) {
     gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    return { ms: performance.now() - t0, uploaded: false, pixels: read ? readback(width, height) : null, drawn: now() };
+    const pixels = read ? readback(width, height) : null;
+    show();
+    return { ms: performance.now() - t0, uploaded: false, pixels, drawn: now() };
   }
   if (frame.width > largest || frame.height > largest) {
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    show();
     throw new Error(`a ${frame.width} × ${frame.height} frame is over this GPU's largest texture, ${largest} pixels a side`);
   }
   const f = format(frame);
@@ -269,6 +301,7 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
   placePass(display, width, height, dpr);
   const pixels = read ? readback(width, height) : null;
   if (!read && settle) await settle(gl);
+  show();
   // `drawn`: ms since the epoch, so a thread that waits for the reply can still time the draw; unsettled, its issue.
   return { ms: performance.now() - t0, uploaded: fresh, pixels, drawn: now() };
 }

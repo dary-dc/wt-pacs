@@ -17,6 +17,19 @@ async function stripShown(ready) {
   return { text: line.title, counts: document.getElementById("counts").textContent, hidden: line.hidden, drawn, height: l.height, clear: l.top >= v.bottom && l.bottom <= b.top };
 }
 
+/** What the page's canvas shows, as a digest of its RGBA rows top-down, or why it cannot be read (a transferred canvas). */
+async function shownOnPage() {
+  const v = document.getElementById("view");
+  try {
+    const c = new OffscreenCanvas(v.width, v.height).getContext("2d");
+    c.drawImage(await createImageBitmap(v), 0, 0);
+    const digest = await crypto.subtle.digest("SHA-256", c.getImageData(0, 0, v.width, v.height).data);
+    return { size: `${v.width}x${v.height}`, sha256: [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("") };
+  } catch (e) {
+    return { error: String(e?.message ?? e) };
+  }
+}
+
 /** `check(phase, args)` runs a phase of client/view/check.js beside the controller; `seen`, the page's own messages, in the worker variant. */
 export async function run({ q, n, check, errors, report, rendererName, toggleCine, current, seen, close }) {
   // Before the protocol asks anything of the downloader.
@@ -38,6 +51,7 @@ export async function run({ q, n, check, errors, report, rendererName, toggleCin
   }
 
   Object.assign(out, await check("readbacks", { n }));
+  out.shown = await shownOnPage();
   if (seen) out.page = seen;
   if (q.get("telemetry") === "1") out.telemetry = await telemetryShown();
   if (q.get("strip") === "1") out.strip = await stripShown(out.asked ?? n);

@@ -1,0 +1,84 @@
+2026-12-23 13:08:46.450 Df Safari[6256:588a] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-23 13:08:47.420 Df Safari[6256:588a] [com.apple.AppKit:AutomaticTermination] -[NSApplication(NSAppssassination) _checkForAutomaticTerminationSupportPossiblyEnablingIt]_block_invoke Enabling automatic termination support.
+2026-12-23 13:08:47.449 Df Safari[6256:588a] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) Restoring windows
+2026-12-23 13:08:47.450 Df Safari[6256:588a] [com.apple.AppKit:AutomaticTermination] void _NSEnableAutomaticTerminationAndLog(NSString *) Restoring windows
+2026-12-23 13:08:47.508 Df Safari[6256:588a] [com.apple.AppKit:AutomaticTermination] void _updateToReflectAutomaticTerminationState(void) Setting _kLSApplicationWouldBeTerminatedByTALKey=0
+2026-12-23 13:08:47.523 Df Safari[6256:5963] [com.apple.CFNetwork:Default] Task <2A333C5C-278B-4354-9863-93F72A66C58D>.<1> resuming, timeouts(31536000.0, 604800.0) qos(0x15) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:08:49.565 Df com.apple.WebKit.WebContent[6281:594b] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-23 13:08:52.524 Df Safari[6256:588a] [com.apple.AppKit:AutomaticTermination] void _NSEnableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-23 13:08:52.656 Df Safari[6256:596b] [com.apple.Safari:AuthenticationSession] Timed out connecting to server. Clearing state.
+2026-12-23 13:08:53.479 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x12400c120 - PreconnectTask::start() timeout=10
+2026-12-23 13:08:53.484 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <91854ADB-C903-4B15-8208-D8F674A1889A>.<1> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:08:53.492 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x12400c150 - PreconnectTask::start() timeout=60
+2026-12-23 13:08:53.492 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <91854ADB-C903-4B15-8208-D8F674A1889A>.<2> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:08:54.960 E  com.apple.WebKit.WebContent[6281:594b] (IOSurface) IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-23 13:08:54.960 E  com.apple.WebKit.WebContent[6281:594b] [com.apple.coreanimation:Utilities] CAIOSurfaceCreate: failed to allocate IOSurface (size: 1024 x 709, format: BGRA)
+2026-12-23 13:08:55.013 E  Safari[6256:588a] [com.apple.Safari:PerSitePreferences] Failed to set up all website policies before timeout
+2026-12-23 13:08:55.027 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140980c0 - [PID=6281] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-23 13:08:55.088 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x125180000 - [pageProxyID=34, webPageID=35, frameID=4294967297, resourceID=10, isMainResource=1, destination=3, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:08:55.088 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <91854ADB-C903-4B15-8208-D8F674A1889A>.<3> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(76F17588-C7B0-4890-81E0-238B838C74A6)
+2026-12-23 13:08:55.335 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x114098680 - [PID=0] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=1, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-23 13:08:55.340 Df com.apple.WebKit.WebContent[6281:594b] [com.apple.WebKit:ResourceLoading] [pageID=35 frameID=4294967297 isMainFrame=1] FrameLoader::checkLoadCompleteForThisFrame: Failed provisional load (isTimeout = 0, isCancellation = 1, errorCode = -999, httpsFirstApplicable = 0)
+2026-12-23 13:08:55.633 Df com.apple.WebKit.WebContent[6417:5b7f] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-23 13:08:55.978 Df Safari[6256:5963] [com.apple.CFNetwork:Default] Task <5EA4DF6F-7E66-4370-946F-64CCCA9766A3>.<2> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:08:56.290 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140980c0 - [PID=6281] WebProcessProxy::processTerminated:
+2026-12-23 13:08:56.290 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140980c0 - [PID=6281] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-23 13:08:56.293 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140980c0 - [PID=6281] WebProcessProxy::canTerminateAuxiliaryProcess: returns true
+2026-12-23 13:08:56.293 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x114098680 - [PID=6417] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-23 13:08:56.305 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140980c0 - [PID=6281] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=1, m_shutdownPreventingScopeCounter=0)
+2026-12-23 13:08:56.362 Df Safari[6256:594d] [com.apple.CFNetwork:Default] Task <DAAD97C7-0BD7-4E20-A1DE-1530521B8DAA>.<3> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:08:56.368 E  com.apple.WebKit.Networking[6283:5996] [com.apple.WebKit:PrivateClickMeasurement] 0x12420c0b0 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-23 13:08:56.510 E  com.apple.WebKit.WebContent[6417:5b7f] (IOSurface) IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-23 13:08:56.510 E  com.apple.WebKit.WebContent[6417:5b7f] [com.apple.coreanimation:Utilities] CAIOSurfaceCreate: failed to allocate IOSurface (size: 1024 x 709, format: BGRA)
+2026-12-23 13:08:56.553 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x125181800 - [pageProxyID=34, webPageID=43, frameID=4294967298, resourceID=13, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:08:56.553 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <91854ADB-C903-4B15-8208-D8F674A1889A>.<4> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:08:56.600 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x125183000 - [pageProxyID=34, webPageID=43, frameID=4294967298, resourceID=18, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:08:56.600 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <91854ADB-C903-4B15-8208-D8F674A1889A>.<5> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:08:56.601 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x125184800 - [pageProxyID=34, webPageID=43, frameID=4294967298, resourceID=19, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:08:56.601 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <91854ADB-C903-4B15-8208-D8F674A1889A>.<6> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:08:56.632 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x125186000 - [pageProxyID=34, webPageID=43, frameID=4294967298, resourceID=23, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:08:56.632 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <91854ADB-C903-4B15-8208-D8F674A1889A>.<7> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:08:56.633 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x125187800 - [pageProxyID=34, webPageID=43, frameID=4294967298, resourceID=24, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:08:56.634 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <91854ADB-C903-4B15-8208-D8F674A1889A>.<8> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:08:56.635 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x125189000 - [pageProxyID=34, webPageID=43, frameID=4294967298, resourceID=25, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:08:56.635 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <91854ADB-C903-4B15-8208-D8F674A1889A>.<9> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:08:56.716 Df com.apple.WebKit.WebContent[6465:5bf7] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-23 13:08:56.729 Df com.apple.WebKit.WebContent[6417:5b7f] [com.apple.WebKit:Process] GPUProcessConnection::create(32)
+2026-12-23 13:08:56.730 Df Safari[6256:588a] [com.apple.WebKit:ProcessSuspension] 0x114dc4200 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-23 13:08:56.742 E  com.apple.WebKit.Networking[6283:598c] [com.apple.WebKit:PrivateClickMeasurement] 0x1241fc0c0 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-23 13:08:56.862 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x114dc4200 - GPUProcessProxy::didFinishLaunching:
+2026-12-23 13:08:56.862 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x114dc4200 - GPUProcessProxy::connectionWillOpen:
+2026-12-23 13:08:56.862 Df Safari[6256:5943] [com.apple.WebKit:ProcessSuspension] 0x11416c3c0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Foreground Assertion' for process with PID=6470
+2026-12-23 13:08:56.865 Df Safari[6256:5943] [com.apple.WebKit:ProcessSuspension] 0x11416c3c0 - ProcessAssertion::acquireSync Successfully took RBS assertion 'GPUProcess Foreground Assertion' for process with PID=6470
+2026-12-23 13:08:56.875 Df com.apple.WebKit.GPU[6470:5c12] (WebKit) 0x12403c0c0 - GPUProcess::GPUProcess:
+2026-12-23 13:08:56.985 Df com.apple.WebKit.GPU[6470:5c12] [com.apple.WebKit:Process] 0x12403c0c0 - GPUProcess::initializeGPUProcess:
+2026-12-23 13:08:57.031 Df com.apple.WebKit.GPU[6470:5c12] [com.apple.WebKit:Process] 0x12403c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=5
+2026-12-23 13:08:57.215 Df com.apple.WebKit.WebContent[6417:5b7f] [com.apple.WebKit:Process] GPUProcessConnection::didInitialize(32)
+2026-12-23 13:08:57.219 Sd com.apple.WebKit.GPU[6470:0] (WebKit) GPUProcess state
+2026-12-23 13:08:57.243 Df Safari[6256:5928] [com.apple.CFNetwork:Default] Task <037CE975-CE8C-4635-880A-4985149FCD65>.<4> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:08:57.350 Df com.apple.WebKit.Networking[6283:5978] [com.apple.WebKit:Network] 0x125260000 - [pageProxyID=34, webPageID=43, frameID=4294967298, resourceID=35, isMainResource=0, destination=8, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:08:57.351 Df com.apple.WebKit.Networking[6283:5978] [com.apple.network:url] Task <32559A05-80B6-4FD7-9236-20F821D535C5>.<1> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:08:57.580 Df com.apple.WebKit.WebContent[6479:5c4c] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-23 13:08:58.089 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140997c0 - [PID=6479] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-23 13:08:58.196 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140997c0 - [PID=6479] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-23 13:08:58.197 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140997c0 - [PID=6479] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-23 13:08:58.198 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140997c0 - [PID=6479] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-23 13:08:58.198 Df Safari[6256:588a] [com.apple.WebKit:Process] 0x1140997c0 - [PID=6479] WebProcessProxy::canTerminateAuxiliaryProcess: returns true
+2026-12-23 13:08:58.198 Df Safari[6256:5925] [com.apple.WebKit:ProcessSuspension] 0x11416c4e0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6479
+2026-12-23 13:08:58.204 Df Safari[6256:5925] [com.apple.WebKit:ProcessSuspension] 0x11416c4e0 - ProcessAssertion::acquireSync Successfully took RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6479
+2026-12-23 13:08:58.342 E  com.apple.WebKit.Networking[6283:5981] [com.apple.WebKit:PrivateClickMeasurement] 0x12420c160 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-23 13:08:58.346 Df Safari[6256:596b] [com.apple.CFNetwork:Default] Task <5849705F-84AE-427E-BD9D-10DB88128455>.<5> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:08:58.380 E  com.apple.WebKit.Networking[6283:598c] [com.apple.WebKit:PrivateClickMeasurement] 0x1241fc380 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-23 13:08:58.389 Df Safari[6256:5957] [com.apple.CFNetwork:Default] Task <2E991692-FB58-480B-A7E6-AF0DB45A9A2F>.<6> resuming, timeouts(31536000.0, 604800.0) qos(0x11) voucher((null)) activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:09:11.285 Df Safari[6256:5928] [com.apple.launchservices:default] LSExceptions shared instance invalidated for timeout.
+2026-12-23 13:09:28.200 Df Safari[6256:588a] [com.apple.WebKit:ProcessSuspension] 0x11416c4e0 - ~ProcessAssertion: Releasing process assertion 'XPCConnectionTerminationWatchdog' for process with PID=6479

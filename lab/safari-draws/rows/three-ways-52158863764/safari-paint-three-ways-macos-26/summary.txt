@@ -1,0 +1,24 @@
+chrome check page-bitmap   pass 2/3; shown as read 2; the page's check: the downloader failed to start: Opening handshake failed.
+chrome check transferred   pass 1/3; shown as read 0; the page's check: the downloader failed to start: Opening handshake failed.
+chrome check worker-bitmap pass 2/3; shown as read 1; the page's check: the downloader failed to start: Opening handshake failed.
+chrome cost  page-bitmap   pass 2/3; step median 15.38 ms (n 40); cine paint median 30.96 ms (n 74); busy ms/s [54.3, 44.6]; longest gap [16.2, 8.5, None]; canvas [980, 404, 1]
+chrome cost  transferred   pass 1/3; step median 16.08 ms (n 20); cine paint median 38.24 ms (n 34); busy ms/s [150.4]; longest gap [68.4, None, None]; canvas [980, 404, 1]
+chrome cost  worker-bitmap pass 3/3; step median 14.38 ms (n 60); cine paint median 28.68 ms (n 115); busy ms/s [179.9, 73.0, 56.7]; longest gap [104.2, 13.7, 9.5]; canvas [980, 404, 1]
+chrome held  page-bitmap   pass 2/3; not shown until the hold ends {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 28.419} | not shown until the hold ends {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 28.419} | None None
+chrome held  transferred   pass 1/3; shown under hold {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 28.419, 'after': 28.419} | None None | None None
+chrome held  worker-bitmap pass 1/3; shown under hold {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 28.419, 'after': 28.419} | None None | None None
+chrome steps page-bitmap   pass 3/3; waits median 11 ms, longest 21 ms, over 10 s 0, lost 0
+chrome steps transferred   pass 2/3; waits median 13.0 ms, longest 63 ms, over 10 s 0, lost 0
+chrome steps worker-bitmap pass 1/3; waits median 14 ms, longest 18 ms, over 10 s 0, lost 0
+safari check page-bitmap   pass 0/3; shown as read 0; the page's check: the downloader failed to start:  | the page's check: uncaught: TypeError: null is not an object (evaluating 'bitmap.width')
+safari check transferred   pass 0/3; shown as read 0; the page's check: the downloader failed to start:  | the page's check: uncaught: Error: the WebGL2 context was lost
+safari check worker-bitmap pass 1/3; shown as read 0; the page's check: the downloader failed to start: 
+safari cost  page-bitmap   pass 1/3; step median 6.07 ms (n 20); cine paint median 8.28 ms (n 50); busy ms/s [12.1]; longest gap [2.7, None, None]; canvas [300, 150, 1]
+safari cost  transferred   pass 0/3; step median None ms (n 0); cine paint median 0.46 ms (n 5); busy ms/s [38.0]; longest gap [32.3, None, None]; canvas [300, 150, 1]
+safari cost  worker-bitmap pass 2/3; step median 4.19 ms (n 40); cine paint median 7.63 ms (n 100); busy ms/s [15.9, 4.5]; longest gap [5.0, 9.4, None]; canvas [800, 535, 1]
+safari held  page-bitmap   pass 0/3; void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | None None
+safari held  transferred   pass 0/3; void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | None None | None None
+safari held  worker-bitmap pass 0/3; void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | None None
+safari steps page-bitmap   pass 2/3; waits median 18.0 ms, longest 24 ms, over 10 s 0, lost 0
+safari steps transferred   pass 0/3; waits median 13533 ms, longest 15450 ms, over 10 s 6, lost 1
+safari steps worker-bitmap pass 2/3; waits median 19.5 ms, longest 34 ms, over 10 s 0, lost 0

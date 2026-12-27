@@ -26,13 +26,15 @@ export function pageHooks(q, lab) {
       seen.messages += 1;
       if (carriesPixels(data)) seen.pixels += 1;
       if (from === "downloader") seen.fromDownloader += 1;
+      // A bitmap's width as the view worker sent it and as it arrived: docs/client/evidence/safari-paint-three-ways.md §9.
+      if (data.kind === "bitmap" && (seen.bitmaps ??= []).length < 4) seen.bitmaps.push({ sent: data.width, arrived: data.bitmap?.width ?? String(data.bitmap) });
     }),
     report,
 
     /** A page that stops short still says why, and when; `state()` is what it had received. */
     arm(state) {
       if (!checking) return;
-      const stop = (why) => globalThis.__viewerResult || report({ error: why, ...state() });
+      const stop = (why) => globalThis.__viewerResult || report({ error: why, ...state(), page: seen });
       addEventListener("error", (e) => stop(`uncaught: ${e.message}`));
       addEventListener("unhandledrejection", (e) => stop(`unhandled: ${e.reason?.message ?? e.reason}`));
       setTimeout(() => stop(`no result in ${q.get("deadline") ?? 120} s`), (q.get("deadline") ?? 120) * 1000);

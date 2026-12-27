@@ -26,6 +26,7 @@ for client in ts wasm; do
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --cine
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --preset on-demand
 done
+for way in worker-bitmap page-bitmap; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --preset on-demand --paint $way; done
 # The window strip, `?strip=1`, under nearby, wider and on demand: client/README.md §The viewer.
 for arm in "" "--preset wider" "--preset on-demand"; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --strip $arm; done
 # The folded bar at a phone's width, 320 and 412 px, strip off and on: client/README.md §The viewer.

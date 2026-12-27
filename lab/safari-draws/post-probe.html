@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>bitmap post probe</title>
+<script type="module">
+// Each way a worker's bitmap reaches the page, and what arrives, each case as it lands: docs/client/evidence/safari-paint-three-ways.md §9.
+const out = (globalThis.__post = { cases: [], done: false });
+const w = new Worker("post-probe-worker.js", { type: "module" });
+w.onerror = (e) => out.cases.push({ case: "worker", error: `worker error: ${e.message}` });
+w.onmessageerror = () => out.cases.push({ case: "worker", error: "a message could not be read" });
+w.onmessage = async ({ data }) => {
+  if (data.done) return void (out.done = true);
+  if (data.error) return void out.cases.push(data);
+  const got = { case: data.case, inWorker: data.inWorker, arrived: data.bitmap === null ? "null" : typeof data.bitmap, width: data.bitmap?.width ?? null };
+  out.cases.push(got);
+  try {
+    const [width, height] = [data.bitmap.width, data.bitmap.height];
+    const c = Object.assign(document.createElement("canvas"), { width, height });
+    c.getContext("bitmaprenderer").transferFromImageBitmap(data.bitmap);
+    const r = new OffscreenCanvas(width, height).getContext("2d");
+    r.drawImage(await createImageBitmap(c), 0, 0);
+    got.centre = [...r.getImageData(width >> 1, height >> 1, 1, 1).data];
+  } catch (e) {
+    got.error = `on the page: ${e?.message ?? e}`;
+  }
+};
+</script>

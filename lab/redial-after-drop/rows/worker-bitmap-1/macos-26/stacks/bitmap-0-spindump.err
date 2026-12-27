@@ -1,0 +1,32 @@
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.GPU [6199]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [6175]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [6149]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [6198]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [6176]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [6168]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [6182]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [6449]
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6168.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6182.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-GPU-6199.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6449.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6149.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6198.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6175.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6176.txt

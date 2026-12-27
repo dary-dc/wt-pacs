@@ -1,0 +1,24 @@
+chrome check page-bitmap   pass 3/3; shown as read 3; 
+chrome check transferred   pass 3/3; shown as read 0; 
+chrome check worker-bitmap pass 3/3; shown as read 1; 
+chrome cost  page-bitmap   pass 3/3; step median 14.81 ms (n 60); cine paint median 29.52 ms (n 109); busy ms/s [46.4, 39.5, 52.4]; longest gap [9.2, 8.1, 10.4]; canvas [980, 411, 1]
+chrome cost  transferred   pass 2/3; step median 14.31 ms (n 40); cine paint median 16.94 ms (n 72); busy ms/s [53.1, 45.9]; longest gap [9.8, 11.1, None]; canvas [980, 411, 1]
+chrome cost  worker-bitmap pass 3/3; step median 11.23 ms (n 60); cine paint median 21.68 ms (n 127); busy ms/s [100.1, 109.6, 39.8]; longest gap [17.6, 11.1, 8.1]; canvas [980, 411, 1]
+chrome held  page-bitmap   pass 3/3; not shown until the hold ends {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 34.235} | not shown until the hold ends {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 34.235} | not shown until the hold ends {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 34.235}
+chrome held  transferred   pass 3/3; shown under hold {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 34.235, 'after': 34.235} | shown under hold {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 34.235, 'after': 34.235} | shown under hold {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 34.235, 'after': 34.235}
+chrome held  worker-bitmap pass 3/3; shown under hold {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 34.235, 'after': 34.235} | shown under hold {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 34.235, 'after': 34.235} | shown under hold {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 34.235, 'after': 34.235}
+chrome steps page-bitmap   pass 3/3; waits median 16 ms, longest 22 ms, over 10 s 0, lost 0
+chrome steps transferred   pass 3/3; waits median 16 ms, longest 31 ms, over 10 s 0, lost 0
+chrome steps worker-bitmap pass 3/3; waits median 18 ms, longest 25 ms, over 10 s 0, lost 0
+safari check page-bitmap   pass 0/3; shown as read 0; the page's check: uncaught: TypeError: null is not an object (evaluating 'bitmap.width')
+safari check transferred   pass 0/3; shown as read 0; the page's check: uncaught: Error: the WebGL2 context was lost
+safari check worker-bitmap pass 3/3; shown as read 0; 
+safari cost  page-bitmap   pass 3/3; step median 7.11 ms (n 60); cine paint median 8.69 ms (n 150); busy ms/s [38.4, 31.7, 53.6]; longest gap [13.6, 13.5, 14.0]; canvas [300, 150, 1]
+safari cost  transferred   pass 0/3; step median None ms (n 0); cine paint median 0.97 ms (n 10); busy ms/s [7.1, 9.9, 32.7]; longest gap [10.2, 10.2, 18.1]; canvas [300, 150, 1]
+safari cost  worker-bitmap pass 3/3; step median 5.8 ms (n 60); cine paint median 7.62 ms (n 150); busy ms/s [27.5, 26.9, 21.0]; longest gap [10.8, 9.4, 8.2]; canvas [800, 563, 1]
+safari held  page-bitmap   pass 0/3; void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0}
+safari held  transferred   pass 0/3; void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0}
+safari held  worker-bitmap pass 0/3; void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0} | void {'stillDuring': 0.0, 'stillAfter': 0.0, 'during': 0.0, 'after': 0.0}
+safari steps page-bitmap   pass 3/3; waits median 22 ms, longest 4064 ms, over 10 s 0, lost 0
+safari steps transferred   pass 0/3; waits median 13676 ms, longest 15468 ms, over 10 s 18, lost 3
+safari steps worker-bitmap pass 3/3; waits median 25 ms, longest 4060 ms, over 10 s 0, lost 0
