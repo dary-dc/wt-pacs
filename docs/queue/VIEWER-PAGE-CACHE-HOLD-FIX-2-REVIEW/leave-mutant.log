@@ -1,0 +1,2 @@
+FAIL: series (htj2k), a page left for a slow next page and tapped while it waits: it is at http://127.0.0.1:34281/, not the next page
+viewer check: 1 failing (chromium, ts)
