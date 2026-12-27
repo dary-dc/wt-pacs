@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 00:53 UTC
-heartbeat: 2026-12-27 18:22 UTC
+heartbeat: 2026-12-27 18:24 UTC
 by: CY5pnGfC
-outputs: claude/list-under-cubic 914f66cd1, PR 1041
+outputs: claude/list-under-cubic 2d03f483b, PR 1041
 
 ## Resume
 
@@ -56,3 +56,12 @@ outputs: claude/list-under-cubic 914f66cd1, PR 1041
 2026-12-27 00:53 UTC: claimed. Next: the brief.
 
 ## Result
+
+Sets 1–4 of the pre-registered protocol run whole on the fixed rank (`claude/list-under-cubic`, built from `25ae007c3`); set 4 was resumed in a new container from round 1 (89 rows kept). Results, tests and verdict in `docs/design/evidence/list-under-cubic.md` §5; rows in `lab/want-message/rows/fixed-tip-*.jsonl` (324 gesture visits, 600 opening, 72 SMALL). **Measured**, one 4-core container at a time, headless Chromium, userspace relay, no loss, no phone.
+Test 1 passes (no second dial). Test 2 passes (B 0.822, L 0.999 of T). Test 5 passes (T: no re-dial, no frame handed twice, no miss).
+Test 3 fails by the rule's letter: B is 1.111–1.125 × T at TURN-CLOCK on all three links, 4.5 against 4 ms on a held frame; elsewhere B is 0.997–1.002 × T (0.109 at SMALL r40).
+Test 4 fails on every link: at r40/r150 the stops are 0.30–0.72 × T but TURN-CLOCK waits 1.3–1.6 s against T's 4 ms; at c725 RUN 1.25 and FLICK 1.23 × T, and the list's bytes came twice (SMALL 1.072).
+Verdict: **by link only**, which here is off on every link run. Step 1 (the bound alone) fails by rule on half a millisecond; step 3 (the list) fails.
+Corrected after set 4's rows were read (`ef28a40eb`, tested and mutated): `under_cubic.py` counted unanswered re-asks as frames handed twice; it now counts landings, and divides a gesture's bytes by its distinct frames landed.
+Checks: `under_cubic_test.py`, comment budget, line-doc size and `check_links.py` (5 unresolved, the same 5 before this row) run; `scripts/gate.sh` could not run here (no `wasm-pack` for the WASM client's prerequisite), and PR 1041 is into `claude/list-in-the-product`, so CI's gate may not run on it.
+Owner: whether a half-millisecond TURN-CLOCK difference on a held frame should fail step 1 is the protocol's rule, applied as written; reading it otherwise is a decision for you or the review, not this row.
