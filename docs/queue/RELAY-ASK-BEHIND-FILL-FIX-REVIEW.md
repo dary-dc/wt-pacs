@@ -6,6 +6,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-27 02:04 UTC: claimed; reviewing claude/relay-forward-as-read 6d57653c3 in /tmp/rv; next: crate tests on the tip, the new test on 1f27e25e1 and on mutants, FoD/several-streams order tests, rerun 3 rows recomputed
 2026-12-27 02:04 UTC: claimed. Next: the brief.
 
 ## Result
