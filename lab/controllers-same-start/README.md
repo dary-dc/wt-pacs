@@ -11,9 +11,10 @@ The protocol, the page and the verdict: `claude/work-ledger:docs/queue/CONTROLLE
 | `summary-2026-12-27.md` | `summary.py` over the eight rows files |
 
 ```bash
-git worktree add --detach /home/user/rig 751595282 && git -C /home/user/rig merge --no-ff b934dbec1   # docs conflicts: keep ours
+export RIG="$(realpath -m ../rig)" SERIES="$(realpath -m ../series16)"   # any two paths outside this tree
+git worktree add --detach "$RIG" 751595282 && git -C "$RIG" merge --no-ff b934dbec1   # docs conflicts: keep ours
 # in the rig: fetch_openjph.sh, fetch_xxh3.sh, client/transport/ts/build.sh, cargo build --release -p series-server -p pack-series, lab/link-recordings/fetch.sh
-python3 /home/user/rig/lab/release-whole/fixture.py /home/user/series16 OJPH_COMPRESS /home/user/rig/target/release/pack-series --frames 16
-RIG=/home/user/rig SERIES=/home/user/series16 lab/controllers-same-start/run-all.sh
+python3 "$RIG/lab/release-whole/fixture.py" "$SERIES" OJPH_COMPRESS "$RIG/target/release/pack-series" --frames 16
+lab/controllers-same-start/run-all.sh
 python3 lab/controllers-same-start/summary.py lab/controllers-same-start/rows/[!s]*.jsonl
 ```
