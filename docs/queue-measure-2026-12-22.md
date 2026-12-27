@@ -201,6 +201,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | WEBF-RUNS-THE-PAGE-FIX-2 (appended by WEBF-RUNS-THE-PAGE-FIX-REVIEW, 12-27: B1 no link dials in WebF, so no refusal at `:56`) | 12-27 00:40 | — | `claude/webf-runs-the-page`, a commit on PR 1013; read, nothing run | 12-28 12:00 |
 | WEBF-RUNS-THE-PAGE-FIX-2-REVIEW (appended by WEBF-RUNS-THE-PAGE-FIX-REVIEW, 12-27) | 12-27 00:40 | WEBF-RUNS-THE-PAGE-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or blocked for the owner (the second round); not merged | 12-28 20:00 |
 | WEBF-RUNS-THE-PAGE-TRIAL-REVIEW | 12-27 00:00 | WEBF-RUNS-THE-PAGE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| WEBF-RUNS-THE-PAGE-TRIAL-FIX (appended by WEBF-RUNS-THE-PAGE-TRIAL-REVIEW, 12-27) | 12-27 05:01 | — | §6 of the WebF page corrected in place, run 4's rows committed, on `claude/webf-runs-the-page`, PR 1013 updated; no new run | 12-29 12:00 |
+| WEBF-RUNS-THE-PAGE-TRIAL-FIX-REVIEW (appended by WEBF-RUNS-THE-PAGE-TRIAL-REVIEW, 12-27) | 12-27 05:01 | WEBF-RUNS-THE-PAGE-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or blocked for the owner (the second round); not merged | 12-29 23:00 |
 | REACT-NATIVE-RUNS-THE-PAGE (the app-routes session, 12-26: React Native running the page's browser side itself, no web view) | 12-26 17:20 | — | `docs/app/evidence/react-native-runs-the-page.md` on `claude/react-native-runs-the-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-28 04:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-REVIEW | 12-26 17:20 | REACT-NATIVE-RUNS-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-FIX (appended by REACT-NATIVE-RUNS-THE-PAGE-REVIEW, 12-26: B1 the worker runtime's globals, B2 the downloader counted and not drawn; m1–m7) | 12-26 18:03 | — | `claude/react-native-runs-the-page`, a commit on PR 1011; reading only, nothing run | 12-28 04:00 |
@@ -13211,6 +13213,14 @@ Blind, §Reviews: B1 read again in `head.js` and `viewer.js`; case 1 against the
 ### WEBF-RUNS-THE-PAGE-TRIAL-REVIEW (2026-12-26)
 
 Blind, §Reviews: the rows recomputed from the raw artifact; each predicted case read against its log line; the app holds no web view (its build files read).
+
+### WEBF-RUNS-THE-PAGE-TRIAL-FIX (appended by WEBF-RUNS-THE-PAGE-TRIAL-REVIEW, 2026-12-27)
+
+*Plan.* From `docs/queue/WEBF-RUNS-THE-PAGE-TRIAL-REVIEW/findings.md` B1, B2. Decided: text and rows only, on `claude/webf-runs-the-page`, corrected in place as `docs/adr/disk-access.md` §2 corrects; no new run, no change to the app or probe. Simplest first: (1) §6 *Misses* rewritten: on Android over HTTP the probe's listeners were attached (its first line at 1.2 to 1.7 s, `probe.js:12`, `:40-44`), the drags came at 4.0 to 6.9 s, WebF's `onLoad` at 10.3 to 12.8 s, and no event reached even `<webf-toucharea>`; the cause not known, "no touch before `onLoad`" named as an untested hypothesis; (2) "agree in every case below" and the toucharea row's scope narrowed to the page-runs where the drag followed `onLoad` (the iPhone's, Android's from the app's files); (3) run 52051755533 at `fa549bc6c4` committed under `runs/` from its artifacts (`gh api`) and named as run 4, a repeat of run 3's code, with what differs (Android from files 2 / 47 / 2); (4) m1, m2 if a clause each. Rules out: a verdict or rank changed; any other cell changed. Checked by: each number above recomputed from the committed `log.jsonl` (`ms` of `open`, `CASE location`, `drag`, `load` rows; console lines are logged twice, counted once); `scripts/check_links.py` clean of new entries; the line doc's size step on the merge onto `claude/app-docs-gather`. A session that wrote none of the page, the trial (oyuVeJTv) or this review (PWLiUxrJ).
+
+### WEBF-RUNS-THE-PAGE-TRIAL-FIX-REVIEW (appended by WEBF-RUNS-THE-PAGE-TRIAL-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1 and B2 read again against the rows; run 4's files equal its artifacts; nothing else of the page changed. The second round: a blocker left open ends the row `blocked` for the owner.
 
 ### REACT-NATIVE-RUNS-THE-PAGE (the app-routes session, 2026-12-26)
 
