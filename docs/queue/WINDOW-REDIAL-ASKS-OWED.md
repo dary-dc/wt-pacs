@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 04:29 UTC
-heartbeat: 2026-12-27 04:31 UTC
+heartbeat: 2026-12-27 04:37 UTC
 by: khP9CeAw
-outputs: claude/window-redial-owed
+outputs: claude/window-redial-owed eae7c188ff
 
 ## Protocol of the count (pre-registered 2026-12-27 04:40 UTC, before any counted run)
 
@@ -15,6 +15,7 @@ bytes delivered per frame byte needed. Prediction: a about 7× (14 deliveries), 
 
 ## Resume
 
+2026-12-27 04:37 UTC: 972f05ff06 fix+test, eae7c188ff docs pushed; tests and mutants done, count 7.00x->1.00x; next: gate --quick --parts lab,native, PR, done
 2026-12-27 04:31 UTC: owed() extracted locally (uncommitted); building ingest/tools.sh for the decode feature; next: compile, twin test, mutants, count
 2026-12-27 04:30 UTC: branch claude/window-redial-owed at 6f9a2ee8ea pushed; next: move sessions' owed want into one fn used by redialling, twin test, count before/after
 2026-12-27 04:29 UTC: claimed. Next: the brief.
