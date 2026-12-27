@@ -336,3 +336,35 @@ worker's picture, PR 796's included, makes a call that waits for Safari's graphi
 explain the freeze. On the iPhone simulators all three ways work, so nothing here says iPhones need any of this; only a real iPhone
 could. **Yours to decide:** whether PR 796 goes ahead now, as the only way that works in Safari here, or waits for the third way's
 fault to be found.
+
+## 9. Whose is the `null`: Safari's or the viewer's (pre-registered 2026-12-27 20:50 UTC, before its run)
+
+*Decision:* as §6, which decided nothing because its probe's worker stopped without a word. *What changed* (this commit):
+`post-probe-worker.js` catches each case and posts it as it lands, an error included, and `post-probe.html` keeps each as it arrives,
+so a worker that stops still leaves the cases before it; the cases add a WebGL2 bitmap at the viewer's 800 × 563 and **the viewer's
+shape**: a WebGL2 canvas made 1 × 1, resized to 800 × 563, drawn by a program, then finished as `paint-worker.js` finishes a paint
+(none, `readPixels`, or a fence polled to completion as `lab/paint-settle/fence.js` does), transferred, twice from the same canvas.
+In the viewer, the view worker's bitmap message carries the bitmap's width read before the post, and the check's page records, for
+the first four bitmaps, that width and what arrived (`result.page.bitmaps`). *The run:* §6's, unchanged: a commit marked
+`[diagnose]`, macOS jobs only, `diagnose-arms.txt`, two rounds, seed 1228; at most two runs. Checked first in Chromium here
+(SwiftShader): every case arrives, centre `[128, 128, 128, 255]`.
+
+*Theory (WebKit at `d953bbedb`, quoted lines):* a transferred `ImageBitmap` reaches the page as `null` only when the sender's
+`detach()` gives none — `if (!bitmap) return jsNull();` (`SerializedScriptValue.cpp:3482-3487`) after `m_detachedImageBitmaps.at(index)`
+is empty — and `detach()` gives none when `!m_bitmap` or `sinkIntoSerializedImageBuffer` returns null (`ImageBitmap.cpp:185-195`),
+which for a GPU-process buffer is `if (!renderingBackend) return nullptr;` or `if (!ensureBackend()) return nullptr;`
+(`RemoteImageBufferProxy.cpp:502-509`). `transferToImageBitmap` itself gives `null` only for an empty canvas
+(`OffscreenCanvas.cpp:287-288`), and a null in the viewer's transfer list would throw in the worker, not arrive.
+
+*Outcomes and what each leads to:*
+
+* **Safari's**: in Safari no WebGL2 case arrives as a bitmap (each `null`, or an error), 2D's do. The third way is not available in
+  Safari 27.2 on these runners; it leaves the candidates, and PR 796's way is the one that works there.
+* **The viewer's**: the 64 × 64 WebGL2 cases arrive and a viewer's-shape case does not: the first of resize, `readPixels`, fence or the
+  second post that turns it `null` names what to change, and the fix is the simplest form that avoids it, checked by the viewer check's
+  `--paint page-bitmap` and a mutant; then §3's Safari `page-bitmap` arms again.
+* **Not decided**: every probe case arrives in Safari and the viewer's record shows a width sent and `null` arrived: what differs lies
+  outside the shape copied (the viewer's textures and framebuffer); its next step is named, not guessed.
+* **Neither**: the probe gives no case again.
+
+*Refuted if* the viewer's record shows no width sent (the worker had no bitmap: then `transferToImageBitmap`, not the post, is at fault).

@@ -42,7 +42,7 @@ export class View {
     const onScreen = way === "page-bitmap" ? canvas.getContext("bitmaprenderer") : null;
     this.#worker.onmessage = ({ data }) => {
       this.#started = true;
-      if (data.kind === "bitmap") return void put(canvas, onScreen, data.bitmap);
+      if (data.kind === "bitmap") return void (watch?.(data, "view"), put(canvas, onScreen, data.bitmap));
       watch?.(data, "view");
       if (data.kind === "event") {
         // The cine runs on the view worker's clock, so while it plays the page's current frame is the one it painted.

@@ -155,7 +155,7 @@ def check_part(tab, page, frames, base, extra=""):
         fails.append("no readback")
     if f"client {CLIENT[page]}" not in r["status"]:
         fails.append(f"status names another client: {r['status']}")
-    keep = {k: r.get(k) for k in ("n", "preset", "fill", "asked", "received", "exact", "inexact", "unchecked", "errors", "renderer", "status", "readbacks", "routes", "firstShownMs", "shown")}
+    keep = {k: r.get(k) for k in ("n", "preset", "fill", "asked", "received", "exact", "inexact", "unchecked", "errors", "renderer", "status", "readbacks", "routes", "firstShownMs", "shown", "page")}
     return {"fails": fails, "result": keep}
 
 

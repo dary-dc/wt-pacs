@@ -174,13 +174,16 @@ def held_part(tab, base, way, out, stem):
 
 
 def post_part(tab):
-    """What arrives on the page of a bitmap a worker posts, four ways (post-probe.html)."""
+    """What arrives on the page of a bitmap a worker posts, each way post-probe-worker.js makes one, as each lands."""
     tab.do("POST", "/url", {"url": "http://127.0.0.1:8768/post-probe.html"})
     deadline = time.monotonic() + 30
-    while (got := tab.run("return globalThis.__post ?? null")) is None and time.monotonic() < deadline:
+    while not (got := tab.run("return globalThis.__post ?? null") or {}).get("done") and time.monotonic() < deadline:
         time.sleep(0.2)
-    fails = ["no result in 30 s"] if got is None else [f"{g['case']}: {g.get('error') or g['arrived']}" for g in got if g.get("error") or g["arrived"] != "object"]
-    return {"fails": fails, "cases": got}
+    cases = got.get("cases") or []
+    fails = [f"{g['case']}: {g.get('error') or g['arrived']}" for g in cases if g.get("error") or g.get("arrived") != "object"]
+    if not got.get("done"):
+        fails.append(f"the worker stopped after {len(cases)} cases")
+    return {"fails": fails, "cases": cases}
 
 
 def main():

@@ -56,7 +56,7 @@ function start({ canvas, way, meta, decode, keepMs, size, lab = {} }) {
   settling = lab.settle && import(lab.settle).then((m) => (settle = m.settle), (e) => emit("failed", { scope: "worker", reason: `settle: ${e.message}` }));
   checks = lab.check && import(lab.check);
   logCine = Boolean(lab.logCine);
-  gl.canvas = canvas ?? ((bitmap) => postMessage({ kind: "bitmap", bitmap }, [bitmap]));
+  gl.canvas = canvas ?? ((bitmap) => postMessage({ kind: "bitmap", bitmap, width: bitmap.width }, [bitmap]));
   gl.way = way;
 }
 
