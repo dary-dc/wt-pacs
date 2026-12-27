@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # §13's steps on the product's viewer in WKWebView (I-app, I-net) and the simulator's Safari, loads in a seeded order:
 #   ios-paint-steps.sh RUNTIME   (as ios-webtransport.sh; beats.sh applied to this checkout first)
+# ROUTES, ARMS: a subset of each; PAINTS: the ways to paint each load takes (?paint=), none by default
+#   (docs/client/evidence/safari-paint-three-ways.md §3).
 # features-by-route/probe.md §Protocol 4. Rows land in out/held.jsonl, the server's log in out/server.log.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -9,6 +11,9 @@ RUNTIME=$1
 OUT="${OUT:-$HERE/out}"
 ROUNDS="${ROUNDS:-3}"
 SEED=1224
+ROUTES="${ROUTES:-I-app I-net safari}"
+ARMS="${ARMS:-500ms after-restore}"
+PAINTS="${PAINTS:--}"
 FRAMES=80
 NET=https://probe-host.test:8443
 BUNDLE=net.wtpacs.iosshellprobe
@@ -27,6 +32,8 @@ mkdir -p "$P/lab/redial-after-drop" "$P/lab/devices/features-probe" "$P/series" 
 cp -R "$REPO/client" "$P/" && find "$P/client" -name node_modules -prune -exec rm -rf {} +
 cp "$REPO/lab/redial-after-drop/beat.js" "$P/lab/redial-after-drop/"
 cp "$HERE/paint-steps.js" "$P/lab/devices/features-probe/"
+# ?paint= is a lab parameter: the page loads lab/viewer/levers.js and what it imports.
+[[ $PAINTS == - ]] || cp -R "$REPO/lab/viewer" "$REPO/lab/frame-clock" "$P/lab/"
 sed -i 's#</body>#<script type="module" src="/lab/devices/features-probe/paint-steps.js"></script></body>#' "$P/client/viewer/index.html"
 grep -q paint-steps.js "$P/client/viewer/index.html"
 digest="$(cat "$REPO/client/contract/frames/grey-16.xxh3")"
@@ -78,13 +85,15 @@ clear_storage() {
 }
 
 LOADS=()
-for route in I-app I-net safari; do for arm in 500ms after-restore; do LOADS+=("$route:$arm"); done; done
+for route in $ROUTES; do for arm in $ARMS; do for way in $PAINTS; do LOADS+=("$route:$arm:$way"); done; done; done
 order=0
 for round in $(seq "$ROUNDS"); do
   for load in $(seeded_order $((SEED + round)) "${LOADS[@]}"); do
-    route=${load%%:*} arm=${load#*:} token="$route-$arm-$round"
+    IFS=: read -r route arm way <<<"$load"
+    token="$route-$arm-$round" paint=
+    [[ $way == - ]] || token="$route-$arm-$way-$round" paint="&paint=$way"
     clear_storage "$token"
-    launch "$DEVICE" "$route" "$(url_of "$route")?preset=on-demand&telemetry=1&steps=$arm&order=$order&round=$round&route=$route&token=$token&report=$NET&frames=$FRAMES"
+    launch "$DEVICE" "$route" "$(url_of "$route")?preset=on-demand&telemetry=1&steps=$arm$paint&order=$order&round=$round&route=$route&token=$token&report=$NET&frames=$FRAMES"
     echo "$token: $(ROWS=$ROWS WAIT_S=300 wait_row "$DEVICE" "$route" "$token" steps)"
     xcrun simctl io "$DEVICE" screenshot "$OUT/held-$order-$token.png" >/dev/null 2>&1 || true
     order=$((order + 1))

@@ -73,4 +73,6 @@ trap 'kill $PIDS 2>/dev/null || true' EXIT
 for port in 8765 8766 8767 8768 ${AFTER:+8775 8776 8777}; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
 
 sudo safaridriver --enable
+# DRIVER=ways.py: the three ways to paint on this tree, docs/client/evidence/safari-paint-three-ways.md §3.
+if [[ "${DRIVER:-}" == ways.py ]]; then python3 "$HERE/ways.py" --out "$RUN" --spki "$SPKI" --frames "$FRAMES" "$@"; exit; fi
 python3 "$HERE/draws.py" --out "$RUN" --spki "$SPKI" --frames "$FRAMES" ${AFTER:+--after} "$@"

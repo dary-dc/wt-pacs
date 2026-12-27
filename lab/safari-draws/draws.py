@@ -131,9 +131,9 @@ class Tab:
         self.do("DELETE", "")
 
 
-def check_part(tab, page, frames, base):
+def check_part(tab, page, frames, base, extra=""):
     """The viewer's own check (lab/viewer/check-page.js), judged as client/viewer/check.mjs's judge reads its result."""
-    tab.do("POST", "/url", {"url": f"{base}/?check=1"})
+    tab.do("POST", "/url", {"url": f"{base}/?check=1{extra}"})
     deadline = time.monotonic() + CHECK_WAIT_S
     while (r := tab.run("return globalThis.__viewerResult ?? null")) is None:
         if time.monotonic() > deadline:
@@ -155,7 +155,7 @@ def check_part(tab, page, frames, base):
         fails.append("no readback")
     if f"client {CLIENT[page]}" not in r["status"]:
         fails.append(f"status names another client: {r['status']}")
-    keep = {k: r.get(k) for k in ("n", "preset", "fill", "asked", "received", "exact", "inexact", "unchecked", "errors", "renderer", "status", "readbacks", "routes", "firstShownMs")}
+    keep = {k: r.get(k) for k in ("n", "preset", "fill", "asked", "received", "exact", "inexact", "unchecked", "errors", "renderer", "status", "readbacks", "routes", "firstShownMs", "shown")}
     return {"fails": fails, "result": keep}
 
 

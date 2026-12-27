@@ -1,0 +1,237 @@
+# Three ways to show the worker's picture, in the product's viewer
+
+*2026-12-27, pre-registered before any run by the session that runs it, which wrote neither
+[`bitmap-hand-off.md`](bitmap-hand-off.md) nor [`safari-paint-documented-ways.md`](safari-paint-documented-ways.md) (at `dbb733b03`, on
+`claude/safari-paint-documented-ways`). Labels: **quoted** (opened and copied verbatim), **theory** (read in source, not run),
+**measured** (a row of a run, cited), **derived** (worked from measured rows).*
+
+*Decides:* which way, if any, the viewer paints with in Safari for macOS. *Outcomes* and what each leads to are in §4.
+
+## 1. The three ways, as built
+
+`client/paint/paint-worker.js` `start(target, onLost, onRestored, way)`; `WAYS` names them; `wayFor(userAgent)` picks the
+default: `worker-bitmap` in WebKit's engine, `transferred` elsewhere (this branch keeps PR 796's default). The lab chooses with
+`?paint=` (`lab/viewer/levers.js`). All three paint the same WebGL2 drawing buffer in the view worker.
+
+| way | the page | the view worker, each paint |
+|---|---|---|
+| `transferred`, today's | `transferControlToOffscreen()`, the canvas posted | draws on the transferred canvas; WebKit commits it to the placeholder |
+| `worker-bitmap`, PR 796 | as `transferred` | draws on a canvas of its own; `transferFromImageBitmap(transferToImageBitmap())` on a `bitmaprenderer` of the transferred one |
+| `page-bitmap`, MDN's "synchronous display" | keeps its canvas, takes its `bitmaprenderer` | draws on a canvas of its own; posts `transferToImageBitmap()` to the page, which sizes its canvas to the bitmap and puts it there (`put`) |
+
+The third way's page half is `put` in `paint-worker.js`, called by `client/view/view.js`. *Checked* (Chromium, SwiftShader, this
+container): `client/paint/check.mjs` paints every 1:1 cell on each way and reads it from what the canvas shows, equal to the CPU
+reference on all three at DPR 1 and 2; the mutant that leaves the page's canvas unsized is caught on `page-bitmap` alone ("shown
+at 300 × 150, painted at 100 × 72"). `client/viewer/check.mjs --paint page-bitmap` adds the viewer's own check: the page's
+canvas, read by `createImageBitmap`, must hash as the last paint the worker read back.
+
+## 2. Reading: every path from a worker's canvas to a placeholder (WebKit `d953bbedb`)
+
+**Answer** (*theory*): **no form of PR 796 commits to the placeholder without a call that waits on the GPU process.** Every
+path from any context on a worker's canvas reaches one sink, `OffscreenCanvas::commitToPlaceholderCanvas`, whose tail clones the
+frame and flushes the clone synchronously (`FlushContextSync`), for every buffer that lives in the GPU process; a WebGL2 frame
+always does. So (3) is not "796 without the call" in full: it drops the placeholder's clone and its flushes, but its worker still
+waits twice a frame (`PrepareForDisplay` in `transferToImageBitmap`, and `FlushContextSync` when `postMessage` detaches the bitmap);
+its page's thread, in the lines read, waits nowhere. Read by a helper of this session from `raw.githubusercontent.com`; this session
+reopened `ImageBitmap.cpp:185–196`, `RemoteImageBufferProxy.cpp:430–440, 495–500` and `OffscreenCanvas.cpp:398–410` and found them as
+quoted. Not searched: the whole tree (its listing was refused), so "every path" is every path in the ~30 files opened.
+
+Read from raw.githubusercontent.com at WebKit `d953bbedb`, 2026-12-27. **quoted** means the file was opened and the
+line copied verbatim. **theory** means a conclusion drawn from reading the source; nothing here was run. Paths are
+relative to the WebKit root. A "wait" is a `sendSync`, a `waitForAndDispatchImmediately`, or a semaphore or fence
+`waitFor` that blocks the calling thread until the GPU process answers. The scope is Cocoa with GPU-process canvas
+rendering on: `WebProcess.cpp:2593-2594` `case RenderingPurpose::Canvas: return m_useGPUProcessForCanvasRendering;`
+(quoted). The default value of that flag was not read.
+
+### Q1. Every way a worker's frame reaches a placeholder
+
+**One sink.** In the fetched files, the only caller of `PlaceholderRenderingContextSource::setPlaceholderBuffer` is
+`OffscreenCanvas::commitToPlaceholderCanvas` (`html/OffscreenCanvas.cpp:398-410`, quoted):
+`if (m_context->compositingResultsNeedUpdating()) m_context->prepareForDisplay();` (404-405),
+`RefPtr imageBuffer = m_context->surfaceBufferToImageBuffer(CanvasRenderingContext::SurfaceBuffer::DisplayBuffer);` (406),
+`protect(m_placeholderSource)->setPlaceholderBuffer(*imageBuffer, ...)` (409).
+
+That function's only caller is the task posted by `scheduleCommitToPlaceholderCanvas` (412-421). That in turn is
+called from two places: `OffscreenCanvas::didDraw` (345-350) and `didUpdateSizeProperties` (172-178, a resize).
+Each context type reaches `didDraw` its own way:
+- WebGL: `markContextChangedAndNotifyCanvasObserver` → `markCanvasChanged()` (`WebGLRenderingContextBase.cpp:681-696`).
+- WebGPU: `GPUCanvasContextCocoa.mm:635-642`.
+- Both of those go through `GPUBasedCanvasRenderingContext.cpp:47-50`,
+  `canvas->didDraw(FloatRect { { }, canvas->size() }, ...)`.
+- 2D: `CanvasRenderingContext2DBase.cpp:2425` `protect(canvasBase())->didDraw(...)`.
+- bitmaprenderer: `ImageBitmapRenderingContext.cpp:93` and `:106` `canvasBase->didDraw(...)`.
+
+All quoted. (theory) I could not search the whole tree, because the tree API was unreachable from here. Within the
+files listed at the end, no other caller exists.
+
+**The shared tail.** Every path ends in the same tail, `PlaceholderRenderingContext.cpp:52-91`, quoted. On the worker:
+- `m_delegate->tryCopyToLayer(imageBuffer, opaque)` (58).
+- `RefPtr clone = imageBuffer.clone();` (63).
+- `ImageBuffer::sinkIntoSerializedImageBuffer(WTF::move(clone))` (66).
+
+For a buffer that lives in the GPU process (a `RemoteImageBufferProxy`), the tail waits up to three times:
+- **W1.** `RemoteImageBufferProxy::sinkIntoSerializedImageBuffer` calls `flushDrawingContext();` (499). That runs
+  `sendSync(Messages::RemoteImageBuffer::FlushContextSync());` (438), guarded by `if (m_context.consumeHasDrawn())`
+  (435). The guard is always true for a clone: the clone was drawn into at `ImageBuffer.cpp:263` (`drawImageBuffer`),
+  and `m_hasDrawn { true }` is the starting value (`RemoteGraphicsContextProxy.h:222`). All quoted.
+- **W2.** `ensureBackend()` (508) runs `connection->waitForAndDispatchImmediately<Messages::RemoteImageBufferProxy::DidCreateBackend>`
+  (258). This happens whenever the fresh clone's `DidCreateBackend` has not arrived yet (quoted; theory that it
+  usually has not).
+- **W3.** Under UI-side compositing, `m_delegate` is `GraphicsLayerCARemoteAsyncContentsDisplayDelegate`. Its
+  `tryCopyToLayer` runs `auto clone = buffer.clone();` and then `clone->flushDrawingContext();`
+  (`WebProcess/WebPage/RemoteLayerTree/GraphicsLayerCARemote.mm:150-154`, quoted). That is a second
+  `FlushContextSync` on the worker, and only once the canvas has a layer. The in-process delegate
+  (`GraphicsLayerAsyncContentsDisplayDelegateCocoa.mm:49`) runs `sinkIntoNativeImage(image.clone())`, which goes to
+  `RemoteImageBufferProxy::sinkIntoNativeImage` → `copyNativeImage` (308-310 → 275-281). That path calls
+  `flushDrawingContext()` when the backing store can be mapped (quoted).
+
+On the page's main thread, the tail makes no wait of its own:
+- `sinkIntoImageBuffer` (74) → `moveToImageBuffer`, which is a plain `send(...MoveToImageBuffer...)`
+  (`RemoteRenderingBackendProxy.cpp:332-339`).
+- The main thread repeats `tryCopyToLayer` (84) only when `m_delegateBufferVersion < bufferVersion`.
+
+| path | chain (all quoted) | waits on the GPU process? |
+|---|---|---|
+| (1) WebGL/WebGL2 on the transferred canvas | draw → `markCanvasChanged` → `didDraw` → commit task → `prepareForDisplay()` (OffscreenCanvas.cpp:405) → `RemoteGraphicsContextGLProxyCocoa::prepareForDisplay` → `surfaceBufferToImageBuffer` (WebGLRenderingContextBase.cpp:779-815) → tail | **Yes, on the worker, up to 4 waits each frame.** (a) `sendSync(Messages::RemoteGraphicsContextGL::PrepareForDisplay(finishedSignaller))` (`WebProcess/GPU/graphics/cocoa/RemoteGraphicsContextGLProxyCocoa.mm:163`). (b) `m_readDisplayBuffer` is set back to null (5691) and created again, and `buffer->flushDrawingContext();` (810) runs on that fresh buffer, so a `FlushContextSync` (`m_hasDrawn` starts `true`). (c) the tail's W1, W2 and W3. |
+| (2) bitmaprenderer on the transferred canvas, the WebGL image drawn on a second `OffscreenCanvas` | `glCanvas.transferToImageBitmap()` → `WebGLRenderingContextBase::transferToImageBuffer` (868-891) → `transferFromImageBitmap` (ImageBitmapRenderingContext.cpp:67-94) → `didDraw` (93) → commit task → `surfaceBufferToImageBuffer` returns `m_buffer` (110-119) → tail | **Yes, on the worker.** `transferToImageBuffer` makes the PrepareForDisplay `sendSync` (881-882). `m_buffer` is the remote buffer from `createImageBufferForWebGLContextReads` (`ImageBuffer::create(size, RenderingMode::Accelerated, RenderingPurpose::Canvas, ..., scriptExecutionContext.graphicsClient())`, 776). The context still holds it, so `clone()` copies it (ImageBuffer.cpp:248-263), and the tail's W1, W2 and W3 follow. |
+| 2D (`OffscreenCanvasRenderingContext2D`) on the transferred canvas | draw → `CanvasRenderingContext2DBase::didDraw` (2425) → commit → tail | **Yes.** The buffer is `ImageBuffer::create(..., RenderingPurpose::Canvas, ..., scriptExecutionContext->graphicsClient())` (CanvasRenderingContext2DBase.cpp:3482). That goes to `GPUProcessWebWorkerClient::createImageBuffer` → `ensureRenderingBackend()->createImageBuffer(...)` (`WebWorkerClient.cpp:106-107`), which is remote even with `willReadFrequently` (3479 changes only the rendering mode). Then the tail's W1, W2 and W3. |
+| WebGPU on the transferred canvas | `markContextChangedAndNotifyCanvasObservers` (GPUCanvasContextCocoa.mm:635-642) → commit → `surfaceBufferToImageBuffer` (353-391) → tail | **Yes.** The buffer is `ImageBuffer::create(size, RenderingMode::Accelerated, RenderingPurpose::Canvas, ..., graphicsClient())` (362), which is remote. It is painted from the compositor callback (385-386). Then the tail's W1, W2 and W3. |
+| A resize of the transferred canvas, any context type | `setSizeForControllingContext` / `didUpdateSizeProperties` (OffscreenCanvas.cpp:163-178) → the same commit | Same as that context's row. |
+| The placeholder attached to its layer (page main thread) | `RenderLayerBacking.cpp:1354` `context->setContentsToLayer(*m_graphicsLayer)` → `PlaceholderRenderingContextSource::setContentsToLayer` (94-103) → `tryCopyToLayer(*buffer, ...)` (100) | This is not a commit; it replays the last frame. Under UI-side compositing it goes through `GraphicsLayerCARemote.mm:154`, so `FlushContextSync` **on the main thread** (theory: only when the layer is (re)attached). |
+
+### Q2. Is there a form of (2) that does not wait?
+
+The commit itself waits in only one case: the buffer that `surfaceBufferToImageBuffer` returns lives in the web
+content process. Then:
+- `clone()` uses the base `GraphicsContext::createImageBuffer`, which is local (`GraphicsContext.cpp:263-265`).
+- `sinkIntoSerializedImageBuffer` is the base version (`ImageBuffer.cpp:191-198`, `DefaultSerializedImageBuffer`),
+  which makes no IPC.
+- `flushDrawingContext` is the local `backend->flushContext()` (301-302).
+
+In the code read (theory), that happens only in these cases:
+- **(i)** A bitmaprenderer that holds no bitmap: never transferred, or `transferFromImageBitmap(null)`, or just after
+  `transferToImageBitmap`. Then `surfaceBufferToImageBuffer` creates
+  `ImageBuffer::create(canvasBase().size(), RenderingMode::Unaccelerated, RenderingPurpose::Unspecified, ...)` with
+  no graphics client (`ImageBitmapRenderingContext.cpp:113`, quoted). It shows transparent black.
+- **(ii)** GPU-process canvas rendering is turned off (`WebProcess.cpp:2594`; `WebWorkerClient.cpp:110` then creates
+  `RenderingMode::Unaccelerated` buffers). This is a process-wide setting, not something the page chooses.
+
+No context type, context attribute or way of committing that the page controls makes a WebGL2 picture reach the
+placeholder without a wait:
+- A WebGL `ImageBitmap` is always remote (`WebGLRenderingContextBase.cpp:776`).
+- A worker's `createImageBitmap` uses `scriptExecutionContext.graphicsClient()` with `RenderingPurpose::Canvas`
+  (`ImageBitmap.cpp:151`), so it is remote too.
+- The 2D and WebGPU buffers are remote (see the table).
+- Each of these reaches `RemoteImageBufferProxy.cpp:499` → `438`.
+- `preserveDrawingBuffer` only changes which buffers are marked dirty (5688), not the buffer's location.
+- An `OffscreenCanvas` that is never resized still commits on every `didDraw` (345-350).
+- A canvas with no layer skips only W3.
+
+Even before the commit, path (2) waits once per frame in `glCanvas.transferToImageBitmap()`, on PrepareForDisplay
+(`WebGLRenderingContextBase.cpp:881-882` → `RemoteGraphicsContextGLProxyCocoa.mm:163`).
+
+### Q3. Path (3): ImageBitmap posted to a page bitmaprenderer
+
+**No placeholder: confirmed.** The page `<canvas>` is a bitmaprenderer that was never transferred, so it has no
+`PlaceholderRenderingContextSource`, and `delegatesDisplay()` is `isPlaceholder() || isGPUBased()`
+(`CanvasRenderingContext.cpp:105`), which is false here. `canvasCompositingStrategy` therefore does not return
+`CanvasAsLayerContents` (`RenderLayerBacking.cpp:153-154`), and the canvas is painted (all quoted).
+
+**No GPU wait: refuted for the worker.** The worker waits twice each frame:
+- **Wait 1, in `transferToImageBitmap`.** `OffscreenCanvas.cpp:291` → `WebGLRenderingContextBase.cpp:881-882`
+  `prepareForDisplay()` → `sendSync(...PrepareForDisplay...)` (`RemoteGraphicsContextGLProxyCocoa.mm:163`).
+- **Wait 2, in `postMessage` with the bitmap transferred.**
+  - `imageBitmap->detach()` (`bindings/js/SerializedScriptValue.cpp:5365-5366`) calls
+    `ImageBuffer::sinkIntoSerializedImageBuffer` (`ImageBitmap.cpp:192`).
+  - The buffer has a single reference, so it is not cloned (190-191).
+  - The call goes to `RemoteImageBufferProxy::sinkIntoSerializedImageBuffer` → `flushDrawingContext()` (499). That
+    sends `FlushContextSync` (438), because `paintToCanvas` drew into the buffer (885).
+  - It may also wait on `DidCreateBackend` (258).
+
+Path (3) saves the placeholder tail's clone, its W1 and its W3. It does not remove every wait.
+
+**The page's main thread makes no wait (theory, quoted lines).**
+- **Receiving the bitmap.** `ImageBitmap::create(..., DetachedImageBitmap)` (`ImageBitmap.cpp:130`) →
+  `WebChromeClient::sinkIntoImageBuffer` (`WebChromeClient.cpp:1172-1182`) → `moveToImageBuffer`. That is a
+  `send(Messages::RemoteRenderingBackend::MoveToImageBuffer(...))` (`RemoteRenderingBackendProxy.cpp:338`), which is
+  asynchronous.
+- **The put.** `transferFromImageBitmap` (`ImageBitmapRenderingContext.cpp:67-94`) runs
+  `newBuffer = imageBitmap->takeImageBuffer();` (75), `m_buffer = newBuffer.releaseNonNull();` (87),
+  `setSizeForControllingContext` (88) and `canvasBase->didDraw(...)` (93). That last call goes to
+  `HTMLCanvasElement::didDraw` → `renderer->repaintRectangle(...)` (`HTMLCanvasElement.cpp:583-584`). None of this
+  is IPC.
+- **The paint into the layer.** `HTMLCanvasElement::paint` (625-649) runs
+  `RefPtr buffer = m_context->surfaceBufferToImageBuffer(...DisplayBuffer);` and
+  `context.drawImageBuffer(*buffer, snappedIntRect(r), ...)` (640-642). The layer's context is remote, so this becomes
+  `send(Messages::RemoteGraphicsContext::DrawImageBuffer(...))` (`RemoteGraphicsContextProxy.cpp:334-344`), which is
+  asynchronous.
+- **Not followed:** how the layer's backing store is flushed and the layer-tree commit. A wait there would belong to
+  every painted layer, not to this path.
+
+### Files opened (all at `d953bbedb`)
+
+- WebCore `html/`: `html/canvas/PlaceholderRenderingContext.{cpp,h}`, `html/OffscreenCanvas.cpp`,
+  `html/canvas/ImageBitmapRenderingContext.cpp`, `html/canvas/WebGLRenderingContextBase.cpp`,
+  `html/canvas/CanvasRenderingContext.cpp`, `html/canvas/CanvasRenderingContext2DBase.cpp`,
+  `html/canvas/OffscreenCanvasRenderingContext2D.cpp`, `html/canvas/GPUCanvasContextCocoa.mm`,
+  `html/canvas/GPUCanvasContext.cpp`, `html/canvas/GPUBasedCanvasRenderingContext.cpp`, `html/HTMLCanvasElement.cpp`,
+  `html/ImageBitmap.cpp`, `html/CanvasBase.cpp`. All under `Source/WebCore/`.
+- WebCore graphics, rendering and bindings: `platform/graphics/ImageBuffer.cpp`,
+  `platform/graphics/GraphicsContext.cpp`, `platform/graphics/ca/GraphicsLayerCA.cpp`,
+  `platform/graphics/ca/cocoa/GraphicsLayerAsyncContentsDisplayDelegateCocoa.mm`,
+  `rendering/RenderLayerBacking.cpp`, `bindings/js/SerializedScriptValue.cpp`. All under `Source/WebCore/`.
+- WebKit, under `Source/WebKit/WebProcess/`: `GPU/graphics/RemoteImageBufferProxy.cpp`,
+  `GPU/graphics/RemoteRenderingBackendProxy.cpp`, `GPU/graphics/RemoteGraphicsContextProxy.{cpp,h}`,
+  `GPU/graphics/RemoteDisplayListRecorderProxy.cpp`, `GPU/graphics/RemoteGraphicsContextGLProxy.cpp`,
+  `GPU/graphics/cocoa/RemoteGraphicsContextGLProxyCocoa.mm`, `WebPage/RemoteLayerTree/GraphicsLayerCARemote.mm`,
+  `WebCoreSupport/WebWorkerClient.cpp`, `WebCoreSupport/WebChromeClient.cpp`, `WebProcess.cpp`.
+- Not reachable: the git-trees API, which was refused here, so no search covered the whole tree.
+
+## 3. The run (pre-registered)
+
+**Fixtures.** `lab/safari-draws/run.sh` with `DRIVER=ways.py` on this branch's own tree, built on each runner: the product's
+server (`--no-default-features`, `--websocket`), its viewer from `server/dev-server.py`, 80 copies of the contract's 16-bit grey
+frame over the runner's loopback (`10.77.0.1`), WebTransport. Safari and Chrome by their WebDriver, a fresh session a round.
+Workflow `safari-paint-three-ways.yml`, a push to this branch only. Images: `macos-15` and `macos-26` (arm64 virtual machines;
+Safari 27.2 and Chrome as installed, both read into `where.txt`). Controls: the simulator's Safari on iOS 26.5 (`macos-26`) and
+27.2 (`xcode-27`), `lab/devices/features-probe/ios-paint-steps.sh` with `ROUTES=safari ARMS=500ms` and each way.
+*Limits:* virtual GPUs ("Apple Paravirtual device"), no real Mac or iPhone; a runner's times compare arms on that runner only.
+
+**Arms**, `ways.py`: browser (Safari, Chrome) × part × way, 24 arms, 3 rounds each, the 72 rounds in one order seeded 1227, per image.
+
+| part | what it does | read |
+|---|---|---|
+| `check` | the viewer's own check, `?check=1&paint=<way>` | received and exact 80 of 80, 4 readbacks worst \|Δ\| 0; on `page-bitmap`, the page's canvas hashes as the last readback (`shownAsRead`) |
+| `steps` | `where-safari-holds-the-asks.md` §3's `500ms`: on demand, frame 1 shown, 7 steps 500 ms apart, then 30 s watched | each step's wait until a frame at or past it shows; waits over 10 s; "context was lost" in the status |
+| `cost` | `?preset=on-demand&after=20` (each step's decoded-to-painted, `screen`), then `?cine=5` with the page's thread watched by a chain of messages | ms a step, ms a cine paint, the page's thread's busy ms a second through the cine (gaps over 1 ms between the chain's messages) |
+| `held` | on demand, frame 1 shown; the page's thread held 6 s by a loop, twice: with no change (`Shift`), then from just after an invert (`i`, a paint on demand as a step is: the series' frames are identical, so a step would not change the screen); the canvas's screen rectangle captured by `screencapture` before, 3 s in and 9 s after | mean \|Δ\| (levels) of each capture against its before; *shown under hold* when the 3 s capture differs by more than half the 9 s one; *not shown until the hold ends* under a tenth; *void* when the 9 s capture differs by no more than 4 × the still hold's |
+
+A round's driver failure is a row. **Counted**: the first run in which every arm reads in every image (a row, not a driver
+failure); runs before it are setup, reported, not counted. `held` rows void in every round are a result (the screen cannot be
+read so), not a reason to run again. At most three runs.
+
+## 4. Predictions (*theory*, before the run) and what each outcome leads to
+
+* **P1** `transferred`, Safari: held as measured before (`bitmap-hand-off.md` §5): steps waiting over 10 s and contexts lost in most
+  rounds; the check fails. Refuted by 0 of 6 rounds held on both images: then the hold is not reproduced and the run decides nothing
+  between (2) and (3) on the hold.
+* **P2** `worker-bitmap`, Safari: no wait over 10 s, no loss, the check exact, 6 of 6 per image (as `bitmap-hand-off.md` §5),
+  though §2 finds its worker waiting on the GPU process each frame.
+* **P3** `page-bitmap`, Safari: the same as P2, and the page's canvas hashes as the last readback. Its worker waits too (§2), so
+  §2 gives no reason it should hold less than (2).
+* **P4** held page: `page-bitmap` *not shown until the hold ends*, every browser (the page's thread puts each bitmap); `transferred`
+  and `worker-bitmap` *shown under hold* in Chrome; in Safari *shown under hold* for `worker-bitmap` (the worker copies each frame to
+  the placeholder's layer itself, `PlaceholderRenderingContext.cpp:58`, though WebKit also posts it to the page's thread to set).
+  Refuted for Safari's (2) if it is *not shown*: then (2) pays the page's thread as (3) does.
+* **P5** cost: `page-bitmap`'s page busier through a cine than (1)'s and (2)'s, by its put and paint; a step's and a cine paint's
+  ms within each other's spread. No size predicted.
+* **P6** controls: every way passes `500ms` on both simulators (IOS-27-PAINT-STEPS found no hold there).
+
+**Outcomes.** (a) (2) and (3) both pass in Safari: the choice is the owner's, on §5's costs and the held page: (2), undocumented,
+the page's thread spared if P4 holds; (3), documented, the page's thread paying each paint. (b) Only one passes: that one.
+(c) Neither: no way the page can choose frees Safari on these runners. (d) P1 refuted: nothing decided on the hold.
+Nothing is merged; the owner reads this first.
+
+## 5. Results
+
+*Owed: the run.*
