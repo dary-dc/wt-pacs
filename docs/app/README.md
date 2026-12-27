@@ -150,6 +150,11 @@ toolkit cannot give exact. Each differs in its screens:
 
 **The screens and the session rewritten with a QUIC library we choose** (no Rust of ours): every toolkit calls a C library, quiche and LSQUIC document phone builds and reach the server over `wt-pacs/1`, and `web-transport-ffi` gives WebTransport on both phones with the server unchanged but no socket or move of ours (*source*, read only, [`rewrite-with-chosen-quic.md`](evidence/rewrite-with-chosen-quic.md)); two trials owed.
 
+No toolkit with its own script engine runs more of our page than the planner: workers, WebAssembly, WebGL2, WebCodecs,
+WebTransport and the private files are replaced natively in each, so each is a C route; the rest only pack the page in
+a web view (*read*, not run, [`which-toolkits-run-our-page.md`](evidence/which-toolkits-run-our-page.md)). WebF, its own
+HTML and CSS on Flutter, is the one exception read: a study and a trial are queued.
+
 ### Ruled out, each by its source
 
 * **Any other browser engine on iOS** (BrowserEngineKit): the app's "primary focus" must be "web browsing

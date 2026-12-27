@@ -116,6 +116,11 @@ their minors. Its review's fixes landed 12-26.
   level off (*corrected 12-27*) are both shells'. Owed: both causes, the correction's review.
 * **Our page in a Capacitor app** (2026-12-26): [`shell-capacitor.md`](../app/evidence/shell-capacitor.md), behaviour
   only; viable on both systems as designed; PR 1022, review owed.
+* **Which toolkits run the page's browser code itself** (2026-12-26): [`../app/evidence/which-toolkits-run-our-page.md`](../app/evidence/which-toolkits-run-our-page.md);
+  read; own engines run the planner only (C routes), the rest pack the page, Cefrium runs it whole on Android only;
+  `claude/which-toolkits-run-our-page`, PR 1010 into `claude/app-docs-gather`, corrected 12-26 by its review's findings,
+  its fix's review owed. Queued from it: WebF's study and trial.
+* **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
 
 ## Owed
 
