@@ -300,6 +300,10 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-DOWNSIDES-FIX-REVIEW (appended by ROUTE-A-DOWNSIDES-REVIEW, 12-27) | 12-27 18:50 | ROUTE-A-DOWNSIDES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-PROCESS-GONE (the app-routes session, 12-27: neither shell handles the page's process ending) | 12-27 17:30 | ROUTE-A-DOWNSIDES-REVIEW done | both shells' recovery, tried on an emulator and a simulator, on `claude/route-a-process-gone`; a draft PR into `claude/app-docs-gather` | 12-29 20:00 |
 | ROUTE-A-PROCESS-GONE-REVIEW | 12-27 17:30 | ROUTE-A-PROCESS-GONE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| ROUTE-A-PROCESS-GONE-FIX (appended by ROUTE-A-PROCESS-GONE-REVIEW, 12-27: B1 no iOS death in a fill; m1–m5) | 12-27 20:55 | — | B1, m1–m5 of `docs/queue/ROUTE-A-PROCESS-GONE-REVIEW/findings.md` on `claude/route-a-process-gone`, the iOS job rerun, PR 1077 updated | 12-29 20:00 |
+| ROUTE-A-PROCESS-GONE-FIX-REVIEW (appended by ROUTE-A-PROCESS-GONE-REVIEW, 12-27) | 12-27 20:55 | ROUTE-A-PROCESS-GONE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SHARED-RING-PER-PAGE-LIFE (appended by ROUTE-A-PROCESS-GONE-REVIEW, 12-27: M1, one 16 MiB ring held per lost page) | 12-27 20:55 | — | the Android shell's shared link holds one ring per process, not per page life, on `claude/shared-ring-per-page-life` from `claude/route-a-process-gone`; a draft PR into it | 12-29 20:00 |
+| SHARED-RING-PER-PAGE-LIFE-REVIEW (appended by ROUTE-A-PROCESS-GONE-REVIEW, 12-27) | 12-27 20:55 | SHARED-RING-PER-PAGE-LIFE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-DOWNSIDES-FIRST-LINK (the app-routes session, 12-27: the page still names the loopback WebSocket as the first version's link, against the reviewed choice) | 12-27 19:15 | ROUTE-A-DOWNSIDES-FIX-REVIEW done | `docs/app/evidence/route-a-downsides.md` corrected in place, on `claude/route-a-downsides`; PR 1072 | 12-29 20:00 |
 | ROUTE-A-DOWNSIDES-FIRST-LINK-REVIEW | 12-27 19:15 | ROUTE-A-DOWNSIDES-FIRST-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-NAMED-BUFFER-LINK (the app-routes session, 12-27: the named buffer is live on iOS 27.2's simulator; tried as the link of the whole page) | 12-27 19:15 | IPHONE-NAMED-BUFFER-LIVE-REVIEW done | the iOS shell's link over one shared ring, on `claude/iphone-named-buffer-link`; a draft PR into `claude/app-docs-gather` | 12-29 21:00 |
@@ -13900,6 +13904,22 @@ Blind, §Reviews: B1 and m1–m3 closed, each WebKit line reopened at `283b9ea4d
 ### ROUTE-A-PROCESS-GONE-REVIEW (2026-12-27)
 
 Blind, §Reviews: each death proved to have happened; each mutant.
+
+### ROUTE-A-PROCESS-GONE-FIX (appended by ROUTE-A-PROCESS-GONE-REVIEW, 2026-12-27: blocker B1; m1–m5)
+
+*Plan.* From `docs/queue/ROUTE-A-PROCESS-GONE-REVIEW/findings.md`, on `claude/route-a-process-gone` (PR 1077). Decided: B1 needs one iOS rerun, the rest is text. (1) B1: `ios/gone.sh` kills `WebContent` while the relay still sends to the first page life (simplest: on that life's first "to the page: frame" line in the relay log; else the shell's first picture); §3's iOS fill cell amended and pushed before the run, old words quoted; the workflow's iOS job only, `recover=on` 3 rounds and the mutant. Read per round: frames the relay had sent at the kill, frames sent again after. The table's iOS fill cells, the round-1 prose (old words quoted), the verdict, the Result's "27 of 27" and `docs/lines/app.md` corrected in place; if a fill death proves impossible on the simulator, the page says iOS's in-fill case is unshown. (2) m1–m5 as worded. Checked by: the relay log's last frame after the kill in each counted iOS round; `check_links.py` with no path new to the branch; the line doc's size step on the merged tree.
+
+### ROUTE-A-PROCESS-GONE-FIX-REVIEW (appended by ROUTE-A-PROCESS-GONE-REVIEW, 2026-12-27)
+
+Blind, §Reviews: each iOS fill death shown mid-wire from the relay log; the amendment before the run; nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### SHARED-RING-PER-PAGE-LIFE (appended by ROUTE-A-PROCESS-GONE-REVIEW, 2026-12-27: M1)
+
+*Plan.* The Android lab shell's shared link opens a 16 MiB ring and keeps its mapping for the process's life at each page life (`MainActivity.kt` `mappings`, `Native.ringOpen`, "the ring is never freed"), so each lost page holds one more (`docs/app/evidence/route-a-process-gone.md` §Results, `ringsNeverFreed`). Options, simplest first: (1) one ring per process, reused by each new page life: its places reset when the dead page's session is freed, the new page given the same buffer; removes the per-life `ringOpen` and the growing `mappings`; ruled out if a dead page's last read can still race the reset (then say what orders them). (2) The ring freed with its session in `carrier/src/android.rs` and its mapping dropped. Propose the chosen form in the PR before building (CLAUDE.md, structural). Checked by: the `route-a-process-gone` workflow's shared arm on the branch, the process's mapped bytes read (`/proc/<pid>/maps` or `dumpsys meminfo`) after each death, flat across 3 deaths, against the parent's growing; the shared arm's recovery unchanged; a mutant (the reset removed) shown failing.
+
+### SHARED-RING-PER-PAGE-LIFE-REVIEW (appended by ROUTE-A-PROCESS-GONE-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the mapped bytes recomputed from the rows, the mutant redone, the reset's order against a dead page's last read read in the code. Ends "ready to merge: branch, commit" or fix rows.
 
 ### IPHONE-NAMED-BUFFER-LIVE (the app-routes session, 2026-12-27)
 
