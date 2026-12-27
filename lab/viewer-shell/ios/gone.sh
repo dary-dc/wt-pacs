@@ -41,7 +41,8 @@ DEVICE=$(xcrun simctl create "gone-$RUNTIME" "iPhone 16" "com.apple.CoreSimulato
 xcrun simctl boot "$DEVICE"
 xcrun simctl bootstatus "$DEVICE" -b >/dev/null
 
-file() { cat "$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)/Documents/$1.json" 2>/dev/null || true; }
+# DATA, the app's container, read once an install: no simctl call between a frame and its kill.
+file() { cat "$DATA/Documents/$1.json" 2>/dev/null || true; }
 
 wait_for() {
   local got
@@ -71,7 +72,7 @@ row() {
 
 forced() {
   local round=$1 cause=$2 how=$3 p0 a0 t0
-  rm -f "$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)/Documents/recovered.json"
+  rm -f "$DATA/Documents/recovered.json"
   p0=$(pages) a0=$(app_pid) t0=$(ms)
   eval "$how" || echo "forcing $cause failed: $how"
   if [[ $RECOVER == none ]]; then
@@ -87,10 +88,12 @@ forced() {
 for round in $(seq "$ROUNDS"); do
   xcrun simctl uninstall "$DEVICE" "$BUNDLE" || true
   xcrun simctl install "$DEVICE" "$app"
+  DATA=$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)
   sent=$(wc -l <"$RELAY_LOG")
   start --terminate-running-process
   # In the fill, a crash (SIGSEGV) as the relay sends this page life its first frame; at rest, a kill (SIGKILL), as jetsam ends one.
-  for _ in $(seq 1200); do tail -n "+$((sent + 1))" "$RELAY_LOG" | grep -q 'to the page: frame' && break; sleep 0.1; done
+  for _ in $(seq 2400); do [[ $(tail -n "+$((sent + 1))" "$RELAY_LOG") == *'to the page: frame'* ]] && break; sleep 0.05; done
+  echo "round $round: the relay's first frame to the page seen at $(ms)"
   forced "$round" fill 'kill -SEGV $(pages)'
   [[ $RECOVER == none ]] && { xcrun simctl terminate "$DEVICE" "$BUNDLE" || true; continue; }
   sleep 20
