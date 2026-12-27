@@ -1,14 +1,14 @@
 {
- "input": 52,
- "read": 4167815,
+ "input": 66,
+ "read": 5691254,
  "w5m": 0,
- "w1h": 393381,
- "out": 27658,
- "requests": 26,
+ "w1h": 703623,
+ "out": 40542,
+ "requests": 32,
  "side_requests": 0,
  "start_load": 41664,
- "peak_context": 280029,
- "idle_over_5m": 1,
+ "peak_context": 330469,
+ "idle_over_5m": 2,
  "compactions": 0,
  "misses": [
   {
@@ -16,47 +16,53 @@
    "rewrote": 137335,
    "idle_s": 6753,
    "cause": "idle>1h"
+  },
+  {
+   "t": "2026-12-27T17:29:44.003Z",
+   "rewrote": 263762,
+   "idle_s": 8489,
+   "cause": "idle>1h"
   }
  ],
- "usd_list": 6.7094,
+ "usd_list": 10.8957,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-6"
  ],
  "first": "2026-12-27T13:10:52.422Z",
- "through": "2026-12-27T15:07:54.046Z",
+ "through": "2026-12-27T17:30:50.017Z",
  "session_id": "bc25a25c-0d6a-4606-a99c-daa0bd57ce3f",
- "line": "usage: 26 requests (0 subagent), read 4168k, write 0 5m + 393k 1h, input 52, output 28k, start load 42k, peak context 280k, 1 misses (137k rewritten), 1 waits over 5 min, 0 compactions, ~$6.71 at list price, claude-opus-5-6, through 2026-12-27 15:07 UTC",
+ "line": "usage: 32 requests (0 subagent), read 5691k, write 0 5m + 704k 1h, input 66, output 41k, start load 42k, peak context 330k, 2 misses (401k rewritten), 2 waits over 5 min, 0 compactions, ~$10.90 at list price, claude-opus-5-6, through 2026-12-27 17:30 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-27T15:08:14Z",
-  "seven_day_pct": 82,
+  "utc": "2026-12-27T17:31:05Z",
+  "seven_day_pct": 83,
   "seven_day_resets_at": 1798516800,
-  "five_hour_pct": 5,
-  "five_hour_resets_at": 1798384200
+  "five_hour_pct": 8,
+  "five_hour_resets_at": 1798402200
  },
  "prompt_cache": {
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1798387672,
-  "requests": 26,
-  "misses": 1,
+  "expires_at": 1798396248,
+  "requests": 32,
+  "misses": 2,
   "expected_rebuilds": 0,
-  "hit_ratio": 0.9137444401181432,
-  "cache_write_tokens": 393381,
-  "miss_recache_tokens": 137335,
-  "last_miss_at": 1798383911,
+  "hit_ratio": 0.8899616462570503,
+  "cache_write_tokens": 703623,
+  "miss_recache_tokens": 401097,
+  "last_miss_at": 1798392561,
   "last_miss_cause": {
    "causes": [
     "ttl_expired_1h"
    ]
   },
   "miss_causes": {
-   "ttl_expired_1h": 1
+   "ttl_expired_1h": 2
   },
-  "recache_tokens_if_cold": 280029
+  "recache_tokens_if_cold": 330469
  }
 }
