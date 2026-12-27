@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:31 UTC
-heartbeat: 2026-12-27 18:44 UTC
+heartbeat: 2026-12-27 18:48 UTC
 by: CNvLhRAA
-outputs: claude/route-a-app-shared-memory effd90aa0
+outputs: claude/route-a-app-shared-memory 37304b307
 
 ## Resume
 
+2026-12-27 18:48 UTC: 37304b307: protocol pushed at b9c50e425 (docs/app/evidence/app-links-in-the-whole-app.md), workflow app-links-whole-app.yml pushed; next: wait for its run, read rows with carried.py, fix and rerun if needed, then results, line doc, draft PR into claude/app-docs-gather
 2026-12-27 18:44 UTC: effd90aa0: the app's link (journal/port, ws, wt arms), place-told-whole guard tested and mutated, 16 KB link flag shown 0x4000 vs 0x1000 locally (NDK 27); next: run.sh arms + proofs (tshark ALPN, ring counts, relay log), workflow route-a-app-shared-memory.yml on this branch
 2026-12-27 18:34 UTC: bd5beb78c: page-whole-android merged into c523860f46 (relay's endpoint kept); next: the carrier and app-session in lab/page-whole/android (Native, Carrier, the link chosen at start), 16 KB alignment, a workflow route-a-app-shared-memory.yml
 2026-12-27 18:32 UTC: started 18:35: branch claude/route-a-app-shared-memory from c523860f46 (local, not pushed); bringing lab/page-whole/android from page-whole-android 40e64284f5 by path (a full merge conflicts in the relay); next: port the carrier's shared memory and port into it
