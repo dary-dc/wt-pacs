@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 02:28 UTC
-heartbeat: 2026-12-27 04:04 UTC
+heartbeat: 2026-12-27 04:14 UTC
 by: NfQm73tL
 outputs: (none yet)
 
 ## Resume
 
+2026-12-27 04:14 UTC: 562a1f7e45 (final, reverts + docs) on CI; next: done
 2026-12-27 04:04 UTC: C15 678e6021f4 red on CI at all three ways; reverted + docs at 562a1f7e45 on CI; rows on ledger 697cab856e; fix row appended; next: CI read, line doc, done
 2026-12-27 03:53 UTC: f19bdf0092 green on CI; C14 64dca31961 red at its assertion; C15 planted 678e6021f4 on CI; docs in stash; next: revert + docs push, fix row
 2026-12-27 03:35 UTC: f19bdf0092 (events stand-in) on CI; docs written, not pushed (would cancel the run); next: C14, C15 pushes
