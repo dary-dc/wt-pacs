@@ -152,8 +152,8 @@ leaves fewer frames in flight to be superseded when the want moves (K1's 1.19× 
   the trial runs.
 * **A radio's delay noise** lowers the least round trip below the typical base, so the cap reads tighter; *g* = 2
   absorbs noise up to one base round trip before the cap binds below the link, and the read round's 1.25 margin takes
-  the rest (theory; model to 8 ms of jitter). The noise's size per packet is not known from a source here
-  (`links-and-needs.md` §LTE and 5G).
+  the rest (theory; to 8 ms of jitter drawn per packet; noise held a round over a quarter of the base fails the
+  read). The noise's size per packet is not known from a source here (`links-and-needs.md` §LTE and 5G).
 
 **When its reading is wrong:** a rate read too high (aggregated acks) loosens the cap toward today; too low, the cap
 doubles a round back to the link; a least too low, or a filter more than 25 % over the link, fails the drain round
@@ -263,7 +263,7 @@ cannot: the limit itself keeps the delay at the very level that rule read as "no
 seconds it would have switched itself off on the phone's own line. The corrected rule does what BBR does: every two
 seconds, or at once if the delay jumps, the server briefly sends only what the link carries for two round trips and
 watches the delay. If it drops to the shortest seen, the line was ours and the limit stays; if it does not, twice,
-the line is someone else's and the server goes back to behaving exactly as today. Worked out on a simple model, that
+the line is someone else's and the server goes back to today's Cubic. Worked out on a simple model, that
 check costs the background load under half a percent, and steps aside within half a second to three seconds when the
 delay is not ours. Changing the phone's or the page's side
 instead can't be done from a browser, and does the same thing later; asking for less at once slows the background

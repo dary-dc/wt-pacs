@@ -49,8 +49,8 @@ longest wait at a stop the reader passed in the fast scroll (`longest`), not cou
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ships | 0 | 4 | 4 | 5 | 1 | 4 | 0 |
 | newest | 0 | 1 (2, 2) | 1 (2, 2), 3 never held (2, 2) | 2 (3, 3) | **24 (24, 1)** | 4 (3, 2) | 0 |
-| named | 0 | 1 (2, 2) | 7 (13, 8) | 2 | 1 | 4 (2, 1) | 0 (2, 3) |
-| list | 0 | 1 (2, 2) | 7 (13, 8) | 2 | 1 | 4 (2, 1) | 6 (8, 9), none written |
+| named | 0 | 1 (2, 2) | 7, 1 never held (13, 8) | 2 | 1 | 4 (2, 1) | 0 (2, 3) |
+| list | 0 | 1 (2, 2) | 7, 1 never held (13, 8) | 2 | 1 | 4 (2, 1) | 6 (8, 9), none written |
 
 *Corrected 2026-12-26.* This table had one jump, the one with four asks owed, and gave it as *the* jump; and it did not say
 which stop of the fast scroll it counted. The jump from rest is the common one (**theory**: a reader who stops to read

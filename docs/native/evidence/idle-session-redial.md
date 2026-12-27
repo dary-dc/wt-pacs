@@ -113,7 +113,7 @@ runs of each; it passes five runs of five on the fix.
 *Counted* (*measured*, protocol in the row's status file before the run; a scratch test, not committed, in
 `view.rs`'s test module: the synthetic 56-frame series of `series(56)`, 152 110 frame bytes, the server's idle timeout
 300 ms, loopback in one cloud container, the want `0..56` set once and never resent as the store does, each job answered
-done at once with no decode; 2.1 s, seven idle timeouts; arms interleaved a b b a b a a b). Rows:
+done at once with no decode; 2.1 s, three sessions, each cycle the idle timeout and the 500 ms retry; arms interleaved a b b a b a a b). Rows:
 [`idle-session-redial/redial-asks-owed.txt`](idle-session-redial/redial-asks-owed.txt).
 
 | arm | runs | frame bytes delivered per byte needed | deliveries | sessions dialled |

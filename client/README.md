@@ -863,8 +863,8 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
   the wire, or any readback off;
 * with `--leave`, the server at one place an address: a reader's page left for another page, or its tab closed, and a
   page 1 s later, in a fresh profile, not filled within 15 s; the same 1 s after a page is sent a `persisted`
-  `pagehide`, the back-forward cache's events standing in for the cache, and that page no new one filled within 15 s
-  of a `persisted` `pageshow` (docs/transport/evidence/admission.md §2026-12-22, §2026-12-27);
+  `pagehide`, the back-forward cache's events standing in for the cache, and, after a `persisted` `pageshow`, no new
+  page filled within 15 s (docs/transport/evidence/admission.md §2026-12-22, §2026-12-27);
 * with `--pair`, the same series in the other codec painting a different readback;
 * with `--cine`, a cine that did not move;
 * with `--phones`, on a touch screen at seven sizes (320, 360, 390, 412 and 430 CSS px wide, and two landscapes), the strip
