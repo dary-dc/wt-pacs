@@ -487,6 +487,10 @@ read apart in the fills' window (the UI thread is the app's thread whose tid is 
 | `shared` | on | 2.05–2.20 | 1.54–1.64 | 0.64–0.72 | 1.17 → 1.11 | 458 |
 | `wt`, `ws` | both | 0.05–0.08 | 0.05–0.08 | 0.34–0.71 | 1, 0.99–1.02 → 1, 0.99 | 272–366 |
 
+*Since (2026-12-27):* `shared`'s 1.30 is the ring with a notice a write. With its journal, shared memory costs 0.45
+and 0.79 of `ws`'s processor a GiB on one emulator ([`../../native/evidence/ring-fewer-notices.md`](../../native/evidence/ring-fewer-notices.md)
+§Rerun 3) and 0.37 and 0.77 of `wt`'s on one S23 (§The S23 sitting; [`page-kept-whole.md`](page-kept-whole.md) §1).
+
 *Predictions.* P-off-1 fails as written for `port` (1.11, under the 1.5 it named) and holds for `shared` (1.82); the
 refutation it named (under 1.0) does not happen. So the hop was not free: the main looper's dispatch and the Java side
 of the port were about two fifths of `port`'s UI thread and a quarter of `shared`'s; the rest is the send that

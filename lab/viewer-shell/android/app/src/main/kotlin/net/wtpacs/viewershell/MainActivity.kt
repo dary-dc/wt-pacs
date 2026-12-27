@@ -61,7 +61,7 @@ class MainActivity : Activity() {
             .put("events", events)
         native.put("sharedMemoryOffered", WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER))
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            WebViewCompat.addDocumentStartJavaScript(webView, PORT_SCRIPT, setOf(ORIGIN))
+            WebViewCompat.addDocumentStartJavaScript(webView, Carrier.PORT_SCRIPT, setOf(ORIGIN))
         } else note("document-start script not offered: no port for the app client")
         if (visit == "channels") channels = Channels(webView, assets.open("channels/schedule.json").bufferedReader().readText(), ::note)
         webView.webViewClient = Client()
@@ -142,12 +142,12 @@ class MainActivity : Activity() {
             override fun onMessage(port: WebMessagePortCompat, message: WebMessageCompat?) {
                 val m = runCatching { JSONObject(message?.data ?: "") }.getOrNull() ?: return
                 when (m.optString("link")) {
-                    "read" -> if (!Native.giveBack(ring, m.getInt("at"))) note("a place given back that was not held: ${m.getInt("at")}")
+                    "read" -> m.optInt("at", -1).let { at -> if (!Native.giveBack(ring, at)) note("a place given back that was not held: $at") }
                     "dial" -> {
                         val session = message?.ports?.firstOrNull() ?: return note("a dial brought no port")
                         note("dial")
                         current?.close()
-                        current = Carrier(session, m.getString("url"), address, cert, ring, m.optInt("dial"), ::note)
+                        current = Carrier(session, m.optString("url"), address, cert, ring, m.optInt("dial"), ::note)
                     }
                 }
             }
@@ -260,11 +260,6 @@ class MainActivity : Activity() {
         /** Every ring's mapping: a recreated activity's old session may still be writing the last one. */
         private val mappings = mutableListOf<java.nio.ByteBuffer>()
         const val ORIGIN = "http://127.0.0.1:$PORT"
-
-        /** Before the page's own scripts: the shared memory and the port the app posts once the page has loaded. */
-        const val PORT_SCRIPT = "{ let ring = null, journal = null; globalThis.viewerApp = new Promise((r) => addEventListener('message', (e) => {" +
-            " if (globalThis.SharedArrayBuffer && e.data instanceof SharedArrayBuffer) { if (ring) journal = e.data; else ring = e.data; }" +
-            " if (e.data === 'app-port') r({ port: e.ports[0], ring, journal }); })); }"
 
         /** The product's host's headers (server/dev-server.py), Document-Isolation-Policy added, connect-src naming the loopback relay and [servers]. */
         fun headers(servers: String) = mapOf(
