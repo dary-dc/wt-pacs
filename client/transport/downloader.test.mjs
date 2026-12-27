@@ -2489,10 +2489,11 @@ async function changeWorld(name, config, answer, type, firstUrl = "https://x.inv
   const network = Object.assign(new EventTarget(), { type });
   const scope = new EventTarget();
   Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
-  const w = { dials: [], dialledAt: [], wsUrls: [], closedAt: [] };
+  const w = { dials: [], dialledAt: [], wsUrls: [], closedAt: [], deadlines: [] };
   globalThis.fakeTransport = {
     connect: async (url, _certHash, options) => {
       w.wsUrls.push(options.wsUrl);
+      w.deadlines.push(options.dialMs);
       w.dialledAt.push(performance.now());
       const n = w.dials.push(url);
       const s = await answer(n, url);
@@ -3085,6 +3086,60 @@ async function aChangeDuringAResumesHangingDialDialsTheNewNetwork() {
 }
 await aChangeDuringAResumesHangingDialDialsTheNewNetwork();
 
+/** A resume's WebTransport dial overtaken by a change and then failing unreached changes nothing the current session
+ *  reads: no WebSocket dial, the consumer told nothing but WebTransport, and the next change dials WebTransport. Mutant:
+ *  `dialEither`'s epoch test dropped. */
+async function anOvertakenUnreachedDialLeavesTheCarrier() {
+  idb.clear();
+  const network = Object.assign(new EventTarget(), { type: "wifi" });
+  const scope = new EventTarget();
+  Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
+  const quietScope = globalThis.addEventListener;
+  globalThis.addEventListener = scope.addEventListener.bind(scope);
+  let fail = () => {};
+  const w = await carriersWorld("overtaken-unreached", async (n) => {
+    if (n === 2) { await new Promise((r) => { fail = r; }); return unreached(); }
+    return true;
+  }, async () => true, { stallMs: 60_000, redialMs: 1, tries: 3 });
+  globalThis.addEventListener = quietScope;
+  const change = (to) => { network.type = to; network.dispatchEvent(new Event("change")); };
+  change("cellular");
+  await waitMs(20);
+  change("wifi");
+  await waitMs(20);
+  fail();
+  await waitMs(30);
+  const last = posted.findLast((m) => m.kind === "carrier");
+  check(w.dials.join() === "quic,quic,quic", `no WebSocket dial after the overtaken dial failed unreached (${w.dials})`);
+  check(last?.overWebSocket === false, `the consumer is last told WebTransport (${JSON.stringify(last)})`);
+  change("cellular");
+  await waitMs(30);
+  check(w.dials[3] === "quic", `the next change dials WebTransport first (${w.dials})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await anOvertakenUnreachedDialLeavesTheCarrier();
+
+/** A resume's dial overtaken by a change and then ended by its deadline leaves the next dial's deadline as it was.
+ *  Mutant: `openSession`'s epoch test dropped. */
+async function anOvertakenTimedOutDialLeavesTheDeadline() {
+  let end = () => {};
+  const w = await changeWorld("overtaken-timed-out", { survival: { stallMs: 60_000, redialMs: 1, dialMs: 5000 } }, async (n) => {
+    if (n === 2) await new Promise((_, reject) => { end = () => reject(Object.assign(new Error("held"), { name: "DialTimeoutError" })); });
+    return alive(true);
+  }, "wifi");
+  w.change("cellular");
+  await waitMs(20);
+  w.change("wifi");
+  await waitMs(20);
+  end();
+  await waitMs(20);
+  w.change("cellular");
+  await waitMs(20);
+  check(w.dials.length === 4 && w.deadlines[3] === 5000, `the dial after an overtaken timed-out one keeps its 5000 ms deadline (${w.deadlines})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await anOvertakenTimedOutDialLeavesTheDeadline();
+
 /** An exact frame its decoder fails is failed to the consumer by name, whatever the view's group length, and the exact
  *  decoder goes on taking exact frames: the view's groups are not the exact frames', each a keyframe of its own. */
 async function aFailedExactFrameIsFailedNotStranded() {
@@ -3128,5 +3183,5 @@ async function aCrashedExactDecoderIsReplaced() {
 }
 if (process.env.DEFECTS) await aCrashedExactDecoderIsReplaced();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, frames owed through failing dials all arriving, a frame ending the re-dials' spacing, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, the copy taken once decoded, a lost decoder's frames asked again, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame dialled apart, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, without a connection type on online and a return, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once, one session left open after a change during a dial, a refused first dial or a dial hanging at a change, a resume's included: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, frames owed through failing dials all arriving, a frame ending the re-dials' spacing, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, the copy taken once decoded, a lost decoder's frames asked again, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame dialled apart, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, without a connection type on online and a return, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once, one session left open after a change during a dial, a refused first dial or a dial hanging at a change, a resume's included, an overtaken dial's fallback and deadline: ok");
 process.exit(failed ? 1 : 0);
