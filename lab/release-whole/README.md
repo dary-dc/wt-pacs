@@ -9,6 +9,7 @@ The protocol: `docs/queue/RELEASE-NEXT-WHOLE/protocol.md` on `claude/work-ledger
 | `summary.py ROWS` | the protocol's verdict: each arm's median, and each pair's median difference with its count of worse rounds |
 | `rows/` | the rows, one file a link; `edge.jsonl` the host's edge (2 Gbit/s: 17 of 18 visits void) |
 | `rows/first-flight-*.jsonl` | one build, four server flags: `docs/queue/FIRST-PICTURE-UNDER-CUBIC-RESTART/protocol.md` on `claude/work-ledger` |
+| `rows/first-flight-pause-q50.jsonl`, `rows/first-flight-q{10,32}.jsonl` | the same arms after a pause, a restart, behind 10 and 32 packets (`--queue-pkts`; 50 is the relay's default): `docs/queue/FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE/protocol.md` on `claude/work-ledger` |
 
 ```bash
 for a in v0:2c2fc1849 g13:f85ee6319 next:edf816bd5; do git worktree add --detach /tmp/rnw/${a%%:*} ${a#*:}; done
