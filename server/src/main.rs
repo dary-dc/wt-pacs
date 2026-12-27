@@ -81,6 +81,23 @@ mod tests {
         assert_eq!(parse(&["--congestion", "cubic-classify-bound"]).tuning.congestion, Congestion::CubicClassifyBound);
     }
 
+    /// The BDP caps are the lab's: a build without `lab-levers` refuses both.
+    #[cfg(not(feature = "lab-levers"))]
+    #[test]
+    fn the_default_build_has_no_bdp_cap() {
+        for arm in ["cubic-bdp2", "cubic-bdp3"] {
+            assert!(Args::try_parse_from(["series-server", "--series", "s.sbnd", "--congestion", arm]).is_err(), "{arm}");
+        }
+    }
+
+    /// Under `lab-levers` each gain is its own `--congestion` value.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn the_bdp_caps_parse_under_lab_levers() {
+        assert_eq!(parse(&["--congestion", "cubic-bdp2"]).tuning.congestion, Congestion::CubicBdp2);
+        assert_eq!(parse(&["--congestion", "cubic-bdp3"]).tuning.congestion, Congestion::CubicBdp3);
+    }
+
     /// A server serves `--series` or `--root`, never both and never neither; `--root` takes no
     /// flag that sizes itself to one series.
     #[test]

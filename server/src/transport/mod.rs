@@ -1,6 +1,8 @@
 pub(crate) mod admission;
 mod banner;
 #[cfg(feature = "lab-levers")]
+pub(crate) mod bdp_cap;
+#[cfg(feature = "lab-levers")]
 pub(crate) mod bounded_classify;
 #[cfg(feature = "lab-levers")]
 pub(crate) mod lab_levers;
