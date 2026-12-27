@@ -257,6 +257,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | HOW-THE-APP-IS-STACKED-REVIEW | 12-26 17:05 | HOW-THE-APP-IS-STACKED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | APP-ROUTES-JOINED (the app-routes session, 12-26: the app page takes in the shells, the features by theory, the pieces of work and the chosen QUIC libraries) | 12-27 00:00 | APP-FEATURES-BY-THEORY-REVIEW done, APP-PIECES-OF-WORK-FIX-REVIEW done, IPHONE-PAINT-CORRECTED-REVIEW done, REWRITE-WITH-CHOSEN-QUIC-REVIEW done, REACT-NATIVE-SHELL-TRIAL-REVIEW done, CAPACITOR-SHELL-REVIEW done, HOW-THE-APP-IS-STACKED-REVIEW done, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done, REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW done, SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW done, SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW done | `docs/app/README.md` on `claude/app-routes-joined` from `claude/app-docs-gather`, the reviewed branches merged in, a draft PR into it | 12-31 12:00 |
 | APP-ROUTES-JOINED-REVIEW | 12-27 00:00 | APP-ROUTES-JOINED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-31 20:00 |
+| APP-ROUTES-JOINED-FIX (appended by APP-ROUTES-JOINED-REVIEW, 12-27: trials as the source of what a route can do; a stand-in server read as ours; the plain shell's "every check" against the paint) | 12-27 07:15 | — | `docs/app/README.md` on `claude/app-routes-joined`, PR 1064 updated | 12-29 20:00 |
+| APP-ROUTES-JOINED-FIX-REVIEW | 12-27 07:15 | APP-ROUTES-JOINED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
@@ -13257,6 +13259,14 @@ branch out, named. Contradictions between the pages are settled at the source an
 ### APP-ROUTES-JOINED-REVIEW (2026-12-26)
 
 Blind, §Reviews: every cell of the README traced to its page; no line count left as a cost; no trial given as the source of what a route can do.
+
+### APP-ROUTES-JOINED-FIX (appended by APP-ROUTES-JOINED-REVIEW, 2026-12-27)
+
+*Plan.* From `docs/queue/APP-ROUTES-JOINED-REVIEW/findings.md`. Decided: the README's text only, on `claude/app-routes-joined`, corrected in place as `docs/adr/disk-access.md` §2 corrects (the claim, what refutes it, the corrected claim); no page re-run. Simplest first: (1) B1: every viability word and every cell of the route sections and the two tables before §Results takes the documents' answer from `features-by-theory.md` (or "not documented"); a trial stays in §Results, or as "(trial: §Results)" beside the documents' word, never as its source. (2) B2: route 0 on Android says a stand-in (aioquic) server, ours not run in an Android web view. (3) B3: the shells table's plain, Capacitor and React Native rows say the Android paint fails the viewer's check in every arm; the plain words at l. 333 and 337 say which ways ran and that failure. (4) B4: the all-Rust cells restated from the flick branch's rows (every arm with the fix 15 of 15, nothing under 200 ms tried) and the drag-fix branch named as superseded or not, the iPhone cell's drag only. (5) B5: "tens of lines" replaced by the piece of work (`pieces-of-work.md`) or dropped. Minors m1 to m26 closed where they touch a changed cell; the rest left to the gathering row, named. Checked by: each changed cell's source quoted at its line; `grep -n "lines" docs/app/README.md` shows no line count as a cost; the line-doc size and link steps of the gate run, CI said not to run.
+
+### APP-ROUTES-JOINED-FIX-REVIEW (appended by APP-ROUTES-JOINED-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1 to B5 closed at their sources (each cell before §Results opened against `features-by-theory.md` or its official source; no trial as a capability's source); nothing else changed but the minors named.
 
 ### WHICH-TOOLKITS-RUN-OUR-PAGE (the app-routes session, 2026-12-26)
 
