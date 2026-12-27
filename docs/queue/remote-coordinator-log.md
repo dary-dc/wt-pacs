@@ -238,3 +238,42 @@ The app and Safari:
 * into `claude/app-studies-gather`: 1001 7268ee38d, before 1003.
 * 996 d42b8d2a0 into `claude/under-page-whole-fix-2`, with 995 in it. 1000 eebbe38fc into `claude/page-whole-android`; into it, 1002 471d87fbf and 1012 f5e9c9d84. 968 046bc96df into `claude/reconnect-keeps-dead-wifi`.
 * Not 1003, 1013, 1015, 1016, 1023, 1029, 1039: a fix or its review is owed.
+
+## 2026-12-27 02:50 UTC
+
+**Ended since 23:40** (65 rows; the next run reads from 02:48; containers, runners, emulators, simulators; no phone, no lab host). None ended blocked.
+
+The deploy:
+* DEPLOY-REHEARSAL-IN-A-VM, review: update, way back and forward again hold on a virtual server rebooted twice; ten fills exact, the swap 4.2–4.3 s, each reboot 12 s away (measured, one run, one machine, loopback, Chromium). DEPLOY-READY still waits on DEPLOY-LAB-HOST, blocked.
+
+The release:
+* RELEASE-GATHER-14, review: the hunts' fixes and 998 stand together, PR 1044, CI green.
+* RELEASE-NEXT-WHOLE, review: gather 13 shows no loss against today's release but one undecided Wi-Fi cell; a server restart in a fill ends 1.6 s sooner on cellular. PR 959 keeps the scroll in time (44 to 63 of 63 steps) and its first picture is later in 25 of 25 cellular pairs, 71–222 ms (measured, container, relay). A reader refused by a full server never recovers, 29 of 29, in every version: FULL-SERVER-FIRST-DIAL-WAITS runs.
+* FIRST-PICTURE-UNDER-CUBIC-RESTART, review: a first flight of 240 000 B in place of 12 000 shows the first picture 202 ms sooner on cellular, 58 ms ahead of `bbr`, with the jump and scroll kept (measured, same rig; no pause, no short queue).
+* TEST-GAPS-2, review: 52 breaks on purpose, 42 caught; seven tests added; the page's leave and restore run as VIEWER-PAGE-CACHE-TEST.
+* CHANGE-DURING-RESUME-DIAL, OVERTAKEN-DIAL-NO-EFFECTS, OVERTAKEN-FALLBACK-NO-EFFECTS, reviews: a network change during a re-dial dials the new network at once, and an overtaken dial changes nothing (order only, stand-in transports).
+* ADMISSION-CROWDED-BY-SESSIONS-FIX, PEER-ACK-COUNT-WORDING, reviews: closed. OPEN-PRS-AFTER-GATHER-13, review, fix, review: of 406 PRs, 157 close now, 45 with 999. STUDY-PAGES-GATHER, review: three pages carried, twelve left out for links that do not resolve or a rule since changed.
+
+The list and the controller:
+* LIST-IN-THE-PRODUCT-BRANCH-FIX, review: both blockers closed, off by default. LIST-UNDER-CUBIC, review, fix, review: on the unfixed code the jump took 581 ms against 576, so it failed its own rule; today's requests bring 1.075 bytes per byte needed, the list 1.000 (measured, r150, 12 visits). The rerun on the fixed code runs.
+* CUBIC-ON-A-DEEP-QUEUE, review, fix, review: the cap's safety rule corrected; 914 to 215 ms for a jump (derived, a model). Protocol and build done; the trial runs.
+
+The app and Safari:
+* React Native runs our planner unchanged and paints 56 of 56 exact, a new app sharing the planner, not our page whole. Its Rust sent a series 3.00 times over after idle pauses, 1.00 with the fix (measured, loopback). Its shell's Android paint is one level off, as the plain shell's is: the cause row is ready.
+* CHOSEN-QUIC-RAW-TRIAL-FIX, review: the iPhone's newer QUIC API (iOS 26) carries 56 of 56 with the server unchanged; the earlier "no frame" was the older API's (measured, one simulator). CHOSEN-QUIC-WEBTRANSPORT-TRIAL, CAPACITOR-SHELL, IPHONE-PAINT-CORRECTED: reviews passed. WebF: the reading stands, its trial is ready. VALDI-TRIAL: works on both, an hour's build (behaviour).
+* RELAY-FORWARD-AS-READ-REVIEW found a jump waiting behind a fill; its fix passed. RELAY-MISS-REMEMBERED-FIX, VIEW-DIALS-WHILE-HIDDEN: reviews passed. HOW-THE-APP-IS-STACKED-FIX: done, its review is ready.
+* SAFARI-HOLD-WITHOUT-OUR-CODE-FIX, review: not our code, but the test machines also refuse today's Safari graphics memory, so the preview's clean runs prove no fix. SAFARI-PAINT-DOCUMENTED-WAYS, four fixes, three reviews: only the count of WebKit's copies moved; the documented way stays recommended (theory).
+
+**Appended, each with its review:** FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE: the two cells missing before a word on the first flight. RELEASE-GATHER-15: the reviewed fixes and tests no gather names. ACCEPT-LIST-TEST-UNDER-LOAD: a test failing 2 of 5 under load that no row took.
+**Changed:** DEPLOY-WITH-LIST also needs LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW, since the verdict it reads was taken on unfixed code. A dated line in VIEW-NO-DIAL-HIDDEN: count dial starts.
+**Found:** 880, 882, 967 and 982, which the PR table says no gather names, are already in `claude/app-studies-gather`. 897, 900 and 925 conflict with the release in Cargo files and probe scripts; no row.
+**Order:** the release and the app's routes in turn, then fixes, then reviews; no deploy row can start. 6 rows run; 10 are ready or due within 30 minutes. No row started by this run: RemoteTrigger is not in the session (ToolSearch: "No matching deferred tools found").
+
+**Waits for the owner:** (1) **The deploy:** let the virtual machine and the runners' proof stand in for the lab host, or give its job a narrow root and a reboot, or type the page there. Nothing else holds DEPLOY-READY. (2) Whether the deploy waits for the exact-frame fix, now inside 1044. (3) Merge 999 with a merge commit, then 1044; then 959. (4) The first flight, 240 000, 38 400 or 12 000: better after its row. (5) Close the 157 PRs of the table's *Close now*; archive 405, 408, 409, 436, 526, and 857 if 0-RTT is out. (6) `--raw-quic` as a shipped path, iOS 26 its floor. (7) Whether the twelve left-out study pages are worth rows, the phone decode pages first. (8) From before: `no-cache` on the page's modules; Safari 27.2 on a real Mac; PR 796 or the documented way; the list; screens beside the page; 1026's side effect; the keep-alive; PR 990's footer; phone runs; the server's CPU cap; PR 969.
+
+**Ready to merge, by their reviews (none merged), beside the earlier lists:**
+* into the release: 999 f85ee6319, then 1044 c955fdc5c (replaces the hunts' PRs and 998), 1047 e1958e29d. 1046 41966600f, 1051 e7741e8b7 (holds 1043, 1048) and 1019 a5ae4a590 go by RELEASE-GATHER-15.
+* into `claude/release-next`: 1039 13df05f20 (switch off), with 1041 25ae007c3 into it; 1050 401ba7709 (lab). No PR: `claude/release-next-whole` cd94d98ec, `claude/deploy-rehearsal-vm` 724874c50.
+* into `claude/app-docs-gather`: 1013 8e0572fef, 1014 083ece80a, 1018 0743bcf1b, 1022 4604f057e, 1024 49077f100. Into `claude/app-studies-gather`: 1003 5392578a8, after 1001.
+* 1015 703988b51 into `claude/safari-bitmap-handoff`; 1004 21e1e2193 into `claude/under-page-whole-together`; 1017 6d57653c3 into `claude/relay-first-picture`.
+* Not 1006, 1011, 1016, 1023, 1040, 1042: a fix or its review is owed.
