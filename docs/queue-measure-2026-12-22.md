@@ -53,6 +53,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-4-REVIEW (appended by SAFARI-PAINT-DOCUMENTED-WAYS-FIX-3-REVIEW, 12-27) | 12-27 02:50 | SAFARI-PAINT-DOCUMENTED-WAYS-FIX-4 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | VALDI-TRIAL-REVIEW | 12-27 00:00 | VALDI-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-REVIEW | 12-27 03:00 | FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
+| RELAY-BYTES-BALANCE (appended by FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE, 12-27: the relay's delivered bytes leave no room for the ~1 850 packets it says it dropped) | 12-27 04:00 | — | a cause section in `docs/queue/RELAY-BYTES-BALANCE/page.md`; `lab/` fixed on `claude/relay-bytes-balance` from `claude/first-flight-pause-short-queue`, a draft PR into it | 12-29 23:00 |
+| RELAY-BYTES-BALANCE-REVIEW | 12-27 04:00 | RELAY-BYTES-BALANCE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | ACCEPT-LIST-TEST-UNDER-LOAD-REVIEW | 12-27 03:00 | ACCEPT-LIST-TEST-UNDER-LOAD done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | RELEASE-GATHER-15-REVIEW | 12-27 03:00 | RELEASE-GATHER-15 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | DEPLOY-REHEARSAL-IN-A-VM (the remote coordinator, 12-26: DEPLOY-LAB-HOST is blocked on root; a virtual machine on a runner has it, and can be rebooted) | 12-27 00:00 | DEPLOY-BY-HAND-PROOF done | `docs/queue/DEPLOY-REHEARSAL-IN-A-VM/page.md`; the job on `claude/deploy-rehearsal-vm` from `claude/deploy-by-hand-proof` | 12-28 12:00 |
@@ -1884,6 +1886,17 @@ Not PR 959, not CHANGE-DURING-RESUME-DIAL, nothing of the list. Nothing is pushe
 ### FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-REVIEW
 
 *Plan.* Blind: the protocol's push before the first counted row; each arm's flags and each cell's queue read off the rows; medians and pair counts recomputed; the verdict against the protocol's own rule.
+
+### RELAY-BYTES-BALANCE (appended by FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE, 2026-12-27)
+
+*Found* (**measured**, `docs/queue/FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE/page.md`; rows on `claude/first-flight-pause-short-queue` `0d51fa23e`): every fresh `cubic-restart` visit through `lab/scripts/link_impair.py` reports `server->client ... overflowed` ~1 850 packets of 1 452 B (2.7 MB, a drop log puts them in one 0.4 s spell), yet the client flow's delivered bytes are 1.02 × the frames' bytes, every frame exact: 2.7 MB sent again does not fit in 2 %. The owner's rule quotes bytes sent per byte needed, and this harness's figures rest on that read.
+*Question, one:* which count is wrong, and what does the server really send per byte needed? *Leads to:* the overflow count is wrong (counted twice, or for another plane): fix the count, note in place on the pages that quoted it; the delivered bytes are wrong (counted before a drop, or one flow of two): fix the tally, recompute the quoted ratios from the rows on file and correct them in place; both right (the dropped packets held no data needing a resend): say what they held.
+*Plan, simplest first.* (1) Read `link_impair.py` `offer`, `ready`, the flow tally and the drop log; (2) one visit with the drop log and the server's own sent and lost counters (quinn's path stats if the server prints them, else a lab-only log line), the three counts set side by side; (3) the smallest fix in `lab/`, its test mutated. No product code unless the server's count is the wrong one.
+*Limits:* one container, no phone; behaviour, no time quoted.
+
+### RELAY-BYTES-BALANCE-REVIEW
+
+*Plan.* Blind: the three counts reproduced from one visit; the fix's test seen failing on its mutant; every corrected figure recomputed from its rows.
 
 ### ACCEPT-LIST-TEST-UNDER-LOAD (the remote coordinator, 2026-12-27)
 
