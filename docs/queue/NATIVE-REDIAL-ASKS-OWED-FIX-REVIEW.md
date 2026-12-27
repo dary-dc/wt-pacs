@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 02:52 UTC
-heartbeat: 2026-12-27 02:59 UTC
+heartbeat: 2026-12-27 03:02 UTC
 by: YQPyMoKN
-outputs: (none yet)
+outputs: ready to merge: claude/native-redial-owed 6f9a2ee8ea (PR 1042); fix rows WINDOW-REDIAL-ASKS-OWED, -REVIEW
 
 ## Plan
 
@@ -20,3 +20,11 @@ Reviews PR 1042 (`claude/native-redial-owed` 6f9a2ee8ea) blind, against the FIX 
 2026-12-27 02:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ready to merge: `claude/native-redial-owed`, `6f9a2ee8ea` (PR 1042). The window's `redialling` has the same defect: WINDOW-REDIAL-ASKS-OWED and its review appended.
+Read (*theory*): `sessions` keeps the view's want less each frame `Done` under it, unannounced to the running session, replaced whole by a new want; `download` and `Asking` unchanged; the view's drop still ends it. No lost frame found short of the view re-wanting a frame within the microseconds between its receipt and its `Done`; a frame still at a decoder when a session ends is asked again (the test pins this; bounded by the jobs queue and the decoders).
+Rerun (*measured*, one cloud container, `view.rs`'s 4-frame synthetic series, server idle timeout 300 ms, decoders built by `ingest/tools.sh` in scratch): `view::` 11/11 three times on the fix; the new test fails on the tip `2c2fc1849` 3/3 (frame 0 asked again) and on the mutant without the `retain` 3/3; a new mutant that drops the view's change fails it 3/3 at "a new want's frame was not asked", so a new want after a redial still asks what it names. A mutant announcing the owed change to the running session passes: equivalent here, not a defect.
+Counted table recomputed from `redial-asks-owed.txt`: 456 330 / 152 110 = 3.00× (a, 3 sessions), 152 110 / 152 110 = 1.00× (b), arms a b b a b a a b as stated. Minor: "seven idle timeouts" in the page should read three sessions in 2.1 s (each cycle is the idle timeout plus the 500 ms retry).
+Found (*measured*, behaviour, scratch test): `redialling` with no cache and a want of 2 frames set once, as `window.rs` sets it: 14 deliveries in 2.1 s. Minor tied to it: PR 1042's design line names `redialling` under "asks only that", true once the fix row lands.
+Gate: `--quick --parts lab,native` green here (log on the ledger); product part not run here (no wasm32 target, no wasm-pack); CI on `6f9a2ee8ea`: gate (product, lab, native), deploy, parts all success. Merges cleanly onto `claude/release-v0` `2c2fc1849`. Comment budget ok. Nothing outside the brief changed; the trial core's stand-in lives on PR 1011's branch only.
+For the owner: the fix is right — a phone app's downloader now asks a new connection only for images it has not yet handed on, and a test proves it (it fails on the old code and on two deliberately broken versions). The desktop window uses a second, older downloader that still re-downloads everything it asked for each time an idle connection is replaced (or re-decodes it from disk with a cache); a fix row for it is queued.
