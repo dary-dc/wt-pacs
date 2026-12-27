@@ -155,3 +155,34 @@ or its fill not whole; fewer than 3 dials begun hidden in the mutant (the check 
 `fix` checks are these; the run above still gives its own `predicted` checks byte for byte.
 
 *Fixtures and limits:* as the protocol above. Behaviour and order only.
+
+### The fix's results (2026-12-27, *measured*)
+
+Counted run: CI 52050157120 at `41ca5098a`, its prediction pushed first at `3b9d62f2b`. Rows, the host's capture, the
+process's polls and `hidden.json`: [`view-while-hidden/run-52050157120-41ca5098a/`](view-while-hidden/run-52050157120-41ca5098a/)
+(the screenshots and logcats are left in the run's artifact). `hidden.py` reruns on them byte for byte. Each of the 15 visits
+came out as predicted, 3 of 3 for each arm.
+
+| | home | screen-off | home-owed | screen-off-owed | screen-off-unchecked-owed |
+|---|---|---|---|---|---|
+| frames held at leaving, of 56 | 56 | 56 | 20–41 | 33–42 | 25–51 |
+| client datagrams at the server's port, first 5 s / from 8 s | 6–8 / 0 | 4–5 / 0 | 5–6 / 0 | 5 / 0 | 5 / 0 |
+| frozen | from 70.6–76.0 s | never | from 70.7–75.5 s | never | never |
+| the view session's end, hidden | 36.0–37.1 s | 35.4–35.9 s | 27.4–27.5 s | 26.8 s | 26.8 s |
+| dials begun while hidden | 0 | 0 | 0 | 0 | 5, at 26.8, 57.8, 88.8, 119.8, 150.8 s |
+| dials begun after the return | 0 | 0 | one at 0.44–0.59 s, dialled 8–24 ms later | one at 0.05–0.08 s, dialled 7–14 ms later | the hidden loop's, then one at 0.55–0.68 s |
+| the fill at the return's record | whole | whole | whole, 0.2–1.1 s on | whole, 0.1–0.2 s on | whole, 0.1–0.7 s on |
+
+The mutant's return shows the keyguard's hide and show again (0.55–0.68 s after the return): its dial then waiting is
+aborted and another begun at once (`view dial aborted: hidden`). The fix's owed visits had dialled by then, so none was
+aborted.
+
+*Verdict (scope: one Android 36 emulator, AOSP's rules, behaviour only):* **the fix holds.** A view owing frames begins no
+dial while hidden, and begins one at the return: within 0.1 s with the screen off, within 0.6 s at home, where the process
+thaws first. The mutant without the shown check dials hidden every 31 s again, so the check is what stops it. The whole
+visits are as before. No client datagram reached the server's port after the cut in any visit, so closing the open
+session on leaving is not built (*Decision* above).
+
+*For the owner, in plain words:* the app no longer keeps trying to reconnect while it is in the background. When it comes
+back it reconnects at once and the missing images arrive within about a second. Turning the fix off brings the background
+retries straight back, so the test catches it. Nothing to decide.

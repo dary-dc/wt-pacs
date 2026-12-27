@@ -1,0 +1,1 @@
+NDK /usr/local/lib/android/sdk/ndk/27.3.13750724: Pkg.Revision = 27.3.13750724
