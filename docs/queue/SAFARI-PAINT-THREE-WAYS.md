@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:29 UTC
-heartbeat: 2026-12-27 18:36 UTC
+heartbeat: 2026-12-27 18:41 UTC
 by: M4BhK4BA
-outputs: claude/safari-paint-three-ways, e208489b60
+outputs: claude/safari-paint-three-ways, 44cab4621
 
 ## Resume
 
+2026-12-27 18:41 UTC: protocol pushed at 78a4a7971 (docs/client/evidence/safari-paint-three-ways.md §3-§4, reading in §2); workflow at 44cab4621, run 52154057563 in progress; next: open the draft PR, run the gate here, read the run's artifacts (gh api runs/52154057563/artifacts), commit rows to lab/safari-draws/rows/three-ways/
 2026-12-27 18:36 UTC: third way built (e208489b60): paint-worker.js WAYS + put, view.js, ?paint= lever; paint check + mutants pass in SwiftShader; WebKit reading delegated (scratch reading.md); next: viewer check --paint locally, draws.py three-way mode + workflow, protocol page
 2026-12-27 18:30 UTC: merged claude/safari-bitmap-handoff onto release-v0 (a44242dde1); next: read paint-worker.js and the evidence pages, then the reading section
 2026-12-27 18:29 UTC: claimed. Next: the brief.
