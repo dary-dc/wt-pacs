@@ -72,14 +72,55 @@ read by `redials.py`.
 | --- | --- | --- | --- | --- |
 | `fill` (×2) | 1, 1 | 1.024, 1.027 | 0, 0 | 56 of 56 exact |
 | `slow` 1000 (×2) | 1, 1 | 1.025, 1.026 | 400, 476 | 56 of 56 exact |
-| `slow` 5000 (×2) | 12, 12 | 2.79, 2.64 | 378, 334 | 43 and 44 of 56 arrived, all exact; the check's 300 s deadline ended both still filling |
+| `slow` 5000 (×2) | 12, 12 | 2.79, 2.64 | 378, 334 | 43 and 44 of 56 received, all exact, when the check's protocol ended |
 
 * **The page re-dials a live link it holds full itself.** With each decode 5 s late the memory filled behind the place
   the page held and the stall watch took the silence for a dead link: twelve `wt-pacs/1` handshakes a visit, each
-  re-dial's session sent its window and dropped, 2.6 to 2.8 bytes sent for each byte needed, and the fill so slowed by
-  its own re-dials that it did not end in 300 s. The prediction held on the dials and the bytes; it was refuted on
-  *exact*: the fill did not end (*measured*).
+  re-dial's session sent its window and dropped, 2.6 to 2.8 bytes sent for each byte needed (*measured*). The prediction
+  held on the dials and the bytes. *Corrected 2026-12-27, after the rerun*: first read as the fill slowed by its own
+  re-dials so far that it did not end; it is the lever's pace: the check's protocol (`lab/viewer/check-view.js`) ends
+  about 70 s in, before a fill decoded 5 s a frame can, and the fixed page received the same 44 (below). Every frame
+  received was exact.
 * **A decode 1 s late fills the memory too, without a re-dial**: the writer waited 400 and 476 times, yet no place was
   held 3 s, so one dial and the fill's bytes (*measured*). Where between 1 s and 5 s a decode starts the re-dials is not
   measured.
 * So the earlier 1.76 is not the lever's alone: a page whose oldest held frame waits 3 s or more makes the same waste.
+
+**Run 52186702654** at `045645a28`, the fix (`7ed62c9a1`) and its mutant (*measured*, the same fixture, one runner).
+Rows: [`run-52186702654/`](redial-while-the-page-holds-the-memory/run-52186702654/rows.jsonl), the mutant's in `mutants.jsonl`.
+
+| visit | dials | sent for each byte needed | the ring's waits | fill |
+| --- | --- | --- | --- | --- |
+| `fill` (×2) | 1, 1 | 1.025, 1.024 | 0, 0 | 56 of 56 exact |
+| `slow` 1000 (×2) | 1, 1 | 1.029, 1.025 | 448, 447 | 56 of 56 exact |
+| `slow` 5000 (×2) | 2, 1 | 1.24, 1.11 | 335, 509 | 44 and 44 of 56 received, all exact, when the protocol ended |
+| `slow` 5000, the page ignoring `full` (the mutant) | 13 | 2.78 | 342 | 44 of 56 received, all exact |
+
+* **The fix holds**: with each decode 5 s late the page dialled once in one visit and twice in the other, against twelve
+  before it and thirteen with its page side removed; the bytes sent for each byte needed fell from 2.6–2.8 to 1.1–1.2.
+  The fill and 1 s arms did not move. The one re-dial left, and the 0.1–0.2 above the fill's ratio, are not read from
+  these rows: open.
+* **The fix** (*derived*): the app's writer, waiting in `take` for a place the page holds, tells the page
+  `{"link":"full"}` each time it waits (`lib.rs`); `frame-session.ts` counts the session heard while that holds, until a
+  byte lands or the page gives a place back, from when the quiet counts again. A writer waits only after reading an
+  envelope's head, so the link it vouches for is alive. Nothing in the stall watch changed.
+* **Checks**: the carrier's test (`a_reader_waits_for_a_held_place_to_come_back`) fails without the notice; two contract
+  clauses on the shared and journal links (`client/contract/fake-app.ts`): a session whose app waits on the page's held
+  frame is heard, and one nothing reaches is quiet; mutated three ways (the page ignoring `full`; `stats` reading the
+  last byte; every session heard), each failing a clause. Not covered by a test: a place given back ending the hold.
+
+## Fixtures and limits
+
+* One emulator image on GitHub's runner, the snapshot's WebView 162; no phone, no time quoted.
+* One series of 56 frames; the decode held by a lab decoder at 1 s and 5 s a frame; where between them a decode starts
+  the re-dials is not measured.
+* Bytes are the capture's UDP payloads of the server's port, over the series' 67 815 143 as the earlier page counts them.
+* Two visits an arm a run; the rerun is one run.
+
+## In plain words, for the owner
+
+When the page inside the app is slow to decode, it keeps pieces of the shared memory busy and the app has to stop
+reading the network. The page saw that pause, thought the connection had died, and dialled again, up to twelve times,
+each time throwing away what the server had just sent: almost three times the bytes. The app now tells the page "I am
+waiting for you", and the page no longer takes its own slowness for a dead connection. On the emulator the re-dials fell
+to one or two and the bytes to about 1.1–1.2 times what was needed.
