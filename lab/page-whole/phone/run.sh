@@ -178,7 +178,9 @@ sys.exit(0 if t["status"] in ("0", "") and float(t["battery_c"] or 0) < 380 else
     trace=$(adb shell "perfetto --txt -c - -o /data/misc/perfetto-traces/kit.pftrace --background" < "$HERE/frames.pbtxt" | tr -d '\r' | tail -1)
   fi
   if [[ -n $CAPTURE ]]; then
-    sudo sh -c 'tshark -q -i "$1" -f "udp port $2" -w "$3" > /dev/null 2>&1 & echo $!' - "$CAPTURE" "$SERVER_PORT" "$dir/server.pcap" > "$dir/tshark.pid"
+    # tshark as root cannot write into a work tree it does not own: its own folder, the capture moved after.
+    CAP=$(mktemp -d) && chmod 777 "$CAP"
+    sudo sh -c 'tshark -q -i "$1" -f "udp port $2" -w "$3/server.pcap" > "$3/tshark.log" 2>&1 & echo $!' - "$CAPTURE" "$SERVER_PORT" "$CAP" > "$dir/tshark.pid"
     sleep 2
   fi
   adb shell "sh $DEV/sample.sh $DEV/stop $PERIOD '$(pattern "$arm")'" > "$dir/samples.txt" &
@@ -214,7 +216,8 @@ sys.exit(0 if t["status"] in ("0", "") and float(t["battery_c"] or 0) < 380 else
   fi
   [[ -n ${trace:-} ]] && { adb shell kill -TERM "$trace" 2> /dev/null || true; sleep 3; adb pull /data/misc/perfetto-traces/kit.pftrace "$dir/frames.pftrace" > /dev/null 2>&1 || true; }
   if [[ -n $CAPTURE ]]; then
-    sudo kill -INT "$(cat "$dir/tshark.pid")" || true; sleep 2; sudo chmod a+r "$dir/server.pcap" || true; tshark=1
+    sudo kill -INT "$(cat "$dir/tshark.pid")" || true; sleep 2
+    sudo chmod a+r "$CAP"/* || true; cp "$CAP/server.pcap" "$CAP/tshark.log" "$dir/" || true; tshark=1
     # The ALPN each client offered the server: the wire's side of the proof.
     tshark -r "$dir/server.pcap" -Y 'tls.handshake.type == 1' -T fields -e tls.handshake.extensions_alpn_str 2> /dev/null | sort | uniq -c |
       python3 -I -c 'import json, sys; print(json.dumps({l.split()[1]: int(l.split()[0]) for l in sys.stdin if len(l.split()) > 1}))' > "$dir/alpn.json" || true
