@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:53 UTC
-heartbeat: 2026-12-27 01:56 UTC
+heartbeat: 2026-12-27 02:21 UTC
 by: hWc92b5s
-outputs: claude/list-under-cubic d63db8bee, PR 1041
+outputs: claude/list-under-cubic eaeb7b6c8, PR 1041
 
 ## Resume
 
+2026-12-27 02:21 UTC: 02:21 eaeb7b6c8: set 2 running, 100 rows pushed in all (scratchpad set*.sh). Next: push rows; test 1; then set 3, set 4
 2026-12-27 01:56 UTC: 01:56 d63db8bee: set 2 running, 68 rows pushed in all (scratchpad set*.sh). Next: push rows; test 1 (no dial over 1); then set 3, set 4
 2026-12-27 01:43 UTC: 01:43 2324e85f5: set 2 running, 51 rows pushed in all (scratchpad set*.sh). Next: push rows; test 1; then set 3, set 4
 2026-12-27 01:31 UTC: 01:31 0187812b0: set 1 done 36/36, test 2 passes (L/T 0.999, B/T 0.822). Set 2 running (scratchpad set2.sh -> rows/fixed-tip-opening.jsonl, logs set2a-d). Next: push rows as they land; test 1; then set 3 (SMALL r40, c725), set 4
