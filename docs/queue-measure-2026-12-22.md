@@ -48,6 +48,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | LIST-UNDER-CUBIC-REVIEW | 12-26 18:55 | LIST-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC-FIX (appended by LIST-UNDER-CUBIC-REVIEW, 12-27: B1 the branch does not build on its target's tip; M1 a frame written twice not measured in the product) | 12-27 00:20 | LIST-UNDER-CUBIC-REVIEW done | `claude/list-under-cubic`, pulled first; PR 1041 updated; no new counted run; not merged | 12-28 12:00 |
 | LIST-UNDER-CUBIC-FIX-REVIEW (appended by LIST-UNDER-CUBIC-REVIEW, 12-27) | 12-27 00:20 | LIST-UNDER-CUBIC-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
+| LIST-UNDER-CUBIC-ON-FIXED-TIP (appended by LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW, 12-27: the list's cells on the fixed rank, owed by LIST-IN-THE-PRODUCT-BRANCH's amendment of 12-27 00:20) | 12-27 00:50 | LIST-UNDER-CUBIC-FIX-REVIEW done | `claude/list-under-cubic`, pulled first; lab code and rows only; PR 1041 updated | 12-29 12:00 |
+| LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW, 12-27) | 12-27 00:50 | LIST-UNDER-CUBIC-ON-FIXED-TIP done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | DEPLOY-WITH-LIST (the coordinating session, 12-26: the owner wants the list in the deploy if it earns it) | 12-26 18:55 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW done, LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW done, LIST-UNDER-CUBIC-REVIEW done, DEPLOY-READY done | `docs/queue/DEPLOY-WITH-LIST/page.md`; images at its commit; then `docs/queue/DEPLOY-READY/notice.md` again | 12-29 12:00 |
 | RELEASE-NEXT-WHOLE (the coordinating session, 12-26: PR 999 holds 972, 975 and 994; the four and the default controller were never run as one) | 12-27 00:15 | DEPLOY-CANDIDATE-AGAIN done | rows on `claude/release-next-whole` from `claude/release-next`; `docs/queue/RELEASE-NEXT-WHOLE/page.md` | 12-28 12:00 |
 | WEBF-RUNS-THE-PAGE-FIX-REVIEW | 12-27 00:00 | WEBF-RUNS-THE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
@@ -1894,6 +1896,24 @@ allows, CI said if it did not run.
 Blind, §Reviews: the branch merges into `claude/list-in-the-product`'s tip and builds with `lab-levers`; the lever's test and its mutant
 redone; nothing of the walk changed but the lab flag; the bytes ratios recomputed from the set-1 rows; the page's set-1 numbers and verdict
 otherwise unchanged. Ends "ready to merge: branch, commit" or fix rows.
+
+### LIST-UNDER-CUBIC-ON-FIXED-TIP (appended by LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW, 2026-12-27)
+
+*Plan.* Decided: `docs/design/evidence/list-under-cubic.md`'s protocol (`cc1a4388d`) as written, sets 1 to 4, its arms T, B,
+L under `cubic-restart` and T-bbr, B-bbr, its stopping tests and verdicts, on `claude/list-under-cubic` once
+LIST-UNDER-CUBIC-FIX-REVIEW has passed it (it holds `claude/list-in-the-product` at `13df05f20d` or later: the walk ranked
+a band per list, `docs/queue/LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW/findings.md` B1). Not rewritten: the page gains a dated
+section "Rerun on the fixed rank", the commit the arms were built from, pushed before the first counted row; the 12-26 set 1
+kept as it stands, marked as run on `9efbea46d`. Stops where the protocol stops. Raw rows pushed as they land; bytes
+arrived for each byte needed by arm, as LIST-UNDER-CUBIC-FIX's M1 names it. Checked by: the review recomputes every test
+from the rows. A session that wrote none of LIST-UNDER-CUBIC, its fix or this review. Ends with the plain-prose explanation
+for the owner.
+
+### LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the rerun section pushed before the first counted row; the arms built from the commit it names, which holds
+the fixed rank; every test and the verdict recomputed from the raw rows; nothing of the protocol rewritten. Ends "ready to
+merge: branch, commit" or fix rows.
 
 ### CUBIC-ON-A-DEEP-QUEUE (the coordinating session, 2026-12-26)
 
