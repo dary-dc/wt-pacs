@@ -189,7 +189,9 @@ What a phone would change (*theory*, each with its direction for K ÷ C):
   (1a). A limit in MB per device: not found (1f).
 * **iOS, the web content process.** It is separate: "Web views use a separate process to render and manage web content"
   (2a). The app learns of its death after the fact, through `webViewWebContentProcessDidTerminate`. WebKit's source
-  clamps the process's available memory "to the jetsam limit" (2b, *source* code). Apple states no figure, and the app's
+  clamps the process's available memory "to the jetsam limit" (2b, *source* code). Apple states no figure; WebKit's
+  own code ends the process at 2 GB on an iPhone, its comment giving jetsam's as "1.5GB (soft), 2GB (hard)"
+  ([`route-a-downsides.md`](route-a-downsides.md) §1, *read*; *corrected 2026-12-27*: said no figure), and the app's
   call measures the app, not that process (`memory-that-follows-the-device.md` §1). **So** (*derived*): in the page kept
   on iOS, the frames, heaps and transient of §1 sit in a process whose limit can be neither read nor raised. In every
   other family they sit in the app, whose limit can be both.
