@@ -25,20 +25,22 @@ much of `client/` runs in it with no web view, module by module, and what is wri
 ## The answer
 
 **The second** (*derived*; its trial, §11, *measured* the parts it says run, on an emulator and a simulator: they run). Of the 5 274 code lines of `client/`'s product modules
-(§1), **767 or 738 run unchanged** (*corrected*: this said 884), with stand-ins installed at their runtime's start and
+(§1), **767 or 951 run unchanged** (*corrected*: this said 884, then 767 or 738), with stand-ins installed at their runtime's start and
 not counted as changes: the planner (`controller.js`, `store.js`, `clock.js`, `presets.js`), the window table
-(`voi.js`) and a few helpers. What else runs depends on where the **plan of asks** runs (§2), so it is counted for
+(`voi.js`), in form B the consumer (`consumer.js`), and a few helpers. Of form B's 951, the trial ran 810 unchanged
+(`controller.js`, `store.js`, `clock.js`, `depth-cut.js`, `consumer.js`, `voi.js`; *measured*, §11, emulator and
+simulator, behaviour only); the rest is *derived*. What else runs depends on where the **plan of asks** runs (§2), so it is counted for
 each form (*corrected*: one count was given for a form not drawn):
 
 | form | unchanged | a seam replaced | written anew | dropped for our Rust |
 | --- | ---: | ---: | ---: | ---: |
 | **A**: the plan of asks in JavaScript, on a second worker runtime (§7, the second drawing) | 767 | 2 006 | 1 568 | 933 |
-| **B**: the plan of asks is `client/native`'s, in Rust (§7, the third drawing; the trial's) | 738 | 628 | 1 568 | 2 340 |
+| **B**: the plan of asks is `client/native`'s, in Rust (§7, the third drawing; the trial's) | 951 | 415 | 1 568 | 2 340 |
 
 A seam replaced means the module keeps its logic and loses a browser object (a `Worker`, a `MessageChannel`, IndexedDB,
 OPFS, a `ReadableStream`): in A the downloader, the consumer, the view worker, the cache, the frame session; in B only
-the consumer, the view worker, `view.js` that starts it, and `telemetry.js`; the rest of A's is `client/native`'s
-already. Written anew in both: every screen (the DOM, its styles, its pointer events), the decoder workers and their
+the view worker (two lab-only lines rewritten, §11), `view.js` that starts it, and `telemetry.js` (*corrected* by the
+trial: the consumer ran unchanged in B, its port the trial's object); the rest of A's is `client/native`'s already. Written anew in both: every screen (the DOM, its styles, its pointer events), the decoder workers and their
 WebAssembly, the WebGL2 painter, the WebTransport session. Each of the four engines the page's browser side rests on is missing or not usable
 as our code needs it:
 
@@ -94,9 +96,9 @@ side from the source named.
 | `decode/av1-payload.js`, `av1-frame.js` | 189 | nothing | imported only by `av1.js`, `av1-dav1d.js`, `av1-webcodecs.js` (*read*); `client/native/src/decode.rs` takes the "AV1 payload through dav1d" (*read*) | dropped (*corrected*: counted unchanged; found while fixing) |
 | `paint/voi.js` | 56 | nothing | runs where the paint is called from JavaScript (§4); not with our Rust painter | unchanged |
 | `viewer/pair.js`, `slider.js` | 61 | `URL` | `polyfillGlobal('URL', …)` (S1) | unchanged |
-| `view/view-worker.js` | 121 | `onmessage`, `postMessage`, the painter's module | a worker runtime's `scheduleOnRuntime` (S3); the painter swapped (§4) | changed: its messages and its painter |
+| `view/view-worker.js` | 121 | `onmessage`, `postMessage`, the painter's module | a worker runtime's `scheduleOnRuntime` (S3); the painter swapped (§4) | changed: two lab-only lines rewritten when bundled, its painter import resolved to ours, its text otherwise as it is (*corrected* by the trial, §11: "changed: its messages and its painter") |
 | `view/view.js` | 141 | `new Worker`, `transferControlToOffscreen`, `MessageChannel` | none of the three (S1) | changed: starts runtimes, hands a surface's id |
-| `transport/consumer.js` | 213 | a worker's port, `document`'s visibility and `pageshow`, `structuredClone` (`consumer.js:205`) | no port; the app's state from `AppState` (*theory*); no `structuredClone` on the worker runtime (S15) | changed: its port and its page watch; a stand-in `structuredClone` |
+| `transport/consumer.js` | 213 | a worker's port, `document`'s visibility and `pageshow`, `structuredClone` (`consumer.js:205`) | no port; the app's state from `AppState` (*theory*); no `structuredClone` on the worker runtime (S15) | unchanged, with a stand-in `structuredClone` (*corrected* by the trial, §11: "changed: its port and its page watch"; a port is any object with `postMessage` and `onmessage`, and the page watch returns at once with no `document`); form A, not run, still counts it changed |
 | `transport/downloader.js` | 890 | `new Worker` for each decoder, `MessageChannel`, IndexedDB, `navigator.connection`, `online` events, `import(url)` of the carrier | none of them (S1); Metro bundles modules when it builds, so a carrier named by URL at run time cannot be imported (*theory*) | changed: decoders by native call, a key-value store, the system's network events, the carrier a module of the bundle |
 | `transport/cache.js` | 91 | OPFS (`navigator.storage.getDirectory`), the WebAssembly hasher, `TextEncoder` (`cache.js:23`) | no OPFS; its `root` seam takes a stand-in (*read*); a file-system module behind it; no `TextEncoder` (S6) | changed: its root and its hasher; a stand-in `TextEncoder` (*corrected*: not named) |
 | `transport/ts/frame-session.ts` | 278 | a `ReadableStream` reader | none in its setup (S1); `fetch` without streams (*WA* O35) | changed: fed by a carrier that hands frames (our Rust frames them already) |
@@ -116,9 +118,10 @@ side from the source named.
 Sums (*derived*), form A: unchanged 767, changed 2 006, anew 1 568, dropped 933 (*corrected*: 884, 2 086, 1 568, 736;
 the AV1 payload's reader and two decoder helpers, 197, are dropped, `dial-link.js` and `wire.ts`, 80, need only
 stand-ins). Form B drops besides `downloader.js`, `cache.js`, `frame-session.ts`, `wire.ts`, `ws-session.ts` and
-`htj2k.js` (1 407): unchanged 738, changed 628, anew 1 568, dropped 2 340, as `react-native-app.md` found ("Not run:
+`htj2k.js` (1 407): unchanged 951, changed 415, anew 1 568, dropped 2 340 (*corrected* by the trial: 738 and 628,
+`consumer.js`'s 213 counted changed), as `react-native-app.md` found ("Not run:
 `downloader.js`, `consumer.js`, `cache.js` … because the bytes stay in Rust"; there `App.js`'s event pump stood in for
-`consumer.js`, which here is kept with its port replaced). Not comparable with
+`consumer.js`, which here is kept as it is). Not comparable with
 [`engine-without-web-view.md`](engine-without-web-view.md) §3's 1 118 unchanged: another tip, and it counts a module
 by what it imports, this one by the seams a module must lose.
 
@@ -268,9 +271,10 @@ web view, the link adds its own (*WA* §5.1 to §5.6), and the web view's engine
 ## 8. What stays shared, what is kept in step
 
 * **Shared with the browser's viewer, the same files** (*derived*): the planner, the window table, the series pairing,
-  the dial link; 767 lines in form A, 738 in B (*corrected*: 884, with the AV1 payload's reader). With the seams of §1
+  the dial link, and in B the consumer; 767 lines in form A, 951 in B (*corrected*: 884, with the AV1 payload's reader; then
+  B's 738, before the trial ran the consumer unchanged). With the seams of §1
   made injectable in `client/` itself (the downloader given its decoders, store and carrier rather than creating a
-  `Worker`, IndexedDB and an `import(url)`), the 2 006 changed lines of form A, or B's 628, become shared too: a
+  `Worker`, IndexedDB and an `import(url)`), the 2 006 changed lines of form A, or B's 415, become shared too: a
   change to `client/` the browser's viewer would carry and be timed for (*theory*).
 * **Kept in step for good**: the screens (two sets), the painter (GLSL in the page, WGSL in the app: already two since
   `client/native`), the decoders' glue (WebAssembly and native), the carriers (WebTransport and Rust). Each pair is held
@@ -315,8 +319,8 @@ check, which must fail it. The workflow `react-native-page.yml` runs two launche
 
 | check | holds when (the counted run) | its mutant, which must fail it |
 | --- | --- | --- |
-| C1 the files | every `client/` file in the bundle (its source map) equals `2c2fc1849`'s | one line appended to `controller.js` |
-| C2 the socket | Android: a UDP socket of the app's uid held by the app's process (inode under `/proc/<pid>/fd`), and that uid's received bytes above 0; iOS: a UDP port the app's process holds is the source port of the packets the loopback carried to the server | the same check against `zygote64` or the simulator's `SpringBoard` |
+| C1 the files | every `client/` file in the bundle (its source map) equals `2c2fc1849`'s, and none of the seven the page says run unchanged is swapped by `metro.config.js`'s `SWAPPED` or rewritten by `transformer.js`'s `REWRITES` (both read from those files), each in the bundle (*corrected* 2026-12-27, after the blind review: the first form read the files alone, and a rewrite at bundle time passed it) | one line appended to `controller.js`; one rewrite of `controller.js` added to `REWRITES` (the second added 2026-12-27) |
+| C2 the socket | Android: a UDP socket of the app's uid held by the app's process (inode under `/proc/<pid>/fd`), and that uid's received bytes above 0 across the launch: its untagged rows in `dumpsys netstats detail`, read before the launch and at the hold, each polled and read again until the uid's history is listed, a reading never listed written `unread` and failing the check, except before the first launch since the install, when the uid has no history and is taken as 0 (*corrected* 2026-12-27, after the blind review: the first form read the rows at the hold alone, cumulative over the launches, and a history not listed read as 0); iOS: a UDP port the app's process holds is the source port of the packets the loopback carried to the server | the same check against `zygote64` or the simulator's `SpringBoard` (*corrected* at `efbb5e343`, before the counted run: `launchd_sim`; the commit gives no reason, *read*) |
 | C3 the visit | 56 of 56 filled; each of the 56 stepped and shown; played at 10 fps for 3 s, at least 15 shown, in order | the port drops every want |
 | C4 the hash | for 56 of 56, XXH3-64 over the buffer the worker holds equals the server's digest | one byte of each frame flipped in Rust after its own check |
 | C5 no copy | for 56 of 56, the buffer the worker hands back is, by its address, one the C++ object lent from Rust's memory and has not had back (*corrected* after the first full run, 06cd5cf79: the first form compared with the frame Rust held at the check, which a second delivery of that frame replaces; that run's 2 of 56 is reported in the results) | the C++ object copies each frame into a new buffer |
@@ -355,7 +359,7 @@ x86_64 image under SwiftShader's Vulkan; an iPhone 11 simulator on iOS 26.2, Xco
 | --- | --- | --- | --- |
 | C1 the files | the 8 `client/` files in the bundle equal `2c2fc1849`'s (`unchanged.jsonl`, checked once, in the Android job) | the same tree, checked out the same way | fails: `controller.js` named changed |
 | C1 the runtime | view-worker.js and its imports loaded on the worker runtime, its own thread; `missing`: `performance.timeOrigin`, `structuredClone` | the same | — |
-| C2 the socket | the app's process holds its uid's one UDP socket; the uid received 70.7 MB by the hold (the series is 67.8 MB coded: 1.04×) | the app's UDP port (58001, 57406) is the source port of the packets to the server | fails: `zygote64` holds none; `SpringBoard` holds no such port |
+| C2 the socket | the app's process holds its uid's one UDP socket; the uid received 70.7 MB by launch 1's hold (the series is 67.8 MB coded: 1.04×); launch 2's reading is cumulative over launch 1's five runs, not its fill's (*corrected* 2026-12-27: the cell stood under both launches) | the app's UDP port (58001, 57406) is the source port of the packets to the server | fails: `zygote64` holds none; `SpringBoard` holds no such port |
 | C3 the visit | 56 of 56 filled; 56 stepped; 31 shown in 3 s at 10 fps, in order | 56; 56; 30 | fails: nothing filled |
 | C4 the hash | 56 of 56 equal to the server's | 56 of 56 | fails: 0 of 56 |
 | C5 no copy | 56 of 56 lent buffers | 56 of 56 | fails: 0 of 56 |
@@ -394,10 +398,16 @@ in the table.
   `transport/consumer.js`, `paint/voi.js`, and `native/src/paint.wgsl`; on the runtime, two stand-ins
   (`performance.timeOrigin`, `structuredClone`), as §1 counts them.
 * **Ran changed**: `view/view-worker.js`, two lab-only lines rewritten at bundle time, its painter import resolved to ours.
+* **Replaced by a stand-in** (*corrected* 2026-12-27, after the blind review: not listed, and `metro.config.js` said the
+  painter was the only module swapped): `decode/wasm-glue.js`, which `controller.js` imports for its ledger's hash and
+  this trial never calls; Metro resolves it to the app's `wasm-glue.js` (3 lines), whose one export throws, because the
+  WebAssembly hasher has no engine here (§3). C1 now names every swapped and rewritten file from the two tables.
 * **Written anew** (code lines, *read*): the worker's scope and the downloader's port (`view-scope.js`, 92;
   `worker-scope.js`, 22), the WebGPU painter (`painter.js`, 137, of which the trial's checks are 37), the page's View
-  role with the trial's visit (`App.js`, 147), the native object (C++ 78, its spec 14) and its Rust core (173), and the
-  bundler's settings (45). Not built: the screens (§5), the decoder glue (native here, as §3 says).
+  role with the trial's visit (`App.js`, 147), the native object (C++ 78, its spec 14) and its Rust core (173), the
+  bundler's settings (45), and the entry, the runtime's globals and the worker's entry (`index.js` 4, `rn-globals.js` 1,
+  `view-worker-entry.js` 2; *corrected* 2026-12-27: not counted). The Rust core links `client/native` as the branch has it,
+  which carries the client socket's receive buffer (37 lines added in `transport.rs` and `Cargo.toml`, *read*); the JavaScript is the release's. Not built: the screens (§5), the decoder glue (native here, as §3 says).
 
 **Verdict, scoped.** On one Android emulator image and one iOS simulator, with one 56-frame HTJ2K series: React Native
 0.89.1 runs the page's planner and its consumer **unchanged** on a worker runtime, a frame reaches that runtime from
@@ -410,8 +420,10 @@ phone, any time, memory, the screens, a series of another kind.
 
 `client/` at `claude/release-v0` `2c2fc1849`; line counts by `grep -v` of blank and comment lines, so a line holding
 code and a trailing comment counts as code. React Native 0.89.1's setup read from its npm package; the libraries'
-sources from their npm packages at the versions named; documents fetched 2026-12-26 UTC. Nothing built or run; no
-phone, emulator or simulator. The Hermes React Native 0.89.1 ships read at its tag `hermes-v260318099.0.9`
+sources from their npm packages at the versions named; documents fetched 2026-12-26 UTC. §1 to §9: nothing built or run; the trial's fixtures are §10's and its
+results §11's (*corrected* 2026-12-27: "Nothing built or run; no phone, emulator or simulator" stood for the whole
+page). Android's C2 ties the app's UDP socket and its uid's received bytes, every protocol's, not the bytes to that
+socket; iOS's ties the packets' source port. The Hermes React Native 0.89.1 ships read at its tag `hermes-v260318099.0.9`
 (*corrected*: "**not read**"); which `Promise` a worker runtime holds, Hermes's own or a polyfill, **not read**; the
 worker runtime's globals read from `react-native-worklets` 0.15.0's package, not seen running. GitHub's API was not reachable from this session for the libraries' repositories;
 their state is from the package registry.
@@ -507,8 +519,8 @@ their state is from the package registry.
 ## In plain words
 
 React Native runs JavaScript, so it can run some of our page's code. It can run the part that decides: which frames to
-ask for, which to keep, which to show next. That is the planner and a few helpers, about 750 lines, and it runs as it
-is, given three or four small stand-ins at its thread's start (a clock's origin, a copy function, text encoding), the
+ask for, which to keep, which to show next. That is the planner and a few helpers, about 750 lines, and, when our Rust plans the downloads, the code that
+receives frames too, about 950 in all; the trial ran 810 of them as they are, given three or four small stand-ins at its thread's start (a clock's origin, a copy function, text encoding), the
 kind the earlier trial also needed. It cannot run
 the parts that lean on the browser's machinery: the page's helper threads (Web Workers), the decoders compiled to
 WebAssembly with the processor's vector instructions, the WebGL drawing in a helper thread, and the page's buttons and
@@ -516,8 +528,8 @@ layout, which are HTML and CSS. For each there is a stand-in, but each stand-in 
 ordinary native code (we have that already in `client/native`), the picture drawn by our own Rust painter or by a
 WebGPU library with the shader we already wrote for `client/native`, the screens written again as React Native views,
 and our Rust QUIC as the network. How much more keeps its logic, losing a browser object each (a thread helper, a
-store, a stream), depends on who plans the downloads: about 2 000 lines if our JavaScript does, about 600 if the Rust
-in `client/native` does, as in the earlier trial.
+store, a stream), depends on who plans the downloads: about 2 000 lines if our JavaScript does, about 400 if the Rust
+in `client/native` does, as in the earlier trial (the code that receives frames, first counted here, ran unchanged).
 
 So React Native is not a way to keep our page with no web view. It is a new app that shares our planner with the
 browser's viewer, the same kind of app the earlier React Native trial built, keeping more of our JavaScript than that
