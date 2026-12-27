@@ -227,14 +227,15 @@ cells are not host-bound (§Where the host saturates: under 27 marks them). K0, 
 | P1 sent ÷ needed, below `C`'s 1.747 · 1.986 | 1.650 · 1.570 | 1.648 · 1.588 | holds |
 | P1 fill ÷ `C`, R1D · R2D (median, range) | 0.99 (0.98–1.07) · 0.95 (0.94–0.96) | 0.99 (0.98–1.00) · 0.95 (0.95–0.97) | R1D within; R2D faster, outside the range rule |
 | P1 let-gos, R1D · R2D · CELL-LONG · CELL-HELD | 8/8 · 0/8 · 0/6 · 0/6 | 8/8 · 0/8 · 0/6 · 0/6 | **refuted** (any let-go) |
+| Let-gos, the other viewer cells: R1I · R2I · K1 (none on K0, WIFI, P30, P50, K01) | 8/8 · 8/8 · 6/8 | 8/8 · 8/8 · 8/8 | not registered; read below |
 | P1 rate ÷ `C`, CELL-LONG · CELL-HELD | 0.996 (0.987–1.005) · 0.993 (0.985–0.995) | 0.996 (0.991–1.000) · 0.989 (0.981–0.990) | CELL-LONG within; CELL-HELD outside the range rule |
-| **P2** share − `C`'s share, NB20 (points) | −14.5, 3.0, −8.1, −14.0, −7.5, −3.8 | −2.4, 1.1, −4.9, −7.8, −4.2, 6.9 | `Q2` two rounds past 10 |
+| **P2** share − `C`'s share, NB20 (points) | −14.5, 3.0, −8.1, −14.0, −7.5, −3.8 | −2.4, 1.1, −4.9, −7.8, −4.2, 6.9 | per round, `Q2` refuted (two rounds past 10), `Q3` holds; at the median (−7.8 · −3.3) both hold: the protocol does not say which |
 | P2 share − `C`'s share, NB500 (points) | −15.9, −15.5, −14.3, −18.4, −16.3, −10.9 | −13.4, −17.5, −19.6, −20.5, −17.2, −12.5 | **refuted**, both arms, every round |
-| **P3** STEP-RTT: let-go after the step · first window ≥ 27 Mbit/s starts | 6/6 at 0.39–0.40 s · 0–0.5 s | 6/6 at 0.45–0.46 s · 0–0.5 s | holds |
+| **P3** STEP-RTT: let-go after the step · first window ≥ 27 Mbit/s starts | 6/6 at 0.39–0.40 s · ≤ 0.5 s | 6/6 at 0.45–0.46 s · ≤ 0.5 s | holds (a "0 s" window is the 250 ms windows aliasing with the 250 ms poll, a doubled window just after the step: the let-go and every window from 10.5 s at ~30 Mbit/s carry P3) |
 | **P4** STEP-RATE rate ÷ `C`, ≥ 0.95 | 0.944 (0.941–0.950) | 0.964 (0.963–0.974) | **refuted** for `Q2` |
 | **P5** WIFI jump · fill ÷ `C` | 0.57 (0.51–0.67) · 0.89 (0.86–0.90) | 0.57 (0.51–0.63) · 0.90 (0.86–0.91) | faster, outside the range rule |
 | P5 R1I pause · fill ÷ `C` | 1.00 · 0.97 | 1.02 · 0.89 | within |
-| P5 R2I pause · fill ÷ `C` | 1.01 (1.01–1.02) · 1.01 (1.01–1.02) | 1.01 · 1.01 (1.00–1.01) | median in bound; `Q2` outside the range rule by 1 % |
+| P5 R2I pause · fill ÷ `C` | 1.008 (1.005–1.024) · 1.013 (1.010–1.020) | 1.012 (0.988–1.025) · 1.011 (1.003–1.014) | median in bound; slower in every round, outside the range rule by ~1 %: `Q2`'s pause and fill, `Q3`'s fill |
 | P5 K01 · K1 fill ÷ `C` | **1.27 (1.03–2.96)** · 1.03 (0.95–1.34) | **1.18 (0.98–2.88)** · 1.07 (0.98–1.23) | **refuted** on K01, both arms |
 | P5 P50 · P30 loss, ≤ `C`'s + 1 point (`C` 3.80 · 1.88 %) | 1.31 · 0.75 % | 2.62 · 2.46 % | holds |
 | P5 WIFI-LONG rate ÷ `C` · let-gos · `Q2` sojourn p50 ≤ 15 ms | 0.999 (0.989–1.008) · 0/6 · 10.0 ms | 1.001 · 0/6 | holds |
@@ -249,7 +250,8 @@ three; one past it, one none); `Q3` 5 of 6, 6.1–24.6 s; the whole run's rate �
 **The range rule.** §Order and seeds' "within the noise" asks a range spanning 1.00. Where `Q` is faster in every round
 (WIFI's jump and fill, R2D's fill), or where `C` sits at the link's own rate so no arm can pass it (CELL-HELD's rate),
 the range cannot span 1.00 and the literal reading is "outside the noise". It is reported so above, the direction named,
-and none of these rows decides the outcome below; it is the review's to say whether the rule meant one-sided.
+and none of these rows decides the outcome below. The review read the rule as one-sided against a gain, and at the link's
+rate the rate floor alone (CELL-HELD 0.993 · 0.989: within); slower in every round stays outside the noise (R2I above).
 
 **Each loser checked once for losing to its build.** Every `Q` server log names its controller
 (`congestion=cubic-bdp2`, `cubic-bdp3`); every `Q` visit that held past 2 s has drain lines; one controller per visit
@@ -262,22 +264,36 @@ and none of these rows decides the outcome below; it is the review's to say whet
   the alarm's drain round reads 640–810 ms against a 57 ms least, resets, and lets go one long round later, at ~4 s (M).
   By then the neighbour holds the 960 ms queue, and a late Cubic does not win its share back in 30 s: 36 % against
   `C`'s 52 % (M). The spiral of the bound retired before, shortened to 4 s, not gone.
-* **R1D, R1I (P1).** W3's rate falls 3.6× in places (`links-from-recordings.md`); a drain round sized from the
-  largest rate of the last 10 rounds is a BDP too large after the fall, so the queue does not empty and the read least
-  sits at 1.28–2.14 × the least in the round-0 lines read: a miss on the reader's own queue, twice, let-go at 1.1–2.3 s in every visit (M). The
+* **The let-gos (P1), three readings the drain lines allow.** (a) *The rate fall, theory:* W3's rate falls 3.6× in
+  places (`links-from-recordings.md`); a drain round sized from the largest rate of the last 10 rounds is a BDP too
+  large after the fall, so the queue does not empty; on R1D the read least sits at 1.28–2.14 × the least in the round-0
+  lines read, let-go at 1.09–1.87 s (`Q2`) and 1.65–2.31 s (`Q3`) in every visit (M); R1I, the same trace with the idle
+  promotion, lets go at 0.95–1.90 s and 0.71–5.00 s, the misses at 1.26–2.95 × (M). (b) *A miss with no bottleneck
+  queue (M, its source not isolated):* on K1, constant 103 Mbit/s with 1 % random loss, the bottleneck queue's p50 is
+  0 ms in every visit, yet 13 of `Q2`'s 29 reads and 17 of `Q3`'s 26 miss 1.25 × a 26.2–26.5 ms least, at 1.27–1.30 ×
+  (7.0–8.0 ms over it), and the arms let go in 6/8 · 8/8 visits at 2.1–10.4 s. A read sample is `now − sent` of an
+  acknowledged packet, so the client's acknowledgement delay, the host's scheduling and a single read round are each a
+  candidate (K1 runs at K0's rate, the host's ceiling, past what this page judges); the pass margin, 6.6 ms here, sits
+  inside them. (c) *The promotion after a quiet (M):* on R2I every let-go
+  falls at 16.50–16.57 s, just after the pause, where the relay's idle promotion (`11.5:260`) holds the first packets
+  (derived: the fill ends near 4.3 s); the read is 1.26–1.56 ×; R2D, the same trace without it, never lets go (one miss
+  an arm, 1.25 · 1.27 ×). So a let-go needs neither the rate to fall nor a queue. The
   jump on R1D still came in at 1 328 ms, under `B`'s: it is asked at 2.6–3.0 s, after the let-go, while `cubic-restart`
   is still growing from the capped window it was handed, so the queue has not yet filled (sojourn p50 523 against
   `C`'s 609 ms over the visit, M). That saving is a start-up's, not the cap's, and does not last a fill.
 * **K01 (P5).** Under 0.1 % random loss a capped flow is told application-limited, so Cubic does not grow; a loss
-  cuts the window below the cap, and Cubic regrows from there with `t` restarted. Two rounds of the eight, `Q` took
-  2.9 × `C`'s fill; not checked further.
+  cuts the window below the cap, and Cubic regrows from there with `t` restarted. In one round of the eight (round 1)
+  both arms took 2.9 × `C`'s fill (`Q2` 5 106, `Q3` 4 971 against 1 727 ms, M); in round 5 `C` was slow too (4 216 ms).
+  The slow `Q` visits are those with drain lines, every read `hold`; the mechanism is not checked further.
 
 ### Verdict, with its scope
 
 **The candidate is retired** (the outcome table: P2 refuted for both arms). `cubic-restart` stays as the release's
 next controller, with K1's measured cost on the deep queue (the jump 1.7 × `B`'s on R1D and 1.6 × on R2D in this run, M).
-P1 is refuted too, by a let-go on R1D in every visit: the drain round misreads the reader's own queue when the link's
-rate falls. P3 holds; P4 fails for `Q2` by 0.6 %; K01's fill is a cost of 18–27 % at the median for the arms.
+P1 is refuted too, by a let-go on R1D in every visit (M), and the arms let go on R1I, R2I and K1 as well (M). The drain
+lines allow three readings: the drain sized too large when the link's rate falls (theory); a miss with no bottleneck
+queue, on K1, of 7–8 ms against a 6.6 ms margin (M, its source not isolated); the radio's promotion after a quiet, on
+R2I (M). P3 holds; P4 fails for `Q2` by 0.6 %; K01's fill is a cost of 18–27 % at the median for the arms.
 What the cap does where it holds is measured: on a constant 30 Mbit/s cellular-like link and on Wi-Fi, the queue
 26 ms instead of 107–123, the rate within 1 %, the Wi-Fi jump 0.57 × `C`'s. Scope: the relay's tail drop, two recorded
 traces and constant or synthetic links, all at or under 30 Mbit/s; quinn's Cubic as the neighbour; headless Chromium
@@ -292,8 +308,13 @@ Wi-Fi stand-in a jump came in nearly twice as fast. But it failed two of the tes
 download on a deep line, it starved itself for four seconds before giving way and ended with about a third of the line
 instead of half: the same trap that sank a similar idea before. And on the recorded mobile link whose speed drops
 sharply, its check mistook the phone's own line for someone else's and switched itself off in every run within two
-seconds. The jump there was still fast, but only because the switch-off came early in the download. With random loss
+seconds. It also switched itself off on a steady line with 1 % random loss and no queue at all, and after a quiet spell
+on the other mobile recording: its "is this delay ours?" test allows only a quarter more than the shortest round trip,
+about 7 ms here, and ordinary delays at the line's ends reach that without any queue (which one, the records do not
+say), while a radio waking after a quiet reads the same way. The jump on the falling link was still fast, but only
+because the switch-off came early in the download. With random loss
 the background load was also a fifth slower. So the fix is dropped: the release keeps today's controller, and the cost
 we already measured, a jump about 1.6 to 1.7 times BBR's on the deep mobile links, stands. What would have to change for
-another try is how the check sizes its quiet moment when the link slows, and how the limit starts when the line is
-already full; both are new design, not a tuning of this one.
+another try is how the check sizes its quiet moment when the link slows, how much delay it forgives that is no queue,
+how it treats the first round after a quiet, and how the limit starts when the line is already full; each is new
+design, not a tuning of this one.
