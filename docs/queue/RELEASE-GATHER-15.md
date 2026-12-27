@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 05:02 UTC
-heartbeat: 2026-12-27 05:16 UTC
+heartbeat: 2026-12-27 05:27 UTC
 by: qjDBW1tB
 outputs: claude/release-gather-15, 954f735cde, PR 1060
 
 ## Resume
 
+2026-12-27 05:27 UTC: waiting on CI run 52061619036 for 954f735cde (PR 1060); then ledger.py done
 2026-12-27 05:16 UTC: draft PR 1060 (claude/release-gather-15 954f735cde into claude/release-v0); next: read CI on 954f735cde, then line doc already updated, ledger.py done
 2026-12-27 05:15 UTC: merged all seven, minors closed, tip 954f735cde; mutants 15/15 killed (ledger RELEASE-GATHER-15/); next: gate --quick --brief, draft PR into claude/release-v0, CI read
 2026-12-27 05:06 UTC: all seven merged, tip cdfbe81372; next: tests (series-server, native view::, node suites), mutants on planner.rs and view.rs, line docs trimmed (client, transport, release over 12288), draft PR
