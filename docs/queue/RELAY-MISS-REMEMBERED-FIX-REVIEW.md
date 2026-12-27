@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 01:23 UTC
-heartbeat: 2026-12-27 01:35 UTC
+heartbeat: 2026-12-27 01:47 UTC
 by: HR2yvMBE
-outputs: (none yet)
+outputs: docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/ on claude/work-ledger; reviewed claude/relay-miss-remembered 5392578a8, PR 1003; ready to merge
 
 ## Plan
 
@@ -23,3 +23,12 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-27 01:23 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ready to merge: claude/relay-miss-remembered, 5392578a8 (PR 1003, draft into claude/app-studies-gather; merge PR 1001 first, m4). No blocker, no fix rows.
+Rule (derived from the code): the dial beside is spawned after the if-!contains block whenever the network is remembered, so after the miss's insert as after the memory: the same point as dialEither's `if (first && overWebSocket) void probe(...)`. B1 closed, one spawn, probe unchanged, nothing else moved.
+Measured here (cloud container, 4 CPUs, loopback; relay_checks.sh's 64 x 256 KiB series, UDP dropped by iptables, server paused by SIGSTOP; one run per arm, behaviour only): fix 13 of 13, and 13 of 13 twice with 4 busy loops beside it; b8d46921c false on slow-handshake-next-over-quic only; the author's four mutants caught as reported; this review's miss-only mutant caught by udp-passed-back-to-quic.
+Not timing-bound: on b8d46921c the check is false whatever the timing (the memory sends session 2 over TCP); on the fix the dial beside answered 84 ms after the miss under load, against its 1 s deadline.
+cargo test -p loopback-relay 2 passed, fmt clean, comment budget ok, line doc 12 280 bytes. Gate not run: stops at prerequisites (no wasm pkg); CI shows no run on 5392578a8.
+Minors for the gathering row: m1 the wait for the miss line has no bound; m2 the page's "does not ride on a timing" overstates; m3 a third difference from the browser (a refusal), not moved here; m4 merge PR 1001 first.
+Rows, arms.sh and findings: docs/queue/RELAY-MISS-REMEMBERED-FIX-REVIEW/ on claude/work-ledger.
+In plain words: the fix works. After one slow connection, the relay now tries the fast way again in the background during that same visit, so the next visit is fast again, as in the browser viewer. The new test catches the old behaviour and does not depend on timing luck.
