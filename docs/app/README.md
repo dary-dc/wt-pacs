@@ -297,6 +297,26 @@ from an emulator, a simulator or a runner is a phone's; a ratio stands only betw
 
 Not checked here: the server restart's 0.4 s reset under B ([`server-restart.md`](https://github.com/dary-dc/wt-pacs/blob/claude/under-page-whole-restart-unheard/docs/transport/evidence/server-restart.md)), its review owed.
 
+## Each choice and the runs under it
+
+Kept current by the rule that a new figure reaches the old choices (2026-12-27): a choice names beside it the run each
+figure comes from. **Phone** is one S23 unless named; an emulator or a simulator orders arms only, its times no phone's.
+
+| choice | the figures it rests on | run, date | from |
+| --- | --- | --- | --- |
+| route A first, the page kept whole over our transport | the owner's word, 12-25; on Android about Chrome's memory and processor (0.90 ×, 1.05 × at the fill's end), 1.33 × and 1.83 × the Compose trial, with the loopback link (§Results) | `PHONE-ROUTE-A-COST-2026-12-27` on `claude/work-ledger`, 12-27 | phone |
+| on Android, shared memory with its journal first, the port, the scheme, the loopback last | the owner's word, 12-27; processor a GiB, decode off then on: journal 6.2 and 30.9 s, port 8.4 and 33.7, loopback 16.5 and 43.3 (`page-kept-whole.md` §1; the web view's own reference stalled in 3 of 4 visits) | the links sitting, kit of run 51923069213, 12-26 | phone, two rounds, both ends on it |
+| the same | journal 0.45 and 0.79 × the loopback's ([`ring-fewer-notices.md`](../native/evidence/ring-fewer-notices.md) §Rerun 3) | run 51896160970, 12-26 | emulator |
+| *withdrawn*: the loopback first, shared memory "1.30 × in total" | the ring with a notice a write ([`link-total-cost.md`](evidence/link-total-cost.md)), and §6's held tail | run 51845614987, 12-25; `local-link-cost.md` | emulator; theory |
+| on the iPhone, the app's scheme | leads, the loopback level; no way skips the page's main thread ([`leanest-link-on-the-iphone.md`](evidence/leanest-link-on-the-iphone.md)) | run 51834414809, 12-25 | simulators |
+| no link binds the network's speed | the scheme 10.98 ms a paced frame, the port 3.52, against 53–65 ms on the network ([`local-link-cost.md`](../native/evidence/local-link-cost.md) §6) | 12-22 | phone |
+| the relay gives up QUIC at 1 s when UDP gets no answer | first picture 2 529 ms against 1 268 (Android), 2 593 against 2 175 (iPhone) (§Results) | the trials of §Results | emulator, simulator |
+| the Rust client behind the server's loss bound, not `bbr` | asked frame 10.2 ms against the loopback's 14.2 under the bound (`ring-fewer-notices.md` §Rerun 3) | run 51896160970, 12-26 | emulator |
+| Android's own gain is small, built mostly to try the Rust part | the page's dial at a Wi-Fi loss 0.2–0.3 s since PR 873 ([`decision.md`](decision.md) §1) | `redial-after-a-drop.md` (§Results) | emulator |
+| the plain system web views as A's shell | level with Tauri on behaviour, its code counted, not timed (`page-kept-whole.md` §5) | [`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md) | emulator, simulator; read |
+| where A fails on the iPhone, C before B (the 12-25 order) | none measured: the rule ranks the route with no link first ([`routes-by-channel.md`](evidence/routes-by-channel.md)) | — | **theory alone** |
+| iOS undecided until an iPhone is at hand | no iPhone run: its memory, decode and paint not measured ([`decision.md`](decision.md) §4) | — | **theory alone** |
+
 ## The gaps, as questions
 
 Named, not filled by a guess; each is open until a source or a run answers it:
