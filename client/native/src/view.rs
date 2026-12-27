@@ -678,7 +678,8 @@ mod tests {
 
     /// **A session dialled again asks only what was not delivered, and a new want all it names.** With the
     /// server's idle timeout at 300 ms and a want of frames 0 and 1, frame 0 is delivered and frame 1 held at a
-    /// decoder: the session ends idle, the next one asks frame 1 and not frame 0. A want of frame 0 then brings it.
+    /// decoder: the session ends idle, the next one asks frame 1 and not frame 0, and once both are delivered none is
+    /// dialled. A want of frame 0 then brings it.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_redial_asks_none_of_the_frames_delivered() {
         let (metadata, coded) = series(4);
@@ -695,19 +696,21 @@ mod tests {
         let (_network, changes) = mpsc::unbounded_channel();
         let (events, told) = std::sync::mpsc::channel();
         tokio::spawn(sessions(url, hash, wanted, jobs, finished, changes, events, Instant::now()));
-        let mut arrives = async |index: u32| {
-            let job = tokio::time::timeout(Duration::from_secs(10), queued.recv()).await.expect("no frame arrived").unwrap();
-            assert_eq!(job.received("job").index, index);
+        let mut next = async |ms: u64| {
+            let job = tokio::time::timeout(Duration::from_millis(ms), queued.recv()).await.ok().flatten();
+            job.map(|j| j.received("job").index)
         };
-        arrives(0).await;
+        let mut first = [next(10_000).await, next(10_000).await];
+        first.sort();
+        assert_eq!(first, [Some(0), Some(1)]);
         done.send(Sent::now(Done { index: 0, refetch: false })).unwrap();
-        arrives(1).await;
-        arrives(1).await;
-        let dialled = told.try_iter().filter(|e| e["ok"] == true).count();
-        assert_eq!(dialled, 2, "frame 1 came again without a second session");
+        assert_eq!(next(10_000).await, Some(1), "the next session asked a frame delivered");
         done.send(Sent::now(Done { index: 1, refetch: false })).unwrap();
+        assert_eq!(next(3 * 300 + 600).await, None, "a frame delivered came again");
+        let dialled = told.try_iter().filter(|e| e["ok"] == true).count();
+        assert_eq!(dialled, 2, "not one dial for frame 1 and none once all was delivered");
         want.send_replace(vec![0]);
-        arrives(0).await;
+        assert_eq!(next(10_000).await, Some(0), "a new want's frame was not asked");
         std::fs::remove_dir_all(&dir).ok();
     }
 
