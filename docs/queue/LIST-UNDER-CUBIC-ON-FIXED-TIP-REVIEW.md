@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 18:26 UTC
-heartbeat: 2026-12-27 18:29 UTC
+heartbeat: 2026-12-27 18:30 UTC
 by: T6Dam9zL
-outputs: (none yet)
+outputs: claude/work-ledger fd83d62fa (findings); fix rows appended; PR 1041 not merged
 
 ## Plan
 
@@ -21,3 +21,11 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews. N
 2026-12-27 18:26 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `claude/list-under-cubic` `2d03f483b` (PR 1041) against the rerun's brief: findings in `docs/queue/LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW/findings.md`.
+Holds (read): §5 pushed 00:55:14 UTC, first counted row 00:58:18; the build `25ae007c3` holds `13df05f20` and the rank fix `24bef4c60`, and no server or client code changed after it; the protocol untouched (one additions-only hunk after §5's header).
+Holds (recomputed by this session's own script from the 1 012 rows): every median, ratio, VOID count and first picture of §5; tests 1, 2, 5 pass, 3 and 4 fail as the page says; verdict "by link only", off on every link run. `ef28a40eb`'s test reruns, two mutants fail it.
+Blocker B1: at c725 RUN is L 5 against T 4 ms on a held frame, the tie §3 predicted, yet §5 scores the prediction refuted and tells the owner "13 to 25 % slower" (a range from BURST, not a test cell, to that 1 ms). The verdict does not move: FLICK (934 against 762 ms) and SMALL's bytes (1.072) fail test 4 at c725 by themselves.
+m1: set 2 is 580 visits, not 600. m2: no row carries the build commit. m3: test 3 has no millisecond floor.
+Not ready to merge: LIST-UNDER-CUBIC-ON-FIXED-TIP-FIX (wording of §5 only) and its review appended. Nothing rebuilt or run on a link here; nothing merged.
+Owner: whether half a millisecond on an image already shown should fail step 1 (test 3's letter) is yours.
