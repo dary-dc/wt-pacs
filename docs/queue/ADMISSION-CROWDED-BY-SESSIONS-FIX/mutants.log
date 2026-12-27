@@ -1,0 +1,28 @@
+M1-crowded-on-established: test result: FAILED. 14 passed; 3 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.56s
+   test transport::admission::tests::places_not_established_count_toward_crowded_and_the_bound_but_not_toward_one_address ... FAILED
+   test transport::admission::tests::half_of_either_bound_taken_is_crowded ... FAILED
+   test transport::server::tests::silent_dials_past_half_the_bound_are_retried_and_leave_the_rest_to_readers ... FAILED
+   test result: FAILED. 14 passed; 3 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.56s
+M2-admit-on-every-place: test result: FAILED. 15 passed; 2 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.56s
+   test transport::admission::tests::places_not_established_count_toward_crowded_and_the_bound_but_not_toward_one_address ... FAILED
+   test transport::server::tests::dials_that_never_answer_do_not_bound_one_address ... FAILED
+   test result: FAILED. 15 passed; 2 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.56s
+M3-no-mark-after-raw-quic: test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.56s
+   test transport::server::tests::raw_quic_sessions_count_as_established ... FAILED
+   test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.56s
+M4-no-mark-after-connect: test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.55s
+   test transport::server::tests::one_address_is_bounded_only_once_half_of_the_bound_in_all_is_taken ... FAILED
+   test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.55s
+M5-no-mark-ws-direct: test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 5.14s
+   test transport::server::tests::one_address_is_bounded_only_once_half_of_the_bound_in_all_is_taken ... FAILED
+   test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 5.14s
+M6-no-mark-ws-named: test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.55s
+   test transport::server::tests::behind_a_proxy_each_named_reader_is_bounded_by_its_own_address ... FAILED
+   test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.55s
+M7-drop-keeps-established: test result: FAILED. 15 passed; 2 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.56s
+   test transport::admission::tests::a_place_marked_established_twice_is_counted_once ... FAILED
+   test transport::server::tests::an_established_place_is_given_back_however_its_session_ends ... FAILED
+   test result: FAILED. 15 passed; 2 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.56s
+M8-established-twice: test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.55s
+   test transport::admission::tests::a_place_marked_established_twice_is_counted_once ... FAILED
+   test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.55s
