@@ -279,6 +279,26 @@ page is kept, as an open WebTransport keeps a page out; refused in no run refute
 refused in a run not restored refutes the theory that the cache's choice is what holds it. Behaviour only: no time from
 the runner is quoted.
 
+**Measured, the unchanged page** (run 52060040182, `1af1acb729`, Chromium 141 under playwright 1.56.1, 30 runs; rows:
+`lab/page-cache-hold/rows.tsv`): the fresh page 1 s after the leave was **refused in 17 of 30** (`Opening handshake
+failed`); **every refusal was in a run whose page was not restored** (17 of 21 not restored), and every restored page
+(9 of 9) had given its place back. The two ways without the cache, another page and a closed tab, passed 30 of 30.
+So the prediction is refuted the other way round: the place is held when the browser does *not* keep the page.
+*Theory*, not shown: the page's `pagehide` only posts `close` to its workers, whose sessions are still open when the
+browser checks the page; an open WebTransport makes it ineligible, the page is dropped with its workers frozen, and the
+sessions end only at the server's idle timeout. A reader on such a browser who leaves a page and opens another within
+seconds can be refused.
+
+**The fix** (`client/view/view.js` `View.close()`): end the view's worker and its downloaders at once in the page,
+which takes their sessions down synchronously, before the browser's choice. What it removes: the `close` message to
+each downloader and to the view worker (its `close` intent goes), and the 1 s timer after which the page ended the
+downloaders anyway. What it gives up: the downloader's own graceful `session.close()` on a leave (*theory*: a
+worker's termination closes its WebTransport; the stand-in's 1 s refill on Chromium 159 here, 2 of 2 green with the
+fix, is consistent with it). **Protocol for the fix's arm** (pre-registered before its counted run): 30 runs of the
+unchanged view (`66f9e247e4`) and 30 of the fix, interleaved in an order seeded 20261227
+(`lab/page-cache-hold/interleave.sh`), same runner, browser and fixture. *Prediction*: the fix refused in 0 of 30
+and restored at least as often; one refusal of the fix refutes it.
+
 ## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
 
 The question: in published mode nginx's `location /id/` dials `server:4433` itself, and the server counted a WebSocket
