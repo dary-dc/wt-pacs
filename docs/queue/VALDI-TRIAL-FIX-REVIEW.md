@@ -15,6 +15,7 @@ Blind review of `claude/valdi-trial` e6620ed15..2a7f9109d against `docs/queue/VA
 
 ## Resume
 
+2026-12-27 05:47 UTC: M1, m1, m3 read; run 52056553054 green both jobs, its committed rows byte-identical to its artifacts. Next: m6 verdict.mjs old/new on all runs' artifacts + mutant; run's counts; gate by hand; findings
 2026-12-27 05:47 UTC: M1, m1, m3 read; run 52056553054 green both jobs, its committed rows byte-identical to its artifacts. Next: m6 verdict.mjs old/new on all row sets + mutant; run's counts; gate by hand; findings
 2026-12-27 05:46 UTC: claimed. Next: the brief.
 
