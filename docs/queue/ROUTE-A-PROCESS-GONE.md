@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:58 UTC
-heartbeat: 2026-12-27 20:19 UTC
+heartbeat: 2026-12-27 20:22 UTC
 by: 2TWJTkWY
-outputs: claude/route-a-process-gone, 67305c2da
+outputs: claude/route-a-process-gone, af44e0d40
 
 ## Resume
 
+2026-12-27 20:22 UTC: run 52161237666's rows kept at af44e0d40 (iOS counted: every cause back, nothing re-sent, mutant blank); Android rerun 52166268888 ([android]) for the app cause and the shared arm; next: results in the page while it runs
 2026-12-27 20:19 UTC: run 52161237666: iOS done (3 rounds, every cause back, nothing re-sent; mutant blank); Android shared arm still running; next: read Android, write results
 2026-12-27 20:00 UTC: run 52161237666 at 67305c2da running (iOS causes, Android shared arm); next: read it
 2026-12-27 19:40 UTC: first run 52158304644: fill and rest recovered on both, nothing re-sent; its rows at docs/app/evidence/route-a-process-gone/52158304644; fixes at 67305c2da (fill forced at the first picture, carrier .so built, iOS memory warning); run 52161237666 running; next: read it, then results and verdict
