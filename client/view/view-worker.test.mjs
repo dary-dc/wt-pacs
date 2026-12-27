@@ -144,6 +144,15 @@ test("a restored context repaints the current frame, uploaded anew", async () =>
   assert.equal(paints.at(-1).same, false);
 });
 
+/** A restored context names its renderer to the page before it says the context is back, so neither the status line nor a report keeps the loss as the renderer. */
+test("a restored context names its renderer before it says restored", async () => {
+  const from = posted.length;
+  globalThis.painter.restored("restored renderer");
+  await settle(20);
+  const told = posted.slice(from).filter((m) => m.kind === "event" && ["renderer", "restored"].includes(m.type));
+  assert.deepEqual(told, [{ kind: "event", type: "renderer", renderer: "restored renderer" }, { kind: "event", type: "restored" }]);
+});
+
 /**
  * A series with an optimal-quality pair asks its exact frames on the view's one session: a drop ends it, and the page
  * hears one break.

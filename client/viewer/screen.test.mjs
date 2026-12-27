@@ -1,6 +1,7 @@
 // node client/viewer/screen.test.mjs — what the page writes of a shown frame says one thing of it.
 import assert from "node:assert/strict";
-import { cacheText, labelOf, lastError, losslessAskable, markOf, noticeOf, noticeOn, telemetryText, numberOf, overlayText, panelOn, refusalMark, unfoldOnTap, withExtras, withheldMark } from "./screen.js";
+import { cacheText, labelOf, lastError, losslessAskable, markOf, noticeOf, noticeOn, telemetryText, numberOf, overlayText, panelOn, refusalMark, rendererOf, unfoldOnTap, withExtras, withheldMark } from "./screen.js";
+import { deviceOf } from "./telemetry.js";
 
 const lossy = { q: 8, g: 16, depth: 10, bitsStored: 12 };
 const about = { route: "htj2k", wireBytes: 2048, decodeMs: 3 };
@@ -58,11 +59,21 @@ assert.equal(lastError(["frame 1: refused", loss], { i: 0 }, new Map(), 2), "fra
 assert.equal(lastError([loss, loss], { i: 0 }, new Map(), 1), loss);
 assert.equal(lastError([loss], { i: 0 }), loss);
 
-/** Under DEFECTS: a paint tried while the context was lost leaves the status line with the loss once the context is back and the frame painted. */
-if (process.env.DEFECTS) {
-  const paintLost = "worker: paint: the WebGL2 context was lost";
-  assert.equal(lastError([loss, paintLost], { i: 0 }, new Map(), 2), undefined, "a paint failed during the loss still stands after the restore");
-}
+/** A paint tried while the context was lost leaves the status line once the context is back and the frame painted. */
+const paintLost = "worker: paint: the WebGL2 context was lost";
+assert.equal(lastError([loss, paintLost], { i: 0 }, new Map(), 2), undefined, "a paint failed during the loss still stands after the restore");
+
+/** A restore clears only the painter's words: a view worker's error from before it stands after it. */
+const showFailed = "worker: show: frame 3 not decoded";
+assert.equal(lastError([showFailed, loss], { i: 0 }, new Map(), 2), showFailed);
+
+/** A report names no renderer kind until the painter names one: none before its first word, none after a start's error, its kind once named or back. */
+const kind = (said) => deviceOf({ userAgent: "" }, { width: 1, height: 1, dpr: 1 }, rendererOf(said).name).renderer;
+assert.deepEqual([kind(), kind({ error: "WebGL2 is not available" }), kind({ error: "the WebGL2 context was lost" })], [null, null, null]);
+assert.deepEqual([kind({ renderer: "Adreno (TM) 740" }), kind({ renderer: "Google SwiftShader" })], ["hardware", "software"]);
+/** The status line's renderer words are those it showed before: the start's error, or "starting" before any word. */
+assert.deepEqual([rendererOf().shows, rendererOf({ error: "WebGL2 is not available" }).shows, rendererOf({ renderer: "Apple GPU" }).shows],
+  ["starting", "WebGL2 is not available", "Apple GPU"]);
 
 /** The label's colour is its class, and its text says the same beside it: green the neutral *AV1 view*, blue Lossless with a check mark, red a failed check; none on a series without a pair. */
 assert.deepEqual(labelOf("optimal"), { className: "optimal", text: "AV1 view" });

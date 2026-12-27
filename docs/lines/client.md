@@ -29,8 +29,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed), #902 (three pages corrected), #919 (schema 7's `where`, held in CI by `jumps.py`).
 12-26, gather 12: #930 (page failures: 2 more, a refusal before the picture and a missing pair), #924 (no type: `online` and a return count as a switch).
 12-26, gather 13: #979 (what is owed never failed by the re-dials, back with its rig fix), #992 (the cache's copy off the picture's wait), #987 (frame buffer reuse: none, the ring closed; theory).
-12-26: the page's second hunt, 6 defects (`DEFECTS=1`), ledger `DEFECT-HUNT-PAGE-2/page.md`: two left sessions (#1034), the exact decoder's
-  failed and crashed decodes (#1032) and its deadline and never-up decoder (#1037) fixed, all reviewed; joined in gather 14.
+12-26: the page's second hunt, 6 defects (`DEFECTS=1`), ledger `DEFECT-HUNT-PAGE-2/page.md`, fixed and reviewed: two left sessions (#1034),
+  the exact decoder's failed and crashed decodes (#1032), deadline and never-up decoder (#1037), the restore's two (#1035), the unknown renderer (#1036); joined in gather 14.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
