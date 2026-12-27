@@ -4,6 +4,15 @@ heartbeat: 2026-12-27 19:54 UTC
 by: YiURehjM
 outputs: (none yet)
 
+## Plan
+
+* Decided: written again, not merged. PR 502 (`claude/code-fresh`) is 157 commits on the 12-07 release, which is 2312 commits behind today's `claude/release-v0`; its five keyed commits are the design, rebuilt on today's files.
+* Form, simplest first: (a) the build key at image build: the product's scripts name their code relative to themselves; one build step hashes `client/`, writes the two pages naming `/client/<key>/` and an nginx include aliasing that path `expires max`. (b) PR 502's form, `sub_filter` at serve time: needs nginx's sub module in the slim image and a validator fix (its B1). (a) chosen unless the image refuses it; it replaces (b) and today's heuristic freshness of modules.
+* Checked: a two-build test on nginx and Chromium, one profile: build 1, open, build 2 (only an import changed), reopen: reads only build 2; mutant: today's headers (no key) reads the mix. Unchanged client: second open asks for no code. nginx is not in this container: the test runs in the gate's browser steps (CI has nginx) and in a row workflow.
+* Open tab over a deploy: list every late load (dynamic imports, workers made later, decoders fetched on need, the transport fallback), choose the least that keeps the tab working, test it with a tab open across the second build.
+* Measure: `lab/page-open` on the viewer under nginx, three header policies (today, `no-cache` on all, the key) interleaved seeded, cold and warm, RTT 40 and 80 ms; requests, bytes, first picture; bytes of the first open after a deploy. In a workflow on the row's branch (Linux runner, nginx), its page pushed before the first counted run.
+* Docs: `docs/client/evidence/stale-client-code.md` (a dated section), `docs/client/design.md`'s line, `deploy/README.md`, the line doc.
+
 ## Resume
 
 2026-12-27 19:54 UTC: claimed. Next: the brief.
