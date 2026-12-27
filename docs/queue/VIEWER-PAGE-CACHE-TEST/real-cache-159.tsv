@@ -1,0 +1,25 @@
+order: base c15 base base c15 c14 base c14 base c15 base c15 c14 c14 c14 c14 c15 c14 c15 c15 base c15 base c14
+1	base	0	
+2	c15	0	
+3	base	0	
+4	base	0	
+5	c15	0	
+6	c14	1	FAIL: a page kept in the back-forward cache: no new page filled 15 s after the step back (the old one still shown: true)|
+7	base	0	
+8	c14	1	FAIL: a page kept in the back-forward cache: no new page filled 15 s after the step back (the old one still shown: true)|
+9	base	0	
+10	c15	0	
+11	base	0	
+12	c15	0	
+13	c14	1	FAIL: a page kept in the back-forward cache: no new page filled 15 s after the step back (the old one still shown: true)|
+14	c14	1	FAIL: a page kept in the back-forward cache: no new page filled 15 s after the step back (the old one still shown: true)|
+15	c14	1	FAIL: a page kept in the back-forward cache: no new page filled 15 s after the step back (the old one still shown: true)|
+16	c14	1	FAIL: a page kept in the back-forward cache: no new page filled 15 s after the step back (the old one still shown: true)|
+17	c15	0	
+18	c14	1	FAIL: a page kept in the back-forward cache: no new page filled 15 s after the step back (the old one still shown: true)|
+19	c15	0	
+20	c15	0	
+21	base	0	
+22	c15	0	
+23	base	0	
+24	c14	1	FAIL: a page kept in the back-forward cache: no new page filled 15 s after the step back (the old one still shown: true)|

@@ -1,0 +1,7 @@
+commit	page	gate (product) job	result	first failure
+9294846345	real cache, unmutated	160922060605	green	-
+6b322ff4e6	real cache, pageshow reload removed (C14)	160928972172	red	1 s after it is left: Opening handshake failed; not restored
+ff1dde40ea	real cache, unmutated	160932495379	red	the step back did not restore it from the cache
+f19bdf0092	events, unmutated	160939004963	green	-
+64dca31961	events, pageshow reload removed (C14)	160945818725	red	no new page filled 15 s after its pageshow
+678e6021f4	events, pagehide close removed (C15)	160949185695	red	1 s after: left for another page, its tab closed, its pagehide: Opening handshake failed
