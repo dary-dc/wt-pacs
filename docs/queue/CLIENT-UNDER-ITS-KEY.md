@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 19:54 UTC
-heartbeat: 2026-12-27 20:22 UTC
+heartbeat: 2026-12-27 20:26 UTC
 by: YiURehjM
-outputs: claude/client-under-its-key 7f457117b
+outputs: claude/client-under-its-key 80eb1d6df4
 
 ## Plan
 
@@ -15,6 +15,7 @@ outputs: claude/client-under-its-key 7f457117b
 
 ## Resume
 
+2026-12-27 20:26 UTC: 80eb1d6df4: measured and written (84 opens, 2 void). Next: line doc, gate --brief to the ledger log, draft PR into claude/release-v0, result.
 2026-12-27 20:22 UTC: 7f457117b: harness pushed. Running the counted run: ROWS=lab/page-open/rows/header-policy.jsonl RTTS=40,80 NGINX_ROOT=<scratch nginx> node lab/page-open/header-policy.mjs 5 > header-policy.txt. Then: results into stale-client-code.md, design.md, deploy/README.md, line doc, PR.
 2026-12-27 20:09 UTC: 2312a40fa0: docs section with the protocol pushed (cites a0a6c7423). Next: write lab/page-open/header-policy.mjs, run RTTS 40,80, rows to lab/page-open/rows/header-policy.jsonl. series-server and pack-series built in target/debug.
 2026-12-27 20:07 UTC: ee1f1c01d5: open-tab case closed by keeping the last build's files (volume client-builds, keep-client.sh at start), tested with five mutants. Next: docs (stale-client-code.md dated section, design.md, deploy/README.md), then the measurement page pushed, then the lab/page-open run.
