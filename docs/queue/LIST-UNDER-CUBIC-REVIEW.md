@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 00:16 UTC
-heartbeat: 2026-12-27 00:16 UTC
+heartbeat: 2026-12-27 00:19 UTC
 by: uWsC6voy
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review (§Reviews, measure-2026-12-22) of `claude/list-under-cubic` at `ad
 
 ## Resume
 
+2026-12-27 00:19 UTC: 00:40 UTC: rows recomputed (B/T 0.847, L/T 1.010, 12/12 and 6/12 reproduce); protocol cc1a4388d 23:38:29 before first row 23:38:42; --bound-asks test passes, mutant fails; found T/B arrive 1.075/1.068 x bytes needed (L 1.000), product keeps no written tally so test 4's 'written twice' is unmeasured. Next: rest of gate tests, findings, fix row.
 2026-12-27 00:16 UTC: claimed. Next: the brief.
 
 ## Result
