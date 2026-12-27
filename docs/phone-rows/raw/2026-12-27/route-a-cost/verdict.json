@@ -1,0 +1,227 @@
+{
+ "void": {},
+ "killed": [],
+ "decision": "stands",
+ "over_compose": {
+  "relay/compose peak_kb": {
+   "rounds": 7,
+   "median": 1.331,
+   "range": [
+    1.306,
+    1.374
+   ]
+  },
+  "relay/compose after_kb": {
+   "rounds": 7,
+   "median": 1.148,
+   "range": [
+    1.119,
+    1.19
+   ]
+  },
+  "relay/compose cpu_ticks": {
+   "rounds": 7,
+   "median": 1.834,
+   "range": [
+    1.714,
+    1.909
+   ]
+  },
+  "own/compose peak_kb": {
+   "rounds": 7,
+   "median": 1.289,
+   "range": [
+    1.16,
+    1.321
+   ]
+  },
+  "own/compose after_kb": {
+   "rounds": 7,
+   "median": 1.113,
+   "range": [
+    1.078,
+    1.153
+   ]
+  },
+  "own/compose cpu_ticks": {
+   "rounds": 7,
+   "median": 1.821,
+   "range": [
+    1.723,
+    2.027
+   ]
+  },
+  "chrome/compose peak_kb": {
+   "rounds": 7,
+   "median": 1.504,
+   "range": [
+    1.452,
+    1.547
+   ]
+  },
+  "chrome/compose after_kb": {
+   "rounds": 7,
+   "median": 1.322,
+   "range": [
+    1.274,
+    1.362
+   ]
+  },
+  "chrome/compose cpu_ticks": {
+   "rounds": 7,
+   "median": 1.989,
+   "range": [
+    1.823,
+    2.11
+   ]
+  }
+ },
+ "over_chrome": {
+  "relay/chrome peak_kb": {
+   "rounds": 7,
+   "median": 0.897,
+   "range": [
+    0.846,
+    0.933
+   ]
+  },
+  "relay/chrome after_kb": {
+   "rounds": 7,
+   "median": 0.869,
+   "range": [
+    0.822,
+    0.912
+   ]
+  },
+  "relay/chrome cpu_ticks": {
+   "rounds": 7,
+   "median": 0.934,
+   "range": [
+    0.882,
+    0.986
+   ]
+  },
+  "own/chrome peak_kb": {
+   "rounds": 7,
+   "median": 0.857,
+   "range": [
+    0.771,
+    0.899
+   ]
+  },
+  "own/chrome after_kb": {
+   "rounds": 7,
+   "median": 0.846,
+   "range": [
+    0.818,
+    0.872
+   ]
+  },
+  "own/chrome cpu_ticks": {
+   "rounds": 7,
+   "median": 0.946,
+   "range": [
+    0.866,
+    1.011
+   ]
+  },
+  "compose/chrome peak_kb": {
+   "rounds": 7,
+   "median": 0.665,
+   "range": [
+    0.647,
+    0.689
+   ]
+  },
+  "compose/chrome after_kb": {
+   "rounds": 7,
+   "median": 0.756,
+   "range": [
+    0.734,
+    0.785
+   ]
+  },
+  "compose/chrome cpu_ticks": {
+   "rounds": 7,
+   "median": 0.503,
+   "range": [
+    0.474,
+    0.548
+   ]
+  }
+ },
+ "over_own": {
+  "relay/own peak_kb": {
+   "rounds": 7,
+   "median": 1.013,
+   "range": [
+    0.991,
+    1.184
+   ]
+  },
+  "relay/own after_kb": {
+   "rounds": 7,
+   "median": 1.011,
+   "range": [
+    0.996,
+    1.078
+   ]
+  },
+  "relay/own cpu_ticks": {
+   "rounds": 7,
+   "median": 1.005,
+   "range": [
+    0.942,
+    1.063
+   ]
+  },
+  "chrome/own peak_kb": {
+   "rounds": 7,
+   "median": 1.167,
+   "range": [
+    1.112,
+    1.297
+   ]
+  },
+  "chrome/own after_kb": {
+   "rounds": 7,
+   "median": 1.182,
+   "range": [
+    1.146,
+    1.223
+   ]
+  },
+  "chrome/own cpu_ticks": {
+   "rounds": 7,
+   "median": 1.057,
+   "range": [
+    0.989,
+    1.154
+   ]
+  },
+  "compose/own peak_kb": {
+   "rounds": 7,
+   "median": 0.776,
+   "range": [
+    0.757,
+    0.862
+   ]
+  },
+  "compose/own after_kb": {
+   "rounds": 7,
+   "median": 0.898,
+   "range": [
+    0.867,
+    0.928
+   ]
+  },
+  "compose/own cpu_ticks": {
+   "rounds": 7,
+   "median": 0.549,
+   "range": [
+    0.493,
+    0.58
+   ]
+  }
+ }
+}

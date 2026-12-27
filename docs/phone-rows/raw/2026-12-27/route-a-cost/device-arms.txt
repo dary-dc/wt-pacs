@@ -1,0 +1,11 @@
+emulator=0
+model=SM-S911B sdk=36
+page_size=4096 abi=arm64-v8a
+clk_tck=100
+MemTotal:        7242452 kB
+webview=com.google.android.webview versionName=159.0.8154.107
+chrome=com.chrome.beta versionName=161.0.8219.7
+mutant= arm=
+page_apk_sha256=5a4e06c8be300dadfcaff2043a70ffbd4cece9101ef35cc204c9f64dc04f6470 compose_apk_sha256=6a127363edb2589d03fc4b4cbfdb708d373c32594c0fbfadd21ad09c17c5f688
+apk_bytes=9663585 compose_apk_bytes=34115492 series_bytes=67815143
+minutes=12

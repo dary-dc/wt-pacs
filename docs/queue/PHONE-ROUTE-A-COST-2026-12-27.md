@@ -10,3 +10,45 @@ seeded orders; the decision table is that page's, unchanged. Data only: nothing 
 * **Known before the count**: route A's arm uses the loopback WebSocket. On this S23 that link costs more processor and less peak memory than
   `journal` ([`PHONE-LINKS-2026-12-26.md`](PHONE-LINKS-2026-12-26.md)), so it is no upper bound for route A on memory.
 * **The path**: the phone on Wi-Fi (5 GHz); the laptop answers on its Wi-Fi address but its frames leave by its Ethernet port. The same for every arm.
+
+# Results (added after the run)
+
+**Done.** 15:32 to 15:44 UTC, 12 minutes; **28 of 28 visits counted**, every visit exact and its arm proved, none void, none killed. The page's own
+decision table reads **"stands"**: route A is refuted by none of its three bounds on this phone. *Measured*, median (range) of seven rounds:
+
+| arm | peak memory (PSS), MiB | after 15 s, MiB | processor, s | first picture, ms | bytes over Wi-Fi ÷ the series |
+| --- | --- | --- | --- | --- | --- |
+| (a) route A, **over the loopback WebSocket** | 751 (745–781) | 642 (621–667) | 7.75 (7.63–8.18) | 393 (360–458) | 1.05 |
+| (b) the same app, the page's own WebTransport | 739 (659–751) | 627 (613–645) | 7.85 (7.50–8.21) | 396 (325–547) | 1.04 |
+| (c) Chrome | 853 (829–881) | 735 (723–769) | 8.30 (7.93–9.03) | 435 (374–487) | 1.14 |
+| (d) Compose | 568 (557–576) | 561 (552–572) | 4.28 (4.05–4.47) | not in the kit's rows | 1.33 |
+
+| ratio, paired by round | peak memory | processor | the bound | predicted |
+| --- | --- | --- | --- | --- |
+| (a) ÷ (c) | 0.90 (0.85–0.93) | 0.93 (0.88–0.99) | 1.5 | 0.9–1.2: processor holds, memory at its lower edge (0.897) |
+| (a) ÷ (d) | 1.33 (1.31–1.37) | 1.83 (1.71–1.91) | 2.5, memory | memory at most 2.05: holds |
+| (a) ÷ (b) | 1.01 (0.99–1.18) | 1.01 (0.94–1.06) | none | processor 1.00–1.25: holds |
+
+(a) − (b) at peak, by round: 121, 53, 2, −7, 6, 10, 47 MiB; the median, 10, is under the predicted 20, three rounds are over it.
+
+## What a reader of these numbers needs
+
+* **Route A's arm uses the loopback WebSocket**, not the link that leads. On this S23, in the links sitting, that socket cost more processor and less
+  peak memory than `journal` ([`PHONE-LINKS-2026-12-26.md`](PHONE-LINKS-2026-12-26.md)): this is no upper bound for route A on memory.
+* **The peak is a sampled one.** Memory is read about every 2.2 s and the 56 frames arrive in 1.3 to 2.1 s (the arms' medians 1.5 to 1.9 s), so a visit has at most one
+  reading inside its fill and a short peak can be missed, in any arm. This may be part of (a) − (b)'s spread; not tested.
+* **The dialog.** It was closed before seven visits, each the one after a Compose visit: route A's in rounds 1, 4, 5 and 7, (b)'s in 3, Chrome's in 3
+  and 7 (across a round's end). It stayed over Compose's own visits, its cost there not measured.
+* **Compose is a trial, not a whole viewer**: no tools, no study list. Chrome Beta is 161, the web view 159.
+* Processor time is the arm's own processes', start-up included, over the visit and its 15 s linger; the system's share is not in it.
+* **The path**: 2.16 GB left the laptop by Ethernet, 25 kB by its Wi-Fi. The phone's Wi-Fi was the only radio in the way.
+
+**Fixtures and limits.** One S23 (SM-S911B, Android 16, 4 KB pages) on its USB cable at 100 % charge, 32.7 to 37.4 °C; one series, `dbts_a1`; one 5 GHz
+home Wi-Fi at close range; one day; cold visits, each app's data cleared. It says nothing of a slow or lossy link, a long session or a phone with less memory.
+
+**Raw**: [`docs/phone-rows/raw/2026-12-27/route-a-cost/`](../phone-rows/raw/2026-12-27/route-a-cost/), the uncounted visits included in `visits.tar.gz`. Left
+out: the certificate's key, screenshots, Compose's pixel files, 3 047 log lines naming none of the arms' packages; the two home addresses are written PHONE and LAPTOP.
+
+**The phone given back**: both lab apps removed, the screen's setting as it was, mobile data and Wi-Fi not touched. Chrome Beta's data was cleared
+at each of its visits; the owner's own Chrome was never opened, stopped or
+cleared (the wrapper only reads whether it runs).
