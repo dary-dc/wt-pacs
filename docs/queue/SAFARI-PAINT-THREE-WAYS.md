@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-27 18:29 UTC
-heartbeat: 2026-12-27 20:14 UTC
+heartbeat: 2026-12-27 20:24 UTC
 by: M4BhK4BA
 outputs: claude/safari-paint-three-ways, 5d29092fb, PR 1071
 
@@ -17,3 +17,12 @@ outputs: claude/safari-paint-three-ways, 5d29092fb, PR 1071
 2026-12-27 18:29 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `docs/client/evidence/safari-paint-three-ways.md` on `claude/safari-paint-three-ways` (5d29092fb), draft PR 1071 into `claude/release-v0`, not for merging. Third way built: `?paint=page-bitmap` (`put` in paint-worker.js, view.js); paint check and mutants pass on all three ways (SwiftShader).
+Reading (*theory*, WebKit d953bbedb, §2): no form of 796 reaches the placeholder without a call that waits on the GPU process (one sink, `commitToPlaceholderCanvas`, its clone flushed by FlushContextSync). So (3) is not "796 without the call": its worker also waits twice a frame. Its page's thread waits nowhere in the lines read.
+Protocol pre-registered at 78a4a7971; counted run 52155497485 (macos-15/26, Safari 27.2, Chrome 159, 72 rounds an image; misses: macos-26's server admission bound from 19:07). *Measured*: transferred held (24 of 28 steps over 10 s, contexts lost); 796 passes check 4/4 and steps 5/5 (longest 4.06 s); page-bitmap shows nothing in Safari: each posted bitmap arrives `null` (check 0/5, canvas stays 300×150). In Chrome all three are exact; only page-bitmap's paint waits for a held page (5/5); both bitmap ways' cine paint about 11–14 ms over transferred's. Safari's screen is unreadable (screencapture black), so the held-page read is void there. iOS 26.5/27.2 simulators: all three ways 7/7 steps, 17 of 18 rows.
+An unplanned repeat (52158863764) reads the same; the diagnosis run (52160238975) decided nothing (Safari's probe stopped silently).
+Corrected in place: where-safari-holds-the-asks.md §10, §14 (the stand-in's page never shown to show its bitmap); design.md's line. Appended: SAFARI-PAGE-BITMAP-NULL and its review (already taken by another session).
+Limits: virtual GPUs, no real Mac or iPhone; behaviour only; one 16-bit frame ×80 on loopback.
+Gate: this container stops at its prerequisites (no wasm-pack); CI gate on 5d29092fb was cancelled by the next row's push on this branch, earlier reds (line-doc size, a link, runner paths in rows) fixed.
+Owner: whether PR 796 goes ahead now, as the only way that works in Safari on these runners, or waits for the third way's fault.
