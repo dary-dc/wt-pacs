@@ -262,6 +262,23 @@ for about half a minute, and the server counted it against the reader's address,
 series could be turned away. The page now hangs up itself as the reader leaves, and the server frees the place at
 once. Going back to the page reloads it, which is what already happened.
 
+## 2026-12-27: how often a page left into the real cache holds its place on Chromium 141
+
+**Decision.** Does a reader's page, left with the back-forward cache on, keep its place at the server past 1 s on the
+gate's Chromium, and so does `viewer.js` or `View.close()` need to end the sessions before the browser chooses to keep
+the page? Outcomes: no refusal in 30 runs, nothing to fix (the rows say so); one or more, the simplest change that ends
+the sessions first, named with what it removes, then 30 runs of it interleaved against the unchanged page.
+
+**Protocol** (pre-registered 2026-12-27 by the worker that runs it, before the first counted run). Fixture: the gate's
+3-frame `grey-16` series, the TS client, `--max-sessions-per-address 1`, loopback. Run: `lab/page-cache-hold/repeat.sh 30`,
+the `--leave` of `client/viewer/check.mjs` at `9294846345` (its last way is the real cache; the page's code is the
+branch's, unchanged since), on GitHub's `ubuntu-24.04` runner under playwright 1.56.1's full Chromium
+(`.github/workflows/page-cache-hold.yml`). Per run: restored from the cache or not; the fresh page 1 s after the leave
+filled or refused, with the failures as printed. *Prediction* (theory, §2026-12-27): refusals only in runs where the
+page is kept, as an open WebTransport keeps a page out; refused in no run refutes the held place as a recurring cost;
+refused in a run not restored refutes the theory that the cache's choice is what holds it. Behaviour only: no time from
+the runner is quoted.
+
 ## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
 
 The question: in published mode nginx's `location /id/` dials `server:4433` itself, and the server counted a WebSocket
@@ -361,7 +378,7 @@ reload removed `64dca31961` red, no new page; `pagehide` close removed `678e6021
 refused. So on 141 the two older ways already caught a missing close, on 159 only the stand-in does. Raw rows: the
 runs' job logs (gate, product) and, on `claude/work-ledger`, this check's row directory under `docs/queue/`.
 
-**Owed:** how often 141 under the real cache holds a place past 1 s (queued in the work ledger).
+**Owed:** how often 141 under the real cache holds a place past 1 s: the next section.
 
 **For the owner, in plain words.** The page's two lines that handle a reader going back to it (hang up on leaving,
 reload on coming back) had no test. Now the gate checks both, by sending the page the two signals a browser sends. The
