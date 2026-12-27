@@ -83,8 +83,15 @@ export async function readbacks({ controller, n }) {
     const { pixels, uploaded } = await controller.paint(f, d, { read: true });
     const ref = paintReference({ ...asPainted(f.info), samples: samplesOf(f.info) }, d, w, h, dpr);
     let worst = 0;
-    for (let k = 0; k < ref.length; k++) worst = Math.max(worst, Math.abs(ref[k] - pixels[k]));
-    out.push({ i, worst, size: `${w}x${h}`, sha256: await sha256Hex(pixels.slice()), ...more, ...(more.window && { uploaded }) });
+    let differ = 0;
+    const first = [];
+    for (let k = 0; k < ref.length; k++) {
+      const dk = Math.abs(ref[k] - pixels[k]);
+      if (!dk) continue;
+      worst = Math.max(worst, dk);
+      if (differ++ < 8) first.push({ X: (k >> 2) % w, Y: Math.floor((k >> 2) / w), channel: k & 3, ref: ref[k], got: pixels[k] });
+    }
+    out.push({ i, worst, differ, first, size: `${w}x${h}`, sha256: await sha256Hex(pixels.slice()), ...more, ...(more.window && { uploaded }) });
   };
   for (const i of [...new Set([0, n >> 1, n - 1])]) {
     if (!controller.store.has(i)) out.push({ i, error: "never arrived" });

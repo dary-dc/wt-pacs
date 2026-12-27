@@ -120,18 +120,17 @@ void main() {
 
 /**
  * A texture of known bytes, uploaded (no shader write), sampled at 1:1 as the place pass samples it: at each pixel's
- * own coordinate, or through the viewer's quad (its corners and coordinates interpolated), set 4, 3 into a larger target.
+ * own coordinate, or through the viewer's quad (its corners and coordinates interpolated), at x0, y0 in a W × H target.
  */
-function place(gl, filter, quad) {
-  const [w, h, x0, y0] = [64, 64, 4, 3];
-  const [W, H] = quad ? [w + 8, h + 6] : [w, h];
+function place(filter, quad, { w = 64, h = 64, W = w, H = h, x0 = 0, y0 = 0 } = {}) {
+  const gl = new OffscreenCanvas(W, H).getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
   const bytes = new Uint8Array(w * h * 4);
-  for (let i = 0; i < w * h; i++) bytes.fill((i * 37 + (i >> 6) * 11) & 255, i * 4, i * 4 + 3), (bytes[i * 4 + 3] = 255);
+  for (let i = 0; i < w * h; i++) bytes.fill((i * 37 + Math.floor(i / w) * 11) & 255, i * 4, i * 4 + 3), (bytes[i * 4 + 3] = 255);
   const t = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl[filter]);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl[filter]);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -173,36 +172,57 @@ void main() {
   const px = new Uint8Array(W * H * 4);
   gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
   const wrong = [];
+  let of = 0;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       // The quad's row 0 is the target's top; readPixels' row 0 its bottom. Unquaded, both are texture row 0.
-      const r = quad ? H - 1 - (y0 + y) : y;
-      const got = px[(r * W + (quad ? x0 + x : x)) * 4];
+      const [X, r] = quad ? [x0 + x, H - 1 - (y0 + y)] : [x, y];
+      if (X < 0 || X >= W || r < 0 || r >= H) continue;
+      of++;
+      const got = px[(r * W + X) * 4];
       const want = bytes[(y * w + x) * 4];
       if (got !== want) wrong.push([x, y, want, got]);
     }
   }
-  return { filter: filter === gl.LINEAR ? "LINEAR" : "NEAREST", quad, wrong: wrong.length, of: w * h, first: wrong.slice(0, 16) };
+  return { filter, quad, target: `${w}x${h} at ${x0},${y0} in ${W}x${H}`, wrong: wrong.length, of, first: wrong.slice(0, 16) };
 }
 
 /** The viewer's own paint module on this thread: the cell, painted and read back, against the reference. */
-async function viewer(cell) {
-  const s = cell.spec;
-  const canvas = new OffscreenCanvas(s.width + 8, s.height + 6);
+async function viewer(cell, { width = cell.spec.width + 8, height = cell.spec.height + 6, dpr = 1 } = {}) {
+  const canvas = new OffscreenCanvas(width, height);
   const renderer = start(canvas, () => {});
-  const { f, samples } = await frame(cell);
-  const { pixels } = await paint({ frame: f, same: false, display: cell.display, width: canvas.width, height: canvas.height, dpr: 1, read: true });
-  return { renderer, name: cell.name, size: `${canvas.width}x${canvas.height}`, ...differences(f, samples, cell.display, pixels, canvas.width, canvas.height, 1) };
+  const { f, samples } = cell.made ?? (await frame(cell));
+  const { pixels } = await paint({ frame: f, same: false, display: cell.display, width, height, dpr, read: true });
+  return { renderer, name: cell.name, size: `${width}x${height}`, ...differences(f, samples, cell.display, pixels, width, height, dpr) };
+}
+
+/** A 12-bit frame of the demo series' size, seeded noise, as the viewer's fill paints it on this emulator's canvas. */
+function demoSized() {
+  const [width, height] = [1142, 1785];
+  const pixels = new ArrayBuffer(width * height * 2);
+  const samples = new Uint16Array(pixels);
+  let x = 20261227;
+  for (let i = 0; i < samples.length; i++) samples[i] = (x = (x * 1103515245 + 12345) >>> 0) >>> 20;
+  const f = { pixels, width, height, bits: 12, components: 1, signed: false };
+  const view = { fit: false, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false };
+  return { name: "12-bit 1142x1785 at 1:1", made: { f, samples }, display: { voi: { center: 2048, width: 1500, function: "LINEAR" }, view } };
 }
 
 async function run() {
   const list = await (await fetch("cells.json")).json();
   const out = { isolated: globalThis.crossOriginIsolated, userAgent: navigator.userAgent };
   out.cells = await cells(list);
-  const gl = new OffscreenCanvas(256, 72).getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
+  const gl = new OffscreenCanvas(256, 1).getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false });
   out.write = [write(gl, "texture"), write(gl, "canvas")];
-  out.place = [place(gl, gl.LINEAR, false), place(gl, gl.NEAREST, false), place(gl, gl.LINEAR, true), place(gl, gl.NEAREST, true)];
+  const inside = { W: 72, H: 70, x0: 4, y0: 3 };
+  const over = { W: 48, H: 70, x0: -8, y0: 3 };
+  const demo = { w: 1142, h: 1785, W: 1082, H: 2273, x0: -30, y0: 244 };
+  out.place = [];
+  for (const filter of ["LINEAR", "NEAREST"]) {
+    out.place.push(place(filter, false), place(filter, true, inside), place(filter, true, over), place(filter, true, demo));
+  }
   out.viewer = await viewer(list.find((c) => c.name === "grey8 tight 1:1"));
+  out.viewerDemo = await viewer(demoSized(), { width: 1082, height: 2273, dpr: 2.625 });
   return out;
 }
 
