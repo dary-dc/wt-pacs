@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (the routes' pages joined on `claude/app-routes-joined`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (the named buffer as a link). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -30,7 +30,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   Native's redial fix.
 
 * **The ways, from zero; the trials compared; iOS's buffers; every way** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md)
-  §5, §7 to §9; read, not run; PR 707. Two trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
+  §5, §7 to §9; read, not run; PR 707.
 * **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md); read, not run;
   PR 707. The app's own memory and processor per way, on one emulator: a runner row queued.
 * **Computers** (2026-12-24): [`app-on-computers.md`](../app/evidence/app-on-computers.md), seven ways; theory; PR 831.
@@ -57,7 +57,9 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **Every door from the app's memory to our page on iOS** (2026-12-26): [`../app/evidence/iphone-memory-doors.md`](../app/evidence/iphone-memory-doors.md),
   WebKit's source and two iOS 26 simulators, behaviour only, workflow `iphone-memory-doors`; `claude/iphone-memory-doors`
-  (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. Owed: where the app stops on iOS 27, then its named buffer; the app's own data-channel peer.
+  (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. iOS 27: PR 1074. Owed: the app's own data-channel peer.
+* **The named buffer as the iPhone's link** (2026-12-27): [`../app/evidence/iphone-named-buffer-link.md`](../app/evidence/iphone-named-buffer-link.md),
+  iOS 27.2 and 26.5 simulators; `claude/iphone-named-buffer-link`. Owed: Q5, an iPhone.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),

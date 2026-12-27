@@ -73,8 +73,75 @@ counted run adds the arm **buffer-slots**: the same mapping, each slot also adde
 page reading only the slot's (still one memory shared once). Arms: buffer, buffer-slots, scheme, ws, interleaved as
 above. Q4 is read for both buffer arms.
 
+## Results (*measured*, run 52171714477 at `2e610df49`; behaviour, and ratios between arms of this one job)
+
+iOS 27.2 simulator (WebKit 8625.2.8.10.7) on `xcode-27` (macOS 27.0.1, Xcode 27.3), an iPhone 16; iOS 26.5 (WebKit
+8624.2.5.10.4) on `macos-26` (macOS 26.7.3, Xcode 26.6). Every visit answered. Rows and the table
+`named_link_table.py` makes from them: [`runs/52171714477-2e610df49-ios27/`](iphone-named-buffer-link/runs/52171714477-2e610df49-ios27/),
+[`…-ios26/`](iphone-named-buffer-link/runs/52171714477-2e610df49-ios26/).
+
+**The check (a fill of 56 frames with the sawtooth's steps across it), by round:**
+
+| arm | exact (verdict.py's rule) | bytes on the arm's own carrier | main thread, meter, ms a MiB | the bridge's string and pass, ms a MiB | ring full, waits |
+| --- | --- | --- | --- | --- | --- |
+| buffer (one buffer for the ring) | 3 of 3 | ring 74.1, 67.8, 79.2 MB; scheme 0 | 54.8, 70.8, 55.0 | 24.0, 24.2, 23.4 | 188, 170, 197 (8 owed at most) |
+| buffer-slots (each slot its own) | 3 of 3 | ring 75.4, 77.9, 89.3 MB; scheme 0 | 31.0, 26.3, 25.5 | 3.09, 3.00, 2.49 | 19, 22, 29 (8) |
+| scheme | **2 of 3**: round 2 received 28 of 56 in the check's 60 s, none inexact | scheme 67.8, 45.0, 83.0 MB; ring 0 | 33.7, (103.3, the stalled visit), 28.6 | — | — |
+| ws | 3 of 3 | none through the app (the page's socket to the relay) | 22.8, 19.5, 24.7 (*derived*: by the median bytes of the other arms) | — | — |
+
+By round, where both were exact: buffer-slots ÷ scheme 0.92 and 0.89; buffer ÷ scheme 1.63 and 1.92; ws ÷ scheme 0.68
+and 0.86. The bytes differ between visits of one arm (67.8 to 89.3 MB) by the frames the trace's steps ask again; each
+arm's figure is divided by its own.
+
+* **Q1 holds** but for the scheme's round 2, a fill that stopped short, not a wrong frame (a miss, reported; its cause
+  not read). Each arm's bytes are on its own carrier only.
+* **Q2 holds.** The slow page on 4 slots: exact, 1093 waits for a free slot, at most 4 owed, 0 writes over an owed slot.
+* **Q3 holds, in another form than predicted.** The mutant wrote over an owed slot 18 times in its first 26 writes; the
+  page then received no frame at all ("no result in 300 s"): the overwritten bytes broke the stream's framing before
+  any frame reached the digest. The test sees an overwrite; it is not exact under the mutant.
+* **Q4: holds for buffer-slots, refuted for one buffer.** buffer-slots sits below the scheme in both rounds where both
+  were exact, by 8 and 11 %; one buffer for the whole ring costs 1.6 to 1.9 × the scheme, its string alone 1.28 to 1.33 ms a
+  notice against 0.06 to 0.10 for a slot's (the bridge's own clock); the pass itself 1.4 to 2.4 ms a MiB in both. ws is the lowest of all, as predicted. The meter's spread
+  between rounds of one arm (up to 22 %) is wider than the gap between buffer-slots and the scheme: **about the scheme's,
+  not shown lower**.
+* **Q5 is not tested.** The load visit waits 4 s before each phase, and by then the fill was over in 34 of the 36
+  phases (the status line's count, 56 of 56); only two buffer phases crossed a fill. The frame gaps of steps after the
+  fill are in the table file; they do not answer Q5.
+* **Q6 holds.** iOS 26.5: no named buffer, `auto` took the scheme, 56 of 56 exact, 77.9 MB on the scheme.
+
+## Verdict (scope: iOS 27.2 and 26.5 simulators, one job each, three rounds; behaviour and ratios, no iPhone's time)
+
+**By the decision's first row, provisionally: the named buffer, each slot its own buffer, is the iPhone's link on iOS 27,
+and the scheme where the system has none.** It carried the whole page exact in 6 of 6 visits (both forms), held a full
+ring without writing over it, and the mutant was caught; the page's main thread paid about what it pays under the
+scheme (0.89 and 0.92 ×, within the rounds' spread), not more. The form matters: the same ring read as one buffer costs
+1.6 to 1.9 × the scheme. *Provisional* because Q5 (a step painted while a fill crosses) is not measured, and because the
+margin over the scheme is inside the meter's spread. The loopback WebSocket stays the cheapest for the main thread
+(0.68 and 0.86 × the scheme), with a socket to reopen at each return (`page-kept-whole.md` §1).
+
+## What it changes
+
+* `page-kept-whole.md` §1's iOS row gains the named buffer as the next link where iOS 27 offers it, this run beside it.
+* The figure *ND* gives for the buffer's pass (1.19 ms a MiB, a string of a 1 MiB buffer, no transfer, no meter
+  running) is not the link's: here the slot's string and pass with its transfer cost 2.5 to 3.1 ms a MiB, and the
+  link's whole main-thread cost is a meter's reading beside the scheme's. *ND*'s pages are on `claude/iphone-named-buffer-live`
+  (PR 1074), unmerged: the fix row that carries this figure there is appended to the queue.
+* Owed: Q5, a load visit whose phases start at the dial, so the steps cross the fill; the time a write takes to show
+  (here only after a reply); an iPhone's times.
+
 ## Fixtures and limits
 
 Simulators on shared runners: behaviour, and ratios between arms of one job. The carrier is Swift, not our Rust; its
 copy into the ring is the same one our Rust would make. The meter counts every task on the main thread, so it reads the
 link's cost only as a difference between arms. No iPhone was used.
+
+## For the owner, in plain words
+
+On iOS 27 the app can hand the page a block of its own memory that the page reads without the system copying it. We
+built the page's link on it: the app writes each piece of a picture into one of eight 1 MiB places in that memory, tells
+the page which, and the page copies it out and says "done" so the place can be reused. On the iPhone simulator the whole
+viewer ran over it with every picture exact, a slow page made the app wait rather than overwrite, and a deliberately
+broken app (reusing a place too early) was caught. How the page reads matters: reading each place on its own cost the
+page about what the app's own web address costs it today (about 0.9 ×), while reading the whole memory at once cost
+almost twice as much. So on iOS 27 this is the link to use where the app does not open a local socket, with the app's
+address kept for older iPhones; it is provisional until we measure a scroll during loading and an actual iPhone.
