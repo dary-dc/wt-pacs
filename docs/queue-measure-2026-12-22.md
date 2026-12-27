@@ -179,6 +179,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | VIEWER-PAGE-CACHE-TEST-REVIEW (appended by TEST-GAPS-2-REVIEW, 12-27) | 12-27 02:20 | VIEWER-PAGE-CACHE-TEST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | VIEWER-PAGE-CACHE-HOLD (appended by VIEWER-PAGE-CACHE-TEST, 12-27: under CI's Chromium the real cache kept the page in 1 of 3 runs, held its place past 1 s in 1) | 12-27 04:05 | VIEWER-PAGE-CACHE-TEST done | `claude/viewer-page-cache-hold` from `claude/viewer-page-cache-test`; a workflow on that branch, its rows committed; a fix only if the rows show one; a draft PR into `claude/release-v0` | 12-29 20:00 |
 | VIEWER-PAGE-CACHE-HOLD-REVIEW (appended by VIEWER-PAGE-CACHE-TEST, 12-27) | 12-27 04:05 | VIEWER-PAGE-CACHE-HOLD done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| VIEWER-PAGE-CACHE-HOLD-FIX (appended by VIEWER-PAGE-CACHE-HOLD, 12-27: a page not kept held its place 56 of 64 on Chromium 141; terminating the workers held it at every leave) | 12-27 06:20 | — | `claude/viewer-page-cache-hold-fix` from `claude/viewer-page-cache-hold`; a design page first, then the chosen change measured by that branch's workflow; a draft PR into `claude/release-v0` | 12-29 20:00 |
+| VIEWER-PAGE-CACHE-HOLD-FIX-REVIEW (appended by VIEWER-PAGE-CACHE-HOLD, 12-27) | 12-27 06:20 | VIEWER-PAGE-CACHE-HOLD-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | OPEN-PRS-AFTER-GATHER-13-REVIEW | 12-27 00:15 | OPEN-PRS-AFTER-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | STUDY-PAGES-GATHER (appended by OPEN-PRS-AFTER-GATHER-13, 12-27: fifteen reviewed study pages the release cites, only on branches; the phone decode pages first) | 12-27 01:45 | OPEN-PRS-AFTER-GATHER-13 done | `claude/study-pages-gather` from `claude/release-gather-13` `f85ee6319`, a draft PR into `claude/release-v0` | 12-29 20:00 |
 | STUDY-PAGES-GATHER-REVIEW | 12-27 01:45 | STUDY-PAGES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:59 |
@@ -2242,6 +2244,29 @@ mutant. Behaviour only: no time from a runner quoted as a reader's.
 ### VIEWER-PAGE-CACHE-HOLD-REVIEW
 
 Blind, §Reviews: the rows reread from the artifact; the counts against the page's predictions; a fix's mutant redone.
+Ends "ready to merge: branch, commit" or fix rows.
+
+### VIEWER-PAGE-CACHE-HOLD-FIX (appended by VIEWER-PAGE-CACHE-HOLD, 2026-12-27)
+
+*Found:* `docs/transport/evidence/admission.md` §2026-12-27 (the real cache) on `claude/viewer-page-cache-hold`: on CI's
+Chromium 141 a reader's page left with the cache on and not kept held its place past 1 s in 56 of 64 runs (90 runs,
+three workflow runs); kept, 26 of 26 gave it back; without the cache 90 of 90. `View.close()` terminating the workers at
+once (`5bf1c3f61c`) was refused at every leave, 30 of 30, and reverted: on 141 a terminated worker's session is not
+closed. Theory: the place is given back only when the worker runs `session.close()` before the page is torn down.
+*Decides:* which change ends a left page's sessions on Chromium 141 without a held place, at no cost to 159. *Plan.*
+Structural (CLAUDE.md: propose first): a design page in the evidence file before any build, by CLAUDE.md's
+§Measurement candidate rule. Candidates, simplest first: (1) also close on an earlier signal than `pagehide`
+(`visibilitychange` to hidden, or `beforeunload`), the sessions re-opened if the page is shown again; (2) the page
+waits on the workers' `closed` within `pagehide` (theory: a handler cannot wait; say what the sources say); (3) the
+session held where the page can close it synchronously. What rules each out, by sources quoted. The chosen one run by
+`lab/page-cache-hold/interleave.sh` (30 against 30, seeded, its fix rev given) on the branch's workflow, the page
+pushed first; the gate's `--leave` stand-in green with it on CI. A reader's cost first: the held place refuses only an
+address at its bound past half the server's places (§2026-12-25), so "nothing to do, with why" is a valid outcome.
+*Checked by:* the rows, committed; the change's own mutant red under the real-cache workflow. Behaviour only.
+
+### VIEWER-PAGE-CACHE-HOLD-FIX-REVIEW (appended by VIEWER-PAGE-CACHE-HOLD, 2026-12-27)
+
+Blind, §Reviews: the design against the sources it quotes; the rows reread from the artifact; the mutant redone.
 Ends "ready to merge: branch, commit" or fix rows.
 
 ### OPEN-PRS-AFTER-GATHER-13 (the coordinating session, 2026-12-26)
