@@ -99,7 +99,7 @@ timed in the progress rows and given 5 to 20 min, as the other harness gives the
 * **Counted:** the first job at or after this amendment's commit whose iOS 27 rows reach `done`; P1 and P2 read from
   its `named-buffer` and `worker` rows.
 
-**Amendment, 2026-12-27 20:10 UTC, pushed before the run it governs, by the session that runs it** (so not blind; the
+**Amendment, 2026-12-27 19:57 UTC (`41f25f202`), pushed before the run it governs, by the session that runs it** (so not blind; the
 review of run 52155015626 found the app building the scheme's frame inside each timed fetch, and the live check's
 discriminator never mutated). The scheme arm alone changes: the app builds pattern A once at start and answers every
 `frame.bin` with that `Data`; the per-request fill is removed. The page, its seeded order and every other arm are
@@ -230,8 +230,8 @@ container lookup 60 s; which of these stopped each is not shown (the jobs left n
 The write is after the sharing: `addBuffer` runs before the web view exists, the page reads A from both strings, then
 asks `write-live`, the app writes B through its writable mapping and replies, and only then the page reads again.
 
-Strings into bytes, 1 MiB, five rounds in the seeded order, median ms a MiB over 16 MiB an arm (get + convert), each
-exact unless said; the ratio to the plain copy (0.19 ms a MiB, a 3 ms interval on a 1 ms clock):
+Strings into bytes, 1 MiB, five rounds in the seeded order, median ms a MiB over 16 MiB an arm (get + convert; the
+two parts in brackets are each their own median, so they need not sum to the total's), each exact unless said; the ratio to the plain copy (0.19 ms a MiB, a 3 ms interval on a 1 ms clock):
 
 | arm | ms a MiB | × copy |
 | --- | --- | --- |
@@ -250,8 +250,9 @@ is not shown. Round against round, the buffer's `loop16` (0.81 to 1.56) and the 
 ## Verdict (scope: iOS 26.2, 26.5 and 27.2 simulators, behaviour; WebKit's source at the tags named)
 
 * **iOS 27.2: the named buffer is live, one way, read on the main thread only** (*measured*, run 52155015626). P1 holds
-  for the page-aligned span and is **refuted** for the span 16 bytes in, which is live too: at the train the simulator
-  runs, a span in a read-only region is wrapped whatever its alignment (§Doors). P2 holds, measured. P3 holds: no
+  for the page-aligned span and is **refuted** for the span 16 bytes in, which is live too on the 625 train the
+  simulator runs, where a span in a read-only region is wrapped whatever its alignment; from the 626 train an unaligned
+  span is a snapshot by source (*derived*, §Doors), so there P1 holds as written. P2 holds, measured. P3 holds: no
   exact arm within 2× of the copy (6.3× at best). **P7 is refuted**: the buffer's string through `loop16` costs 1.19 ms
   a MiB against the scheme's 3.00, 0.4×, on this runner. A string the page already holds changes under it.
 
@@ -268,10 +269,12 @@ is not shown. Round against round, the buffer's `loop16` (0.81 to 1.56) and the 
   buffer, read only on the main thread: *derived*), copies the whole of what it hands (the file, at each pick:
   *derived* and *measured*), or is not a door (the rest of the table, by source or official page).
 * **The leanest that stands, by copies, on iOS 27:** the named buffer, 0 copies into the web process for a read-only
-  mapping, then one pass in script on the main thread, which is the decoder's input copy when it writes
-  into the decoder's WebAssembly memory by the string builtins (*derived*). *Corrected 2026-12-27:* this read
-  "read-only page-aligned mapping" and "its time not measured": any span of a read-only region is shared at the
-  simulator's train, and the pass costs 1.19 ms a MiB by the plain loop, 3.1 by the builtins, against the scheme's 3.00
+  mapping whose start and length are multiples of `vm_page_size`, then one pass in script on the main thread, which is the decoder's input copy when it writes
+  into the decoder's WebAssembly memory by the string builtins (*derived*). *Corrected 2026-12-27, twice:* this read
+  "read-only page-aligned mapping" and "its time not measured", then "any span of a read-only region is shared at the
+  simulator's train"; the rule is the aligned mapping, live at `WebKit-7625.2.8.10.7` (*measured*) and the only span
+  `wrapMapWithZeroedEdges` shares at `WebKit-7626.1.17.10.8` (*derived*); an unaligned span is live on the 625 train, a
+  snapshot from 626 by source. The pass costs 1.19 ms a MiB by the plain loop, 3.1 by the builtins, against the scheme's 3.00
   (*measured*, iOS 27.2). **Off the main
   thread:** the data channel, its copies not counted (*theory*: at least the WebSocket's, plus DTLS and SCTP in both
   processes).
@@ -299,7 +302,8 @@ is not shown. Round against round, the buffer's `loop16` (0.81 to 1.56) and the 
 ## The named buffer as a link (*theory*, from the run and the source; not tried)
 
 * **One memory, shared once.** At start the app maps a ring of frame slots twice, read-only and writable, and adds the
-  read-only view as one buffer; it is never added again, since later writes show (P1). Our Rust writes a frame into a
+  read-only view as one buffer whose start and length are multiples of `vm_page_size` (an unaligned one is a snapshot
+  from the 626 train, *derived*: §Doors); it is never added again, since later writes show (P1). Our Rust writes a frame into a
   free slot through the writable view: the frame's only copy into memory the page reads.
 * **How the page learns of a write:** a script message from the app, `callAsyncJavaScript` with the slot and its length
   (numbers only); the page's main thread then reads `asUTF16String()`, turns the slot's units into bytes in the worker's
@@ -322,7 +326,7 @@ API, not fetched here). **Not offered**: no such door exists.
 
 | door | standing | what closes it or what it costs (labelled) |
 | --- | --- | --- |
-| **named buffer** (`addBuffer:name:contentWorld:`) | public, iOS 27 | `WK_API_AVAILABLE(macos(27.0), ios(27.0), visionos(27.0))` (`W:Source/WebKit/UIProcess/API/Cocoa/WKUserContentController.h:152`); a page-aligned span in a region that is readable and not writable is wrapped, not copied: `if (isInReadOnlyRegion(dataSpan)) sharedMemory = WebCore::SharedMemory::wrapMapWithZeroedEdges(dataSpan);`, else `SharedMemory::copyBuffer` (`WKUserContentController.mm:262-271`, derived); the page gets a string over the mapping, `ExternalStringImpl::create(spanReinterpretCast<const char16_t>(m_sharedMemory->span()), …)` (`W:Source/WebKit/WebProcess/UserContent/SharedMemoryJSBuffer.cpp:49`), no copy. Live or not, and the pass into bytes: §Results. **At the simulator's train** (`WebKit-7625.2.8.10.7`, read 2026-12-27): no alignment asked, `if (isInReadOnlyRegion(dataSpan)) sharedMemory = WebCore::SharedMemory::wrapMap(dataSpan, WebCore::SharedMemoryProtection::ReadOnly);` (`WKUserContentController.mm:262-263`), whose handle is `mach_make_memory_entry_64(…, machProtection(protection) \| VM_PROT_IS_MASK \| MAP_MEM_VM_SHARE \| MAP_MEM_USE_DATA_ADDR, …)` (`W:Source/WebCore/platform/cocoa/SharedMemoryCocoa.mm:154-167,196`): a share, so `liveOff` is live as measured; `removeBufferWithName:contentWorld:` (`WKUserContentController.h:158`) takes one away. |
+| **named buffer** (`addBuffer:name:contentWorld:`) | public, iOS 27 | `WK_API_AVAILABLE(macos(27.0), ios(27.0), visionos(27.0))` (`W:Source/WebKit/UIProcess/API/Cocoa/WKUserContentController.h:152`); a page-aligned span in a region that is readable and not writable is wrapped, not copied: `if (isInReadOnlyRegion(dataSpan)) sharedMemory = WebCore::SharedMemory::wrapMapWithZeroedEdges(dataSpan);`, else `SharedMemory::copyBuffer` (`WKUserContentController.mm:262-271`, derived); the page gets a string over the mapping, `ExternalStringImpl::create(spanReinterpretCast<const char16_t>(m_sharedMemory->span()), …)` (`W:Source/WebKit/WebProcess/UserContent/SharedMemoryJSBuffer.cpp:49`), no copy. Live or not, and the pass into bytes: §Results. **At the simulator's train** (`WebKit-7625.2.8.10.7`, read 2026-12-27): no alignment asked, `if (isInReadOnlyRegion(dataSpan)) sharedMemory = WebCore::SharedMemory::wrapMap(dataSpan, WebCore::SharedMemoryProtection::ReadOnly);` (`WKUserContentController.mm:262-263`), whose handle is `mach_make_memory_entry_64(…, machProtection(protection) \| VM_PROT_IS_MASK \| MAP_MEM_VM_SHARE \| MAP_MEM_USE_DATA_ADDR, …)` (`W:Source/WebCore/platform/cocoa/SharedMemoryCocoa.mm:154-167,196`): a share, so `liveOff` is live as measured. **From the next train** (`WebKit-7626.1.17.10.8`) `wrapMapWithZeroedEdges` shares only a span whose start and end are page multiples, `if (start == interiorStart && end == interiorEnd)` / `return wrapMap(data, Protection::ReadOnly);`, and otherwise copies the interior, `mach_vm_remap(…, mach_task_self(), interiorStart, true, …)`, and `memcpySpan`s the edges (`W:Source/WebCore/platform/cocoa/SharedMemoryCocoa.mm:172-215`): a snapshot (*derived*, not measured); `removeBufferWithName:contentWorld:` (`WKUserContentController.h:158`) takes one away. |
 | **WebGPU or WebGL texture, a video frame, from an `IOSurface`** | not offered | WebGPU's external texture takes `required (HTMLVideoElement or WebCodecsVideoFrame) source;` (`W:Source/WebCore/Modules/WebGPU/GPUExternalTextureDescriptor.idl:33`); a `VideoFrame` is made from a `CanvasImageSource`, another frame, or `[AllowShared] (ArrayBufferView or ArrayBuffer) data` (`W:Source/WebCore/Modules/webcodecs/WebCodecsVideoFrame.idl:48-50`): every source is already the page's. No public WebKit API takes an `IOSurface` from the app (not found in `WKWebView.h`, `WKUserContentController.h`, `WKURLSchemeHandler.h`). A video the app serves would pass a lossy codec: not exact (*theory*). |
 | **WebCodecs, `ImageBitmap`, a media source** | not a door | each takes bytes the page already holds (*derived* from their constructors, as above); they come after a door, not instead of one |
 | **a file handed by the app**: `<input type=file>` answered by `runOpenPanelWithParameters` | **public, iOS 18.4**; works (§Results) | `WK_API_AVAILABLE(macos(10.12), ios(18.4), visionos(2.4))` (`W:Source/WebKit/UIProcess/API/Cocoa/WKUIDelegate.h:295`); the app can open the panel itself, since `evaluateJavaScript` runs with `forceUserGesture:YES` (`W:Source/WebKit/UIProcess/API/Cocoa/WKWebView.mm:1281`). On iOS WebKit **copies each file** the app names: `[WKFileUploadPanel _moveToNewTemporaryDirectory:url … asCopy:YES]` (`W:Source/WebKit/UIProcess/Cocoa/UIDelegate.mm:920`, under `#if PLATFORM(IOS)`), so the page reads a snapshot, one whole-file copy a pick. A worker's read is a `ThreadableLoader` (`W:Source/WebCore/fileapi/FileReaderLoader.cpp:124,129`), so it goes through the page's main thread (*LL* S2). |
@@ -359,8 +363,9 @@ page's clock steps by a millisecond, so each string arm is timed over 16 MiB; ev
 11 ms, so its ratios carry about a millisecond's grain. The data channel was between two peers
 of one page over the simulator's own addresses, not from the app. One tag of WebKit; what an iOS build ships is closed.
 iOS 27: one job, one iPhone 16 simulator of iOS 27.2 on one `xcode-27` runner, five rounds; its WebKit 8625.2.8.10.7
-read at the open tag of the same train, `WebKit-7625.2.8.10.7` (*theory*: the first digit names the platform, as the
-iOS 27.2 and macOS tags share the rest); no iOS 27.0 or 27.1 visit; a mapping of 1 MiB and 4 KiB, not a ring.
+read at the open tag of the same train, `WebKit-7625.2.8.10.7` (*derived*: that tag's `Configurations/Version.xcconfig`
+has `MAJOR_VERSION = 625;` … `NANO_VERSION = 7;` (lines 24-28), `SYSTEM_VERSION_PREFIX[sdk=iphone*] = 8` (54) and
+`BUNDLE_VERSION_Production = $(SYSTEM_VERSION_PREFIX)$(FULL_VERSION);` (57), so an iOS build is 8625.2.8.10.7); no iOS 27.0 or 27.1 visit; a mapping of 1 MiB and 4 KiB, not a ring.
 
 ## For the owner, in plain words
 
