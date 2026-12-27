@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 04:09 UTC
-heartbeat: 2026-12-27 04:09 UTC
+heartbeat: 2026-12-27 04:14 UTC
 by: 3m3pFSFK
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checked by: commands rerun here (no phone, no lab host); findings in docs/queue/
 
 ## Resume
 
+2026-12-27 04:14 UTC: 2026-12-27 04:14 UTC: reviewed e6620ed15: read-backs re-derived from rgba.sha256 (65/65 = reference), screenshots vs reference exact, no copy; series mutant killed; findings next in docs/queue/VALDI-TRIAL-REVIEW/findings.md, then fix rows appended, ledger done.
 2026-12-27 04:09 UTC: claimed. Next: the brief.
 
 ## Result
