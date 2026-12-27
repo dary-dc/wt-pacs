@@ -61,7 +61,7 @@ final class NamedLink: NSObject, WKScriptMessageHandler, URLSessionWebSocketDele
   func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
     guard let m = message.body as? [String: Any], let op = m["op"] as? String else { return }
     switch op {
-    case "dial": open(m["d"] as! Int, m["url"] as! String)
+    case "dial": connect(m["d"] as! Int, m["url"] as! String)
     case "up":
       guard m["d"] as? Int == dial, let text = m["text"] as? String else { return }
       if text.hasPrefix("{\"link\":\"close\"") { shut() } else { socket?.send(.string(text)) { _ in } }
@@ -75,7 +75,7 @@ final class NamedLink: NSObject, WKScriptMessageHandler, URLSessionWebSocketDele
   }
 
   /// A new dial replaces the last: what the last had not yet handed the page is dropped, as a closed socket's would be.
-  func open(_ d: Int, _ url: String) {
+  func connect(_ d: Int, _ url: String) {
     shut()
     dial = d
     queue.removeAll()
