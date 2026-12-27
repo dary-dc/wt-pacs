@@ -1,0 +1,200 @@
+{"page":"probe-assets","ms":0,"kind":"open","level":null,"text":"assets:///probe/probe.html?host=10.0.2.2&ws=8001"}
+{"page":"probe-assets","ms":1529,"kind":"log","level":5,"text":"CASE location \"assets:///probe/probe.html?host=10.0.2.2&ws=8001\""}
+{"page":"probe-assets","ms":1537,"kind":"log","level":1,"text":"\"CASE location \"assets:///probe/probe.html?host=10.0.2.2&ws=8001\"\""}
+{"page":"probe-assets","ms":1538,"kind":"log","level":5,"text":"CASE URL.canParse \"undefined\""}
+{"page":"probe-assets","ms":1538,"kind":"log","level":1,"text":"\"CASE URL.canParse \"undefined\"\""}
+{"page":"probe-assets","ms":1538,"kind":"log","level":5,"text":"CASE Element.prototype.replaceChildren false"}
+{"page":"probe-assets","ms":1538,"kind":"log","level":1,"text":"\"CASE Element.prototype.replaceChildren false\""}
+{"page":"probe-assets","ms":1538,"kind":"log","level":5,"text":"CASE HTMLTableRowElement.prototype.insertCell \"throws ReferenceError: 'HTMLTableRowElement' is not defined\""}
+{"page":"probe-assets","ms":1539,"kind":"log","level":1,"text":"\"CASE HTMLTableRowElement.prototype.insertCell \"throws ReferenceError: 'HTMLTableRowElement' is not defined\"\""}
+{"page":"probe-assets","ms":1539,"kind":"log","level":5,"text":"CASE typeof Worker \"undefined\""}
+{"page":"probe-assets","ms":1539,"kind":"log","level":1,"text":"\"CASE typeof Worker \"undefined\"\""}
+{"page":"probe-assets","ms":1539,"kind":"log","level":5,"text":"CASE typeof WebAssembly \"undefined\""}
+{"page":"probe-assets","ms":1539,"kind":"log","level":1,"text":"\"CASE typeof WebAssembly \"undefined\"\""}
+{"page":"probe-assets","ms":1539,"kind":"log","level":5,"text":"CASE typeof OffscreenCanvas \"undefined\""}
+{"page":"probe-assets","ms":1539,"kind":"log","level":1,"text":"\"CASE typeof OffscreenCanvas \"undefined\"\""}
+{"page":"probe-assets","ms":1539,"kind":"log","level":5,"text":"CASE typeof WebTransport \"undefined\""}
+{"page":"probe-assets","ms":1541,"kind":"log","level":1,"text":"\"CASE typeof WebTransport \"undefined\"\""}
+{"page":"probe-assets","ms":1542,"kind":"log","level":5,"text":"CASE typeof VideoDecoder \"undefined\""}
+{"page":"probe-assets","ms":1542,"kind":"log","level":1,"text":"\"CASE typeof VideoDecoder \"undefined\"\""}
+{"page":"probe-assets","ms":1542,"kind":"log","level":5,"text":"CASE typeof crypto \"undefined\""}
+{"page":"probe-assets","ms":1542,"kind":"log","level":1,"text":"\"CASE typeof crypto \"undefined\"\""}
+{"page":"probe-assets","ms":1542,"kind":"log","level":5,"text":"CASE typeof PointerEvent \"function\""}
+{"page":"probe-assets","ms":1543,"kind":"log","level":1,"text":"\"CASE typeof PointerEvent \"function\"\""}
+{"page":"probe-assets","ms":1546,"kind":"log","level":5,"text":"CASE typeof TouchEvent \"function\""}
+{"page":"probe-assets","ms":1546,"kind":"log","level":1,"text":"\"CASE typeof TouchEvent \"function\"\""}
+{"page":"probe-assets","ms":1546,"kind":"log","level":5,"text":"CASE crypto.randomUUID \"throws ReferenceError: 'crypto' is not defined\""}
+{"page":"probe-assets","ms":1547,"kind":"log","level":1,"text":"\"CASE crypto.randomUUID \"throws ReferenceError: 'crypto' is not defined\"\""}
+{"page":"probe-assets","ms":1799,"kind":"log","level":5,"text":"CASE webgl2 \"null\""}
+{"page":"probe-assets","ms":1802,"kind":"log","level":1,"text":"\"CASE webgl2 \"null\"\""}
+{"page":"probe-assets","ms":1809,"kind":"log","level":5,"text":"CASE 2d \"[object CanvasRenderingContext2D]\""}
+{"page":"probe-assets","ms":1809,"kind":"log","level":1,"text":"\"CASE 2d \"[object CanvasRenderingContext2D]\"\""}
+{"page":"probe-assets","ms":1910,"kind":"log","level":5,"text":"CASE import /client/decode/wasm-glue.js \"loads: 4 exports\""}
+{"page":"probe-assets","ms":1911,"kind":"log","level":1,"text":"\"CASE import /client/decode/wasm-glue.js \"loads: 4 exports\"\""}
+{"page":"probe-assets","ms":1916,"kind":"log","level":5,"text":"CASE import /client/view/clock.js \"loads: 3 exports\""}
+{"page":"probe-assets","ms":1916,"kind":"log","level":1,"text":"\"CASE import /client/view/clock.js \"loads: 3 exports\"\""}
+{"page":"probe-assets","ms":1921,"kind":"log","level":5,"text":"CASE import /client/view/controller.js \"ReferenceError: Failed to load module '/assets:/client/view/clock.js': Cannot resolve absolute path \\\"/assets:/client/view/clock.js\\\" from assets URL\""}
+{"page":"probe-assets","ms":1922,"kind":"log","level":1,"text":"\"CASE import /client/view/controller.js \"ReferenceError: Failed to load module '/assets:/client/view/clock.js': Cannot resolve absolute path \\\"/assets:/client/view/clock.js\\\" from assets URL\"\""}
+{"page":"probe-assets","ms":1924,"kind":"log","level":5,"text":"CASE import /client/view/presets.js \"loads: 5 exports\""}
+{"page":"probe-assets","ms":1924,"kind":"log","level":1,"text":"\"CASE import /client/view/presets.js \"loads: 5 exports\"\""}
+{"page":"probe-assets","ms":1931,"kind":"log","level":5,"text":"CASE import /client/view/view.js \"ReferenceError: Failed to load module '/assets:/client/transport/consumer.js': Cannot resolve absolute path \\\"/assets:/client/transport/consumer.js\\\" from assets URL\""}
+{"page":"probe-assets","ms":1932,"kind":"log","level":1,"text":"\"CASE import /client/view/view.js \"ReferenceError: Failed to load module '/assets:/client/transport/consumer.js': Cannot resolve absolute path \\\"/assets:/client/transport/consumer.js\\\" from assets URL\"\""}
+{"page":"probe-assets","ms":1933,"kind":"log","level":5,"text":"CASE import /client/viewer/fullscreen.js \"loads: 1 exports\""}
+{"page":"probe-assets","ms":1934,"kind":"log","level":1,"text":"\"CASE import /client/viewer/fullscreen.js \"loads: 1 exports\"\""}
+{"page":"probe-assets","ms":1936,"kind":"log","level":5,"text":"CASE import /client/viewer/dial-link.js \"loads: 6 exports\""}
+{"page":"probe-assets","ms":1936,"kind":"log","level":1,"text":"\"CASE import /client/viewer/dial-link.js \"loads: 6 exports\"\""}
+{"page":"probe-assets","ms":1938,"kind":"log","level":5,"text":"CASE import /client/viewer/pair.js \"ReferenceError: Failed to load module '/assets:/client/decode/depth-cut.js': Cannot resolve absolute path \\\"/assets:/client/decode/depth-cut.js\\\" from assets URL\""}
+{"page":"probe-assets","ms":1938,"kind":"log","level":1,"text":"\"CASE import /client/viewer/pair.js \"ReferenceError: Failed to load module '/assets:/client/decode/depth-cut.js': Cannot resolve absolute path \\\"/assets:/client/decode/depth-cut.js\\\" from assets URL\"\""}
+{"page":"probe-assets","ms":1940,"kind":"log","level":5,"text":"CASE import /client/viewer/screen.js \"loads: 11 exports\""}
+{"page":"probe-assets","ms":1940,"kind":"log","level":1,"text":"\"CASE import /client/viewer/screen.js \"loads: 11 exports\"\""}
+{"page":"probe-assets","ms":2007,"kind":"log","level":5,"text":"CASE import /client/viewer/slider.js \"loads: 2 exports\""}
+{"page":"probe-assets","ms":2007,"kind":"log","level":1,"text":"\"CASE import /client/viewer/slider.js \"loads: 2 exports\"\""}
+{"page":"probe-assets","ms":2010,"kind":"log","level":5,"text":"CASE import /client/viewer/touch.js \"loads: 6 exports\""}
+{"page":"probe-assets","ms":2010,"kind":"log","level":1,"text":"\"CASE import /client/viewer/touch.js \"loads: 6 exports\"\""}
+{"page":"probe-assets","ms":2014,"kind":"log","level":5,"text":"CASE import /client/viewer/telemetry.js \"loads: 19 exports\""}
+{"page":"probe-assets","ms":2014,"kind":"log","level":1,"text":"\"CASE import /client/viewer/telemetry.js \"loads: 19 exports\"\""}
+{"page":"probe-assets","ms":2016,"kind":"log","level":5,"text":"CASE import /client/view/store.js \"loads: 1 exports\""}
+{"page":"probe-assets","ms":2016,"kind":"log","level":1,"text":"\"CASE import /client/view/store.js \"loads: 1 exports\"\""}
+{"page":"probe-assets","ms":2019,"kind":"log","level":5,"text":"CASE import /client/viewer/strip.js \"loads: 5 exports\""}
+{"page":"probe-assets","ms":2019,"kind":"log","level":1,"text":"\"CASE import /client/viewer/strip.js \"loads: 5 exports\"\""}
+{"page":"probe-assets","ms":2023,"kind":"log","level":5,"text":"CASE import /client/transport/consumer.js \"loads: 7 exports\""}
+{"page":"probe-assets","ms":2024,"kind":"log","level":1,"text":"\"CASE import /client/transport/consumer.js \"loads: 7 exports\"\""}
+{"page":"probe-assets","ms":2511,"kind":"load","level":null,"text":"onLoad"}
+{"page":"probe-assets","ms":2628,"kind":"log","level":5,"text":"CASE websocket arraybuffer {\"kind\":\"[object ArrayBuffer]\",\"bytes\":[1,2,3,250]}"}
+{"page":"probe-assets","ms":2628,"kind":"log","level":1,"text":"\"CASE websocket arraybuffer {\"kind\":\"[object ArrayBuffer]\",\"bytes\":[1,2,3,250]}\""}
+{"page":"probe-assets","ms":2629,"kind":"log","level":5,"text":"CASE websocket default {\"kind\":\"[object ArrayBuffer]\",\"bytes\":[1,2,3,250]}"}
+{"page":"probe-assets","ms":2629,"kind":"log","level":1,"text":"\"CASE websocket default {\"kind\":\"[object ArrayBuffer]\",\"bytes\":[1,2,3,250]}\""}
+{"page":"probe-assets","ms":4008,"kind":"drag","level":null,"text":"slider Offset(40.0, 220.0) -> Offset(300.0, 220.0)"}
+{"page":"probe-assets","ms":4855,"kind":"log","level":5,"text":"CASE slider {\"type\":\"range\",\"value\":\"0\",\"rect\":[20,200,300,40]}"}
+{"page":"probe-assets","ms":4855,"kind":"log","level":1,"text":"\"CASE slider {\"type\":\"range\",\"value\":\"0\",\"rect\":[20,200,300,40]}\""}
+{"page":"probe-assets","ms":4862,"kind":"log","level":5,"text":"CASE env(safe-area-inset-top) {\"paddingTop\":\"auto\",\"rect\":[0,0,411,18]}"}
+{"page":"probe-assets","ms":4863,"kind":"log","level":1,"text":"\"CASE env(safe-area-inset-top) {\"paddingTop\":\"auto\",\"rect\":[0,0,411,18]}\""}
+{"page":"probe-assets","ms":4865,"kind":"log","level":5,"text":"CASE flutter-box {\"tag\":\"FLUTTER-BOX\",\"rect\":[20,520,120,60],\"holder\":[20,520,120,60]}"}
+{"page":"probe-assets","ms":4865,"kind":"log","level":1,"text":"\"CASE flutter-box {\"tag\":\"FLUTTER-BOX\",\"rect\":[20,520,120,60],\"holder\":[20,520,120,60]}\""}
+{"page":"probe-assets","ms":4869,"kind":"log","level":5,"text":"CASE pad [20,300,300,200]"}
+{"page":"probe-assets","ms":4869,"kind":"log","level":1,"text":"\"CASE pad [20,300,300,200]\""}
+{"page":"probe-assets","ms":5366,"kind":"drag","level":null,"text":"pad Offset(60.0, 400.0) -> Offset(280.0, 400.0)"}
+{"page":"probe-assets","ms":13923,"kind":"log","level":5,"text":"CASE pad events {}"}
+{"page":"probe-assets","ms":13923,"kind":"log","level":1,"text":"\"CASE pad events {}\""}
+{"page":"probe-assets","ms":15705,"kind":"log","level":5,"text":"TEXT \"bar drag here\""}
+{"page":"probe-assets","ms":15706,"kind":"log","level":1,"text":"\"TEXT \"bar drag here\"\""}
+{"page":"probe-assets","ms":16648,"kind":"device","level":null,"text":"{size: Size(411.4, 914.3), viewPadding.top: 48.76190476190476, dpr: 2.625}"}
+{"page":"viewer-assets","ms":16649,"kind":"open","level":null,"text":"assets:///client/viewer/index.html"}
+{"page":"viewer-assets","ms":17091,"kind":"error","level":null,"text":"ReferenceError: Failed to load module '/assets:/client/view/clock.js': Cannot resolve absolute path \"/assets:/client/view/clock.js\" from assets URL\n"}
+{"page":"viewer-assets","ms":17239,"kind":"load","level":null,"text":"onLoad"}
+{"page":"viewer-assets","ms":17301,"kind":"error","level":null,"text":"InternalError: Invalid argument(s): Unsupported scheme 'assets' in URI assets://wt/dev-transport.json\n#0      _HttpClient._openUrl (dart:_http/http_impl.dart:2990:9)\n#1      _HttpClient.openUrl (dart:_http/http_impl.dart:2863:7)\n#2      IOHttpClientAdapter._fetch (packa\n"}
+{"page":"viewer-assets","ms":31653,"kind":"log","level":5,"text":"TEXT \"← series▶losslessloading…images CC BY 4.0report ⤓ telemetry Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The telemetry box in the bar turns it off.SendDon't send\""}
+{"page":"viewer-assets","ms":31653,"kind":"log","level":1,"text":"\"TEXT \"← series▶losslessloading…images CC BY 4.0report ⤓ telemetry Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The telemetry box in the bar turns it off.SendDon't send\"\""}
+{"page":"viewer-assets","ms":32491,"kind":"device","level":null,"text":"{size: Size(411.4, 914.3), viewPadding.top: 48.76190476190476, dpr: 2.625}"}
+{"page":"viewer-dial-assets","ms":32491,"kind":"open","level":null,"text":"assets:///client/viewer/index.html?series=dbts_a1&port=4433&n=96&size=512x512&bits=12&lossy=8.4.6&fp=0123456789abcdef"}
+{"page":"viewer-dial-assets","ms":32955,"kind":"error","level":null,"text":"ReferenceError: Failed to load module '/assets:/client/view/clock.js': Cannot resolve absolute path \"/assets:/client/view/clock.js\" from assets URL\n"}
+{"page":"viewer-dial-assets","ms":33043,"kind":"load","level":null,"text":"onLoad"}
+{"page":"viewer-dial-assets","ms":33102,"kind":"error","level":null,"text":"InternalError: Invalid argument(s): Unsupported scheme 'assets' in URI assets://wt/dbts_a1/dev-transport.json\n#0      _HttpClient._openUrl (dart:_http/http_impl.dart:2990:9)\n#1      _HttpClient.openUrl (dart:_http/http_impl.dart:2863:7)\n#2      IOHttpClientAdapter._fetc\n"}
+{"page":"viewer-dial-assets","ms":47493,"kind":"log","level":5,"text":"TEXT \"← series▶losslessloading…images CC BY 4.0report ⤓ telemetry Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The telemetry box in the bar turns it off.SendDon't send\""}
+{"page":"viewer-dial-assets","ms":47494,"kind":"log","level":1,"text":"\"TEXT \"← series▶losslessloading…images CC BY 4.0report ⤓ telemetry Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The telemetry box in the bar turns it off.SendDon't send\"\""}
+{"page":"viewer-dial-assets","ms":48195,"kind":"device","level":null,"text":"{size: Size(411.4, 914.3), viewPadding.top: 48.76190476190476, dpr: 2.625}"}
+{"page":"list-assets","ms":48195,"kind":"open","level":null,"text":"assets:///client/viewer/list.html"}
+{"page":"list-assets","ms":48336,"kind":"error","level":null,"text":"ReferenceError: Failed to load module '/assets:/client/viewer/dial-link.js': Cannot resolve absolute path \"/assets:/client/viewer/dial-link.js\" from assets URL\n"}
+{"page":"list-assets","ms":48471,"kind":"load","level":null,"text":"onLoad"}
+{"page":"list-assets","ms":60229,"kind":"log","level":5,"text":"TEXT \"Show over the picture: what is loaded telemetry: live numbers, sent to this server about the slice Data usage, what this device fetches ahead of you, chosen before a series opens: loading… The demo's images are public research collections under CC BY 4.0, re-encoded here: their creators, citations and changes.\""}
+{"page":"list-assets","ms":60238,"kind":"log","level":1,"text":"\"TEXT \"Show over the picture: what is loaded telemetry: live numbers, sent to this server about the slice Data usage, what this device fetches ahead of you, chosen before a series opens: loading… The demo's images are public research collections under CC BY 4.0, re-encoded here: their creators, citations and changes.\"\""}
+{"page":"list-assets","ms":61026,"kind":"device","level":null,"text":"{size: Size(411.4, 914.3), viewPadding.top: 48.76190476190476, dpr: 2.625}"}
+{"page":"probe-http","ms":61026,"kind":"open","level":null,"text":"http://10.0.2.2:8000/probe/probe.html?host=10.0.2.2&ws=8001"}
+{"page":"probe-http","ms":62443,"kind":"log","level":5,"text":"CASE location \"http://10.0.2.2:8000/probe/probe.html?host=10.0.2.2&ws=8001\""}
+{"page":"probe-http","ms":62448,"kind":"log","level":1,"text":"\"CASE location \"http://10.0.2.2:8000/probe/probe.html?host=10.0.2.2&ws=8001\"\""}
+{"page":"probe-http","ms":62448,"kind":"log","level":5,"text":"CASE URL.canParse \"undefined\""}
+{"page":"probe-http","ms":62449,"kind":"log","level":1,"text":"\"CASE URL.canParse \"undefined\"\""}
+{"page":"probe-http","ms":62449,"kind":"log","level":5,"text":"CASE Element.prototype.replaceChildren false"}
+{"page":"probe-http","ms":62450,"kind":"log","level":1,"text":"\"CASE Element.prototype.replaceChildren false\""}
+{"page":"probe-http","ms":62450,"kind":"log","level":5,"text":"CASE HTMLTableRowElement.prototype.insertCell \"throws ReferenceError: 'HTMLTableRowElement' is not defined\""}
+{"page":"probe-http","ms":62450,"kind":"log","level":1,"text":"\"CASE HTMLTableRowElement.prototype.insertCell \"throws ReferenceError: 'HTMLTableRowElement' is not defined\"\""}
+{"page":"probe-http","ms":62450,"kind":"log","level":5,"text":"CASE typeof Worker \"undefined\""}
+{"page":"probe-http","ms":62470,"kind":"log","level":1,"text":"\"CASE typeof Worker \"undefined\"\""}
+{"page":"probe-http","ms":62470,"kind":"log","level":5,"text":"CASE typeof WebAssembly \"undefined\""}
+{"page":"probe-http","ms":62470,"kind":"log","level":1,"text":"\"CASE typeof WebAssembly \"undefined\"\""}
+{"page":"probe-http","ms":62470,"kind":"log","level":5,"text":"CASE typeof OffscreenCanvas \"undefined\""}
+{"page":"probe-http","ms":62470,"kind":"log","level":1,"text":"\"CASE typeof OffscreenCanvas \"undefined\"\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":5,"text":"CASE typeof WebTransport \"undefined\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":1,"text":"\"CASE typeof WebTransport \"undefined\"\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":5,"text":"CASE typeof VideoDecoder \"undefined\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":1,"text":"\"CASE typeof VideoDecoder \"undefined\"\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":5,"text":"CASE typeof crypto \"undefined\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":1,"text":"\"CASE typeof crypto \"undefined\"\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":5,"text":"CASE typeof PointerEvent \"function\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":1,"text":"\"CASE typeof PointerEvent \"function\"\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":5,"text":"CASE typeof TouchEvent \"function\""}
+{"page":"probe-http","ms":62471,"kind":"log","level":1,"text":"\"CASE typeof TouchEvent \"function\"\""}
+{"page":"probe-http","ms":62477,"kind":"log","level":5,"text":"CASE crypto.randomUUID \"throws ReferenceError: 'crypto' is not defined\""}
+{"page":"probe-http","ms":62477,"kind":"log","level":1,"text":"\"CASE crypto.randomUUID \"throws ReferenceError: 'crypto' is not defined\"\""}
+{"page":"probe-http","ms":62487,"kind":"log","level":5,"text":"CASE webgl2 \"null\""}
+{"page":"probe-http","ms":62487,"kind":"log","level":1,"text":"\"CASE webgl2 \"null\"\""}
+{"page":"probe-http","ms":62489,"kind":"log","level":5,"text":"CASE 2d \"[object CanvasRenderingContext2D]\""}
+{"page":"probe-http","ms":62489,"kind":"log","level":1,"text":"\"CASE 2d \"[object CanvasRenderingContext2D]\"\""}
+{"page":"probe-http","ms":63307,"kind":"log","level":5,"text":"CASE import /client/decode/wasm-glue.js \"loads: 4 exports\""}
+{"page":"probe-http","ms":63307,"kind":"log","level":1,"text":"\"CASE import /client/decode/wasm-glue.js \"loads: 4 exports\"\""}
+{"page":"probe-http","ms":64130,"kind":"log","level":5,"text":"CASE import /client/view/clock.js \"loads: 3 exports\""}
+{"page":"probe-http","ms":64130,"kind":"log","level":1,"text":"\"CASE import /client/view/clock.js \"loads: 3 exports\"\""}
+{"page":"probe-http","ms":65048,"kind":"drag","level":null,"text":"slider Offset(40.0, 220.0) -> Offset(300.0, 220.0)"}
+{"page":"probe-http","ms":66256,"kind":"log","level":5,"text":"CASE import /client/view/controller.js \"loads: 9 exports\""}
+{"page":"probe-http","ms":66257,"kind":"log","level":1,"text":"\"CASE import /client/view/controller.js \"loads: 9 exports\"\""}
+{"page":"probe-http","ms":66313,"kind":"drag","level":null,"text":"pad Offset(60.0, 400.0) -> Offset(280.0, 400.0)"}
+{"page":"probe-http","ms":66857,"kind":"log","level":5,"text":"CASE import /client/view/presets.js \"loads: 5 exports\""}
+{"page":"probe-http","ms":66857,"kind":"log","level":1,"text":"\"CASE import /client/view/presets.js \"loads: 5 exports\"\""}
+{"page":"probe-http","ms":68278,"kind":"log","level":5,"text":"CASE import /client/view/view.js \"loads: 1 exports\""}
+{"page":"probe-http","ms":68279,"kind":"log","level":1,"text":"\"CASE import /client/view/view.js \"loads: 1 exports\"\""}
+{"page":"probe-http","ms":68629,"kind":"log","level":5,"text":"CASE import /client/viewer/fullscreen.js \"loads: 1 exports\""}
+{"page":"probe-http","ms":68630,"kind":"log","level":1,"text":"\"CASE import /client/viewer/fullscreen.js \"loads: 1 exports\"\""}
+{"page":"probe-http","ms":69451,"kind":"log","level":5,"text":"CASE import /client/viewer/dial-link.js \"loads: 6 exports\""}
+{"page":"probe-http","ms":69452,"kind":"log","level":1,"text":"\"CASE import /client/viewer/dial-link.js \"loads: 6 exports\"\""}
+{"page":"probe-http","ms":70225,"kind":"log","level":5,"text":"CASE import /client/viewer/pair.js \"loads: 6 exports\""}
+{"page":"probe-http","ms":70226,"kind":"log","level":1,"text":"\"CASE import /client/viewer/pair.js \"loads: 6 exports\"\""}
+{"page":"probe-http","ms":70999,"kind":"log","level":5,"text":"CASE import /client/viewer/screen.js \"loads: 11 exports\""}
+{"page":"probe-http","ms":70999,"kind":"log","level":1,"text":"\"CASE import /client/viewer/screen.js \"loads: 11 exports\"\""}
+{"page":"probe-http","ms":71368,"kind":"log","level":5,"text":"CASE import /client/viewer/slider.js \"loads: 2 exports\""}
+{"page":"probe-http","ms":71369,"kind":"log","level":1,"text":"\"CASE import /client/viewer/slider.js \"loads: 2 exports\"\""}
+{"page":"probe-http","ms":72071,"kind":"log","level":5,"text":"CASE import /client/viewer/touch.js \"loads: 6 exports\""}
+{"page":"probe-http","ms":72073,"kind":"log","level":1,"text":"\"CASE import /client/viewer/touch.js \"loads: 6 exports\"\""}
+{"page":"probe-http","ms":72961,"kind":"log","level":5,"text":"CASE import /client/viewer/telemetry.js \"loads: 19 exports\""}
+{"page":"probe-http","ms":72961,"kind":"log","level":1,"text":"\"CASE import /client/viewer/telemetry.js \"loads: 19 exports\"\""}
+{"page":"probe-http","ms":72961,"kind":"log","level":5,"text":"CASE import /client/view/store.js \"loads: 1 exports\""}
+{"page":"probe-http","ms":72961,"kind":"log","level":1,"text":"\"CASE import /client/view/store.js \"loads: 1 exports\"\""}
+{"page":"probe-http","ms":73775,"kind":"log","level":5,"text":"CASE import /client/viewer/strip.js \"loads: 5 exports\""}
+{"page":"probe-http","ms":73778,"kind":"log","level":1,"text":"\"CASE import /client/viewer/strip.js \"loads: 5 exports\"\""}
+{"page":"probe-http","ms":73778,"kind":"log","level":5,"text":"CASE import /client/transport/consumer.js \"loads: 7 exports\""}
+{"page":"probe-http","ms":73778,"kind":"log","level":1,"text":"\"CASE import /client/transport/consumer.js \"loads: 7 exports\"\""}
+{"page":"probe-http","ms":73779,"kind":"log","level":5,"text":"CASE websocket arraybuffer {\"kind\":\"[object ArrayBuffer]\",\"bytes\":[1,2,3,250]}"}
+{"page":"probe-http","ms":73779,"kind":"log","level":1,"text":"\"CASE websocket arraybuffer {\"kind\":\"[object ArrayBuffer]\",\"bytes\":[1,2,3,250]}\""}
+{"page":"probe-http","ms":73779,"kind":"log","level":5,"text":"CASE websocket default {\"kind\":\"[object ArrayBuffer]\",\"bytes\":[1,2,3,250]}"}
+{"page":"probe-http","ms":73779,"kind":"log","level":1,"text":"\"CASE websocket default {\"kind\":\"[object ArrayBuffer]\",\"bytes\":[1,2,3,250]}\""}
+{"page":"probe-http","ms":73874,"kind":"load","level":null,"text":"onLoad"}
+{"page":"probe-http","ms":73880,"kind":"log","level":5,"text":"CASE slider {\"type\":\"range\",\"value\":\"0\",\"rect\":[0,0,0,0]}"}
+{"page":"probe-http","ms":73880,"kind":"log","level":1,"text":"\"CASE slider {\"type\":\"range\",\"value\":\"0\",\"rect\":[0,0,0,0]}\""}
+{"page":"probe-http","ms":73941,"kind":"log","level":5,"text":"CASE env(safe-area-inset-top) {\"paddingTop\":\"auto\",\"rect\":[0,0,411,18]}"}
+{"page":"probe-http","ms":73942,"kind":"log","level":1,"text":"\"CASE env(safe-area-inset-top) {\"paddingTop\":\"auto\",\"rect\":[0,0,411,18]}\""}
+{"page":"probe-http","ms":73947,"kind":"log","level":5,"text":"CASE flutter-box {\"tag\":\"FLUTTER-BOX\",\"rect\":[20,520,120,60],\"holder\":[20,520,120,60]}"}
+{"page":"probe-http","ms":73948,"kind":"log","level":1,"text":"\"CASE flutter-box {\"tag\":\"FLUTTER-BOX\",\"rect\":[20,520,120,60],\"holder\":[20,520,120,60]}\""}
+{"page":"probe-http","ms":73956,"kind":"log","level":5,"text":"CASE pad [20,300,300,200]"}
+{"page":"probe-http","ms":73956,"kind":"log","level":1,"text":"\"CASE pad [20,300,300,200]\""}
+{"page":"probe-http","ms":74636,"kind":"log","level":5,"text":"CASE pad events {}"}
+{"page":"probe-http","ms":74636,"kind":"log","level":1,"text":"\"CASE pad events {}\""}
+{"page":"probe-http","ms":76610,"kind":"log","level":5,"text":"TEXT \"bar drag here\""}
+{"page":"probe-http","ms":76611,"kind":"log","level":1,"text":"\"TEXT \"bar drag here\"\""}
+{"page":"probe-http","ms":77298,"kind":"device","level":null,"text":"{size: Size(411.4, 914.3), viewPadding.top: 48.76190476190476, dpr: 2.625}"}
+{"page":"viewer-http","ms":77298,"kind":"open","level":null,"text":"http://10.0.2.2:8000/client/viewer/index.html"}
+{"page":"viewer-http","ms":85965,"kind":"error","level":null,"text":"ReferenceError: 'Worker' is not defined\n    at boot (http://10.0.2.2:8000/client/view/view.js:25:24)\n    at <anonymous> (http://10.0.2.2:8000/client/viewer/viewer.js:59:25)\n"}
+{"page":"viewer-http","ms":86041,"kind":"load","level":null,"text":"onLoad"}
+{"page":"viewer-http","ms":92357,"kind":"log","level":5,"text":"TEXT \"← series▶losslessloading…images CC BY 4.0report ⤓ telemetry Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The telemetry box in the bar turns it off.SendDon't send\""}
+{"page":"viewer-http","ms":92357,"kind":"log","level":1,"text":"\"TEXT \"← series▶losslessloading…images CC BY 4.0report ⤓ telemetry Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The telemetry box in the bar turns it off.SendDon't send\"\""}
+{"page":"viewer-http","ms":93151,"kind":"device","level":null,"text":"{size: Size(411.4, 914.3), viewPadding.top: 48.76190476190476, dpr: 2.625}"}
+{"page":"viewer-dial-http","ms":93151,"kind":"open","level":null,"text":"http://10.0.2.2:8000/client/viewer/index.html?series=dbts_a1&port=4433&n=96&size=512x512&bits=12&lossy=8.4.6&fp=0123456789abcdef"}
+{"page":"viewer-dial-http","ms":103027,"kind":"error","level":null,"text":"ReferenceError: 'Worker' is not defined\n    at boot (http://10.0.2.2:8000/client/view/view.js:25:24)\n    at <anonymous> (http://10.0.2.2:8000/client/viewer/viewer.js:59:25)\n"}
+{"page":"viewer-dial-http","ms":103071,"kind":"load","level":null,"text":"onLoad"}
+{"page":"viewer-dial-http","ms":108172,"kind":"log","level":5,"text":"TEXT \"← series▶losslessloading…images CC BY 4.0report ⤓ telemetry Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The telemetry box in the bar turns it off.SendDon't send\""}
+{"page":"viewer-dial-http","ms":108173,"kind":"log","level":1,"text":"\"TEXT \"← series▶losslessloading…images CC BY 4.0report ⤓ telemetry Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The telemetry box in the bar turns it off.SendDon't send\"\""}
+{"page":"viewer-dial-http","ms":108923,"kind":"device","level":null,"text":"{size: Size(411.4, 914.3), viewPadding.top: 48.76190476190476, dpr: 2.625}"}
+{"page":"list-http","ms":108923,"kind":"open","level":null,"text":"http://10.0.2.2:8000/client/viewer/list.html"}
+{"page":"list-http","ms":113188,"kind":"load","level":null,"text":"onLoad"}
+{"page":"list-http","ms":120927,"kind":"log","level":5,"text":"TEXT \"Show over the picture: what is loaded telemetry: live numbers, sent to this server about the slice Data usage, what this device fetches ahead of you, chosen before a series opens: error: not a function The demo's images are public research collections under CC BY 4.0, re-encoded here: their creators, citations and changes.\""}
+{"page":"list-http","ms":120928,"kind":"log","level":1,"text":"\"TEXT \"Show over the picture: what is loaded telemetry: live numbers, sent to this server about the slice Data usage, what this device fetches ahead of you, chosen before a series opens: error: not a function The demo's images are public research collections under CC BY 4.0, re-encoded here: their creators, citations and changes.\"\""}
+{"page":"list-http","ms":121631,"kind":"device","level":null,"text":"{size: Size(411.4, 914.3), viewPadding.top: 48.76190476190476, dpr: 2.625}"}
+{"page":"app","ms":121631,"kind":"done","level":null,"text":"8"}

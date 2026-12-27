@@ -26,6 +26,7 @@ const layout = () => {
   say("env(safe-area-inset-top)", attempt(() => ({ paddingTop: getComputedStyle(notch).paddingTop, rect: rectOf(notch) })));
   say("flutter-box", attempt(() => ({ tag: box.tagName, rect: rectOf(box), holder: rectOf(document.getElementById("holder")) })));
   say("pad", attempt(() => rectOf(pad)));
+  say("area", attempt(() => ({ tag: area.tagName, rect: rectOf(area) })));
 };
 slider.addEventListener("input", () => say("slider input", slider.value));
 slider.addEventListener("change", () => say("slider change", slider.value));
@@ -35,9 +36,11 @@ const box = document.getElementById("box");
 setTimeout(layout, 3000);
 
 const pad = document.getElementById("pad");
+const area = document.getElementById("area");
 for (const type of ["touchstart", "touchmove", "touchend", "pointerdown", "pointermove", "pointerup", "mousedown", "mousemove", "click"]) {
   pad.addEventListener(type, () => hit(type));
   document.addEventListener(type, () => hit(`document ${type}`));
+  area.addEventListener(type, () => hit(`area ${type}`));
 }
 
 for (const [name, binaryType] of [["websocket arraybuffer", "arraybuffer"], ["websocket default", null]]) {
@@ -61,7 +64,7 @@ const modules = [
   }
 })();
 
-setTimeout(() => say("pad events", seen), 12000);
+setTimeout(() => say("pad events", seen), 13000);
 
 function rectOf(el) {
   const r = el.getBoundingClientRect();

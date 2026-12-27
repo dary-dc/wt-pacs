@@ -27,10 +27,12 @@ if [[ $PLATFORM == android ]]; then
   files="/sdcard/Android/data/$ID/files/trial"
   scale=$(adb shell wm density | awk -F': ' 'END { printf "%.3f", $2 / 160 }')
   for origin in assets http; do
-    for _ in $(seq 300); do adb shell cat "$files/log.jsonl" 2>/dev/null | grep -q "\"probe-$origin\".*pad Offset" && break; sleep 0.5; done
+    for _ in $(seq 300); do adb shell cat "$files/log.jsonl" 2>/dev/null | grep -q "\"probe-$origin\".*area Offset" && break; sleep 0.5; done
     sleep 1
-    echo "probe-$origin: adb swipe at scale $scale" >>"$OUT/swipes.txt"
-    adb shell input swipe $(awk -v s="$scale" 'BEGIN { printf "%d %d %d %d", 80 * s, 420 * s, 260 * s, 420 * s }') 300
+    for y in 420 680; do
+      echo "probe-$origin: adb swipe at y $y, scale $scale" >>"$OUT/swipes.txt"
+      adb shell input swipe $(awk -v s="$scale" -v y="$y" 'BEGIN { printf "%d %d %d %d", 80 * s, y * s, 260 * s, y * s }') 300
+    done
   done
   wait_done adb shell test -e "$files/done"
   adb exec-out screencap -p >"$OUT/screen.png"

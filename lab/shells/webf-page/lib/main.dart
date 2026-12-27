@@ -25,7 +25,7 @@ List<Page> pages() {
   final probe = 'probe/probe.html?host=$host&ws=8001';
   return [
     for (final (origin, base) in [('assets', 'assets:///'), ('http', 'http://$host:8000/')]) ...[
-      Page('probe-$origin', '$base$probe', 15, drags: true),
+      Page('probe-$origin', '$base$probe', 16, drags: true),
       Page('viewer-$origin', '${base}client/viewer/index.html', 15),
       Page('viewer-dial-$origin', '${base}client/viewer/index.html?$dialling', 15),
       Page('list-$origin', '${base}client/viewer/list.html', 12),
@@ -94,8 +94,10 @@ class _TrialState extends State<Trial> {
         await drag(p.name, 'slider', const Offset(40, 220), const Offset(300, 220));
         await Future.delayed(const Duration(seconds: 1));
         await drag(p.name, 'pad', const Offset(60, 400), const Offset(280, 400));
+        await Future.delayed(const Duration(seconds: 1));
+        await drag(p.name, 'area', const Offset(60, 660), const Offset(280, 660));
         await log.flush();
-        await Future.delayed(Duration(seconds: p.seconds - 5));
+        await Future.delayed(Duration(seconds: p.seconds - 6));
       } else {
         await Future.delayed(Duration(seconds: p.seconds));
       }
