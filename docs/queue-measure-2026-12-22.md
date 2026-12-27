@@ -1964,6 +1964,7 @@ fix, is retired, or goes to the owner with its cost. *Plan.* The page's §5 pred
 R1D, R2D, the retired bound's neighbour cell (20 and 500 packets), a base-RTT step ×3, a rate step ×10 up, and the
 release's policer, after-a-quiet and random-loss cells; what refutes each and what each outcome leads to written first.
 Builds nothing. If the review of the page changes the candidate, the protocol follows the review.
+*Added by CUBIC-ON-A-DEEP-QUEUE-FIX-REVIEW (2026-12-27):* the let-go is now the page's drain round (`a5ae4a590`), and `docs/queue/CUBIC-ON-A-DEEP-QUEUE-FIX-REVIEW/findings.md` W1: log each drain round's reading on the Wi-Fi arm as on R1D and R2D, with a delay noise held over a round in one cell.
 
 ### CUBIC-QUEUE-CAP-BUILD and CUBIC-QUEUE-CAP-RUN
 
