@@ -364,6 +364,17 @@ fn a_package_missing_what_its_kind_needs_is_refused() {
     refused(&site.receive(&other_series), "outside the unit");
 }
 
+/// A series package with a second exam group is refused, nothing placed: the patient's identity cannot be
+/// whichever of the two groups is recorded last.
+#[test]
+fn a_package_with_two_exam_groups_is_refused() {
+    let site = Site::new("two-exams");
+    let mut two_exams = first();
+    two_exams.group("--".into(), exam_group("ROE^JOHN"));
+    refused(&site.receive(&two_exams), "one exam and one series group");
+    assert!(!site.bundle_path(SERIES).exists(), "a refused package's bundle was placed");
+}
+
 /// Step 6b: the bundle's frames must be the instance groups' frames, and it must open as v1.
 #[test]
 fn a_bundle_not_matching_its_instances_or_not_v1_is_refused() {

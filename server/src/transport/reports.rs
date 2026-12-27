@@ -276,6 +276,17 @@ mod tests {
         assert_eq!(reports.take(br#"{"schema":4}"#, at(86_400)), Answer::Kept);
     }
 
+    /// **What this server keeps counts toward the day's cap**, not only what the file held at its start: a day
+    /// with room for one report keeps one and answers the next `Full`.
+    #[test]
+    fn the_reports_kept_count_toward_the_days_cap() {
+        let (reports, dir) = reports();
+        let file = File::create(day_file(&dir.0, "1970-01-01")).expect("create");
+        file.set_len(DAY_CAP - 80).expect("fill the day");
+        assert_eq!(reports.take(br#"{"schema":4}"#, at(0)), Answer::Kept);
+        assert_eq!(reports.take(br#"{"schema":4}"#, at(1)), Answer::Full);
+    }
+
     /// **One address sends `BURST` reports at once, then one each `EACH`**; an IPv6 address counts as its /64,
     /// and another address is not slowed.
     #[test]
