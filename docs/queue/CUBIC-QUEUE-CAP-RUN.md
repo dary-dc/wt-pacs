@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 02:24 UTC
-heartbeat: 2026-12-27 04:41 UTC
+heartbeat: 2026-12-27 04:51 UTC
 by: 2P8UgBvP
-outputs: claude/cubic-queue-cap 166b45a9c, PR 1045
+outputs: claude/cubic-queue-cap e86d132c0, PR 1045
 
 ## Resume
 
+2026-12-27 04:51 UTC: Both runs done, rows+summaries pushed e86d132c0. Next: results section in docs/transport/evidence/cubic-queue-cap.md, the page cubic-on-a-deep-queue.md and design.md line corrected, line doc, review + design rows appended, PR 1045 body, done.
 2026-12-27 04:41 UTC: Viewer cells 259/320 pushed 166b45a9c. Resume: FIRST=<next round> appending.
 2026-12-27 04:21 UTC: Viewer cells 123/320 pushed a9ddf1178. Resume: FIRST=<next round> appending.
 2026-12-27 04:03 UTC: Viewer cells running, rows pushed ca275140b; lab/cubic-queue-cap/viewer_summary.py reads them. Resume: FIRST=<next round> appending (same env as before).
