@@ -225,7 +225,7 @@ jobs:
               echo "## ${f#$APPDIR/}"
               otool -L "$f" | grep -i -E 'webkit|safariservices|authenticationservices' || echo "   links: no WebKit, SafariServices or AuthenticationServices"
               nm -u "$f" 2>/dev/null | grep -E 'WKWebView|UIWebView|SFSafariViewController|ASWebAuthenticationSession' || echo "   undefined symbols: none of WKWebView, UIWebView, SFSafariViewController, ASWebAuthenticationSession"
-              found=$(strings -a "$f" | grep -E '^(WKWebView|UIWebView|SFSafariViewController|WebKit)$' | sort | uniq -c)
+              found=$(strings -a "$f" | grep -E '^(WKWebView|UIWebView|SFSafariViewController|WebKit)$' | sort | uniq -c || true)
               echo "${found:-   strings: none of WKWebView, UIWebView, SFSafariViewController, WebKit}"
             done
           } > out/webview-read.txt
