@@ -657,10 +657,13 @@ const anythingOwed = () => wanted.size > 0 || owedAsks().length > 0;
 
 const reaskOwed = () => { for (const i of owedAsks()) ask(i, session); };
 
-function retire() {
+function overtake() {
+  networkMoved = false;
   epoch += 1;
   asksInFlight = 0;
-  session.close();
+  dialling = null;
+  endEpoch(OVERTAKEN);
+  epochOver = new Promise((r) => { endEpoch = r; });
 }
 
 /** A possible switch since the last session was dropped (a new type, `offline`, `online`, the page back): its silence is the switch's, not WebTransport's. */
@@ -676,6 +679,7 @@ function networkChanged() {
   if (type !== linkType) networkMoved = true;
   linkType = type;
   if (moved || type === undefined) networkArrived();
+  if (moved && resuming && !session) overtake();
   if (moved) lost(true, { idle: true });
   watch();
 }
@@ -692,10 +696,9 @@ let redialledAt = -Infinity;
 /** A new session, then exactly what the records still owe (nothing that arrived is asked twice), dialled for until it comes: docs/ARCHITECTURE.md §Re-dial and re-issue. `idle` dials `tries` times even when nothing is owed. */
 async function resume(idle) {
   clearTimeout(stall);
-  retire();
+  session.close();
   session = null;
-  networkMoved = false;
-  dialling = null;
+  overtake();
   for (let n = 0; ; n++) {
     // Re-dials start `redialMs` apart until a frame arrives, a session that opens and dies before one included. docs/transport/evidence/redial-after-a-drop.md §4
     const wait = deadlines.redialMs - (performance.now() - redialledAt);
@@ -920,6 +923,7 @@ function keepExact(url, from) {
 }
 
 async function openSession(opening) {
+  const ep = epoch;
   if (dialled && cfg.transportFile && !cfg.transportFileOnFailure) await followTransportFile();
   const first = !dialled;
   dialled = true;
@@ -929,8 +933,8 @@ async function openSession(opening) {
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
-  const next = await dialEither(options, first).catch((e) => {
-    if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
+  const next = await dialEither(options, first, ep).catch((e) => {
+    if (ep === epoch && e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
     // Read during the wait before the next try, not ahead of it: the next dial takes whatever pair is in hand.
     if (cfg.transportFileOnFailure && cfg.transportFile) void followTransportFile();
     throw e;
@@ -944,8 +948,8 @@ async function openSession(opening) {
   return next;
 }
 
-/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial is remembered for the host. */
-async function dialEither(options, first) {
+/** WebTransport, else the WebSocket when WebTransport never reached the server and `ep` is still the epoch; only the page's first dial is remembered for the host. */
+async function dialEither(options, first, ep) {
   const host = new URL(dial.url).hostname;
   if (first && cfg.fallback) overWebSocket = Date.now() - ((await failedHosts).get(host) ?? -Infinity) < DAY_MS;
   const webTransport = cfg.transport ?? DEFAULT_TRANSPORT;
@@ -954,9 +958,10 @@ async function dialEither(options, first) {
   try {
     next = await (await carrier(primary)).connect(dial.url, dial.certHash, options);
   } catch (e) {
-    if (!cfg.fallback || !(overWebSocket || e?.unreached)) throw e;
+    if (!cfg.fallback || ep !== epoch || !(overWebSocket || e?.unreached)) throw e;
     // Both failing is a server down: the first error stands and nothing is remembered.
     next = await (await carrier(other)).connect(dial.url, dial.certHash, options).catch(() => { throw e; });
+    if (ep !== epoch) return next;
     overWebSocket = !overWebSocket;
     if (first) void remember(host, overWebSocket);
   }
@@ -1010,21 +1015,33 @@ function adopt(next) {
   watch();
 }
 
-/** One dial at a time: a fill riding with the dial and a command behind it share the handshake. */
+/** One dial at a time but a resume's: a dial from an earlier epoch closes what it opens, and its waiters join the newer dial. */
 async function connect() {
-  dialling ??= (async () => {
-    // The range is known here, so it rides the session URL and is served behind the accept
-    // rather than a round trip later. docs/ARCHITECTURE.md
-    const run = nextRun();
-    const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
-    adopt(await openSession(opening));
-    if (!opening) issueFill();
-  })();
+  if (session && !session.stats().closed) return;
+  const mine = (dialling ??= dialOnce());
   try {
-    await dialling;
+    if ((await Promise.race([mine, epochOver])) === OVERTAKEN) return await connect();
   } finally {
     dialling = null;
   }
+}
+
+const OVERTAKEN = Symbol("overtaken");
+/** Resolves to `OVERTAKEN` when `overtake` ends this epoch. */
+let endEpoch = () => {};
+let epochOver = new Promise((r) => { endEpoch = r; });
+
+/** A fill riding with the dial and a command behind it share the handshake. */
+async function dialOnce() {
+  const ep = epoch;
+  // The range is known here, so it rides the session URL and is served behind the accept
+  // rather than a round trip later. docs/ARCHITECTURE.md
+  const run = nextRun();
+  const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
+  const next = await openSession(opening);
+  if (ep !== epoch) return void next.close();
+  adopt(next);
+  if (!opening) issueFill();
 }
 
 /** A first dial is tried as a re-dial is: Chromium fails a handshake on a dark path as it fails a refusal. docs/ARCHITECTURE.md §A dial that never settles */
