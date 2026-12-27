@@ -158,3 +158,29 @@ Paired by round: B's jump under T's in 12 of 12 rounds, L's in 7 of 12. **Test 2
 L's by a tie: its prediction (L ÷ T 0.3–0.8) is refuted again, B's (under 1) holds. On the fixed rank L's jump is where
 it was on `9efbea46d` (§4: 581 ms, 1.010), so the walk's rank (B1) is **not** what held the list's jump back under
 `cubic-restart` (**derived**, across two containers, by ratio only). So set 2 runs.
+
+**Set 2** ran 2026-12-27 01:31 to 08:36 UTC: 600 visits. The container restarted at 04:20 during r40's round 59; rounds
+0–58 were whole, the partial round was dropped, and the set went on from round 59 in a container of the same size
+(**so its r40 rounds span two containers**). Every L visit listed, no T or B visit did. **Measured.**
+
+| JUMP, the opening | visits (VOID) | first picture, median, ms | the jump, median (range), ms | ÷ T | second dials |
+| --- | --- | --- | --- | --- | --- |
+| r40 **T** / **B** / **L** | 60 (0) each | 1 852 / 1 850 / 1 852 | 936 (897–1032) / 950 (895–1035) / 938 (896–1021) | – / 1.015 / 1.003 | 0 |
+| r40 **T-bbr** / **B-bbr** | 20 (0) each | 1 746 / 1 908 | 1 459 (897–3351) / 2 200 (896–3275) | 1.560 / 2.352 | 0 |
+| r150 **T** / **B** / **L** | 60 (0) each | 4 399 / 4 400 / 4 400 | 1 009 / 1 010 / 1 009 | – / 1.001 / 1.000 | 0 |
+| c725 **T** / **B** / **L** | 60 (9 / 14 / 18) | 832 / 833 / 832 | 201 / 200 / 200 | – / 0.998 / 0.995 | 0 |
+
+**Test 1 passes**: no visit of any arm on any link dialled twice (VOID visits included), as predicted. c725 voided 41 of
+180 visits, under half, so the cell is counted.
+
+**Set 3** ran 2026-12-27 08:36 to 09:23 UTC, as set 1 (rows with set 1's). **Measured.**
+
+| SMALL, 12 visits an arm | VOID | the jump to frame 599, median (range), ms | ÷ T | every frame viewable, ms | bytes arrived per byte needed, median (range) |
+| --- | --- | --- | --- | --- | --- |
+| r40 **T** / **B** / **L** | 0 | 1 160 (126–1174) / 126 (117–130) / 126 (122–134) | – / **0.109** / **0.109** | 13 565 / 12 720 / 12 611 | 1.078 / 1.010 / 1.001 |
+| c725 **T** / **B** / **L** | 4 / 3 / 3 | 240 / 240 / 240 | – / 1.002 / 1.002 | 3 834 / 3 824 / 2 862 | 1.000 / 1.000 / **1.072** |
+
+At r40 today's jump is two-moded: 5 of 12 visits near 130 ms, 7 near 1 165 ms; B and L were under T in 12 and 11 of 12
+rounds. **Test 3 holds on set 3** (B within 1.10 × T: 0.109 and 1.002), and B is under T at SMALL r40, as predicted.
+At c725 the list's visits brought about 7 % of the series' bytes a second time where T and B brought none, the reverse
+of r150; test 4 reads it (§1's measure, set 4).
