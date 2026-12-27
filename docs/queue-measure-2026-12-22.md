@@ -142,7 +142,9 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | WEBF-RUNS-THE-PAGE (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 12-26: WebF, its own HTML and CSS on Flutter, against the page's ten asks) | 12-26 17:45 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/webf-runs-the-page.md` on `claude/webf-runs-the-page` from `claude/which-toolkits-run-our-page`, a draft PR into `claude/app-docs-gather`; theory, nothing run | 12-28 20:00 |
 | WEBF-RUNS-THE-PAGE-REVIEW | 12-26 17:45 | WEBF-RUNS-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 04:00 |
 | WEBF-RUNS-THE-PAGE-FIX (appended by WEBF-RUNS-THE-PAGE-REVIEW, 12-26: B1 the first throw, B2 three files counted; m1–m6) | 12-26 18:15 | — | `claude/webf-runs-the-page`, a commit on PR 1013; read, nothing run | 12-28 12:00 |
-| WEBF-RUNS-THE-PAGE-TRIAL (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 12-26: the viewer's page in WebF, no web view) | 12-27 00:00 | WEBF-RUNS-THE-PAGE-REVIEW done, WEBF-RUNS-THE-PAGE-FIX-REVIEW done (the review's B1 corrects case 1) | `lab/shells/webf-page` and a Results section on `claude/webf-runs-the-page`, its PR updated; CI on a new workflow, emulator and simulator, behaviour only | 12-29 18:00 |
+| WEBF-RUNS-THE-PAGE-FIX-2 (appended by WEBF-RUNS-THE-PAGE-FIX-REVIEW, 12-27: B1 no link dials in WebF, so no refusal at `:56`) | 12-27 00:40 | — | `claude/webf-runs-the-page`, a commit on PR 1013; read, nothing run | 12-28 12:00 |
+| WEBF-RUNS-THE-PAGE-FIX-2-REVIEW (appended by WEBF-RUNS-THE-PAGE-FIX-REVIEW, 12-27) | 12-27 00:40 | WEBF-RUNS-THE-PAGE-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or blocked for the owner (the second round); not merged | 12-28 20:00 |
+| WEBF-RUNS-THE-PAGE-TRIAL (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 12-26: the viewer's page in WebF, no web view) | 12-27 00:00 | WEBF-RUNS-THE-PAGE-REVIEW done, WEBF-RUNS-THE-PAGE-FIX-2-REVIEW done (case 1 corrected twice) | `lab/shells/webf-page` and a Results section on `claude/webf-runs-the-page`, its PR updated; CI on a new workflow, emulator and simulator, behaviour only | 12-29 18:00 |
 | WEBF-RUNS-THE-PAGE-TRIAL-REVIEW | 12-27 00:00 | WEBF-RUNS-THE-PAGE-TRIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | REACT-NATIVE-RUNS-THE-PAGE (the app-routes session, 12-26: React Native running the page's browser side itself, no web view) | 12-26 17:20 | — | `docs/app/evidence/react-native-runs-the-page.md` on `claude/react-native-runs-the-page` from `claude/app-docs-gather`, a draft PR into it; theory, nothing run | 12-28 04:00 |
 | REACT-NATIVE-RUNS-THE-PAGE-REVIEW | 12-26 17:20 | REACT-NATIVE-RUNS-THE-PAGE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
@@ -12770,6 +12772,14 @@ Blind, §Reviews: every cell read again at the tag cited; the licence quoted in 
 ### WEBF-RUNS-THE-PAGE-FIX-REVIEW (2026-12-26)
 
 Blind, §Reviews: B1 and B2 read again in the viewer's source and both binaries; the counts recomputed; m1 to m6 closed or said why not; nothing else of the page changed.
+
+### WEBF-RUNS-THE-PAGE-FIX-2 (appended by WEBF-RUNS-THE-PAGE-FIX-REVIEW, 2026-12-27)
+
+*Plan.* From `docs/queue/WEBF-RUNS-THE-PAGE-FIX-REVIEW/findings.md` B1. Decided: the page's text only, on its branch, corrected in place as `docs/adr/disk-access.md` §2 corrects. Simplest first: (1) §The answer's clause "a dialling link is refused one step earlier, at `:56`" replaced: without `WebTransport`, `head.js:36-38` sets `dialling` false, the transport file names `wt_url`, so `viewer.js:296` gives `dial: null` and every link throws first on `Worker` at `:59` (*derived*); (2) §5 case 1 for any link, or one case added for a link carrying `port`, `n`, `size`, `bits`, `lossy`, `fp` (throws on `Worker` at `:59`; reversed if refused naming the link); (3) n1 to n3 if they cost a word each. Rules out: any other cell changed; `dial-link.js` moved (it stays in *fails* by §4's whole-file rule). Checked by: `head.js`, `viewer.js` lines read again at `3a6d489ce`; `scripts/check_links.py` clean of new entries; the line doc's size step merged onto `claude/app-docs-gather`. A session that wrote none of the page (UGs7d5iZ), its review (1Di9Ky8s), its fix (Xq87xuqc) or this review (23K9m3NQ).
+
+### WEBF-RUNS-THE-PAGE-FIX-2-REVIEW (2026-12-27)
+
+Blind, §Reviews: B1 read again in `head.js` and `viewer.js`; case 1 against the source; nothing else of the page changed. The second round: a blocker left open ends the row `blocked` for the owner.
 
 ### WEBF-RUNS-THE-PAGE-TRIAL (appended by WHICH-TOOLKITS-RUN-OUR-PAGE, 2026-12-26)
 
