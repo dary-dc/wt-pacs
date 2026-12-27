@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:20 UTC
-heartbeat: 2026-12-27 01:15 UTC
+heartbeat: 2026-12-27 01:26 UTC
 by: PQJU2rj4
-outputs: claude/release-next-whole f19c79f30
+outputs: claude/release-next-whole 5ee79c959
 
 ## Resume
 
+2026-12-27 01:26 UTC: cellular 0-2 and 16 of round 3 pushed (the first driver was stopped by a time limit); resumed detached: /tmp/rnw/all.sh (cellular 3-5 then wifi 0-5; run.mjs skips visits already in the rows). Next: summary.py per link and page.md
 2026-12-27 01:15 UTC: cellular rounds 0-2 pushed; 3-4 running. Next: /tmp/rnw/drive.sh wifi 0 5, then summary.py and page.md
 2026-12-27 00:55 UTC: cellular round 0 pushed; rounds 1-4 running (/tmp/rnw/drive.sh cellular 0 5, ~22 min a round). Next: /tmp/rnw/drive.sh wifi 0 5, then python3 lab/release-whole/summary.py per link and page.md
 2026-12-27 00:47 UTC: edge round done (2 Gbit: 17/18 void, the host is bound below it); cellular rounds 0-5 running (/tmp/rnw/drive.sh cellular 0 5, rows pushed per round to lab/release-whole/rows/cellular.jsonl). Next: wifi 0 5, then summary.py and page.md
