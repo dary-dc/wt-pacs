@@ -272,7 +272,9 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | FEATURES-APPLE-QUIC-MOVES (the app-routes session, 12-27: Apple documents a QUIC connection's move, the study says it does not) | 12-27 15:15 | LINKS-LEANEST-FIRST-REVIEW done | `docs/app/evidence/features-by-theory.md` and the pages that repeat it corrected in place, on `claude/features-apple-quic-moves` from `claude/app-docs-gather`; a draft PR into it | 12-29 21:00 |
 | FEATURES-APPLE-QUIC-MOVES-REVIEW | 12-27 15:15 | FEATURES-APPLE-QUIC-MOVES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:30 |
 | ROUTE-A-PHONE-COST-REVIEW (the app-routes session, 12-27: the S23 answers gap 1 of the app page) | 12-27 16:00 | — | blind review of `claude/page-whole-phone-results` and `docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md`; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
-| ROUTE-A-PHONE-COST-JOINED (the app-routes session, 12-27) | 12-27 16:00 | ROUTE-A-PHONE-COST-REVIEW done, FEATURES-APPLE-QUIC-MOVES-REVIEW done | `docs/app/README.md` gap 1, §Results and the plain words, on `claude/route-a-phone-cost-joined` from `claude/app-docs-gather`; a draft PR into it | 12-29 22:00 |
+| ROUTE-A-PHONE-COST-FIX (appended by ROUTE-A-PHONE-COST-REVIEW, 12-27: B1 the (a) − (b) peak reading is the sampler's) | 12-27 17:00 | — | `docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md` §Results corrected in place on `claude/work-ledger`, text only | 12-29 18:00 |
+| ROUTE-A-PHONE-COST-FIX-REVIEW (appended by ROUTE-A-PHONE-COST-REVIEW, 12-27) | 12-27 17:00 | ROUTE-A-PHONE-COST-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
+| ROUTE-A-PHONE-COST-JOINED (the app-routes session, 12-27) | 12-27 16:00 | ROUTE-A-PHONE-COST-REVIEW done, ROUTE-A-PHONE-COST-FIX-REVIEW done, FEATURES-APPLE-QUIC-MOVES-REVIEW done | `docs/app/README.md` gap 1, §Results and the plain words, on `claude/route-a-phone-cost-joined` from `claude/app-docs-gather`; a draft PR into it | 12-29 22:00 |
 | ROUTE-A-PHONE-COST-JOINED-REVIEW | 12-27 16:00 | ROUTE-A-PHONE-COST-JOINED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
@@ -13732,9 +13734,24 @@ Blind, §Reviews: each of the four sources opened, `git grep` for the old claim 
 
 Blind, §Reviews. Every median and ratio recomputed from `docs/phone-rows/raw/2026-12-27/route-a-cost/`; the protocol's commit (`1458f17e7`) before the first counted visit, its bounds unchanged from `f5e9c9d84`; the arms proved by the server's log; the dialog step's effect by round (route A's visits after Compose against the others). Say whether a peak read every 2.2 s over a fill of about 2 s can carry the memory bound.
 
+### ROUTE-A-PHONE-COST-FIX (appended by ROUTE-A-PHONE-COST-REVIEW, 2026-12-27)
+
+*Plan.* Text only, nothing run. From `docs/queue/ROUTE-A-PHONE-COST-REVIEW/findings.md` B1, m1 and m2, in
+`docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md` §Results on `claude/work-ledger`. Decided: (1) the line "(a) − (b) at peak, by round: … three
+rounds are over it" and the bullet *The peak is a sampled one*, corrected in place, the old words quoted: the peak is a post-fill transient read
+once (27 of 28 visits), (b)'s round 1 read either side of it (peak − after 22 MiB against 90–127), so the 20 MB prediction is neither met nor
+refuted by this sampling, and 0.897 against the predicted 0.9 is inside the sampler's error; the reading after 15 s, (a) − (b) median 7 MiB (−2 to
+48 by round), given as the resolved one; the bounds carried by the findings' derived margin (474–576 MiB, 633–684 MiB), labelled derived.
+(2) m1: Compose's bytes with their range, 1.22–1.56. Simplest: those sentences only; the tables' figures stay. *Done when* no sentence of the
+record reads (a) − (b) at peak against the 20 MB prediction, and each new figure is a cell of the findings' recomputation.
+
+### ROUTE-A-PHONE-COST-FIX-REVIEW (appended by ROUTE-A-PHONE-COST-REVIEW, 2026-12-27)
+
+Blind, §Reviews: each new figure recomputed from `docs/phone-rows/raw/2026-12-27/route-a-cost/` (the findings' `tools/` may be used, not trusted), the old words quoted, nothing else of the record changed.
+
 ### ROUTE-A-PHONE-COST-JOINED (the app-routes session, 2026-12-27)
 
-*Plan.* Text only. Gap 1 of `docs/app/README.md` ("what does A cost an Android phone") answered from the reviewed record, with its limits beside it: the loopback WebSocket arm, one S23, one series, close Wi-Fi, cold visits, the sampled peak, Compose no whole viewer. The row on the invalid 1.21 and 1.82 ratios points to it. What stays open is named: the arm with shared memory, a long session, a slow link, a phone with less memory. A trial stays in §Results, never the source of a viability word.
+*Plan.* Text only. Gap 1 of `docs/app/README.md` ("what does A cost an Android phone") answered from the reviewed record as ROUTE-A-PHONE-COST-FIX corrects it, with its limits beside it: the loopback WebSocket arm, one S23, one series, close Wi-Fi, cold visits, the sampled peak, Compose no whole viewer. The row on the invalid 1.21 and 1.82 ratios points to it. What stays open is named: the arm with shared memory, a long session, a slow link, a phone with less memory. A trial stays in §Results, never the source of a viability word.
 
 ### ROUTE-A-PHONE-COST-JOINED-REVIEW (2026-12-27)
 
