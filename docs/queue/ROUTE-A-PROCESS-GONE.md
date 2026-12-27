@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:58 UTC
-heartbeat: 2026-12-27 20:22 UTC
+heartbeat: 2026-12-27 20:32 UTC
 by: 2TWJTkWY
 outputs: claude/route-a-process-gone, af44e0d40
 
 ## Resume
 
+2026-12-27 20:32 UTC: Android rerun 52166268888 running; next: read it, results and verdict in the page
 2026-12-27 20:22 UTC: run 52161237666's rows kept at af44e0d40 (iOS counted: every cause back, nothing re-sent, mutant blank); Android rerun 52166268888 ([android]) for the app cause and the shared arm; next: results in the page while it runs
 2026-12-27 20:19 UTC: run 52161237666: iOS done (3 rounds, every cause back, nothing re-sent; mutant blank); Android shared arm still running; next: read Android, write results
 2026-12-27 20:00 UTC: run 52161237666 at 67305c2da running (iOS causes, Android shared arm); next: read it
