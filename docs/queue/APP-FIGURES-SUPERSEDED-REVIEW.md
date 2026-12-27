@@ -15,6 +15,7 @@ Minor: wording. Ends "ready to merge: branch, commit" or fix rows. Not merged.
 
 ## Resume
 
+2026-12-27 18:50 UTC: row 10 traced: B1 candidate, README says Tauri 'not run'/'read, not built' (lines 154, 376, 410) while its row 10 and viewer-in-tauri.md cite counted runs 51683813039, 51718621527. Next: rows 11, 12, findings.md
 2026-12-27 18:50 UTC: rows 2 and 6 traced (2: figures match links-phone verdict.json; 6: §6 holds, its network figure's run unnamed, minor). Next: rows 10, 11, 12, then findings.md and done
 2026-12-27 18:48 UTC: claimed. Next: the brief.
 
