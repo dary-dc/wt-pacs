@@ -1109,9 +1109,7 @@ worker cannot see — `visibilitychange`, `pageshow`, `freeze`, `resume` — as 
 answers `closed`, or after 1 s if it never does (a downloader wedged in a long task), and names any
 ask still outstanding `closed by the consumer` at that point. The decoders are the downloader's
 nested workers and end with it; **the downloader does not terminate them itself**. A `connect` that
-fails ends its worker too. A view's `close()`, on a page left, terminates its worker and downloaders at
-once, without that round trip, so their sessions end before the browser chooses whether to keep the page
-([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-27).
+fails ends its worker too.
 
 Before, every closed client left its downloader running: **one renderer thread and 2.5 MB resident
 per client** — 40 clients took the renderer from 10 to 50 threads and 106 to 206 MB, three rounds

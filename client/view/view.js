@@ -1,5 +1,5 @@
 /** The view: its page half, posting intents to the view worker that holds and paints the frames. docs/client/evidence/frame-store-owner.md §3, *Built* */
-import { configOf, startAndDial, watchPage } from "../transport/consumer.js";
+import { CLOSE_DEADLINE_MS, configOf, startAndDial, watchPage } from "../transport/consumer.js";
 import { now } from "./clock.js";
 
 const SCRIPT = new URL("./view-worker.js", import.meta.url);
@@ -179,11 +179,10 @@ export class View {
     return this.#call("check", { phase, args });
   }
 
-  /** Ends the workers, and their sessions with them, before the browser chooses whether to keep a left page:
-   *  docs/transport/evidence/admission.md §2026-12-27. */
   close() {
     this.#triggers.abort();
-    this.#worker.terminate();
-    for (const d of this.#downloaders) d.terminate();
+    for (const d of this.#downloaders) d.postMessage({ kind: "close" });
+    // Past the consumer's own close deadline, the page ends the downloaders it started.
+    this.#call("close").finally(() => setTimeout(() => this.#downloaders.forEach((d) => d.terminate()), CLOSE_DEADLINE_MS));
   }
 }

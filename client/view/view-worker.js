@@ -136,6 +136,7 @@ const CALLS = {
   telemetry: () => controller.telemetry(),
   strip: () => controller.strip(),
   check: async ({ phase, args }) => (await checks)[phase]({ controller, port: downloader, ...args }),
+  close: () => controller.client.close(),
 };
 
 // Set after the paint module's own handler, which its import installed.

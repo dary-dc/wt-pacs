@@ -280,7 +280,7 @@ refused in a run not restored refutes the theory that the cache's choice is what
 the runner is quoted.
 
 **Measured, the unchanged page** (run 52060040182, `1af1acb729`, Chromium 141 under playwright 1.56.1, 30 runs; rows:
-`lab/page-cache-hold/rows.tsv`): the fresh page 1 s after the leave was **refused in 17 of 30** (`Opening handshake
+`lab/page-cache-hold/rows-52060040182.tsv`): the fresh page 1 s after the leave was **refused in 17 of 30** (`Opening handshake
 failed`); **every refusal was in a run whose page was not restored** (17 of 21 not restored), and every restored page
 (9 of 9) had given its place back. The two ways without the cache, another page and a closed tab, passed 30 of 30.
 So the prediction is refuted the other way round: the place is held when the browser does *not* keep the page.
@@ -289,15 +289,42 @@ browser checks the page; an open WebTransport makes it ineligible, the page is d
 sessions end only at the server's idle timeout. A reader on such a browser who leaves a page and opens another within
 seconds can be refused.
 
-**The fix** (`client/view/view.js` `View.close()`): end the view's worker and its downloaders at once in the page,
-which takes their sessions down synchronously, before the browser's choice. What it removes: the `close` message to
-each downloader and to the view worker (its `close` intent goes), and the 1 s timer after which the page ended the
-downloaders anyway. What it gives up: the downloader's own graceful `session.close()` on a leave (*theory*: a
-worker's termination closes its WebTransport; the stand-in's 1 s refill on Chromium 159 here, 2 of 2 green with the
-fix, is consistent with it). **Protocol for the fix's arm** (pre-registered before its counted run): 30 runs of the
-unchanged view (`66f9e247e4`) and 30 of the fix, interleaved in an order seeded 20261227
-(`lab/page-cache-hold/interleave.sh`), same runner, browser and fixture. *Prediction*: the fix refused in 0 of 30
-and restored at least as often; one refusal of the fix refutes it.
+**The fix tried** (`5bf1c3f61c`, `client/view/view.js` `View.close()`): end the view's worker and its downloaders at
+once in the page, instead of posting `close` and ending them 1 s later. What it would have removed: the `close`
+message to each worker and the 1 s timer. Its theory: a worker's termination closes its WebTransport (the stand-in's
+1 s refill on Chromium 159 here, 2 of 2 green with it, was consistent). **Protocol for its arm** (pre-registered at
+`b0ef3ea650`, before its counted run): 30 runs of the unchanged view (`66f9e247e4`) and 30 of the fix, interleaved in an
+order seeded 20261227 (`lab/page-cache-hold/interleave.sh`), same runner, browser and fixture. *Prediction*: the fix
+refused in 0 of 30; one refusal refutes it.
+
+**Measured, interleaved** (run 52061465239, `5bf1c3f61c`; rows `lab/page-cache-hold/rows-52061465239.tsv`), and a
+second 30 of the unchanged page alone (run 52061154655, `66f9e247e4`, the same page; `rows-52061154655.tsv`):
+
+| page | runs | refused 1 s after the leave: real cache | another page, no cache | tab closed | restored |
+| --- | --- | --- | --- | --- | --- |
+| unchanged, run 52060040182 | 30 | 17 | 0 | 0 | 9 |
+| unchanged, run 52061154655 | 30 | 18 | 0 | 0 | 9 |
+| unchanged, interleaved | 30 | 21 | 0 | 0 | 8 |
+| fix, interleaved | 30 | **30** | **30** | **30** | 0 |
+
+In all 90 unchanged runs a refusal came only in a run not restored. **The fix is refuted, and reverted**: on Chromium
+141 a terminated worker's session is not closed, so its place is held at every way of leaving. *Derived*: on 141 a
+place is given back only when the worker itself runs `session.close()`; the unchanged page's held place is a page torn
+down before its workers do (*theory*, the same mechanism as the fix's). So an end in the page cannot be had by
+terminating; the remaining candidates (closing on an earlier signal than `pagehide`, or a session the page can close
+itself) are a design choice, queued in the work ledger.
+
+**Verdict**, scope Chromium 141 (playwright 1.56.1) on a GitHub `ubuntu-24.04` runner, loopback, one page at a time,
+`--max-sessions-per-address 1`: a reader's page left with the cache on and not kept holds its place past 1 s in 56 of the
+64 runs where it was not kept (56 of 90 in all); a page kept gives it back (26 of 26). Chromium 159 here: never (§2026-12-27 above).
+What a reader pays (*derived*, not measured): one place for up to the server's idle timeout, which refuses a page only
+when that address is at its bound, and the bound applies only past half the server's places (§2026-12-25).
+
+**For the owner, in plain words.** On the older Chrome the gate uses, when a reader leaves a page and the browser
+decides not to keep it, our connection is often cut without a goodbye, and the server keeps the reader's place
+reserved for a while. That happened in more than half of the tries. It only turns a reader away if their address is
+already at its limit on a busy server. The obvious quick fix, shutting the page's background workers at once, made it
+worse (every leave held a place), so it was taken back; a better fix needs a design choice and is queued.
 
 ## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
 

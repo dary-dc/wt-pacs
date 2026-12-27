@@ -1,5 +1,5 @@
 # The viewer check's --leave with the real back-forward cache on the gate's Chromium, 30 runs of the page's view at
-# 66f9e247e4 and 30 of the fix, interleaved: does a left page hold its place past 1 s? docs/transport/evidence/admission.md §2026-12-27, the protocol.
+# 66f9e247e4 and 30 of the first fix (5bf1c3f61c), interleaved: does a left page hold its place past 1 s? docs/transport/evidence/admission.md §2026-12-27, the protocol.
 name: page-cache-hold
 
 on:
@@ -52,7 +52,7 @@ jobs:
           bash client/decode/wasm/fetch_xxh3.sh
       - name: 30 runs an arm, interleaved
         run: |
-          NODE_PATH="$(npm root -g)" bash lab/page-cache-hold/interleave.sh 30 "$RUNNER_TEMP/rows.tsv" 20261227 66f9e247e4
+          NODE_PATH="$(npm root -g)" bash lab/page-cache-hold/interleave.sh 30 "$RUNNER_TEMP/rows.tsv" 20261227 66f9e247e4 5bf1c3f61c
           "$(NODE_PATH="$(npm root -g)" node -e 'console.log(require("playwright").chromium.executablePath())')" --version
           cut -f1,5,6 "$RUNNER_TEMP/rows.tsv" | sort | uniq -c
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
