@@ -4,6 +4,16 @@ heartbeat: 2026-12-27 01:48 UTC
 by: ZqZKZCCb
 outputs: (none yet)
 
+## Plan
+
+Decided: blind code review of PR 1046 (`claude/test-gaps-2`) against TEST-GAPS-2's brief and page. Steps, cheapest first:
+1. Diff `f85ee6319..claude/test-gaps-2`: tests only, nothing outside the brief; the line doc within size on the merged tree.
+2. Each of the seven tests: passes on the branch; fails with its mutant from `mutants.py` applied (redone here); plus one
+   mutant of my own per test where a simpler break should be caught.
+3. Redo a sample of stage 1: every survivor rerun at `f85ee6319` (still survives), and 5 killed ones (still killed).
+4. Check the untested verdicts (C14, C15, C22) by reading the browser checks; look for an equivalent survivor.
+5. Look for the simpler form of each test. Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-27 01:48 UTC: claimed. Next: the brief.
