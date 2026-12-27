@@ -65,8 +65,8 @@ only between arms interleaved here. Relay self-timing p99 0.21–0.28 ms on ever
   `window × 2 ms / RTT`, clamped to `MIN_BURST_SIZE` (10) and `MAX_BURST_SIZE` (256) MTUs; below ~334 KB of window
   at 47 ms the burst is 10 MTUs. A burst can run one or two packets past it when the token refill lands mid-burst
   (`prev` is moved only when the bucket runs short): read, not traced to the line.
-* `cubic-restart`'s rebuild (`restart.rs`) never fires here: 95 of 95 events are passed through as Cubic's own cut, the
-  same count as plain `cubic`.
+* `cubic-restart`'s rebuild (`restart.rs`) never fires here: of its 95 congestion events 91 cut the window to 0.7 × and
+  4 left it as it was (Cubic's one cut a recovery period), none back to 12 000; plain `cubic`: the same 91 and 4.
 
 ### Step 2, counted (`rows/rows-q10.jsonl`, `rows/rows-q16.jsonl`)
 
