@@ -86,7 +86,7 @@ a model). No time here is a reader's on a phone, and none is a phone's.
 
 ## 4 · Results (2026-12-27), the stop, the verdict, its scope
 
-Set 1 ran as §2 pre-registered (`cc1a4388d`), 2026-12-26 23:38 to 12-27 00:10 UTC, on the build at `91b6cae4b`: 36 visits,
+*Run on `claude/list-in-the-product` `9efbea46d`, before the walk's fixed rank: §5 is the rerun.* Set 1 ran as §2 pre-registered (`cc1a4388d`), 2026-12-26 23:38 to 12-27 00:10 UTC, on the build at `91b6cae4b`: 36 visits,
 none VOID, none failed, every L visit listed (`want` up, 2 messages each) and no T or B visit did. Rows:
 [`under-cubic-small.jsonl`](../../../lab/want-message/rows/under-cubic-small.jsonl). **Measured.**
 
@@ -133,3 +133,14 @@ faster. And with the list on, the whole study arrived in about half the time, wi
 requests sent about 7 % of the study's bytes a second time. Why it lost its advantage is not measured, but a
 review of the build has already found the likely reason: the server puts the image you jumped to behind images it
 started earlier. That fix is queued, and this check is owed again once it is in.
+
+## 5 · Rerun on the fixed rank (2026-12-27)
+
+The protocol of §1–§3 (`cc1a4388d`) as written, sets 1 to 4 in §2's order, its tests and its stop, nothing rewritten; written
+before the first counted row of the rerun. **Built from** `claude/list-under-cubic` `25ae007c3`, which holds
+`claude/list-in-the-product` `13df05f20`: the walk ranks a band per list, the newest list's above every earlier one's
+(`24bef4c60`). Test 4's written twice is §1's measure, bytes arrived for each byte needed, by arm. Same rig, links and
+fixtures as §1, one 4-core cloud container (a different one from §4's: no time here is compared with §4's). Rows, as they
+land: [`fixed-tip-small.jsonl`](../../../lab/want-message/rows/fixed-tip-small.jsonl) (sets 1 and 3),
+`fixed-tip-opening.jsonl` (set 2), `fixed-tip-gestures.jsonl` (set 4), in the same folder.
+
