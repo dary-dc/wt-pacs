@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 03:43 UTC
-heartbeat: 2026-12-27 03:48 UTC
+heartbeat: 2026-12-27 03:50 UTC
 by: nZSewjdT
-outputs: claude/accept-list-test-under-load 9d7d0a467
+outputs: claude/accept-list-test-under-load, 8c7253d6f, PR 1055
 
 ## Resume
 
@@ -12,3 +12,13 @@ outputs: claude/accept-list-test-under-load 9d7d0a467
 2026-12-27 03:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+**The test's timing, not the server's answer**: the server's accept and its walk order are right, so LIST-UNDER-CUBIC-ON-FIXED-TIP's code is unchanged.
+Reproduced on `13df05f20`: 13 of 20 runs failed under four busy cores, all on the opening-ask cases: `assertion left == right failed: ?ask=fill:0-0&list=1: the want was not walked in its order` (left `[1, 2]`, right `[2, 1]`).
+Cause (sourced): wtransport 0.7.2's client `accept_uni` (`src/driver/mod.rs`) spawns a task per uni stream to read its header, so streams opened in order can be accepted out of it. The test took accept order for the server's order.
+Fix `9d7d0a467`: the test sorts the walked frames by QUIC stream id, which is the server's open order. No sleep, retry or skip.
+Measured, parent and fix interleaved, 20 each, one 4-core cloud container with four busy-loop burners: fix 20/20, parent 11/20. These are container times, not a phone's.
+Mutants redone: `list` told to a dial with no `list=` fails; the planner walking a range from its far end fails.
+Server suites green (220 passed, 4 ignored); comment budget ok. `scripts/gate.sh` stops at its prerequisites: no `wasm-pack` here, not installed by this row. CI did not run.
+Raw rows and gate log: `docs/queue/ACCEPT-LIST-TEST-UNDER-LOAD/`. Draft PR 1055 into `claude/list-in-the-product`, line doc updated (`8c7253d6f`).
+For the owner: the server always sent the frames in the order asked. The test's client library sometimes handed them over in a different order when the machine was busy. The test now checks the order the server sent them in.
