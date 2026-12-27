@@ -143,7 +143,10 @@ async function visit(arm, cell, round) {
     if (cell === "refused") {
       await tab.goto(page.url + q);
       row.firstFilled = await waitFor(tab, filledFn, null, 60000);
-      second = await context.newPage();
+      // A second reader: its own context, so no frame reaches it from the first tab's cache.
+      const other = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
+      await other.addInitScript(watch);
+      second = await other.newPage();
       second.on("pageerror", (e) => (row.pageErrors ??= []).push(e.message));
       row.t0 = Date.now();
       await second.goto(page.url + q);
