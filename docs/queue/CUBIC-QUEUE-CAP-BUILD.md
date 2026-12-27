@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-27 01:43 UTC
-heartbeat: 2026-12-27 02:11 UTC
+heartbeat: 2026-12-27 02:16 UTC
 by: 7mBWMWg8
 outputs: claude/cubic-queue-cap 67f74ccb3, PR 1045
 
@@ -15,3 +15,12 @@ outputs: claude/cubic-queue-cap 67f74ccb3, PR 1045
 2026-12-27 01:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: the BDP cap built on `claude/cubic-queue-cap` at `67f74ccb3` (PR 1045's head, so no second PR; draft, into `claude/release-gather-13`); nothing timed.
+Arms `Q2` = `--congestion cubic-bdp2`, `Q3` = `cubic-bdp3` (`server/src/transport/bdp_cap.rs`, `lab-levers` only, over `cubic-restart` on quinn's public trait): the page's §1 rule, its drain line one per verdict.
+Relay: `delay <ms>` and `--jitter-hold-ms`; fixed on the way, a `window` poll no longer empties the exit tally. Long cells: `lab/scripts/long_cells.py` (§Cells, the order and seeds, `--plan`, the STEP-RATE trace). Viewer cells: `run.mjs` takes `Q2`, `Q3`, `WIFI`, `SEED`, each visit's drain lines.
+Tests: server 14 (lab-levers) + 1, relay 6, driver 10, drain reader 1; 39 mutants, each caught (`docs/queue/CUBIC-QUEUE-CAP-BUILD/mutants.txt`).
+Found and acted on: the page's alarm at 3 × the least is g = 3's own round trip; on the relay `Q3` drained 29 times in 4 s, all by the alarm. Built as (g + 1) × the least (unchanged at g = 2); named in the protocol's §The build, in the page beside the rule, and in RUN's brief for its review.
+Behaviour checks only (4–12 s, one visit each, no chrt): every cell kind ran, drain lines read, let-gos on NB20, NB500 and STEP-RTT, holds on CELL-HELD and WIFI; no number of theirs is a result.
+Not run here: `run.mjs` end to end (no demo series, no traces in this container); the gate's product part (no WASM build tool; not installed). The server's tests run by hand (default, telemetry, lab-levers) all pass; `gate.sh --parts lab --quick` OK (log in the ledger); merged onto `claude/release-gather-13` in a scratch tree: line docs within 12 288 B, comment budget ok. CI on PR 1045 not read.
+For the owner: the fix that keeps the mobile network's queue short now exists as two lab-only switches on the server, with the tools to test it; nothing has been measured yet. One thing changed from the paper design: its safety alarm would have gone off all the time at the larger size, so it was moved just above where that size normally runs.
