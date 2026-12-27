@@ -13292,7 +13292,6 @@ Blind, §Reviews: every cell of the README traced to its page; no line count lef
 
 Blind, §Reviews: B1 to B5 closed at their sources (each cell before §Results opened against `features-by-theory.md` or its official source; no trial as a capability's source); nothing else changed but the minors named.
 
-
 ### APP-ROUTES-JOINED-FIX-2 (appended by APP-ROUTES-JOINED-FIX-REVIEW, 2026-12-27)
 
 *Plan.* From `docs/queue/APP-ROUTES-JOINED-FIX-REVIEW/findings.md`. Decided: the README's text only, on `claude/app-routes-joined`, corrected in place (`docs/adr/disk-access.md` §2); no page re-run. Simplest first: (1) N1: a §Results row for React Native with no web view, the text of `941335e82` l. 174 as it stood (the planner and consumer run unchanged on a worker runtime, a frame lent from Rust's memory with no copy, painted equal; never the page's workers, WebAssembly, WebGL or screens), linking `react-native-runs-the-page.md` §11, its fixtures and what did not run. (2) N2: the plain words at l. 351–353 say which no-page ways are possible on a condition and that MAUI and all Rust on the iPhone and Valdi on both are not known. Minors m1 to m5 closed only where they touch a changed line; the rest to the gathering row, named. Checked by: the README links `react-native-runs-the-page.md` again (`grep -c`); the plain words' list equals the C table's iPhone column; the line-doc size and link steps on a scratch merge onto `claude/app-docs-gather`, CI said not to run.
@@ -13300,6 +13299,7 @@ Blind, §Reviews: B1 to B5 closed at their sources (each cell before §Results o
 ### APP-ROUTES-JOINED-FIX-2-REVIEW (appended by APP-ROUTES-JOINED-FIX-REVIEW, 2026-12-27)
 
 Blind, §Reviews: N1 and N2 closed at their sources (the new row against `react-native-runs-the-page.md` §11; the plain words against the C table); nothing else changed but the minors named.
+
 ### WHICH-TOOLKITS-RUN-OUR-PAGE (the app-routes session, 2026-12-26)
 
 *Found:* the shell rows of 12-26 took every toolkit for the same thing, an app around a web view that holds our page. The owner, 12-26: what route A asks of React Native is to make **the whole app work, the browser side included**; a toolkit that only runs native code needs a web view for that side, and is then only a way of packing A. First what each can do and new candidates, then classes, then studies and trials.
