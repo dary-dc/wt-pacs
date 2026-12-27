@@ -5,17 +5,24 @@ next controller (`cubic-restart`) at no cost to a fill, and which. *Leads to:* o
 a lab trial; or none, with the reason, and the controller taken knowing the cost. Written 2026-12-26 on
 `claude/cubic-on-a-deep-queue` (from `claude/release-gather-13` at `f85ee6319`). **Theory and sources only: nothing
 here was built or run.** Labels: **read** (code or a page here), **source** (quoted from outside, fetched 2026-12-26),
-**derived** (arithmetic shown), **theory**. quinn-proto is read at 0.11.19 as `scripts/patch_crate.sh` patches it.
+**derived** (arithmetic shown), **theory**, **model** (the round model [`cubic-on-a-deep-queue.py`](cubic-on-a-deep-queue.py),
+its output [`.out`](cubic-on-a-deep-queue.out): one flow, fluid, a constant base round trip but where a step is named,
+rate noise and RTT jitter assumed, not measured). quinn-proto is read at 0.11.19 as `scripts/patch_crate.sh` patches it.
+*Corrected 2026-12-27* after review: the let-go rule of the first version tripped on the reader's own queue (below, §1).
+The IMC 2012 quotes are as fetched 2026-12-26 and not rechecked since: the conference's copy returned a web page and
+the ACM's refused the fetch, 2026-12-27.
 Fixtures: `dbts_b1`'s 2.1 MB jump frame and a 250 kB frame ([`controllers.md`](controllers.md) §Our traffic); the
 links of [`link-profiles.md`](link-profiles.md). Nothing here is a phone's time.
 
 **The answer, short (theory).** The smallest change is at our server's window, on quinn's public `Controller` trait:
 `cubic-restart` underneath, its window capped at **twice the delivery rate times the least round trip**, as BBRv1
-bounds its flight, and **the cap let go whenever the round trip stays above twice the least for longer than the rate
-filter's span**, which is the case where the queue is not ours (a neighbour's, or a least round trip gone stale after
-a handover). On the reader's own cellular queue it takes a jump from 914 to 215 ms at the median and from 1 710 to
-1 037 ms at the slow tail (derived), the fill unchanged (theory); where it misreads, it falls back to today's Cubic.
-About 90 lines of server code, lab-only until a trial. The page or native client, the asks and the network were each
+bounds its flight, and **a drain round that tells whose queue it is**: every 2 s, or at once when the round trip
+passes three times the least, the window drops to one estimated BDP; if the round trip then falls near the least the
+queue was ours and the cap holds; if it does not, twice, the cap lets go for the session (a neighbour's queue, or a
+least round trip gone stale after a handover). On the reader's own cellular queue, over a whole fill, it takes a jump
+from 914 to 215 ms at the median and from 1 710 to 1 037 ms at the slow tail (derived, the model within 5 ms),
+at a cost to the fill of 0.4 % or less (model); where it misreads, it falls back to today's Cubic.
+About 120 lines of server code, lab-only until a trial. The page or native client, the asks and the network were each
 weighed and are second, by a sourced or read reason (§2–§4).
 
 ## 0 · What the pages on file already answer
@@ -58,16 +65,37 @@ Lee, Rhee, *Tackling Bufferbloat in 3G/4G Networks*, IMC 2012, §5.2).
 * *rate* is the largest delivery rate of the last 10 rounds, a sample per round of the bytes acknowledged over its
   span; a sample from an application-limited round counts only if it is larger (BBRv3's max filter, draft-07 §5.5.4, as
   the controller decision §4 item 4 reads it); no sample yet, no cap.
-* *least_rtt* is `RttEstimator::min()` (read: public, `connection/paths.rs:326`; the session's minimum, kept across a
-  NAT rebinding and reset with a new controller on an address change, `connection/mod.rs` `migrate`).
-* **It lets go** when the smoothed round trip has stood above *g* × *least_rtt* for 20 rounds, twice the rate
-  filter's span, and takes hold again when it falls below. A real fall of the rate raises the round trip only until
-  the filter forgets the old rate (≤ 10 rounds); a neighbour's queue or a stale least does not end, so the cap yields
-  before the spiral has cut the rate filter twice (derived: at worst *g·b/T* a round once the filter turns over).
+* *least_rtt* is `RttEstimator::min()` (read: public, `connection/paths.rs:326`; the session's minimum, kept by
+  `migrate` (`connection/mod.rs`) only for an IPv4 peer at the same address, a NAT rebinding of its port; reset with
+  a new controller on any other change).
+* **No test on the smoothed round trip can let go.** While the cap binds on the reader's own queue, in flight is
+  *g · r̂ · m* (r̂ the filter's max, m the least), so by Little's law the round trip is *g · m · r̂/r*: at or above
+  *g* × the least whenever r̂ ≥ r, which a max filter over noisy samples always is (theory). A neighbour's queue or a
+  stale least gives the same reading. *The first version let go after 20 rounds above g × least: on our own queue it
+  let go 2–2.5 s into a fill with any noise (the review's round model), so its saving held only at a transfer's start.*
+* **The drain round** (BBR's ProbeRTT, which drops in flight to 4 packets, or to half a BDP in v3, to re-read the
+  least, `controllers.md` §BBRv1 and §BBRv3; here to one BDP, since only "near the least or not" is read). Every 2 s
+  of holding, or at once when the smoothed round trip passes 3 × *least_rtt*, the window is *max(r̂ · least_rtt,
+  4 · mtu)* for two rounds: the first empties our queue onto the link, the second is read. Its least sample at or
+  under 1.25 × *least_rtt*: the queue was ours, hold. Above: the filter is reset to that round's delivery sample and
+  one more round is read at the new estimate; above again, the cap lets go for the controller's life (quinn builds a
+  new one on an address change). The reset is what keeps a real fall of the rate from letting go: the old r̂ over the
+  new rate leaves a queue in the first reading, none in the second (model: no let-go when the rate halves).
+* **Its own steady state against its threshold** (derived): on our own queue the read round holds in flight at
+  *r̂ · m*, a queue of *(r̂/r − 1) · m*, so its round trip is *m · r̂/r* plus the jitter's least: under 1.25 × m while
+  r̂/r < 1.25. A max of 10 samples with ±10 % noise sits near 1.08 (model), so the pass has ~0.17 m of margin; a filter
+  that reads more than 25 % over the link (ack aggregation beyond that) fails it, and the cap lets go: today's Cubic.
+  The alarm at 3 × least sits above the cap's own *2 · m · r̂/r* (2.0–2.2 m with that noise).
 * While the cap binds, Cubic is told the flow is application-limited, so it does not grow a window it cannot use
   (read: quinn's Cubic returns early on an app-limited ack, `congestion/cubic.rs:102`; RFC 9438 §5.8: "CUBIC does not
-  increase its congestion window if a flow is application limited", as on file in `controllers.md`). When it
-  lets go, Cubic carries on from where it was, which is today's behaviour.
+  increase its congestion window if a flow is application limited", as on file in `controllers.md`). **After a let-go
+  it is not RFC 9438's Cubic:** in congestion avoidance quinn computes `t = now - ca_start_time` (`cubic.rs:131`) and
+  the early return does not move that start, so `t` has run through the capped stretch, `w_cubic(t)` is far above the
+  frozen window, and the window grows one MTU an acknowledged packet (`cubic.rs:161`), about a doubling a round, to the
+  buffer's top or a loss (read; theory for the rate). quinn's Cubic does the same today after any quiet read in
+  congestion avoidance, so it is today's quinn, not the RFC's. The public trait could reset `t` only through a
+  congestion event at let-go (×0.7 on no loss) or a new inner controller (slow start from the initial window); neither
+  is taken: the let-go cell is a queue someone else already holds at the top.
 * *g* = 2 is BBRv1's `cwnd_gain` (source, draft-cardwell-iccrg-bbr-congestion-control-00 §4.2.3.2, as on file in
   `controllers.md`); its reason there is not quoted on file. The phone study's equivalent is λ = 3: "λ reflects the target RTT of DRWA ... λ = 3 has some
   throughput advantage over λ = 2 under certain scenarios. Further increasing it to 4 does not seems to improve
@@ -79,7 +107,13 @@ link can carry for more than the rounds it takes to double up to it (derived bel
 byte waits in the queue, (g − 1) × the least round trip (derived, as `links-and-needs.md`).
 
 **The cells** (derived; jump = queue + base round trip + frame ÷ rate; *today* is CUBIC at the buffer's top as in
-`controllers.md`; the wired buffer is **assumed** 100 ms, no source on file gives one):
+`controllers.md`; the wired buffer is **assumed** 100 ms, no source on file gives one). They hold over a whole fill,
+not its first seconds: over 30 s from the cap's steady state the model's own queue averages 23–28 ms at the median,
+47–54 at the slow tail, 7–11 on Wi-Fi and 17–21 wired against the table's 26, 52, 10 and 20, with no let-go in any
+seed (rate noise ±0–10 %, jitter 0–8 ms). *Scope of the buffer:* the source gives it in time, a loaded round trip of
+0.7–0.8 s at the median and 1.8–2.3 s at the p90 ([`link-conditions.md`](link-conditions.md)); the slow tail keeps the
+median's 725 ms, so its *today* is if anything short. A buffer fixed in bytes at the median's (≈ 9.3 MB) would be
+≈ 4 s at 18 Mbit/s, past even that p90.
 
 | link | rate · base RTT · buffer | 2.1 MB jump: today · capped · no queue | 250 kB jump: today · capped · no queue | fill |
 | --- | --- | --- | --- | --- |
@@ -88,8 +122,9 @@ byte waits in the queue, (g − 1) × the least round trip (derived, as `links-a
 | Wi-Fi median | 218 Mbit/s · 10 ms · 240 ms | 327 · 97 · 87 ms if the queue is ours; today's if shared (it lets go) | 259 · 29 · 19 ms; the same | unchanged; a neighbour's cell is the risk below |
 | wired | 50 Mbit/s · 20 ms · 100 ms (assumed) | 456 · 376 · 356 ms, the same proviso | 160 · 80 · 60 ms | unchanged |
 
-**Why the fill does not lose** (theory): in flight stays at ≥ 2 BDPs, so the bottleneck never runs dry on a link whose
-rate holds; on a deep buffer with nothing lost the cap also prevents the overflow whose cut today's Cubic takes, and it
+**Why the fill does not lose** (theory): in flight stays at ≥ 2 BDPs between drain rounds, and at about one in them,
+so the bottleneck runs dry only by the round trip's jitter over two rounds every 2 s: 0.0–0.4 % of a 30 s fill on all
+four links (model), under the ×1.02 at which K1's fill was read a tie (measured, `controller-tests.md`); on a deep buffer with nothing lost the cap also prevents the overflow whose cut today's Cubic takes, and it
 leaves fewer frames in flight to be superseded when the want moves (K1's 1.19× bytes is the measured size of that).
 
 **What refutes it, cell by cell:**
@@ -97,31 +132,39 @@ leaves fewer frames in flight to be superseded when the want moves (K1's 1.19× 
 * **A radio whose rate rises tenfold in a second.** The cap doubles a round, so ×10 takes ⌈log₂ 10⌉ = 4 rounds; the
   standing queue today serves a rise at once, which is why "it is considered desirable to hold a standing queue that
   can utilize sudden increases of capacity" (source, RFC 9330 §6.3). For a 2.1 MB jump at the median when the link
-  goes 10.3 → 103 Mbit/s: capped ≈ 250 ms (five doubling rounds of 26 ms from 67 kB, then a round trip), today ≈ 262 ms
-  (the old 725 ms of queue, 0.93 MB, drained at the new rate first) (derived, a fluid model). A tie for a jump; a fill
+  goes 10.3 → 103 Mbit/s: capped ≈ 231 ms (67, 134 and 268 kB in three rounds of 26 ms, then the other 1.63 MB at
+  the new rate, then a round trip), today ≈ 262 ms (the old 725 ms of queue, 0.93 MB, drained at the new rate first)
+  (derived, a fluid model; *corrected 2026-12-27*: was "≈ 250 ms, five doubling rounds"). Not worse for a jump; a fill
   under steady rises would lose up to four rounds a rise (theory). Refuted if the trial's fill on a recorded trace with
   fast rises loses more than its noise.
-* **A least round trip stale after a handover** (same address, so quinn keeps its minimum): the round trip then
-  stands above *g* × the old least, and the cap lets go after 20 rounds: today's Cubic for the rest of the session
-  (theory). Cost: up to 20 rounds at a rate the filter holds near the last measured, then nothing. Refuted if a trace
-  with a base-RTT step shows the rate falling for longer than 20 rounds.
+* **A least round trip stale after a handover** (same address, so quinn keeps its minimum): a base step ×3 puts the
+  round trip past 3 × the old least, the alarm drains, both readings fail, and the cap lets go 0.36 s after the step
+  (model, the median): today's Cubic for the rest of the session. Cost 0.7 % of a 30 s fill (model), and the saving.
+  A step under 3× waits for the 2 s clock. Refuted if a trace with a base-RTT step shows the rate below the link for
+  more than 2.5 s.
 * **An idle session.** No rounds pass while nothing is sent, so the filter keeps the last rate and the first ask after
   the quiet is capped at 2 BDPs of it (theory); `cubic-restart`'s restart after an outage is unchanged. A rate that fell
   during the quiet leaves the cap too high: today's behaviour, not worse.
-* **A shared queue** (home Wi-Fi, the household's router): a Cubic neighbour holds the queue, the round trip stands high,
-  the cap lets go within 20 rounds (theory). This is the retired bound's cell, and the first the trial runs.
+* **A shared queue** (home Wi-Fi, the household's router): a Cubic neighbour holds the queue, the drain round cannot
+  empty it, and the cap lets go: at 3.0 s behind a full 725 ms buffer (the alarm, then three rounds of 751 ms), 1.0 s
+  behind Wi-Fi's 240 ms, 2.1–2.2 s behind a shallow 1.5-base queue (the clock); our share over 30 s 45–49 % against
+  the half two Cubics take (model, a neighbour fixed at that queue). This is the retired bound's cell, and the first
+  the trial runs.
 * **A radio's delay noise** lowers the least round trip below the typical base, so the cap reads tighter; *g* = 2
-  absorbs noise up to one base round trip before the cap binds below the link, and the let-go rule catches the rest
-  (theory). The noise's size per packet is not known from a source here (`links-and-needs.md` §LTE and 5G).
+  absorbs noise up to one base round trip before the cap binds below the link, and the read round's 1.25 margin takes
+  the rest (theory; model to 8 ms of jitter). The noise's size per packet is not known from a source here
+  (`links-and-needs.md` §LTE and 5G).
 
 **When its reading is wrong:** a rate read too high (aggregated acks) loosens the cap toward today; too low, the cap
-doubles a round back to the link; a least too low trips the let-go rule; too high loosens the cap. Every wrong reading
-ends at today's Cubic or within a few rounds of the link's rate, none at a starved session (theory, the rule above).
+doubles a round back to the link; a least too low, or a filter more than 25 % over the link, fails the drain round
+and lets go; too high loosens the cap. Every wrong reading ends at today's Cubic or within a few rounds of the link's
+rate; the worst starved stretch is the one before a let-go, ≤ 3 s in the model (theory, the rule above).
 
 **Size (theory):** one wrapper beside `server/src/transport/restart.rs` (341 lines with its tests), on the public
-trait only: a round counter, a 10-sample max filter, the let-go counter, `window()` and the app-limited pass-through;
-about 90 lines and 100 of tests. No pacer change: quinn paces at the window over the smoothed round trip (read,
-`connection/pacing.rs`), which under the cap is about the link's rate.
+trait only: a round counter, a 10-sample max filter, the drain round's three states and its clock, `window()` and the
+app-limited pass-through; about 120 lines and 120 of tests. No pacer change: quinn refills its pacer at 1.25 × the
+window over the smoothed round trip (read, `connection/pacing.rs:92`), which under the cap is about 1.25 × the
+link's rate.
 
 ## 2 · In the page or the native client
 
@@ -168,25 +211,38 @@ the fill its margin. Ruled out by the brief's bar: it costs a fill.
 Not ours to set, and on the reader's link only where an operator has chosen it: a later arm (ECT(1) and a Prague
 response are a stack change), not the release.
 
+**§2–§4 against §1, per link** (derived as §1's cells, 2.1 MB jump in ms: cellular median · slow tail · Wi-Fi · wired):
+
+| place | jump | fill | size |
+| --- | --- | --- | --- |
+| §1, the server's window | 215 · 1 037 · 97 · 376 | −0.0 to −0.4 % (model) | ~120 lines, server |
+| §2, a native client's credit at the phone study's λ = 3 (two least round trips of queue) | 241 · 1 089 · 107 · 396 | as §1, a round trip later (theory) | native client only, not sized; none in a page |
+| §3, fewer bytes asked | today's: 914 · 1 710 · 327 · 456 unless the fill runs below the link | slower by what it withholds | the page, not sized |
+| §4, L4S where an operator marks | ≈ 190 · 986 · 88 · 357 (< 1 ms of queue) | as the link | a stack change (ECT(1) and a scalable response), not sized |
+
 ## 5 · Verdict, with its scope
 
 **One candidate (theory):** the capped `cubic-restart` of §1. On the reader's own cellular queue it removes all but
 one base round trip of the queue a jump waits behind (914 → 215 ms at the median, 1 710 → 1 037 at the slow tail,
-derived), the fill unchanged; on a shared or stale-minimum path it falls back to today's controller within 20 rounds.
-Scope: derived from published link figures and the code as read; no radio, no relay run; the wired buffer assumed.
+derived, and over a whole fill by the model), the fill within 0.4 % (model); on a shared or stale-minimum path the
+drain round lets go to today's controller within 0.4–3 s (model). Scope: derived from published link figures and the
+code as read, and a one-flow fluid model with assumed noise; no radio, no relay run; the wired buffer assumed.
 
 **Predictions for the lab trial** (each refutable on the relay, arms interleaved against `cubic-restart`):
 
-1. R1D and R2D (the recorded 725 ms buffers): the jump wait within ×1.2 of `bbr-bound`'s (K1's 1 328 and 738 ms),
-   the fill within the noise of `cubic-restart`'s, bytes sent ÷ needed below `cubic-restart`'s 1.74 and 2.00.
+1. R1D and R2D (the recorded 725 ms buffers): no let-go in a whole run (the trial logs each drain round's reading);
+   the jump wait within ×1.2 of `bbr-bound`'s (K1's 1 328 and 738 ms), the fill within the noise of
+   `cubic-restart`'s, bytes sent ÷ needed below `cubic-restart`'s 1.74 and 2.00.
 2. The retired bound's cell (a Cubic neighbour behind 20 and 500 packets): our share within 10 points of
    `cubic-restart`'s, not the 17.6 % and 2.5 % of the bound that never let go.
-3. A base-RTT step of ×3 mid-session (a stale minimum): the rate back to the link within 20 rounds.
+3. A base-RTT step of ×3 mid-session (a stale minimum): the rate back to the link within 2.5 s of the step.
 4. A rate step ×10 up: the fill within the noise of `cubic-restart`'s.
 5. Wi-Fi and the release's measured cells (policer, after a quiet, random loss): within the noise of `cubic-restart`.
 
-Prediction 2 or 3 refuted retires the candidate (the spiral is back); 1 refuted means the queue is not where this page
-says it is; 4 or 5 refuted is a cost to weigh against 1.
+Prediction 2 or 3 refuted retires the candidate (the spiral is back). Prediction 1 refuted is read by its log: a
+let-go on the recorded link's own queue means the drain round misreads it (the rule is reworked once, or the candidate
+retired); no let-go and the jump still slow means the queue a jump waits behind is not the network's, and §0's cause
+is wrong. 4 or 5 refuted is a cost to weigh against 1.
 
 ## 6 · For the owner, in plain words
 
@@ -202,8 +258,14 @@ on speed: it follows the link every round trip and can double each round trip wh
 
 The danger is the one that sank a similar idea here before: when the delay is not ours (another device on the same
 Wi-Fi filling the line, or a phone that moved to a cell farther away), a limit like this keeps shrinking itself and
-starves the session. So the proposal adds one rule: if the delay stays high for longer than our own queue could
-explain, the limit steps aside and the server behaves exactly as today. Changing the phone's or the page's side
+starves the session. The first version of this page tried to spot that from the delay alone, and a review showed it
+cannot: the limit itself keeps the delay at the very level that rule read as "not ours", so within two or three
+seconds it would have switched itself off on the phone's own line. The corrected rule does what BBR does: every two
+seconds, or at once if the delay jumps, the server briefly sends only what the link carries for two round trips and
+watches the delay. If it drops to the shortest seen, the line was ours and the limit stays; if it does not, twice,
+the line is someone else's and the server goes back to behaving exactly as today. Worked out on a simple model, that
+check costs the background load under half a percent, and steps aside within half a second to three seconds when the
+delay is not ours. Changing the phone's or the page's side
 instead can't be done from a browser, and does the same thing later; asking for less at once slows the background
 load; and the network's own fix (L4S) exists on only a few operators and needs a change to the QUIC library. Nothing
 here has been run: the next step is a lab trial against today's controller on the recorded mobile links and on the
