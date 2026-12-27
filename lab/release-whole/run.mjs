@@ -241,7 +241,8 @@ async function visit(arm, cell, round) {
   const received = (row.end?.received || 0) + (row.firstEnd?.received || 0);
   const needed = cell === "pause" ? SIZES[0] + SIZES[N - 1] : received * (SIZES.reduce((a, s) => a + s, 0) / N);
   row.deliveredPerNeeded = needed ? row.toClientBytes / needed : null;
-  row.sentPerNeeded = needed && row.s2cBytes ? row.s2cBytes.reduce((a, n) => a + n, 0) / needed : null;
+  // Accepted by the relay's queue, or dropped before it: every byte the server sent. The bytes line's delivered lacks what is still queued at exit.
+  row.sentPerNeeded = needed && row.s2cBytes ? (row.toClientBytes + row.s2cBytes.slice(1).reduce((a, n) => a + n, 0)) / needed : null;
   return row;
 }
 
