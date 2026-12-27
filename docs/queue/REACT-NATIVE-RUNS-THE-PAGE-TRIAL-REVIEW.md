@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 02:47 UTC
-heartbeat: 2026-12-27 03:32 UTC
+heartbeat: 2026-12-27 03:51 UTC
 by: EPPeMRos
 outputs: claude/react-native-runs-the-page-review 4e955db84 (CI runs 52046951968, 52050304797, next)
 
@@ -21,6 +21,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-27 03:51 UTC: 03:51 UTC: waiting on run 52050304797 (Android, its dex read) and the run on 4e955db84 (iOS read); then rows to docs/queue/<ROW>/, findings final, fix rows.
 2026-12-27 03:32 UTC: 03:32 UTC: run 52046951968 iOS: every check holds and every mutant fails in both launches; its Mach-O read stopped after hermesvm (grep under pipefail), fixed 4e955db84. react-android 0.89.1's AAR names no android.webkit.WebView (CookieManager, MimeTypeMap only): the APK's one WebView type is another library's. Runs 52050304797 (Android dex read) and the next (iOS read) going; artifacts of 52046951968 in /tmp/claude-0/art. Next: read both, commit rows to docs/queue/<ROW>/, fix rows.
 2026-12-27 03:24 UTC: 03:24 UTC: run 52046951968 Android: C1-C6 hold and mutants fail in launch 1; launch 2 C2 false (netstats.txt holds no rb row for the uid though 56 filled: the instrument, B3); the APK's dex names android.webkit.WebView once, the instruction read failed (grep under pipefail), fixed 8e990c58e, its run going. iOS of 52046951968 still in its rounds. Next: both runs' artifacts; which class names WebView.
 2026-12-27 03:04 UTC: 03:04 UTC: still waiting on run 52046951968; next: its artifacts (review-android, review-ios: webview-read.txt, verdict.jsonl), then findings.md and the fix rows.
