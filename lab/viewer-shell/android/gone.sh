@@ -5,6 +5,7 @@
 # A row a cause to OUT/gone.jsonl; screenshots to OUT/shots/.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../../.." && pwd)"
 SBND=$1 METADATA=$2 LABEL=$3
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-3}"

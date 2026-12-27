@@ -5,6 +5,7 @@
 # The simulator's processes are the Mac's own, so the Mac ends them; sudo for memory_pressure.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../../.." && pwd)"
 SBND=$1 METADATA=$2 RUNTIME=$3
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-3}"
