@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the doors app and runs it once on each simulator runtime, then its two mutants on the first: run.sh RUNTIME...
+# Builds the doors app and runs it once on each simulator runtime, then its three mutants on the first: run.sh RUNTIME...
 # (macOS with Xcode). Rows land in $OUT/rows.jsonl, one JSON object a line.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -82,4 +82,4 @@ print(next(x["runtimeRoot"] for x in json.load(sys.stdin)["runtimes"] if x["iden
   DATA+=("$data/Documents")
   visit "$d" "$runtime" "" "$ROUNDS" "$data/Documents"
 done
-[[ -n ${DATA[0]:-} ]] && for mutant in native page; do visit "${DEVICES[0]}" "$1" "$mutant" 1 "${DATA[0]}"; done
+[[ -n ${DATA[0]:-} ]] && for mutant in native page stale; do visit "${DEVICES[0]}" "$1" "$mutant" 1 "${DATA[0]}"; done
