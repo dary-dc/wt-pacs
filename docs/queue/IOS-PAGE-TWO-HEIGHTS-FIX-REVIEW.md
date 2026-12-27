@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 09:07 UTC
-heartbeat: 2026-12-27 09:10 UTC
+heartbeat: 2026-12-27 09:11 UTC
 by: rRoCcs3b
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ A blocker (a claim not reproduced, an error again, a layout move) appends a fix 
 
 ## Resume
 
+2026-12-27 09:11 UTC: iOS artifact 17966347135 of run 52070117254: 73 files byte-identical to the committed rows; recount fix 12/12 1179x2277, page parent 4/12 2556, shell parent 12/12 1998, 56/56 exact; page check rerun still running in /tmp/wt-rev; next late.mjs, findings
 2026-12-27 09:10 UTC: plan pushed; page check rerun running (scratch run.sh: 12 steps x fix/83f93b4a3 x 2 rounds in /tmp/wt-rev); next: late.mjs, iOS artifact recount, simpler form
 2026-12-27 09:07 UTC: claimed. Next: the brief.
 
