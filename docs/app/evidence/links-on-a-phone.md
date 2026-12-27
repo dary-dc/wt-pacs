@@ -65,7 +65,7 @@ bytes, the burn's own clock) are read after, outside the count.
 
 ## What is read
 
-* **Processor by process**, every **0.25 s** (`sample.sh`, on the device, one `ps` and one `cat` a process each tick):
+* **Processor by process**, every **0.5 s** (`sample.sh`, on the device: one `cat` a process each tick, the process list every fourth):
   utime + stime of each of the arm's processes and each of their threads. The app arms: the app (its web view's GPU
   work runs there: `VizWebView`, `Chrome_InProcGp`, `RenderThread`) and the web view's renderer. The browser: its
   browser process, its GPU process and its renderer. A part's figure is linear between the samples at its bounds.
@@ -79,7 +79,9 @@ bytes, the burn's own clock) are read after, outside the count.
   **shown** is SurfaceFlinger's present of that layer's frame, from Perfetto's frame timeline (`frames.pbtxt`, read by
   `frames.py`): "Was the frame early, on time or late" (perfetto.dev, *FrameTimeline*), which "requires Android 12(S) or
   higher". A frame shown is **late** unless "On-time Present", **dropped** when the timeline drops it; the scroll's and
-  the cine's frames are counted apart, and the processor of the painting threads by name. **Read from the drawing
+  the cine's frames are counted apart. Beside it, for both arms, SurfaceFlinger's presents of the page's layer (its
+  `SurfaceView`, else its window) every second (`presents.sh`, `dumpsys SurfaceFlinger --latency`), and the refreshes
+  missed between them; its clock is monotonic, taken as boot time (the screen kept on, the device never suspended); and the processor of the painting threads by name. **Read from the drawing
   buffer only**: nothing. Exactness is each frame's digest where the frame is held (`lab/viewer/levers.js`), not the
   screen; no screenshot is compared.
 * **Each part's processor, paint threads, peak RSS and softirq**, first picture ms, the cost visit's s a GiB; then by

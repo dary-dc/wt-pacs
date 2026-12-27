@@ -91,6 +91,7 @@ class MainActivity : Activity() {
             }
         }
         setContentView(webView, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Lab.height(intent)))
+        Lab.place(webView)
         CookieManager.getInstance().setCookie(ORIGIN, "key=$key; HttpOnly; Path=/") { webView.loadUrl(ORIGIN + page) }
     }
 

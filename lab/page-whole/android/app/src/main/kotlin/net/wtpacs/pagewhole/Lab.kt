@@ -1,6 +1,7 @@
 package net.wtpacs.pagewhole
 
 import android.content.Intent
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -8,6 +9,7 @@ import android.system.Os
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.webkit.WebView
 import net.wtpacs.viewershell.Carrier
 import net.wtpacs.viewershell.Native
@@ -84,6 +86,16 @@ object Lab {
 
     /** The web view's height in pixels, so its canvas is the browser's: docs/app/evidence/links-on-a-phone.md §Fairness. */
     fun height(intent: Intent): Int = intent.getIntExtra("heightPx", 0).takeIf { visit != null && it > 0 } ?: ViewGroup.LayoutParams.MATCH_PARENT
+
+    /** With `heightPx`, the web view below the status bar and given no insets, as the browser's page is: §Fairness. */
+    fun place(webView: WebView) {
+        if (visit == null || app.intent.getIntExtra("heightPx", 0) <= 0 || Build.VERSION.SDK_INT < 30) return
+        webView.setOnApplyWindowInsetsListener { v, insets ->
+            (v.layoutParams as ViewGroup.MarginLayoutParams).topMargin = insets.getInsets(WindowInsets.Type.systemBars()).top
+            v.requestLayout()
+            WindowInsets.CONSUMED
+        }
+    }
 
     /** The sensitivity arm's known cost: `msPerS` of one thread's processor each second, and `mib` held and touched. */
     private fun burn(msPerS: Int, mib: Int) {

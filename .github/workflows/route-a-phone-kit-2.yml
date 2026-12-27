@@ -171,7 +171,7 @@ jobs:
           /tmp/frames/bin/python -c "import perfetto.trace_processor" && echo "PYTHON=/tmp/frames/bin/python" >> "$GITHUB_ENV"
       - name: The sitting, one round, 256 MiB a cost visit
         run: |
-          ROUNDS=1 BYTES=268435456 CAPTURE=lo OUT=out/links lab/page-whole/phone/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit
+          ROUNDS=1 BYTES=268435456 CAPTURE=any OUT=out/links lab/page-whole/phone/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit
       - name: Release beside debug, one round
         if: always()
         run: |

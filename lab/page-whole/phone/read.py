@@ -128,6 +128,31 @@ def proved(arm: str, carried: dict, relay: list[str], page: dict, answered: str 
     return False
 
 
+def presents(text: str) -> tuple[float | None, list[int]]:
+    """presents.sh's output: the refresh period in ns and each distinct actual present (monotonic ns), in order."""
+    period, seen = None, set()
+    for line in text.splitlines():
+        f = line.split()
+        if len(f) == 1 and f[0].isdigit():
+            period = int(f[0])
+        elif len(f) == 3 and all(x.isdigit() for x in f) and 0 < int(f[1]) < 2 ** 62:
+            seen.add(int(f[1]))
+    return period, sorted(seen)
+
+
+def shown_in(times_ms: list[float], period_ms: float, a: float, b: float) -> dict:
+    """Presents inside [a, b] and the refreshes missed between them: a gap of k periods misses k − 1."""
+    inside = [t for t in times_ms if a <= t <= b]
+    missed = sum(max(0, round((y - x) / period_ms) - 1) for x, y in zip(inside, inside[1:]))
+    return {"frames": len(inside), "missed_refreshes": missed}
+
+
+def all_exact(checked: dict | None, at_least: int) -> bool:
+    """The client's exact counts by codec ({"htj2k": {"true": 56, "false": 0, "unchecked": 0}}): none false or unchecked."""
+    counts = [c for c in (checked or {}).values() if isinstance(c, dict)]
+    return bool(counts) and sum(c.get("true", 0) for c in counts) >= at_least and not any(c.get("false") or c.get("unchecked") for c in counts)
+
+
 def on_the_wire(arm: str, alpn: dict) -> bool:
     """The server's capture: the app's links offer the raw QUIC's ALPN, the page's own WebTransport h3 alone."""
     return "h3" in alpn and "wt-pacs/1" not in alpn if arm in ("wt", "browser") else "wt-pacs/1" in alpn
@@ -160,7 +185,7 @@ def visit_row(d: Path, n: int, app: str, browser: str) -> dict:
     if visit == "whole":
         body = (load(d.parent / "posted" / d.name / "result.json", {}) or {}).get("body") or {}
         cine = body.get("cine") or {}
-        exact = not body.get("failures") and body.get("checked") == n
+        exact = not body.get("failures") and all_exact(body.get("checked"), n)
         # Without ?origin, issuedAt is the controller's own, from which fillMs counts.
         first = body.get("firstShown")
         fill_end = body["issuedAt"] + body["fillMs"] if body.get("fillMs") is not None and body.get("issuedAt") else None
@@ -179,10 +204,18 @@ def visit_row(d: Path, n: int, app: str, browser: str) -> dict:
                 row[f"{part}_shown"] = {"frames": len(inside), "late": sum(1 for f in inside if f[1] not in ("On-time Present", "Dropped Frame")),
                                         "dropped": sum(1 for f in inside if f[1] == "Dropped Frame")}
             row["layers"] = shown.get("layers")
+        if (d / "presents.txt").exists() and ss:
+            period, times = presents((d / "presents.txt").read_text())
+            off = boot_to_epoch(ss)
+            for part in ("scroll", "cine"):
+                a, b = parts[part]
+                if period and a is not None and b is not None:
+                    row[f"{part}_presents"] = shown_in([t / 1e6 + off for t in times], period / 1e6, a, b)
         page = body
     else:
         page = load(d / "result.json", {}) or {}
-        exact = not page.get("error") and not page.get("failed") and page.get("exact", 0) >= 1
+        page = page["page"] if isinstance(page.get("page"), dict) else page
+        exact = not page.get("error") and not page.get("failed") and all_exact(page.get("exact"), 1)
         parts = {"fill": (page.get("startedAt"), page.get("endedAt"))}
         row.update(exact=exact, gib=round(page.get("bytes", 0) / GIB, 3))
     if arm == "browser":
