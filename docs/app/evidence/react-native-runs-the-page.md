@@ -357,7 +357,7 @@ x86_64 image under SwiftShader's Vulkan; an iPhone 11 simulator on iOS 26.2, Xco
 
 | check | Android, launch 1 / 2 | iOS, launch 1 / 2 | its mutant |
 | --- | --- | --- | --- |
-| C1 the files | the 8 `client/` files in the bundle equal `2c2fc1849`'s (`unchanged.jsonl`, checked once, in the Android job) | the same tree, checked out the same way | fails: `controller.js` named changed |
+| C1 the files | the 8 `client/` files in the bundle equal `2c2fc1849`'s (`unchanged.jsonl`, checked once, in the Android job; §10's first form, blind to the bundler's tables: the corrected form's run is below) | the same tree, checked out the same way | fails: `controller.js` named changed |
 | C1 the runtime | view-worker.js and its imports loaded on the worker runtime, its own thread; `missing`: `performance.timeOrigin`, `structuredClone` | the same | — |
 | C2 the socket | the app's process holds its uid's one UDP socket; the uid received 70.7 MB by launch 1's hold (the series is 67.8 MB coded: 1.04×); launch 2's reading is cumulative over launch 1's five runs, not its fill's (*corrected* 2026-12-27: the cell stood under both launches) | the app's UDP port (58001, 57406) is the source port of the packets to the server | fails: `zygote64` holds none; `SpringBoard` holds no such port |
 | C3 the visit | 56 of 56 filled; 56 stepped; 31 shown in 3 s at 10 fps, in order | 56; 56; 30 | fails: nothing filled |
@@ -408,6 +408,25 @@ in the table.
   bundler's settings (45), and the entry, the runtime's globals and the worker's entry (`index.js` 4, `rn-globals.js` 1,
   `view-worker-entry.js` 2; *corrected* 2026-12-27: not counted). The Rust core links `client/native` as the branch has it,
   which carries the client socket's receive buffer (37 lines added in `transport.rs` and `Cargo.toml`, *read*); the JavaScript is the release's. Not built: the screens (§5), the decoder glue (native here, as §3 says).
+
+**Rerun after the blind review (2026-12-27, run as §10's corrected C1 and C2 register it).** Workflow run 52060426233
+at `fdc289a94`, both systems, two launches each, every launch the counted run and its four mutants; the same fixtures
+(the Android 36 `google_apis` x86_64 image under SwiftShader's Vulkan, emulator 37.3.10.0; an iPhone 11 simulator on
+iOS 26.2); its rows in [`run-52060426233-fdc289a94/`](react-native-runs-the-page/run-52060426233-fdc289a94/), the
+verdicts recomputed from them byte for byte. *Measured*, behaviour only:
+
+* **C1** holds: the 8 `client/` files in the bundle equal `2c2fc1849`'s; swapped `paint/paint-worker.js` and
+  `decode/wasm-glue.js`, rewritten `view/view-worker.js`, none of them among the seven the page says run unchanged.
+  Both mutants fail it: the appended line names `controller.js` changed, the added rewrite names it rewritten.
+* **C2** holds in both Android launches: the app's process holds its uid's UDP socket, and the uid received
+  70.76 MB in launch 1 (no history before it, the first since the install) and 70.74 MB in launch 2 (283.04 MB before,
+  353.78 MB at the hold), for the 67.8 MB series: 1.04× each. Each hold was listed at its first reading, so the retry
+  that the review's failing launch called for was not exercised here; one run of two Android launches, against the
+  review's 1 failure in 6. iOS: the app's port is the packets' source port (49288, 51443). `zygote64` and
+  `SpringBoard` hold none.
+* **C1 runtime, C3 to C6** as before: `missing` `performance.timeOrigin` and `structuredClone`; 56 of 56 filled,
+  56 deliveries for 56 frames, 31, 31, 31 and 30 shown in 3 s at 10 fps in order; 56 of 56 hashes equal, lent, and
+  painted with max |Δ| 0; every mutant fails its check (0 filled; 0 of 56 equal; 0 of 56 lent; max |Δ| 1).
 
 **Verdict, scoped.** On one Android emulator image and one iOS simulator, with one 56-frame HTJ2K series: React Native
 0.89.1 runs the page's planner and its consumer **unchanged** on a worker runtime, a frame reaches that runtime from
@@ -538,6 +557,8 @@ app into a page. Its cost: the screens and the painter exist twice and must be k
 then tried (§11): a small React Native app on an Android emulator and an iPhone simulator ran our planner and the code
 that receives frames, as the release has them, on a helper thread; took a 56-frame series over our own Rust network
 code inside the app; and painted every frame exactly as decoded, with no copy of a frame into JavaScript. Every check
-was also broken on purpose and seen to fail. The trial also found a waste in our Rust network code: after a quiet
+was also broken on purpose and seen to fail. A blind review then found two checks weaker than they read (the files
+check could not see a change the bundler makes, and one of Android's network readings came back empty); both were
+made strict and the whole trial run again, with the same outcome. The trial also found a waste in our Rust network code: after a quiet
 spell it asked for the whole series again, about four times over; the trial's own copy no longer does, and the fix
 where it belongs is queued. None of this says how fast or how heavy it is on a phone.
