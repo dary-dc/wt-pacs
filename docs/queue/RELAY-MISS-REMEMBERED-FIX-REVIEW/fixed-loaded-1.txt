@@ -1,0 +1,14 @@
+Live-cell fixture: /tmp/pagewhole.BSLOxj/relay/relay.sbnd (64 frames × 262144 B)
+{"check": "key-none", "pass": true, "got": "403"}
+{"check": "key-wrong", "pass": true, "got": "403"}
+{"check": "key-right", "pass": true, "got": "101"}
+{"check": "quiet-session-held", "pass": true, "got": {"frames":64,"first_ms":97,"last_ms":352,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6","again_ms":4}}
+{"check": "fill-over-quic", "pass": true, "got": {"frames":64,"first_ms":97,"last_ms":352,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6","again_ms":4}}
+{"check": "lost-ends-the-session", "pass": true, "got": {"frames":64,"first_ms":86,"last_ms":374,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6","closed_ms":44957}}
+{"check": "udp-dropped-1", "pass": true, "got": {"frames":64,"first_ms":1073,"last_ms":1169,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
+{"check": "udp-dropped-2", "pass": true, "got": {"frames":64,"first_ms":37,"last_ms":86,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
+{"check": "udp-dropped-3", "pass": true, "got": {"frames":64,"first_ms":73,"last_ms":140,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
+{"check": "udp-dropped-asked-once", "pass": true, "got": 1}
+{"check": "udp-passed-back-to-quic", "pass": true, "got": {"frames":64,"first_ms":46,"last_ms":284,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
+{"check": "slow-handshake-next-over-quic", "pass": true, "got": {"frames":64,"first_ms":65,"last_ms":314,"sha256":"0a7cb7f66048a473e712314bcb3a7e7990d26d7cb990d43c8ee522399bf59df6"}}
+{"check": "roots-refuse-the-lab-certificate", "pass": true, "got": {"frames":0,"closed":1006,"last_ms":59}}
