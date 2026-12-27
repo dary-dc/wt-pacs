@@ -294,26 +294,35 @@ sized from the last round's rate, not the filter's. Read from the trial's raw ro
 shared queue (`shared()`, its output in [`.out`](cubic-on-a-deep-queue.out)).
 
 **What the misses are (derived from the measured drain lines).** A read misses when its least sample is over 1.25 ×
-the least. On K1, with no bottleneck queue, every miss is 7.0–8.0 ms over a 26.4 ms least (30 of 43 reads with a
-drain under 16 packets, none of 12 at 16–32); on R1D 40 of 68 reads under 32 packets miss, 27 by 6.8–15.6 ms, 13 by
-19–130 ms (the rate fall), and none of 5 at 32 or more; R2I 34 of 36 under 32 packets, 6.9–15.0 ms; WIFI-HELD on a
-10 ms least by 2.2–4.4 ms; CELL-LONG 0 of 168, WIFI-LONG 0 of 169. The excess is a quarter of the least, on either
-least, and it falls on sparse drains. The client's QUIC stack, from its source (google/quiche `main` at `211fce416`,
+the least; a drain's size is its logged rate × the least / 1452 bytes (derived: the logged rate is the filter's, so
+this is the size the drain allowed, not the packets it sent). Binned at the receiver's 10 packets (below): on K1, with
+no bottleneck queue, every miss is 7.0–8.0 ms over a 26.4 ms least, 22 of 26 reads on drains under 10 packets, 8 of
+17 at 10–16, none of 12 at 16–32; on R1D 26 of 44 under 10 (none of its 14 at 8–10), 14 of 24 at 10–32, none of 5 at
+32 or more, 27 of the 40 by 6.8–15.6 ms and 13 by 19–130 ms (the rate fall); R2I 34 of 36 at 16–32, none under 16,
+6.9–15.0 ms; WIFI-HELD on a 10 ms least 11 of 14 at 10–16 and 22 of 121 at 16–32, none under 10, by 2.2–4.4 ms;
+CELL-LONG 0 of 168, WIFI-LONG 0 of 169. The excess is about a quarter of the least, on either least. The client's QUIC stack, from its source (google/quiche `main` at `211fce416`,
 fetched 2026-12-27; the pin of the trial's Chromium not checked): `quic_ack_decimation_delay, 0.25f, "The fraction of
-a min_rtt when doing ack decimation"`; `quic_max_retransmittable_packets_before_ack, 10, "Once ack decimation starts,
-the receiver sends an immediate ack after this many retransmittable packets"`; and `std::min(local_max_ack_delay_,
+a min_rtt when doing ack decimation, this fraction can be overridden by connection option AKD3."`;
+`quic_max_retransmittable_packets_before_ack, 10, "Once ack decimation starts, the receiver sends an immediate ack
+after this many retransmittable packets. […] Has no effect with unlimited ack decimation or after an ACK_FREQUENCY
+frame is received."`; and `std::min(local_max_ack_delay_,
 rtt_stats.min_rtt() * ack_decimation_delay_)` after the first `kMinReceivedBeforeAckDecimation = 100` packets
-(`quic_received_packet_manager.cc`, `quiche_protocol_flags_list.h`, `quic_constants.h`). **Theory, consistent with the
-rows and not isolated** (no client-side ack log): a read round of fewer packets than the receiver acknowledges at once
-has only delayed acknowledgements, each a quarter of the least late, so §1's pass margin of 1.25 × sits exactly on the
-receiver's own delay and the host's milliseconds tip it over. Of R1D's 16 let-gos, 14 have at least one read of that
-size (at most 1.45 × the least) among their two; K1's 14 all, R2I's 16 all.
+(`quic_received_packet_manager.cc`, `quiche_protocol_flags_list.h`, `quic_constants.h`). **Theory, for the reads
+under 10 packets only, and not isolated** (no client-side ack log): a read round of fewer packets than the receiver
+acknowledges at once has only delayed acknowledgements, each up to a quarter of the least late, so §1's pass margin of
+1.25 × sits on the receiver's own delay and the host's milliseconds tip it over. It fits K1's 22 misses under 10
+packets and R1D's 26, though not R1D's 14 passes at 8–10. **Not explained:** the misses on drains of 10 packets or
+more, R2I's 34, WIFI-HELD's 33, K1's 8 at 10–16 and R1D's 14 at 10–32. One reading would keep the account, rounds
+that sent fewer packets than their drain allowed (application-limited, after R2I's pause say), which the drain line
+does not record: **untested**. By the read's excess, 14 of R1D's 16 let-gos have at least one read at most 1.45 × the
+least among their two, K1's 14 all, R2I's 16 all, WIFI-HELD's 10 all; by its drain's size, that read is on 10 packets
+or more in 7 of R1D's 14 and 4 of K1's 14, and both reads are in all of R2I's and WIFI-HELD's (M).
 
 **Each change against the refuted cells:**
 
 | cell | A (no cap until a read passes) | B (drain from the last round's rate) |
 | --- | --- | --- |
-| NB500 (P2) | **still loses**: share 34.9–42.7 % against `cubic-restart`'s 41.8–55.9 % over six seeds, 10 points or more under it in five seeds of six, more than 10 in three (model); the built rule 30.5–47.6 %. The drain still runs three deep-queue rounds of ~1 s at a few packets, whatever comes before it (theory) | no change: the read rounds are at the 4-packet floor either way (model: identical to the built rule) |
+| NB500 (P2) | **still loses**: share median 35.0 % (28.3–45.2) against `cubic-restart`'s 47.8 % (38.1–63.2) over 24 seeds, the built rule 40.6 % (23.4–47.6) (model; seeds are not paired across rules, the draws diverging once the windows differ). The drain still runs three deep-queue rounds of ~1 s at a few packets, whatever comes before it (theory) | no change: the read rounds are at the 4-packet floor either way (model: identical to the built rule; the model's B sizes only the first drain round from the last round's rate, the read round keeping the filter's top) |
 | R1D (P1) | no change: the first read passed in 14 of 16 visits (M), so the cap starts as built | **still loses**: every let-go's second read is already sized from a round's own rate (§1's reset), at or under the last round's; a larger drain leaves no less queue (theory, a fluid queue), so B removes none of the 16 second misses, and a smaller drain is a sparser round, more ack-delayed reads |
 | K1, R2I | no change: first read passed in 12 and 14 of 16 (M) | no change: the misses are on rounds with no bottleneck queue (K1, p50 0 ms, M), so the drain's size does not move the read; a smaller drain makes it sparser |
 | STEP-RTT (P3, held) | no change: the cap starts at 2 s, the step is at 10 s | no change: after the ×3 step the last round delivered about 2/3 of r̂, the read is still at 3 × the least (theory), let-go as measured |
@@ -325,28 +334,34 @@ plan that is **none**.
 
 **Why no third change saves it (derived from the measured drain lines).** A wider margin: K1's ack-delayed reads sit
 at 1.27–1.30 × the least, NB20's neighbour's queue at 1.27–1.71 × (15.1–40.2 ms on 56.8): no margin passes the first
-and lets go on the second. A denser read round: a drain over the BDP leaves its own queue, and the BDP is under the
-receiver's 10 packets on R1D's slow stretches (3.8 Mbit/s × 27 ms ≈ 9 packets, D) and 24 on NB20 (D). The ack-delay
+and lets go on the second. A denser read round is not shown to help: reads of 16–32 packets miss on R2I (34 of 36) and
+WIFI-HELD (22 of 121) where WIFI-LONG's 164 of that size pass, and over 32 packets R1I's 2 of 2 and CELL-HELD's 4 of
+172 miss (M), so the rows give no size above which a read passes; and a drain over the BDP leaves its own queue (R1D's
+slow stretches 3.8 Mbit/s × 27 ms ≈ 9 packets, NB20 24, D). Nor can the server make the client acknowledge sooner:
+`peer_ack_every` (`server/src/transport/tuning.rs`) works through an ACK_FREQUENCY frame, and "Headless Chromium 141
+does not advertise `min_ack_delay`, so nothing this server sets shortens its ACK delay" (measured,
+[`CLIENTS.md`](../CLIENTS.md); Chromium 148 not checked). The ack-delay
 field corrects only an ACK frame's largest packet, and §1's wrapper reads every acknowledged packet through quinn's
 public trait (not read further: a design of its own, not a rework). And on NB500 the cost is the read itself: two or
 three rounds of a reduced window behind a neighbour's 960 ms queue (theory, the model above).
 
 **The model's scope.** One flow against one Cubic in a fluid tail-drop queue, a drop at overflow landing on a flow
 with its in-flight share, from the same start; no pacing, no acknowledgement delay. It ranks and does not size: for
-the built rule it gives −10 points against `cubic-restart` at the median and a let-go at 1.85 s, the trial −16 and
+the built rule it gives −9 points against `cubic-restart` at the median of six seeds (−7 over 24) and a let-go at 1.85 s, the trial −16 and
 ~4 s (M), so it understates the cost.
 
 **Verdict (theory, with the measured drain lines):** **none.** The candidate stays retired, §1 is not rewritten and no
 prediction is re-derived. The deep-queue question goes to the owner closed: `cubic-restart` with K1's measured cost
 (the jump 1.7 × `bbr`'s on R1D and 1.6 × on R2D, M). What a later design would have to answer first, from these rows:
-a read of "near the least" that a client's quarter-round acknowledgement delay cannot fail, and a share cell that a
+a read of "near the least" that the misses on a line with no queue cannot fail, their source found first, and a share cell that a
 read lasting two deep-queue rounds cannot lose.
 
 *For the owner, in plain words.* Two repairs were proposed for the fix that failed its trial: switch the limit on only
 after the first check says the line is ours, and size the check from the latest speed. Worked through on paper and on
 a simple model, neither saves it. Beside another download the check itself takes two or three seconds on a deep line,
-whenever it runs, and that alone loses the share. And most of the check's false alarms were never about the line's
-speed: the browser deliberately waits a quarter of a round trip before acknowledging a few packets, and the check's
-allowance was exactly a quarter, so a quiet line looked busy. A wider allowance would also miss a real neighbour on a
+whenever it runs, and that alone loses the share. And many of the check's false alarms came on a line with no queue
+at all. Part of them may be the browser's own habit of waiting up to a quarter of a round trip before acknowledging a
+few packets, against a check that allowed exactly a quarter; that is a reading on paper, not proven, and it does not
+cover the alarms on larger rounds, whose cause is not known. A wider allowance would also miss a real neighbour on a
 shallow line. So nothing is changed: the release keeps today's controller and its measured cost on deep mobile queues,
 a jump about 1.6 to 1.7 times BBR's.

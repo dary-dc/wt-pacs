@@ -115,7 +115,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
   (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965. Not run.
 * Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); tools 12-26, run owed.
-* Deep-queue cap [run](../transport/evidence/cubic-queue-cap.md) #1045 retired 12-27, no rework; §7's fix owed.
+* Deep-queue cap [run](../transport/evidence/cubic-queue-cap.md) #1045 retired 12-27, no rework; §7 fixed 12-27.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner
