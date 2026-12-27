@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 19:50 UTC
-heartbeat: 2026-12-27 21:28 UTC
+heartbeat: 2026-12-27 21:58 UTC
 by: Pah8PrjW
 outputs: claude/iphone-named-buffer-link 2e610df49
 
@@ -23,6 +23,7 @@ Protocol page `docs/app/evidence/iphone-named-buffer-link.md` pushed before the 
 
 ## Resume
 
+2026-12-27 21:58 UTC: 23:35 UTC: counted run 52171714477 still in its visits; next: read with named_link_table.py, commit rows, results, docs, PR
 2026-12-27 21:28 UTC: 22:55 UTC: counted run 52171714477 at 2e610df49 going; next: read with named_link_table.py, commit rows, results, docs, PR
 2026-12-27 21:08 UTC: 22:35 UTC: setup 52167115713: every arm answered, buffer exact 56/56 but its whole-ring string costs 1.4 ms a notice; amended (buffer-slots arm) at 2e610df49; counted run going; next: wait (HOST n/a, gh api runs), read with lab/viewer-shell/ios/named_link_table.py, results
 2026-12-27 20:57 UTC: 21:55 UTC: setup run 52164673714 iOS 27.2: ws exact 56/56, buffer and scheme failed on the missing app-session.js (fixed); setup run 52167115713 going; next: read it, push the reader without [setup] for the counted run
