@@ -31,7 +31,7 @@ rm -rf "$app" && mkdir -p "$app/site/series" "$app/site/wt"
   echo client/transport/ts/dist/ws-session.js; } | tar -C "$ROOT" -cf - -T - | tar -C "$app/site" -xf -
 cp "$METADATA" "$app/site/series/metadata"
 printf '{"wt_url": "https://127.0.0.1:%s/", "cert_sha256": "%s"}\n' "$SERVER_PORT" "$hash" > "$app/site/wt/dev-transport.json"
-cp "$ROOT/lab/viewer-shell/drive.js" "$app/"
+cp "$ROOT/lab/viewer-shell/drive.js" "$HERE/heights.js" "$app/"
 python3 -I - "$app/Info.plist" "$BUNDLE" <<'PY'
 import plistlib, sys
 path, bundle = sys.argv[1:]

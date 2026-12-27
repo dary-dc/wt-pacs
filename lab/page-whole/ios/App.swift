@@ -74,6 +74,7 @@ final class Viewer {
     transport["client"] = "ws"
     transport["ws_url"] = "ws://127.0.0.1:\(port)/?key=\(key)"
     let config = WKWebViewConfiguration()
+    (delegate as? Lab)?.prepare(config)
     config.setURLSchemeHandler(AppScheme(transport: try! JSONSerialization.data(withJSONObject: transport)), forURLScheme: "viewer")
     let view = WKWebView(frame: window.bounds, configuration: config)
     view.navigationDelegate = delegate
