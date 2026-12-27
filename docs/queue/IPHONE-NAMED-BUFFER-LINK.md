@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 19:50 UTC
-heartbeat: 2026-12-27 19:50 UTC
+heartbeat: 2026-12-27 19:58 UTC
 by: Pah8PrjW
-outputs: (none yet)
+outputs: claude/iphone-named-buffer-link 49839e3b8
 
 ## Plan
 
@@ -23,6 +23,7 @@ Protocol page `docs/app/evidence/iphone-named-buffer-link.md` pushed before the 
 
 ## Resume
 
+2026-12-27 19:58 UTC: 20:35 UTC: built at 49839e3b8 on claude/iphone-named-buffer-link (NamedLink.swift, named-link.js, named-link.sh, workflow, protocol page); setup run going; next: read run, fix, counted run, results
 2026-12-27 19:50 UTC: claimed. Next: the brief.
 
 ## Result
