@@ -278,6 +278,28 @@ fix 12 of 12 at 1179×2277 with `innerHeight` 852; shell parent 12 of 12 at 1179
 not at 2277. *Refuted:* any fix visit not at 2277 or stopped by an error. Run 52068137771, started by the fix's own
 commit before this section, was cancelled and is not counted.
 
+### The page's fix without the loop error: results (measured, run 52070117254 at `136a80a61`, the protocol at `366c0838e`, 2026-12-27)
+
+Raw rows: [`lab/page-whole/rows/ios-heights-loop-fix-52070117254`](../../../lab/page-whole/rows/ios-heights-loop-fix-52070117254).
+The same simulator, Xcode 16.4 and series; 56 of 56 exact and no error in each of the 36 visits.
+
+| arm | read-backs | `innerHeight` |
+| --- | --- | --- |
+| fix | **1179×2277 in 12 of 12** | 852 pt |
+| page parent | 1179×2277 in 8, **1179×2556 in 4** (rounds 2, 3, 4, 12) | 852 pt |
+| shell parent | 1179×1998 in 12 of 12 | 759 pt |
+
+Every prediction held. In the fix's arm the canvas's observer followed the late insets in 5 visits (852 then 759 pt);
+in the other 7 the view started at 759 and the observer's first call sent that size again (also at `83f93b4a3`: one
+repaint with nothing new, kept). The page check in headless Chromium, the fix and `83f93b4a3` interleaved over 2 rounds
+on the 12 steps of `client/viewer/run_check.sh` this container runs (the ts client; the wasm client's 2 need wasm-pack,
+absent): fix 24 of 24 pass; `83f93b4a3` fails 14 of 24, on `uncaught: ResizeObserver loop completed with undelivered
+notifications.` in 7 steps each round (`--leave` and the four other scripts pass)
+([`page-check-loop-error.rows`](../../../lab/page-whole/rows/page-check-loop-error.rows)). A CSS-only change of the
+canvas's room 300 ms after the view's start (`late.mjs`, 390×760 CSS px): the fix's last size sent is the canvas's box,
+390×613, 3 of 3; `viewer.js` at `956fa267d` stays at 390×706, 3 of 3 (both read their 3 frames back before the change).
+Behaviour only.
+
 ## Verdict, with its scope
 
 **One Rust library serves both systems: yes**, as built, with one line of `cfg` and a C entry like Android's JNI. **Swift
@@ -289,7 +311,7 @@ on the monitor's first path. Scope: one iOS 26.2 simulator on one runner, the la
 **Two heights: both causes ours, both fixed** (2026-12-27). The shell's web view took the safe area out of the page's
 viewport as well as the page's CSS (the web view now leaves it to the page, one line); the page sized its view from a
 window `resize` it listened for only after connecting (the canvas's own box now decides, in place of that listener and
-`makeRoom`'s call). Together: 12 of 12 visits at the screen less the insets once. Scope: one iOS 18.6 simulator, an
+`makeRoom`'s call; the bar's height is written in the next frame, so the viewer's page check passes in Chromium). Together: 12 of 12 visits at the screen less the insets once. Scope: one iOS 18.6 simulator, an
 iPhone 16, the `fill` visit, behaviour only; the React Native shell's web view was not changed here.
 
 ## Fixtures and limits
@@ -309,5 +331,7 @@ into a connection that had died while it was away, then retry; Android's fix, in
 connection the moment it dies, so the first request goes once, on a new connection (3 of 3, with nothing of iOS
 changed). That first image still waits for the new connection, about half a second on the simulator. The picture's height also
 changed from one open to the next: the app took the screen's notch and home bar away twice, and the page sometimes
-missed being told about them; both are fixed, and every open now has the same height. What only a real iPhone
+missed being told about them; both are fixed, and every open now has the same height. The page's first fix tripped our own browser check (a warning that a layout
+change came too late in a frame, which the check stops on); the bar's height is now set one frame later, the check
+passes, and the iPhone run again gave every open the same height. What only a real iPhone
 can show: a change of Wi-Fi to mobile, how the phone freezes the app, memory, and real times.
