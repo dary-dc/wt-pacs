@@ -250,6 +250,27 @@ reference's own formula from `gl_FragCoord`, so 1:1 is exact on any GPU, with it
 three probe visits (before the geometry was added) agree with the rest. Raw rows: `lab/page-whole/rows/paint-52053596982/`,
 `lab/page-whole/rows/paint-52056130390/`.
 
+## The place pass's fix (pre-registered 2026-12-27, before its counted run)
+
+*Decides* whether the viewer's paint equals its reference at 1:1 on a GPU whose filter coordinate is coarse, once the
+place pass reads its four texels with `texelFetch` and weighs them by `reference.js`'s formula from `gl_FragCoord`
+(`client/paint/paint-worker.js`, branch `claude/android-paint-place`) in place of the GPU's `LINEAR` filter.
+*Outcomes.* Every fill read-back of the fix at `worst` 0 and the parent's still at 1: the fix is the cause's fix, its PR
+goes to review. A fix read-back at `worst` > 0: the fix is not enough on this GPU; the differing pixels name what is
+left. The parent's read-backs at 0 as well: the run cannot show the fix, and says so.
+
+*Protocol.* Workflow `android-paint-level`, its trigger extended to the new branch: 21 visits of the plain shell in one
+order seeded before the run (`random.Random(20261228)`): 12 `fill` on the fix, 6 `fill` on the parent's
+`paint-worker.js` (`250603db18`, swapped in for that visit only), 3 `paint` (the probe, with a `FETCH` arm: the
+viewer's own place shader at the probe's four geometries). Same emulator, image and runner as above.
+
+*Predictions (theory).* The fix's 12 fills `worst` 0; the parent's 6 at 1 as before; the probe's `FETCH` rows 0 wrong at
+all four geometries, `LINEAR` still 172 254 wrong at the fill's geometry (the GPU's filter is unchanged, only no longer
+used); the paint module on the demo-sized frame `worst` 0. *Refuted by* any fix fill or `FETCH` row off by one or more.
+Local checks before the run (*measured*, this container's headless Chromium, SwiftShader over Vulkan): `check.mjs`
+every exact cell 0 at DPR 1 and 2, every fractional cell at most 1 (was up to 5); the mutant dropping the weights'
+half-texel offset caught by 69 exact cells; the probe's `FETCH` rows 0 wrong, and under that mutant every pixel wrong.
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**
