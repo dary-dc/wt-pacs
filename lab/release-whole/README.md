@@ -1,0 +1,17 @@
+# release-whole: three commits' viewers, run as a reader meets them
+
+The protocol: `docs/queue/RELEASE-NEXT-WHOLE/protocol.md` on `claude/work-ledger`. Nothing here is a result.
+
+| file | what |
+| --- | --- |
+| `fixture.py OUT OJPH_COMPRESS PACK_SERIES` | the synthetic series: 64 frames of 1024×1024 at 12 bits, lossless HTJ2K, digests, `sizes.json` |
+| `run.mjs` | the visits: each arm's page and server behind `lab/scripts/link_impair.py`, one JSON row a visit |
+| `rows/` | the rows, one file a link |
+
+```bash
+for a in v0:2c2fc1849 g13:f85ee6319 next:edf816bd5; do git worktree add --detach /tmp/rnw/${a%%:*} ${a#*:}; done
+# in each tree: the TS client (--product), fetch_openjph.sh, fetch_xxh3.sh, cargo build --release -p series-server -p pack-series
+python3 lab/release-whole/fixture.py /tmp/rnw/series OJPH_COMPRESS /tmp/rnw/target-next/release/pack-series
+NODE_PATH=$(npm root -g) node lab/release-whole/run.mjs --arms v0=/tmp/rnw/v0:/tmp/rnw/target-v0,g13=/tmp/rnw/g13:/tmp/rnw/target-g13,next=/tmp/rnw/next:/tmp/rnw/target-next \
+  --series /tmp/rnw/series --link cellular --rounds 5 --out lab/release-whole/rows/cellular.jsonl
+```
