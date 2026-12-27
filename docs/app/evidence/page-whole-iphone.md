@@ -211,6 +211,15 @@ shell or page and its parent (the fix removed, its mutant) interleaved in an ord
 it holds if the fix's 12 are all at one height, 2277, and the parent shows the other in any visit. Behaviour on one
 simulator; no time is quoted.
 
+*The fixes' run (pre-registered 2026-12-27, after the cause's run below and before its own).* Three arms, each
+visit a fresh build and simulator, 12 rounds, the arms in an order seeded per round (`20261228 + round`): **fix**
+(both fixes); **page parent** (the shell's fix, the page as at `956fa267d`: its mutant); **shell parent** (the page's
+fix, the web view's adjustment left `.automatic`: its mutant). *Predicted (theory):* fix 12 of 12 at 1179×2277 with
+`innerHeight` 852; shell parent 12 of 12 at 1179×1998 (the insets taken twice, now always re-sized); page parent at
+least one visit not at 2277, if the insets still come late under `.never` (the cause's run: late in 12 of 12, missed
+in 2). *Refuted:* any fix visit not at 2277; a mutant arm equal to the fix in all 12, which would say that fix is not
+what decides it.
+
 ## Verdict, with its scope
 
 **One Rust library serves both systems: yes**, as built, with one line of `cfg` and a C entry like Android's JNI. **Swift
