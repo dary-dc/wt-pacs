@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 22:56 UTC
-heartbeat: 2026-12-27 23:47 UTC
+heartbeat: 2026-12-27 23:50 UTC
 by: zmsXQ7zz
-outputs: claude/iphone-named-buffer-link 988135f58 (PR 1080); claude/iphone-named-buffer-link-fix-run 44e2554f6 (run 52184899878)
+outputs: claude/iphone-named-buffer-link 3081a97d0 (PR 1080); claude/iphone-named-buffer-link-fix-run 44e2554f6 (run 52184899878)
 
 ## Plan
 
@@ -18,6 +18,7 @@ artifact. Checked: figures recomputed from rows.jsonl; the review's rows beside 
 
 ## Resume
 
+2026-12-27 23:50 UTC: results pushed at 3081a97d0; cause row appended; next: done
 2026-12-27 23:47 UTC: rows of 52184899878 and 52184825008 pushed; buffer-slots <= scheme in 1 of 6 counted rounds (second row of the decision); auto took buffer-slots 8 of 8, mutant 1.39 ms a notice. Next: results, verdict, plain words, page-kept-whole and README lines, cause row for the scheme's stalls, line doc
 2026-12-27 23:31 UTC: still waiting on run 52184899878 (visits in progress); then rows, table, results, verdict
 2026-12-27 23:11 UTC: waiting on run 52184899878 (claude/iphone-named-buffer-link-fix-run 44e2554f6); local gate stopped at its prerequisite (no wasm-pack in the container, not installed); next as the line below
