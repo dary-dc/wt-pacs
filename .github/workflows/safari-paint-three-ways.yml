@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [macos-26, macos-15]
+        image: ${{ fromJSON(contains(github.event.head_commit.message, '[diagnose]') && '["macos-15"]' || '["macos-26", "macos-15"]') }}
     runs-on: ${{ matrix.image }}
     timeout-minutes: 300
     steps:
@@ -55,7 +55,7 @@ jobs:
       - name: The rounds; a commit marked [diagnose] runs lab/safari-draws/diagnose-arms.txt's arms alone, twice
         run: |
           if [[ "$MESSAGE" == *"[diagnose]"* ]]; then
-            DRIVER=ways.py ARMS="$(cat lab/safari-draws/diagnose-arms.txt)" lab/safari-draws/run.sh . --rounds 2 --seed 1228
+            RUST_LOG=series_server::transport::link=debug DRIVER=ways.py ARMS="$(cat lab/safari-draws/diagnose-arms.txt)" lab/safari-draws/run.sh . --rounds 2 --seed 1228
           else
             DRIVER=ways.py lab/safari-draws/run.sh . --rounds 3 --seed 1227
           fi

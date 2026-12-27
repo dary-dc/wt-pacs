@@ -1,1 +1,1 @@
-safari-wt-post,chrome-wt-post,safari-wt-check-page-bitmap,safari-wt-check-worker-bitmap,safari-wt-steps-page-bitmap
+safari-wt-steps-worker-bitmap,safari-wt-steps10-worker-bitmap

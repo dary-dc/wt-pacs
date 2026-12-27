@@ -78,17 +78,18 @@ def open_on_demand(tab, base, way):
     return False
 
 
-def steps_part(tab, base, way):
-    """Seven steps 500 ms apart; each step's wait, until a frame at or past it shows."""
+def steps_part(tab, base, way, steps=STEPS):
+    """`steps` steps 500 ms apart; each step's wait, until a frame at or past it shows; the driver's stamps and the page's log kept."""
     if not open_on_demand(tab, base, way):
         return {"fails": [f"frame 1 not shown in {FIRST_S} s"], "page": tab.run(PAGE)}
-    sent = []
-    for _ in range(STEPS):
+    sent, back = [], []
+    for _ in range(steps):
         sent.append(int(time.time() * 1000))
         tab.run(KEY, "ArrowRight")
+        back.append(int(time.time() * 1000))
         time.sleep(STEP_MS / 1000)
     deadline = time.monotonic() + WATCH_S
-    while time.monotonic() < deadline and not any(shown(e) == STEPS + 1 for e in tab.run("return globalThis.__ways.log")):
+    while time.monotonic() < deadline and not any(shown(e) == steps + 1 for e in tab.run("return globalThis.__ways.log")):
         time.sleep(0.2)
     log = tab.run("return globalThis.__ways.log")
     waits = []
@@ -97,8 +98,8 @@ def steps_part(tab, base, way):
         waits.append(None if seen is None else seen - at)
     lost = any("context was lost" in (e["status"] or "") for e in log)
     long = [w for w in waits if w is None or w > LONG_WAIT_S * 1000]
-    fails = ([f"{len(long)} of {STEPS} steps waited over {LONG_WAIT_S} s or never showed"] if long else []) + (["context was lost"] if lost else [])
-    return {"fails": fails, "waitsMs": waits, "lost": lost, "status": log[-1]["status"]}
+    fails = ([f"{len(long)} of {steps} steps waited over {LONG_WAIT_S} s or never showed"] if long else []) + (["context was lost"] if lost else [])
+    return {"fails": fails, "waitsMs": waits, "lost": lost, "status": log[-1]["status"], "sent": sent, "back": back, "log": log}
 
 
 def cost_part(tab, base, way):
@@ -216,6 +217,8 @@ def main():
                             row.update(post_part(tab))
                         elif part == "steps":
                             row.update(steps_part(tab, PAGES[page], way))
+                        elif part == "steps10":
+                            row.update(steps_part(tab, PAGES[page], way, 10))
                         elif part == "cost":
                             row.update(cost_part(tab, PAGES[page], way))
                         else:
