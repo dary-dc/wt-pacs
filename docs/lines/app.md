@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (the routes' pages joined on `claude/app-routes-joined`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27. **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -23,6 +23,9 @@ their minors. Its review's fixes landed 12-26.
 D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `engine-without-web-view.md` and
 `rewrite-with-chosen-quic.md` corrected in place. Left out, named: PRs 1015 and 1023 (the client's Safari pages, on
 `claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`). Then PRs 1014, 1018 and 1013 merged.
+
+* **The page's process ends** (12-27): [`route-a-process-gone.md`](../app/evidence/route-a-process-gone.md): both recover;
+  owed: the ring freed.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
   React Native around our page and with no web view, Capacitor, how an app is stacked, which toolkits run the page. Owed
@@ -78,8 +81,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   the loopback link; an iPhone for the socket reclaim.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
-  `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
- ; its fix's review owed.
+  `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place; its fix's review owed.
 * **Every way to share or pass a frame, against the page's own transports** (2026-12-25):
   [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
   WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one

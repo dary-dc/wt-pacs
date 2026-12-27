@@ -1,6 +1,7 @@
 // The product's viewer page in a WKWebView, served from the app's own scheme: docs/native/evidence/viewer-in-app-shell.md.
 // Launched with `--page <path?query> --visit check|return|channels|cost|load|https|wt` (Channels.swift; cost: docs/app/evidence/link-total-cost.md;
-// load and https: docs/app/evidence/leanest-link-on-the-iphone.md), or `--url` for a page not on the scheme; writes Documents/<visit>.json.
+// load and https: docs/app/evidence/leanest-link-on-the-iphone.md; gone, the page's process ending, `--recover none` the
+// handler removed: docs/app/evidence/route-a-process-gone.md), or `--url` for a page not on the scheme; writes Documents/<visit>.json.
 import Security
 import UIKit
 import WebKit
@@ -150,6 +151,9 @@ final class Shell: NSObject, WKNavigationDelegate {
   var native: [String: Any] = ["events": [String]()]
   var before: Any?
   var asking = false
+  var lives = 0
+  /// Set while a page asks back the slice the last one showed, so `track` does not store the new page's first.
+  var restoring = false
 
   func note(_ event: String) {
     var events = native["events"] as! [String]
@@ -168,10 +172,18 @@ final class Shell: NSObject, WKNavigationDelegate {
     let page = launchArgument("url") ?? "viewer://app" + (launchArgument("page") ?? "/client/viewer/index.html")
     native["url"] = page
     native["visit"] = visit
+    restoring = stored() != nil
     note("load")
     webView.load(URLRequest(url: URL(string: page)!))
+    if visit == "gone" { track() }
     let center = NotificationCenter.default
     center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in self.note("background") }
+    center.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { _ in self.note("memory warning") }
+    // The gone visit's low-memory signal: UIKit's own memory warning, sent when `notifyutil` posts this name (lab only, private).
+    CFNotificationCenterAddObserver(
+      CFNotificationCenterGetDarwinNotifyCenter(), nil,
+      { _, _, _, _, _ in DispatchQueue.main.async { _ = UIApplication.shared.perform(Selector(("_performMemoryWarning"))) } },
+      "net.wtpacs.viewershell.memory-warning" as CFString, nil, .deliverImmediately)
     center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
       self.note("active")
       if self.before != nil && !self.asking { self.asking = true; self.after() }
@@ -185,6 +197,7 @@ final class Shell: NSObject, WKNavigationDelegate {
     case "check": poll()
     case "cost": pollCost()
     case "load": load()
+    case "gone": gone()
     case "https", "wt": Channels.whenSet(webView, "__" + visit) { page in write(self.visit, ["page": page, "probes": Shell.probes, "native": self.native]) }
     default: if before == nil { drive() }
     }
@@ -263,7 +276,44 @@ final class Shell: NSObject, WKNavigationDelegate {
     }
   }
 
-  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { note("content process terminated") }
+  func stored() -> Int? {
+    let data = try? Data(contentsOf: documents.appendingPathComponent("slice.json"))
+    return (data.flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String: Any])?["kept"] as? Int
+  }
+
+  /// Each second, Documents/slice.json: what the page shows (null: it did not answer), and `kept`, the last slice it
+  /// painted, which a page started after a death asks back.
+  func track() {
+    webView.evaluateJavaScript("document.getElementById('number')?.textContent ?? null") { value, _ in
+      let shown = value as? String
+      let painted = shown.flatMap { s in s.wholeMatch(of: #/(\d+) \/ \d+/#).flatMap { Int($0.1) } }
+      let kept = self.restoring ? self.stored() : painted ?? self.stored()
+      write("slice", ["at": Int(Date().timeIntervalSince1970 * 1000), "shown": shown as Any? ?? NSNull(), "kept": kept as Any? ?? NSNull(),
+                      "life": self.lives, "events": self.native["events"]!])
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.track() }
+  }
+
+  func gone() {
+    let source = try! String(contentsOf: Bundle.main.url(forResource: "drive", withExtension: "js")!, encoding: .utf8)
+    let life = lives
+    let k = stored()
+    let call = k.map { "shellDrive.back(\($0))" } ?? "shellDrive.gone()"
+    webView.callAsyncJavaScript(source + "\nreturn JSON.stringify(await \(call))", arguments: [:], in: nil, in: .page) { result in
+      let page = (try? result.get()).map(parsed) ?? ["error": String(describing: result)]
+      self.restoring = false
+      write(k == nil ? "first" : "recovered", ["page": page, "life": life, "asked": k as Any? ?? NSNull(), "native": self.native])
+    }
+  }
+
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    note("content process terminated, \(Carrier.sessions.count) scheme sessions open")
+    if launchArgument("recover") == "none" { return }
+    lives += 1
+    restoring = stored() != nil
+    // The view itself survives (unlike Android's); reloading starts a new content process.
+    if webView.url != nil { webView.reload() } else { webView.load(URLRequest(url: URL(string: native["url"] as! String)!)) }
+  }
 
   func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
     note("navigation failed: \(error)")

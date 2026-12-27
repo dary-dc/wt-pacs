@@ -49,6 +49,19 @@
     async ask(k) {
       return { asked: await step("ask", () => slider(k - 1), k), status: status() };
     },
+    /** The gone visit's first page: the first frame, then a third of the way in, the fill still running. */
+    async gone() {
+      const ms = await until(() => painted(1), 120000);
+      const n = total();
+      if (ms === null) return { first: { painted: false, number: number() }, status: status() };
+      return { n, first: { painted: true, ms }, asked: await step("ask", () => slider(Math.floor(n / 3) - 1), Math.floor(n / 3)), status: status() };
+    },
+    /** A page started after the last one's death: slice `k` asked back once the page has its series. */
+    async back(k) {
+      const readyMs = await until(() => total() > 0, 120000);
+      if (readyMs === null) return { ready: false, number: number(), status: status() };
+      return { readyMs, asked: await step("back", () => slider(k - 1), k), status: status() };
+    },
     async after() {
       const n = total();
       const k = Math.floor(n / 2);
