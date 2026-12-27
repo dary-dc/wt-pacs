@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 05:59 UTC
-heartbeat: 2026-12-27 05:59 UTC
+heartbeat: 2026-12-27 06:02 UTC
 by: JTQxX6tP
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Checks, each ruling a blocker in or out: (1) both protocols (fe9b87de3, bca89c38
 
 ## Resume
 
+2026-12-27 06:02 UTC: 06:20 UTC: protocols pushed before both runs (ancestors of the runs' heads); both artifacts re-downloaded, identical to the committed rows; every table number recomputed but one ('100 to 400 ms after load' does not recompute: 63-702 ms after DOMContentLoaded); viewer.js at 956fa267d: listener after await connectView() confirmed. Next: gate on the branch, a local mutant of the ResizeObserver line, findings
 2026-12-27 05:59 UTC: claimed. Next: the brief.
 
 ## Result
