@@ -19,7 +19,7 @@ the row labels (K-a … N-ru) are *RC* §1's.*
 1. **"The link" and "the web engine" are two costs; our pages separate them in time, not in memory or processor.** On
    one S23 the slowest link added at most 13.8 ms to a paced frame against a network of 53–65 ms, and no
    link bound a 34 MB fill (*measured*, *LL* §6). On one emulator, whose link was the app's OkHttp WebSocket to a relay
-   on the runner (*RR* §Defects D2), not the S23's port or scheme, the page kept cost 1.98 × Compose's memory at peak and
+   on the runner (*RR* §Defects D2), not the S23's port or scheme, the page kept cost 1.98 × Compose's memory at peak (1.90 × recomputed 2026-12-25 with other apps' processes out, [`client-cost-emulated.md`](client-cost-emulated.md) §Recomputed) and
    1.71 × its processor (*RR* §2; the page's cost with no QUIC client in the app, not route A's, *corrected 2026-12-26*; route A's on one S23, 1.33 × and 1.83 ×, *since 2026-12-27*, [`../README.md`](../README.md) §Results), and *RR* does not split the link from the engine inside those wholes: of the fill's
    transient, ≥ ~57 MiB is "**not known by part**", the link's chunks among its candidates (≤ 64.7), beside the ring's
    ≤ 9.6, so up to about 74 MiB of the peak could be the link's (*derived*, *RR* §1); of the ~323-tick gap, the ~238

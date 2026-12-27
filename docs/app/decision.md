@@ -268,7 +268,7 @@ The ways, their links and their trials: *WA* §5, [`routes-compared.md`](evidenc
 
 * **The page's cost in memory and processor** (*measured*, **unreviewed**, `claude/app-client-cost`, run 51510052099,
   one Android 16 emulator, software paint, one 56-frame series): the page kept ÷ Compose 1.98 × peak memory, 1.56 ×
-  after, 1.73 × processor; Chrome ÷ the page kept 1.01–1.05 ×. *Corrected 2026-12-26*: that arm held no QUIC client (a relay
+  after (1.90 × and 1.49 × recomputed 2026-12-25 with other apps' processes out, [`client-cost-emulated.md`](evidence/client-cost-emulated.md) §Recomputed), 1.73 × processor; Chrome ÷ the page kept 1.01–1.05 ×. *Corrected 2026-12-26*: that arm held no QUIC client (a relay
   on the runner did its QUIC, `client-cost-emulated.md` §The arms), so these are the page's cost, not this column's;
   with our QUIC in the app they would be at or above them (*theory*). *Since 2026-12-27*, with it in the app on one S23: 1.33 × Compose's peak memory and 1.83 × its processor, Chrome's 1.11 × and 0.95 × the app's at the fill's end (*measured*, one S23, WebView 159, [`README.md`](README.md) §Results, A's cost on an Android phone). On an iPhone **nothing is measured**; what is known is
   against it: iOS reports the app's own memory limit, not the web content process's, which Apple does not document

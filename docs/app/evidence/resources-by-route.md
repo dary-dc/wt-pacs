@@ -163,7 +163,10 @@ These are K's, the page with a Kotlin WebSocket and its QUIC on the runner (D2),
 in the app: that adds the second row of the table below (*corrected 2026-12-26*). *Since 2026-12-27*, the page kept
 over our transport on one S23: 1.33 × Compose at peak, 1.83 × its processor ([`../README.md`](../README.md) §Results).
 
-**1.98 × at peak** = (frames 217.7 + K's non-frame 410.2) ÷ (frames 217.7 + C's non-frame 100.2). K's 410.2 is the
+The by-parts arithmetic below is the raw reading; recomputed 2026-12-25 with other apps' processes out the ratios are 1.90 × at peak and 1.49 × after
+([`client-cost-emulated.md`](client-cost-emulated.md) §Recomputed).
+
+**1.98 × at peak** (raw) = (frames 217.7 + K's non-frame 410.2) ÷ (frames 217.7 + C's non-frame 100.2). K's 410.2 is the
 median of the sums less the frames; the medians per process, the renderer's 271.3, the provider's 23.8 and the app's
 110.3, sum to 405.4. Of the renderer's 271.3, 131.6 is the fill's transient (the cache's ≤ 64.7, the ring's ≤ 9.6,
 ≥ ~57 not known by part), ≤ 48 is heaps, ~13 is workers and ≥ ~79 is the engine at rest (§1). **1.56 × after** is the

@@ -137,7 +137,7 @@ neither is the server's alone (there). Memory and bytes are the main grid's medi
 
 **The phone's cost** is measured for one way on one phone: K-a, the page kept over our QUIC in the app with the loopback link, on one S23, 1.33 × Compose's peak memory and 1.83 × its processor, about Chrome's (*measured*, 2026-12-27, [`../README.md`](../README.md) §Results; *corrected 2026-12-27*: it read "is **not measured** for any way on a phone"). On one emulator (2026-12-24, *measured*, ratios only,
 [`client-cost-emulated.md`](client-cost-emulated.md)) the page kept took 1.98 × Compose's memory at peak, 1.56 × after
-the visit and 1.73 × its processor, its web view's renderer most of it, and Chrome as much as the page kept (*corrected
+the visit (1.90 × and 1.49 × recomputed 2026-12-25 with other apps' processes out, there §Recomputed) and 1.73 × its processor, its web view's renderer most of it, and Chrome as much as the page kept (*corrected
 2026-12-26*: its QUIC ran in a relay on the runner, not in the app, so these are the page's ratios, not K-a's;
 `client-cost-emulated.md` §The arms). What is known bounds it from the side: on one S23 no link between page and app bound a
 fill, the scheme 10.98 ms a paced frame against 53–65 ms on the network (*measured*, `local-link-cost.md` §6, cited by
