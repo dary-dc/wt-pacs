@@ -657,10 +657,11 @@ const anythingOwed = () => wanted.size > 0 || owedAsks().length > 0;
 
 const reaskOwed = () => { for (const i of owedAsks()) ask(i, session); };
 
-function retire() {
+function overtake() {
+  networkMoved = false;
   epoch += 1;
   asksInFlight = 0;
-  session.close();
+  dialling = null;
   endEpoch(OVERTAKEN);
   epochOver = new Promise((r) => { endEpoch = r; });
 }
@@ -678,6 +679,7 @@ function networkChanged() {
   if (type !== linkType) networkMoved = true;
   linkType = type;
   if (moved || type === undefined) networkArrived();
+  if (moved && resuming && !session) overtake();
   if (moved) lost(true, { idle: true });
   watch();
 }
@@ -694,10 +696,9 @@ let redialledAt = -Infinity;
 /** A new session, then exactly what the records still owe (nothing that arrived is asked twice), dialled for until it comes: docs/ARCHITECTURE.md §Re-dial and re-issue. `idle` dials `tries` times even when nothing is owed. */
 async function resume(idle) {
   clearTimeout(stall);
-  retire();
+  session.close();
   session = null;
-  networkMoved = false;
-  dialling = null;
+  overtake();
   for (let n = 0; ; n++) {
     // Re-dials start `redialMs` apart until a frame arrives, a session that opens and dies before one included. docs/transport/evidence/redial-after-a-drop.md §4
     const wait = deadlines.redialMs - (performance.now() - redialledAt);
@@ -1024,7 +1025,7 @@ async function connect() {
 }
 
 const OVERTAKEN = Symbol("overtaken");
-/** Resolves to `OVERTAKEN` when `retire` ends this epoch. */
+/** Resolves to `OVERTAKEN` when `overtake` ends this epoch. */
 let endEpoch = () => {};
 let epochOver = new Promise((r) => { endEpoch = r; });
 
