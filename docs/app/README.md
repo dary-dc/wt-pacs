@@ -143,7 +143,9 @@ WebTransport and the private files are replaced natively in each, so each is a C
 a web view (*read*, not run, [`which-toolkits-run-our-page.md`](evidence/which-toolkits-run-our-page.md)). WebF, its own
 HTML and CSS on Flutter, runs our screens' HTML and part of their CSS, none of P2 to P5, and a Flutter texture can sit
 in its DOM: route B's form with a second engine, below route B in the web view, GPL-3.0 unless bought (*read* in its
-0.24.27 source, not run, [`webf-runs-the-page.md`](evidence/webf-runs-the-page.md)); its trial is queued.
+0.24.27 source, [`webf-runs-the-page.md`](evidence/webf-runs-the-page.md)); its trial (an emulator and a simulator,
+behaviour) saw the viewer stop at `new Worker` as read, the page fail to open from the app's files, and a finger reach
+script only inside WebF's own element (§6).
 
 ### Ruled out, each by its source
 

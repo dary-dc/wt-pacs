@@ -1,6 +1,6 @@
 # Which of our page's asks does WebF run, read in its source?
 
-*2026-12-26, read and not run.* **WebF** is a web engine of its own built on Flutter: HTML, CSS and the DOM laid out and
+*2026-12-26, read; its trial run 2026-12-27, §6.* **WebF** is a web engine of its own built on Flutter: HTML, CSS and the DOM laid out and
 painted by Flutter, script in QuickJS, no web view. [`which-toolkits-run-our-page.md`](which-toolkits-run-our-page.md)
 (§3.1, §6) found it the one toolkit that runs DOM and CSS itself on both phones, its pages silent on Workers, WebGL and
 WebAssembly. **The decision:** which of that page's asks P1 to P10 WebF runs, Android and iPhone apart, read in its
@@ -9,8 +9,8 @@ texture sits in its DOM** (route B's form, our Rust painter under WebF's screens
 view); **runs the screens only** (no Worker, no texture: ranked below route B in the web view); **its licence forbids
 our use** (dropped). *Refuted* by its source showing a `Worker`, WebGL2 or `WebAssembly`.
 
-Labels: **read** (a source line or a licence, quoted), **derived** (from what is read), **theory**. Nothing here is
-**measured** and nothing ran.
+Labels: **read** (a source line or a licence, quoted), **derived** (from what is read), **theory**, **measured** (§6
+only, behaviour on an emulator and a simulator).
 
 ## The answer
 
@@ -18,8 +18,8 @@ Labels: **read** (a source line or a licence, quoted), **derived** (from what is
   `OffscreenCanvas`, no WebGL, no `WebAssembly`, no `VideoDecoder`, no `WebTransport`, no origin private files, no
   IndexedDB, no `crypto`, no `sendBeacon` and no Fullscreen API, on Android and on the iPhone alike. So P2 to P5, most of
   P7 and P8, and P10 do not run; our decoders, our painter and our transport would all be native.
-* **Even the screens do not run unchanged.** WebF's Flutter side dispatches touch events, not pointer events, and has
-  no `setPointerCapture`; it has no `<input type="range">`; `env(safe-area-inset-*)` and `@starting-style` are parsed
+* **Even the screens do not run unchanged.** WebF's Flutter side dispatches touch events, not pointer events, and only
+  inside its own `<webf-toucharea>` element (*measured 2026-12-27*, §6), and has no `setPointerCapture`; it has no `<input type="range">`; `env(safe-area-inset-*)` and `@starting-style` are parsed
   but not applied (*read*, §2); `URL.canParse`, `replaceChildren` and `insertCell` are absent. The viewer's entry
   module throws a `ReferenceError` at `viewer.js:59`, `View.boot()`, whose `new Worker` (`view/view.js:25`) finds no
   `Worker`, whatever the link (*derived*): with no `WebTransport`, `head.js:36-38` sets `dialling` false, so the page
@@ -155,6 +155,71 @@ Android emulator and the iOS simulator. Each prediction (*derived*, §2) and wha
 | a WebSocket's binary message | not predicted (not read): logged as it arrives | — |
 | a Flutter `Texture` in a custom element | shows under the page's other elements | it cannot be placed |
 
+## 6. Results: the trial, 2026-12-27
+
+*Measured, behaviour only; no time is quoted.* Protocol: §5's table, written 2026-12-26 before any run. Run by the
+trial's worker session with [`lab/shells/webf-page`](../../../lab/shells/webf-page) and
+[`.github/workflows/webf-page.yml`](../../../.github/workflows/webf-page.yml).
+
+**Fixtures and limits.** WebF 0.24.27 (the archive §1 read, the same sha256), Flutter 3.41.9 (the newest 3.41, the
+last line WebF's changelog names), debug builds (JIT: a simulator runs no other). Android: emulator, API 36
+`google_apis` x86_64, Pixel 6 profile (411×914 logical, 2.625 px per point, top inset 48.8), on GitHub's
+`ubuntu-24.04`. iPhone: iOS 18.6 simulator, iPhone 16 (393×852, 3.0, top inset 59), Xcode 16.4, on `macos-15`. Each
+run opens eight pages once per phone: the probe (`probe/probe.html`, every case of §5 but the viewer's and the list's),
+the viewer, the viewer with a dialling link (`?series=dbts_a1&port=4433&n=96&size=512x512&bits=12&lossy=8.4.6&fp=…`)
+and the study list, each **from the app's files** (`assets:///…`) and **over HTTP** from the runner (Python's static
+server). The client is the branch's, unchanged; the transport file is a stand-in (no server runs: nothing dials) and
+the series list names one series whose metadata is absent. The finger is Flutter pointer events given by Dart on both
+phones and, on Android, `adb shell input swipe` as well; the simulator takes no injected touch. A Flutter widget
+stands in for a `Texture`: a texture needs a platform plugin, not written here.
+
+| run | commit | rows |
+| --- | --- | --- |
+| 1 | `1b4f45108b` | [`runs/52047931555`](../../../lab/shells/webf-page/runs/52047931555): the cases measured before layout (every rect 0) |
+| 2 | `36cf82ad80` | [`runs/52049234462`](../../../lab/shells/webf-page/runs/52049234462): after layout, each page's text read, the list served |
+| 3 | `b2d6df1017` | [`runs/52050445792`](../../../lab/shells/webf-page/runs/52050445792): WebF's own touch element added |
+
+Android and the iPhone agree in every case below; the counts are run 3's unless named.
+
+| case | predicted | seen | verdict |
+| --- | --- | --- | --- |
+| the viewer's modules load, over HTTP | `ReferenceError` on `Worker` at line 59, its imports loaded first | `ReferenceError: 'Worker' is not defined at boot (view/view.js:25:24) at viewer.js:59:25`, both links, runs 1 to 3; the bar draws "loading…" and stays | **as predicted** |
+| the same, from the app's files | — | never reaches line 59: `Failed to load module '/assets:/client/view/clock.js': Cannot resolve absolute path … from assets URL`, then `fetch` of the transport file refused, "Unsupported scheme 'assets'" (Android), "unsupported URL" (iPhone) | **new**: see below |
+| `URL.canParse`, `replaceChildren`, `insertCell` | `"undefined"`, `false`, `false` | `"undefined"`, `false`; `HTMLTableRowElement` itself is not defined | as predicted |
+| the study list, over HTTP | not drawn: throws on `URL.canParse` | the table's body reads "error: not a function", the list's own catch | as predicted |
+| `Worker`, `WebAssembly`, `OffscreenCanvas`, `WebTransport`, `VideoDecoder` | each `"undefined"` | each `"undefined"`; `crypto` too; `PointerEvent` and `TouchEvent` are functions | as predicted |
+| a WebGL2 context | `null` | `null`; a 2D context is given | as predicted |
+| the slice slider | a text field, no turn | a blank box of its size (300×40) on a white ground: no thumb, no value shown, no `input` or `change` on a drag | not reversed: no slider |
+| a finger drag on a plain element (our canvas's case) | `touchmove` arrives, `pointermove` does not | **neither**: no touch, pointer or mouse event, from Dart's drag or Android's swipe, at the element or at `document` (runs 2 and 3: the iPhone's four page-runs, Android's two from the app's files) | **half reversed**: see below |
+| the same inside `<webf-toucharea>` | — | `touchstart`, `touchmove` (12 from Dart's 12 moves on the iPhone), `touchend`, at the element and at `document`; on Android both Dart's and the swipe's; never a pointer event | new |
+| the bar under the notch | `env(safe-area-inset-top)` gives `0px` | the computed `padding-top` reads `auto`; the bar's box is its text's height (18) at the top, under the 59 (iPhone) and 48.8 (Android) inset | as predicted: no inset |
+| a WebSocket's binary message | not predicted | an `ArrayBuffer`, bytes `[1,2,3,250]` as sent, with `binaryType` `"arraybuffer"` and with none set (a browser gives a `Blob` there) | read now |
+| a Flutter widget in a custom element | shows among the page's elements | a `WidgetElement` drawn green at its box (20, 520, 120×60) beside a red `div`, in a positioned holder; set `position: absolute` itself (run 1) it did not draw, one run | as predicted, for a widget; a `Texture` not tried |
+
+**Misses.** Android over HTTP, runs 2 and 3: the page's load ended after Dart's and the swipe's drags, so its listeners
+were not yet there; no event is counted for them, and the touch cases rest on the other six page-runs. Run 1's rects were read before
+layout and are not used.
+
+**New: the page does not open from the app's files** (*measured*, *derived* from the error). WebF resolves an absolute
+import (`/client/…`) inside a module loaded from `assets:///` as `/assets:/client/…` and fails; a page's own
+`<script src="/probe/…">` and a dynamic `import("/client/…")` from the top module do resolve (the probe's 15 imports:
+12 load from the app's files; `view.js`, `controller.js` and `pair.js` fail on their own absolute imports). Its
+`fetch` has no `assets:` scheme on either phone. Over HTTP all 15 load, `view.js` and `wasm-glue.js` among them: a
+module that only names `Worker` or `WebAssembly` in a function loads, and fails when it is called. So §4's *fails* row
+is what would fail when run, not at load.
+
+**New: touch events only inside WebF's own element** (*read*, then *measured*). WebF builds its touch listener only for
+`WebFTouchAreaElement` (`enableTouchEvent: webFElement is WebFTouchAreaElement`, `dom/element_widget_adapter.dart:424`),
+the `<webf-toucharea>` tag (`html/touch_area.dart:10`); every other element gets none. Our canvas, a plain element, would
+see no finger at all until wrapped in that tag, which is WebF's alone.
+
+**Verdict** (scope: WebF 0.24.27 on one emulator and one simulator, debug builds, three runs): **§2's reading holds** —
+our viewer stops at `viewer.js:59` on `new Worker`, and no Worker, WebAssembly, WebGL2, WebTransport, `VideoDecoder` or
+`crypto` is there — with two findings the reading missed: the page must be served over HTTP(S), not from the app's
+files, unless every absolute import is made relative; and a finger reaches script only inside `<webf-toucharea>`. Both
+add porting; neither changes the rank: **below route B in the web view**. Nothing is to be done in the product: the
+route is not taken.
+
 ## For the owner, in plain words
 
 WebF is a browser engine written on Flutter rather than a web view. I read its newest release's code, the parts
@@ -170,3 +235,13 @@ Rust painter could draw there, which is the "native painter under our screens" s
 runs every one of those features as it is, with no second engine, while WebF's free licence is the GPL, which would
 make the app's whole source GPL unless we pay for its commercial terms. So WebF ranks below keeping our page in the
 web view. The trial queued after this can confirm the predicted failures in an emulator; nothing here was run.
+
+*The trial, 2026-12-27* (§6). I then built a small Flutter app with WebF and ran our viewer in it on an Android
+emulator and an iPhone simulator. It did what the reading said: the viewer's code loads, then stops at the line that
+starts its background worker, because WebF has none; WebAssembly, WebGL, WebTransport, the video decoder and `crypto`
+are all missing, the study list shows an error instead of its rows, the slider is an empty box, and the bar sits under
+the notch. Two things the reading had missed. Our page cannot be opened from files packed inside the app: WebF fails
+to follow our module paths there, so it would have to be served over the network or have its paths rewritten. And a
+finger on our picture reaches our code only inside a special WebF-only element, never on an ordinary one, and never as
+the pointer events our gestures use. Both mean more porting; neither changes the conclusion that WebF ranks below
+keeping our page in the web view, so there is nothing to change in the product.
