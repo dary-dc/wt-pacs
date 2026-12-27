@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 02:23 UTC
-heartbeat: 2026-12-27 02:45 UTC
+heartbeat: 2026-12-27 02:52 UTC
 by: dxeTZSmP
 outputs: claude/full-server-first-dial-waits 7b03813c93
 
 ## Resume
 
+2026-12-27 02:52 UTC: rounds 0-2 rows on ledger (fix shows frame 1 every time, parent never); docs ARCHITECTURE + defaults pushed; run continues into /tmp/fs/rows/cellular.jsonl; next: admission.md §2026-12-27, gate, draft PR
 2026-12-27 02:45 UTC: fix 7b03813c93 pushed (tests pass, 3 mutants fail); protocol at ledger 1e94f86fb5; running refused cell parent vs fix 5 rounds cellular into /tmp/fs/rows; next: docs rows, gate, draft PR
 2026-12-27 02:27 UTC: fix + test pushed at f35e9ca752 on claude/full-server-first-dial-waits; next: unit tests + mutants, docs rows (defaults.md redialMs/tries, ARCHITECTURE first dial), lab refused cell parent vs fix 5 rounds cellular
 2026-12-27 02:23 UTC: claimed. Next: the brief.
