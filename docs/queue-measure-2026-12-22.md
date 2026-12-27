@@ -265,6 +265,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | APP-ROUTES-JOINED-FIX-2-REVIEW | 12-27 07:55 | APP-ROUTES-JOINED-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LINKS-LEANEST-FIRST (the app-routes session, 12-27: the owner prefers memory shared or passed over a socket inside the phone; the pages chose the socket on a figure since overtaken) | 12-27 13:30 | — | `docs/app/README.md` §A and `docs/app/evidence/page-kept-whole.md` §1 corrected in place, on `claude/links-leanest-first` from `claude/app-docs-gather`; a draft PR into it | 12-29 20:00 |
 | LINKS-LEANEST-FIRST-REVIEW | 12-27 13:30 | LINKS-LEANEST-FIRST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| FEATURES-APPLE-QUIC-MOVES (the app-routes session, 12-27: Apple documents a QUIC connection's move, the study says it does not) | 12-27 15:15 | LINKS-LEANEST-FIRST-REVIEW done | `docs/app/evidence/features-by-theory.md` and the pages that repeat it corrected in place, on `claude/features-apple-quic-moves` from `claude/app-docs-gather`; a draft PR into it | 12-29 21:00 |
+| FEATURES-APPLE-QUIC-MOVES-REVIEW | 12-27 15:15 | FEATURES-APPLE-QUIC-MOVES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:30 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
@@ -13693,3 +13695,12 @@ Every platform claim from its official page, opened. No verdict in the owner's n
 ### LINKS-LEANEST-FIRST-REVIEW (2026-12-27)
 
 Blind, §Reviews: each figure traced to its run, the two designs' pieces checked in the code at the commits named, each official quote opened.
+
+### FEATURES-APPLE-QUIC-MOVES (the app-routes session, 2026-12-27)
+
+*Plan.* Text only, each source opened and quoted. (1) `features-by-theory.md` [p8] says `.handover` is documented for Multipath TCP and not for QUIC. Apple's WWDC22 session 10078 (<https://developer.apple.com/videos/play/wwdc2022/10078/>) has a sample titled "Enable connection migration on NWParameters for QUIC": `NWParameters.quic(alpn:)` with `multipathServiceType = .handover`. Correct the cells, l. 163, and every page of `docs/app` that repeats it; whether it works stays untried.
+(2) Android's `HttpEngine.Builder` page names "0-RTT connection establishment between sessions" with a disk HTTP cache: give the rewrite without our Rust that word on Android. (3) WebTransport in an iPhone web view "from 26.4" rests on MDN's data, where the web view's entry mirrors Safari's: say so wherever the version is given as Apple's. (4) `web-transport-ffi` 0.4.1 is out; the pages read and ran 0.4.0: name the version beside each claim. *Done when* no page of `docs/app` says Apple's QUIC move is undocumented. `docs/lines/app.md` keeps under 12 288 bytes.
+
+### FEATURES-APPLE-QUIC-MOVES-REVIEW (2026-12-27)
+
+Blind, §Reviews: each of the four sources opened, `git grep` for the old claim over `docs/app`.
