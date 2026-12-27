@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:31 UTC
-heartbeat: 2026-12-27 20:21 UTC
+heartbeat: 2026-12-27 20:31 UTC
 by: CNvLhRAA
 outputs: claude/route-a-app-shared-memory 63455a870
 
 ## Resume
 
+2026-12-27 20:31 UTC: round 3 run 52166133101 at 63455a870 running (crash buffer per visit); results draft in progress locally
 2026-12-27 20:21 UTC: round 2 (52162944319): all arms proved and exact incl. wt, but the app died once (SIGKILL, stock WebView 133, port fill, crash buffer lost); round 3 on this commit keeps each visit's crash buffer; next: read crash, fix if ours, then results
 2026-12-27 20:15 UTC: round 2 run 52162944319 at 11f280fe8; results being written into app-links-in-the-whole-app.md (uncommitted: page-kept-whole §1 line)
 2026-12-27 19:55 UTC: 11f280fe8: counted run 52160371908 rows in docs/app/evidence/app-links-in-the-whole-app/run-52160371908 (13 of 14 proved as labelled incl. wt by h3, every mutant not proved, 16 KB 0x4000, app alive under rubbish; wt refused by the server's origin check); round 2 run 52162944319 at 11f280fe8 running with --allow-origin; next: results section, docs, PR
