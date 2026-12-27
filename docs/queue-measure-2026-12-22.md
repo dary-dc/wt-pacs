@@ -135,6 +135,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | REPORT-RENDERER-UNKNOWN-REVIEW | 12-26 21:50 | REPORT-RENDERER-UNKNOWN done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | TEST-GAPS-2-REVIEW | 12-27 00:15 | TEST-GAPS-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | OPEN-PRS-AFTER-GATHER-13-REVIEW | 12-27 00:15 | OPEN-PRS-AFTER-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
+| STUDY-PAGES-GATHER (appended by OPEN-PRS-AFTER-GATHER-13, 12-27: fifteen reviewed study pages the release cites, only on branches; the phone decode pages first) | 12-27 01:45 | OPEN-PRS-AFTER-GATHER-13 done | `claude/study-pages-gather` from `claude/release-gather-13` `f85ee6319`, a draft PR into `claude/release-v0` | 12-29 20:00 |
+| STUDY-PAGES-GATHER-REVIEW | 12-27 01:45 | STUDY-PAGES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:59 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE (the app-routes session, 12-26: every page that held used our own painter; is the fault ours?) | 12-26 17:50 | — | `docs/client/evidence/safari-hold-whose-fault.md` on `claude/safari-hold-whose-fault` from `claude/safari-bitmap-handoff`, a draft PR into it; CI on macOS and iOS simulator | 12-28 04:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW | 12-26 17:50 | SAFARI-HOLD-WITHOUT-OUR-CODE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE-FIX (appended by SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, 12-26: every Safari 27.2 round logs an IOSurface refused, no Technology Preview round does; §5.1 and §6 omit it) | 12-27 00:00 | SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW done | `claude/safari-hold-whose-fault` from `25768098a`, PR 1015 pushed on; no new run | 12-28 16:00 |
@@ -1984,6 +1986,24 @@ Read as a phone's browser runs it: suspended in the background, its workers and 
 *Decides:* which open PRs one word of the owner closes. *Plan.* Read OPEN-PRS-NOTHING-LOST-1 to -3's tables; do not repeat their work: carry their verdicts and check only what changed. Then every PR opened or updated since. One line each: inside gather 13 (its head an ancestor, or its own diff found there whole), replaced (by which), a study the release cites but does not hold, waiting (for whom), lab only and kept, or not adopted.
 Three lists at the end, by number, ready to paste: close now; close once 999 is merged; keep, with the next step and its owner. A study's document whose review passed and that is still only on a branch goes into the release by CLAUDE.md's rule: append one gather row for those that are cited there, the phone decode pages first, and its review. The app's PRs are listed as one line for the app routes' session, not judged. Closes, deletes and merges nothing.
 
+
+### STUDY-PAGES-GATHER (appended by OPEN-PRS-AFTER-GATHER-13, 2026-12-27)
+
+*Found:* fifteen study pages whose last review passed are cited by gather 13's tree and live only on their PRs' branches
+(`docs/queue/OPEN-PRS-AFTER-GATHER-13/table.md` §Study pages, with each head and citing file). *Decides:* can they stand
+in the release as written? *Plan.* Simplest first: from `f85ee6319`, one commit per PR checking out only the page's path
+from the head the table names (`git checkout <head> -- <path>`), in this order: 397 (`docs/decode/mobile/`), 420, 497, 519,
+524, 646, 658, 753, 777, 762, 785, 794, 826, 876, 945; nothing else of each PR (no code, no line doc but `docs/lines/`
+entries for the pages). Then each citation that names a branch for one of these pages points at the page instead. A page
+whose own links do not resolve in the tree, or that contradicts a later page in the release, is left out and named with
+the reason, not rewritten: a correction is a row of its own. *Checked by:* `scripts/check_links.py` no new unresolved
+link; the line-doc size step on the PR merged in a scratch tree onto `claude/release-v0`; `git diff --stat` shows only
+`docs/`. Not 388, 389, 754, 764, 1019, 489 (the table says why). The PR body names each PR it carries a page from.
+
+### STUDY-PAGES-GATHER-REVIEW
+
+*Plan.* Each page's blob equals the one at the head named; nothing outside `docs/`; each citation changed points at a page
+that is there; a left-out page's reason holds.
 ### LAB-TOOLS-GATHER
 
 *Plan.* Decided: one branch holds every reviewed lab tool, so each later run names one build. From the release's tip, merge
