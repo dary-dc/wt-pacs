@@ -21,7 +21,7 @@ decision table reads **"stands"**: route A is refuted by none of its three bound
 | (a) route A, **over the loopback WebSocket** | 751 (745–781) | 642 (621–667) | 7.75 (7.63–8.18) | 393 (360–458) | 1.05 |
 | (b) the same app, the page's own WebTransport | 739 (659–751) | 627 (613–645) | 7.85 (7.50–8.21) | 396 (325–547) | 1.04 |
 | (c) Chrome | 853 (829–881) | 735 (723–769) | 8.30 (7.93–9.03) | 435 (374–487) | 1.14 |
-| (d) Compose | 568 (557–576) | 561 (552–572) | 4.28 (4.05–4.47) | not in the kit's rows | 1.33 |
+| (d) Compose | 568 (557–576) | 561 (552–572) | 4.28 (4.05–4.47) | not in the kit's rows | 1.33 (1.22–1.56) |
 
 | ratio, paired by round | peak memory | processor | the bound | predicted |
 | --- | --- | --- | --- | --- |
@@ -29,14 +29,22 @@ decision table reads **"stands"**: route A is refuted by none of its three bound
 | (a) ÷ (d) | 1.33 (1.31–1.37) | 1.83 (1.71–1.91) | 2.5, memory | memory at most 2.05: holds |
 | (a) ÷ (b) | 1.01 (0.99–1.18) | 1.01 (0.94–1.06) | none | processor 1.00–1.25: holds |
 
-(a) − (b) at peak, by round: 121, 53, 2, −7, 6, 10, 47 MiB; the median, 10, is under the predicted 20, three rounds are over it.
+(a) − (b) at peak, by round: 121, 53, 2, −7, 6, 10, 47 MiB. *Corrected 12-27, after review* (it read "the median, 10, is under the predicted 20,
+three rounds are over it"): this sampling neither meets nor refutes the 20 MB prediction, nor places 0.897 inside or below the predicted 0.9; both are
+inside the sampler's error (the second bullet below). The resolved reading is the one after 15 s: (a) − (b) median 7 MiB, −2.7 to 48.4 by round.
 
 ## What a reader of these numbers needs
 
 * **Route A's arm uses the loopback WebSocket**, not the link that leads. On this S23, in the links sitting, that socket cost more processor and less
   peak memory than `journal` ([`PHONE-LINKS-2026-12-26.md`](PHONE-LINKS-2026-12-26.md)): this is no upper bound for route A on memory.
-* **The peak is a sampled one.** Memory is read about every 2.2 s and the 56 frames arrive in 1.3 to 2.1 s (the arms' medians 1.5 to 1.9 s), so a visit has at most one
-  reading inside its fill and a short peak can be missed, in any arm. This may be part of (a) − (b)'s spread; not tested.
+* **The peak is a sampled one.** Memory is read about every 2.2 s and the 56 frames arrive in 1.3 to 2.1 s (the arms' medians 1.5 to 1.9 s). *Corrected
+  12-27, after review* (it read "so a visit has at most one reading inside its fill and a short peak can be missed, in any arm. This may be part of
+  (a) − (b)'s spread; not tested"): *measured*, the peak quoted is a transient after the fill, not inside it, in 27 of 28 visits read 0.8 to 4.0 s after
+  the fill's end and gone by the next reading; it stands 90–127 MiB above the 15 s reading in every (a), (b) and Chrome visit but (b)'s round 1, whose
+  readings fell either side of it (22 MiB), so that round's 121 MiB is (b)'s missed transient. A peak read once resolves a transient of about 100 MiB by
+  one reading: it cannot judge (a) − (b) at peak or the 0.9 edge. *Derived*, it carries the two bounds: a sampled peak only under-reads, so only
+  (a)'s own miss could hide a breach, and (a)'s true peak would have to exceed its highest reading by 474–576 MiB by round for 1.5 × Chrome, or
+  633–684 MiB for 2.5 × Compose, against a largest rise of 267 MiB between two readings of any (a) visit.
 * **The dialog.** It was closed before seven visits, each the one after a Compose visit: route A's in rounds 1, 4, 5 and 7, (b)'s in 3, Chrome's in 3
   and 7 (across a round's end). It stayed over Compose's own visits, its cost there not measured.
 * **Compose is a trial, not a whole viewer**: no tools, no study list. Chrome Beta is 161, the web view 159.
