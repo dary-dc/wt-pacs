@@ -12,7 +12,7 @@ Each client port on a pair gets its own upstream port, so two sessions open at o
 What it cannot do, and the limits it was calibrated against, are in `docs/rig-limits.md` §3.
 
 usage: link_impair.py {--udp 5555:4433 [--udp 5557:4435 ...] [--tcp 8443:8000] | --tun} [--delay-ms 40]
-                      [--rate-kbit 10000] [--rate-up-kbit 2000] [--trace FILE] [--queue-pkts 50 | --queue-bytes N |
+                      [--rate-kbit 10000] [--rate-up-kbit 2000] [--trace FILE] [--jitter-hold-ms N] [--queue-pkts 50 | --queue-bytes N |
                       --queue-ms N] [--codel 5:100] [--fq-codel] [--loss 0.5 | --loss-model ge]
                       [--idle-promote 5:300]
                       [--self-timing] [--drop-log FILE]
@@ -21,7 +21,8 @@ usage: link_impair.py {--udp 5555:4433 [--udp 5557:4435 ...] [--tcp 8443:8000] |
 --delay-ms is ONE WAY and applies to each direction, so a round trip reads twice it, matching
 `cloud_netem.sh`'s profiles. Control datagrams on --control-port: `rebind`, `cut`, `blackout <ms>`,
 `swallow <ms>` (drops server->client for <ms> from the next server datagram: its next flight), `stats`,
-`window` (each flow's tally since the last `window`, prefixed WINDOW, then cleared),
+`window` (each flow's tally since the last `window`, prefixed WINDOW, then cleared), `delay <ms>`
+(the one-way delay of both directions, from each pipe's next packet),
 `quit`; `cut`, `rebind` and `swallow` act on the first --udp. Prints READY, then REBOUND <old> -> <new>,
 then a tally at exit, with each flow's packets and sojourn on the udp and tun planes' links.
 """
@@ -293,9 +294,11 @@ class Pipe:
     """One direction: loss, then a finite queue drained by the link's clock, then the one-way delay."""
 
     def __init__(self, args, rng, link, lossy=True):
-        self.delay = args.delay_ms / 1000.0
+        self.args = args
         self.jitter = args.jitter_ms / 1000.0
-        self.ordered = args.jitter_mode == "ordered"
+        self.hold_span = args.jitter_hold_ms / 1000.0
+        self.held = (None, 0.0)
+        self.ordered = args.jitter_mode == "ordered" or self.hold_span > 0
         self.last_due = 0.0
         self.limit = args.queue_pkts
         self.limit_bytes = args.queue_bytes or args.queue_ms / 1000.0 * link.mean_bps() / 8
@@ -315,6 +318,21 @@ class Pipe:
         self.drop_log = None
         # Set on the tun plane's pipes: the log then holds the model's drops, by arrival index.
         self.direction = None
+
+    @property
+    def delay(self):
+        # Read per packet, so a `delay` datagram moves every pipe from its next packet.
+        return self.args.delay_ms / 1000.0
+
+    def _wobble(self, departure):
+        if not self.jitter:
+            return 0.0
+        if not self.hold_span:
+            return self.rng.uniform(-self.jitter, self.jitter)
+        span = int(departure // self.hold_span)
+        if self.held[0] != span:
+            self.held = (span, self.rng.uniform(-self.jitter, self.jitter))
+        return self.held[1]
 
     def _dropped(self, now, cause, size):
         if not self.drop_log:
@@ -368,8 +386,7 @@ class Pipe:
 
     def schedule(self, departure, payload, to):
         # --jitter-mode picks which path the wobble models. docs/rig-limits.md §3.
-        wobble = self.rng.uniform(-self.jitter, self.jitter) if self.jitter else 0.0
-        due = max(departure, self.hold) + max(0.0, self.delay + wobble)
+        due = max(departure, self.hold) + max(0.0, self.delay + self._wobble(departure))
         if self.ordered:
             due = max(due, self.last_due)
             self.last_due = due
@@ -765,6 +782,9 @@ def main():
     ap.add_argument("--jitter-ms", type=float, default=0.0, help="uniform, each direction")
     ap.add_argument("--jitter-mode", choices=("reorder", "ordered"), default="reorder",
                     help="reorder: deliver by time, across packets. ordered: one leg, in sequence")
+    ap.add_argument("--jitter-hold-ms", type=float, default=0.0,
+                    help="one --jitter-ms offset drawn per span of this many ms of departures and "
+                         "held for every packet in it, ordered; 0 = a fresh offset per packet")
     ap.add_argument("--queue-pkts", type=int, default=50, help="tail drop, like netem's limit")
     ap.add_argument("--queue-bytes", type=int, default=0, help="tail drop in bytes, not packets")
     ap.add_argument("--queue-ms", type=float, default=0.0,
@@ -898,6 +918,9 @@ def main():
                                 stall((radio_plane.to_server, radio_plane.to_client), now, outage)
                             print("BLACKOUT %s ms %s" % (cmd[1].decode(), args.blackout_mode),
                                   flush=True)
+                        elif head == b"delay" and len(cmd) == 2:
+                            args.delay_ms = float(cmd[1])
+                            print("DELAY %g ms one way" % args.delay_ms, flush=True)
                         elif head == b"swallow" and udp:
                             udp.swallow = float(cmd[1]) / 1000.0
                             print("SWALLOW %s ms armed" % cmd[1].decode(), flush=True)
