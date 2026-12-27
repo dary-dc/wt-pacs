@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-27 21:06 UTC
 heartbeat: 2026-12-27 21:37 UTC
 by: VpSyyJrd
@@ -14,3 +14,10 @@ outputs: claude/shared-ring-per-page-life, 768b60a389, PR 1078
 2026-12-27 21:06 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The Android shell's shared link now holds one ring per process: the ring, its journal and their mappings are made once and posted to each new page life after `Native.ringReset` drops the dead life's places and zeroes the journal header. Rust refuses the reset while any session still holds the ring, and a give-back from an ended life is dropped. Freeing the ring was ruled out: androidx.webkit's `SharedArrayBuffer` has no unmap (*read*, 1.19.0-alpha04 source).
+Measured, run 52172501933 at `e70a239eae`. Fixture: `android-36` `google_apis` x86_64 emulator, snapshot WebView 162, `dbts_a1`, parent and branch interleaved in seeded order. Branch: one 16 MiB `carrier` mapping after each of 3 deaths, 3 of 3 arms. Parent (Android code as at `4003359539`): 32, 48, 64 MiB. The reset dropped 3.8 to 5.1 MB at the fill's death, so it is needed. Recovery: 9 of 9 back, as on the parent.
+Mutants: each of the 3 new Rust tests fails on its mutant. On the device, a refused reset, a late give-back and the journal reset were not exercised.
+Limits: emulator only; behaviour and mapped bytes, no times and no phone memory limit.
+Gate: `--quick` stopped at a missing prerequisite (wasm-pack). The carrier's tests, clippy, fmt, the comment budget, links and line-doc size pass. CI's gate did not run.
+For the owner: each crash used to cost the app another 16 MB it never gave back. Now one block is cleared and reused, and the viewer still comes back to the right slice.
