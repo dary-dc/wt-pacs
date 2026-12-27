@@ -4,6 +4,14 @@ heartbeat: 2026-12-27 05:59 UTC
 by: JTQxX6tP
 outputs: (none yet)
 
+## Plan
+Decided: whether PR 1056 (claude/ios-page-heights 520e2c68f) is ready to merge into claude/page-whole-iphone, or which fix rows it needs.
+Checks, each ruling a blocker in or out: (1) both protocols (fe9b87de3, bca89c382) pushed before their counted runs' start (commit times vs the runs' created_at);
+(2) the rows in lab/page-whole/rows/ match the runs' workflow artifacts byte for byte (re-downloaded); (3) every number in §Two heights recomputed from the rows;
+(4) the cause's notes (resize before the listener, after await connectView(); double safe area) read against the code at f00b4c807 / the parent;
+(5) the fix's diff: only what the brief names, the simplest form (what it removes), the mutants are the parents and each fails its prediction (redone from the rows; a local mutant of the viewer's ResizeObserver against the viewer's tests);
+(6) the claim inside its fixtures (simulator, behaviour only); (7) gate parts this container can run; line-doc size on the merged tree.
+
 ## Resume
 
 2026-12-27 05:59 UTC: claimed. Next: the brief.
