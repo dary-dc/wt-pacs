@@ -79,3 +79,43 @@ caps a fill near 100 MB/s (`docs/rig-limits.md` §1), above every link here.
 
 **Not run, named.** A phone; any loss on the link; the WebSocket (the page never lists there); a 4 Tf round trip (loss 3,
 a model). No time here is a reader's on a phone, and none is a phone's.
+
+## 4 · Results (2026-12-27), the stop, the verdict, its scope
+
+Set 1 ran as §2 pre-registered (`cc1a4388d`), 2026-12-26 23:38 to 12-27 00:10 UTC, on the build at `91b6cae4b`: 36 visits,
+none VOID, none failed, every L visit listed (`want` up, 2 messages each) and no T or B visit did. Rows:
+[`under-cubic-small.jsonl`](../../../lab/want-message/rows/under-cubic-small.jsonl). **Measured.**
+
+| r150, SMALL, 12 visits an arm | the jump to frame 599, median (range), ms | ÷ T | first picture, ms | every frame viewable, ms, median |
+| --- | --- | --- | --- | --- |
+| **T**, today | 576 (562–595) | – | 2 898 | 26 533 |
+| **B**, the bound alone | 488 (463–500) | **0.847** | 2 892 | 27 187 |
+| **L**, the list | 581 (541–599) | **1.010** | 2 898 | 13 916 |
+
+Paired by round: B's jump under T's in 12 of 12 rounds, L's in 6 of 12. No visit re-dialled and none handed a frame twice.
+
+**Test 2 fails for L**: its jump is over today's (1.010, refuted as pre-registered by a ratio over 1.00), a tie by its
+range and a loss by the rule. The prediction (L ÷ T 0.3–0.8) is refuted; B's (under 1) holds. **So the trial stopped
+there** (§2), set 2 killed before its first visit finished, and sets 2–4 were not run: tests 1, 3, 4 and 5 have no rows.
+Under `bbr-bound` the list's jump was a third of its own unrepaired begin (`list-jump-begin.md` §3); under
+`cubic-restart` it is not faster than today's at all, while the bound alone under today's asks is 15 % faster. Why is
+**not shown** here. Also seen, not a test: under L every frame was viewable in about half T's time (13.9 s against
+26.5 s; 30 MB at 20 Mbit/s is 12 s), with a third of T's window at the session's end (441 against 1 399 kB, median).
+
+**Verdict, by the tests run: by link only.** With the switch on, the list fails the r150 small-frame jump against today
+(test 2). With it off, no test run shows a reader any difference: T's 12 visits re-dialled none, handed no frame twice,
+missed no step, and sent no `want`. That half rests on 12 visits of one cell; the opening's 60 a link (test 1) and test 5
+were not run, so it is **provisional** there. **Step 1, the bound alone:** passes the one test run (0.847); its other test
+(no cell over 1.10 × today) was not run. **Step 3, the list:** fails.
+
+**Scope.** One 4-core cloud container, headless Chromium, the TS client, the userspace relay at 20 Mbit/s each way with a
+170-packet queue and no loss, r150 only, 600 frames of 50 000 B. The c725 link and `dbts_b1` were not counted (pilot
+only). No time here is a reader's on a phone.
+
+**For the owner, in plain words.** Under the network setting the release is to use, the ordered list does not make the
+quick jump across a study of small images any faster than today: about 0.58 s either way on the slow test link. Earlier,
+under the lab's other setting, it was about three times faster. The rule written before the run said the list must not be
+slower than today on this one check, and by 5 thousandths of a second it was, so the trial stopped there as written. The
+list stays off. Two other things showed up. The server's pacing limit alone, with today's requests, made that jump 15 %
+faster. And with the list on, the whole study arrived in about half the time. Why the list loses its jump advantage under
+this setting is not known yet, and a follow-up is queued to find out.

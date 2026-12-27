@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-26 (#959, gathers 11 to 13, #975, the list); 12-22 to 12-25 (#624 to #869); the rest
+Last verified 2026-12-27 (#959, gathers 11-13, #975, the list); 12-22 to 12-25 (#624 to #869); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git has them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -85,11 +85,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
 * **The exact frame pauses the download** (the owner, 12-03): an off switch on `claude/exact-levers` only.
 * **The stacks compared** (PR 403): H3 and H2 `fetch` answer an ask during a fill faster (**measured**, `stacks.md` §6). Next: a decision page.
-* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all of it pacing
-  ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
+* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
+  ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
-* **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list). Owed: its cells under the release's
-  controller, in a browser; adopting it, the owner's.
+* **The list in the product**, off. Under `cubic-restart` its r150 small jump is 1.01 × today's (bar 1.00):
+  stopped; bound alone 0.85 × ([evidence](../design/evidence/list-under-cubic.md)). Owed: why.
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 
