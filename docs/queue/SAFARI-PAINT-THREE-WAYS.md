@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:29 UTC
-heartbeat: 2026-12-27 19:20 UTC
+heartbeat: 2026-12-27 19:32 UTC
 by: M4BhK4BA
-outputs: claude/safari-paint-three-ways, e11ce27b9, PR 1071
+outputs: claude/safari-paint-three-ways, 04ff4036b2, PR 1071
 
 ## Resume
 
+2026-12-27 19:32 UTC: §5 written from counted run 52155497485 (rows committed); third way's bitmap arrives null in Safari; §6 diagnostic pre-registered and pushed at 04ff4036b2 ([diagnose], macOS only); next: read that run, write §6 result, verdict, design.md line, fix row if the viewer's
 2026-12-27 19:20 UTC: iOS controls of run 52155497485 committed (lab/safari-draws/rows/three-ways-52155497485/): 17 of 18 rows, every way 7/7 steps painted, no loss; 27.2's first load stayed on Safari's start page (a miss); next: macOS viewer jobs' artifacts, then §5
 2026-12-27 18:53 UTC: draft PR 1071; run 52154057563 failed at the macOS build (setup, not counted: macos_build.py); fixed 638f67e0f, run 52155497485 in progress; gate here stops at its prerequisites (no wasm-pack), CI gate run 52155521111; next: read 52155497485's jobs and artifacts, commit rows to lab/safari-draws/rows/three-ways/
 2026-12-27 18:41 UTC: protocol pushed at 78a4a7971 (docs/client/evidence/safari-paint-three-ways.md §3-§4, reading in §2); workflow at 44cab4621, run 52154057563 in progress; next: open the draft PR, run the gate here, read the run's artifacts (gh api runs/52154057563/artifacts), commit rows to lab/safari-draws/rows/three-ways/
