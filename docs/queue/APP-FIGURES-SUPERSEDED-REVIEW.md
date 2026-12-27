@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 18:48 UTC
-heartbeat: 2026-12-27 18:48 UTC
+heartbeat: 2026-12-27 18:50 UTC
 by: 7hWrPnz7
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Minor: wording. Ends "ready to merge: branch, commit" or fix rows. Not merged.
 
 ## Resume
 
+2026-12-27 18:50 UTC: rows 2 and 6 traced (2: figures match links-phone verdict.json; 6: §6 holds, its network figure's run unnamed, minor). Next: rows 10, 11, 12, then findings.md and done
 2026-12-27 18:48 UTC: claimed. Next: the brief.
 
 ## Result
