@@ -51,7 +51,7 @@ price, a "possible if" names the condition to check first.
 | full screen | 0, A, B on iOS | the app sets `isElementFullscreenEnabled` (iOS 15.4) [w2]; on an **iPhone** not documented: `webview_ios` `false`, Safari "Only available on iPad, not on iPhone" [w2b]; else the app hides its own bars [p14] |
 | the page's paint (WebGL2 in a worker, `R16UI`) | 0, A on iOS | iOS 17 or later: `OffscreenCanvas` `webgl2_context` `webview_ios` `17` [w4] |
 | the visit's cache (OPFS with `createWritable`) | 0, A on iOS | iOS 26: `createWritable` `webview_ios` `26` [w7]; kept "best-effort", "persistence is not guaranteed" [w8b] |
-| WebTransport | 0 on iOS | iOS 26.4: `webview_ios` `26.4` [w11] |
+| WebTransport | 0 on iOS | iOS 26.4: `webview_ios` `26.4` [w11], MDN's mirror of Safari's version, not Apple's word on WKWebView |
 | a threaded decoder in the page | 0, A on Android | the app allows the origin (`Profile#setCrossOriginIsolatedAllowlist`, androidx.webkit 1.18) and the page sends `Document-Isolation-Policy` [w6b] |
 | a threaded decoder in the page | 0, A on iOS | the page is cross-origin isolated (`SharedArrayBuffer` `webview_ios` `15.2`) [w6]; for a page on the app's own scheme **not documented** ✗ (the trial found it never isolated) |
 | AV1 through WebCodecs | 0, A on Android | the device's decoder answers `isConfigSupported`; per codec not documented [w12] |
@@ -59,7 +59,7 @@ price, a "possible if" names the condition to check first.
 | a link that opens the app | every route | Android: a verified Digital Asset Links file [p1]; iOS: `apple-app-site-association` and the entitlement [p2]; without the app, the browser opens the site [p1, p2] |
 | our QUIC in Rust (quinn) on a phone | A, B, SK to VA | quinn is "tested on Linux, macOS and Windows" [p37]; phones not documented (*theory*: it needs only the system's UDP sockets; refuted by a build that cannot bind) ✓ (every app trial dialled, emulators and simulators) |
 | choosing the network for our Rust's socket | A, B, SK to VA on iOS | `requiredInterfaceType` is Network.framework's [p6]; for a BSD socket (`IP_BOUND_IF`) not documented; Android binds any socket's descriptor [p5] |
-| a second network kept ready, moving by the system | X on iOS; A to VA on iOS | `.handover` is documented for Multipath TCP; for `NWProtocolQUIC` not documented [p8]; our Rust moves by quinn's `Endpoint::rebind` [p35] instead |
+| a second network kept ready, moving by the system | X on iOS; A to VA on iOS | X: `.handover` on the `NWParameters` of a QUIC connection, Apple's sample "Enable connection migration on NWParameters for QUIC" [p8b] (untried; *corrected 2026-12-27*); A to VA: not for our Rust's socket, which moves by quinn's `Endpoint::rebind` [p35] instead |
 | the orientation locked | every app on Android | not on a screen of 600 dp or more for an app targeting API 36: "orientation, resizability, and aspect ratio restrictions no longer apply" [p15] |
 | the orientation locked | every app on iOS | the app does not support multitasking: "multitasking apps must support all orientations" [p16] |
 | hardware AV1 | B to X on iOS | the chip has it: `VTIsHardwareDecodeSupported` answers at run time; the device list not documented [p23] |
@@ -117,10 +117,10 @@ phone). Android / iOS split a cell where they differ.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **noticing a network change** | And `navigator.connection` (50) [w13]; iOS no [w13] | yes: the app [p3, p4] | yes [p3, p4] | yes [p3, p4] | n.d. in common code; platform [p3, p4] | community NetInfo [t9] | community plugin [t9] | yes: `ConnectivityChanged` [t9] | n.d.; *th* the platform through Rust | n.d. [t9] | yes [p3, p4] |
 | **going on across a change** (dial again) | yes: the page dials again *th* | yes: core *th* ✓ (Android emulator) | as A | as A ✓ | as A ✓ | as A ✓ | as A ✓ | as A | as A | as A | iOS `NWProtocolQUIC` [p27]; And if a QUIC library [p26] |
-| **moving the same connection** | no *th* | yes: `Endpoint::rebind` [p35] | as A | as A | as A | as A | as A | as A | as A | as A | iOS by `.handover`: n.d. for QUIC [p8]; And a library's |
+| **moving the same connection** | no *th* | yes: `Endpoint::rebind` [p35] | as A | as A | as A | as A | as A | as A | as A | as A | iOS by `.handover` on its `NWParameters` [p8b], untried; And a library's |
 | **a second network kept ready** | no *th* | And `requestNetwork` [p7]; iOS n.d. for our socket [p6, p8] | as A | as A | as A | as A | as A | as A | as A | as A | And as A; iOS Network.framework [p6] |
 | **choosing the network** | no *th* | And `bindSocket` on the descriptor [p5]; iOS n.d. for a BSD socket [p6] | as A | as A | as A | as A | as A | as A | as A | as A | iOS `requiredInterfaceType` [p6]; And as A |
-| **0-RTT** | no *th* | yes: `into_0rtt` [p36] and the server's part | as A | as A | as A | as A | as A | as A | as A | as A | n.d.: not read for `NWProtocolQUIC` |
+| **0-RTT** | no *th* | yes: `into_0rtt` [p36] and the server's part | as A | as A | as A | as A | as A | as A | as A | as A | And: `HttpEngine`'s "0-RTT connection establishment between sessions" with its disk cache [p26b], for its HTTP requests only, not our server [p26]; iOS n.d.: not read for `NWProtocolQUIC` |
 | **the ordered list of wanted frames** | yes: our wire and server *th* | as 0 | as 0 | as 0 | as 0 | as 0 | as 0 | as 0 | as 0 | as 0 | as 0 |
 | **memory that follows the device** | no: no signal to a page *th* | if the app passes `onTrimMemory` [p9], `os_proc_available_memory` [p10] by the link and the page obeys *th* | yes: the frames are in the app's process [p9, p10] | yes [p9, p10] | And [p9]; iOS n.d. [t10] | iOS `memoryWarning`; And no [t10] | yes: `didHaveMemoryPressure` [t10] | And `OnApplicationTrimMemory`; iOS a custom event [t10] | n.d. [t10] | n.d.; the runtime listens itself (*source code*) [t10] | yes [p9, p10] |
 | **frames kept between visits** | as *the visit's cache* | as 0 | yes: Application Support is kept, Caches is purged [p12]; And `getFilesDir` kept, `getCacheDir` not [p11] | as B | as B | as B | as B | as B | as B | as B | as B |
@@ -160,8 +160,8 @@ Each corrected in place there, marked *corrected 2026-12-26*:
    Support and `getFilesDir` are kept, the caches purged [p11, p12].
 5. **A hardware decoder** read "AV1 by chip not known": Android's AV1 decoder is mandatory from 14 [p22]; on iOS the
    app asks at run time [p23]; WebCodecs AV1 is off in WebKit [w12].
-6. **Moving with `.handover`** read as available to a Network.framework part: it is documented for Multipath TCP, not
-   for QUIC [p8].
+6. **Moving with `.handover`** read as available to a Network.framework part, and it is: Apple documents it for a QUIC
+   connection [p8b]. *Corrected 2026-12-27:* this said documented for Multipath TCP, not for QUIC, from [p8] alone.
 
 ## Fixtures and limits
 
@@ -194,7 +194,7 @@ Web views and links:
 * [w8b] https://webkit.org/?p=14403 — "By default, all origins use a best-effort mode, which means their persistence is not guaranteed"
 * [w9] https://developer.mozilla.org/docs/Web/API/Window/localStorage — `webview_android` `"4.4"`, `webview_ios` `"3.2"`
 * [w10] https://developer.mozilla.org/docs/Web/API/Navigator/sendBeacon — `webview_android` `"40"`, `webview_ios` `"11.3"`
-* [w11] https://developer.mozilla.org/docs/Web/API/WebTransport — `webview_android` `"97"`, `webview_ios` `"26.4"`; https://webkit.org/?p=17862 — "It runs over HTTP/3 and QUIC"
+* [w11] https://developer.mozilla.org/docs/Web/API/WebTransport — `webview_android` `"97"`, `webview_ios` `"26.4"`, where MDN's `api/WebTransport.json` holds `"webview_ios": "mirror"` and `safari_ios` mirrors `safari` `"26.4"`: Safari's version, copied (fetched 2026-12-27); https://webkit.org/?p=17862 — "It runs over HTTP/3 and QUIC"
 * [w12] https://developer.mozilla.org/docs/Web/API/VideoDecoder — `webview_android` `"94"`, `webview_ios` `"16.4"`; *source code*, https://github.com/WebKit/WebKit/blob/main/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml — `WebCodecsAV1Enabled`: `status: preview`, `"USE(GSTREAMER)": true`, `default: false`
 * [w13] https://developer.mozilla.org/docs/Web/API/Navigator/connection — `webview_android` `"50"`, `"webview_ios": {"version_added": false}`
 * [w14] https://developer.mozilla.org/docs/Web/API/PointerEvent — `webview_android` `"55"`, `webview_ios` `"13"`
@@ -223,6 +223,7 @@ The platforms:
 * [p6] https://developer.apple.com/documentation/network/nwparameters/requiredinterfacetype — "An interface type to require on connections and listeners."
 * [p7] https://developer.android.com/reference/android/net/ConnectivityManager — "As long as this request is outstanding, the platform will try to maintain the best network matching this request"
 * [p8] https://developer.apple.com/documentation/network/nwparameters/multipathservicetype-swift.enum/handover — "Enable multipath, but only use other interfaces when the primary interface is lost."; the page and WWDC20 10111 describe Multipath TCP only
+* [p8b] https://developer.apple.com/videos/play/wwdc2022/10078/ — "To opt in, set the multipathServiceType property to .handover on your URLSession configuration, or on your NWParameters."; its code at 6:29, "Enable connection migration on NWParameters for QUIC": `let parameters = NWParameters.quic(alpn: ["myproto"])`, `parameters.multipathServiceType = .handover`
 * [p9] https://developer.android.com/reference/android/content/ComponentCallbacks2 — "Called when the operating system has determined that it is a good time for a process to trim unneeded memory"
 * [p10] https://developer.apple.com/documentation/os/os_proc_available_memory — "The number of bytes the app may allocate before it hits its memory limit."
 * [p11] https://developer.android.com/reference/android/content/Context — `getCacheDir`: "The system will automatically delete files in this directory as disk space is needed elsewhere on the device."
@@ -241,6 +242,7 @@ The platforms:
 * [p24] https://developer.android.com/media/platform/supported-formats — images: JPEG, GIF, PNG, BMP, WebP, HEIF, AVIF; no JPEG 2000
 * [p25] https://developer.apple.com/library/archive/documentation/GraphicsImaging/Conceptual/ImageIOGuide/imageio_basics/ikpg_basics.html — "such as JPEG, JPEG2000, RAW, TIFF, BMP, and PNG"; "Not all formats are supported on each platform." (an archived guide)
 * [p26] https://developer.android.com/reference/android/net/http/HttpEngine.Builder — "Sets whether QUIC protocol is enabled."; `HttpEngine` offers `UrlRequest` and `BidirectionalStream`, no WebSocket and no QUIC stream
+* [p26b] the same page, `addQuicHint` — "Note that enableHttpCache ( HTTP_CACHE_DISK ) is needed to take advantage of 0-RTT connection establishment between sessions." (fetched 2026-12-27)
 * [p27] https://developer.apple.com/documentation/network/nwprotocolquic — "A network protocol for connections that use the QUIC transport protocol."
 * [p28] https://developer.apple.com/documentation/foundation/urlsessionwebsockettask — "A URL session task that communicates over the WebSockets protocol standard."
 * [p29] https://developer.android.com/training/monitoring-device-state/doze-standby — "Suspends network access."
