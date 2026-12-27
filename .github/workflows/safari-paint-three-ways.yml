@@ -5,7 +5,7 @@ name: safari-paint-three-ways
 on:
   push:
     branches: [claude/safari-paint-three-ways]
-    paths: [lab/safari-draws/**, client/**, lab/viewer/**, lab/devices/features-probe/ios-paint-steps.sh, .github/workflows/safari-paint-three-ways.yml]
+    paths: [lab/safari-draws/**, '!lab/safari-draws/rows/**', client/**, lab/viewer/**, lab/devices/features-probe/ios-paint-steps.sh, .github/workflows/safari-paint-three-ways.yml]
 
 permissions:
   contents: read

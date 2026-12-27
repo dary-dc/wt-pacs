@@ -272,8 +272,11 @@ per image; times from the second paint).
 * **The stand-in holds as the product does**, so it can decide: the product's painter on a transferred canvas, with no
   controller, store, downloader or session, is held about 15 s from its second paint, 6 of 6.
 * **The explicit hand-off frees it, on these runners: the prediction holds.** The same painter on its own
-  `OffscreenCanvas`, its frame posted as an `ImageBitmap` and shown by the page's `bitmaprenderer`, is never held and
-  never lost, 6 of 6, both images. So the hold is the transferred canvas's own hand-off in Safari (*derived*), not the
+  `OffscreenCanvas`, its frame posted as an `ImageBitmap` ~~and shown by the page's `bitmaprenderer`~~, is never held and
+  never lost, 6 of 6, both images. *Corrected 2026-12-27:* that the page showed it is not shown: `handoff.html` puts
+  `data.image` only when it is not `null` and records nothing else, and in the product's viewer the same post reaches the page
+  as `null` in Safari 27.2 on these runners ([`safari-paint-three-ways.md`](safari-paint-three-ways.md) §5). What was measured is
+  the worker not held, not a frame shown. So the hold is the transferred canvas's own hand-off in Safari (*derived*), not the
   painter's calls.
 * Not measured: whether Safari on a real Apple GPU holds at all; what the bitmap hand-off costs a reader (one more
   message a paint, and the frame shown by the page's thread, which a busy page then delays). Chrome's times here are
@@ -377,7 +380,8 @@ so the source carries what it can. *Read at* WebKit's `safari-7625.2.8.18-branch
   stacks), so `copied` takes the same wait. `transferToImageBitmap` does not: it reaches `WebGLRenderingContextBase::transferToImageBuffer`
   (`OffscreenCanvas.cpp:291`), which makes its buffer, prepares, copies and paints with **no** `flushDrawingContext`
   (`WebGLRenderingContextBase.cpp:878–885`). That is why the bitmap hand-off
-  is not held (*derived*; measured §10, §15).
+  is not held (*derived*; measured §10, §15; *corrected 2026-12-27:* the worker not held, its frame not shown to reach the page,
+  [`safari-paint-three-ways.md`](safari-paint-three-ways.md) §5).
 * **The ~15 s.** The worker's channels to the GPU process are made with `gpuProcessTimeoutDuration()`, which is
   `constexpr Seconds defaultTimeoutDuration = 15_s;` unless the process is being debugged
   (`WebKit/WebProcess/WebProcess.cpp:1565–1566`; the channels' construction,

@@ -355,6 +355,11 @@ paint, resolved at the level of whole rounds, so it is WebKit's alone by its pre
 [`bitmap-hand-off.md`](evidence/bitmap-hand-off.md) §5–§8). *Open:* whether a real Apple GPU holds (its GPU process is
 idle, not slow: more plausible, not shown); one path or two, and whether the restore, unreached since, stays.
 *Decides:* the owner's merge of PR 796, form A or B; the owner's steps on a Mac or iPhone say whether readers are hit.
+**MDN's "synchronous display" beside it** (draft PR 1071, `?paint=page-bitmap`): in Safari 27.2 on these runners each bitmap the view
+worker posts reaches the page as `null`, so the page shows nothing, though its worker is not held; in Chrome it is exact, and alone of
+the three it shows nothing while the page's thread is held (*measured*, run 52155497485, repeated;
+[`safari-paint-three-ways.md`](evidence/safari-paint-three-ways.md) §5–§6). Every way to a placeholder, 796's included, makes a call that waits
+on the GPU process each frame, and so does the post (*theory*, §2 there). *Open:* why the post arrives `null`.
 
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:

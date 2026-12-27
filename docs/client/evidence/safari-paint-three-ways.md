@@ -293,3 +293,46 @@ its width, and the centre read back after a put on a page `bitmaprenderer`), and
 * **The viewer's**: every case arrives in Safari: the fault is in the viewer's path (what differs: the paint's size, its readback, the
   fence), and a fix row follows.
 * **Neither**: the probe's page gives no result; it decides nothing.
+
+**Result, run 52160238975** at `04ff4036b` (2026-12-27 20:00–20:14 UTC, both images, 10 rounds each; *measured*, rows
+[`lab/safari-draws/rows/diagnose-52160238975/`](../../../lab/safari-draws/rows/diagnose-52160238975/)):
+
+* **Neither, so nothing decided.** Safari's `post` gave no result in 30 s, 4 of 4 rounds: the probe's worker stopped before its last
+  message, and the probe records no case's error, so where is not known. Chrome's `post`: every case arrives, centre
+  `[128, 128, 128, 255]`, 4 of 4.
+* Safari's `page-bitmap` check failed again on `bitmap.width` of `null`, 4 of 4; its `worker-bitmap` check passed 4 of 4.
+* **An unplanned repeat**, run 52158863764 at `693eb69f8` (a push of rows the workflow's paths took for a change; the protocol unchanged),
+  reads as §5 on every Safari arm on both images (`transferred` held, 24 of 28 steps over 10 s; `worker-bitmap` 0; `page-bitmap`'s
+  check `null` 5 of 5 read, its canvas 300 × 150 after a cine); not counted, rows at
+  [`lab/safari-draws/rows/three-ways-52158863764/`](../../../lab/safari-draws/rows/three-ways-52158863764/).
+
+## 7. Verdict, with its scope
+
+On GitHub's `macos-15` and `macos-26` images (virtual GPUs), Safari 27.2, the product's viewer, 80 copies of one 16-bit frame on
+loopback:
+
+* **PR 796's way is the only one of the three that shows the viewer's paints in Safari without the hold** (check exact as read in the
+  drawing buffer, no step over 10 s, no context lost; its screen unreadable there).
+* **MDN's synchronous display, as built, shows nothing in Safari**: the view worker's posted bitmap arrives `null`. In Chrome it is exact
+  and costs the page's thread what theory said: a paint made while that thread is held does not appear until it is free, where the two
+  worker ways' does. It is not a candidate until the `null` is explained (the fix row below).
+* **By WebKit's source no form of 796 commits without a call that waits on the GPU process, and the third way's worker waits too**
+  (§2, *theory*): the hold is not explained by "a synchronous call" alone, since 796 makes one each frame and is not held.
+* **On an iPhone**: the iOS 26.5 and 27.2 simulators' Safari passed the steps on all three ways, as IOS-27-PAINT-STEPS found for
+  today's; what is left of the need there is a real iPhone's GPU, which no run here has.
+
+Not measured: a real Mac or iPhone; the screen in Safari; the third way's cost in Safari (it showed nothing).
+
+## 8. For the owner
+
+We built the third way, MDN's "synchronous display", where the painting worker sends each finished picture to the page and the page
+puts it on its canvas, and ran it beside today's way and PR 796's in the real viewer on two of GitHub's Mac machines and two iPhone
+simulators. In Safari on the Macs, today's way still freezes for about 15 seconds after a step; PR 796's way never froze and every
+picture checked exact. The third way did not work in Safari at all: the picture the worker sends arrives at the page empty, so
+nothing is drawn. We do not yet know why; a short probe meant to find out stopped before reporting, and a new row is queued to find
+it. In Chrome the third way works and is exact, and it shows the one cost we expected: if the page itself is busy, the new picture
+waits until the page is free, which does not happen with the other two ways. Reading Safari's code, every way of showing a
+worker's picture, PR 796's included, makes a call that waits for Safari's graphics process each frame, so that call alone does not
+explain the freeze. On the iPhone simulators all three ways work, so nothing here says iPhones need any of this; only a real iPhone
+could. **Yours to decide:** whether PR 796 goes ahead now, as the only way that works in Safari here, or waits for the third way's
+fault to be found.

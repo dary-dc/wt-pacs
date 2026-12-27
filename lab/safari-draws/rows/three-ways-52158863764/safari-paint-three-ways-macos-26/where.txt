@@ -1,0 +1,7 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Safari 27.2
+Chrome 159.0.8154.59
+release 693eb69f83b1ac7241c5e4cee4fb1f613213c3f6
+arm64
