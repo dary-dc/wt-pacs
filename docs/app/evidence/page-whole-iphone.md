@@ -261,6 +261,22 @@ full screen, the picture under the cut-out and the home bar (3 of 12); with the 
 followed and always taken twice. In the fix's arm the view was sized at 852 pt and again at 759 pt in 3 visits, the
 canvas's observer following the late insets.
 
+### The page's fix without the loop error (pre-registered 2026-12-27, before its counted run)
+
+*Found* (*measured*, the cause's review): at `83f93b4a3` the viewer's page check (`client/viewer/check.mjs`, headless
+Chromium) stops on `uncaught: ResizeObserver loop completed with undelivered notifications.`. *Theory* (the depth rule
+unconfirmed by a trace): `makeRoom` set `--bar` or `--counts` inside their own observer's callback, which changes the
+canvas, now observed at the same depth, so its notification cannot be delivered in that loop. *The change:* `makeRoom`'s
+write goes to the next animation frame, all else of `83f93b4a3` kept. The canvas laid out by CSS flow (no `--bar`, no
+`--counts`) is the simpler end state but replaces the absolute layout that `--base` and `--edge` place seven elements
+by: not taken here.
+
+*The decision.* Whether this form keeps the iOS fix. *Run:* `ios-page-heights.yml` as written: the three arms (fix:
+this branch; page parent: `viewer.js` at `956fa267d`; shell parent), 12 rounds, the same seeds. *Predicted (theory):*
+fix 12 of 12 at 1179×2277 with `innerHeight` 852; shell parent 12 of 12 at 1179×1998; page parent at least one visit
+not at 2277. *Refuted:* any fix visit not at 2277 or stopped by an error. Run 52068137771, started by the fix's own
+commit before this section, was cancelled and is not counted.
+
 ## Verdict, with its scope
 
 **One Rust library serves both systems: yes**, as built, with one line of `cfg` and a C entry like Android's JNI. **Swift
