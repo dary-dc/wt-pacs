@@ -1,0 +1,8 @@
+safari 500ms         order  1: loss shown no; steps painted 7/7; view worker's longest silence 0.11 s; last frame 0.08 s after the last step; asks written 7; received 8
+safari 500ms         order  2: loss shown no; steps painted 7/7; view worker's longest silence 0.13 s; last frame 0.06 s after the last step; asks written 7; received 8
+safari 500ms         order  3: loss shown no; steps painted 7/7; view worker's longest silence 0.11 s; last frame 0.02 s after the last step; asks written 7; received 8
+safari 500ms         order  4: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.08 s after the last step; asks written 7; received 8
+safari 500ms         order  5: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.05 s after the last step; asks written 7; received 8
+safari 500ms         order  6: loss shown no; steps painted 7/7; view worker's longest silence 0.13 s; last frame 0.06 s after the last step; asks written 7; received 8
+safari 500ms         order  7: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.01 s after the last step; asks written 7; received 8
+safari 500ms         order  8: loss shown no; steps painted 7/7; view worker's longest silence 0.12 s; last frame 0.03 s after the last step; asks written 7; received 8
