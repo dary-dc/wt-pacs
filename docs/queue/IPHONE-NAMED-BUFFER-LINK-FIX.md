@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 22:56 UTC
-heartbeat: 2026-12-27 23:11 UTC
+heartbeat: 2026-12-27 23:31 UTC
 by: zmsXQ7zz
 outputs: claude/iphone-named-buffer-link 988135f58 (PR 1080); claude/iphone-named-buffer-link-fix-run 44e2554f6 (run 52184899878)
 
@@ -18,6 +18,7 @@ artifact. Checked: figures recomputed from rows.jsonl; the review's rows beside 
 
 ## Resume
 
+2026-12-27 23:31 UTC: still waiting on run 52184899878 (visits in progress); then rows, table, results, verdict
 2026-12-27 23:11 UTC: waiting on run 52184899878 (claude/iphone-named-buffer-link-fix-run 44e2554f6); local gate stopped at its prerequisite (no wasm-pack in the container, not installed); next as the line below
 2026-12-27 23:00 UTC: protocol 0bb9e9ffd and fix 988135f58 pushed on claude/iphone-named-buffer-link (the PR's own workflow fired one [setup] round: run 52184825008); counted run 52184899878 on claude/iphone-named-buffer-link-fix-run at 44e2554f6 (eight rounds of check visits + auto mutant). Next: wait for 52184899878, download its artifact, commit rows under runs/fix-52184899878-44e2554f6-ios27/, table, results, verdict, plain words, grep docs/app docs/native docs/client for 0.89/0.92, line doc, gate, PR comment-free, done.
 2026-12-27 22:56 UTC: claimed. Next: the brief.
