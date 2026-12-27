@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 00:14 UTC
-heartbeat: 2026-12-27 00:14 UTC
+heartbeat: 2026-12-27 00:16 UTC
 by: YqHaGbvY
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows; findings in `docs/queue/LIST-
 
 ## Resume
 
+2026-12-27 00:16 UTC: 2026-12-27 00:30 UTC: plan pushed (d70cf55341); diff 9efbea46d..13df05f20d read (B1 walk_priority, B2 listOff, M1 list=default). Next: cargo test -p series-server (+lab-levers, fod), node tests, mutants, in worktree /tmp/claude-0/rev at 13df05f20d.
 2026-12-27 00:14 UTC: claimed. Next: the brief.
 
 ## Result
