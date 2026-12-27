@@ -24,7 +24,10 @@ had only ever run over the loopback WebSocket. This trial gives it that link and
   relay, as before; `wt` the page's own WebTransport. `port` is `app` with shared memory refused.
 * **Shared memory only when three things hold**: `WEB_MESSAGE_SHARED_ARRAY_BUFFER` offered, the origin taken by
   `setCrossOriginIsolatedAllowlist`, and the page's own `crossOriginIsolated` true once loaded. Else the port. This
-  closes the gap `page-kept-whole.md` §1 names in the lab shell, which looked at the flag alone.
+  closes the gap `page-kept-whole.md` §1 names in the lab shell, which looked at the flag alone. *Corrected 2026-12-27*:
+  the gap is a death, not a `null` ring: with the isolation check removed the app died on a page not isolated,
+  `IllegalStateException: Cannot send SharedArrayBuffer to a frame that is not cross-origin isolated` from
+  `MainActivity.openRing` (*measured*, the review's mutant, run 52169332201).
 * **The page's word is untrusted input.** "Any web content that holds this buffer can write arbitrary data into it at
   any time. Treat the contents as untrusted input" (`androidx.webkit.SharedArrayBuffer`, *source*). Read in the code
   for this row, three ways the page could break the app (*derived*), each closed:
@@ -35,6 +38,8 @@ had only ever run over the loopback WebSocket. This trial gives it that link and
   2. a `read` on the port with no shared memory reached `giveBack` with ring 0, a null `Arc`: `giveBack` now refuses
      ring 0 and a negative place;
   3. a `read` whose `at` is not a number threw on the UI thread (`getInt`): both shells read it with `optInt` now.
+  4. *added 2026-12-27, found by the review*: a buffer on a session's port threw on the UI thread (`getData()` on a
+     message not text): `Carrier.onMessage` drops it now, and the lab shell reads a dial's `url` with `optString`.
   What the app reads from the shared words is the journal's `written`, `read` and `asleep`; a record's place is taken
   modulo the journal's slots, so rubbish there can stall the link, not reach outside it (*derived*).
 * **16 KB pages.** Both Rust libraries linked with `-z max-page-size=16384`; NDK 27 links 4 KB by default (shown here:
@@ -132,21 +137,30 @@ GitHub's `ubuntu-24.04` runner, the API 36 x86_64 emulator (`google_apis`, build
 | `app`, page not isolated | 3 of 3, the port | the same | the same | flag true, allowlisted true, isolated false |
 | the memory full | 56 of 56 exact | the same | the same | the ring's `take` waited 104 to 107 times |
 | rubbish, `journal` | the page failed, the app alive | the same | the same | 10 to 20 MB told whole before the page stopped |
-| rubbish, `port` | 56 of 56 exact, the app alive | the same | the same | every malformed message noted and dropped |
+| rubbish, `port` | 56 of 56 exact, the app alive | the same | the same | no malformed message reached the app (*corrected*, below) |
 | the four mutants | none proved | none proved | none proved | each proof names the arm that ran, not the label |
 
 * **Each arm carried what it says**, every run: `carried.py` proved 14 of 14 rows in runs 1 and 3 (the `wt` arm of run
-  1 proved by its `h3` handshakes, though refused), 13 of 14 in run 2 (the death), and **0 of 4 mutants** in each.
-* **The fallback's three conditions**: each one false gave the port (stock WebView's flag; the allowlist left unset;
-  the page served without its isolation headers), and all three true gave shared memory, in every run.
+  1 proved by its `h3` handshakes, though refused: the path tried, no frame carried), 13 of 14 in run 2 (the death), and **0 of 4 mutants** in each.
+* **The fallback's three conditions**: stock WebView's flag false gave the port; the allowlist left unset and the page
+  served without its isolation headers each gave the port, both with the page not isolated, so they show one case, not
+  two (step 1); all three true gave shared memory, in every run.
 * **The memory full** (2 MiB ring, the first wake held 20 s), run 3: the ring's bytes told whole stayed between 1 and 4
   MiB from second 3 to 23 while its `take` waited (12, 24, 36, 49 waits), and the server's UDP bytes a second were **0**
-  in seconds 5 to 8, 11 to 19 and 22, between bursts; once woken the page read every frame and all 56 were exact by
+  in seconds 5 to 8, 11 to 19 and 22, and 0 or absent in 2 and 27, between bursts; once woken the page read every frame and all 56 were exact by
   digest. The bursts are the page's own re-dials: four `wt-pacs/1` handshakes in the visit, each new session's first
   flow-control window sent and then stopped. The visit's bytes as sent for each byte needed: 1.76 (runs 1 to 3; the
-  fills 1.02 to 1.18), UDP payload counted from the capture (*measured*, a runner's network, not a phone's).
+  fills 1.02 to 1.18), UDP payload counted from the capture (*measured*, a runner's network, not a phone's). *Why*
+  (*derived* from the code, not stamped in the rows): the page's stall watch (`client/transport/downloader.js`
+  `watch`, 3 s doubled at each re-dial) hears no byte while frames are owed and takes the link for dead; it closes the
+  session, dials again and asks the owed frames anew, and the server sends the new session up to its connection's
+  receive window (15 MiB, `client/native/src/transport.rs` `Windows`) before flow control stops it; each closed
+  session's window, sent and never read, is lost with it (3 × 15 MiB ≈ 0.7 of the series). Here the silence is the
+  lab lever's; whether the product's page makes one on a live link is queued on the work ledger.
 * **Rubbish**: in all six visits the app's process was the same at start and end and the crash buffer held no line for
-  it. With shared memory the page's own reader stopped on its own journal (`RangeError: Start offset … is outside the
+  it. *Corrected 2026-12-27*: this line and the table said every malformed message on the port was noted and dropped;
+  none reached the app (no `port:` note in any of the six), as they were posted on a port the page had already handed
+  to its downloader worker: the rerun below posts them before. With shared memory the page's own reader stopped on its own journal (`RangeError: Start offset … is outside the
   bounds of the buffer`, `app-session.js`) once it read the rubbish, and the decoder refused frames written over
   (`ojph error … Error decoding a codeblock`): expected, the page broke itself. Over the port, nothing reached the
   frames: 56 of 56 exact.
@@ -159,19 +173,37 @@ GitHub's `ubuntu-24.04` runner, the API 36 x86_64 emulator (`google_apis`, build
   The same visit ran exact in runs 1 and 3; run 3 kept every visit's crash buffer and held none. **The cause is not
   known**; a row to reproduce it with the crash buffer kept is appended to the queue.
 
+## Rerun 2026-12-27: the rubbish that reaches the port, and a buffer on a session's port (*measured*)
+
+Run 52176005281 at `ce68539be`, the protocol as amended after the review's rerun; the same fixtures (stock WebView
+133.0.6943.137, the snapshot's 162.0.8232.0, API 36 `BE2A.250530.026.F3`, `dbts_a1`). Rows:
+[`run-52176005281/`](app-links-in-the-whole-app/run-52176005281/). Behaviour only.
+
+* **The arms and mutants as before**: 14 of 14 proved, every fill 56 of 56 and on demand 3 of 3 exact, mutants 0 of 4;
+  the held visit 56 of 56 exact, 111 waits, server bytes 0 or absent in seconds 5 to 8, 11 to 19 and 22, four
+  `wt-pacs/1` handshakes, 1.756 bytes sent for each byte needed (71 581 101 told whole in the ring for 67 815 143).
+* **Rubbish, now reaching the app**: in each arm 12 `port:` notes (`not a JSON object` ×4, the stray buffer one of
+  them; `unknown`; five give-backs refused; two dials with no port), the app alive, no crash line. Over the port the
+  fill 56 of 56 exact; with shared memory the page broke itself on its journal, as before.
+* **A buffer on a session's port** (`probe-session`): the app alive in both arms, 12 notes, the fill 56 of 56 exact.
+  Without the carrier's text check the same visit killed the app in both arms (`IllegalStateException: Wrong data
+  accessor type detected` at `Carrier.onMessage`, the review's run 52169332201 at `e4d0d3038`).
+* **16 KB pages** as before (`0x4000`, `zipalign` verified, the mutant `0x1000`).
+
 ## Verdict, with its scope
 
 On one API 36 emulator and two web views, the whole app runs over `page-kept-whole.md` §1's recommended form: shared
 memory with its journal when the web view offers it, the origin is allowlisted and the page is isolated, the port
 otherwise, each exact for a whole fill and a scroll's asks, each proved by what carried the bytes; the loopback
 WebSocket and the page's own WebTransport run beside them as arms chosen at start. A full memory makes the app wait and
-the server stop sending, and nothing is lost; the page's rubbish does not crash the app. One death in 54 visits of the
-app is unexplained. **Behaviour only**: no time here is a phone's, and nothing ran on a phone or a 16 KB device.
+the server stop sending, and nothing is lost; the page's rubbish on the app's port and on a session's port is noted and
+dropped and does not crash the app (the rerun; before the carrier's text check a buffer on a session's port killed
+it). One death in 54 visits of the app is unexplained. **Behaviour only**: no time here is a phone's, and nothing ran on a phone or a 16 KB device.
 
 ## Fixtures and limits
 
 * One emulator image on a runner; stock WebView 133 (no shared memory) and the Chromium snapshot's 162; no phone.
-* One series of 56 frames; a fill and three on-demand asks; three runs, one visit of each kind a run.
+* One series of 56 frames; a fill and three on-demand asks; three runs and the rerun, one visit of each kind a run.
 * The full memory is made by a lab lever (the ring 2 MiB, the first wake held), not by a reader slow by itself.
 * The proof's bytes are the capture's UDP payloads of the server's port on the runner, QUIC's overhead included.
 * The 16 KB check reads the libraries and the APK; Android's dialog on a 16 KB image is not seen.
@@ -182,7 +214,9 @@ The Android app that keeps our page whole now talks to its native part the way t
 the page and the app share, or, where the phone's web view cannot share memory or the page is not sealed off as it
 must be, through messages. On an emulator every way delivered every picture exactly, and each was shown to be the way
 used by what actually carried the bytes, not by its name. When the page stops reading, the app waits and the server
-stops sending, and no picture is spoiled; a page writing garbage into the shared memory breaks only itself. The app's
+stops sending, and no picture is spoiled, though the page meanwhile dials the server again and some pictures are sent
+twice; a page writing garbage into the shared memory breaks only itself, and garbage sent to the app's message ports
+is now dropped: before this fix one stray piece of binary data on a session's port closed the app. The app's
 native code is now built for phones with 16 KB memory pages, so the warning Android shows for old code will not
 appear. Once, in 54 visits, the app closed itself for a reason the run did not keep; a follow-up keeps the evidence to
 find it. Nothing here was timed or run on a phone.
