@@ -19,7 +19,11 @@ JavaScriptEngine runs in the app's process, calls our native functions directly 
 `ArrayBuffer` with no copy (§1). Of `client/`'s product code, 1 118 code lines run unchanged, 207 more over
 host globals the app gives (timers, `performance`, `TextDecoder`), and 831 are clean themselves but import a module that
 touches the page; 3 866 touch the page and are the network, decode, paint and screens this route makes native anyway
-(§3, `engine-without-web-view/by-file.md`). The planner itself (`controller.js`, `store.js`, `clock.js`) needs only
+(§3, `engine-without-web-view/by-file.md`). *Corrected 2026-12-27:* these counts are not the planner's size nor what
+the route keeps: the 1 118 leave out `view/controller.js`, counted among the 831 for its one import that touches the
+page (`by-file.md`), and are mostly telemetry; what is kept, by module, is in
+[`which-toolkits-run-our-page.md`](which-toolkits-run-our-page.md) §4, and its pieces in
+[`pieces-of-work.md`](pieces-of-work.md). The planner itself (`controller.js`, `store.js`, `clock.js`) needs only
 `setTimeout` and `performance`, but for one lab hook (§3).
 
 * **One engine on both phones** exists three ways: Hermes, QuickJS, V8, each bundled in both apps. JavaScriptCore is

@@ -29,7 +29,7 @@ library reaches the server unchanged only through WebTransport; one that gives o
    2026-12-25): quinn under UniFFI, a Swift package for iOS 16 and a Kotlin package for Android `minSdk` 24, the
    certificate pinned by its raw SHA-256 (L9). It is the only library documented on both phones that leaves our server unchanged. It exposes no
    socket choice, no move and no 0-RTT, and "Each session buffers at most 10 MB of stream data you have not read. The
-   limit is not configurable" (L9). It is two months old on Maven (one version) and the Swift build is a tarball.
+   limit is not configurable" (L9). Its Maven package is one day old (0.4.0 of 2026-12-25, one version) and the Swift build is a tarball (*corrected 2026-12-27*: this said two months old, against the versions in §1).
 3. **Apple's Network framework stays the iPhone's zero-size choice, for raw QUIC only.** No WebTransport API is
    documented by Apple (the likely pages answer 404; Safari 26.4 "Added support for WebTransport." for the web only,
    L11). Its QUIC options carry no congestion controller, no move and no 0-RTT; iOS 26 adds

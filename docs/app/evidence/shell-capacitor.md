@@ -224,7 +224,14 @@ happens and in what order, so no saturation point applies).
 | the UDP socket to the server | the app's main process | the app's main process | the app's main process | `PageWhole` only | `App` only, no WebKit process |
 | mutant (key left out) | — | fill fails: "the WebSocket dial failed (code 1006)" | — | — | the same |
 
-Every prediction held but prediction 2: **Capacitor's own server on Android carried the page whole,
+Every prediction held but prediction 2, and prediction 4 on Android: *corrected 2026-12-27* (this said every prediction
+held but 2), the readbacks' worst |Δ| is 1 on Android in every arm, the plain shell's included, and the viewer's own check
+fails any read-back whose worst is not 0 (`client/viewer/check.mjs` 557, the same at `db7667328`); this rig's summary
+counts the readbacks and does not apply that check (*read*, `lab/shells/capacitor/summary.py`). Equal in every arm, it is
+the plain shell's paint on the emulator, not Capacitor's: the same one level that
+[`shell-react-native.md`](shell-react-native.md) §Results corrects, its cause found on `claude/android-paint-level`
+([`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/android-paint-level/docs/app/evidence/page-whole-android.md)
+§Why the paint is one level off). **Capacitor's own server on Android carried the page whole,
 its decoders and its nested workers included**, as in both setup runs. Every page reported `isSecureContext` true and
 `crossOriginIsolated` false, plain shells included. The readbacks' SHA-256 are the same in every round of an arm and
 in both Capacitor arms, and differ from plain's with the canvas (1082×2210 against 1082×2273 on Android, 1179×2556
@@ -259,7 +266,9 @@ and they start. The derivation is corrected there, the cause of that run left un
 
 **Capacitor is viable for route A on both systems as it is designed**: its own server serves our page whole from the
 app's files at `https://localhost` (Android) and `capacitor://localhost` (iOS), our relay in the app's own process
-carries every frame exact over the loopback WebSocket, away and back and across a network change. *Scope*: one Android
+carries every frame exact over the loopback WebSocket, away and back and across a network change; on Android its
+paint is one level from the decode in every arm, the plain shell's included, which the viewer's check fails
+(*corrected 2026-12-27*, §Results). *Scope*: one Android
 emulator at WebView 133, one iOS simulator, one series, behaviour only, two rounds. Nothing here says how fast or how
 heavy it is on a phone. Against the plain shells it removes Android's page server and its cookie, and adds Capacitor's
 Java and Swift, its JavaScript bridge in the page, two paths the shell must answer, and no CSP or isolation headers
@@ -272,7 +281,9 @@ Capacitor is a ready-made app around a web page, which is what our app would be 
 smallest such app with our network library inside and ran our real viewer in it on an Android emulator and an iPhone
 simulator, beside our own plain app. It worked the same on both: every picture arrived exactly, scrolling, jumping,
 coming back from the background and switching networks all worked, and the network connection stayed in the app, not
-in the browser part. We expected Android to fail, because an earlier test of ours had concluded that pages served this
+in the browser part. On the Android emulator the picture drawn on screen was one shade from the decoded one in places,
+in our plain app as much as in Capacitor's, which our own check counts as a failure; that is our painter on the
+emulator, not Capacitor, and its cause is found (corrected 2026-12-27). We expected Android to fail, because an earlier test of ours had concluded that pages served this
 way could not start our decoders; Capacitor proved that wrong, so that earlier conclusion is now corrected. Capacitor
 also spares us the small web server our plain Android app runs. What it costs is its own code in the app and two small
 answers our app must give it. Whether to use it is a choice about the extras it brings, not about whether it works.
