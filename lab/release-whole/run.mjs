@@ -2,7 +2,7 @@
 // seeded. docs/queue/RELEASE-NEXT-WHOLE/protocol.md on claude/work-ledger is the protocol; lab/release-whole/README.md runs it.
 //
 //   NODE_PATH=$(npm root -g) node lab/release-whole/run.mjs --arms v0=/tmp/rnw/v0:/tmp/rnw/target-v0,... --series DIR
-//     --link cellular|wifi|edge --rounds 5 [--first-round 0] [--cells open,jump,...] --seed S --out rows.jsonl
+//     --link cellular|wifi|edge --rounds 5 [--first-round 0] [--cells open,jump,...] [--queue-pkts 50] --seed S --out rows.jsonl
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createSocket } from "node:dgram";
@@ -27,6 +27,8 @@ const FIRST = Number(arg("--first-round", 0));
 const CELLS = arg("--cells", "open,jump,scroll,pause,restart,refused").split(",");
 const SEED = arg("--seed", "release-next-whole-2026-12-27");
 const OUT = arg("--out", "rows.jsonl");
+/** The relay's queue in packets; it binds before `queueMs` does on every link here (50: link_impair.py's default). */
+const QUEUE_PKTS = Number(arg("--queue-pkts", 50));
 const SIZES = JSON.parse(readFileSync(path.join(SERIES, "sizes.json")));
 const N = SIZES.length;
 
@@ -115,7 +117,7 @@ async function host(arm, wtPort) {
 async function relay(serverPort) {
   const listen = await freeUdpPort(), control = await freeUdpPort();
   const r = spawnKept("python3", [path.join(ROOT, "lab/scripts/link_impair.py"), "--udp", `${listen}:${serverPort}`, "--delay-ms", String(link.oneWay),
-    "--rate-kbit", String(link.down), "--rate-up-kbit", String(link.up), "--queue-ms", String(link.queueMs), "--self-timing", "--control-port", String(control)]);
+    "--rate-kbit", String(link.down), "--rate-up-kbit", String(link.up), "--queue-ms", String(link.queueMs), "--queue-pkts", String(QUEUE_PKTS), "--self-timing", "--control-port", String(control)]);
   let log = "";
   r.stdout.on("data", (d) => (log += d));
   r.stderr.on("data", (d) => (log += d));
@@ -139,7 +141,7 @@ async function visit(arm, cell, round) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
   await context.addInitScript(watch);
-  const row = { link: LINK, round, arm: arm.name, cell, seed: SEED, at: new Date().toISOString(), banner };
+  const row = { link: LINK, queuePkts: QUEUE_PKTS, round, arm: arm.name, cell, seed: SEED, at: new Date().toISOString(), banner };
   const q = cell === "pause" ? "?preset=on-demand" : "";
   try {
     const tab = await context.newPage();

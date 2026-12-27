@@ -10,8 +10,8 @@ import sys
 
 # (cell, read, which way is worse, the read's floor for a loss)
 READS = [("open", "firstMs", 1, 50), ("open", "fill", 1, 50), ("jump", "firstMs", 1, 50), ("jump", "jumpMs", 1, 50), ("jump", "fill", 1, 50),
-         ("scroll", "firstMs", 1, 50), ("scroll", "onTime", -1, 1), ("scroll", "stopMs", 1, 50), ("pause", "askMs", 1, 50),
-         ("restart", "afterRestartMs", 1, 50), ("restart", "dials", 1, 1), ("refused", "afterCloseMs", 1, 50), ("refused", "dials", 1, 1)]
+         ("scroll", "firstMs", 1, 50), ("scroll", "onTime", -1, 1), ("scroll", "stopMs", 1, 50), ("pause", "firstMs", 1, 50),
+         ("pause", "askMs", 1, 50), ("restart", "firstMs", 1, 50), ("restart", "afterRestartMs", 1, 50), ("restart", "dials", 1, 1), ("refused", "afterCloseMs", 1, 50), ("refused", "dials", 1, 1)]
 CELLS = ["open", "jump", "scroll", "pause", "restart", "refused"]
 ARMS = ["v0", "g13", "next"]
 PAIRS = [("g13", "v0"), ("next", "v0"), ("next", "g13")]
@@ -57,7 +57,7 @@ def main():
             loss = d and sign * statistics.median(d) > floor and worse >= 4
             cells.append(f"{statistics.median(d):+.0f} ({worse}/{len(d)}){' **loss**' if loss else ''}" if d else "—")
         print(f"| {cell} | {read} | " + " | ".join(med[a] for a in arms) + " | " + " | ".join(cells) + " |")
-    print("\n| cell | arm | not exact | errors shown | bytes sent ÷ needed (median) | dials (median) |\n|---|---|---|---|---|---|")
+    print("\n| cell | arm | not exact | errors shown | bytes sent ÷ needed (median) | dials (median) | packets overflowed (median) |\n|---|---|---|---|---|---|---|")
     for cell in CELLS:
         for arm in arms:
             rs = [r for r in counted if r["cell"] == cell and r["arm"] == arm]
@@ -67,7 +67,8 @@ def main():
             errs = sorted({e for r in rs for e in r.get("end", {}).get("errors", []) + ([r["error"]] if r.get("error") else [])})
             spn = [r["sentPerNeeded"] for r in rs if r.get("sentPerNeeded")]
             print(f"| {cell} | {arm} | {inexact} | {'; '.join(e[:80] for e in errs) or '—'} | "
-                  f"{statistics.median(spn):.2f} | {statistics.median(r.get('dials', 0) for r in rs):.0f} |")
+                  f"{statistics.median(spn):.2f} | {statistics.median(r.get('dials', 0) for r in rs):.0f} | "
+                  f"{statistics.median((r.get('s2c') or [0, 0, 0])[2] for r in rs):.0f} |")
 
 
 if __name__ == "__main__":
