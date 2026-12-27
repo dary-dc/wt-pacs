@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.RenderProcessGoneDetail
@@ -28,7 +29,8 @@ import java.io.File
  * Started with extras `page` (a path and query), `visit` (check, return, change, cost, or channels: [Channels]) and `link` (messages,
  * shared or journal, for the `app` client: docs/native/evidence/viewer-without-socket.md); writes files/<visit>.json. `cost` is
  * docs/app/evidence/link-total-cost.md's. A later start with
- * `step` (a slice, 1-based) while open asks it and writes files/step-<slice>.json.
+ * `step` (a slice, 1-based) while open asks it and writes files/step-<slice>.json. The `gone` visit is the page's process
+ * ending and its recovery, `recover=none` the handler removed: docs/app/evidence/route-a-process-gone.md.
  */
 class MainActivity : Activity() {
     private val ui = Handler(Looper.getMainLooper())
@@ -42,6 +44,11 @@ class MainActivity : Activity() {
     private var asking = false
     private lateinit var server: AssetServer
     private var channels: Channels? = null
+    private lateinit var page: String
+    private var lives = 0
+    private var rings = 0
+    /** Set while a page asks back the slice the last one showed, so [track] does not store the new page's first. */
+    private var restoring = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,17 +56,25 @@ class MainActivity : Activity() {
         for (v in listOf("check", "before", "return", "progress", "channels", "cost")) File(filesDir, "$v.json").delete()
         WebView.setWebContentsDebuggingEnabled(true)
         server = AssetServer(assets, PORT, headers(serverOrigins())).also { it.start() }
-        webView = WebView(this)
-        webView.settings.javaScriptEnabled = true
-        webView.keepScreenOn = true
         // `url`, with the visit `page`: a lab page from the host, only loaded (android/webview_handover.py drives it).
-        val page = intent.getStringExtra("url") ?: (ORIGIN + (intent.getStringExtra("page") ?: "/client/viewer/index.html"))
+        page = intent.getStringExtra("url") ?: (ORIGIN + (intent.getStringExtra("page") ?: "/client/viewer/index.html"))
         native.put("url", page).put("visit", visit).put("sdkInt", Build.VERSION.SDK_INT)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             .put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
-            .put("allowlist", allowlistOrigin(Uri.parse(page).let { "${it.scheme}://${it.authority}" }))
             .put("events", events)
         native.put("sharedMemoryOffered", WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER))
+        native.put("console", console)
+        open()
+        native.put("allowlist", allowlistOrigin(Uri.parse(page).let { "${it.scheme}://${it.authority}" }))
+        progress()
+        if (visit == "gone") track()
+    }
+
+    /** A new web view on [page]: at the start, and again for each page process that ended. */
+    private fun open() {
+        webView = WebView(this)
+        webView.settings.javaScriptEnabled = true
+        webView.keepScreenOn = true
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(webView, PORT_SCRIPT, setOf(ORIGIN))
         } else note("document-start script not offered: no port for the app client")
@@ -73,11 +88,28 @@ class MainActivity : Activity() {
                 return true
             }
         }
-        native.put("console", console)
         setContentView(webView)
+        restoring = stored() != null
         note("load")
         webView.loadUrl(page)
-        progress()
+    }
+
+    private fun stored(): Int? = runCatching { JSONObject(File(filesDir, "slice.json").readText()).getInt("kept") }.getOrNull()
+
+    /**
+     * Each second, files/slice.json: when the page last answered (`at`), what it shows, and `kept`, the last slice it
+     * painted, which a page started after a death asks back.
+     */
+    private fun track() {
+        webView.evaluateJavascript("document.getElementById('number')?.textContent ?? null") { value ->
+            val shown = runCatching { JSONArray("[$value]").opt(0) as? String }.getOrNull()
+            val painted = shown?.let { Regex("^(\\d+) / \\d+$").find(it)?.groupValues?.get(1)?.toInt() }
+            val kept = if (restoring) stored() else painted ?: stored()
+            if (shown != null) File(filesDir, "slice.json").writeText(
+                JSONObject().put("at", System.currentTimeMillis()).put("shown", shown).put("kept", kept).put("life", lives).toString()
+            )
+        }
+        ui.postDelayed(::track, 1000)
     }
 
     /** What the page shows every 5 s, to files/progress.json: a visit that times out still says how far it got. */
@@ -136,6 +168,7 @@ class MainActivity : Activity() {
         // Held for the process's life, as the ring is: Rust writes the mappings these buffers name (Native.ringOpen).
         fun mapped(b: SharedArrayBuffer) = b.mapAndCreateByteBuffer().also { mappings += it }
         val ring = memory?.let { Native.ringOpen(mapped(it), journal?.let(::mapped)) } ?: 0L
+        if (ring != 0L) native.put("ringsNeverFreed", ++rings)
         val (address, cert) = server()
         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
@@ -157,6 +190,7 @@ class MainActivity : Activity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.hasExtra("crash")) return webView.loadUrl("chrome://crash")
         val step = intent.getStringExtra("step")?.toIntOrNull() ?: return
         run("ask($step)") { r -> write("step-$step", JSONObject().put("page", r)) }
     }
@@ -223,6 +257,15 @@ class MainActivity : Activity() {
             if (visit == "change") {
                 webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
                 run("first") { b -> write("change", JSONObject().put("page", b)) }
+            } else if (visit == "gone") {
+                webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
+                val life = lives
+                val k = stored()
+                if (k == null) run("gone") { r -> write("first", JSONObject().put("page", r).put("life", life)) }
+                else run("back($k)") { r ->
+                    restoring = false
+                    write("recovered", JSONObject().put("page", r).put("life", life).put("asked", k))
+                }
             } else if (visit == "cost") {
                 poll("globalThis.__linkCost ? JSON.stringify(__linkCost) : null") { r ->
                     write("cost", JSONObject().put("page", r).put("posted", JSONObject().put("texts", Carrier.texts.get()).put("bytes", Carrier.arrays.get()))
@@ -250,7 +293,14 @@ class MainActivity : Activity() {
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             note("render process gone, crashed ${detail.didCrash()}")
-            write(visit, JSONObject())
+            if (intent.getStringExtra("recover") == "none") return false
+            // The view cannot be used again (WebViewClient's own words); its app session dies with it.
+            current?.close()
+            current = null
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.destroy()
+            lives++
+            open()
             return true
         }
     }
