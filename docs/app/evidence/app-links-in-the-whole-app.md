@@ -89,5 +89,12 @@ hold, as the port is the downloader worker's (`client/view/view.js`, `dial`), so
 the rubbish began before the first dial, so the page failed on its own journal before the app read a word of it, and
 step 4 now begins at the first frame. Steps, predictions and proofs otherwise as above.
 
+**Amended 2026-12-27, after the counted run 52160371908** (at `8f852c18e`): its `wt` arm opened its QUIC handshakes
+(`h3`) and was refused, `the downloader failed to start: Opening handshake failed.`, the same refusal as
+`client-cost-emulated.md`'s pilot 51503944924: the server admits a page from its own host only, and the app's page is
+on `127.0.0.1:47200`. `links.sh` now starts the server with `--allow-origin http://127.0.0.1:47200`, as
+`lab/viewer-shell/serve.sh` does for its fallback form. The run is kept and counted; the next, at that fix, is its
+second round, run as written.
+
 **Not run here.** A phone; a 16 KB device or image (the dialog itself is not seen: the libraries' and the APK's
 alignment are read instead); the iPhone's scheme; any time.

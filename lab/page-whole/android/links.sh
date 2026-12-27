@@ -20,7 +20,8 @@ if [[ ! -f $HERE/app/build/outputs/apk/debug/app-debug.apk ]]; then
     -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' -addext 'keyUsage=critical,digitalSignature' \
     -addext 'extendedKeyUsage=serverAuth' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:10.0.2.2' 2>/dev/null
 fi
-"$BIN/series-server" --port "$SERVER_PORT" --series "$SBND" --raw-quic --cert-pem "$OUT/cert.pem" --key-pem "$OUT/key.pem" \
+# The page's origin is the app's, not the server's host: the WebTransport arm is refused without it.
+"$BIN/series-server" --port "$SERVER_PORT" --series "$SBND" --raw-quic --allow-origin http://127.0.0.1:47200 --cert-pem "$OUT/cert.pem" --key-pem "$OUT/key.pem" \
   > "$OUT/server.out" 2> "$OUT/server.log" &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true; wait $SERVER 2>/dev/null || true' EXIT
