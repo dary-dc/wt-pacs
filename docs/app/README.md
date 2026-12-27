@@ -112,6 +112,10 @@ and its source.
   the main run loop (*source code*, *FT* [w19]), or a loopback WebSocket, **not documented** (*FT* [w21b]) (trials:
   §Results; *corrected 2026-12-27*: said every link tried waits on the page's main thread, but the WebRTC channel
   passes it).
+* **Downsides, in full** ([`route-a-downsides.md`](evidence/route-a-downsides.md), read, not run): the page's process
+  ended alone on both systems, the app told after; on iOS the increased-memory entitlement raises the app's limit, not
+  the page's process's (*derived* from WebKit's source); a WebView update kills the app (*source*); none by itself
+  favours C.
 * **Packed in a toolkit**: §The shells of A, below.
 
 The links, each against the baseline, by *FT* §A by link:
@@ -121,7 +125,7 @@ The links, each against the baseline, by *FT* §A by link:
 | loopback WebSocket | yes: loopback addresses are "considered to be from secure origins, just like HTTPS origins"; Chromium's local-network checks do not apply in WebView (*FT* [w21], [w21c]) (trial: §Results) | **not documented**: WebKit's bug "Don't treat loopback addresses … as mixed content" is open (*FT* [w21b]); possible from a page on the app's scheme (*theory*) (trial: §Results) |
 | the app's scheme, streamed | `shouldInterceptRequest` "is called on a thread other than the UI thread"; which thread reads the body **not documented** (*FT* [w18]) | `WKURLSchemeHandler`: `didReceive` "multiple times to deliver data incrementally", each call waiting for the main run loop (*source code*, *FT* [w19]) (trial: §Results) |
 | a message port | binary from WebView 116 (*source*) | not binary to iOS 26; from 27 app to page only, a Latin-1 string on the main thread (*source*, *WA* 5.3) |
-| shared memory | **not documented** here: an alpha `androidx.webkit` API, not read for *FT* (trial: §Results) | none found |
+| shared memory | an alpha `androidx.webkit` API: "APIs may be added, removed, or changed"; isolation by an allowlist with which "you acknowledge that it is OK to relax this security guarantee"; "Treat the contents as untrusted input" (*source*, [`route-a-downsides.md`](evidence/route-a-downsides.md) §5) (trial: §Results) | none found |
 | a WebRTC data channel | in the page from WebView 4.4 (*FT* [w23]); the app's own peer needs a WebRTC library, none in the platform (*theory*) | in the page from iOS 11 (*FT* [w23]); the app's own peer as Android (trial, two peers in the page: §Results) |
 | our proxy under the page's own socket | `ProxyController`, "used by all WebViews in the app"; for WebTransport or QUIC **not documented** (*FT* [w24]) (trial: §Results) | `proxyConfigurations`, iOS 17; for WebTransport or QUIC **not documented** (*FT* [w24]) (trial: §Results) |
 
