@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 20:45 UTC
-heartbeat: 2026-12-27 20:45 UTC
+heartbeat: 2026-12-27 20:49 UTC
 by: itERM3A3
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-27 20:49 UTC: rows and run 52166268888's artifact read; iOS fill deaths all after the wire (relay log), findings next in docs/queue/ROUTE-A-PROCESS-GONE-REVIEW/findings.md
 2026-12-27 20:45 UTC: claimed. Next: the brief.
 
 ## Result
