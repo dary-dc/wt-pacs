@@ -244,6 +244,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ANDROID-PAINT-PLACE-FIX (appended by ANDROID-PAINT-ONE-LEVEL-CAUSE, 12-27: the place pass filters through the GPU, which on the emulator blends a neighbour in at texel centres on a large texture) | 12-27 04:45 | — | `client/paint/` place pass by `texelFetch` and the reference's weights, its mutant, 12 plain-shell fill visits at `worst` 0, on `claude/android-paint-place` from `claude/android-paint-level`, a draft PR into it | 12-29 20:00 |
 | ANDROID-PAINT-PLACE-FIX-REVIEW | 12-27 04:45 | ANDROID-PAINT-PLACE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW | 12-27 00:15 | IOS-PAGE-TWO-HEIGHTS-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
+| IOS-PAGE-TWO-HEIGHTS-FIX (appended by IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW, 12-27: B1 the canvas's ResizeObserver fails the viewer's page check in Chromium) | 12-27 06:50 | IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW done | `claude/ios-page-heights`, pulled first; `client/viewer`; PR 1056 updated; the fixes' run again; not merged | 12-29 20:00 |
+| IOS-PAGE-TWO-HEIGHTS-FIX-REVIEW (appended by IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW, 12-27) | 12-27 06:50 | IOS-PAGE-TWO-HEIGHTS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | FLUTTER-SHELL (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) (the app-routes session, 12-26: our page and our transport inside a Flutter app) | 12-26 17:05 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/shell-flutter.md` and `lab/shells/flutter` on `claude/flutter-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
 | FLUTTER-SHELL-REVIEW (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) | 12-26 17:05 | FLUTTER-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CAPACITOR-SHELL (the app-routes session, 12-26: our page and our transport inside a Capacitor app) | 12-26 17:05 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/shell-capacitor.md` and `lab/shells/capacitor` on `claude/capacitor-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
@@ -13613,3 +13615,26 @@ and none sized again. The fix, if the cause is ours, ships with a mutant and the
 ### IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW
 
 Blind, §Reviews: the rows reread from the raw artifact, the cause's notes against the code at the commit run, the mutant redone. Ends "ready to merge: branch, commit" or fix rows.
+
+### IOS-PAGE-TWO-HEIGHTS-FIX (appended by IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW, 2026-12-27)
+
+*Plan.* Found (*measured*, `docs/queue/IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW/findings.md` B1): at `83f93b4a3` the viewer's
+page check (`client/viewer/check.mjs`, `--cine` and `--phones`, headless Chromium, the gate's grey-16 series) fails 4 of
+4 with `uncaught: ResizeObserver loop completed with undelivered notifications.`; `viewer.js` at `956fa267d` passes 4 of
+4. *Theory:* `makeRoom` sets `--bar` (or `--counts`) inside a ResizeObserver callback, which changes the now-observed
+canvas at the same depth. Decided: the form that keeps the canvas's own box deciding the view's size (the iOS fix) with
+no observer callback changing an observed box. Options, simplest first: (a) the canvas laid out by CSS flow beside the
+bar and the counts, so `makeRoom`, `watchRoom` and the two variables go and the canvas's observer is the one observer;
+(b) `makeRoom`'s write moved out of the observer's callback (one `requestAnimationFrame`), all else kept; (c) one
+observer for the bar, the counts and the canvas that writes the variables and then sends the canvas's size it reads,
+the canvas observed by none. Rules each out: a layout change that moves the picture's box in `check.mjs`'s phone and
+turned steps, or the error again in any of `client/viewer/run_check.sh`'s steps. Checked by: `run_check.sh` (or each
+of its steps this container can run, named) passing on the fix and failing on `83f93b4a3`; the review's `late.mjs`
+(`docs/queue/IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW/`) following a late change 3 of 3; `ios-page-heights.yml`'s three arms
+again, pre-registered, the fix 12 of 12 at 1179×2277. Also takes the cause review's m1 to m3 (the evidence page's
+wording), m4 if (a) or (c) removes it.
+
+### IOS-PAGE-TWO-HEIGHTS-FIX-REVIEW (appended by IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the page check rerun on the fix and on `83f93b4a3`, the iOS run's rows reread from its artifact, the
+simpler form looked for (what it removes). Ends "ready to merge: branch, commit" or fix rows.

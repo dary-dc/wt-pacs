@@ -1,0 +1,22 @@
+# late.mjs mode none/css(at once)/window: 390x760 CSS px, dpr 1; first block css and window at the view's start
+1 parent {"mode":"css","box":"390x613","sent":["start 390x731","size 390x613"],"readbacks":["390x613"],"exact":3,"n":3}
+1 parent {"mode":"window","box":"390x613","sent":["start 390x731","size 390x613"],"readbacks":["390x613"],"exact":3,"n":3}
+1 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x613","size 390x613"],"readbacks":[]}
+1 fix {"mode":"window","box":"390x613","sent":["start 390x731","size 390x613","size 390x613"],"readbacks":[]}
+2 parent {"mode":"css","box":"390x613","sent":["start 390x731","size 390x613"],"readbacks":["390x613"],"exact":3,"n":3}
+2 parent {"mode":"window","box":"390x613","sent":["start 390x731","size 390x613"],"readbacks":["390x613"],"exact":3,"n":3}
+2 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x613","size 390x613"],"readbacks":[]}
+2 fix {"mode":"window","box":"390x613","sent":["start 390x731","size 390x613","size 390x613"],"readbacks":[]}
+3 parent {"mode":"css","box":"390x613","sent":["start 390x731","size 390x613"],"readbacks":["390x613"],"exact":3,"n":3}
+3 parent {"mode":"window","box":"390x613","sent":["start 390x731","size 390x613"],"readbacks":["390x613"],"exact":3,"n":3}
+3 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x613","size 390x613"],"readbacks":[]}
+3 fix {"mode":"window","box":"390x613","sent":["start 390x731","size 390x613","size 390x613"],"readbacks":[]}
+# mode none, fix only
+3 of 3: {"error":"uncaught: ResizeObserver loop completed with undelivered notifications.","received":"0"} sent start 390x731, size 390x706, size 390x706
+# mode css 300 ms after the view's start (late.mjs as committed)
+1 parent {"mode":"css","box":"390x613","sent":["start 390x731","size 390x706"],"readbacks":["390x706"],"exact":3,"n":3}
+1 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x706","size 390x706","size 390x613"],"readbacks":[]}
+2 parent {"mode":"css","box":"390x613","sent":["start 390x731","size 390x706"],"readbacks":["390x706"],"exact":3,"n":3}
+2 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x706","size 390x706","size 390x613"],"readbacks":[]}
+3 parent {"mode":"css","box":"390x613","sent":["start 390x731","size 390x706"],"readbacks":["390x706"],"exact":3,"n":3}
+3 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x706","size 390x706","size 390x613"],"readbacks":[]}

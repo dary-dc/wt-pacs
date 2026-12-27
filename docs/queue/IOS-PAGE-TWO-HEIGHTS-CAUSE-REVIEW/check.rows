@@ -1,0 +1,9 @@
+# client/viewer/check.mjs on grey-16 x3 (run_check.sh's series), headless Chromium (Playwright's), ts client; fix = viewer.js at 83f93b4a3, parent = at 956fa267d; interleaved
+1 fix --cine exit=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|viewer check: 1 failing (chromium, ts)|
+1 fix --phones exit=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|viewer check: 1 failing (chromium, ts)|
+1 parent --cine exit=0 :: 
+1 parent --phones exit=0 :: 
+2 fix --cine exit=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|viewer check: 1 failing (chromium, ts)|
+2 fix --phones exit=1 :: FAIL: series (htj2k): uncaught: ResizeObserver loop completed with undelivered notifications.|viewer check: 1 failing (chromium, ts)|
+2 parent --cine exit=0 :: 
+2 parent --phones exit=0 :: 
