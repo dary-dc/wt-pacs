@@ -159,7 +159,7 @@ L's by a tie: its prediction (L ÷ T 0.3–0.8) is refuted again, B's (under 1) 
 it was on `9efbea46d` (§4: 581 ms, 1.010), so the walk's rank (B1) is **not** what held the list's jump back under
 `cubic-restart` (**derived**, across two containers, by ratio only). So set 2 runs.
 
-**Set 2** ran 2026-12-27 01:31 to 08:36 UTC: 600 visits. The container restarted at 04:20 during r40's round 59; rounds
+**Set 2** ran 2026-12-27 01:31 to 08:36 UTC: 580 visits. The container restarted at 04:20 during r40's round 59; rounds
 0–58 were whole, the partial round was dropped, and the set went on from round 59 in a container of the same size
 (**so its r40 rounds span two containers**). Every L visit listed, no T or B visit did. **Measured.**
 
@@ -222,10 +222,12 @@ still arriving, which the measure cannot separate from bytes sent twice.
    The prediction (B within 1.10 × T everywhere) is refuted by that cell only; B under T on SMALL r40 held.
 4. **Fails, on every link.** At r40 and r150 the stops are under 0.90 × T (RUN 0.385 and 0.468, FLICK 0.686 and 0.715,
    JUMPS 0.304 and 0.334), but TURN-CLOCK is 1 608 and 1 302 ms against T's 4: over 1.05 × and by more than 17 ms. At c725
-   RUN (1.250) and FLICK (1.226) are not under 0.90 × T (JUMPS 1.193 has 3 of its 6 L visits VOID: the host's limit, not
-   claimed); and the list's bytes came twice, in set 3 (SMALL c725, 1.072, a whole series) and in one gesture visit. The
-   first picture passes everywhere. The prediction (passes at r40 and r150; ties of 0.9–1.1 at c725) is refuted on both:
-   TURN-CLOCK fails where it was to pass, and at c725 the list is 13–25 % slower, not tied.
+   FLICK is 934 against T's 762 ms, not under 0.90 × T; RUN is 5 against 4 ms, a frame already held, within 1 ms at the
+   rows' whole-millisecond resolution: the tie §3 predicted, failing the 0.90 bar as predicted (NORMAL and TURN-CLOCK are
+   held frames within 1 ms too; JUMPS has 3 of its 6 L visits VOID: the host's limit, not claimed). BURST, not a test-4
+   cell, is 319 against 282 ms. The list's bytes came twice, in set 3 (SMALL c725, 1.072, a whole series) and in one
+   gesture visit. The first picture passes everywhere. The prediction (passes at r40 and r150; ties of 0.9–1.1 at c725)
+   is refuted on both: TURN-CLOCK fails where it was to pass, and at c725 FLICK is 172 ms slower, not tied.
 5. **Passes**: no T visit re-dialled, handed a frame twice or missed a step.
 
 Why TURN-CLOCK loses is **not shown** here. Read from the rows: T and B show the turn's frame in 4 ms, already held; L's
@@ -250,8 +252,9 @@ WebSocket. No time here is a reader's on a phone.
 test links when a reader scrolls or jumps through a study: about a third to two thirds of today's wait. But it fails the
 rules written before the run in two places. When a reader scrolls forward and then back, today's viewer shows the image
 they turn back to at once, because it still holds it; with the list on, it waits 1.3 to 2 seconds for it. And on the
-fast cellular test link, with its large buffer, the list is 13 to 25 % slower than today and sometimes brings an image's
-bytes twice. With the list off, the product behaves exactly as today. So the list stays off. The server's pacing limit
+fast cellular test link, with its large buffer, a quick scroll waits 934 thousandths of a second for its image against
+today's 762, and the list sometimes brings an image's bytes twice; images already on screen there show within a
+thousandth of a second of today's. With the list off, the product behaves exactly as today. So the list stays off. The server's pacing limit
 alone, with today's requests, is a tie with today everywhere but one check, where it is half a thousandth of a second
 slower on an image already on screen; the rule written before the run counts that as a failure, and this page says so
 rather than reading the rule differently.

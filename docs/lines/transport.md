@@ -90,7 +90,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
 * **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list). On the fixed rank, `cubic-restart`: off on
   every link (TURN-CLOCK 1.3–1.6 s, today 4 ms); the bound fails step 1 by 0.5 ms
-  ([evidence](../design/evidence/list-under-cubic.md), #1041). Owed: its review; adopting, the owner's.
+  ([evidence](../design/evidence/list-under-cubic.md), #1041). Owed: its fix's review; the owner decides.
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 
