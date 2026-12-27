@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 18:58 UTC
-heartbeat: 2026-12-27 20:32 UTC
+heartbeat: 2026-12-27 20:43 UTC
 by: 2TWJTkWY
-outputs: claude/route-a-process-gone, af44e0d40
+outputs: claude/route-a-process-gone, 4003359539, PR 1077
 
 ## Resume
 
@@ -20,3 +20,10 @@ outputs: claude/route-a-process-gone, af44e0d40
 2026-12-27 18:58 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-27: both lab shells recover from the page's process ending; `docs/app/evidence/route-a-process-gone.md` on `claude/route-a-process-gone` `4003359539`, draft PR 1077 into `claude/app-docs-gather`.
+Built: Android's `onRenderProcessGone` closes the dead page's app session, destroys the view and opens a new one; iOS reloads in `webViewWebContentProcessDidTerminate`; the shell keeps the last painted slice in a file and asks it back; `recover=none` is the mutant. Drivers `lab/viewer-shell/{android,ios}/gone.sh`, reader `gone_read.py`, workflow `route-a-process-gone`.
+Measured (behaviour; iOS 26.2 simulator run 52161237666, API 36 emulator with WebView 133 `ws` and 162 `shared` run 52166268888; 56-frame `dbts_a1`): 27 of 27 forced deaths (crash in the fill, kill at rest, the app killed and reopened) back on the same series and slice; a low-memory signal ended nothing; the relay re-sent none of what the cache had written, and 4 to 26 of 56 frames the dead Android page held unwritten; the shared link's Rust session closed and freed at each death, but one 16 MiB ring per page life is never freed. Mutant: Android app ended ("crash wasn't handled by all associated webviews"), iOS view blank.
+Fixture limits: every death forced (no jetsam, no low-memory killer); the iOS scheme link not run; the slice kept by the shell, not the page. Run 52158304644 was the tools' check (host `memory_pressure` left the simulator not booted).
+Gate: `--quick --no-browser` stops at its prerequisites (WASM client unbuilt); link check, comment budget, line-doc size pass; CI's gate not read (the PR is into `claude/app-docs-gather`).
+For the owner: when the phone ends the part of the app that holds our page, both apps now reopen it on the same picture; without this Android closed the app and iOS showed black. Saved pictures are not downloaded again, only the few not yet saved. Owed: how often a real phone does it, and a small fix so Android's shared-memory link frees its memory per lost page.
