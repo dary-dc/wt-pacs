@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 02:47 UTC
-heartbeat: 2026-12-27 03:51 UTC
+heartbeat: 2026-12-27 04:06 UTC
 by: EPPeMRos
-outputs: claude/react-native-runs-the-page-review 4e955db84 (CI runs 52046951968, 52050304797, next)
+outputs: claude/react-native-runs-the-page-review 0f5b31fcf (review runs 52046951968, 52050304797, 52051088519); findings docs/queue/REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW/findings.md; fix rows appended
 
 ## Plan
 
@@ -31,3 +31,13 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 2026-12-27 02:47 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done (review, blind): `claude/react-native-runs-the-page` 4fcf98491 (PR 1011) not ready to merge: three blockers, fix rows appended (REACT-NATIVE-RUNS-THE-PAGE-TRIAL-FIX and its review). Findings and raw rows: `docs/queue/REACT-NATIVE-RUNS-THE-PAGE-TRIAL-REVIEW/`; the rerun's workflow on `claude/react-native-runs-the-page-review` 0f5b31fcf (no PR; not to merge).
+Checked: protocol 70e6fffa2 before the counted run; verdicts recomputed from the committed rows equal; deliveries and bytes recomputed; C1 and its mutant rerun here; merge onto claude/app-docs-gather clean, line docs and comment budget ok.
+Mutants redone (*measured*, behaviour only; the trial's fixtures: dbts_a1, 56 HTJ2K frames, Android 36 emulator under SwiftShader, macos-15 iOS simulator): runs 52046951968, 52050304797, 52051088519, 12 launches: every mutant fails; C1 runtime, C3 to C6 hold in all; C2 holds in 11 of 12.
+C7 read in the built app (*read*): Android's dex names android.webkit.WebView only in androidx LinkifyCompat's static findAddress, nothing constructs or extends a web view; no iOS Mach-O (app, React, ReactNativeDependencies, hermesvm) links WebKit or names WKWebView. No web view on either system.
+B1: C1 checks the work tree, not the bundle: a bundle-time rewrite of controller.js passes it (my mutant); client/decode/wasm-glue.js is swapped for a stub and missing from the list.
+B2: the measured result did not reach §1, The answer or docs/app/README.md's React Native row (still derived; consumer.js still "changed").
+B3: Android C2's byte reading failed once (no netstats row for the uid though 56 frames filled); the bytes are a cumulative per-uid bucket. Minors m1 to m6 in the findings.
+Gate: not run here (no wasm-pack in this container; the review changed no product code); CI's gate did not run (no PR into release-v0).
+For the owner, in plain words: the trial's main finding holds up when repeated twelve times: React Native runs our planning code unchanged, our Rust does the network inside the app, every frame arrives intact, uncopied and painted exactly, and the built app contains no web view on either system. What needs fixing is the bookkeeping: the check that our files are unchanged would not notice a change made while bundling, one swapped file was left off the list, the summary pages still carry the pre-trial wording, and one Android network-byte reading is unreliable. None of this changes the answer; it is all emulator and simulator, nothing yet on a phone.
