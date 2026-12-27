@@ -105,6 +105,9 @@ if part product; then
   run 1 python3 lab/visit-report/pauses_test.py
   run 1 python3 lab/visit-report/jumps_test.py
 
+  step "lab: the list under cubic-restart, bytes per byte needed on set 1's rows (docs/design/evidence/list-under-cubic.md)"
+  run 1 python3 lab/want-message/under_cubic_test.py
+
   step "repo: no personal path in a tracked file"
   run 1 scripts/check_personal_paths.sh
 

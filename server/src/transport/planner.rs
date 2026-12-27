@@ -67,6 +67,8 @@ pub struct Planner {
     wants: u32,
     place: u32,
     open: OpenFrames,
+    #[cfg(feature = "lab-levers")]
+    bounded: bool,
 }
 
 impl Planner {
@@ -80,6 +82,8 @@ impl Planner {
             wants: 0,
             place: 0,
             open: OpenFrames::default(),
+            #[cfg(feature = "lab-levers")]
+            bounded: false,
         }
     }
 
@@ -90,7 +94,17 @@ impl Planner {
 
     /// Whether the page has sent a list: from then on a frame is begun only under the bound. `docs/WIRE.md` §The list
     pub fn listed(&self) -> bool {
+        #[cfg(feature = "lab-levers")]
+        if self.bounded {
+            return true;
+        }
         self.wants > 0
+    }
+
+    /// Lab only: under the bound from the start, a page's asks included. server/README.md §Lab only
+    #[cfg(feature = "lab-levers")]
+    pub fn bounded(self) -> Self {
+        Self { bounded: true, ..self }
     }
 
     /// Entries `n..` are the exact file's: an ask for one keeps the fill, and a fill covers entries under `n` only.

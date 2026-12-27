@@ -42,6 +42,9 @@ pub struct LabLevers {
     /// docs/native/evidence/computer-receive-cost.md
     #[arg(long, value_name = "PACKETS", value_parser = clap::value_parser!(u64).range(1..))]
     pub peer_ack_every: Option<u64>,
+    /// Lab only: the list's bound on every session, a page that asks included: the proposal's step 1. docs/WIRE.md §The list
+    #[arg(long, default_value_t = false)]
+    pub bound_asks: bool,
 }
 
 impl Default for LabLevers {
@@ -57,6 +60,7 @@ impl Default for LabLevers {
             packet_threshold: None,
             time_threshold: None,
             peer_ack_every: None,
+            bound_asks: false,
         }
     }
 }
@@ -75,6 +79,7 @@ impl LabLevers {
             sessions.lab.cwnd_follows = true;
         }
         sessions.lab.advise_tile_names = self.advise_tile_names;
+        sessions.lab.bound_asks = self.bound_asks;
         sessions
     }
 
@@ -91,6 +96,7 @@ impl LabLevers {
 pub(crate) struct SessionLevers {
     pub(crate) advise_tile_names: bool,
     pub(crate) cwnd_follows: bool,
+    pub(crate) bound_asks: bool,
 }
 
 impl SessionLevers {
