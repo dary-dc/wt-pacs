@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:58 UTC
-heartbeat: 2026-12-27 19:40 UTC
+heartbeat: 2026-12-27 20:00 UTC
 by: 2TWJTkWY
 outputs: claude/route-a-process-gone, 67305c2da
 
 ## Resume
 
+2026-12-27 20:00 UTC: run 52161237666 at 67305c2da running (iOS causes, Android shared arm); next: read it
 2026-12-27 19:40 UTC: first run 52158304644: fill and rest recovered on both, nothing re-sent; its rows at docs/app/evidence/route-a-process-gone/52158304644; fixes at 67305c2da (fill forced at the first picture, carrier .so built, iOS memory warning); run 52161237666 running; next: read it, then results and verdict
 2026-12-27 19:26 UTC: run 52158304644 at 87830a3a2: both systems' causes running; next: read its artifacts
 2026-12-27 19:16 UTC: run 52157067752 failed at the drivers' start (ROOT unset), cancelled; fixed at 87830a3a2, a new run on that push; next: read it
