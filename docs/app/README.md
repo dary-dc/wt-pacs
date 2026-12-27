@@ -204,7 +204,7 @@ script only inside WebF's own element (§6).
 
 * **Works**: the screens, the plan and the session written in each toolkit's language; the QUIC bought. Every toolkit
   calls C, and C libraries document phone builds: Cloudflare quiche and LSQUIC reach the server over raw QUIC
-  (`wt-pacs/1`, off by default today, which would become a shipped path); `web-transport-ffi` (quinn under UniFFI, a
+  (`wt-pacs/1`, off by default today, which would become a shipped path); `web-transport-ffi` 0.4.0 (quinn under UniFFI, a
   Swift package for iOS 16, a Kotlin package for Android `minSdk` 24) is the one library documented on both phones that
   speaks WebTransport, so the server stays unchanged; on the iPhone, Apple's Network framework gives raw QUIC at no size
   (*source*, [`rewrite-with-chosen-quic.md`](evidence/rewrite-with-chosen-quic.md), *RQ*, §The answer).

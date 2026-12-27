@@ -92,7 +92,7 @@ not an app's size). Earlier, [`../../native/quic.md`](../../native/quic.md) §2 
 
 **Against our server (derived from the two tables and §What our server accepts):**
 
-* **Unchanged server, WebTransport:** `web-transport-ffi` (quinn; web-transport-quinn's client "should work" with our
+* **Unchanged server, WebTransport:** `web-transport-ffi` 0.4.0 (quinn; web-transport-quinn's client "should work" with our
   settings, *read, not tested*, [`../../native/quic.md`](../../native/quic.md) §4); picoquic and Google QUICHE carry a
   client, neither documents a phone. flupke's draft-13 against our draft-02 server: **not known**.
 * **`wt-pacs/1`:** MsQuic, quiche, ngtcp2, LSQUIC, picoquic, kwik, Network.framework, quinn and noq.
@@ -132,7 +132,7 @@ always needs our JNI glue, and behind Flutter, React Native and .NET our binding
 | LSQUIC | possible, "tested on … iOS - ARM" (L5) | possible if our JNI | possible if, as both | possible if our binding | possible if our binding | possible if our P/Invoke |
 | picoquic | not documented (L7) | not documented | not documented | not documented | not documented | not documented |
 | quinn · noq | possible if we write the C layer (L8); quinn not documented on iOS | possible if we write the C layer and JNI | possible if, as both | possible if (`rk_quic` is one such layer, L13) | possible if | possible if |
-| `web-transport-ffi` | **possible**, its Swift package (L9) | **possible**, its Kotlin package (L9) | Android possible; iOS not documented (UniFFI makes no documented C header for cinterop) | possible if a platform channel to the two packages (copies) | possible if a Turbo or Expo module over the two packages | not documented |
+| `web-transport-ffi` 0.4.0 | **possible**, its Swift package (L9) | **possible**, its Kotlin package (L9) | Android possible; iOS not documented (UniFFI makes no documented C header for cinterop) | possible if a platform channel to the two packages (copies) | possible if a Turbo or Expo module over the two packages | not documented |
 | kwik (+ flupke) | no (Java) | not documented (L10) | Android not documented | not documented | not documented | not documented |
 | Network.framework | **possible** (L11) | no | iOS possible (*theory*: cinterop to `nw_*`, not read); Android no | iOS possible if a Swift plugin | iOS possible if a Swift module | iOS not documented |
 
@@ -162,7 +162,7 @@ its QUIC, the same as the server's; only the screens are written again. The comp
 keeps none of our client code: the session and the plan are written again in the toolkit's language (twice for Swift
 and Kotlin, once for Flutter, KMP, React Native or .NET), and only the transport is bought. What it buys is a
 library its keeper maintains (quinn again under `web-transport-ffi`, or the OS's QUIC on the iPhone); what it loses is
-our levers on the transport (`web-transport-ffi` exposes neither a socket nor a move), and one client behaviour across
+our levers on the transport (`web-transport-ffi` 0.4.0 exposes neither a socket nor a move), and one client behaviour across
 phones, browser and native, unless both phones use the same library. Neither is measured here.
 
 ## Fixtures and limits
@@ -244,7 +244,7 @@ Before, the "everything rewritten" option was judged with only the networking ea
 raw QUIC, Android's gives web requests, neither gives WebTransport, so our server would have had to talk two ways. A
 library we pick removes that limit. Every app toolkit can call a C library, and a few have documented phone builds:
 Cloudflare's quiche and LiteSpeed's LSQUIC on both phones, Microsoft's MsQuic "best-effort". These speak plain QUIC,
-which our server already understands under its `wt-pacs/1` switch (off today). One young library, `web-transport-ffi`,
+which our server already understands under its `wt-pacs/1` switch (off today). One young library, `web-transport-ffi` (0.4.0),
 gives WebTransport on both phones with ready Swift and Kotlin packages, so the server would not change at all; it is
 the same quinn our server runs, but it hides the socket, so a network change means reconnecting. Nothing was built,
 sized or run for this page, and no library documents its size. Two trials would settle it, on emulators and
