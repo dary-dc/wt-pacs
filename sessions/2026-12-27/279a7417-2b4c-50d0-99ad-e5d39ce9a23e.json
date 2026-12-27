@@ -1,0 +1,28 @@
+{
+ "input": 212,
+ "read": 14262876,
+ "w5m": 0,
+ "w1h": 158936,
+ "out": 50822,
+ "requests": 111,
+ "side_requests": 0,
+ "start_load": 44246,
+ "peak_context": 188347,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 5.1414,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-27T21:11:14.506Z",
+ "through": "2026-12-27T21:51:57.883Z",
+ "session_id": "279a7417-2b4c-50d0-99ad-e5d39ce9a23e",
+ "line": "usage: 111 requests (0 subagent), read 14263k, write 0 5m + 159k 1h, input 212, output 51k, start load 44k, peak context 188k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$5.14 at list price, claude-opus-5-5, through 2026-12-27 21:51 UTC",
+ "branch": "claude/safari-paint-three-ways",
+ "remote_session": "cse_01BSzJn1WbMkCsLe9CMZrkas",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
