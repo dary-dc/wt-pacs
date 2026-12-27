@@ -357,7 +357,7 @@ read -r _ got _ < <(python3 "$T/probe.py" "$UDP_IN" 500 1000 0)
 want "queue 10: delivered of a 500 burst" "$got" 10 12
 stop_relay
 for q in "--queue-ms 100" "--queue-bytes 15000"; do
-  refused=$(python3 "$RELAY" --udp "$UDP_IN:$UDP_OUT" $q --queue-pkts 10 2>&1 >/dev/null | grep -c "one of --queue-pkts" || true)
+  refused=$(timeout 5 python3 "$RELAY" --udp "$UDP_IN:$UDP_OUT" $q --queue-pkts 10 2>&1 >/dev/null | grep -c "one of --queue-pkts" || true)
   want "$q beside --queue-pkts 10: refused" "$refused" 1 1
 done
 
