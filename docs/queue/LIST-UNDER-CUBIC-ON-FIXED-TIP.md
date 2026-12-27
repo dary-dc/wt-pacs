@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:53 UTC
-heartbeat: 2026-12-27 18:20 UTC
+heartbeat: 2026-12-27 18:22 UTC
 by: CY5pnGfC
 outputs: claude/list-under-cubic 914f66cd1, PR 1041
 
 ## Resume
 
+2026-12-27 18:22 UTC: 18:22 5cda6db31: set 4 whole (324 rows), §5 results, tests, verdict (by link only; step 1 fails by rule at TURN-CLOCK), line doc. Next: gate --quick --brief, PR 1041 body note, ledger.py done
 2026-12-27 18:20 UTC: 18:20 d7affec50: set 4 running, 324/324 rows pushed (scratchpad set4r.sh, tick.sh). Next: at END compute tests 3,4,5 (under_cubic.py), write §5 set 4, verdict, line doc, result
 2026-12-27 18:20 UTC: 18:20 d7affec50: set 4 running, 324/324 rows pushed (scratchpad set4r.sh, tick.sh). Next: at END compute tests 3,4,5 (under_cubic.py), write §5 set 4, verdict, line doc, result
 2026-12-27 18:00 UTC: 18:00 159885732: set 4 running, 298/324 rows pushed (scratchpad set4r.sh, tick.sh). Next: at END compute tests 3,4,5 (under_cubic.py), write §5 set 4, verdict, line doc, result
