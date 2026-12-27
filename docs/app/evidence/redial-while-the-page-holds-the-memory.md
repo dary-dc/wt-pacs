@@ -61,3 +61,25 @@ page's own hold for a dead link: outcome two), or `fill` with more than one.
 waits for a place (`{"link":"full"}`), and the session counts itself heard until the page gives a place back or a
 byte lands; a test in `client/contract` that fails without it, mutated; `slow` 5000 rerun as written beside `fill`,
 and the fix's page side removed as its mutant (re-dials expected back).
+
+## Results
+
+**Run 52184243935** at `b33013de2`, before the fix (*measured*; API 36 x86_64 emulator, the snapshot's WebView
+162.0.8232.0, `dbts_a1`, one runner; behaviour only). Rows: [`run-52184243935/`](redial-while-the-page-holds-the-memory/run-52184243935/rows.jsonl),
+read by `redials.py`.
+
+| visit | dials | sent for each byte needed | the ring's waits | fill |
+| --- | --- | --- | --- | --- |
+| `fill` (×2) | 1, 1 | 1.024, 1.027 | 0, 0 | 56 of 56 exact |
+| `slow` 1000 (×2) | 1, 1 | 1.025, 1.026 | 400, 476 | 56 of 56 exact |
+| `slow` 5000 (×2) | 12, 12 | 2.79, 2.64 | 378, 334 | 43 and 44 of 56 arrived, all exact; the check's 300 s deadline ended both still filling |
+
+* **The page re-dials a live link it holds full itself.** With each decode 5 s late the memory filled behind the place
+  the page held and the stall watch took the silence for a dead link: twelve `wt-pacs/1` handshakes a visit, each
+  re-dial's session sent its window and dropped, 2.6 to 2.8 bytes sent for each byte needed, and the fill so slowed by
+  its own re-dials that it did not end in 300 s. The prediction held on the dials and the bytes; it was refuted on
+  *exact*: the fill did not end (*measured*).
+* **A decode 1 s late fills the memory too, without a re-dial**: the writer waited 400 and 476 times, yet no place was
+  held 3 s, so one dial and the fill's bytes (*measured*). Where between 1 s and 5 s a decode starts the re-dials is not
+  measured.
+* So the earlier 1.76 is not the lever's alone: a page whose oldest held frame waits 3 s or more makes the same waste.
