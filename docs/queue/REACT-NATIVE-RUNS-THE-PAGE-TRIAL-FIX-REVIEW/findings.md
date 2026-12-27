@@ -17,8 +17,8 @@ Blind review (this session wrote none of the trial or its fix) of `claude/react-
   `SWAPPED`, pointed at a byte-equal copy in the app's folder: C1 **fails** (`touched` and `absent`: `store.js`),
   row in `c1-swapped-mutant.json`. The work tree was clean after each.
 * **B2, the page against §11** (*derived*, recounted from §1's line counts): 810 ran = controller 409 + store 95 +
-  clock 35 + depth-cut 2 + consumer 213 + voi 56; form B's 951 = those less nothing ran-only plus presets 29, pair and
-  slider 61, dial-link 51; form A's 767 = 951 − consumer 213 + wire 29; form B's 415 = view-worker 121 + view 141 +
+  clock 35 + depth-cut 2 + consumer 213 + voi 56; form B's 951 = the 810 + presets 29 + pair and
+  slider 61 + dial-link 51; form A's 767 = 951 − consumer 213 + wire 29; form B's 415 = view-worker 121 + view 141 +
   telemetry 153. §1's `consumer.js` and `view-worker.js` rows, The answer and `docs/app/README.md`'s row say what §11
   lists (ran unchanged, ran changed, a stand-in for `wasm-glue.js`, written anew with the 7 small lines), each change
   labelled *corrected* or *measured* with its scope.
