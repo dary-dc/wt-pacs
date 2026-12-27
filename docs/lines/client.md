@@ -27,7 +27,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 on `ws` (PR 746).
 
-Safari: PR 796 ([1](../client/evidence/bitmap-hand-off.md)); MDN's way differs ([2](../client/evidence/safari-paint-documented-ways.md)).
+Safari: PR 796 ([1](../client/evidence/bitmap-hand-off.md)); MDN's way differs, and alone keeps no synchronous flush on the worker; a WebKit stream fix, 324364@main, fits the hold, not in 27.2 ([2](../client/evidence/safari-paint-documented-ways.md), corrected 12-27, PR 1023).
 
 **Known, not carried by a row:**
 
