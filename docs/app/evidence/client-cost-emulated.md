@@ -8,6 +8,9 @@ number here is a phone's.
 
 ## The decision
 
+*Scope, 2026-12-26*: the page-kept arm held no QUIC client on the device (§The arms), so the outcomes below compare the page
+in a web view with Compose, not route A with Compose; the verdict says the same.
+
 | Outcome | Leads to |
 | --- | --- |
 | The page kept within 1.2 × Compose's on **both** memory and processor | memory and processor drop out of the family choice (§Open 5 is decided on the other rows of `routes-compared.md`) |
