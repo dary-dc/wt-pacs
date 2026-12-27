@@ -317,11 +317,11 @@ in the page or WebKit, in both shells alike; its cause row is queued.
 
 **Its own question, answered.** The component of our own is the simpler, and it is the one built. `react-native-webview`
 needs, to carry what `OurPage` carries: on Android, "a subclass of `RNCWebViewManager`, `RNCWebView`, and
-`RNCWebViewClient`" (*source*, RW `docs/Custom-Android.md`) and a JavaScript component passing it as `nativeConfig`,
+`RNCWebViewClient`" (*source*, RW `docs/Custom-Android.md` at `d6af9c17273d`) and a JavaScript component passing it as `nativeConfig`,
 since the visits and our set-up need the web view's own clients; its `source.headers` are "Additional HTTP headers to
-send with the request" (*source*, RW `docs/Reference.md` 130), the page's, not its files', so our page server's cookie is
+send with the request" (*source*, RW `docs/Reference.md` 130 at `d6af9c17273d`), the page's, not its files', so our page server's cookie is
 set natively in either case. On iOS its configuration is made inside its view (§2), and its guide for a custom view "has
-not been adapted to React Native WebView yet" (*source*, RW `docs/Custom-iOS.md`): our scheme only by a patch. Ours is
+not been adapted to React Native WebView yet" (*source*, RW `docs/Custom-iOS.md` at `d6af9c17273d`): our scheme only by a patch. Ours is
 one view manager a system, the same lines the plain shell's view takes.
 
 **Verdict (viability only, scope: the emulator and the simulator above, one series, the release's viewer).** Route A
