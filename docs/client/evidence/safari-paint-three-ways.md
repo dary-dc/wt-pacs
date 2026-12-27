@@ -270,7 +270,9 @@ the rest.
   round waits 4.03–4.08 s**, on `worker-bitmap` and `page-bitmap` alike: 6 of 6 rounds in this run and 6 of 6 in the repeat
   52158863764 (`waitsMs` in each `ways.jsonl`; the other six steps 8–34 ms), and in both `[diagnose]` runs' `page-bitmap` steps (4.04,
   4.07, 4.09 s and once 3.07 s). On `macos-26` and in Chrome no step waits over 0.32 s. `bitmap-hand-off.md` §5's longest, 1.42 and
-  1.53 s, timed its reader's points, not these seven steps. Its cause: §10.
+  1.53 s, timed its reader's points, not these seven steps. Its cause (§10, run 52172914196): the 8th frame, which macOS 15's
+  Safari WebTransport never delivers (`docs/transport/design.md` T9); the viewer's 3 s stall guard ends the session and the frame comes
+  over the WebSocket, not a paint way's.
 * **P3 refuted, by a fault**: in Safari the third way never shows a picture. Each bitmap reaches the page's `put` as `null`
   (the check's uncaught error), so the page's canvas keeps its 300 × 150 default through a whole cine; its steps "pass" only because the
   frame number is set by the worker's `shown` event, not by the canvas (*derived*). In Chrome the same code is exact and shown. Why
@@ -319,7 +321,8 @@ loopback:
 
 * **PR 796's way is the only one of the three that shows the viewer's paints in Safari without the hold** (check exact as read in the
   drawing buffer, no step over 10 s, no context lost; its screen unreadable there). *Corrected 2026-12-27:* not without a wait: on
-  `macos-15` its seventh step waits about 4 s in every round, the third way's too (§5 P2; the cause, §10).
+  `macos-15` its seventh step waits about 4 s in every round, the third way's too: the 8th frame's, held by macOS 15's WebTransport stall (T9)
+  until the viewer's 3 s guard moves to the WebSocket, so not the paint's (§5 P2, §10).
 * **MDN's synchronous display shows nothing in Safari**: the view worker's posted bitmap arrives `null`, and so does every bitmap a
   worker posts there, 2D's included, with none of the viewer's code (§9, run 52166291258): Safari's, not the viewer's, so it is not a
   candidate in Safari on these runners. In Chrome it is exact and costs the page's thread what theory said: a paint made while that
@@ -337,7 +340,9 @@ We built the third way, MDN's "synchronous display", where the painting worker s
 puts it on its canvas, and ran it beside today's way and PR 796's in the real viewer on two of GitHub's Mac machines and two iPhone
 simulators. In Safari on the Macs, today's way still freezes for about 15 seconds after a step; PR 796's way did not freeze like that and every
 picture checked exact, but on one of the two Macs the last of the seven steps waited about 4 seconds, every time (*corrected
-2026-12-27*: this said "never froze"; §5, and §10 for why). The third way did not work in Safari at all: the picture the worker sends arrives at the page empty, so
+2026-12-27*: this said "never froze"; §5). That wait is not the picture's: on that Mac's Safari our fast connection stops
+delivering after the 7th picture of a session, a fault we already knew of, and the viewer waits 3 seconds before finishing over its
+slower connection (§10); the fix for it is the choice already waiting for you on that fault, not this one. The third way did not work in Safari at all: the picture the worker sends arrives at the page empty, so
 nothing is drawn. A probe with none of our code found why (§9): in Safari on these machines no picture a worker sends
 ever arrives, so it is Safari's, not ours. In Chrome the third way works and is exact, and it shows the one cost we expected: if the page itself is busy, the new picture
 waits until the page is free, which does not happen with the other two ways. Reading Safari's code, every way of showing a
@@ -437,3 +442,33 @@ checked, `exact`) → shown (the number). Checked first here in Chromium is not 
 
 *Refuted* for "the last step" if `steps`'s seventh step waits but its ask is written late (the server's stamp, not the driver's
 polling, then holds the time).
+
+**Result, run 52172914196** at `c9be1e156` (2026-12-27 21:20–21:22 UTC, `macos-15` 15.8.3, Safari 27.2, 4 rows, no miss; the one run
+allowed; *measured*, rows [`lab/safari-draws/rows/diagnose-52172914196/`](../../../lab/safari-draws/rows/diagnose-52172914196/)):
+
+| round | the seventh step's wait | its ask written (server) | the session's end (server) | the 8th frame received | steps 8–10 |
+|---|---|---|---|---|---|
+| `steps` 0 | 4.04 s | +6 ms | +3.01 s, "open uni: connection locally closed" | +4.04 s | — |
+| `steps` 1 | 4.06 s | +13 ms | +3.02 s, the same | +4.06 s | — |
+| `steps10` 0 | 3.07 s | +7 ms | +3.02 s, the same | +3.06 s | 2.51, 1.94, 1.36 s; never asked on the session; received with the 8th |
+| `steps10` 1 | 4.07 s | +4 ms | +3.01 s, the same | +4.06 s | 3.51, 2.95, 2.41 s; the same |
+
+Times from the seventh key's call, one clock. Every key's call returned in 3–53 ms; steps 1–6 each asked within 58 ms and received
+within 140 ms (most within 25 and 40).
+
+* **The 8th frame, not the last step.** In `steps10` the seventh step still waits and the steps after it wait only until the 8th
+  frame arrives, all four frames received within 7 ms of each other; so not the driver's after-loop, not the harness.
+* **Where: Safari's WebTransport, the stall `docs/transport/design.md` T9 already names.** The server begins the 8th frame's answer at
+  the step (`ask written` is logged before `media.send`, `server/src/transport/link.rs:88-95`), and the session then ends 3.0 s later
+  with the server still trying to open that frame's stream ("open uni"): T9's "on macOS 15 every session stops after 7 frames, the
+  server waiting to open the 8th frame's stream" (`docs/transport/evidence/safari-session.md` P4), here on 1-frame-a-step asks. The 3 s
+  is the viewer's own stall guard (`deadlines.stallMs: 3000`, `client/transport/downloader.js:31`), which ends the silent session and
+  finishes on the WebSocket (`lost`, same file); the frames then arrive 0.04–1.05 s later over it (the server's WebSocket session
+  serving the owed frames). So the wait is 3 s of the guard plus the WebSocket's start, once a session.
+* **Not the paint, not PR 796's:** both bitmap ways wait alike because the transport is shared; `transferred` hits the same stall,
+  hidden under its 15 s hold. On `macos-26`, where T9's count does not bound a session, no step waits.
+* **Scope:** `macos-15` and Safari 27.2 under `safaridriver`, loopback, one run of four rows; behaviour, and a runner's times between
+  the stages of one round only. A real Mac on macOS 15 is not this run; iOS is not (T9's iPhone cell is owed).
+
+*Verdict:* the viewer's, only in that its guard is what the reader waits for; the defect is T9's, whose fix is already the owner's open
+choice there (a recycle after fewer than 7 frames, or the WebSocket on macOS 15), so no fix row is appended here.
