@@ -43,7 +43,7 @@ serialising bridge inside the app on a frame's or a gesture's path.
 | **N-ru** full Rust (Slint, egui; Skia, SDL3 below wgpu: no gain over it, though Skia has a 16-bit red format) | none | none | wgpu on winit's window | **none** | **no** | *NC* §4, *WS* §3 |
 | **N-js in one process** (JavaScriptCore on iOS; Hermes, V8, QuickJS on both) | the engine's C or C++ API, no-copy `ArrayBuffer`s; interpreted on iOS | none | as N-pl | **none**; only indexes and gestures enter the engine | **no** | *EW* §1–2 |
 | **N-js on Android's JavaScriptEngine** | Kotlin ports to a sandbox process, ≥ 2 copies for bytes | none | as N-pl | **none** | **yes**, every call a message | *EW* §1–2 |
-| **Valdi** | C++, Swift or Kotlin bindings | none | our view as a `<custom-view>`, which takes a `UIView` or `View` (*source*); a GPU surface in it read, not run (*WS* §7) | **none** (*theory*) | **no** | *WS* §3, §6 |
+| **Valdi** | C++, Swift or Kotlin bindings | none | our view as a `<custom-view>`, which takes a `UIView` or `View` (*source*); a GPU surface in it read (*WS* §7), then run: our painter exact in it on an emulator and a simulator, behaviour only ([`valdi-trial.md`](valdi-trial.md)) | **none** (*theory*) | **no** | *WS* §3, §6 |
 | **Skip**, SwiftUI on both | Swift's C import | none | on Android our view in a `ComposeView` (*source*); there Compose's own `AndroidView` (*WS* §7) | **none** (*theory*) | **no**; +60 MB on Android | *WS* §3, §6 |
 | **Lynx** | native modules, `ArrayBuffer` → `byte[]` (copies, *theory*) | none | a custom element | **none** | **no** | *WS* §5 |
 | **Qt Quick, Godot** | C ABI, GDExtension | none | `R16` with native import; Godot's `R16` "may be unsupported on mobile", then converted to float | **none** | **no** | *WS* §5 |
@@ -173,4 +173,4 @@ and Android's sandboxed JavaScript fall behind, since each forces a link others 
 
 **Owner's decisions:** whether no web view goes ahead of messages only (K-h) on the iPhone, as the no-link rule
 suggests; whether the iPhone's no-web-view form is Swift screens (two screen languages) or a shared toolkit; whether
-a Metal or Surface view in a Valdi `<custom-view>` is read next.
+a Metal or Surface view in a Valdi `<custom-view>` is read next (since run: it draws exact on both, [`valdi-trial.md`](valdi-trial.md)).

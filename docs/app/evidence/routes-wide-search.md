@@ -369,8 +369,12 @@ from its screens to a Rust library (there is one, item 3).
    interpreted on the iPhone (*source*, and no JIT for an App Store app, *EW* S16). A third mode, "TS code compiled to
    C, then compiled to native with clang" (`faq.md:83`, `compilation_mode = native`), "integrates within the QuickJS
    engine": the planner native on the iPhone is plausible, not read for iOS. **Our planner's `.js` files load as
-   JavaScript once their module syntax is CommonJS** (*corrected 2026-12-25*: this said they become TypeScript first,
-   from `"allowJs": false` at `bzl/valdi/tsconfig.json:7`, which governs only `tsc`). Valdi's rules take `.js` sources,
+   JavaScript once their module syntax is CommonJS and their syntax is lowered to ES2019** (*corrected 2026-12-25*:
+   this said they become TypeScript first, from `"allowJs": false` at `bzl/valdi/tsconfig.json:7`, which governs only
+   `tsc`. *Corrected 2026-12-27, refuted by the trial*: this said "once their module syntax is CommonJS"; in run
+   52011607670 Valdi's minifier refused `client/view/store.js` made CommonJS, "Unexpected character '#'" and then
+   "Unexpected token: punc (.)", and the store loaded on both phones once lowered to ES2019,
+   [`valdi-trial.md`](valdi-trial.md) §The planner's check). Valdi's rules take `.js` sources,
    "allow_files = [".js", ".ts", ".tsx", ".json", ".bin"]" (`bzl/valdi/valdi_compiled.bzl:244`; `IdentifyItemsProcessor.swift:57–58`),
    and its own `valdi_core` globs `"src/**/*.js"` (`valdi_core/BUILD.bazel:32`) and loads the CommonJS `Long.js` at start,
    "instance.load('valdi_core/src/Long', true)" (`valdi_core/src/Init.js:44`). The loader wraps each module in
@@ -395,7 +399,8 @@ from its screens to a Rust library (there is one, item 3).
    Skip is SwiftUI, and our view sits in a `UIViewRepresentable` as in N-pl (*theory*). Licence Apache 2.0
    (`LICENSE.txt`). Nothing Skip-specific stands between our surface and the screen; its cost stays the +60 MB (§3).
 
-**The trial, its smallest form** (*specified, not run*; behaviour only, no time quoted): Valdi `1.0.0`'s `helloworld`
+**The trial, its smallest form** (*specified here; run 2026-12-26, [`valdi-trial.md`](valdi-trial.md), on Valdi main
+at `2b02652b8`, not `1.0.0`, which lacks `valdi_rust_module`*; behaviour only, no time quoted): Valdi `1.0.0`'s `helloworld`
 with one `<custom-view>` filling the screen, its iOS class a `UIView` with a `CAMetalLayer` and its Android class a
 `SurfaceView` (then a `TextureView`) implementing `ValdiTouchTarget` under the default Android backend, no custom hit test on any element above it, each clearing to a colour from a thread of its
 own and showing a 16-bit `R16Uint` ramp through our shader; a TypeScript button above it toggling the element out and
@@ -405,7 +410,8 @@ reaches a Rust function (`valdi_rust_module`), and one planner module converted 
 
 **Fixtures and limits.** Two source trees at named commits, read with `git grep` and by eye; no build, no device,
 no simulator. "Works" anywhere above is the code's reading, not a run. Our own Metal layer in a `<custom-view>`, both
-phones' surface behaviour after reuse, and the converted planner's load are *theory* until the trial. The issue tracker was not read.
+phones' surface behaviour after reuse, and the converted planner's load were *theory* here; the trial has since run them
+on one emulator and one simulator, behaviour only ([`valdi-trial.md`](valdi-trial.md)). The issue tracker was not read.
 
 ## For the owner, in plain words
 
