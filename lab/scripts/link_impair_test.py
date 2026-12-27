@@ -90,6 +90,40 @@ def test_the_delay_datagram_reaches_the_relay():
         relay.kill()
 
 
+def test_a_window_leaves_the_exit_tally_whole():
+    """`window` reports and clears the packets since the last one; the tally at exit still counts the whole run."""
+    ctrl, udp_in = free_port(), free_port()
+    echo = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    echo.bind(("127.0.0.1", 0))
+    echo.settimeout(5)
+    relay = subprocess.Popen([sys.executable, "-I", str(HERE / "link_impair.py"), "--udp",
+                              f"{udp_in}:{echo.getsockname()[1]}", "--control-port", str(ctrl)],
+                             stdout=subprocess.PIPE, text=True)
+    try:
+        assert relay.stdout.readline().startswith("READY")
+        client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        client.settimeout(5)
+
+        def through(n):
+            for _ in range(n):
+                client.sendto(b"x" * 100, ("127.0.0.1", udp_in))
+                data, back = echo.recvfrom(2048)
+                echo.sendto(data, back)
+                client.recvfrom(2048)
+
+        through(3)
+        client.sendto(b"window", ("127.0.0.1", ctrl))
+        through(2)
+        client.sendto(b"window", ("127.0.0.1", ctrl))
+        client.sendto(b"quit", ("127.0.0.1", ctrl))
+        out, _ = relay.communicate(timeout=10)
+    finally:
+        relay.kill()
+    counts = [(line.startswith("WINDOW"), int(line.split(" packets ")[1].split()[0]))
+              for line in out.splitlines() if "flow client " in line]
+    assert counts == [(True, 3), (True, 2), (False, 5)], counts
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

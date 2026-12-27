@@ -93,8 +93,8 @@ def test_the_mean_leaves_out_the_first_two_seconds():
 
 
 def test_only_drain_round_lines_are_kept():
-    """The row keeps the server's drain round lines and nothing else of its log."""
-    log = "a wt_url=x\n2026 INFO drain round controller=0 verdict=\"hold\"\nother\n"
+    """The row keeps the server's drain round lines, without a terminal's colours, and nothing else of its log."""
+    log = "a wt_url=x\n2026 INFO drain round controller=0 \x1b[3mverdict\x1b[0m=\"hold\"\nother\n"
     assert long_cells.drain_lines(log) == ['2026 INFO drain round controller=0 verdict="hold"']
 
 

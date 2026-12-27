@@ -106,8 +106,20 @@ def mean_after(windows_, skip_s=2.0):
     return sum(b for _, b in kept) * 8 / span / 1e6 if span else 0.0
 
 
+def harness_mbit(path):
+    """window-harness's own fill rate, None when it wrote no result: a visit that never filled."""
+    try:
+        m = json.loads(Path(path).read_text())
+        return round(m["fill_bytes"] * 8 / m["fill_dwell_ms"] / 1000, 3)
+    except (OSError, ValueError, KeyError, ZeroDivisionError):
+        return None
+
+
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
 def drain_lines(log):
-    return [line.strip() for line in log.splitlines() if "drain round" in line]
+    return [ANSI.sub("", line).strip() for line in log.splitlines() if "drain round" in line]
 
 
 def cmd(*parts):
@@ -126,7 +138,7 @@ class Visit:
         p = subprocess.Popen(self.load + cmd(self.bins["server"], "--port", self.ports["srv"][i], "--series",
                              self.tmp / "series.sbnd", "--cert-pem", self.tmp / "cert.pem", "--key-pem",
                              self.tmp / "key.pem", "--congestion", congestion),
-                             stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "RUST_LOG": "series_server=info"})
+                             stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "RUST_LOG": "series_server=info", "NO_COLOR": "1"})
         for _ in range(100):
             if "wt_url=" in (self.tmp / ("server%d.log" % i)).read_text():
                 return p
@@ -183,7 +195,8 @@ class Visit:
                "sojourn_p50_ms": total[-1][2] if total else None, "sojourn_p99_ms": total[-1][3] if total else None,
                "void": any("VOID" in line for line in lines.seen),
                "drain": drain_lines((self.tmp / "server0.log").read_text()),
-               "relay_tally": [line for line in tail if not line.startswith("WINDOW")]}
+               "relay_tally": [line for line in tail if not line.startswith("WINDOW")],
+               "harness_mbit": [harness_mbit(self.tmp / ("flow%d.json" % i)) for i in range(n)]}
         if n == 2:
             row["neighbour_windows_mbit"] = mbit(windows(timed, self.ports["in"][1], t0))
         return row
@@ -226,7 +239,6 @@ def build(tmp):
     subprocess.run(["cargo", "build", "-q", "--release", "--features", "lab-levers", "-p", "series-server",
                     "-p", "pack-series"], cwd=ROOT, check=True)
     subprocess.run(["cargo", "build", "-q", "--release", "-p", "window-harness"], cwd=ROOT / "lab", check=True)
-    lab_target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "lab/target"))
     subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
                     "-keyout", tmp / "key.pem", "-out", tmp / "cert.pem", "-days", "2", "-nodes", "-subj",
                     "/CN=localhost", "-addext", "basicConstraints=critical,CA:FALSE", "-addext",
@@ -239,7 +251,11 @@ def build(tmp):
     subprocess.run(cmd(target / "release/pack-series", "--metadata", tmp / "metadata.json", "--frames",
                        tmp / "frames", "--output", tmp / "series.sbnd"), check=True, capture_output=True)
     step_rate_trace(tmp / STEP_RATE_TRACE)
-    return {"server": target / "release/series-server", "harness": lab_target / "release/window-harness"}
+    bins = {"server": target / "release/series-server", "harness": target / "release/window-harness"}
+    missing = [str(b) for b in bins.values() if not b.exists()]
+    if missing:
+        sys.exit("not built: %s" % missing)
+    return bins
 
 
 def main():
@@ -274,9 +290,10 @@ def main():
             row = run.run(v)
             out.write(json.dumps(row) + "\n")
             out.flush()
-            print("round %d %-9s %-13s %6.2f Mbit/s sojourn p50 %s p99 %s ms, %d drain lines%s" % (
+            print("round %d %-9s %-13s %6.2f Mbit/s sojourn p50 %s p99 %s ms, %d drain lines%s%s" % (
                 v["round"], v["cell"], v["arm"], row["mean_mbit_after_2s"], row["sojourn_p50_ms"],
-                row["sojourn_p99_ms"], len(row["drain"]), " VOID" if row["void"] else ""), flush=True)
+                row["sojourn_p99_ms"], len(row["drain"]), " VOID" if row["void"] else "",
+                "" if None not in row["harness_mbit"] else " NO FILL"), flush=True)
 
 
 if __name__ == "__main__":

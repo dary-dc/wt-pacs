@@ -24,7 +24,7 @@ usage: link_impair.py {--udp 5555:4433 [--udp 5557:4435 ...] [--tcp 8443:8000] |
 `window` (each flow's tally since the last `window`, prefixed WINDOW, then cleared), `delay <ms>`
 (the one-way delay of both directions, from each pipe's next packet),
 `quit`; `cut`, `rebind` and `swallow` act on the first --udp. Prints READY, then REBOUND <old> -> <new>,
-then a tally at exit, with each flow's packets and sojourn on the udp and tun planes' links.
+then a tally at exit, with each flow's packets and sojourn on the udp and tun planes' links over the whole run.
 """
 import argparse
 import bisect
@@ -100,13 +100,15 @@ class Link:
         self.tx = collections.deque()  # (departure, bytes) of each packet not yet off the link
         self.queued = 0
         self.flows = {}  # flow -> [packets, bytes, sojourn in 10 µs bins]
+        self.window = {}  # the same, since the last `window` datagram
 
     def count(self, flow, size, sojourn):
         if flow is not None:
-            seen = self.flows.setdefault(flow, [0, 0, collections.Counter()])
-            seen[0] += 1
-            seen[1] += size
-            seen[2][int(sojourn * 1e5)] += 1
+            for tally in (self.flows, self.window):
+                seen = tally.setdefault(flow, [0, 0, collections.Counter()])
+                seen[0] += 1
+                seen[1] += size
+                seen[2][int(sojourn * 1e5)] += 1
 
     def next_service(self):
         return max(self.next_free, self.fq.busy_from) if self.fq and self.fq.packets else None
@@ -670,8 +672,8 @@ def tun_flow(packet):
             "%s:%d" % (socket.inet_ntoa(packet[16:20]), ports[1]))
 
 
-def flow_tally(side, link):
-    for flow, (n, size, bins) in link.flows.items():
+def flow_tally(side, flows):
+    for flow, (n, size, bins) in flows.items():
         yield ("flow %s %s packets %d bytes %d sojourn p50 %.2f p99 %.2f ms"
                % (side, " ".join(map(str, flow)), n, size, quantile_ms(bins, n, 0.5),
                   quantile_ms(bins, n, 0.99)))
@@ -928,15 +930,15 @@ def main():
                             for p in planes:
                                 print(p.tally(), flush=True)
                             for side, link in radio.items():
-                                for line in flow_tally(side, link):
+                                for line in flow_tally(side, link.flows):
                                     print(line, flush=True)
                             if lateness.on:
                                 print(lateness.tally(), flush=True)
                         elif head == b"window":
                             for side, link in radio.items():
-                                for line in flow_tally(side, link):
+                                for line in flow_tally(side, link.window):
                                     print("WINDOW " + line, flush=True)
-                                link.flows = {}
+                                link.window = {}
                         elif head == b"quit":
                             running = False
                 except OSError:
@@ -950,7 +952,7 @@ def main():
         for p in planes:
             print(p.tally(), flush=True)
         for side, link in radio.items():
-            for line in flow_tally(side, link):
+            for line in flow_tally(side, link.flows):
                 print(line, flush=True)
         if lateness.on:
             print(lateness.tally(), flush=True)

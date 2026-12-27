@@ -12,7 +12,8 @@ use wtransport::quinn::congestion::{Controller, ControllerFactory, ControllerMet
 
 const FILTER_ROUNDS: usize = 10;
 const DRAIN_EVERY: Duration = Duration::from_secs(2);
-const ALARM_OVER_LEAST: u32 = 3;
+/// The alarm sits one least round trip above the cap's own g × least: 3 × at g = 2, the page's; 4 × at g = 3.
+const ALARM_OVER_GAIN: f64 = 1.0;
 const PASS_OVER_LEAST: f64 = 1.25;
 const FLOOR_PACKETS: u64 = 4;
 
@@ -117,7 +118,8 @@ impl BdpCap {
             self.after_round(now, sample, least_sample);
         }
         if let Phase::Hold { since } = self.phase {
-            let cause = if self.smoothed > ALARM_OVER_LEAST * self.least {
+            let alarm = (self.gain + ALARM_OVER_GAIN) * self.least.as_secs_f64();
+            let cause = if self.smoothed.as_secs_f64() > alarm {
                 Some(Cause::Alarm)
             } else {
                 (now.saturating_duration_since(since) >= DRAIN_EVERY).then_some(Cause::Clock)
@@ -432,15 +434,18 @@ mod tests {
         assert_eq!(d.c.window(), 2 * BDP);
     }
 
-    /// A smoothed round trip over 3 × the least drains at once, before the clock; at 3 × it does not.
+    /// A smoothed round trip over (g + 1) × the least drains at once, before the clock; at (g + 1) × it does not:
+    /// 3 × at g = 2, 4 × at g = 3, so the cap's own round trip of g × the least never sounds it.
     #[test]
     fn the_alarm_drains_at_once() {
-        let mut d = Drive::new(2.0);
-        d.rounds(2);
-        d.round_smoothed(ROUND_BYTES, LEAST, false, 3 * LEAST);
-        assert!(!d.draining());
-        d.round_smoothed(ROUND_BYTES, LEAST, false, 3 * LEAST + Duration::from_micros(1));
-        assert_eq!(d.c.phase, Phase::Drain { cause: Cause::Alarm, read: false, reset: false });
+        for (gain, edge) in [(2.0, 3 * LEAST), (3.0, 4 * LEAST)] {
+            let mut d = Drive::new(gain);
+            d.rounds(2);
+            d.round_smoothed(ROUND_BYTES, LEAST, false, edge);
+            assert!(!d.draining(), "g = {gain}");
+            d.round_smoothed(ROUND_BYTES, LEAST, false, edge + Duration::from_micros(1));
+            assert_eq!(d.c.phase, Phase::Drain { cause: Cause::Alarm, read: false, reset: false }, "g = {gain}");
+        }
     }
 
     fn drained_once(d: &mut Drive, read_sample: Duration, read_bytes: u64) {
