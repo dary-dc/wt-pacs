@@ -173,6 +173,16 @@ def held_part(tab, base, way, out, stem):
     return {"fails": [] if seen else ["the change not seen on the screen after the hold"], "rect": rect, "diff": d, "verdict": verdict}
 
 
+def post_part(tab):
+    """What arrives on the page of a bitmap a worker posts, four ways (post-probe.html)."""
+    tab.do("POST", "/url", {"url": "http://127.0.0.1:8768/post-probe.html"})
+    deadline = time.monotonic() + 30
+    while (got := tab.run("return globalThis.__post ?? null")) is None and time.monotonic() < deadline:
+        time.sleep(0.2)
+    fails = ["no result in 30 s"] if got is None else [f"{g['case']}: {g.get('error') or g['arrived']}" for g in got if g.get("error") or g["arrived"] != "object"]
+    return {"fails": fails, "cases": got}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
@@ -190,7 +200,7 @@ def main():
         time.sleep(3)
         with (a.out / "ways.jsonl").open("a") as rows:
             for k, (arm, r) in enumerate(order):
-                browser, transport, part, way = arm.split("-", 3)
+                browser, transport, part, way = (arm.split("-", 2) + ["-"])[:4] if arm.endswith("-post") else arm.split("-", 3)
                 page = f"{browser}-{transport}"
                 row = {"order": k, "round": r, "arm": arm, "browser": browser, "part": part, "way": way}
                 try:
@@ -199,6 +209,8 @@ def main():
                     try:
                         if part == "check":
                             row.update(check_shown(check_part(tab, page, a.frames, PAGES[page], f"&paint={way}"), way))
+                        elif part == "post":
+                            row.update(post_part(tab))
                         elif part == "steps":
                             row.update(steps_part(tab, PAGES[page], way))
                         elif part == "cost":

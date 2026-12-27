@@ -234,4 +234,62 @@ Nothing is merged; the owner reads this first.
 
 ## 5. Results
 
-*Owed: the run.*
+**Setup run, not counted**: 52154057563 at `44cab4621`: every macOS job stopped building the server (the workflow called the
+release's older macOS build script); fixed at `638f67e0f`, nothing else changed.
+
+**Counted run 52155497485** at `638f67e0f` (the protocol at `78a4a7971`), 2026-12-27 18:56–19:28 UTC, 72 rounds an image, no driver
+failure; *measured*, rows [`lab/safari-draws/rows/three-ways-52155497485/`](../../../lab/safari-draws/rows/three-ways-52155497485/),
+each arm's line from `lab/safari-draws/ways_summary.py` (`summary.txt` per image). `macos-15` (15.8.3) and `macos-26` (26.7.3), Safari
+27.2, Chrome 159.0.8154.59. **Misses:** on `macos-26` from 19:07:44 the server refused every new session, "the admission bound is
+reached" (1121 times in `server.log`; 6 on `macos-15`): Safari's sessions outlive their rounds (`where-safari-holds-the-asks.md` §3),
+so its rounds 41–71 read "the downloader failed to start" or "frame 1 not shown". Those rows are misses, not results (1–2 an arm); the table counts
+the rest.
+
+| Safari 27.2, rounds read | `transferred` | `worker-bitmap` (796) | `page-bitmap` (MDN's) |
+|---|---|---|---|
+| check: 80 of 80 exact, readbacks \|Δ\| 0 | 0 of 5: "the WebGL2 context was lost" | **4 of 4** | **0 of 5**: "null is not an object (evaluating 'bitmap.width')" in `put`, 4; the page's canvas unreadable ("invalid state"), 1 |
+| steps: waits over 10 s, of 7 a round | 6 of 7 in each of 4 rounds; the longest 15.57 s; context lost 4 of 4 | **0** in 5 rounds; the longest 4.06 s | 0 in 5 rounds; the longest 4.08 s — the *number*, not the picture (below) |
+| cost: a step's paint, median | no result (held) | 4.61 ms (`macos-15`, n 60), 4.54 (`macos-26`, n 40) | 7.47 (n 60), 5.74 (n 20), the page's put failing |
+| cost: a cine paint, median | — | 7.60 ms (n 150), 7.73 (n 100) | 8.59 (n 150), 7.87 (n 50) |
+| cost: the page's thread busy through the cine, ms a second | — | 14.9, 15.4, 29.6; 12.8, 33.4 | 29.7, 30.1, 31.7; 9.3 |
+| the canvas after the cine (its size) | 300 × 150 | 800 × 563, 800 × 535 | **300 × 150**: never sized by a put |
+| held page, read off the screen | void 4 of 4 | void 5 of 5 | void 5 of 5 |
+
+| Chrome 159, rounds read | `transferred` | `worker-bitmap` | `page-bitmap` |
+|---|---|---|---|
+| check exact | 4 of 4 | 5 of 5 | 5 of 5; the page's canvas hashes as the last readback in each |
+| steps: waits over 10 s | 0; median 15 ms | 0; median 15 ms | 0; median 10–14 ms |
+| a step's paint, median | 13.84, 13.94 ms | 14.34, 14.72 | 13.99, 12.88 |
+| a cine paint, median | **18.18, 20.70 ms** | 31.78, 32.26 | 32.45, 28.27 |
+| the page's thread busy, ms a second | 46–97 | 41–195 | 43–48 |
+| held page: the invert on the screen 3 s into a 6 s hold | **shown under hold**, 4 of 4 | **shown under hold**, 4 of 4 | **not shown until the hold ends**, 5 of 5 |
+
+* **P1 holds**: `transferred` is held in Safari as before, every round read.
+* **P2 holds**: PR 796's way passes the check and the steps in Safari on both images, rounds read.
+* **P3 refuted, by a fault**: in Safari the third way never shows a picture. Each bitmap reaches the page's `put` as `null`
+  (the check's uncaught error), so the page's canvas keeps its 300 × 150 default through a whole cine; its steps "pass" only because the
+  frame number is set by the worker's `shown` event, not by the canvas (*derived*). In Chrome the same code is exact and shown. Why
+  Safari delivers `null` is not known from this run: §6.
+* **P4 holds in Chrome, void in Safari**: Chrome shows a paint made while the page's thread is held on the two ways that commit from the
+  worker and not on `page-bitmap`, every round; Safari's canvas is black in every `screencapture`, as in its WebDriver screenshots
+  (`bitmap-hand-off.md` §5), so the held page cannot be read in Safari on these runners.
+* **P5**: Chrome's cine paint costs about 11–14 ms more on both bitmap ways than on the transferred canvas, each image. Safari's
+  cost rows for the third way measure a way that shows nothing, so they do not compare.
+* **P6 holds**: the simulators' Safari, iOS 26.5 (WebKit 8624.2.5.10.4) and 27.2 (8625.2.8.10.7), each way 7 of 7 steps painted, no loss,
+  17 rows of 18 (27.2's first load stayed on Safari's start page, a miss); the longest view-worker silence 0.28 s (`steps.txt` per
+  runtime). The rows do not show which way painted, only that `?paint=` was accepted (the page refuses an unknown way).
+
+## 6. Why the third way shows nothing in Safari (pre-registered 2026-12-27, before its run)
+
+*Decision:* whether the third way's fault is Safari's (no posted WebGL2 bitmap arrives) or the viewer's. *The run*: the same workflow on
+a commit marked `[diagnose]`, macOS jobs only, the arms in `lab/safari-draws/diagnose-arms.txt`, two rounds, seed 1228:
+`post` (Safari and Chrome: `post-probe.html`, a worker's 64 × 64 grey bitmap made six ways — WebGL2 and 2D, each by
+`transferToImageBitmap` posted with a transfer and as a clone, and by `createImageBitmap` — and per case what arrives on the page,
+its width, and the centre read back after a put on a page `bitmaprenderer`), and Safari's `page-bitmap` check, steps and
+`worker-bitmap` check again. Checked first in Chromium here: every case arrives, centre `[128,128,128,255]`.
+
+* **Safari's**: the WebGL2 cases arrive `null` (or unreadable) while 2D's arrive: the documented way cannot carry a WebGL2 picture to
+  the page in Safari 27.2 on these runners, and §5's P3 stands refuted for Safari, not for the code.
+* **The viewer's**: every case arrives in Safari: the fault is in the viewer's path (what differs: the paint's size, its readback, the
+  fence), and a fix row follows.
+* **Neither**: the probe's page gives no result; it decides nothing.

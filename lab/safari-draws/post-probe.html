@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>bitmap post probe</title>
+<script type="module">
+// Each way a worker's bitmap reaches the page, and what arrives: docs/client/evidence/safari-paint-three-ways.md §5.
+const w = new Worker("post-probe-worker.js", { type: "module" });
+const out = [];
+w.onmessage = async ({ data }) => {
+  if (data.done) return void (globalThis.__post = out);
+  const got = { case: data.case, inWorker: data.inWorker, arrived: data.bitmap === null ? "null" : typeof data.bitmap, width: data.bitmap?.width ?? null };
+  try {
+    const c = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+    c.getContext("bitmaprenderer").transferFromImageBitmap(data.bitmap);
+    const r = new OffscreenCanvas(64, 64).getContext("2d");
+    r.drawImage(await createImageBitmap(c), 0, 0);
+    got.centre = [...r.getImageData(32, 32, 1, 1).data];
+  } catch (e) {
+    got.error = String(e?.message ?? e);
+  }
+  out.push(got);
+};
+</script>

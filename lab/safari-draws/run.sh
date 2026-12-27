@@ -74,5 +74,5 @@ for port in 8765 8766 8767 8768 ${AFTER:+8775 8776 8777}; do for _ in $(seq 60);
 
 sudo safaridriver --enable
 # DRIVER=ways.py: the three ways to paint on this tree, docs/client/evidence/safari-paint-three-ways.md §3.
-if [[ "${DRIVER:-}" == ways.py ]]; then python3 "$HERE/ways.py" --out "$RUN" --spki "$SPKI" --frames "$FRAMES" "$@"; exit; fi
+if [[ "${DRIVER:-}" == ways.py ]]; then python3 "$HERE/ways.py" --out "$RUN" --spki "$SPKI" --frames "$FRAMES" ${ARMS:+--arms "$ARMS"} "$@"; exit; fi
 python3 "$HERE/draws.py" --out "$RUN" --spki "$SPKI" --frames "$FRAMES" ${AFTER:+--after} "$@"
