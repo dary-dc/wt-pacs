@@ -6,6 +6,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
 import android.os.Bundle
+import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -70,7 +71,7 @@ class MainActivity : Activity() {
         }
         val made = mapOf("/wt/dev-transport.json" to transport.toString().toByteArray())
         server = try {
-            AssetServer(assets, PORT, key, made, headers(connect, Lab.drop(intent) != "isolation")).also { it.start() }
+            AssetServer(assets, PORT, key, made, headers("$connect ${Lab.post(intent)}".trim(), Lab.drop(intent) != "isolation")).also { it.start() }
         } catch (e: IOException) {
             return end("Another app holds the viewer's port $PORT (${e.message}).")
         }
@@ -89,7 +90,7 @@ class MainActivity : Activity() {
                 if (link != "ws" && link != "wt") givePort()
             }
         }
-        setContentView(webView)
+        setContentView(webView, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Lab.height(intent)))
         CookieManager.getInstance().setCookie(ORIGIN, "key=$key; HttpOnly; Path=/") { webView.loadUrl(ORIGIN + page) }
     }
 

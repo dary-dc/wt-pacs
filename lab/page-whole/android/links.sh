@@ -41,7 +41,7 @@ fi
 adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" > /dev/null
 webview=$(adb shell dumpsys webviewupdate | tr -d '\r' | sed -n 's/.*Current WebView package (name, version): //p')
 
-file() { adb exec-out run-as "$PKG" cat "files/$1" 2>/dev/null || true; }
+file() { adb exec-out cat "/sdcard/Android/data/$PKG/files/$1" 2>/dev/null || true; }
 
 wait_for() {
   local got

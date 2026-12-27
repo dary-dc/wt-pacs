@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Cleartext to the app's own two loopback doors: docs/app/evidence/page-whole-android.md §1. -->
     <application android:label="Viewer" android:usesCleartextTraffic="true">
+        <!-- A release build sampled as a benchmark: docs/app/evidence/links-on-a-phone.md §Builds. -->
+        <profileable android:shell="true" />
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
             <intent-filter>
