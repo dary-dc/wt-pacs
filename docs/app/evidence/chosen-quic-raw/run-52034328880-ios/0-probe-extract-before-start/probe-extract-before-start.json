@@ -1,0 +1,1 @@
+{"frames":{},"arm":"probe-extract-before-start","failures":[],"refusals":[],"sessions":[],"events":["no stream before the group starts","group: waiting(POSIXErrorCode(rawValue: 50): Network is down)","group: ready","group: failed(POSIXErrorCode(rawValue: 22): Invalid argument)"]}
