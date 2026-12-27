@@ -110,6 +110,8 @@ const READ: usize = 1;
 const ASLEEP: usize = 2;
 const RECORDS: usize = 4;
 const WAKE: &str = r#"{"link":"wake"}"#;
+/// Told each time a writer waits for a place the page holds: the page's silence, not the link's.
+const FULL: &str = r#"{"link":"full"}"#;
 
 /// The page's second shared memory: each `at` notice a record there, and a `wake` posted only when the reader has
 /// said it sleeps.
@@ -222,13 +224,14 @@ impl Ring {
         Ok(())
     }
 
-    async fn take(&self, n: usize) -> usize {
+    async fn take(&self, n: usize, to_page: &mpsc::Sender<ToPage>) -> Result<usize> {
         loop {
             let freed = self.freed.notified();
             if let Some(at) = self.places.lock().unwrap().take(n) {
-                return at;
+                return Ok(at);
             }
             self.waits.fetch_add(1, SeqCst);
+            to_page.send(ToPage::Text(FULL.into())).await?;
             freed.await;
         }
     }
@@ -257,7 +260,7 @@ impl Ring {
 /// What the shell posts to the page's port, in order.
 #[derive(Debug, PartialEq)]
 pub enum ToPage {
-    /// A FoD message from the server, or the link's own (`open`, `at`, `close`).
+    /// A FoD message from the server, or the link's own (`open`, `at`, `full`, `close`).
     Text(String),
     /// Media stream bytes: every envelope on the messages link, one too large for the shared memory on the other.
     Bytes(Vec<u8>),
@@ -445,7 +448,7 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
     };
     let mut held = Held {
         ring,
-        at: ring.take(whole).await,
+        at: ring.take(whole, to_page).await?,
         told_whole: false,
     };
     let at = held.at;
@@ -684,7 +687,7 @@ mod tests {
         assert_eq!(ring.places.lock().unwrap().used, 0);
     }
 
-    /// A reader waits for space rather than write over a held place, and goes on once it is given back.
+    /// A reader waits for space rather than write over a held place, tells the page it waits, and goes on once it is given back.
     #[tokio::test]
     async fn a_reader_waits_for_a_held_place_to_come_back() {
         let (memory, ring) = ring(100);
@@ -705,6 +708,11 @@ mod tests {
             "the second envelope was written while the first was held"
         );
         assert_eq!(&memory[..60], &first[..]);
+        assert_eq!(
+            told(&mut rx),
+            [FULL],
+            "the page is told the writer waits on it"
+        );
         assert!(ring.give_back(0));
         late.await.unwrap().unwrap();
         assert_eq!(

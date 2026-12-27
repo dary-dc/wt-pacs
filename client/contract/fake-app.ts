@@ -126,7 +126,7 @@ function bridge(port: MessagePort, url: string, memory: Memory | null, dial: num
         if (unplaced.length < 4) return;
         const whole = 4 + new DataView(unplaced.buffer, unplaced.byteOffset, 4).getUint32(0, false);
         const at = whole > RING_BYTES ? null : memory.places.take(whole);
-        if (at === null && whole <= RING_BYTES) return;
+        if (at === null && whole <= RING_BYTES) return void post({ link: "full" });
         current = { at, whole, have: 0 };
       }
       const n = Math.min(unplaced.length, current.whole - current.have);
@@ -282,6 +282,7 @@ export async function runAppLinkClauses(
 export type PlacedSession = {
   requestFrame(i: number): Promise<{ bytes: Uint8Array }>;
   releaseWireBuffer(buffer: ArrayBufferLike, at?: number): void;
+  stats(): { lastByteAt: number };
   close(): void;
 };
 
@@ -317,6 +318,11 @@ export async function runSharedMemoryClauses(
   const one = await within(first, 2000);
   check(one?.bytes.buffer === app.ring && same(one.bytes, body(1, 1000)), `${name}: a frame is read in place in the shared memory, exact`);
 
+  /** A session with nothing landing and its app not waiting on the page goes quiet: what the stall watch reads. */
+  await new Promise((r) => setTimeout(r, 150));
+  const idle = performance.now() - s.stats().lastByteAt;
+  check(idle >= 100, `${name}: a session nothing reaches is quiet (${Math.round(idle)} ms)`);
+
   /**
    * While a frame is held, frames three times the memory wait for it rather than land on it; given back, they arrive
    * exact, each read in place.
@@ -327,6 +333,9 @@ export async function runSharedMemoryClauses(
   for (let i = 2; i <= 10; i++) last().pushFrame(i, body(i, n));
   const waited = (await within(asked[2], 300)) === null;
   check(waited && one !== null && same(one.bytes, body(1, 1000)), `${name}: a held frame is not written over: the frames behind it wait (${waited ? "waited" : "did not wait"})`);
+  /** While the app's writer waits for the place the page holds, the session is not quiet: the silence is the page's. */
+  const holding = performance.now() - s.stats().lastByteAt;
+  check(holding < 50, `${name}: a session whose app waits on the page's held frame is heard (quiet ${Math.round(holding)} ms)`);
   if (one) back(s, one);
   let exact = true;
   for (const [k, p] of asked.entries()) {
