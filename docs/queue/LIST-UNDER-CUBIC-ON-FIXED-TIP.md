@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:53 UTC
-heartbeat: 2026-12-27 15:31 UTC
+heartbeat: 2026-12-27 15:56 UTC
 by: CY5pnGfC
 outputs: claude/list-under-cubic 914f66cd1, PR 1041
 
 ## Resume
 
+2026-12-27 15:56 UTC: 15:56 aaeb7cfba: set 4 running, 152/324 rows pushed (scratchpad set4r.sh, tick.sh). Next: at END compute tests 3,4,5 (under_cubic.py), write §5 set 4, verdict, line doc, result
 2026-12-27 15:31 UTC: 15:31 99a5ac0a8: set 4 running, 123/324 rows pushed (scratchpad set4r.sh, tick.sh). Next: at END compute tests 3,4,5 (under_cubic.py), write §5 set 4, verdict, line doc, result
 2026-12-27 15:05 UTC: 15:05 1632c5c62: set 4 resumed (scratchpad set4r.sh: r150 BURST T r1, c725 r1, FIRST=2 RUNS=4), rows append to fixed-tip-gestures.jsonl. Next: push rows every 25 min; at END compute tests 3,4,5 with under_cubic.py, write §5 set 4, verdict, line doc, result
 2026-12-27 14:59 UTC: 14:59 resumed by a new session at 914f66cd1 (old container gone): sets 1-3 whole; set 4 89/324 rows (round 0 whole, round 1 to r150 BURST L,B). Next: build lab-levers release + fixtures, run r150 BURST T round 1 alone, then c725 round 1, then FIRST=2 RUNS=4
