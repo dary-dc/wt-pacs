@@ -765,7 +765,7 @@ def main():
     ap.add_argument("--jitter-ms", type=float, default=0.0, help="uniform, each direction")
     ap.add_argument("--jitter-mode", choices=("reorder", "ordered"), default="reorder",
                     help="reorder: deliver by time, across packets. ordered: one leg, in sequence")
-    ap.add_argument("--queue-pkts", type=int, default=50, help="tail drop, like netem's limit")
+    ap.add_argument("--queue-pkts", type=int, help="tail drop, like netem's limit (50 when no queue is given)")
     ap.add_argument("--queue-bytes", type=int, default=0, help="tail drop in bytes, not packets")
     ap.add_argument("--queue-ms", type=float, default=0.0,
                     help="--queue-bytes as milliseconds at each direction's mean rate")
@@ -804,10 +804,10 @@ def main():
         ap.error("--tun carries every packet: no --udp or --tcp beside it")
     if args.idle_promote and len(args.udp or ()) > 1:
         ap.error("--idle-promote times one session's quiet: one --udp only")
-    if args.queue_bytes and args.queue_ms:
-        ap.error("--queue-bytes or --queue-ms, not both")
-    if args.queue_bytes or args.queue_ms:
-        args.queue_pkts = 0
+    if (args.queue_pkts is not None) + bool(args.queue_bytes) + bool(args.queue_ms) > 1:
+        ap.error("one of --queue-pkts, --queue-bytes, --queue-ms")
+    if args.queue_pkts is None:
+        args.queue_pkts = 0 if args.queue_bytes or args.queue_ms else 50
     up_bps = (args.rate_kbit if args.rate_up_kbit is None else args.rate_up_kbit) * 1000.0
     trace = Trace(args.trace, time.monotonic()) if args.trace else None
 
