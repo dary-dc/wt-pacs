@@ -42,7 +42,7 @@ fill's cause "just after it showed a third of the way in", and Android's fill "`
 documented test)" alone, became the first picture and `crash=first` (the third of the way in moved to the later causes);
 iOS's fill gained "once a first slice is kept"; iOS's memory cell "`memory_pressure -S -l critical` on the Mac,
 `notifyutil -p com.apple.system.lowmemory` in the simulator" lost the Mac's half (it left the simulator not booted, *The
-runs*) and gained UIKit's warning. At 2026-12-27 21:30, after review found every iOS kill of run 52161237666 came once
+runs*) and gained UIKit's warning. At `57e8cb63f` (2026-12-27 21:15), after review found every iOS kill of run 52161237666 came once
 the relay had sent all 56 (no death in a fill), iOS's fill "once a first slice is kept" became "as the relay sends that
 page life its first frame", before the rerun.
 
@@ -92,29 +92,40 @@ low-memory killer is not driven either: its kill is forced with `kill -9`.
   shared arm dialled `127.0.0.1` from the emulator (QUIC handshake timed out); Android counted from the next run.
   Rows: [`route-a-process-gone/52161237666/`](route-a-process-gone/52161237666/).
 * **52166268888** (`af44e0d40`, Android alone): Android counted. Rows:
-  [`route-a-process-gone/52166268888/`](route-a-process-gone/52166268888/).
+  [`route-a-process-gone/52166268888/`](route-a-process-gone/52166268888/); the mutant's crash lines from its logcat in
+  [`mutant-crash.txt`](route-a-process-gone/52166268888/mutant-crash.txt).
+* **52171554385** (`b71338bdd`, iOS alone, not counted): the kill on the relay's first frame, but the driver read the
+  app's container through `simctl` between the frame and the kill; every kill still came after all 56 (*measured*,
+  `gone_read.py`), so the step was moved out of that path. Rows: [`route-a-process-gone/52171554385/`](route-a-process-gone/52171554385/).
+* **52175369409** (`a9602d9f7`, iOS alone): iOS counted, replacing 52161237666's iOS rows, whose fill kills all came
+  after the wire was done (0 of 3 in a fill). Rows: [`route-a-process-gone/52175369409/`](route-a-process-gone/52175369409/).
 
 `python3 lab/viewer-shell/gone_read.py OUT/gone.jsonl` reads a run's rows with its relay logs.
 
 ## Results (2026-12-27, *measured*, behaviour only)
 
-| | iOS 26.2 simulator, `ws` (run 52161237666) | Android 16 emulator, WebView 133, `ws` (run 52166268888) | Android, WebView 162, `shared` (run 52166268888) |
+| | iOS 26.2 simulator, `ws` (run 52175369409) | Android 16 emulator, WebView 133, `ws` (run 52166268888) | Android, WebView 162, `shared` (run 52166268888) |
 |---|---|---|---|
-| fill: ended | 3 of 3: `WebContent`'s id gone, "content process terminated" | 3 of 3: "render process gone, crashed true" | 3 of 3, the same |
-| fill: back | 3 of 3, slice 18 painted | 3 of 3, slice 1 (where it died) painted | 3 of 3 |
+| fill: ended | 3 of 3 mid-wire, 28, 30 and 17 of 56 sent at the kill: `WebContent`'s id gone, "content process terminated" | 3 of 3: "render process gone, crashed true" | 3 of 3, the same |
+| fill: back | 3 of 3 a new page painting; 1 of 3 a slice asked back (slice 18); in 2 (deaths 2.9 and 1.4 s after the first frame) no `recovered` file came in 150 s and the new page painted "18 / 56" as a first visit does: no slice stored yet, so none asked (*derived*, `Shell.swift` `gone()`) | 3 of 3, slice 1 (where it died) painted | 3 of 3 |
 | rest: ended | 3 of 3, id gone | 3 of 3: both `sandboxed_process` ids gone, "crashed false" | 3 of 3 |
 | rest: back | 3 of 3, slice 18 | 3 of 3, slice 18 | 3 of 3, slice 18 |
 | memory | 3 of 3: no process ended, "memory warning" reached the app, the page answering at slice 18 | 3 of 3: no process ended, slice 18 asked and painted | 3 of 3, the same |
 | app: ended | 3 of 3, the app's id new | 3 of 3, the app's id new | 3 of 3 |
 | app: back | 3 of 3, slice 18 from the stored file | 3 of 3, slice 18 | 3 of 3, slice 18 |
-| frames sent again, a round (relay) | 0, 0, 0 of 56 | 8, 4, 26 of 56, all after the fill's death; 0 after rest and app | not read (no relay on this link) |
+| frames sent again, a round (relay) | 31, 33, 18 of 56: every frame the dead page had taken, all after the fill's death; 0 after rest and app | 8, 4, 26 of 56, all after the fill's death; 0 after rest and app | not read (no relay on this link) |
 | the app's session for the dead page | — (the page's own socket; the relay saw it reset) | — (the same) | closed at each death: `carrier {"link":"close","code":1000,"reason":"closed"}`, then freed |
 | shared rings opened (held: *read*) | — | — | one more each page life: `ringsNeverFreed` 2 after the first death, 3 after the second, 1 in a new process |
-| **mutant**, the handler removed | blank: the screenshot black, `shown` null 15 s on (one round) | the app ended: "Render process (7495)'s crash wasn't handled by all associated  webviews, triggering application crash." (crash log), the home screen shown (one round) | not run |
+| **mutant**, the handler removed | blank, killed at 20 of 56 sent: the screenshot black, `shown` null 15 s on (one round) | the app ended: "Render process (7495)'s crash wasn't handled by all associated  webviews, triggering application crash." (crash log), the home screen shown (one round) | not run |
 
-* **In a fill.** On iOS round 1 the relay had sent 1 frame when the page died and the new page took the other 55; in
-  rounds 2 and 3 all 56 had gone before the death, the simulator's page slower to show its first slice than the link to
-  send. On Android the relay had sent all 56 by the page's death at its first picture, and 4 to 26 of them came
+* **In a fill.** Corrected 2026-12-27 from run 52161237666's words, "On iOS round 1 the relay had sent 1 frame when the
+  page died and the new page took the other 55; in rounds 2 and 3 all 56 had gone before the death": in that run the page
+  that took the 55 was the one that died, 2.4 s after its last frame, so none of its three kills was in a fill. In run
+  52175369409 iOS's page died with 28, 30 and 17 of 56 sent, and the relay sent the new page every frame the dead one had
+  taken (31, 33, 18, counting those sent between the kill's command and the death): nothing of them had reached the
+  cache in the 1.4 to 5.2 s the page lived after its first frame (*measured* for the wire; *derived* for the cache, its
+  writes not read). In round 1 of runs 52161237666 and 52171554385 the page closed its own socket after one frame and dialled again
+  about a second later within the same page life (*measured*, seen twice; cause unread). On Android the relay had sent all 56 by the page's death at its first picture, and 4 to 26 of them came
   again: received by the dead page, not yet in its cache. So "nothing sent twice" holds for what the cache had written,
   not for what the page held only in memory (*measured*; *derived* from the cache writing after a frame is checked,
   `docs/client/design.md` §Rules).
@@ -127,7 +138,9 @@ low-memory killer is not driven either: its kill is forced with `kill -9`.
 On an Android 16 emulator (WebView 133 and 162) and an iOS 26.2 simulator, with a 56-frame series, the platforms'
 smallest recovery (a new web view on Android, a reload on iOS) brought the reader back to the same series and the slice
 the shell had stored, after the page's process crashed or was killed, and after the app's own process was killed and
-reopened: 27 of 27 forced deaths. A low-memory signal ended nothing. Without the handler the Android app ended with its
+reopened: 27 of 27 forced deaths back on the same series, 25 of them on the slice the shell had stored; in the other
+two, iOS crashes 1.4 and 2.9 s after the first frame, no slice had been asked back and the series opened as a first visit.
+On iOS every frame a page dead in its fill had taken was sent again. A low-memory signal ended nothing. Without the handler the Android app ended with its
 page and the iOS view stayed blank. Two costs remain in what was built: frames the dead page held but had not yet
 written are asked again, and on the shared-memory link each page life leaves one 16 MiB ring the process never frees
 (*read* in `Native.kt` and the shell's `mappings`; the count measured is of rings opened, and the process's mappings
@@ -148,6 +161,6 @@ low-memory killer drove a death here; both were forced), how often any of this h
 When the phone ends the part of the app that holds our page, which it may do on its own, both apps now notice, open the
 page again and put the reader back on the same picture; on Android without this the whole app closed, on iOS the screen
 went black. The pictures already saved on the phone are not downloaded again; only the last few that had arrived but
-were not yet saved are. Two things are not proven yet: how often a real phone, an iPhone above all, does this, and the
+were not yet saved are; on iPhone, when the page ended in its first seconds, all it had received came again. Two things are not proven yet: how often a real phone, an iPhone above all, does this, and the
 Android app's shared-memory link keeps a little memory from each page it lost until the app is closed, which wants a
 small fix before that link ships.
