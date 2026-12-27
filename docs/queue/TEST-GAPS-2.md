@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 00:28 UTC
-heartbeat: 2026-12-27 01:34 UTC
+heartbeat: 2026-12-27 01:43 UTC
 by: BEpFhoBg
-outputs: claude/test-gaps-2 f85ee6319
+outputs: claude/test-gaps-2 41966600f, draft PR 1046; page docs/queue/TEST-GAPS-2/page.md
 
 ## Resume
 
@@ -17,3 +17,13 @@ outputs: claude/test-gaps-2 f85ee6319
 2026-12-27 00:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-27: 52 mutants on the lines added since 12-22 (client, server, ingest, common); 41 killed by their suites, 1 more (S06) by native-client; 10 survive what runs here. Page: docs/queue/TEST-GAPS-2/page.md; rows pushed before the first counted run (ledger c9000bb3e).
+Seven tests on claude/test-gaps-2 41966600f8, draft PR 1046 into claude/release-v0, tests only; each fails on its mutant and passes 20/20 under four busy cores.
+Worst gaps, now tested: an addition carrying a frame attribute the series lacks is merged (I07, shown Stored); a frame of a new height uploaded into the old texture (C07); an exact ask with no session failed as refused, so lossless is withheld for the visit (C11).
+Smaller, tested: the first exact entry ends the fill (S07); two exam groups pass the package check, caught later by the DB read-back (I03); kept reports never count toward the day's cap (S19); telemetry sorts as text (C24).
+Untested: the viewer's pagehide close and pageshow reload (C14, C15), reached by no gate step (theory, by reading); a refused pair's label (C22), held by the browser failure-check (theory). A browser test of the first two is owed: the review appends it if it agrees.
+Runner fault found and rerun: files put back with their old time left stale cargo builds; the first stage 2 rows are kept apart.
+Fixtures: 4-core container; no browser contract or viewer checks (no WASM build), no GPU, phone or lab host.
+Gate: --quick stops at its WASM prerequisite; node, TS, telemetry, series-server (211), pacs-receiver (55), comment budget green; line doc within size on the merged tree; CI did not run.
+For the owner: we broke the new code 52 times; the tests caught 42. Of the rest, three a reader could feel (a mis-coded addition merged, a cut picture, lossless given up after an outage) now have tests. Two phone-relevant lines (page restore, page leave) need a browser test. No decision asked.
