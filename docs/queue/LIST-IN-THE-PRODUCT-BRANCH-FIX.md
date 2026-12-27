@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-26 23:43 UTC
-heartbeat: 2026-12-27 00:01 UTC
+heartbeat: 2026-12-27 00:06 UTC
 by: XMwSL65j
-outputs: claude/list-in-the-product, 24bef4c60, PR 1039
+outputs: claude/list-in-the-product, e8474894c5, PR 1039
 
 ## Resume
 
+2026-12-27 00:06 UTC: B1-M2, m1, m2, empty-want fix pushed (tip e8474894c5); M3 rows on ledger f54a78970 (switch off: frames+FoD same as base, dial adds list=default). Next: line doc, gate --brief --log, PR 1039 body, result.
 2026-12-27 00:01 UTC: B1-M2 pushed (tip 83930c241). M3 in progress: traced worktrees /tmp/claude-0/{base,tip} (trace.py adds wire-trace eprintln/console.log), release builds running; then check.mjs --cine and --preset on-demand on grey series, both trees, logs to ledger docs/queue/LIST-IN-THE-PRODUCT-BRANCH-FIX/.
 2026-12-26 23:57 UTC: B1, B2, M1, M2 pushed (tip 83930c2410). Next M3: viewer check with switch off, frames + FoD messages logged both ends, this tip vs base 1a5f52324; rows to docs/queue/LIST-IN-THE-PRODUCT-BRANCH-FIX/ on the ledger.
 2026-12-26 23:56 UTC: B1 24bef4c60, B2 ec92f23c8, M1 e30283e8c, M2 server tests pushed. Next: M2 page mutants (issueFill routing, wanted pruning) in downloader.test.mjs; then M3 viewer trace vs base 1a5f52324.
