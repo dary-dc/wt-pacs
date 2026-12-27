@@ -27,7 +27,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 on `ws` (PR 746).
 
-Safari: PR 796 ([1](../client/evidence/bitmap-hand-off.md)); MDN's way differs, the one with no flush on the worker; 324364@main fits the hold ([2](../client/evidence/safari-paint-documented-ways.md), PR 1023).
+Safari: PR 796 ([1](../client/evidence/bitmap-hand-off.md)) or MDN's way ([2](../client/evidence/safari-paint-documented-ways.md), 12-27).
 
 **Known, not carried by a row:**
 
