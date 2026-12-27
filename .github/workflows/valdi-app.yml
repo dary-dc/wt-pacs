@@ -1,0 +1,189 @@
+# The Valdi trial: our painter on a CAMetalLayer and a SurfaceView inside a Valdi <custom-view>, a slider in Valdi's
+# TypeScript, the Rust core behind it; an iOS simulator and an Android emulator, behaviour only.
+# docs/app/evidence/valdi-trial.md
+name: valdi-app
+
+on:
+  push:
+    branches: [claude/valdi-trial]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: valdi-app-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  VALDI_CLI: 1.3.0
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+      NDK_VERSION: 27.1.12297006
+    steps:
+      - name: Disk, as Valdi's own Linux CI frees it
+        run: |
+          df -h / | tail -1
+          for p in /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/share/miniconda \
+            /opt/az /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/Ruby /usr/local/.ghcup /usr/local/lib/heroku /usr/local/share/chromium \
+            /usr/lib/google-cloud-sdk /opt/microsoft; do sudo rm -rf "$p"; done
+          docker system prune -af > /dev/null 2>&1 || true
+          df -h / | tail -1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/bazel-repo
+          key: valdi-repo-android-${{ hashFiles('lab/valdi-app/MODULE.bazel', 'lab/valdi-app/*.json') }}
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: SDK, NDK, image and AVD; Valdi's apt packages; its CLI and Bazel
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 libfontconfig1-dev zlib1g-dev > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n app -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          npm install -g -q "@snap/valdi@$VALDI_CLI" @bazel/bazelisk@1.28.1
+          ln -sf "$(command -v bazelisk)" "$(dirname "$(command -v bazelisk)")/bazel"
+      - name: The core, by Cargo, for the emulator
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          rustup target add x86_64-linux-android
+          BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          start=$(date +%s)
+          (cd lab && CC_x86_64_linux_android="$BIN/x86_64-linux-android24-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
+            cargo rustc -q --release -p valdi-trial-core --target x86_64-linux-android --crate-type staticlib)
+          mkdir -p out && echo "cargo_seconds=$(( $(date +%s) - start ))" >> out/build.txt
+          mkdir -p lab/valdi-app/modules/valdi_trial/prebuilt/android
+          cp target/x86_64-linux-android/release/libvaldi_trial_core.a lab/valdi-app/modules/valdi_trial/prebuilt/android/
+      - name: The apps, by Bazel (the painter's, and the planner's check)
+        run: |
+          lab/valdi-app/commonjs.sh
+          cd lab/valdi-app
+          start=$(date +%s)
+          bazel build --keep_going --repository_cache="$HOME/.cache/bazel-repo" //:valdi_trial_app_android //apps/planner:planner_app_android \
+            --define client_repo_x86_64=true --android_platforms=@snap_platforms//os:android_x86_64 > ../../out/bazel.log 2>&1 || true
+          echo "bazel_seconds=$(( $(date +%s) - start ))" >> ../../out/build.txt
+          grep -E "^ERROR" ../../out/bazel.log | head -40 || true
+          cp bazel-bin/apps/planner/planner_app_android.apk /tmp/planner.apk 2> /dev/null || echo "planner_app=not built" >> ../../out/build.txt
+          cp bazel-bin/valdi_trial_app_android.apk /tmp/app.apk || { tail -120 ../../out/bazel.log; exit 1; }
+          du -sh "$(bazel info output_base 2> /dev/null)" >> ../../out/build.txt
+          bazel shutdown
+          df -h / | tail -1 | tee -a ../../out/build.txt
+      - name: Boot the emulator and wait for it
+        run: |
+          nohup emulator -avd app -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
+            -camera-back none > out/emulator.log 2>&1 &
+          timeout 600 adb wait-for-device
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
+          sleep 20
+          { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
+      - name: The visit
+        run: OUT=out lab/valdi-app/android/visit.sh /tmp/app.apk
+      - name: The planner's check
+        if: always()
+        run: OUT=out lab/valdi-app/android/planner.sh /tmp/planner.apk
+      - if: always()
+        run: |
+          node lab/valdi-app/verdict.mjs out android | tee out/verdict.jsonl || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: valdi-app-android
+          path: out/
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/bazel-repo
+          key: valdi-repo-ios-${{ hashFiles('lab/valdi-app/MODULE.bazel', 'lab/valdi-app/*.json') }}
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Xcode 26.5, as Valdi's own macOS CI pins it; its CLI, Bazel and idb on Python 3.12 (its 1.1.7 calls asyncio.get_event_loop, which 3.15 refuses); GNU sha256sum and sed, as scripts/patch_crate.sh expects
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.5.app
+          xcodebuild -version
+          echo "JAVA_HOME=$JAVA_HOME_17_arm64" >> "$GITHUB_ENV"
+          npm install -g -q "@snap/valdi@$VALDI_CLI" @bazel/bazelisk@1.28.1
+          ln -sf "$(command -v bazelisk)" "$(dirname "$(command -v bazelisk)")/bazel"
+          brew install -q coreutils gnu-sed
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+          brew tap facebook/fb > /dev/null && brew install -q facebook/fb/idb-companion
+          python -m venv /tmp/idb && /tmp/idb/bin/pip install -q fb-idb==1.1.7
+          echo "/tmp/idb/bin" >> "$GITHUB_PATH"
+      - name: The core, by Cargo, for the simulator
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          rustup target add aarch64-apple-ios-sim
+          start=$(date +%s)
+          (cd lab && cargo rustc -q --release -p valdi-trial-core --target aarch64-apple-ios-sim --crate-type staticlib)
+          mkdir -p out && echo "cargo_seconds=$(( $(date +%s) - start ))" >> out/build.txt
+          mkdir -p lab/valdi-app/modules/valdi_trial/prebuilt/ios
+          cp target/aarch64-apple-ios-sim/release/libvaldi_trial_core.a lab/valdi-app/modules/valdi_trial/prebuilt/ios/
+      - name: The apps, by Bazel with the Valdi CLI's iOS flags (the painter's, and the planner's check)
+        run: |
+          lab/valdi-app/commonjs.sh
+          cd lab/valdi-app
+          start=$(date +%s)
+          bazel build --keep_going //:valdi_trial_app_ios //apps/planner:planner_app_ios --config=stable_exec --snap_flavor=platform_development \
+            --repo_env=VALDI_PLATFORM_DEPENDENCIES=ios --repository_cache="$HOME/.cache/bazel-repo" > ../../out/bazel.log 2>&1 || true
+          echo "bazel_seconds=$(( $(date +%s) - start ))" >> ../../out/build.txt
+          grep -E "^ERROR" ../../out/bazel.log | head -40 || true
+          for ipa in valdi_trial_app_ios apps/planner/planner_app_ios; do
+            app=$(basename "$ipa" _ios)
+            rm -rf "/tmp/$app" && mkdir -p "/tmp/$app"
+            unzip -q "bazel-bin/$ipa.ipa" -d "/tmp/$app" 2> /dev/null || echo "$app=not built" >> ../../out/build.txt
+          done
+          ls /tmp/valdi_trial_app/Payload/*.app > /dev/null || { tail -120 ../../out/bazel.log; exit 1; }
+          du -sh "$(bazel info output_base 2> /dev/null)" >> ../../out/build.txt
+      - name: The visit
+        run: OUT=out lab/valdi-app/ios/visit.sh /tmp/valdi_trial_app/Payload/*.app
+      - name: The planner's check
+        if: always()
+        run: OUT=out lab/valdi-app/ios/planner.sh /tmp/planner_app/Payload/*.app
+      - if: always()
+        run: node lab/valdi-app/verdict.mjs out ios | tee out/verdict.jsonl || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: valdi-app-ios
+          path: out/

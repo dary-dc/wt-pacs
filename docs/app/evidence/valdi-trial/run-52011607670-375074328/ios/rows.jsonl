@@ -1,0 +1,25 @@
+{"detail":{"on":"main","view":4439403008},"event":"view created","ms":2.2895,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","slice":0},"event":"slice applied","ms":5.709375,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4439403008},"event":"view in window","ms":6.167042,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"on":"main","screenHeight":300,"screenWidth":300,"screenX":51,"screenY":208,"width":900},"event":"layout","ms":6.403958,"thread":"ThreadId(1)"}
+{"detail":{"format":"Bgra8Unorm","height":900,"renderer":"Apple iOS simulator GPU (Metal,  )","width":900},"event":"attached","ms":3307.8381249999998,"thread":"painter"}
+{"detail":{"height":900,"kept":{"file":"paint-1-0.rgba","from":"surface"},"slice":0,"width":900},"event":"painted","ms":3359.1222080000002,"thread":"painter"}
+{"detail":{"height":900,"slice":0,"width":900},"event":"painted","ms":3366.561333,"thread":"painter"}
+{"detail":{"on":"main","phase":"began","pointers":1,"x":150,"y":150},"event":"touch","ms":45292.812333,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","phase":"ended","pointers":1,"x":210,"y":180},"event":"touch","ms":45299.439792000005,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4439403008},"event":"view out of window","ms":82678.254042,"thread":"ThreadId(1)"}
+{"detail":{"had_surface":true},"event":"detached","ms":82682.561,"thread":"painter"}
+{"detail":{"on":"main","slice":0},"event":"slice applied","ms":82697.80774999999,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4439403008},"event":"view freed","ms":82699.973292,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4525876864},"event":"view created","ms":86610.573125,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","slice":0},"event":"slice applied","ms":86612.081167,"thread":"ThreadId(1)"}
+{"detail":{"on":"main","view":4525876864},"event":"view in window","ms":86613.17225,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"on":"main","screenHeight":300,"screenWidth":300,"screenX":51,"screenY":208,"width":900},"event":"layout","ms":86613.987708,"thread":"ThreadId(1)"}
+{"detail":{"format":"Bgra8Unorm","height":900,"renderer":"Apple iOS simulator GPU (Metal,  )","width":900},"event":"attached","ms":86718.766375,"thread":"painter"}
+{"detail":{"height":900,"kept":{"file":"paint-2-0.rgba","from":"surface"},"slice":0,"width":900},"event":"painted","ms":86773.08125,"thread":"painter"}
+{"detail":{"height":900,"slice":0,"width":900},"event":"painted","ms":86790.693667,"thread":"painter"}
+{"detail":{"landscape":true,"on":"main"},"event":"orientation asked","ms":100298.32912499999,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"on":"main","screenHeight":300,"screenWidth":300,"screenX":287,"screenY":208,"width":900},"event":"layout","ms":104781.931833,"thread":"ThreadId(1)"}
+{"detail":{"height":900,"width":900},"event":"resized","ms":104815.044042,"thread":"painter"}
+{"detail":{"height":900,"slice":0,"width":900},"event":"painted","ms":104835.085,"thread":"painter"}
+{"detail":{"height":900,"slice":0,"width":900},"event":"painted","ms":104856.56425000001,"thread":"painter"}

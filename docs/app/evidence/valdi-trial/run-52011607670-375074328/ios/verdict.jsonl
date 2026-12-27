@@ -1,0 +1,9 @@
+{"system":"ios","check":"read-back","file":"paint-1-0.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-2-0.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"slider","applied":3,"paintedSlices":1,"last":0}
+{"system":"ios","check":"painter touch","rows":2,"on":["main"],"pointers":1}
+{"system":"ios","check":"leave and return","viewsCreated":2,"outOfWindow":1,"detachedWithSurface":1,"attached":2,"attachFailed":[],"paintFailed":0}
+{"system":"ios","check":"rotation","asked":[true],"refused":[],"sizes":["900x900"]}
+{"system":"ios","check":"threads","view created":["main"],"slice applied":["main"],"view in window":["main"],"layout":["main"],"attached":["painter"],"painted":["painter"],"touch":["main"],"view out of window":["main"],"detached":["painter"],"view freed":["main"],"orientation asked":["main"],"resized":["painter"]}
+{"system":"ios","check":"renderer","renderer":"Apple iOS simulator GPU (Metal,  )","format":"Bgra8Unorm"}
+{"system":"ios","check":"screen","shot":"1206x2622","at":[861,624],"against":"paint-2-0.rgba","worst":255,"count":949854}

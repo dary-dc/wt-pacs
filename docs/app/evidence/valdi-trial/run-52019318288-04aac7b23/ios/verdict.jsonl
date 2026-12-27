@@ -1,0 +1,20 @@
+{"system":"ios","check":"read-back","file":"paint-1-0.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-1.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-2.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-3.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-4.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-5.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-6.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-7.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-8.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-10.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-11.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-1-12.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"read-back","file":"paint-2-31.rgba","from":"surface","size":[900,900],"worst":0,"count":0}
+{"system":"ios","check":"slider","applied":32,"paintedSlices":30,"last":31}
+{"system":"ios","check":"painter touch","rows":2,"on":["main"],"pointers":1}
+{"system":"ios","check":"leave and return","viewsCreated":2,"outOfWindow":1,"detachedWithSurface":1,"attached":2,"attachFailed":[],"paintFailed":0}
+{"system":"ios","check":"rotation","asked":[true],"refused":[],"sizes":["900x900"]}
+{"system":"ios","check":"threads","view created":["main"],"slice applied":["main"],"view in window":["main"],"layout":["main"],"attached":["painter"],"painted":["painter"],"touch":["main"],"view out of window":["main"],"detached":["painter"],"view freed":["main"],"orientation asked":["main"],"resized":["painter"]}
+{"system":"ios","check":"renderer","renderer":"Apple iOS simulator GPU (Metal,  )","format":"Bgra8Unorm"}
+{"system":"ios","check":"screen","shot":"1206x2622","at":[153,624],"against":"paint-2-31.rgba","worst":0,"count":0}

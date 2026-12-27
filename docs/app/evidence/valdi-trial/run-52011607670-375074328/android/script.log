@@ -1,0 +1,61 @@
+12-26 22:31:41.435  2910  2910 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 22:31:41.448  2910  2910 I AndroidRuntime: Using default boot image
+12-26 22:31:41.448  2910  2910 I AndroidRuntime: Leaving lock profiling enabled
+12-26 22:31:42.037  2910  2910 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-26 22:31:42.997  2910  2910 I AndroidRuntime: VM exiting with result code 0.
+12-26 22:31:56.053  3470  3470 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 22:31:56.061  3470  3470 I AndroidRuntime: Using default boot image
+12-26 22:31:56.061  3470  3470 I AndroidRuntime: Leaving lock profiling enabled
+12-26 22:31:56.395  3470  3470 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 22:31:57.784  3470  3470 D AndroidRuntime: Shutting down VM
+12-26 22:31:58.733  2974  3018 I Valdi   : [JS] valdi-trial: slider 0 x=1.5 slice=0
+12-26 22:31:58.758  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=13.0 slice=1
+12-26 22:31:58.792  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=20.6 slice=2
+12-26 22:31:58.876  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=29.0 slice=3
+12-26 22:31:58.894  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=40.0 slice=4
+12-26 22:31:58.925  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=47.6 slice=5
+12-26 22:31:58.992  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=59.0 slice=6
+12-26 22:31:59.241  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=109.7 slice=11
+12-26 22:31:59.258  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=113.5 slice=12
+12-26 22:31:59.310  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=122.7 slice=13
+12-26 22:31:59.375  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=135.2 slice=14
+12-26 22:31:59.408  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=143.2 slice=15
+12-26 22:31:59.447  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=150.5 slice=16
+12-26 22:31:59.522  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=162.7 slice=17
+12-26 22:31:59.575  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=174.9 slice=18
+12-26 22:31:59.610  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=179.8 slice=19
+12-26 22:31:59.667  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=190.1 slice=20
+12-26 22:31:59.708  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=203.0 slice=21
+12-26 22:31:59.785  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=213.0 slice=22
+12-26 22:31:59.808  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=220.6 slice=23
+12-26 22:31:59.828  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=225.9 slice=24
+12-26 22:31:59.955  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=248.8 slice=26
+12-26 22:32:00.005  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=253.7 slice=27
+12-26 22:32:00.046  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=263.2 slice=28
+12-26 22:32:00.112  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=275.0 slice=29
+12-26 22:32:00.138  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=283.0 slice=30
+12-26 22:32:00.179  2974  3018 I Valdi   : [JS] valdi-trial: slider 1 x=295.2 slice=31
+12-26 22:32:07.712  3979  3979 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 22:32:07.730  3979  3979 I AndroidRuntime: Using default boot image
+12-26 22:32:07.730  3979  3979 I AndroidRuntime: Leaving lock profiling enabled
+12-26 22:32:08.117  3979  3979 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 22:32:09.398  3979  3979 D AndroidRuntime: Shutting down VM
+12-26 22:32:10.363  2974  3018 I Valdi   : [JS] valdi-trial: toggle to false
+12-26 22:32:13.967  4112  4112 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 22:32:13.978  4112  4112 I AndroidRuntime: Using default boot image
+12-26 22:32:13.978  4112  4112 I AndroidRuntime: Leaving lock profiling enabled
+12-26 22:32:14.268  4112  4112 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 22:32:15.427  4112  4112 D AndroidRuntime: Shutting down VM
+12-26 22:32:16.343  2974  3018 I Valdi   : [JS] valdi-trial: toggle to true
+12-26 22:32:20.184  4349  4349 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 22:32:20.199  4349  4349 I AndroidRuntime: Using default boot image
+12-26 22:32:20.199  4349  4349 I AndroidRuntime: Leaving lock profiling enabled
+12-26 22:32:20.652  4349  4349 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 22:32:21.786  4349  4349 D AndroidRuntime: Shutting down VM
+12-26 22:32:22.793  2974  3018 I Valdi   : [JS] valdi-trial: rotate to true
+12-26 22:32:29.409  4598  4598 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 22:32:29.417  4598  4598 I AndroidRuntime: Using default boot image
+12-26 22:32:29.417  4598  4598 I AndroidRuntime: Leaving lock profiling enabled
+12-26 22:32:29.672  4598  4598 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 22:32:30.816  4598  4598 D AndroidRuntime: Shutting down VM
+12-26 22:32:31.814  2974  3018 I Valdi   : [JS] valdi-trial: rotate to false

@@ -1,0 +1,3 @@
+[0.490] [ERROR] Got 2 errors during phase 'Minify JavaScript':
+[0.490] [ERROR] -- planner_check/src/store.js: Minify error: SyntaxError: Unexpected token: punc (.)
+[0.490] [ERROR] -- planner_check/src/store.js: Minify error: SyntaxError: Unexpected token: punc (.)

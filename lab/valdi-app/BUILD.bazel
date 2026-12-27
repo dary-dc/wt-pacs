@@ -1,0 +1,20 @@
+load("@valdi//bzl/valdi:valdi_application.bzl", "valdi_application")
+load("@valdi//bzl/valdi:valdi_exported_library.bzl", "valdi_exported_library")
+
+valdi_application(
+    name = "valdi_trial_app",
+    ios_bundle_id = "com.website.valdi_trial",
+    ios_families = ["iphone"],
+    root_component_path = "App@valdi_trial/src/App",
+    title = "valdi_trial",
+    version = "1.0.0",
+    deps = ["//modules/valdi_trial"],
+)
+
+valdi_exported_library(
+    name = "valdi_trial_export",
+    ios_bundle_id = "com.website.valdi_trial.lib",
+    ios_bundle_name = "ValdiTrial",
+    deps = ["//modules/valdi_trial"],
+)
+

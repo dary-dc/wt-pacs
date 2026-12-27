@@ -1,0 +1,61 @@
+load("@valdi//bzl/valdi:valdi_android_library.bzl", "valdi_android_library")
+load("@valdi//bzl/valdi:valdi_module.bzl", "valdi_module")
+
+# The Rust core, built by Cargo into prebuilt/ by the workflow; the Android one ends inside libvaldi.so, whose
+# export list keeps only Java_com_* among our symbols: hence the Kotlin package com.wtpacs.valditrial.
+cc_import(
+    name = "core_android",
+    static_library = "prebuilt/android/libvaldi_trial_core.a",
+    alwayslink = True,
+)
+
+cc_import(
+    name = "core_ios",
+    static_library = "prebuilt/ios/libvaldi_trial_core.a",
+    alwayslink = True,
+)
+
+valdi_android_library(
+    name = "android_impl",
+    srcs = glob(["android/**/*.kt"]),
+    visibility = ["//visibility:public"],
+    deps = [
+        ":valdi_trial_api_kt",
+        "@valdi//valdi:valdi_java",
+    ],
+)
+
+objc_library(
+    name = "ios_impl",
+    srcs = glob(["ios/**/*.m"]),
+    hdrs = glob(["ios/**/*.h"]),
+    copts = ["-I."],
+    sdk_frameworks = ["Metal", "QuartzCore"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":core_ios",
+        ":valdi_trial_api_objc",
+        "@valdi//valdi:valdi_ios",
+        "@valdi//valdi_core:valdi_core_objc",
+    ],
+)
+
+valdi_module(
+    name = "valdi_trial",
+    srcs = glob([
+        "src/**/*.ts",
+        "src/**/*.tsx",
+    ]),
+    android_deps = [":android_impl"],
+    ios_deps = [":ios_impl"],
+    ios_module_name = "SCCValdiTrial",
+    native_deps = select({
+        "@snap_platforms//conditions:android": [":core_android"],
+        "//conditions:default": [],
+    }),
+    visibility = ["//visibility:public"],
+    deps = [
+        "@valdi//src/valdi_modules/src/valdi/valdi_core",
+        "@valdi//src/valdi_modules/src/valdi/valdi_tsx",
+    ],
+)

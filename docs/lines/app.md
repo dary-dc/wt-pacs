@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (every route by every channel, joined). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (the Valdi trial's fix). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -78,8 +78,15 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **A view our GPU painter draws in a Valdi screen, and in a Skip one** (2026-12-25): read at Valdi `2b02652b8` and
   skip-ui `ff3af4936`, [`routes-wide-search.md`](../app/evidence/routes-wide-search.md) §7; Valdi stands, a trial of
   behaviour specified there; `claude/valdi-our-view`, draft PR 878 into `claude/channels-joined`; its review's
-  blocker and two majors corrected in place 12-25 (the planner loads as JavaScript once CommonJS, the hit-test path, a
-  Metal view in Valdi's iOS tree), verdict unchanged; the fix's review next.
+  blocker and two majors corrected in place 12-25 (the planner loads as JavaScript once CommonJS, since refuted by the trial: ES2019 too, the hit-test path, a
+  Metal view in Valdi's iOS tree), verdict unchanged; its fix review: ready to merge.
+* **Our painter in a Valdi screen, run** (2026-12-26): [`../app/evidence/valdi-trial.md`](../app/evidence/valdi-trial.md),
+  `lab/valdi-app/`, job `valdi-app.yml`; `claude/valdi-trial` from `claude/valdi-our-view`, draft PR 1040 into it. Built
+  cold in CI on both phones (Bazel 44 to 86 min); exact read-backs, the slider, the painter's touch on the main thread,
+  leave and return, the screen exact, on both; a `valdi_rust_module` call and our store (lowered to ES2019 for
+  Valdi's minifier) run on both; Android's view gets the `Application`, not the activity, so no rotation there. Its blind
+  review: no blocker; its fix (12-27) corrected §7 item 4 in place, and run 52056553054 is green on both jobs (the
+  iOS planner's line read from the app's files); iOS refused one rotation in four runs, cause not read; fix review next.
 
 ## Owed
 

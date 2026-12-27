@@ -1,0 +1,6 @@
+12-26 23:50:58.232  4271  4271 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 23:50:58.235  4271  4271 I AndroidRuntime: Using default boot image
+12-26 23:50:58.235  4271  4271 I AndroidRuntime: Leaving lock profiling enabled
+12-26 23:50:58.348  4271  4271 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-26 23:50:58.517  4271  4271 I AndroidRuntime: VM exiting with result code 0.
+12-26 23:51:00.565  4287  4308 I Valdi   : [JS] valdi-trial: Rust want 16,17,15,18,14,19; the JavaScript store holds 15,16,17,18

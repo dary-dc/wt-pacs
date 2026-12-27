@@ -1,0 +1,4 @@
+cargo_seconds=105
+bazel_seconds=3163
+planner_app=not built
+12G	/private/var/tmp/_bazel_runner/aba43accb58c763ec1851d3ac197c086

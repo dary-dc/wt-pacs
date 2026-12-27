@@ -1,0 +1,7 @@
+12-27 05:39:01.633  4761  4761 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 05:39:01.637  4761  4761 I AndroidRuntime: Using default boot image
+12-27 05:39:01.637  4761  4761 I AndroidRuntime: Leaving lock profiling enabled
+12-27 05:39:01.876  4761  4761 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-27 05:39:02.176  4761  4761 I AndroidRuntime: VM exiting with result code 0.
+12-27 05:39:04.478  4787  4809 I Valdi   : [JS] valdi-trial: Rust want 16,17,15,18,14,19; the JavaScript store holds 15,16,17,18
+12-27 05:39:04.478  4787  4809 I Valdi   : [JS] valdi-trial: not kept: Error: environment variable not found
