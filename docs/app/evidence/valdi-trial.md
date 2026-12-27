@@ -103,6 +103,7 @@ Behaviour only; fixtures as §Fixtures. Raw rows: [`valdi-trial/`](valdi-trial/)
 | 52011607670, `375074328` | the painter's app built: 3 240 s, Cargo 88 s, output base 26 GB | built: 3 163 s, Cargo 105 s, 12 GB |
 | 52019318288, `04aac7b23` | both apps built: 3 888 s, Cargo 92 s, 26 GB | both built: 2 655 s, Cargo 131 s, 12 GB |
 | 52027598062, `d989263b8` | both built: 5 184 s, Cargo 115 s, 26 GB | both built: 3 873 s, Cargo 154 s, 12 GB |
+| 52056553054, `2fbb40bb4` | both built: 3 906 s, Cargo 92 s, 26 GB | both built: 3 692 s, Cargo 134 s, 12 GB |
 
 **What the build asks of ours** (*measured* by `wc -l` at the last run's tree): 1 496 lines we wrote and keep (the
 screen's TypeScript 92, Kotlin 133, Objective-C 172, Bazel 128, the Rust core 377, the Rust module 23, the planner's
@@ -153,7 +154,7 @@ tap meant to rotate back missed (idb's points after the turn), so one rotation, 
 emulator raised its own "System UI isn't responding" dialog over the app at launch and the visit found nothing to
 touch ([`1-launched.png`](valdi-trial/run-52019318288-04aac7b23/android/1-launched.png)); the first paint was exact.
 
-### Run 52027598062, the last (*measured*)
+### Run 52027598062 (*measured*)
 
 Every check of both phones but rotation on Android, in one run:
 
@@ -171,6 +172,19 @@ Android's rotation is therefore not shown: what a `<custom-view>` made by class 
 activity (*measured*). A view that needs its activity (orientation, a dialog, the activity's theme) has to be made by a
 `viewFactory` the host builds (*theory*, from `native-customviews.md`, its first example; no run made one); nothing in our
 product code is affected, so no fix row: it is a cost of Valdi's Android integration to weigh if it is chosen.
+
+### Run 52056553054, the planner's check read from the app's files (*measured*)
+
+In runs 52019318288 and 52027598062 the iOS job ended red at its own step "The planner's check": the step grepped the
+simulator's log stream, which never caught the line, while the screen showed it. The planner's app now also writes its
+line to `Documents/planner.txt` through the Rust module, and `ios/planner.sh` reads it with `simctl get_app_container`.
+This run is green on both jobs: iOS's file reads "Rust want 16,17,15,18,14,19; the JavaScript store holds
+15,16,17,18" ([`planner.txt`](valdi-trial/run-52056553054-2fbb40bb4/ios/planner.txt)); Android's log has the same
+line, and "not kept: Error: environment variable not found" (no `HOME` there; its check reads the log, as before).
+The painter's app, same run: 13 of 13 read-backs exact on each phone, the slider (Android 28 applied, 26 slices; iOS
+32, 30), the painter's touch on main, leave and return, the screen after Add equal to the kept paint (`count` 0) on
+both. iOS's rotation was refused this time ("BSActionErrorDomain error 2", the view stayed 900 × 900), where
+52011607670, 52019318288 and 52027598062 turned; one refusal in four runs, cause not read.
 ## Verdict (*derived*, scope: one emulator and one simulator, behaviour only, Valdi main at one commit)
 
 **Valdi stays beside React Native and Compose** as a way to write the screens once with our Rust holding the work: our
