@@ -44,7 +44,8 @@ window's `Worker.postMessage` that names `lab/page-whole/android/slow-decoder.js
 of the carrier is held.
 
 **Arms**, two rounds of three in an order seeded before the run (`20261228`): `fill` (no lever), `slow` with `M` 1000,
-`slow` with `M` 5000 (under the decoder's 10 s deadline, over the 3 s stall).
+`slow` with `M` 5000 (under the decoder's 10 s deadline, over the 3 s stall). The seed gives `slow` 1000, 5000,
+`fill`, 5000, 1000, `fill` (`.github/workflows/page-redials-full-memory.yml`, push to this branch only).
 
 **Counted, per visit**: the `wt-pacs/1` ClientHellos in the capture of the server's port (the dials), the server's UDP
 bytes over 67 815 143 (bytes sent for each byte needed), the ring's `waits`, and the fill exact by digest.

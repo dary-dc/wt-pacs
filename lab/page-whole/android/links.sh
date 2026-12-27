@@ -3,7 +3,7 @@
 #   lab/page-whole/android/links.sh SERIES.sbnd METADATA.json WEBVIEW    adb and tshark on PATH, sudo; GRADLE= the gradle
 #   command; series-server built --release, both app/jniLibs/<abi>/*.so, client/transport/ts/dist built. VISITS= a list of
 #   ARM:VISIT[:LABEL[:DROP]] run in that order; LABEL, the arm the row is written under, differs from ARM in a mutant;
-#   ROWS, the rows file in OUT (rows.jsonl).
+#   ROWS, the rows file in OUT (rows.jsonl). VISIT slow-MS is the visit slow, each decode MS late.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -32,7 +32,7 @@ if [[ ! -f $HERE/app/build/outputs/apk/debug/app-debug.apk ]]; then
   SITE="$OUT/site"
   rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt" "$OUT/lab"
   { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' | grep -vE '^client/(contract|native)/|\.test\.'
-    echo client/transport/ts/dist/ws-session.js; echo client/transport/ts/dist/app-session.js; } | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
+    echo client/transport/ts/dist/ws-session.js; echo client/transport/ts/dist/app-session.js; echo lab/page-whole/android/slow-decoder.js; } | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
   cp "$METADATA" "$SITE/series/metadata"
   printf '{"wt_url": "https://10.0.2.2:%s/", "cert_sha256": "%s"}\n' "$SERVER_PORT" "$hash" > "$SITE/wt/dev-transport.json"
   cp "$ROOT/lab/viewer-shell/drive.js" "$OUT/lab/"
@@ -69,11 +69,12 @@ print(json.dumps(sorted(s.items())))' || true)
 }
 
 visit() {
-  local arm=$1 name=$2 label=${3:-$1} drop=${4:-} link pid result crash secs=420 extra=()
+  local arm=$1 name=$2 shown=$2 label=${3:-$1} drop=${4:-} link pid result crash secs=420 extra=()
   link=$([[ $arm == journal ]] && echo app || echo "$arm")
   [[ -n $drop ]] && extra=(--es drop "$drop")
   [[ $name == hold ]] && extra+=(--ei ringBytes $((2 << 20)) --ei holdS 20)
   [[ $name == rubbish || $name == probe-session ]] && secs=150
+  [[ $name == slow-* ]] && extra+=(--ei decodeMs "${name#slow-}") && name=slow
   adb shell pm clear "$PKG" > /dev/null
   adb logcat -b crash -c
   sudo rm -f "$CAP/visit.pcap"
@@ -90,9 +91,9 @@ visit() {
   crash=$(grep -c "$PKG" "$CAP/crash.txt" || true)
   [[ $crash == 0 ]] || { echo "== $WEBVIEW $label $name"; cat "$CAP/crash.txt"; } >> "$OUT/crash.txt"
   printf '{"webview": "%s", "label": "%s", "arm": "%s", "visit": "%s", "drop": "%s", "pid_start": "%s", "pid_end": "%s", "crash_lines": %s, "wire": %s, "relay_log": %s, "result": %s}\n' \
-    "$WEBVIEW $webview" "$label" "$arm" "$name" "$drop" "$pid" "$(adb shell pidof "$PKG" | tr -d '\r')" "$crash" "$(wire "$CAP/visit.pcap")" \
+    "$WEBVIEW $webview" "$label" "$arm" "$shown" "$drop" "$pid" "$(adb shell pidof "$PKG" | tr -d '\r')" "$crash" "$(wire "$CAP/visit.pcap")" \
     "$(file relay.log | grep -E ' session [0-9]+ (opened|ended)' | tail -40 | python3 -I -c 'import json, sys; print(json.dumps(sys.stdin.read().splitlines()))')" "$result" >> "$OUT/${ROWS:-rows.jsonl}"
-  echo "$WEBVIEW $label($arm) $name $drop: $(tail -1 "$OUT/${ROWS:-rows.jsonl}" | head -c 200)"
+  echo "$WEBVIEW $label($arm) $shown $drop: $(tail -1 "$OUT/${ROWS:-rows.jsonl}" | head -c 200)"
   adb shell am force-stop "$PKG"
 }
 
