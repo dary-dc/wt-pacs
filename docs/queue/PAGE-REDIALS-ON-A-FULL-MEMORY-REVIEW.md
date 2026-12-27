@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 23:38 UTC
-heartbeat: 2026-12-27 23:38 UTC
+heartbeat: 2026-12-27 23:40 UTC
 by: F48J7X1T
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-27 23:40 UTC: 23:55 protocol before run 1 checked (bfbe0e705 22:53, run 22:54); re-dials and ratios recounted from both runs' rows, match; carrier test 19/19 and its FULL mutant fails. Suspected gap: landing() clears pageHolds while a second writer still waits (derived). Next: contract clauses + mutants, then findings.md in the ledger and fix rows.
 2026-12-27 23:38 UTC: claimed. Next: the brief.
 
 ## Result
