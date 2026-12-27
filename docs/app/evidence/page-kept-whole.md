@@ -12,6 +12,10 @@ counted from named lines; the first usable version now includes noticing (§6). 
 
 *Added 2026-12-26:* §8, the app away and back: what the return costs on each system, read, with one emulator cell.
 
+*Corrected 2026-12-27:* §1 chose the loopback WebSocket on a shared-memory figure taken before its journal; it now
+compares the loopback with `app-session.ts` piece by piece, carries the S23's links sitting, and recommends the second,
+the loopback kept as the fallback. §2 to §7 still describe the loopback's form.
+
 ## The decision
 
 The route wanted: **our web client kept whole, only the transport native**, so that the app falls away when browsers
@@ -29,20 +33,113 @@ that serves the page. What would make it large is named in §7. None of it is th
 
 ## 1. The link on each system, and its fallback
 
-The reviewed ranking by **total** cost (`link-total-cost.md` on `claude/link-total-cost`, PR 908, reviewed; one API 36
-emulator and one iOS 26.2 simulator, *measured* ratios):
+*Corrected 2026-12-27* (the owner, 2026-12-27: in this route the page and the native part talk by memory shared or
+passed where the platform offers it; a socket is the fallback, not the default). This section chose the loopback
+WebSocket on both systems. Its words were: "**Shared memory**: fewest copies (1 + D, `link-share-or-pass.md`,
+*derived*), but 1.30 × in total and an alpha library", and "Why the loopback on both, though the scheme and the port
+carry no socket: it is the only link that **changes no line of the page**." Both reasons have gone:
 
-| | the link chosen | measured against the bar | its alternative, and why it waits |
-| --- | --- | --- | --- |
-| Android | **the loopback WebSocket**: the page's existing `ws` client to the native part on `127.0.0.1` | 0.96 and 1.02 × the page's own WebTransport in processor a GiB (decode on: 0.94, 1.00): within the 10 % bar, the leanest of three | the **port** (`app-session.ts`): 1.18 × after its carrier moved off the main thread, ~1.1 s a GiB left on the UI thread by Chromium's own send (*source*: `AppWebMessagePort`, quoted there). **Shared memory**: fewest copies (1 + D, `link-share-or-pass.md`, *derived*), but 1.30 × in total and an alpha library (androidx.webkit 1.19.0-alpha04, `shared-memory-one-copy.md`) |
-| iOS | **the loopback WebSocket** as well | the scheme 1.07 and 1.03 × the loopback (simulator): the two alike; the page's own WebTransport not testable there | the **scheme** (one `didReceive` a frame, `leanest-link-on-the-iphone.md`): no socket to reopen at a return, the page's main thread in its path as in every way |
+* **The 1.30 was shared memory before its journal.** It was one emulator's ratio to the page's own WebTransport, decode
+  off, with a notice a write (`link-total-cost.md`, run 51845614987). With the journal (notices written into a second
+  shared memory, a wake only to a reader asleep), shared memory costs **0.45** of the loopback's processor a GiB decode
+  off and **0.79** decode on, and a frame asked alone is no later than through the loopback once the server runs its
+  loss bound: 10.2 ms against 14.2, and 28.1 against 37.3 (*measured*, one API 36 emulator, WebView 162, ratios
+  between arms interleaved on one runner, [`../../native/evidence/ring-fewer-notices.md`](../../native/evidence/ring-fewer-notices.md) §Rerun 3).
+* **The page needs no new line for either.** `client/transport/ts/app-session.ts` is in the page already
+  (`claude/app-docs-gather` `90916d34f`), driven by the same contract clauses as the WebSocket client
+  (`client/contract/fake-app.ts`): the transport file's `client: "app"` picks it (`client/viewer/head.js`).
 
-Why the loopback on both, though the scheme and the port carry no socket: it is the only link that **changes no line of
-the page**. Its WebSocket client exists, and one native part serves both systems (*WA* §5.13). It ties or beats the
-other links in total wherever measured. On iOS no way skips the page's main thread, the page's own WebTransport
-included (*measured*, simulators, `leanest-link-on-the-iphone.md`), so the loopback loses nothing there. Its two
-costs, from *WA* §5.13:
+### On a phone: the S23's links sitting, 2026-12-26 (*measured*)
 
+The run pre-registered in `link-total-cost.md` §The S23 sitting (kit `links-phone-kit`, run 51923069213), its record
+`docs/queue/PHONE-LINKS-2026-12-26.md` on `claude/work-ledger`, raw rows `docs/phone-rows/raw/2026-12-26/links-phone/`
+there. **Fixtures and limits:** one S23 (SM-S911B, Android 16, WebView 159.0.8154.107) on its cable, one day; client
+and server both on the phone over loopback, so no time here is a network's; one series, `dbts_a1`; two rounds, so every
+range is of two; the server on `bbr-bound`; 20 of 20 visits ran. × `wt` is the ratio to the page's own WebTransport.
+
+| decode | arm | rounds | processor s a GiB | × `wt` (range) | UI thread s a GiB | renderer main s a GiB | peak PSS MiB | asked frame ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| off | `journal` | 2 | 6.245 | 0.367 (0.365–0.37) | 0.797 | 0.648 | 266.25 | 9.675 |
+| off | `shared` | 2 | 7.778 | 0.457 (0.411–0.503) | 1.207 | 0.683 | 276.25 | 11.35 |
+| off | `port` | 2 | 8.447 | 0.497 (0.479–0.515) | 1.227 | 0.663 | 271.6 | 14.5 |
+| off | `ws` | 2 | 16.457 | 0.968 (0.945–0.99) | 0.069 | 0.569 | 254.5 | 22.575 |
+| off | `wt` | 2 | 17.002 | 1.0 | 0.104 | 0.544 | 249.55 | 19.775 |
+| on | `journal` | 2 | 30.916 | 0.771 (0.711–0.83) | 0.98 | 1.192 | 369.95 | 40.875 |
+| on | `shared` | 1 (1 miss) | 31.084 | 0.716 | 1.188 | 1.148 | 367.4 | 41.05 |
+| on | `port` | 2 | 33.716 | 0.841 (0.768–0.915) | 1.549 | 1.192 | 421.9 | 40.85 |
+| on | `ws` | 2 | 43.335 | 1.079 (1.013–1.144) | 0.089 | 1.247 | 329.45 | 49.375 |
+| on | `wt` | 2 | 40.352 | 1.0 | 0.134 | 1.212 | 314.6 | 50.3 |
+
+* **By the page's own rule `journal` leads**, the lower processor a GiB decode on of the arms on the bar; **`ws` is off
+  the bar**, its asked frame decode off 22.6 ms against the bar's 21.75. By round: `ws` 21.5 against `wt` 21.0 in round
+  1, `wt` with no stall, inside the bar; 23.6 against 18.6 in round 2, `wt` with 6 redials, outside.
+* **The reference stalled.** `wt` stalled in three of its four counted visits: 7 or 8 connections a visit, 5 to 7 fills
+  of 3.9 s or more of 16, 29 303 to 58 561 datagrams dropped on a full receive buffer, on the app's uid; every other arm
+  165 to 2 734. The bar divides by `wt`, stalls and redials included, so every × `wt` above carries them. Why the web
+  view's connection stops delivering is not known; about 4 s is the client's own stall deadline and redial wait
+  (*theory*, not tested).
+* **Where the loopback is lower:** the app's UI thread (`ws` 0.07 and 0.09 s a GiB, `journal` 0.80 and 0.98) and peak
+  memory decode on (`ws` 329 MiB, `journal` 370).
+* `shared` decode on has one counted round of two (the phone's battery read 40.1 °C at its start); `journal` and
+  `shared` are not told apart there. An Android dialog lay over the app in every visit, the same for every arm, its
+  cost not measured (the carrier's library not aligned to 16 KB pages).
+
+### The two designs, piece by piece
+
+The loopback WebSocket against `app-session.ts`, at `90916d34f` (*derived* from the code and the sources named;
+*theory* where marked). Platform words from their official pages, opened 2026-12-27 (§Sources of this section, at its end).
+
+| piece | the loopback WebSocket | `app-session.ts`: Android a message port, with shared memory where the web view offers it; iPhone the app's scheme |
+| --- | --- | --- |
+| the page's client | `ws-session.ts`, the browser's own fallback | `app-session.ts`, one client for both systems: `port:` on Android, the `viewer:` scheme on iOS |
+| what the browser's page loads | nothing more than today | nothing: `head.js` fetches `app-session.js` only when the transport file names `client: "app"`; `downloader.js` keeps an `app` left `null` and one message branch that never fires |
+| a listener in the app | the Rust relay's WebSocket server (`lab/loopback-relay`) | none: on Android the port is posted to the page's window; on iOS the scheme's handler, which serves the page already |
+| a port | one, bound at each launch and named in the transport file | none for the frames |
+| the launch's key | a token in the relay's query; on Android the page server's cookie as well | none for the link (*theory*: a port the app posted is the page's alone, the scheme answers only its own web view); Android's page server keeps its cookie, being a loopback socket in both designs |
+| iOS at a return | the listener closed in the background and reopened: "your app should close the listening socket when it goes into the background and reopen it when it comes back into the foreground" (TN2277) | no socket of ours to reopen; only the network's own re-dial |
+| what Android asks | nothing | for shared memory, the page cross-origin isolated (below); without it, the port |
+| the app's UI thread | not crossed | the port: Chromium's send at every message (`link-total-cost.md`, `AppWebMessagePort`); the journal: the port's control and a wake to a reader asleep only |
+| the Rust part | the relay: a WebSocket server and one raw QUIC session per page WebSocket | the carrier (`lab/viewer-shell/android/carrier`): QUIC, then the shared memory and its journal, or the port's messages. On iOS the lab's scheme still reads the loopback relay behind it (`lab/viewer-shell/ios/Shell.swift`, `Carrier`): the in-process call is not built |
+| standing of what it calls | the web's `WebSocket`; on iOS a loopback from the page **not documented** (README §A) | the message channel stable since androidx.webkit 1.1.0, `ArrayBuffer` on it from 1.8.0 and WebView 116; `SharedArrayBuffer` **alpha**, "Added in 1.19.0-alpha04", the library's stable 1.18.0; `WKURLSchemeTask` stable, iOS 11.0 |
+
+**Recommendation (this row's, following the owner's preference; not the owner's verdict):** the first version takes
+`app-session.ts`: on Android shared memory with its journal where the web view offers it and the page is isolated,
+else the message port; on the iPhone the app's scheme. The loopback WebSocket stays as the fallback on both. Its one
+measured lead is the app's UI thread and, decode on, peak memory; its costs are a listener, a port and a key per launch,
+and a reopening at every iOS return. The other sections' line counts (§4, §6) were written for the loopback's form, and
+are its counts.
+
+### What isolation asks of the Android shell, and what falls back to what
+
+* **Isolation (*source*).** "Web content that is not cross-origin isolated cannot use a `SharedArrayBuffer`; see
+  `setCrossOriginIsolatedAllowlist`" (`androidx.webkit.SharedArrayBuffer`). The allowlist "allows you to set an
+  allowlist of origins where potentially risky APIs will be enabled, provided the loaded page has the correct
+  `Document-Isolation-Policy` response header", and "WebView does not enable this feature by default because WebView
+  does not support renderer process isolation" (`Profile#setCrossOriginIsolatedAllowlist`, added in 1.18.0,
+  `@UiThread`, `@RequiresFeature CROSS_ORIGIN_ISOLATED_ALLOWLIST`). So the shell puts the page's one origin on the
+  allowlist, never `"*"`, and the page server sends `Document-Isolation-Policy: isolate-and-require-corp` beside the
+  host's own isolation headers, as the lab shell does (`MainActivity.kt`, `allowlistOrigin` and `headers`).
+* **The memory itself (*source*).** It "is allocated as an `android.os.SharedMemory` region in the application's
+  process, and is accounted against the application"; "Shared memory provides no notification when its contents
+  change", which is why a port stays beside it; and "Any web content that holds this buffer can write arbitrary data
+  into it at any time. Treat the contents as untrusted input": the page's give-backs come over the port and the app
+  checks each (`Native.giveBack`); what the app reads from the memory itself, the journal's read and asleep words, is
+  **not read** here.
+* **The order of fallbacks.** `WEB_MESSAGE_SHARED_ARRAY_BUFFER` offered and the page isolated: shared memory and its
+  journal. Not offered: the port, through the same Rust part, the page unchanged (*measured*, stock WebView 133 on an
+  emulator: the flag false, the messages link in all 12 visits, `../../native/evidence/shared-memory-one-copy.md`).
+  No binary port (WebView before 116): the loopback WebSocket. On iOS: the scheme, else the loopback WebSocket from a
+  page on the app's scheme.
+* **A gap in the lab shell (*derived* from the code, not run).** It picks shared memory on the feature flag alone
+  (`givePort`), not on the allowlist's answer nor the page's `crossOriginIsolated`; a web view with the flag but not
+  the allowlist would leave the page's ring `null` (its start script tests `globalThis.SharedArrayBuffer`) while the
+  app writes the ring. The first version's shell chooses shared memory only when both features are offered and the
+  page reports itself isolated. Every web view measured so far offered both (WebView 159 on the S23, 162 on the emulator).
+
+### The loopback WebSocket, the fallback: its two costs
+
+The page server's door below (its fixed port and its cookie) holds in both designs, since on Android the page is
+served from a loopback socket either way; the relay's token is the loopback's alone. From *WA* §5.13:
 * **iOS breaks it at every return.** Apple advises a listening socket closed in the background (TN2277, quoted there).
   The page re-dials the loopback as it re-dials any closed session (`downloader.js`, the survival deadlines). And
   "on iOS every way re-dials after a long absence" anyway (`docs/app/README.md`). So this costs one loopback
@@ -84,9 +181,27 @@ costs, from *WA* §5.13:
   | (2) the transport file and metadata through `shouldInterceptRequest`, the page still over loopback | two ways of serving in one app, and the page server must then hold no secret by rule rather than by a check; interception stops at nested workers (setup run 5, *derived*). The fallback if step 4's check fails |
   | (3) no page server: the whole page through `shouldInterceptRequest` | ruled out by setup run 5: the nested worker's imports bypass it, the reason `AssetServer` exists |
 
-The scheme and the port stay where they are (lab branches, PRs 899, 910, 923, reviewed). Each is the next link to try
-**only if** the phone's kit (`link-total-cost.md` §On a phone, the S23, under 25 minutes) puts the loopback over the
-bar.
+The scheme and the port were built on lab branches (PRs 899, 910, 923, reviewed). *Corrected 2026-12-27:* this read
+that each was "the next link to try **only if** the phone's kit (`link-total-cost.md` §On a phone, the S23, under 25
+minutes) puts the loopback over the bar". The kit ran (above): the loopback was off its bar, and the journal leads.
+
+#### Sources of this section (opened 2026-12-27)
+
+* androidx `webkit` releases, <https://developer.android.com/jetpack/androidx/releases/webkit>: "December 16, 2026 |
+  1.18.0 | - | - | 1.19.0-alpha04"; 1.19.0-alpha03: "Adds `SharedArrayBuffer` which supplies a `ByteBuffer` for the
+  shared memory, this can be used in `WebMessageCompat` for `WebViewCompat#postWebMessage` and
+  `JavaScriptReplyProxy#postMessage`"; 1.8.0: "Add support for passing `ArrayBuffer` over
+  `WebMessagePortCompat#postMessage` …", from "`WebView` version 116".
+* `androidx.webkit.SharedArrayBuffer`, <https://developer.android.com/reference/androidx/webkit/SharedArrayBuffer>,
+  quoted above; "Added in 1.19.0-alpha04".
+* `androidx.webkit.Profile`, <https://developer.android.com/reference/androidx/webkit/Profile>, quoted above.
+* `androidx.webkit.WebViewCompat`, <https://developer.android.com/reference/androidx/webkit/WebViewCompat>:
+  `createWebMessageChannel` "Added in 1.1.0", `@UiThread`, "Creates a message channel to communicate with JS"; the
+  same for `postWebMessage`.
+* `WKURLSchemeTask`, <https://developer.apple.com/documentation/webkit/wkurlschemetask>: iOS 11.0; its
+  `didReceive(_:)` for data: "If you load the data incrementally, you may call this method multiple times to deliver
+  each new portion of the data."
+* TN2277, <https://developer.apple.com/library/archive/technotes/tn2277/_index.html>, §Listening Socket, quoted above.
 
 ## 2. A network that drops UDP
 
