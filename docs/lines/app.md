@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (the routes' pages joined on `claude/app-routes-joined`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (Apple's QUIC move corrected). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -88,6 +88,8 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   §The S23 sitting, pre-registered at `27529b50e`: the bar (`ws` against `wt`), the total, a 25-minute budget, one
   resumable command and `table.py`; kit `links-phone-kit` and its dry run on an emulator, workflow `links-phone-kit`; on
   `claude/links-phone-kit`, draft PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (the server on `bbr-bound` for every arm, the leader judged by the same bar, review B1); dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20 counted, `ws` on the bar. Gathered. Owed: the sitting on the S23, from that run's kit.
+* **Apple's QUIC move** (12-27): `.handover` documented for QUIC (WWDC22 10078), untried; the pages corrected in place,
+  `claude/features-apple-quic-moves`.
 * **Not gathered:** `claude/paint-under-page-android`, `claude/webview-fetch-fill-cell` (own client and server code, an old base).
 
 * **The routes with no link inside the app; every way the page and a native part talk** (2026-12-25):
@@ -102,8 +104,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   read; PR 875, reviewed, no blocker.
 * **A view our GPU painter draws in a Valdi screen, and in a Skip one** (2026-12-25): [`routes-wide-search.md`](../app/evidence/routes-wide-search.md) §7;
   PR 878, reviewed, no blocker. Owed: Valdi's trial of behaviour (queued).
-* **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md);
-  read; PR 881, reviewed; closed by the owner's rule (12-25).
+* **One real iPhone without owning one** (12-25): [`iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md); PR 881; closed (the owner).
 * **Can the app be Rust completely** (2026-12-25): [`../app/evidence/rust-only-how-far.md`](../app/evidence/rust-only-how-far.md);
   read; PR 889, reviewed, no blocker.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
