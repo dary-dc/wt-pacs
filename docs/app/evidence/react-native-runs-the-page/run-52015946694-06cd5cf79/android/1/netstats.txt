@@ -1,0 +1,11 @@
+  ident=[{type=1, ratType=COMBINED, wifiNetworkKey="AndroidWifi"open, metered=false, defaultNetwork=true, oemManaged=OEM_NONE, subId=-1}] uid=10216 set=FOREGROUND tag=0x0
+    NetworkStatsHistory: bucketDuration=7200
+      st=1798322400 rb=70775050 rp=47836 tb=733851 tp=11604 op=0
+UID tag stats:
+  Pending bytes: 0
+--
+    uid=10216 set=1
+    uid=1002 set=1
+    uid=10141 set=1
+    uid=10183 set=1
+    uid=1073 set=1

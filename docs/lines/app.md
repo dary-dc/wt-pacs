@@ -121,6 +121,8 @@ their minors. Its review's fixes landed 12-26.
   `claude/which-toolkits-run-our-page`, PR 1010 into `claude/app-docs-gather`, corrected 12-26 by its review's findings,
   its fix's review owed. Queued from it: WebF's study and trial.
 * **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
+* **React Native with no web view** (2026-12-26): [`../app/evidence/react-native-runs-the-page.md`](../app/evidence/react-native-runs-the-page.md);
+  trialled, fixed after review 12-27; PR 1011. Owed: that review; the redial fix.
 
 ## Owed
 

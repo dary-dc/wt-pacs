@@ -1,0 +1,14 @@
+{
+  "name": "rn-page-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The trial's one native object over the Rust core: docs/app/evidence/react-native-runs-the-page.md §10",
+  "main": "src/index.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "license": "MIT",
+  "peerDependencies": {
+    "react-native": "*",
+    "react-native-nitro-modules": "*"
+  }
+}
