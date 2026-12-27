@@ -149,8 +149,17 @@ jobs:
           arms=$(python3 -I -c "import random; r = random.Random(20261228); print(*[v for _ in range(2) for v in r.sample(['journal:fill', 'journal:slow-1000', 'journal:slow-5000'], 3)])")
           echo "$arms" | tee out/order.txt
           VISITS="$arms" OUT=out/app lab/page-whole/android/links.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
+      - name: "Mutant: the page ignores the app's word that its writer waits"
+        if: always()
+        run: |
+          sed -i '/m.link === "full"/d' client/transport/ts/app-session.ts
+          ! grep -q 'link === "full"' client/transport/ts/app-session.ts
+          bash client/transport/ts/build.sh > /dev/null
+          rm -rf lab/page-whole/android/app/build/outputs/apk
+          VISITS="journal:slow-5000" ROWS=mutants.jsonl OUT=out/app lab/page-whole/android/links.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
       - if: always()
         run: |
+          python3 -I lab/page-whole/android/redials.py out/app/mutants.jsonl || true
           python3 -I lab/page-whole/android/redials.py out/app/rows.jsonl || true
           python3 -I lab/page-whole/android/carried.py out/app/rows.jsonl || true
           timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
