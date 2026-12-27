@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-27 19:50 UTC
 heartbeat: 2026-12-27 22:02 UTC
 by: Pah8PrjW
@@ -34,3 +34,16 @@ Protocol page `docs/app/evidence/iphone-named-buffer-link.md` pushed before the 
 2026-12-27 19:50 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done (provisional verdict): `claude/iphone-named-buffer-link` at 107474ddc, draft PR 1080 into `claude/app-docs-gather`; page `docs/app/evidence/iphone-named-buffer-link.md`, protocol and amendment pushed before counted run 52171714477 (at 2e610df49).
+Built: a ring of 1 MiB page-aligned slots shared once (`NamedLink.swift`); the shell's Swift carrier stands in for our Rust. The page's side is `named-link.js`, which looks like the existing port link, so `app-session.ts` is unchanged. `--link auto` falls back to the scheme where the system has no buffer.
+Measured (simulators only: behaviour and ratios within one job). iOS 27.2 on xcode-27 and 26.5 on macos-26; series dbts_a1, 56 frames; 3 rounds, arms interleaved.
+- Exact, a fill with the sawtooth's steps: buffer 3/3, buffer-slots 3/3, ws 3/3, scheme 2/3. The scheme's miss was a fill stalled at 28 of 56, none inexact. Each arm's bytes came over its own carrier only.
+- Slow page on 4 slots: exact, 1093 full-ring waits, 0 overwrites. Mutant (slot freed at notice): 18 overwrites, no frame received; the check fails.
+- Main thread by meter, ms a MiB, vs the scheme where both were exact: buffer-slots 0.92 and 0.89 ×, inside the spread between rounds. One buffer for the whole ring: 1.6–1.9 ×, because its string costs 1.3 ms a notice. ws: 0.68 and 0.86 ×.
+- iOS 26.5: auto took the scheme, 56/56 exact.
+Not tested: Q5 (a step painted while a fill crosses). The load visit's 4 s settle let the fill end first in 34 of 36 phases.
+Verdict: on iOS 27, the named buffer with each slot as its own buffer is the iPhone's link; the scheme where there is none. Provisional until Q5 and an iPhone.
+Appended: IPHONE-NAMED-BUFFER-LINK-FIGURES and its review, to put the link's figures beside PR 1074's 1.19 ms a MiB.
+Gate: the local `scripts/gate.sh --quick` stops at its prerequisites (no WASM client, no wasm-pack; nothing installed). CI's gate did not run. Comment budget and links pass.
+For the owner: on iOS 27 the app can lend the page its memory. Our viewer ran on that exact, at about the page cost of today's app address, so long as each 1 MiB place is read on its own. It is the iPhone link to use on iOS 27, keeping today's for older iPhones. Still owed: a scroll measured during loading, and a real iPhone.
