@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 02:24 UTC
-heartbeat: 2026-12-27 03:19 UTC
+heartbeat: 2026-12-27 03:43 UTC
 by: 2P8UgBvP
-outputs: claude/cubic-queue-cap 78016676e, PR 1045
+outputs: claude/cubic-queue-cap 57f317586, PR 1045
 
 ## Resume
 
+2026-12-27 03:43 UTC: Long cells done, 144 rows + summary pushed 57f317586: P2 refuted both arms on NB500. Next: viewer fixture (rustup target wasm32, cargo install wasm-pack 0.15.0, client/transport builds, gen_dev_cert, PYTHON=python3 scripts/demo-series.sh demo-series dbts_b1), then run.mjs.
 2026-12-27 03:19 UTC: Long cells 99/144 pushed 78016676e. Resume as before.
 2026-12-27 02:59 UTC: Long cells 60/144 pushed 799f32b2d (lab/cubic-queue-cap/long_summary.py reads them). Early: NB500 Q share 14-20 points under C in 3/3 rounds (P2 refuted so far). Resume: --first <next round> appending; then viewer fixture and run.mjs.
 2026-12-27 02:48 UTC: Long cells running, 39/144 rows pushed b430798cb. Resume as before: --first <next round> appending; then the viewer fixture and run.mjs.
