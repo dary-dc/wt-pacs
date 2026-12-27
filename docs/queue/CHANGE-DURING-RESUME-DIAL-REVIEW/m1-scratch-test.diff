@@ -1,0 +1,31 @@
+3130a3131,3160
+> async function scratchOvertakenDialFlipsCarrier() {
+>   idb.clear();
+>   const network = Object.assign(new EventTarget(), { type: "wifi" });
+>   const scope = new EventTarget();
+>   Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
+>   const quietScope = globalThis.addEventListener;
+>   globalThis.addEventListener = scope.addEventListener.bind(scope);
+>   let fail2 = () => {};
+>   const w = await carriersWorld("scratch-m1", async (n) => {
+>     if (n === 2) { await new Promise((r) => { fail2 = r; }); return unreached(); }
+>     return true;
+>   }, async () => true, { stallMs: 60_000, redialMs: 1, tries: 3 });
+>   globalThis.addEventListener = quietScope;
+>   const fire = (t) => { network.type = t; network.dispatchEvent(new Event("change")); };
+>   fire("cellular");
+>   await waitMs(20);
+>   fire("wifi");
+>   await waitMs(20);
+>   const before = w.dials.join();
+>   fail2();
+>   await waitMs(30);
+>   const last = posted.findLast((m) => m.kind === "carrier");
+>   console.log(`SCRATCH dials before=${before} after=${w.dials.join()} lastCarrier=${JSON.stringify(last)}`);
+>   fire("cellular");
+>   await waitMs(30);
+>   console.log(`SCRATCH next change dials=${w.dials.join()}`);
+>   await onmessage({ data: { kind: "close" } });
+> }
+> await scratchOvertakenDialFlipsCarrier();
+> 

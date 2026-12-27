@@ -1,0 +1,38 @@
+diff --git a/client/transport/downloader.js b/client/transport/downloader.js
+index 1179e67bbf..45d6cd79e9 100644
+--- a/client/transport/downloader.js
++++ b/client/transport/downloader.js
+@@ -923,6 +923,7 @@ function keepExact(url, from) {
+ }
+ 
+ async function openSession(opening) {
++  const ep = epoch;
+   if (dialled && cfg.transportFile && !cfg.transportFileOnFailure) await followTransportFile();
+   const first = !dialled;
+   dialled = true;
+@@ -933,7 +934,7 @@ async function openSession(opening) {
+   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
+   boot.dial ??= now();
+   const next = await dialEither(options, first).catch((e) => {
+-    if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
++    if (ep === epoch && e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
+     // Read during the wait before the next try, not ahead of it: the next dial takes whatever pair is in hand.
+     if (cfg.transportFileOnFailure && cfg.transportFile) void followTransportFile();
+     throw e;
+@@ -949,6 +950,7 @@ async function openSession(opening) {
+ 
+ /** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial is remembered for the host. */
+ async function dialEither(options, first) {
++  const ep = epoch;
+   const host = new URL(dial.url).hostname;
+   if (first && cfg.fallback) overWebSocket = Date.now() - ((await failedHosts).get(host) ?? -Infinity) < DAY_MS;
+   const webTransport = cfg.transport ?? DEFAULT_TRANSPORT;
+@@ -957,7 +959,7 @@ async function dialEither(options, first) {
+   try {
+     next = await (await carrier(primary)).connect(dial.url, dial.certHash, options);
+   } catch (e) {
+-    if (!cfg.fallback || !(overWebSocket || e?.unreached)) throw e;
++    if (!cfg.fallback || ep !== epoch || !(overWebSocket || e?.unreached)) throw e;
+     // Both failing is a server down: the first error stands and nothing is remembered.
+     next = await (await carrier(other)).connect(dial.url, dial.certHash, options).catch(() => { throw e; });
+     overWebSocket = !overWebSocket;

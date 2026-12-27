@@ -127,6 +127,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | DIAL-ONE-SESSION (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: T1 with F1, T2) | 12-26 21:10 | — | `claude/dial-one-session` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
 | DIAL-ONE-SESSION-REVIEW | 12-26 21:10 | DIAL-ONE-SESSION done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | CHANGE-DURING-RESUME-DIAL-REVIEW | 12-27 00:15 | CHANGE-DURING-RESUME-DIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| OVERTAKEN-DIAL-NO-EFFECTS (appended by CHANGE-DURING-RESUME-DIAL-REVIEW, 12-27: F1) | 12-27 02:20 | — | `claude/overtaken-dial-no-effects` from `claude/change-during-resume-dial` `e1729cad9`; a draft PR into `claude/release-gather-13` | 12-29 20:00 |
+| OVERTAKEN-DIAL-NO-EFFECTS-REVIEW | 12-27 02:20 | OVERTAKEN-DIAL-NO-EFFECTS done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | EXACT-DECODER-KEPT (appended by DEFECT-HUNT-PAGE-2-REVIEW, 12-26: T3 with F3, T4 with F2) | 12-26 21:10 | — | `claude/exact-decoder-kept` from `claude/defect-hunt-page-2` `ec0c3786c`; a draft PR into `claude/release-gather-13` | 12-28 20:00 |
 | EXACT-DECODER-KEPT-REVIEW | 12-26 21:10 | EXACT-DECODER-KEPT done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 12:00 |
 | EXACT-DECODER-HANG (appended by EXACT-DECODER-KEPT-REVIEW, 12-26: F1, m1, m2) | 12-26 22:10 | — | `claude/exact-decoder-hang` from `claude/exact-decoder-kept` `3b1d81a37`; a draft PR into `claude/release-gather-13` | 12-29 12:00 |
@@ -13128,6 +13130,14 @@ Blind, §Reviews: both tests and the hanging-dial test rerun, their mutants redo
 ### CHANGE-DURING-RESUME-DIAL-REVIEW
 
 Blind, §Reviews: the new test and the suite rerun, the mutants redone (the `overtake` call dropped; `dialling` kept), `change during the re-dial` read against the form chosen. Ends "ready to merge: branch, commit" or fix rows.
+
+### OVERTAKEN-DIAL-NO-EFFECTS (appended by CHANGE-DURING-RESUME-DIAL-REVIEW, 2026-12-27: F1)
+
+*Plan.* From `docs/queue/CHANGE-DURING-RESUME-DIAL-REVIEW/findings.md` F1. Decided: `client/transport/downloader.js`'s `openSession` and `dialEither` only; an overtaken dial changes nothing the current one reads. Simplest first: (a) the review's form (`m1-form-tried.diff`, 4 lines): both read `epoch` at their start; an overtaken dial skips the WebSocket fallback dial (no `overWebSocket` flip, no `carrier` message) and the `dialMs` doubling; (b) `dialOnce` passes its `ep` down instead of each reading it. Ruled out: (a) if a test of a first dial's fallback or of `remember` goes red; (b) if it needs more than one parameter. Checked by: a new test from `m1-scratch-test.diff` (a resume's hanging WebTransport dial overtaken by a change, then failing unreached: no WebSocket dial, the last `carrier` false, the next change dials WebTransport), seen failing on `e1729cad9`; its mutants (each of the two epoch tests dropped; one needs a timed-out overtaken dial followed by a dial whose `dialMs` is read); the downloader suite green; `scripts/gate.sh` (say what it could not run). What it removes: a false carrier report, a wasted WebSocket dial and a doubled dial timeout after a switch.
+
+### OVERTAKEN-DIAL-NO-EFFECTS-REVIEW
+
+Blind, §Reviews: the new test and the suite rerun, the mutants redone, a first dial's fallback and `remember` unchanged. Ends "ready to merge: branch, commit" or fix rows.
 
 ### EXACT-DECODER-KEPT (appended by DEFECT-HUNT-PAGE-2-REVIEW, 2026-12-26: T3 with F3, T4 with F2)
 
