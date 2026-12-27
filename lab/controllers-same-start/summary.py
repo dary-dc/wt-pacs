@@ -59,7 +59,7 @@ def main(paths):
             bads[(r["link"], r["arm"], r["cell"])] += 1
         by[(r["link"], r["cell"], r["arm"])][r["round"]] = r
     links = [lk for lk in ["ord", "deep", "w3d", "w4d", "wifi", "l01", "l05", "l1"] if any(k[0] == lk for k in by)]
-    losses = defaultdict(list)
+    losses = defaultdict(set)  # a read lost counts once, whichever arms beat it
     table = []
     print("# Medians and pairs\n")
     for lk in links:
@@ -79,11 +79,11 @@ def main(paths):
                 bar = max(rel * abs(med[b] or 0), ab)
                 if len(worse) >= len(rounds) - 1 and (m > bar if lower else -m > bar):
                     lost.append((a, b, m, len(worse), len(rounds)))
-                    losses[a].append((lk, label))
+                    losses[a].add((lk, label))
             for a in ARMS:
                 if bads.get((lk, a, cell)):
                     lost.append((a, "exact", bads[(lk, a, cell)], 0, 0))
-                    losses[a].append((lk, label + " (not exact or not shown)"))
+                    losses[a].add((lk, label + " (not exact or not shown)"))
             fmt = lambda v: "—" if v is None else (f"{v:.0f}" if read != "onTime" else f"{v:g}")
             ls = "; ".join(f"{a} < {b}: {m:+.0f}, {w}/{n}" if b != "exact" else f"{a}: {m} not exact or not shown" for a, b, m, w, n in lost) or "none"
             print(f"| {label} | " + " | ".join(fmt(med[a]) for a in ARMS) + f" | {ls} |")
@@ -103,7 +103,7 @@ def main(paths):
     print("\n# Losses per arm\n")
     score = {a: (len(losses[a]), sum(1 for lk, _ in losses[a] if lk in MOBILE)) for a in ARMS}
     for a in ARMS:
-        print(f"{a}: {score[a][0]} lost ({score[a][1]} on the mobile-like links): " + "; ".join(f"{lk} {lab}" for lk, lab in losses[a]))
+        print(f"{a}: {score[a][0]} lost ({score[a][1]} on the mobile-like links): " + "; ".join(f"{lk} {lab}" for lk, lab in sorted(losses[a])))
     pick = sorted(ARMS, key=lambda a: score[a])[:2]
     print(f"\nFor the phone (fewest losses, then fewest on deep, w3d, w4d, wifi): {', '.join(pick)}")
 
