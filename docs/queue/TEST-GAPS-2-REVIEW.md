@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 01:48 UTC
-heartbeat: 2026-12-27 01:56 UTC
+heartbeat: 2026-12-27 02:14 UTC
 by: ZqZKZCCb
-outputs: (none yet)
+outputs: ledger docs/queue/TEST-GAPS-2-REVIEW/findings.md (9ca6c846b5); PR 1046 reviewed: ready to merge claude/test-gaps-2 41966600f8
 
 ## Plan
 
@@ -22,3 +22,13 @@ Decided: blind code review of PR 1046 (`claude/test-gaps-2`) against TEST-GAPS-2
 2026-12-27 01:48 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-27: blind review of claude/test-gaps-2 41966600f8 (draft PR 1046); no blocker. Findings: docs/queue/TEST-GAPS-2-REVIEW/findings.md; runner pushed before its runs (ledger 1d99ea7a6e).
+The seven tests pass on the branch and fail on their mutants (tests.tsv); 20/20 each under four busy cores (load.tsv).
+Mutants redone at f85ee6319 with the page's runner: 11 survivors survive, 5 killed ones killed (rows.tsv): 16/16 agree.
+Only tests and the release line doc changed; merged onto claude/release-v0 2c2fc1849e without conflict, line doc 12 278 B, comment budget ok; CI's gate green on 41966600f8.
+Minors: m1 C15's "no gate step" overlooks check.mjs --leave, whose power on C15 is unmeasured (theory); m2 the line doc owes pageshow only; m3 PR 1046 carries gather 13 until PR 999 merges; m4 a simpler json form in one test.
+Appended: VIEWER-PAGE-CACHE-TEST (C14, C15 in the browser, on CI) and its review.
+Fixtures: 4-core container, no WASM build, browser contract, GPU, phone or lab host. Line doc not changed: no output branch here, release.md 10 B under its size.
+ready to merge: claude/test-gaps-2, 41966600f8 (after PR 999).
+For the owner: the new tests are sound and catch what they claim; the repeated break-and-test run agrees with the first. The two phone lines still untested now have a browser row on CI. No decision asked.
