@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 04:57 UTC
-heartbeat: 2026-12-27 04:58 UTC
+heartbeat: 2026-12-27 05:00 UTC
 by: PWLiUxrJ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows plus their reviews in the queu
 
 ## Resume
 
+2026-12-27 05:00 UTC: artifacts of runs 52047931555 52049234462 52050445792 match committed rows; cases read against logs; a 4th run 52051755533 unreported; Android-over-HTTP miss cause contradicted by rows. Next: findings.md, fix row + review in queue file, ledger.py done
 2026-12-27 04:58 UTC: plan pushed; app read (no web view in pubspec.lock, main.dart, run.sh, workflow). Next: download artifacts of runs 52047931555 52049234462 52050445792, diff against lab/shells/webf-page/runs/, read §5/§6 of docs/app/evidence/webf-runs-the-page.md
 2026-12-27 04:57 UTC: claimed. Next: the brief.
 
