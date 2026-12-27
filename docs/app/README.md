@@ -262,7 +262,8 @@ from an emulator, a simulator or a runner is a phone's; a ratio stands only betw
 | a frame asked alone: 21.4 against 21.7 ms decode off, 47.0 against 48.7 on; ~30 ms steps under `bbr`, none under `bbr-bound` (43.6 ms under `bbr` against 14.3 under `bbr-bound`, [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md) §Results; *corrected 2026-12-26*: read as plain `bbr`, no page linked) | 21.4 ms: `loopback-relay` as its own process on the device; 43.6 and 14.3: the carrier inside the app; server on the device | the 21.4 arm's client inside the app | with a limit: a stand-in process |
 | the loopback link costs about the baseline over a session: 0.96 and 1.02 × its processor a GiB decode off, 0.94 and 1.00 on; on the iPhone the scheme 1.07 and 1.03 × the loopback | `wt`: the web view's own QUIC in the app; `ws`: the relay as a separate process on the device, its time counted; server on the device; iOS: both arms through the relay on the Mac (*measured*, two runs, [`link-total-cost.md`](evidence/link-total-cost.md)) | our client in the app's process; a network | with a limit: a stand-in process, one hop more than a built route (the page's own words) |
 | A's memory: the app's peak 286 MiB with the loopback against 234 with the page's WebTransport decode off, 358 against 306 on | the relay as its own process on the device, its PSS added in every arm (*measured*, one run, emulator, [`ring-fewer-notices.md`](../native/evidence/ring-fewer-notices.md)) | our client in the app's process | with a limit: app, web view and a separate relay |
-| the page kept ÷ Compose, memory and processor: 1.90 × at peak and 1.73 × processor (emulator), 1.21 × and 1.82 × (one S23) | the page with a Kotlin WebSocket; **its QUIC in a relay on the runner or the laptop**, Compose and Chrome with their own QUIC; on the S23 the page's frames over USB, the others over Wi-Fi (*read*, `Carrier.kt` at `63d2333c8`, [`client-cost-emulated.md`](evidence/client-cost-emulated.md) §The arms) | our QUIC on the device; one network for all arms | **no: not a cost of route A.** What it shows: the page painted exact inside a web view on one phone, 30 of 30 visits, no kill of any arm |
+| the page kept ÷ Compose, memory and processor: 1.90 × at peak and 1.73 × processor (emulator), 1.21 × and 1.82 × (one S23) | the page with a Kotlin WebSocket; **its QUIC in a relay on the runner or the laptop**, Compose and Chrome with their own QUIC; on the S23 the page's frames over USB, the others over Wi-Fi (*read*, `Carrier.kt` at `63d2333c8`, [`client-cost-emulated.md`](evidence/client-cost-emulated.md) §The arms) | our QUIC on the device; one network for all arms | **no: not a cost of route A.** What it shows: the page painted exact inside a web view on one phone, 30 of 30 visits, no kill of any arm. Route A's cost on the S23: the next row |
+| A's cost on an Android phone, our QUIC in the app's own process, every arm on one Wi-Fi | one server on the laptop, four arms over the phone's one 5 GHz Wi-Fi, seven rounds in seeded orders, 28 of 28 visits exact, each arm proved by the server's ALPN and the app's relay, none killed: (a) route A, the relay in the app's process (`Relay.start`, arm64) to the page **over the loopback WebSocket**; (b) the same app, the web view's own WebTransport; (c) Chrome Beta 161, what we ship; (d) the Compose trial. Paired by round, median (range): (a) ÷ (c) 0.90 (0.85–0.93) at peak memory, 0.93 (0.88–0.99) processor, the bound 1.5; (a) ÷ (d) 1.33 (1.31–1.37) at peak, the bound 2.5, and 1.83 (1.71–1.91) processor; (a) ÷ (b) 1.01 (0.99–1.18) and 1.01 (0.94–1.06); after 15 s (a) holds 7 MiB more than (b) (−2.7 to 48.4 by round); first picture 393, 396 and 435 ms for (a), (b), (c); received over the Wi-Fi, 1.05, 1.04, 1.14 and 1.33 × each byte of the series. The protocol's table, pushed at `1458f17e7d` before the first counted visit, reads **stands**: none of its three refutations met (*measured*, one S23, WebView 159, [`page-whole-phone-cost.md`](https://github.com/dary-dc/wt-pacs/blob/67de9fc7777b16acfd49acf2ff655a51c7c67818/docs/app/evidence/page-whole-phone-cost.md) on `claude/page-whole-phone-results`, the record [`PHONE-ROUTE-A-COST-2026-12-27.md`](https://github.com/dary-dc/wt-pacs/blob/207e9c878288eb9dd857bc83e623f217ac5f7a8f/docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md) §Results as corrected after its review, [raw rows](https://github.com/dary-dc/wt-pacs/tree/207e9c878288eb9dd857bc83e623f217ac5f7a8f/docs/phone-rows/raw/2026-12-27/route-a-cost)) | the link with shared memory: on this S23 the loopback costs more processor and less peak memory than it, so it is no upper bound on memory; a long session; a slow or lossy link; a phone with less memory; a whole native viewer (Compose has no tools, no study list). The peak is sampled about every 2.2 s and is a transient after the fill, read once: it cannot judge (a) − (b) at peak or (a) ÷ (c) against the predicted 0.9 edge; it carries both bounds by a *derived* margin, (a)'s true peak 474–576 MiB over its highest reading for 1.5 × Chrome and 633–684 for 2.5 × Compose, against a largest rise of 267 MiB between two of its readings. Processor is the arm's own processes', start-up included, not the system's share | with a limit: one S23 (Android 16), one series (`dbts_a1`), close Wi-Fi, one day, cold visits |
 | UDP dropped: our relay gives up QUIC at 1 s, first picture 2 529 ms against 1 268 (Android), 2 593 against 2 175 (iPhone) | the relay library in the app, server on the runner, the drop a firewall rule there (*measured*, emulator 3 rounds, simulator; the trials above) | a phone; the page's own fallback in the same rig (4 148 ms in headless Chromium, another rig, [`websocket-fallback.md`](../transport/evidence/websocket-fallback.md)) | yes, behaviour |
 | the page's own WebSocket inside the app when UDP gets no answer | the page alone in the shell on one S23, the server on the laptop over home Wi-Fi: 5 of 5 exact over WebTransport, 5 of 5 over the WebSocket when UDP is silent (*measured*, WebView 159) | ours; interleaved arms; the 4.4 s first picture is seen, not pre-registered | yes, the baseline's fallback |
 | the app away and back: the loopback socket kept through 600 s frozen, 12 of 12 ([`page-kept-whole.md`](evidence/page-kept-whole.md) §8) | the web view in the shell, **the relay on the runner behind `adb reverse`** | the in-app relay frozen: its listener and its UDP socket ran on the host; the trials' 60 s visit is the only in-app return, not frozen | **no** for the in-app relay; yes for the web view's socket |
@@ -284,7 +285,10 @@ Not checked here: the server restart's 0.4 s reset under B ([`server-restart.md`
 
 Named, not filled by a guess; each is open until a source or a run answers it:
 
-1. What does A cost an Android phone beside the baseline and a C app, with our QUIC in the app's own process and every arm on one Wi-Fi?
+1. What does A cost an Android phone beside the baseline and a C app, with our QUIC in the app's own process and every arm on one Wi-Fi? *Measured 2026-12-27 on one S23,
+   with its limits* (§Results, A's cost on an Android phone): about Chrome's memory and processor (0.90 and 0.93 ×), 1.33 × the Compose
+   trial's peak memory and 1.83 × its processor, the web view's own transport's within 1 % at the median; no bound met. Still open: the link with shared
+   memory in place of the loopback, a long session, a slow or lossy link, a phone with less memory.
 2. Does the page's paint by the bitmap hand-off hold on a real iPhone? WebKit's source shows the call that stalled the runners is not made
    ([`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md) §2); no device has run it.
 3. What memory may WKWebView's web content process hold before iOS ends it? Apple documents no limit.
@@ -305,7 +309,8 @@ Named, not filled by a guess; each is open until a source or a run answers it:
 ## The owner's choices
 
 1. **Whether to build an app at all.** Android's network gain is small on the emulator; the iPhone's noticing is the
-   larger gain and untested. Gap 1 and the iPhone cell answer most of it.
+   larger gain and untested. Gap 1, now measured on one
+   Android phone with its limits, and the iPhone cell answer most of it.
 2. **How the iPhone is reached.** A borrowed phone and Mac are closed; of the let services none meets every need
    ([`iphone-by-the-minute.md`](evidence/iphone-by-the-minute.md)): a free cloud trial (rows 1, 2, 4, 5 of the cell, never
    6–8), a used iPhone 11 at about $170, or no iPhone yet.
@@ -333,8 +338,8 @@ version re-dials rather than moves, and whether the server's loss bound becomes 
   not this page's to bring in; the Android paint's one level
   ([`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/android-paint-level/docs/app/evidence/page-whole-android.md)
   §Why the paint is one level off, PR 1059, reviewed, its fix queued), on the plain shell's branch; the Flutter, Compose and MAUI shells, held: they would re-test the plain shell's web view; Tauri's, read and not run;
-* in flight: the copies on the painted frame's wait, the page keeping its controls' third fix, Valdi's trial, and the
-  phone kit with our QUIC inside the app (gap 1);
+* in flight: the copies on the painted frame's wait, the page keeping its controls' third fix and Valdi's trial;
+* reviewed, linked from §Results and not gathered: the phone kit and its protocol (`page-whole-phone-cost.md`, `claude/page-whole-phone-results`, no PR);
 * reviews owed: the page's dial at every change (PR 921), Android's gain's fix, the features by route's fix, the 16 KB
   pages, the native client's long read, the server restart's reset, the receive cost on computers, the painter under
   the page made ready for the S23.
@@ -379,5 +384,10 @@ would build, and it is corrected wherever it was quoted. A second, smaller one: 
 helper on the test computer too, so it says nothing yet about our part frozen in the app. Several other results used a
 helper program on the device in place of a built app; they are kept, with that said.
 
-The cost of the way you asked for first, on a phone, is therefore not known yet. A test with our network code inside
-the app and every arm on one Wi-Fi is queued to measure it. Nothing is a verdict, and building nothing is still an answer.
+A test with our network code inside the app and every way on the same Wi-Fi has now run on one Android phone. The
+way you asked for first cost about what Chrome costs, a little less in memory and processor; about a third more memory
+than the small Compose trial and almost twice its processor, though that trial is not a whole viewer; and the same as the
+web view's own network code, within about 1 % at the median. It passed every test written before the run that could have failed it.
+It was one phone, one series, close to the router, short visits from cold, and the loopback link between our network
+code and the page. A long session, a slow network, a phone with less memory and the other link, through shared memory,
+are not measured, and the iPhone not at all. Nothing is a verdict, and building nothing is still an answer.
