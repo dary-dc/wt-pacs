@@ -1,0 +1,105 @@
+++ scripts/comment_budget.sh
+comment budget ok
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=3196
+++ ((  n > 12288  ))
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=6939
+++ ((  n > 12288  ))
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=12153
+++ ((  n > 12288  ))
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=12229
+++ ((  n > 12288  ))
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=9006
+++ ((  n > 12288  ))
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=12269
+++ ((  n > 12288  ))
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=3447
+++ ((  n > 12288  ))
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=4150
+++ ((  n > 12288  ))
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=12234
+++ ((  n > 12288  ))
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=12309
+++ ((  n > 12288  ))
+++ echo 'docs/lines/transport.md over 12309'
+docs/lines/transport.md over 12309
+++ for f in docs/lines/*.md
++++ wc -c
+++ n=3724
+++ ((  n > 12288  ))
+++ grep -E 'test result|FAILED|panicked'
+++ cargo test -p series-server --quiet
+test result: ok. 204 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 15.61s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+++ grep -E 'test result|FAILED|panicked'
+++ cargo test -p series-server --features telemetry --quiet
+test result: ok. 210 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 16.19s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+++ cargo check -p series-server --no-default-features --all-targets --quiet
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> server/src/media/frame_store.rs:143:35
+    |
+143 |             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |                                   ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+143 -             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+143 +             if self.failing_reads.try_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |
+
+warning: variable does not need to be mutable
+    --> server/src/media/read_path.rs:1242:13
+     |
+1242 |         let mut taken = vec!["hit", "pool"];
+     |             ----^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> server/src/transport/server.rs:3370:41
+     |
+3370 |         wire_test(frames, |mut control, mut media| async move {
+     |                                         ----^^^^^
+     |                                         |
+     |                                         help: remove this `mut`
+
+++ cargo test -p series-server --features lab-levers --quiet
+++ grep -E 'test result|FAILED|panicked'
+test result: ok. 229 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 17.06s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+line doc re-checked after trim at 886b3b60c: transport.md 12288 bytes, within; merged onto claude/release-gather-13 in a scratch tree: every line doc within
