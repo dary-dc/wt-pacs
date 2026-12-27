@@ -53,7 +53,7 @@ No new count; no decode was timed on a phone, in a web view or natively.
 | K-b2 | | one answer a frame, the ask in the body | a2, a3 | as K-b1 (5.2) |
 | K-b3 | | Android's interception (`shouldInterceptRequest`) | 5.2 | 4–5; "a thread other than the UI thread" (*source*, 5.2 L2). Decode: as K-a |
 | K-c1 | the page kept, binary messages | Android's message port or channel (WebView 116+) | 4.1 c, 5.3 | 3–4; the port's thread or the UI thread (*theory*, 5.3). Decode: as K-a |
-| K-c2 | | iOS 27's named buffer, app to page | a13, 5.3 | Swift 3–4, Objective-C 2–3, read-only memory 1–2; read on the page's main thread, transferred to the worker (*derived*, 5.3). Decode: as K-a |
+| K-c2 | | iOS 27's named buffer, app to page | a13, 5.3 | Swift 3–4, Objective-C 2–3, read-only memory 1–2; read on the page's main thread, transferred to the worker (*derived*, 5.3; *measured* 2026-12-27 on the iOS 27.2 simulator: live, no `webkit` in the worker, 1.19 ms a MiB into bytes against the scheme's 3.00, run 52155015626, [`iphone-memory-doors.md`](iphone-memory-doors.md)). Decode: as K-a |
 | K-d | the page kept, shared memory | Android only, alpha | 4.1 d, 5.4 | one into the buffer, none after (*theory*, 5.4). Decode: as K-a |
 | K-e | the page kept, the web view's own HTTP/3 `fetch` | Android's WebView; WKWebView (re-dials) | 4.1 e, 5.5 | as the browser's, not counted; the web view's network thread (5.5). Decode: as K-a |
 | K-f1 | the page kept, its own WebTransport | in the web view | 4.1 f, 5.6, a24 | as the browser's (*theory*, owed, 5.6). Decode: as K-a |

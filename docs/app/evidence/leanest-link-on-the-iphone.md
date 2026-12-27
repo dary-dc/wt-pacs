@@ -72,7 +72,8 @@ page's main thread in a worker on iOS as the scheme does.
 
 **S4. iOS 27's named buffer** is read on the page's main thread, as a string ([`ways-into-an-app.md`](ways-into-an-app.md)
 §5.3, O84–O87): no way past it either. No runner has had iOS 27 (`features-by-route/probe.md`); this run lists the
-runtimes again.
+runtimes again. *Corrected 2026-12-27:* the `xcode-27` runner has iOS 27.2; there our worker has no `webkit` and the
+page's main thread reads the buffer, live, at 1.19 ms a MiB into bytes against the scheme's 3.00 (run 52155015626 on the iOS 27.2 simulator, [`iphone-memory-doors.md`](iphone-memory-doors.md) §Results).
 
 **S5. A file the app writes and the worker reads** is taken only if the reading of every way to share or pass a frame (queued) finds it
 promised; not read here (§Not done).
@@ -288,7 +289,7 @@ phone figure; the events scripted, not a finger; a stand-in WebTransport server;
 ## Not done
 
 * (5) the file the app writes and our worker reads: whether it is promised is the sharing reading's (queued); not tried.
-* iOS 27's named buffer: no runtime on the runner (S4).
+* iOS 27's named buffer: run 2026-12-27 on iOS 27.2 (S4, corrected); main thread only, as predicted.
 * WebTransport from an https page to a QUIC listener inside the app (by `serverCertificateHashes`, which WKWebView
   dials, `features-by-route/probe.md`): not tried; by S6 it would wait for the main thread too.
 
