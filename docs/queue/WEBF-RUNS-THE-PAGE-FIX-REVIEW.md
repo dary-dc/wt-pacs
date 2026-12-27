@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 00:16 UTC
-heartbeat: 2026-12-27 00:16 UTC
+heartbeat: 2026-12-27 00:19 UTC
 by: 23K9m3NQ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows (blockers only); minors here. 
 
 ## Resume
 
+2026-12-27 00:19 UTC: webf 0.24.27 sha256 matches; B2, counts (959/1004, 965/1010 by scan.py), m1-m6 hold; found: the fix's new clause 'a dialling link is refused at :56 by URL.canParse' is false (head.js:36-38 makes dialling false without WebTransport; the transport file names wt_url, so dialChecked gives dial null). Next: findings.md, FIX-2 rows, done.
 2026-12-27 00:16 UTC: claimed. Next: the brief.
 
 ## Result
