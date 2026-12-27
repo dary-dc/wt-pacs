@@ -1,0 +1,16 @@
+M3-no-mark-after-raw-handshake: test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 206 filtered out; finished in 0.52s
+   test transport::admission::tests::a_place_marked_established_twice_is_counted_once ... ok
+   test transport::server::tests::raw_quic_sessions_count_as_established ... FAILED
+   test transport::server::tests::an_established_place_is_given_back_however_its_session_ends ... ok
+M7-drop-keeps-established: test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 206 filtered out; finished in 0.52s
+   test transport::admission::tests::a_place_marked_established_twice_is_counted_once ... FAILED
+   test transport::server::tests::raw_quic_sessions_count_as_established ... ok
+   test transport::server::tests::an_established_place_is_given_back_however_its_session_ends ... FAILED
+M8-once-only-guard-removed: test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 206 filtered out; finished in 0.51s
+   test transport::admission::tests::a_place_marked_established_twice_is_counted_once ... FAILED
+   test transport::server::tests::raw_quic_sessions_count_as_established ... ok
+   test transport::server::tests::an_established_place_is_given_back_however_its_session_ends ... ok
+M9-mark-after-origin-check: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 206 filtered out; finished in 0.51s
+   test transport::admission::tests::a_place_marked_established_twice_is_counted_once ... ok
+   test transport::server::tests::raw_quic_sessions_count_as_established ... ok
+   test transport::server::tests::an_established_place_is_given_back_however_its_session_ends ... ok
