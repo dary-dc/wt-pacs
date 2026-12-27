@@ -1,0 +1,28 @@
+{
+ "input": 391,
+ "read": 38103559,
+ "w5m": 0,
+ "w1h": 271021,
+ "out": 117456,
+ "requests": 203,
+ "side_requests": 0,
+ "start_load": 44242,
+ "peak_context": 300432,
+ "idle_over_5m": 10,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 12.1396,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-27T18:30:04.037Z",
+ "through": "2026-12-27T20:41:36.602Z",
+ "session_id": "7d32c229-3a63-5368-9ed5-963288ee961f",
+ "line": "usage: 203 requests (0 subagent), read 38104k, write 0 5m + 271k 1h, input 391, output 117k, start load 44k, peak context 300k, 0 misses (0 rewritten), 10 waits over 5 min, 0 compactions, ~$12.14 at list price, claude-opus-5-5, through 2026-12-27 20:41 UTC",
+ "branch": "claude/route-a-app-shared-memory",
+ "remote_session": "cse_01BSzJmzCQT2EMaaCNvLhRAA",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
