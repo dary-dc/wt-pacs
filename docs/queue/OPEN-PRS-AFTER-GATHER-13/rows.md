@@ -374,7 +374,7 @@
 | 1016 | app-docs-gather | 0/338 | docs/app: how a phone app is stacked, and where the viewer sits in eac | app: for the app routes session | the app routes session |
 | 1017 | relay-first-picture | 3/6883 | loopback-relay: forward each frame's reads as they land | app: for the app routes session | the app routes session |
 | 1018 | app-docs-gather | 0/75344 | CHOSEN-QUIC-RAW-TRIAL: each phone's own QUIC on wt-pacs/1 (Network.fra | app: for the app routes session | the app routes session |
-| 1019 | release-gather-13 | 0/179 | transport: keeping the deep queue short under cubic-restart (theory) | study the release cites not: theory page `cubic-on-a-deep-queue.md`, no review on record, into gather 13 | a review row (coordinator) |
+| 1019 | release-gather-13 | 0/179 | transport: keeping the deep queue short under cubic-restart (theory) | waiting: theory page `cubic-on-a-deep-queue.md`, into gather 13; its review found a blocker | CUBIC-ON-A-DEEP-QUEUE-FIX (queued) and its review |
 | 1020 | release-gather-13 | 29/104 | DEFECT-HUNT-PAGE-2: six page defects as failing tests | waiting: reviewed, ready; named by RELEASE-GATHER-14 (1032 inside 1037, 1035 inside 1036; 1020, 1025 its tests) | RELEASE-GATHER-14 (queued) |
 | 1021 | release-v0 | 1170/1248 | Deploy candidate: gather 13 with cubic-restart the default (DEPLOY-CAN | waiting: the deploy candidate `release-next` 1a5f52324 + wording; ready to deploy (DEPLOY-CANDIDATE-REVIEW); holds 959 | DEPLOY-READY, then the owner |
 | 1022 | app-docs-gather | 0/2290 | shell-capacitor: our page and our relay inside a Capacitor app | app: for the app routes session | the app routes session |

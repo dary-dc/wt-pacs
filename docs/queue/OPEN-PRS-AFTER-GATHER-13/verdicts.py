@@ -9,7 +9,7 @@ V[999] = ('waiting', 'gather 13 itself; ready to merge f85ee6319 (RELEASE-GATHER
 for n in (998, 1020, 1025, 1026, 1030, 1032, 1034, 1035, 1036, 1037):
     V[n] = ('waiting', 'reviewed, ready; named by RELEASE-GATHER-14 (1032 inside 1037, 1035 inside 1036; 1020, 1025 its tests)', 'RELEASE-GATHER-14 (queued)')
 V[1029] = ('waiting', 'one blocker (ADMISSION-CROWDED-BY-SESSIONS-REVIEW); named by RELEASE-GATHER-14', 'its fix review, then RELEASE-GATHER-14')
-V[1019] = ('study the release cites not', 'theory page `cubic-on-a-deep-queue.md`, no review on record, into gather 13', 'a review row (coordinator)')
+V[1019] = ('waiting', 'theory page `cubic-on-a-deep-queue.md`, into gather 13; its review found a blocker', 'CUBIC-ON-A-DEEP-QUEUE-FIX (queued) and its review')
 V[1021] = ('waiting', 'the deploy candidate `release-next` 1a5f52324 + wording; ready to deploy (DEPLOY-CANDIDATE-REVIEW); holds 959', 'DEPLOY-READY, then the owner')
 V[1028] = ('waiting', 'into `release-next`: BY-HAND.md fixes; no review row', 'a review row; with 1021')
 V[1039] = ('waiting', 'the list in the product, off; fix done, its review queued', 'LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW, DEPLOY-WITH-LIST')

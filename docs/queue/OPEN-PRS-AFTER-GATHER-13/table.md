@@ -11,7 +11,7 @@ has happened; the 154 opened or updated since 12-25 07:00 UTC (and 844, 857, 870
 *Limits:* the share is a text match (a moved or reworded line counts as missing); `docs/queue/` and `docs/lines/` are left
 out; "reviewed" is a status file's Result, not this row's re-read; a carried verdict is not re-checked past its ancestry.
 
-Counts: 192 carried, 57 app, 54 in the release, 45 inside gather 13, 26 waiting, 19 study, kept on its branch, 2 replaced, 2 study the release cites not, 2 forgotten, 1 lab only, kept.
+Counts: 192 carried, 57 app, 54 in the release, 45 inside gather 13, 27 waiting, 19 study, kept on its branch, 2 replaced, 2 forgotten, 1 study the release cites not, 1 lab only, kept.
 
 **Inside gather 13 needs care at the close.** A PR into `claude/release-v0` whose head becomes an ancestor of it is marked
 merged by GitHub when 999 is merged (the 999 chain: 972, 975, 994, 999); 950 and 955 are into
@@ -112,7 +112,7 @@ Head an ancestor of `f85ee6319`:
 * 959: RELEASE-NEXT-WHOLE, then the owner
 * 999: the owner's merge, after 972, 975, 994
 * 1015: its fix review; with 796 (D2)
-* 1019: a review row (coordinator)
+* 1019: CUBIC-ON-A-DEEP-QUEUE-FIX (queued) and its review
 * 1021: DEPLOY-READY, then the owner
 * 1023: SAFARI-PAINT-DOCUMENTED-WAYS-FIX
 * 1028: a review row; with 1021
@@ -150,7 +150,7 @@ PR's head (its last review passed), the phone decode pages first; nothing else o
 | 876 | 8fc21da34 | `docs/what-the-tests-reach.md` | `what-the-page-shows-on-failure.md` |
 | 945 | 099f0482b | `docs/native/evidence/reconnect-after-a-loss.md` | `a-frame-lost-in-an-outage.md` |
 
-Left out, named: 388 and 389 (no review on record), 754 and 764 (no review row), 1019 (no review yet), 489 (`round-2.md`,
+Left out, named: 388 and 389 (no review on record), 754 and 764 (no review row), 1019 (under fix: CUBIC-ON-A-DEEP-QUEUE-FIX), 489 (`round-2.md`,
 cited by `docs/client/design.md`; its phone rows wait on sitting D).
 
 ## Every PR
@@ -535,7 +535,7 @@ cited by `docs/client/design.md`; its phone rows wait on sitting D).
 | 1016 | app-docs-gather | 0/338 | docs/app: how a phone app is stacked, and where the viewer sits in eac | app: for the app routes session | the app routes session |
 | 1017 | relay-first-picture | 3/6883 | loopback-relay: forward each frame's reads as they land | app: for the app routes session | the app routes session |
 | 1018 | app-docs-gather | 0/75344 | CHOSEN-QUIC-RAW-TRIAL: each phone's own QUIC on wt-pacs/1 (Network.fra | app: for the app routes session | the app routes session |
-| 1019 | release-gather-13 | 0/179 | transport: keeping the deep queue short under cubic-restart (theory) | study the release cites not: theory page `cubic-on-a-deep-queue.md`, no review on record, into gather 13 | a review row (coordinator) |
+| 1019 | release-gather-13 | 0/179 | transport: keeping the deep queue short under cubic-restart (theory) | waiting: theory page `cubic-on-a-deep-queue.md`, into gather 13; its review found a blocker | CUBIC-ON-A-DEEP-QUEUE-FIX (queued) and its review |
 | 1020 | release-gather-13 | 29/104 | DEFECT-HUNT-PAGE-2: six page defects as failing tests | waiting: reviewed, ready; named by RELEASE-GATHER-14 (1032 inside 1037, 1035 inside 1036; 1020, 1025 its tests) | RELEASE-GATHER-14 (queued) |
 | 1021 | release-v0 | 1170/1248 | Deploy candidate: gather 13 with cubic-restart the default (DEPLOY-CAN | waiting: the deploy candidate `release-next` 1a5f52324 + wording; ready to deploy (DEPLOY-CANDIDATE-REVIEW); holds 959 | DEPLOY-READY, then the owner |
 | 1022 | app-docs-gather | 0/2290 | shell-capacitor: our page and our relay inside a Capacitor app | app: for the app routes session | the app routes session |
