@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 02:16 UTC
-heartbeat: 2026-12-27 02:16 UTC
+heartbeat: 2026-12-27 02:18 UTC
 by: uJyEndnz
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows (blockers only); merges nothin
 
 ## Resume
 
+2026-12-27 02:18 UTC: 02:40 UTC: protocol before counted rows, seeded order, banners, ancestry, all page medians recomputed by /tmp/rv/recompute.py: they hold. Next: findings.md on the ledger and the verdict
 2026-12-27 02:16 UTC: claimed. Next: the brief.
 
 ## Result
