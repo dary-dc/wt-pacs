@@ -140,6 +140,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | REPORT-RENDERER-UNKNOWN (appended by PAINT-RESTORE-STATUS-REVIEW, 12-26: F1, m1) | 12-26 21:50 | — | `claude/report-renderer-unknown` from `claude/paint-restore-status` `b200641de`; a draft PR into `claude/release-gather-13` | 12-29 12:00 |
 | REPORT-RENDERER-UNKNOWN-REVIEW | 12-26 21:50 | REPORT-RENDERER-UNKNOWN done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | TEST-GAPS-2-REVIEW | 12-27 00:15 | TEST-GAPS-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| VIEWER-PAGE-CACHE-TEST (appended by TEST-GAPS-2-REVIEW, 12-27: C14, C15 untested) | 12-27 02:20 | TEST-GAPS-2-REVIEW done | `claude/viewer-page-cache-test` from `claude/test-gaps-2`, tests only, a draft PR into `claude/release-v0`; CI's gate read | 12-29 12:00 |
+| VIEWER-PAGE-CACHE-TEST-REVIEW (appended by TEST-GAPS-2-REVIEW, 12-27) | 12-27 02:20 | VIEWER-PAGE-CACHE-TEST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | OPEN-PRS-AFTER-GATHER-13-REVIEW | 12-27 00:15 | OPEN-PRS-AFTER-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | STUDY-PAGES-GATHER (appended by OPEN-PRS-AFTER-GATHER-13, 12-27: fifteen reviewed study pages the release cites, only on branches; the phone decode pages first) | 12-27 01:45 | OPEN-PRS-AFTER-GATHER-13 done | `claude/study-pages-gather` from `claude/release-gather-13` `f85ee6319`, a draft PR into `claude/release-v0` | 12-29 20:00 |
 | STUDY-PAGES-GATHER-REVIEW | 12-27 01:45 | STUDY-PAGES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:59 |
@@ -2020,6 +2022,25 @@ Read as a phone's browser runs it: suspended in the background, its workers and 
 ### TEST-GAPS-2 (the coordinating session, 2026-12-26)
 
 *Decides:* which behaviour added since 12-22 can break with the gate green. *Plan.* As TEST-GAPS, whose page is read first: about 50 seeded mutants, one small change each, on the lines `git diff aa8e4958e...claude/release-gather-13` adds in `client/`, `server/src`, `common/` and `ingest/`, shared by how much a silent error would cost a reader; each run against its own suite. Every survivor reported, sorted by what a reader would suffer, the equivalent ones said so with the reason. Tests for the worst only, at most ten, each shown failing on its mutant and passing 20 times under load, since two flakes came in with this batch. What the two hunts already test is not tested again. No product change.
+
+### VIEWER-PAGE-CACHE-TEST (appended by TEST-GAPS-2-REVIEW, 2026-12-27)
+
+*Found:* `docs/queue/TEST-GAPS-2/page.md` C14 (`viewer.js`'s `pageshow` reload of a page restored from the back-forward
+cache, removed) and C15 (its `pagehide` → `view.close()`, removed) survive the node suites. No viewer check fires
+`pageshow`; `client/viewer/check.mjs --leave` (in `run_check.sh`) is aimed at C15's behaviour but may pass without it,
+since a document unloaded without the cache has its sessions closed by the browser anyway (theory).
+*Decides:* can a page left or restored from the cache break with the gate green? *Plan.* Simplest first: in
+`check.mjs --leave`, a third way, a page left by a navigation and come back to with `goBack()`; read whether Chromium
+restored it from the cache (a `pageshow` with `persisted`). If it did, assert the place is given back within 1 s of the
+leave and the page fills again after the return. If headless Chromium never restores it, say so and fire `pagehide` and
+a `persisted` `pageshow` at the page instead, the stand-in named. Tests only, no product change.
+*Checked by:* C14 and C15 (`docs/queue/TEST-GAPS-2/mutants.py`) each planted in a push of the row's branch, CI's gate read
+red at the new assertion, then reverted and read green; nothing else changed. This container has no WASM build: CI only.
+
+### VIEWER-PAGE-CACHE-TEST-REVIEW
+
+Blind, §Reviews: both mutants' red CI runs and the green one read; the cache restore or its stand-in as the page says.
+Ends "ready to merge: branch, commit" or fix rows.
 
 ### OPEN-PRS-AFTER-GATHER-13 (the coordinating session, 2026-12-26)
 
