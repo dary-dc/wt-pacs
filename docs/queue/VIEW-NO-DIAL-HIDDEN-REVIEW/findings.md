@@ -48,8 +48,8 @@ starts are 31 s apart and the return's is a separate note after the `shown` note
 
 ## Minors (none blocks)
 
-* **m1.** The exact series' dial also takes the `shown` check, but no visit asked an exact frame (exact 0 in every
-  status) and the mutant leaves it in: that half is read in the code only, not measured. The page's *The change* states
+* **m1.** The exact series' dial also takes the `shown` check, but no visit asked an exact frame (exact 0 in each fill status the
+  rows hold) and the mutant leaves it in: that half is read in the code only, not measured. The page's *The change* states
   both; its results should scope the measured claim to the view's dial.
 * **m2.** A hide aborts a dial already in its handshake, so the keyguard's hide-and-show 0.5-0.7 s after a screen-off
   return would restart a handshake begun in that half-second. Not seen on the fix (its dials had completed by then, 7-24 ms);
