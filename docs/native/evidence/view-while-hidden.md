@@ -120,3 +120,69 @@ images then, it keeps trying to reconnect about every 30 seconds, all of which t
 everything does not reconnect; its connection just ends after about 35 seconds. The fix is to stop reconnecting while the
 app is hidden and reconnect once it comes back. It is queued with its review. Nothing to decide here. The keep-alive's
 cost while hidden is about 5 seconds of pings, then nothing reaches the network.
+
+## The fix: no dial while hidden (pre-registered 2026-12-27, before its first counted run)
+
+*The change.* `lab/app-painter/src/whole.rs` `serve` keeps the `Ask::Shown` it already gets and dials the view's and the
+exact series' sessions only while the app is shown. Leaving aborts the dials in flight; the return dials with no wait. An
+open session is left to its idle timeout. The view notes each dial as it is begun (`view dial after <wait> ms`), and an
+aborted one (`view dial aborted: hidden`). `hidden.py` counts a dial by its start, the note's time plus its wait, so a dial
+begun before the freeze is no longer read as the return's.
+
+*Decision.* As predicted below, the fix stands and goes to its review. Closing the open session on leaving as well is not
+built unless this run shows a client datagram reaching the server's port after the cut: the open session's last 30 s
+would then cost the network, and they did not in the run above.
+
+*Arms.* The protocol above, five visits a round in a seeded order (`hidden-<round>`), 3 rounds, 180 s away: the four visits
+on the fix, and the mutant `screen-off-unchecked-owed`, a build with the view's dial condition stripped of the shown check
+(`lab/viewer-shell/whole/shown-unchecked.patch`), sent away with the screen's sleep while owing frames.
+
+| | home | screen-off | home-owed | screen-off-owed | screen-off-unchecked-owed |
+|---|---|---|---|---|---|
+| client datagrams at the server's port from 8 s | none | none | none | none | none |
+| frozen | within 90 s, to the return | never | within 90 s | never | never |
+| dials begun while hidden | none | none | none | none | at least 3 |
+| dials begun in the 30 s after the return | none | none | one within 1 s | one within 1 s | — |
+| the session's end | once while hidden, 25–45 s | once while hidden, 25–45 s | — | — | — |
+| the fill at the return's record | whole | whole | whole | whole | — |
+
+90 s is the measured freeze (71–76 s) with a poll and slack (*derived*). In the run above the screen-off visits note a
+hide and a show again 0.7–0.8 s after the return (the keyguard's dismissal, *not checked*): on the fix it may abort the
+return's first dial and begin another at once; both count as begun after the return.
+
+*Refuted by:* any dial begun while hidden on the fix; an owed visit on the fix with no dial begun within 1 s of the return
+or its fill not whole; fewer than 3 dials begun hidden in the mutant (the check would not see the fault). `hidden.py`'s
+`fix` checks are these; the run above still gives its own `predicted` checks byte for byte.
+
+*Fixtures and limits:* as the protocol above. Behaviour and order only.
+
+### The fix's results (2026-12-27, *measured*)
+
+Counted run: CI 52050157120 at `41ca5098a`, its prediction pushed first at `3b9d62f2b`. Rows, the host's capture, the
+process's polls and `hidden.json`: [`view-while-hidden/run-52050157120-41ca5098a/`](view-while-hidden/run-52050157120-41ca5098a/)
+(the screenshots and logcats are left in the run's artifact). `hidden.py` reruns on them byte for byte. Each of the 15 visits
+came out as predicted, 3 of 3 for each arm.
+
+| | home | screen-off | home-owed | screen-off-owed | screen-off-unchecked-owed |
+|---|---|---|---|---|---|
+| frames held at leaving, of 56 | 56 | 56 | 20–41 | 33–42 | 25–51 |
+| client datagrams at the server's port, first 5 s / from 8 s | 6–8 / 0 | 4–5 / 0 | 5–6 / 0 | 5 / 0 | 5 / 0 |
+| frozen | from 70.6–76.0 s | never | from 70.7–75.5 s | never | never |
+| the view session's end, hidden | 36.0–37.1 s | 35.4–35.9 s | 27.4–27.5 s | 26.8 s | 26.8 s |
+| dials begun while hidden | 0 | 0 | 0 | 0 | 5, at 26.8, 57.8, 88.8, 119.8, 150.8 s |
+| dials begun after the return | 0 | 0 | one at 0.44–0.59 s, dialled 8–24 ms later | one at 0.05–0.08 s, dialled 7–14 ms later | the hidden loop's, then one at 0.55–0.68 s |
+| the fill at the return's record | whole | whole | whole, 0.2–1.1 s on | whole, 0.1–0.2 s on | whole, 0.1–0.7 s on |
+
+The mutant's return shows the keyguard's hide and show again (0.55–0.68 s after the return): its dial then waiting is
+aborted and another begun at once (`view dial aborted: hidden`). The fix's owed visits had dialled by then, so none was
+aborted.
+
+*Verdict (scope: one Android 36 emulator, AOSP's rules, behaviour only):* **the fix holds.** A view owing frames begins no
+dial while hidden, and begins one at the return: within 0.1 s with the screen off, within 0.6 s at home, where the process
+thaws first. The mutant without the shown check dials hidden every 31 s again, so the check is what stops it. The whole
+visits are as before. No client datagram reached the server's port after the cut in any visit, so closing the open
+session on leaving is not built (*Decision* above).
+
+*For the owner, in plain words:* the app no longer keeps trying to reconnect while it is in the background. When it comes
+back it reconnects at once and the missing images arrive within about a second. Turning the fix off brings the background
+retries straight back, so the test catches it. Nothing to decide.

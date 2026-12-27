@@ -4,7 +4,8 @@
 #   lab/viewer-shell/android/whole.sh VIEW.sbnd VIEW.metadata.json EXACT.sbnd EXACT.metadata.json REV LABEL
 # adb on PATH; GRADLE= the gradle command; NDK= the Android NDK; BUILD= decode.sh's build; series-server built
 # VISITS= a list of server-restart visits, run alone in a seeded order each round; UNKEYED= the unkeyed.patch server build
-# HIDDEN= seconds away for the hidden visits (home, screen-off and their -owed forms), run alone in a seeded order each round
+# HIDDEN= seconds away for the hidden visits (home, screen-off, their -owed forms and the mutant screen-off-unchecked-owed),
+# run alone in a seeded order each round
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -56,6 +57,12 @@ git -C "$ROOT" apply "$HERE/../whole/dial-awaited.patch"
 install_app
 cp "$HERE/app/build/outputs/apk/debug/app-debug.apk" "$OUT/build/dial-awaited.apk"
 git -C "$ROOT" apply -R "$HERE/../whole/dial-awaited.patch"
+if [[ -n ${HIDDEN:-} ]]; then
+  git -C "$ROOT" apply "$HERE/../whole/shown-unchecked.patch"
+  install_app
+  cp "$HERE/app/build/outputs/apk/debug/app-debug.apk" "$OUT/build/shown-unchecked.apk"
+  git -C "$ROOT" apply -R "$HERE/../whole/shown-unchecked.patch"
+fi
 install_app
 cp "$HERE/app/build/outputs/apk/debug/app-debug.apk" "$OUT/build/fix.apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
@@ -225,9 +232,12 @@ if [[ -n ${HIDDEN:-} ]]; then
   sudo -n tcpdump -i lo -n -tt -l udp port "$VIEW_PORT" >"$OUT/host/udp.txt" 2>"$OUT/host/tcpdump.log" &
   sleep 2
   for round in $(seq "$ROUNDS"); do
-    order=$(python3 -c 'import random, sys; v = sys.argv[2:]; random.Random(sys.argv[1]).shuffle(v); print(*v)' "hidden-$round" home screen-off home-owed screen-off-owed)
+    order=$(python3 -c 'import random, sys; v = sys.argv[2:]; random.Random(sys.argv[1]).shuffle(v); print(*v)' "hidden-$round" home screen-off home-owed screen-off-owed screen-off-unchecked-owed)
     echo "round $round: $order"
-    for name in $order; do visit "$round" "$name" "$([[ $name != *-owed ]] || echo '&owed=1')"; done
+    for name in $order; do
+      adb install -r "$OUT/build/$([[ $name == *unchecked* ]] && echo shown-unchecked || echo fix).apk" >/dev/null
+      visit "$round" "$name" "$([[ $name != *-owed ]] || echo '&owed=1')"
+    done
   done
 elif [[ -n ${VISITS:-} ]]; then
   for round in $(seq "$ROUNDS"); do

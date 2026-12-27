@@ -1,0 +1,11 @@
+--- a/lab/app-painter/src/whole.rs
++++ b/lab/app-painter/src/whole.rs
+@@ -327,7 +327,7 @@
+     let (mut view_wait, mut exact_wait) = (Duration::ZERO, Duration::ZERO);
+     let mut shown = true;
+     loop {
+-        if shown && vs.is_none() && view_dial.is_none() && (owed() || !pending.is_empty()) {
++        if vs.is_none() && view_dial.is_none() && (owed() || !pending.is_empty()) {
+             note(format!("view dial after {} ms", view_wait.as_millis()));
+             view_dial = Some(dial_aside(&view.0, view.1, view_wait));
+         }
