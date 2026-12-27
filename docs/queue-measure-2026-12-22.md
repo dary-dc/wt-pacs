@@ -316,6 +316,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | IPHONE-NAMED-BUFFER-LINK-FIGURES-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK, 12-27) | 12-27 22:15 | IPHONE-NAMED-BUFFER-LINK-FIGURES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-NAMED-BUFFER-LINK-FIX (appended by IPHONE-NAMED-BUFFER-LINK-REVIEW, 12-27) | 12-27 22:50 | IPHONE-NAMED-BUFFER-LINK-REVIEW done | B1, B2 of `docs/queue/IPHONE-NAMED-BUFFER-LINK-REVIEW/findings.md` on `claude/iphone-named-buffer-link` (PR 1080) | 12-29 21:00 |
 | IPHONE-NAMED-BUFFER-LINK-FIX-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-REVIEW, 12-27) | 12-27 22:50 | IPHONE-NAMED-BUFFER-LINK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE (appended by IPHONE-NAMED-BUFFER-LINK-FIX, 12-27) | 12-27 23:55 | — | why the scheme's check fill stops short on the iOS 27.2 simulator; its fix row or why none | 12-29 20:00 |
+| IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-FIX, 12-27) | 12-27 23:55 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
 | CONTROLLERS-SAME-START-REVIEW | 12-27 19:40 | CONTROLLERS-SAME-START done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
 | CONTROLLERS-SAME-START-FIX (appended by CONTROLLERS-SAME-START-REVIEW, 12-27: B1) | 12-27 23:20 | — | on `claude/controllers-same-start`: B1 and m1–m5 of `docs/queue/CONTROLLERS-SAME-START-REVIEW/findings.md`; CI green; the verdict kept; no rerun | 12-29 23:00 |
@@ -14093,3 +14095,20 @@ In the same pass: m1 (the setup run that answered fully, named) and m3 (the one-
 ### IPHONE-NAMED-BUFFER-LINK-FIX-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-REVIEW, 2026-12-27)
 
 Blind, §Reviews: B1's auto visit and its mutant rerun; B2's protocol pushed before its run, the ratios recomputed by round from the rows.
+
+### IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE (appended by IPHONE-NAMED-BUFFER-LINK-FIX, 2026-12-27)
+
+*Plan.* The scheme stays the iPhone's link (`docs/app/evidence/iphone-named-buffer-link.md` §Verdict on
+`claude/iphone-named-buffer-link`, PR 1080), and its check fill stopped short in 2 of 12 visits on iOS 27.2: run 52171714477
+round 2 (28 of 56) and run 52184825008 at `988135f58` (22 of 56), none inexact. The one-buffer slow page stalled in the same
+way in run 52178820880 (18 of 56): its `relay.log` (committed in `runs/review-52178820880-253512cf8-ios27/`) shows the page
+closing each redial after 6 to 15 s while the server's first answer to a re-ask came 3 to 11.5 s late. Decided: where the
+fill stops (the page's downloader, the shell's scheme carrier, the relay, the server), read from the logs of the stalled
+visits (both runs' artifacts, `out/host/*.log`, while they last) and the source first; then, if not settled, a CI job on the
+row's own branch repeating scheme check visits with the server's and relay's logs kept, until two stalls or 24 visits.
+Ends with the cause and its fix row and review, or why nothing is to be done. Neighbour: PAGE-REDIALS-ON-A-FULL-MEMORY.
+Behaviour only; no iPhone's time.
+
+### IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-FIX, 2026-12-27)
+
+Blind, §Reviews: the cause read against the stalled visits' logs; a fix shown by a mutant, or the reason none is due.
