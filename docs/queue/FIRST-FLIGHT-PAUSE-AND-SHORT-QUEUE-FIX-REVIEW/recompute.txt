@@ -1,0 +1,52 @@
+## rows/first-flight-q10-pkts.jsonl: 60 rows, 0 void, queue ['10 pkts']
+jump    firstMs       iw12k=862.3 iw38k=1773 iw240k=542.4 bbr=519.3 | iw38k-iw12k +860 (4/5 worse) LOSS; iw240k-iw12k -307.5 (0/5 worse); bbr-iw12k -351.2 (0/5 worse); iw240k-bbr +38.16 (4/5 worse)
+jump    jumpMs        iw12k=2122 iw38k=4085 iw240k=920.2 bbr=723.3 | iw38k-iw12k +1151 (4/5 worse) LOSS; iw240k-iw12k -1202 (1/5 worse); bbr-iw12k -1404 (1/5 worse); iw240k-bbr +116.1 (4/5 worse) LOSS
+jump    fill          iw12k=none(5) iw38k=none(5) iw240k=none(5) bbr=7357 | 
+jump    received      iw12k=33 iw38k=29 iw240k=34 bbr=64 | iw38k-iw12k +5 (4/5 worse); iw240k-iw12k -1 (1/5 worse); bbr-iw12k -31 (0/5 worse); iw240k-bbr +30 (5/5 worse)
+jump    overflowed    iw12k=103 iw38k=115 iw240k=111 bbr=6.732e+04 | iw38k-iw12k +9 (3/5 worse); iw240k-iw12k +2 (3/5 worse); bbr-iw12k +6.722e+04 (5/5 worse) LOSS; iw240k-bbr -6.722e+04 (0/5 worse)
+jump    sentPerNeeded iw12k=1.092 iw38k=1.107 iw240k=1.096 bbr=1.021 | iw38k-iw12k +0.009277 (4/5 worse); iw240k-iw12k +0.002649 (4/5 worse); bbr-iw12k -0.07174 (0/5 worse); iw240k-bbr +0.07439 (5/5 worse) LOSS
+jump    not exact / errors / never shown: none
+open    firstMs       iw12k=1762 iw38k=2032 iw240k=566.7 bbr=460.7 | iw38k-iw12k +350.3 (4/5 worse) LOSS; iw240k-iw12k -1223 (0/5 worse); bbr-iw12k -1304 (0/5 worse); iw240k-bbr +90.04 (5/5 worse) LOSS
+open    fill          iw12k=none(5) iw38k=none(5) iw240k=none(5) bbr=5839 | 
+open    received      iw12k=30 iw38k=33 iw240k=34 bbr=64 | iw38k-iw12k +1 (3/5 worse); iw240k-iw12k -2 (2/5 worse); bbr-iw12k -34 (0/5 worse); iw240k-bbr +30 (5/5 worse)
+open    overflowed    iw12k=110 iw38k=98 iw240k=105 bbr=9.221e+04 | iw38k-iw12k -7 (1/5 worse); iw240k-iw12k -3 (2/5 worse); bbr-iw12k +9.211e+04 (5/5 worse) LOSS; iw240k-bbr -9.211e+04 (0/5 worse)
+open    sentPerNeeded iw12k=1.039 iw38k=1.024 iw240k=1.027 bbr=1.024 | iw38k-iw12k -0.001875 (2/5 worse); iw240k-iw12k -0.0126 (1/5 worse); bbr-iw12k -0.01412 (1/5 worse); iw240k-bbr +0.001072 (4/5 worse)
+open    not exact / errors / never shown: none
+pause   firstMs       iw12k=620.6 iw38k=1866 iw240k=505.9 bbr=477.4 | iw38k-iw12k +1190 (5/5 worse) LOSS; iw240k-iw12k -114.7 (0/5 worse); bbr-iw12k -164.7 (0/5 worse); iw240k-bbr +42.48 (4/5 worse)
+pause   askMs         iw12k=2371 iw38k=1645 iw240k=430.8 bbr=231.4 | iw38k-iw12k -725.4 (2/5 worse); iw240k-iw12k -1938 (0/5 worse); bbr-iw12k -2003 (0/5 worse); iw240k-bbr +112.5 (5/5 worse) LOSS
+pause   received      iw12k=2 iw38k=2 iw240k=2 bbr=2 | iw38k-iw12k +0 (0/5 worse); iw240k-iw12k +0 (0/5 worse); bbr-iw12k +0 (0/5 worse); iw240k-bbr +0 (0/5 worse)
+pause   overflowed    iw12k=99 iw38k=20 iw240k=22 bbr=310 | iw38k-iw12k -75 (2/5 worse); iw240k-iw12k +10 (3/5 worse); bbr-iw12k +216 (5/5 worse) LOSS; iw240k-bbr -248 (0/5 worse)
+pause   sentPerNeeded iw12k=1.021 iw38k=1.021 iw240k=1.021 bbr=1.022 | iw38k-iw12k -0.0005348 (2/5 worse); iw240k-iw12k +0.0004795 (4/5 worse); bbr-iw12k +0.001445 (5/5 worse); iw240k-bbr -0.001017 (0/5 worse)
+pause   not exact / errors / never shown: none
+## rows/first-flight-q32-pkts.jsonl: 60 rows, 0 void, queue ['32 pkts']
+jump    firstMs       iw12k=569.3 iw38k=485.8 iw240k=378.6 bbr=416.4 | iw38k-iw12k -81.09 (0/5 worse); iw240k-iw12k -190.8 (0/5 worse); bbr-iw12k -150.4 (0/5 worse); iw240k-bbr -49.69 (1/5 worse)
+jump    jumpMs        iw12k=360.4 iw38k=341.3 iw240k=369.1 bbr=701.2 | iw38k-iw12k -6 (2/5 worse); iw240k-iw12k +8.715 (3/5 worse); bbr-iw12k +341.4 (5/5 worse) LOSS; iw240k-bbr -365.1 (0/5 worse)
+jump    fill          iw12k=6663 iw38k=6696 iw240k=6541 bbr=6056 | iw38k-iw12k +33 (4/5 worse); iw240k-iw12k -111 (1/5 worse); bbr-iw12k -457 (1/5 worse); iw240k-bbr +361 (4/5 worse)
+jump    received      iw12k=64 iw38k=64 iw240k=64 bbr=64 | iw38k-iw12k +0 (0/5 worse); iw240k-iw12k +0 (0/5 worse); bbr-iw12k +0 (0/5 worse); iw240k-bbr +0 (0/5 worse)
+jump    overflowed    iw12k=623 iw38k=655 iw240k=625 bbr=6.669e+04 | iw38k-iw12k +2 (3/5 worse); iw240k-iw12k +2 (3/5 worse); bbr-iw12k +6.611e+04 (5/5 worse) LOSS; iw240k-bbr -6.601e+04 (0/5 worse)
+jump    sentPerNeeded iw12k=1.056 iw38k=1.054 iw240k=1.057 bbr=1.036 | iw38k-iw12k -0.00179 (2/5 worse); iw240k-iw12k +0.001074 (3/5 worse); bbr-iw12k -0.02145 (2/5 worse); iw240k-bbr +0.02057 (3/5 worse)
+jump    not exact / errors / never shown: none
+open    firstMs       iw12k=566 iw38k=489.4 iw240k=371.9 bbr=424.1 | iw38k-iw12k -83.66 (0/5 worse); iw240k-iw12k -197.5 (0/5 worse); bbr-iw12k -153.2 (0/5 worse); iw240k-bbr -52.02 (1/5 worse)
+open    fill          iw12k=6544 iw38k=6477 iw240k=6416 bbr=5391 | iw38k-iw12k +130 (3/5 worse); iw240k-iw12k -105 (1/5 worse); bbr-iw12k -1189 (0/5 worse); iw240k-bbr +976 (5/5 worse) LOSS
+open    received      iw12k=64 iw38k=64 iw240k=64 bbr=64 | iw38k-iw12k +0 (0/5 worse); iw240k-iw12k +0 (0/5 worse); bbr-iw12k +0 (0/5 worse); iw240k-bbr +0 (0/5 worse)
+open    overflowed    iw12k=613 iw38k=644 iw240k=643 bbr=9.044e+04 | iw38k-iw12k +24 (4/5 worse); iw240k-iw12k +28 (3/5 worse); bbr-iw12k +8.982e+04 (5/5 worse) LOSS; iw240k-bbr -8.975e+04 (0/5 worse)
+open    sentPerNeeded iw12k=1.018 iw38k=1.018 iw240k=1.018 bbr=1.023 | iw38k-iw12k +7.226e-06 (5/5 worse); iw240k-iw12k +3.914e-05 (5/5 worse); bbr-iw12k +0.004707 (5/5 worse); iw240k-bbr -0.004667 (0/5 worse)
+open    not exact / errors / never shown: none
+pause   firstMs       iw12k=571.4 iw38k=486.9 iw240k=374.6 bbr=381.4 | iw38k-iw12k -78.71 (0/5 worse); iw240k-iw12k -186.9 (0/5 worse); bbr-iw12k -191.2 (0/5 worse); iw240k-bbr -6.72 (2/5 worse)
+pause   askMs         iw12k=192.5 iw38k=186.2 iw240k=193.9 bbr=183.6 | iw38k-iw12k -6.36 (1/5 worse); iw240k-iw12k -11.13 (1/5 worse); bbr-iw12k -12.14 (0/5 worse); iw240k-bbr -1.965 (2/5 worse)
+pause   received      iw12k=2 iw38k=2 iw240k=2 bbr=2 | iw38k-iw12k +0 (0/5 worse); iw240k-iw12k +0 (0/5 worse); bbr-iw12k +0 (0/5 worse); iw240k-bbr +0 (0/5 worse)
+pause   overflowed    iw12k=75 iw38k=80 iw240k=95 bbr=0 | iw38k-iw12k +4 (4/5 worse); iw240k-iw12k +22 (3/5 worse); bbr-iw12k -71 (0/5 worse); iw240k-bbr +48 (5/5 worse)
+pause   sentPerNeeded iw12k=1.021 iw38k=1.022 iw240k=1.022 bbr=1.022 | iw38k-iw12k +0.0001474 (5/5 worse); iw240k-iw12k +0.0007635 (5/5 worse); bbr-iw12k +0.0007086 (5/5 worse); iw240k-bbr -4.035e-05 (2/5 worse)
+pause   not exact / errors / never shown: none
+## page §Behind claims, recomputed
+q10 cubic-restart open+jump: n=30 received min 28 max 60 under40 28 filled 0
+  median overflowed 106.5 delivered pkts 23239.5 ratio 0.0046; Mbit/s median 4.4924078000000005
+  bbr open: overflowed 92212 delivered 43982 fill 5839
+  bbr jump: overflowed 67324 delivered 46068 fill 7357
+q32 cubic-restart open+jump: n=30 received min 64 max 64 under40 0 filled 30
+  median overflowed 624.0 delivered pkts 44144.0 ratio 0.0141; Mbit/s median -
+  bbr open: overflowed 90438 delivered 44013 fill 5391
+  bbr jump: overflowed 66689 delivered 44835 fill 6056
+first-flight-q10.jsonl: cubic-restart open/jump overflow 1851..1886; bbr overflow 0..46141
+first-flight-q32.jsonl: cubic-restart open/jump overflow 1842..1920; bbr overflow 0..40556
+first-flight-pause-q50.jsonl: cubic-restart open/jump overflow -..-; bbr overflow 0..29774

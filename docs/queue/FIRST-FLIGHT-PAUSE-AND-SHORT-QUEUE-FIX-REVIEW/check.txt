@@ -1,0 +1,21 @@
+# link_impair_check.sh, whole, 2026-12-27 06:15 UTC, one cloud container
+## fix (claude/first-flight-pause-short-queue 751595282)
+queue 10: delivered of a 500 burst         10  ok
+--queue-ms 100 beside --queue-pkts 10: refused 1  ok
+--queue-bytes 15000 beside --queue-pkts 10: refused 1  ok
+gilbert-elliott 0.07/14: delivered of 8000 6570  FAIL (want 7800..7980)
+queue 100 ms at 1200 kbit: 1000 B survivors 15  ok
+queue 100 ms at a 1200 kbit trace: survivors 14  FAIL (want 10..12)
+two pairs at 4 Mbit: 250 kB through the first (s) 0.5032  FAIL (want 0.95..1.15)
+## old relay (2af1a74c75) with the fix's check script
+queue 10: delivered of a 500 burst         10  ok
+--queue-ms 100 beside --queue-pkts 10: refused 0  FAIL (want 1..1)
+--queue-bytes 15000 beside --queue-pkts 10: refused 0  FAIL (want 1..1)
+gilbert-elliott 0.07/14: delivered of 8000 6502  FAIL (want 7800..7980)
+queue 100 ms at 1200 kbit: 1000 B survivors 15  ok
+queue 100 ms at a 1200 kbit trace: survivors 14  FAIL (want 10..12)
+two pairs at 4 Mbit: 250 kB through the first (s) 0.5033  FAIL (want 0.95..1.15)
+## mutants (only lines 1-362 of the check)
+relay ap.error removed: refused 0, 0 (FAIL x2)
+relay ap.error removed and the old zeroing restored: refused 0, 0 (FAIL x2)
+relay: any given --queue-pkts replaced by 50: queue 10: delivered of a 500 burst 50 FAIL (want 10..12)
