@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 18:45 UTC
-heartbeat: 2026-12-27 18:47 UTC
+heartbeat: 2026-12-27 18:49 UTC
 by: nYj6sM6d
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows (blocker = a wrong or unsource
 
 ## Resume
 
+2026-12-27 18:49 UTC: 19:12 UTC: quotes hold; lab and Cargo lines hold; found: iOS web content kill is MemoryFootprintMonitor (2 GB a page, 30 s poll), not MemoryPressureHandler (off on Cocoa). Next: findings.md, fix rows
 2026-12-27 18:47 UTC: 18:58 UTC: every quote in the page opened (S1-S24 fetched to scratch, WebKit 283b9ea4d raw); all quotes found verbatim except those attributed to linked pages (checked there). Next: WebKit read claims, lab file claims, one more downside per system, findings.md
 2026-12-27 18:45 UTC: claimed. Next: the brief.
 
