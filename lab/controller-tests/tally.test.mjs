@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readTally } from "./tally.mjs";
+import { drainLines, readTally } from "./tally.mjs";
 
 const exit = [
   "udp :5433 client->server sent 900 lost 0 overflowed 0 codel 0 | server->client sent 1000 lost 10 overflowed 90 codel 0 swallowed 0 promoted 0",
@@ -31,4 +31,10 @@ test("no tally, no fields", () => {
 /** Packets CoDel dropped are sent bytes too. */
 test("sent bytes count codel's drops", () => {
   assert.equal(readTally(exit.replace("overflowed 90 codel 0", "overflowed 90 codel 50")).sentBytes, 1380000);
+});
+
+/** A visit's drain round lines are the BDP cap's verdicts from the server log, colours stripped, nothing else kept. */
+test("the drain lines are the drain rounds alone", () => {
+  const log = "INFO transport=x\n\x1b[2mT\x1b[0m INFO drain round controller=0 \x1b[3mverdict\x1b[0m=\"hold\"\nINFO other\n";
+  assert.deepEqual(drainLines(log), ['T INFO drain round controller=0 verdict="hold"']);
 });
