@@ -76,6 +76,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SAFARI-HOLD-WITHOUT-OUR-CODE-FIX-REVIEW (appended by SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, 12-26) | 12-27 00:00 | SAFARI-HOLD-WITHOUT-OUR-CODE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | VIEW-DIALS-WHILE-HIDDEN-REVIEW | 12-27 00:00 | VIEW-DIALS-WHILE-HIDDEN done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-31 12:00 |
 | RELAY-FORWARD-AS-READ-REVIEW | 12-27 00:00 | RELAY-FORWARD-AS-READ done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| RELAY-ASK-BEHIND-FILL-FIX (appended by RELAY-FORWARD-AS-READ-REVIEW, 12-27: B1, m1) | 12-27 01:45 | — | `claude/relay-forward-as-read` (pulled first), PR 1017 updated | 12-29 20:00 |
+| RELAY-ASK-BEHIND-FILL-FIX-REVIEW (appended by RELAY-FORWARD-AS-READ-REVIEW, 12-27) | 12-27 01:45 | RELAY-ASK-BEHIND-FILL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | RELAY-MISS-REMEMBERED-FIX-REVIEW (appended by RELAY-MISS-REMEMBERED-REVIEW, 12-26) | 12-27 00:00 | RELAY-MISS-REMEMBERED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-29 23:00 |
 | IOS-PAGE-TWO-HEIGHTS-CAUSE (appended by REACT-NATIVE-SHELL-TRIAL-FIX, 12-26: the viewer on the iOS simulator paints at one of two heights, in both shells) | 12-27 00:15 | — | `lab/page-whole/ios`, `client/viewer` if the cause is there, a cause section in `page-whole-iphone.md`, on `claude/ios-page-heights` from `claude/page-whole-iphone`, a draft PR into it | 12-29 20:00 |
 | RELEASE-GATHER-13-FIX-REVIEW | 12-26 16:50 | RELEASE-GATHER-13-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:00 |
@@ -12608,6 +12610,25 @@ under 30 ms with that tail gone.
 ### RELAY-FORWARD-AS-READ-REVIEW (2026-12-26)
 
 Blind, §Reviews: the order of envelopes on the one socket under several streams, the test's mutant, the rerun interleaved on one machine.
+
+### RELAY-ASK-BEHIND-FILL-FIX (appended by RELAY-FORWARD-AS-READ-REVIEW, 2026-12-27)
+
+*Plan.* Decided: `docs/queue/RELAY-FORWARD-AS-READ-REVIEW/findings.md` B1 and m1. Since `1f27e25e1` a stream takes the page's
+socket at its envelope's head, so an ask landing whole while a fill is mid-envelope waits for the fill's last byte, against the
+server's "asks ranked first" (`docs/WIRE.md` §The WebSocket mapping). Options, simplest first: (1) only the session's first
+media stream forwards as it lands (the opening ask, the case rerun 2 measured); every later envelope takes the socket at its end,
+as before the change; (2) a stream forwards as it lands when its frame is one the page asked (the relay reads the asks it passes
+on), fills at their end; (3) whole reads everywhere, giving the 25 to 46 ms tail back. Ruled out: keeping `1f27e25e1` as it is
+(it reorders what the server ranked), a flag keeping two ways. Take (1) unless a jump's ask must forward as it lands too, then
+(2); say which and why. Checked by: the review's `probe.rs` made a test (an ask landing whole while a fill is mid-envelope reaches
+the page first), failing on `1f27e25e1`, mutated; the two existing tests kept or restated for the form taken; m1 answered by it;
+the evidence's *Limit* paragraph corrected in place, dated; the traced job (`relay-forward-as-read.yml`, 4 rounds) rerun: the tail
+stays under 25 ms in every visit. Behaviour and order only; no phone.
+
+### RELAY-ASK-BEHIND-FILL-FIX-REVIEW (appended by RELAY-FORWARD-AS-READ-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the ask-first test fails on `1f27e25e1` and on a mutant, the order of envelopes and FoD messages under several
+streams, the rerun's rows recomputed, interleaved on one machine.
 
 ### RELAY-FIRST-PICTURE-CAUSE-FIX (RELAY-FIRST-PICTURE-CAUSE-REVIEW, 2026-12-26)
 
