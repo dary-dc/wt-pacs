@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:31 UTC
-heartbeat: 2026-12-27 19:44 UTC
+heartbeat: 2026-12-27 19:55 UTC
 by: CNvLhRAA
-outputs: claude/route-a-app-shared-memory 8f852c18e
+outputs: claude/route-a-app-shared-memory 11f280fe8
 
 ## Resume
 
+2026-12-27 19:55 UTC: 11f280fe8: counted run 52160371908 rows in docs/app/evidence/app-links-in-the-whole-app/run-52160371908 (13 of 14 proved as labelled incl. wt by h3, every mutant not proved, 16 KB 0x4000, app alive under rubbish; wt refused by the server's origin check); round 2 run 52162944319 at 11f280fe8 running with --allow-origin; next: results section, docs, PR
 2026-12-27 19:44 UTC: counted run 52160371908 at 8f852c18e running; next: rows into docs/app/evidence/app-links-in-the-whole-app/, carried.py, results, page-kept-whole §1 gap line, README A row, line doc, draft PR into claude/app-docs-gather
 2026-12-27 19:33 UTC: 8f852c18e: protocol amended after setup runs 52154909344, 52157771189 (rows kept in lab/page-whole/rows/links-setup-52157771189); counted run on 8f852c18e next; then results
 2026-12-27 19:31 UTC: run 52157771189 at ce44ad4b6 in its visits; next: rows, carried.py, results
