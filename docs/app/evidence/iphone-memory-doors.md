@@ -269,7 +269,7 @@ runs of one runner label, each against its own copy: 16.0× then 5.9×), more th
   overlapping. *Corrected 2026-12-27:* this read "**P7 is refuted**: the buffer's string through `loop16` costs 1.19 ms
   a MiB against the scheme's 3.00, 0.4×, on this runner"; the 3.00 included the app building each frame. **P8 is
   refuted**: the scheme fell below the buffer's `loop16`, not to 2.0–2.5. The `stale` mutant reads A where the
-  amendment predicted. A string the page already holds changes under it.
+  amendment predicted. A string the page already holds changes under it. *Beside it, 2026-12-27:* built as a link, the figure is not the link's (*measured*, run 52171714477 on the iOS 27.2 simulator, one job, ratios within it): a slot's string and pass with its transfer 2.5 to 3.1 ms a MiB by the bridge's clock, and the page's main thread, by a meter while the whole viewer runs, 0.89 and 0.92 × the scheme's with each slot its own buffer, 1.6 to 1.9 × with one buffer for the ring ([`iphone-named-buffer-link.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-named-buffer-link/docs/app/evidence/iphone-named-buffer-link.md) on `claude/iphone-named-buffer-link`, PR 1080); the tie with the scheme holds for the slotted form, inside the rounds' spread, and one buffer read whole loses.
 
 * **P4, P5 and P6 hold (*measured*); P2 holds by source (*derived*: `buffers` is on `WebKitNamespace`, `Exposed=Window`,
   `W:Source/WebCore/page/WebKitNamespace.idl:34`; on iOS 26 there is no buffer for a worker to miss); P3 holds in
@@ -291,7 +291,7 @@ runs of one runner label, each against its own copy: 16.0× then 5.9×), more th
   `wrapMapWithZeroedEdges` shares at `WebKit-7626.1.17.10.8` (*derived*); an unaligned span is live on the 625 train, a
   snapshot from 626 by source. The pass costs 1.19 ms a MiB by the plain loop, 2.75 by the builtins, against the scheme's 1.12
   with its frame built once, a tie by time (*measured*, iOS 27.2, run 52163219143; it read "3.1 by the builtins,
-  against the scheme's 3.00", the app's fill inside that figure); the buffer's gain is the copy it saves, not time. **Off the main
+  against the scheme's 3.00", the app's fill inside that figure); the buffer's gain is the copy it saves, not time. *Beside it, 2026-12-27:* built as a link, the figure is not the link's (*measured*, run 52171714477 on the iOS 27.2 simulator, one job, ratios within it): a slot's string and pass with its transfer 2.5 to 3.1 ms a MiB by the bridge's clock, and the page's main thread, by a meter while the whole viewer runs, 0.89 and 0.92 × the scheme's with each slot its own buffer, 1.6 to 1.9 × with one buffer for the ring ([`iphone-named-buffer-link.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-named-buffer-link/docs/app/evidence/iphone-named-buffer-link.md) on `claude/iphone-named-buffer-link`, PR 1080): the gain stays the copy, not time, and only with each slot its own buffer. **Off the main
   thread:** the data channel, its copies not counted (*theory*: at least the WebSocket's, plus DTLS and SCTP in both
   processes).
 
@@ -307,7 +307,7 @@ runs of one runner label, each against its own copy: 16.0× then 5.9×), more th
   It ran: the named buffer is an **arm on iOS 27**, live, one page-aligned memory shared once, the page's main
   thread paying about the scheme's time to turn a MiB into bytes (1.19 against 1.12 ms, run 52163219143; *corrected
   2026-12-27*, it read "about 0.4× the scheme's time", the scheme's figure then including the app's fill); its link in words is §The named buffer as a link. Its kit goes to the
-  total-cost trial's form beside the data channel.
+  total-cost trial's form beside the data channel. *Beside it, 2026-12-27:* built as a link, the figure is not the link's (*measured*, run 52171714477 on the iOS 27.2 simulator, one job, ratios within it): a slot's string and pass with its transfer 2.5 to 3.1 ms a MiB by the bridge's clock, and the page's main thread, by a meter while the whole viewer runs, 0.89 and 0.92 × the scheme's with each slot its own buffer, 1.6 to 1.9 × with one buffer for the ring ([`iphone-named-buffer-link.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-named-buffer-link/docs/app/evidence/iphone-named-buffer-link.md) on `claude/iphone-named-buffer-link`, PR 1080); that page's verdict, provisional: the slotted buffer is the iPhone's link on iOS 27, the scheme where the system has none.
 * iOS 26.5's page already has `webkit.buffers` (*measured*), but its app side is not public there: at the tag read, the
   only public way in is `addBuffer:name:contentWorld:`, `WK_API_AVAILABLE(macos(27.0), ios(27.0), visionos(27.0))`
   (`WKUserContentController.h:152`), which 26.2 and 26.5 do not answer (*measured*); the one other way,
@@ -324,7 +324,7 @@ runs of one runner label, each against its own copy: 16.0× then 5.9×), more th
   free slot through the writable view: the frame's only copy into memory the page reads.
 * **How the page learns of a write:** a script message from the app, `callAsyncJavaScript` with the slot and its length
   (numbers only); the page's main thread then reads `asUTF16String()`, turns the slot's units into bytes in the worker's
-  input (one pass, 1.19 ms a MiB here), and transfers that `ArrayBuffer` to our worker, no copy. A worker cannot read
+  input (one pass, 1.19 ms a MiB here; *beside it, 2026-12-27*, as a link (*measured*, run 52171714477 on the iOS 27.2 simulator, one job, ratios within it): a slot's string and pass with its transfer 2.5 to 3.1 ms a MiB by the bridge's clock, and the page's main thread, by a meter while the whole viewer runs, 0.89 and 0.92 × the scheme's with each slot its own buffer, 1.6 to 1.9 × with one buffer for the ring ([`iphone-named-buffer-link.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-named-buffer-link/docs/app/evidence/iphone-named-buffer-link.md) on `claude/iphone-named-buffer-link`, PR 1080)), and transfers that `ArrayBuffer` to our worker, no copy. A worker cannot read
   the buffer (P2), so this pass is on the main thread, as the scheme's `fetch` is.
 * **How the app learns of a read:** the page's answer as a script message (`ask`, slot number) once its pass is done;
   the slot is free from then. The page never keeps the string past its pass: a held string changes when the app writes
@@ -359,7 +359,9 @@ API, not fetched here). **Not offered**: no such door exists.
 ## Not done, and to whom
 
 * iOS 27 on the simulators: done 2026-12-27 (§Results). Not tried: the link of §The named buffer as a link (its ring,
-  the page's word for a read, a full memory), the time a write takes to show, an iPhone.
+  the page's word for a read, a full memory), the time a write takes to show, an iPhone. *Beside it, 2026-12-27:* the link was
+  tried, run 52171714477 ([`iphone-named-buffer-link.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-named-buffer-link/docs/app/evidence/iphone-named-buffer-link.md) on `claude/iphone-named-buffer-link`, PR 1080): exact, a full ring held without an overwrite, the mutant caught; still owed there: a step painted
+  while a fill crosses, the time a write takes to show, an iPhone.
 * The app's own data-channel peer: owed to the total-cost trial's iPhone arm (above).
 * Drag and drop, the inspector and private channels: named, not tried (a finger; refused at review).
 
@@ -401,6 +403,10 @@ arrives as text the page must turn back into bytes, about six times the cost of 
 correction to what this page said before: the shared memory is **not** faster than the app's present way (its web
 address scheme). The first run had the test app build each picture anew inside the timed scheme fetch; with the picture
 built once, as the product does, the scheme takes 1.12 ms a megabyte and the shared memory 1.19, a tie on this machine.
+Built as the real link, with the whole viewer running over it (a later run, 52171714477), the page's main thread paid
+about what it pays under the scheme (0.89 and 0.92 ×) when each slot is its own buffer, and 1.6 to 1.9 × when the page
+reads one buffer for the whole ring; each slot's text into bytes, with its hand-off to our worker, cost 2.5 to 3.1 ms a
+megabyte there, more than the 1.19 above, which had no hand-off and timed a different job.
 What the shared memory still saves is a copy of each picture, not time on this simulator; a phone may differ. A WebRTC
 data channel remains the one way that skips the busy main thread. Both are now arms for the trial that counts each
 link's total cost; neither ran on a real iPhone. **No decision is asked of you by this row.**
