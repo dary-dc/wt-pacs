@@ -4,6 +4,16 @@ heartbeat: 2026-12-27 09:07 UTC
 by: rRoCcs3b
 outputs: (none yet)
 
+## Plan
+
+Decided: whether PR 1056's tip (`claude/ios-page-heights` at `5a86a3a21`, fix `63b7f8726`) merges into `claude/page-whole-iphone`.
+Checks, simplest first: (1) nothing outside `client/viewer/viewer.js`'s `makeRoom` changed in code since `83f93b4a3`; (2) the page
+check's steps this container runs, rerun by this session on the fix and on `83f93b4a3`, interleaved, 2 rounds; (3) the mutant
+redone: the write back inside the callback must bring the loop error back; (4) the review's `late.mjs` on the fix 3 of 3;
+(5) run 52070117254's artifact downloaded and its rows recounted (12 of 12 at 1179x2277, parents as claimed), the pre-registration
+commit before the run; (6) the simpler form looked for: options (a) and (c), and any form that removes code.
+A blocker (a claim not reproduced, an error again, a layout move) appends a fix row and its review; else "ready to merge".
+
 ## Resume
 
 2026-12-27 09:07 UTC: claimed. Next: the brief.
