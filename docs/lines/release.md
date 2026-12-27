@@ -91,7 +91,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 * **Gathers 7, 9, 10** (12-25): in the release (#854, #892, #912; 839 reverted, open).
 
 * **Gather 12** (12-26, `claude/release-gather-12`, on #975): 921, 930, 932, 917, 890, 927, 958, 922, 898, 973, 969, 924, 985, 988; 979 reverted; out: 986, 987, 959.
-* **Gather 13** (12-26, `claude/release-gather-13`, on 994): 979 back, 992, 991, 986, 987, 917 as reviewed, a re-dial check hardened; +959 `claude/release-next`, PR 1021 deploys; 12-27: run; first flight asked; pause, short queues run
+* **Gather 13** (12-26, `claude/release-gather-13`, on 994): 979 back, 992, 991, 986, 987, 917 as reviewed, a re-dial check hardened; +959 `claude/release-next`, PR 1021 deploys; 12-27: run; first flight asked; pause, short queues run; 10 and 32 packets run again as written (PR 1054), the default stalls behind 10: SHORT-QUEUE-FILL-CAUSE
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
