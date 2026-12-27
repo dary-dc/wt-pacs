@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 02:47 UTC
-heartbeat: 2026-12-27 02:47 UTC
+heartbeat: 2026-12-27 02:50 UTC
 by: EPPeMRos
 outputs: (none yet)
 
@@ -21,6 +21,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-27 02:50 UTC: 02:50 UTC: read lib.rs, HybridCore.cpp, view-scope.js, painter.js, App.js, metro/transformer, unchanged.sh, verdict.mjs; protocol 70e6fffa2 before the counted run; verdicts recomputed from committed rows equal (52020444626, 52024681096; only done.json absent in the latter); found: wasm-glue.js swapped but not in the list. Next: npm ci + C1 mutants locally (/tmp/claude-0/rn worktree at 4fcf98491); review branch claude/react-native-runs-the-page-review for a CI rerun that reads dex/Mach-O for web view.
 2026-12-27 02:47 UTC: claimed. Next: the brief.
 
 ## Result
