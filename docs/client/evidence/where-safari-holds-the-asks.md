@@ -275,7 +275,8 @@ per image; times from the second paint).
   `OffscreenCanvas`, its frame posted as an `ImageBitmap` ~~and shown by the page's `bitmaprenderer`~~, is never held and
   never lost, 6 of 6, both images. *Corrected 2026-12-27:* that the page showed it is not shown: `handoff.html` puts
   `data.image` only when it is not `null` and records nothing else, and in the product's viewer the same post reaches the page
-  as `null` in Safari 27.2 on these runners ([`safari-paint-three-ways.md`](safari-paint-three-ways.md) §5). What was measured is
+  as `null` in Safari 27.2 on these runners ([`safari-paint-three-ways.md`](safari-paint-three-ways.md) §5), as does every bitmap
+  a worker posts there, 2D's included (§9 there, run 52166291258). What was measured is
   the worker not held, not a frame shown. So the hold is the transferred canvas's own hand-off in Safari (*derived*), not the
   painter's calls.
 * Not measured: whether Safari on a real Apple GPU holds at all; what the bitmap hand-off costs a reader (one more

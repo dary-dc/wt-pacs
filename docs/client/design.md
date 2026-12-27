@@ -358,8 +358,9 @@ idle, not slow: more plausible, not shown); one path or two, and whether the res
 **MDN's "synchronous display" beside it** (draft PR 1071, `?paint=page-bitmap`): in Safari 27.2 on these runners each bitmap the view
 worker posts reaches the page as `null`, so the page shows nothing, though its worker is not held; in Chrome it is exact, and alone of
 the three it shows nothing while the page's thread is held (*measured*, run 52155497485, repeated;
-[`safari-paint-three-ways.md`](evidence/safari-paint-three-ways.md) §5–§6). Every way to a placeholder, 796's included, makes a call that waits
-on the GPU process each frame, and so does the post (*theory*, §2 there). *Open:* why the post arrives `null`.
+[`safari-paint-three-ways.md`](evidence/safari-paint-three-ways.md) §5–§6, §9). Every way to a placeholder, 796's included, makes a call that waits
+on the GPU process each frame, and so does the post (*theory*, §2 there). The `null` is Safari's: no bitmap a worker posts, 2D's
+included, arrives there (*measured*, run 52166291258, §9 there), so this way is out in Safari on these runners.
 
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:

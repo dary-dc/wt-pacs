@@ -313,9 +313,10 @@ loopback:
 
 * **PR 796's way is the only one of the three that shows the viewer's paints in Safari without the hold** (check exact as read in the
   drawing buffer, no step over 10 s, no context lost; its screen unreadable there).
-* **MDN's synchronous display, as built, shows nothing in Safari**: the view worker's posted bitmap arrives `null`. In Chrome it is exact
-  and costs the page's thread what theory said: a paint made while that thread is held does not appear until it is free, where the two
-  worker ways' does. It is not a candidate until the `null` is explained (the fix row below).
+* **MDN's synchronous display shows nothing in Safari**: the view worker's posted bitmap arrives `null`, and so does every bitmap a
+  worker posts there, 2D's included, with none of the viewer's code (§9, run 52166291258): Safari's, not the viewer's, so it is not a
+  candidate in Safari on these runners. In Chrome it is exact and costs the page's thread what theory said: a paint made while that
+  thread is held does not appear until it is free, where the two worker ways' does.
 * **By WebKit's source no form of 796 commits without a call that waits on the GPU process, and the third way's worker waits too**
   (§2, *theory*): the hold is not explained by "a synchronous call" alone, since 796 makes one each frame and is not held.
 * **On an iPhone**: the iOS 26.5 and 27.2 simulators' Safari passed the steps on all three ways, as IOS-27-PAINT-STEPS found for
@@ -329,8 +330,8 @@ We built the third way, MDN's "synchronous display", where the painting worker s
 puts it on its canvas, and ran it beside today's way and PR 796's in the real viewer on two of GitHub's Mac machines and two iPhone
 simulators. In Safari on the Macs, today's way still freezes for about 15 seconds after a step; PR 796's way never froze and every
 picture checked exact. The third way did not work in Safari at all: the picture the worker sends arrives at the page empty, so
-nothing is drawn. We do not yet know why; a short probe meant to find out stopped before reporting, and a new row is queued to find
-it. In Chrome the third way works and is exact, and it shows the one cost we expected: if the page itself is busy, the new picture
+nothing is drawn. A probe with none of our code found why (§9): in Safari on these machines no picture a worker sends
+ever arrives, so it is Safari's, not ours. In Chrome the third way works and is exact, and it shows the one cost we expected: if the page itself is busy, the new picture
 waits until the page is free, which does not happen with the other two ways. Reading Safari's code, every way of showing a
 worker's picture, PR 796's included, makes a call that waits for Safari's graphics process each frame, so that call alone does not
 explain the freeze. On the iPhone simulators all three ways work, so nothing here says iPhones need any of this; only a real iPhone
@@ -368,3 +369,33 @@ which for a GPU-process buffer is `if (!renderingBackend) return nullptr;` or `i
 * **Neither**: the probe gives no case again.
 
 *Refuted if* the viewer's record shows no width sent (the worker had no bitmap: then `transferToImageBitmap`, not the post, is at fault).
+
+**Result, run 52166291258** at `73c3ec55b` (2026-12-27 20:26–20:28 UTC on each image, `macos-15` and `macos-26`, 10 rows each;
+the first of the two runs allowed; *measured*, rows [`lab/safari-draws/rows/diagnose-52166291258/`](../../../lab/safari-draws/rows/diagnose-52166291258/)):
+
+| case, made in the worker | Safari 27.2, 4 of 4 rounds | Chrome 159, 4 of 4 |
+|---|---|---|
+| WebGL2 64 × 64, `transferToImageBitmap`, transferred | 64 × 64 in the worker; **`null` on the page** | arrives, centre `[128, 128, 128, 255]` |
+| 2D 64 × 64, `transferToImageBitmap`, transferred | 64 × 64 in the worker; **`null` on the page** | arrives, centre grey |
+| WebGL2 or 2D, `transferToImageBitmap`, cloned | the post throws in the worker, `TypeError: Type error` | arrives, centre grey |
+| WebGL2 or 2D, `createImageBitmap(canvas)` | rejects in the worker, `InvalidStateError: Cannot create ImageBitmap from canvas that can't be rendered` | arrives, centre grey |
+| WebGL2 800 × 563, and the viewer's shape (drawn, read, fenced; first and second post) | `transferToImageBitmap` throws, `UnknownError` | arrives, centre grey |
+
+In the viewer's check (`page-bitmap`, 4 of 4): `bitmaps: [{sent: 800, arrived: "null"}]`, the first bitmap and the check's stop. Safari's
+`worker-bitmap` check passed 4 of 4, its `page-bitmap` steps 4 of 4 (they read the status line, not the picture), Chrome's `post` 4 of 4.
+
+* **Safari's, and wider than §6 asked.** No bitmap a worker posts arrives on the page in Safari 27.2 on these runners: the WebGL2 and the
+  2D 64 × 64 bitmaps, each present in the worker before the post, arrive `null`; the other two ways to send one fail in the worker. The
+  probe holds none of the viewer's code, so the viewer's path is not the cause, and the viewer's own record (800 wide sent, `null`
+  arrived) is the same loss. The refutation (no width sent) did not occur.
+* **Not decided here:** why the 800 × 563 and the viewer's-shape cases throw `UnknownError` in the probe when the viewer's own
+  `worker-bitmap` paint at 800 × 563 transfers without one: their size, or every case after the first six failing in that worker; the
+  verdict does not rest on them. Which line of WebKit gives the `null` is *theory* (above), not shown.
+* **Scope:** Safari 27.2 under `safaridriver` on GitHub's `macos-15` and `macos-26` images, virtual GPUs; behaviour only. A real Mac, an
+  iPhone and the iOS simulators' Safari (where §5's `page-bitmap` passed) are not this run.
+
+*For the owner:* we asked whether the empty picture in the third way was Safari's fault or ours. It is Safari's here: a tiny test page
+with none of the viewer's code makes a picture in a worker, plain or WebGL, and sends it to the page; in Chrome every picture arrives,
+in Safari on GitHub's Macs every one arrives empty, and the other two ways of sending one fail outright. The viewer shows the same:
+the worker sends an 800-pixel-wide picture and the page gets nothing. So there is nothing in our code to fix, and the third way cannot
+work in Safari on these machines; PR 796's way stays the only one that works there. Whether a real Mac does the same is not known.

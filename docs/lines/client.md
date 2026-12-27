@@ -36,7 +36,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
 
-Safari's paint: three ways, #1071 ([evidence](../client/evidence/safari-paint-three-ways.md)).
+Safari paint: #1071 ([§9](../client/evidence/safari-paint-three-ways.md): `null` is Safari's).
 
 **Known, not carried by a row:**
 
