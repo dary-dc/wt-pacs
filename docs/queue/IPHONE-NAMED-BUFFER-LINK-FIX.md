@@ -4,6 +4,18 @@ heartbeat: 2026-12-27 22:56 UTC
 by: zmsXQ7zz
 outputs: (none yet)
 
+## Plan
+
+Decided: B1 (`--link auto` takes each slot as its own buffer) and B2 (Q4 between buffer-slots and the scheme) on
+`claude/iphone-named-buffer-link` (PR 1080). B1: `offerLink` maps `auto` to `buffer-slots` (one expression; Shell.link
+reports the form), nothing else. B2's protocol, pushed to the page before its run: one xcode-27 job on the row's own
+branch `claude/iphone-named-buffer-link-fix-run` (new workflow, push-only, contents: read), check visits only, arms
+buffer-slots, scheme, ws and auto interleaved by seed, eight rounds; the first six rounds where buffer-slots and the
+scheme are both exact are counted; "no more than the scheme" holds only at buffer-slots <= scheme in 5 of 6; the
+smallest ratio the rounds can show derived from runs 52171714477 and 52178820880. Then the mutant (auto back to the
+one buffer) once, its string a notice read. m1 named in the Amendment; m3 read from run 52178820880's relay.log
+artifact. Checked: figures recomputed from rows.jsonl; the review's rows beside the counted run's; old words quoted.
+
 ## Resume
 
 2026-12-27 22:56 UTC: claimed. Next: the brief.
