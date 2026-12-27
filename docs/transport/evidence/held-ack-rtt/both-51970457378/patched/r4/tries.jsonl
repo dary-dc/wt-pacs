@@ -1,0 +1,3 @@
+{"kind": "both", "seed": 20261230, "plan": [["reconnect:fill", "move:fill"]]}
+{"try": 0, "round": 0, "kind": "both", "arm": "reconnect", "cycle": "fill", "began": 1798300895433.7615, "start": {"default": "WIFI", "network": 133, "cellular": 132, "wifi": 133, "waited_s": 0.0}, "exit": 0, "stderr": "", "rows": "000-fill-reconnect.tsv", "cuts": "000-fill-reconnect.cuts", "ended": 1798300916107.7751}
+{"try": 1, "round": 0, "kind": "both", "arm": "move", "cycle": "fill", "began": 1798300921213.9683, "start": {"default": "WIFI", "network": 135, "cellular": 134, "wifi": 135, "waited_s": 0.0}, "exit": 0, "stderr": "", "rows": "001-fill-move.tsv", "cuts": "001-fill-move.cuts", "ended": 1798300941672.1426}

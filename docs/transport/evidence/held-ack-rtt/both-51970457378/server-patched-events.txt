@@ -1,0 +1,22 @@
+2026-12-26T15:55:14.850741Z TRACE recv{space=Data pn=2289}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=5.010992s
+2026-12-26T15:55:14.850751Z TRACE recv{space=Data pn=2289}: quinn_proto::connection: migration initiated remote=127.0.0.1:35087
+2026-12-26T15:55:18.839159Z TRACE recv{space=Data pn=3605}: quinn_proto::connection: migration initiated remote=127.0.0.1:58942
+2026-12-26T15:56:32.255850Z TRACE recv{space=Data pn=2254}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=5.01348s
+2026-12-26T15:56:32.255878Z TRACE recv{space=Data pn=2254}: quinn_proto::connection: migration initiated remote=127.0.0.1:36209
+2026-12-26T15:56:58.056813Z TRACE recv{space=Data pn=2296}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=4.991624s
+2026-12-26T15:56:58.056823Z TRACE recv{space=Data pn=2296}: quinn_proto::connection: migration initiated remote=127.0.0.1:41485
+2026-12-26T15:57:02.136758Z TRACE recv{space=Data pn=3652}: quinn_proto::connection: migration initiated remote=127.0.0.1:59139
+2026-12-26T15:59:08.597008Z TRACE recv{space=Data pn=2361}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=5.021264s
+2026-12-26T15:59:08.597040Z TRACE recv{space=Data pn=2361}: quinn_proto::connection: migration initiated remote=127.0.0.1:38776
+2026-12-26T15:59:13.139132Z TRACE recv{space=Data pn=4268}: quinn_proto::connection: migration initiated remote=127.0.0.1:46536
+2026-12-26T16:00:00.294922Z TRACE recv{space=Data pn=2262}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=5.012784s
+2026-12-26T16:00:00.294954Z TRACE recv{space=Data pn=2262}: quinn_proto::connection: migration initiated remote=127.0.0.1:39940
+2026-12-26T16:00:26.072961Z TRACE recv{space=Data pn=2341}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=5.020816s
+2026-12-26T16:00:26.072971Z TRACE recv{space=Data pn=2341}: quinn_proto::connection: migration initiated remote=127.0.0.1:47233
+2026-12-26T16:00:30.613977Z TRACE recv{space=Data pn=3929}: quinn_proto::connection: migration initiated remote=127.0.0.1:54881
+2026-12-26T16:02:09.392164Z TRACE recv{space=Data pn=2400}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=5.026984s
+2026-12-26T16:02:09.392183Z TRACE recv{space=Data pn=2400}: quinn_proto::connection: migration initiated remote=127.0.0.1:38418
+2026-12-26T16:02:13.407787Z TRACE recv{space=Data pn=3968}: quinn_proto::connection: migration initiated remote=127.0.0.1:32861
+2026-12-26T16:04:19.103597Z TRACE recv{space=Data pn=2283}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=5.020168s
+2026-12-26T16:04:19.103608Z TRACE recv{space=Data pn=2283}: quinn_proto::connection: migration initiated remote=127.0.0.1:48514
+2026-12-26T16:04:23.608362Z TRACE recv{space=Data pn=4057}: quinn_proto::connection: migration initiated remote=127.0.0.1:42311
