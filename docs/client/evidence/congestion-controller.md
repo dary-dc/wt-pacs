@@ -69,3 +69,11 @@ reading of the two `bbr` failures.
 
 Raw rows: `claude/proposals:lab/proposals/rows/` (`p1.jsonl`, `r2.jsonl`, `r4.jsonl`); the phone's
 `claude/fill-split:docs/phone-rows/raw/`.
+
+## 3 · Four arms on one build, eight lab links (measured 2026-12-27)
+
+The release-next build (`edf816bd5`) with `bbr`, `bbr-bound` and `cubic-restart` at a 240 000 B start and `cubic-restart` at its own 12 000 B,
+the viewer through the userspace relay at 30–35 Mbit/s (100 and 725 ms queues, two recorded driving windows, a jittered Wi-Fi-like link, 0.1–1 % iid
+loss), 960 visits interleaved, one cloud container: `bbr-bound` lost 8 reads of 64, `bbr` 11, `cubic-restart` 24 and 28. Behind a 725 ms queue
+`cubic-restart`'s jump waited 2.7 s against 0.8 s; at 1 % loss its fill took 24.9 s against 4.4 s. §1's and §2's figures stand for their own builds
+and links. Protocol, rows and verdict: `claude/work-ledger:docs/queue/CONTROLLERS-SAME-START/` and `claude/controllers-same-start:lab/controllers-same-start/`.
