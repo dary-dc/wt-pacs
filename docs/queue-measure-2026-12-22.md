@@ -298,6 +298,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | IPHONE-NAMED-BUFFER-LIVE-REVIEW | 12-27 17:30 | IPHONE-NAMED-BUFFER-LIVE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | APP-FIGURES-SUPERSEDED (the app-routes session, 12-27: a choice was relayed on a figure a later run had overtaken) | 12-27 17:30 | ROUTE-A-PHONE-COST-JOINED-REVIEW done | `docs/app` corrected in place, on `claude/app-figures-superseded`; a draft PR into `claude/app-docs-gather` | 12-29 20:00 |
 | APP-FIGURES-SUPERSEDED-REVIEW | 12-27 17:30 | APP-FIGURES-SUPERSEDED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| APP-FIGURES-SUPERSEDED-FIX (appended by APP-FIGURES-SUPERSEDED-REVIEW, 12-27) | 12-27 19:00 | — | `docs/app` corrected in place on `claude/app-figures-superseded`, PR 1073 updated | 12-29 18:00 |
+| APP-FIGURES-SUPERSEDED-FIX-REVIEW (appended by APP-FIGURES-SUPERSEDED-REVIEW, 12-27) | 12-27 19:00 | APP-FIGURES-SUPERSEDED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | LIST-GESTURES-TRIAL-FIX (appended by LIST-GESTURES-TRIAL-REVIEW, 12-26) | 12-26 15:40 | — | `claude/list-every-gesture`, PR 951 updated, by `docs/queue/LIST-GESTURES-TRIAL-REVIEW/findings.md` B1, m1–m5 | 12-29 16:00 |
 | LIST-GESTURES-TRIAL-FIX-REVIEW | 12-26 15:40 | LIST-GESTURES-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | MOVE-AFTER-BOTH-DOWN-CAUSE-FIX (MOVE-AFTER-BOTH-DOWN-CAUSE-REVIEW, 12-26: B1 the one-address results unmarked, M1 the ACK delay cap untested, m1–m6) | 12-26 15:40 | — | `claude/reconnect-move-by-case`, PR 968 updated | 12-29 20:00 |
@@ -13858,6 +13860,24 @@ Blind, §Reviews: the write after sharing proved to be after; the source lines o
 ### APP-FIGURES-SUPERSEDED-REVIEW (2026-12-27)
 
 Blind, §Reviews: five choices taken at random and traced afresh to their newest run.
+
+### APP-FIGURES-SUPERSEDED-FIX (appended by APP-FIGURES-SUPERSEDED-REVIEW, 2026-12-27)
+
+`docs/queue/APP-FIGURES-SUPERSEDED-REVIEW/findings.md` B1, M1, m1 to m3, on `claude/app-figures-superseded` (PR 1073).
+*Plan, simplest first.* Decided: text only, nothing runs. **B1**: in `docs/app/README.md`, Tauri's trial cell (§The
+shells of A), §What is not in yet ("read and not run") and §In plain words ("read, not built") are corrected in place,
+old words quoted. Each names `viewer-in-tauri.md`'s counted runs (iOS 51683813039, 12-24; Android 51718621527, 12-25;
+behaviour only, Android with its page server replaced) and what they did not cover (the paint check, our link, a phone).
+§Read across and row 10's run cell get the same run ids. **M1**: wherever 1.98 × is the emulator's current figure
+(`decision.md`, `routes-compared.md`, `routes-without-a-link.md`, `resources-by-route.md` §4), give 1.90 × as
+recomputed 2026-12-25 beside it. §4's by-parts arithmetic may keep 1.98 if it says it is the raw reading. **m1 to m3**:
+the three cell wordings in the findings. Ruled out: rewriting any table. Checked by: `grep -n "not run\|not built\|1\.98"`
+over `docs/app` with each hit accounted for, `check_links.py`, the comment budget, and line-doc size on a scratch merge.
+
+### APP-FIGURES-SUPERSEDED-FIX-REVIEW (appended by APP-FIGURES-SUPERSEDED-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1 and M1 closed against `viewer-in-tauri.md` and `client-cost-emulated.md` §Recomputed. Nothing else
+changed. Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ### ROUTE-A-PHONE-COST-IDLE (the app-routes session, 2026-12-27)
 
