@@ -326,6 +326,57 @@ reserved for a while. That happened in more than half of the tries. It only turn
 already at its limit on a busy server. The obvious quick fix, shutting the page's background workers at once, made it
 worse (every leave held a place), so it was taken back; a better fix needs a design choice and is queued.
 
+## 2026-12-27: ending a left page's sessions before Chromium 141 checks it, a design
+
+**Decision.** Which change, if any, ends a left page's sessions on Chromium 141 before the browser decides whether to
+keep it, at no cost to 159? Outcomes: a change that gives the place back in every interleaved run ships, its form
+and what it removes named; one that does not is reverted and nothing is done, with why.
+
+**A reader's cost first** (*derived*, §2026-12-25 and the section above): a held place refuses a page only when that
+address is already at its bound, and the bound applies only past half the server's places. On Chromium 159 the browser
+ends the sessions itself (8 of 8 under the real cache, the `pagehide` close removed). Which Chromium release between
+141 and 159 changed that is not known here, and other engines were not run. So the change is for readers on older
+Chromium builds at a busy server. That is a small cost, but not none.
+
+**Candidates, simplest first, and what rules each out** (sources read 2026-12-27 by this worker):
+
+1. *Close on an earlier signal.* The HTML standard's *unload a document* (html.spec.whatwg.org, document-lifecycle),
+   quoted: "Fire a page transition event named pagehide at oldDocument's relevant global object" (step 10.2), then
+   "Update the visibility state of oldDocument to "hidden"." (10.3). So on a navigation `visibilitychange` comes
+   *after* `pagehide`: no earlier, and ruled out. A tab switch also fires it with no leave, so it would hang up on a
+   reader who comes straight back. `beforeunload` runs first. The standard's *beginning navigation*, step 25.1:
+   "Let unloadPromptCanceled be the result of checking if unloading is canceled", before the response is fetched
+   (25.9). The browser's request for the next page then runs while the old page's workers are still running.
+   web.dev's *bfcache* (read 2026-12-27): "The `beforeunload` event won't make your pages ineligible for bfcache in
+   modern browsers' bfcache". Against it, the same standard: a 204 or 205 response, or `Content-Disposition:
+   attachment`, "cause navigation to abort and the navigable to stay on its original active document". A page closed
+   at `beforeunload` can therefore stay shown with no session, and no event says so. **Survives**, with a reopen for
+   that case.
+2. *Wait in `pagehide` for the workers' `closed`.* An event handler returns before any reply can arrive: steps 10.2
+   and 10.3 run one after the other, with no await. A synchronous wait means spinning the main thread on a
+   `SharedArrayBuffer` the worker sets. That needs cross-origin isolation, and the product's pages send no COOP/COEP
+   (only `client/viewer/crafted.mjs`, a lab page, does). **Ruled out**: it would add headers to the server and a busy
+   wait to the page for one old browser.
+3. *Hold the session where the page can close it synchronously* (the page's main thread). That undoes the downloader
+   in a worker (`docs/client/evidence/frame-store-owner.md` §3) for a leave on one old browser. **Ruled out** at this
+   cost.
+4. *Nothing.* This is a valid outcome if (1) does not give the place back.
+
+**Chosen: (1).** `viewer.js` also calls `view.close()` on `beforeunload`. A second call is a no-op, because the view's
+triggers are already aborted. If the page is still running after a navigation that did not unload it, the reader's
+next touch or key reloads it. Theory: the close gains the time from `beforeunload` until the browser checks the
+page, at least the browser's request for the next page. The 26 of 26 pages kept above show that the close, once run,
+gives the place back. It removes nothing: the `pagehide` close stays, for a leave that fires no `beforeunload`
+(web.dev: "avoid using it unless absolutely necessary"; which leaves fire it on a phone is not measured).
+
+**Protocol** (pre-registered 2026-12-27 by the worker that runs it, before its counted run). `lab/page-cache-hold/interleave.sh`
+30 against 30, seeded 20261227: the unchanged page at `66f9e247e4` against the fix (its rev in
+`.github/workflows/page-cache-hold-fix.yml`), with `client/viewer/viewer.js` added to the files each arm checks out.
+Same runner (`ubuntu-24.04`), Chromium 141 under playwright 1.56.1, fixture and check as above. The unchanged arm is
+the fix's own mutant: it differs from the fix only by the fix's lines. *Prediction*: the fix refused 1 s after the
+leave in 0 of 30 at all three ways, and the unchanged arm refused in about half its runs, as in the 90 above. One
+refusal of the fix refutes it, and it is reverted. Behaviour only: no time from the runner is quoted.
+
 ## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
 
 The question: in published mode nginx's `location /id/` dials `server:4433` itself, and the server counted a WebSocket
