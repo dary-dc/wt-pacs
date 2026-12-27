@@ -267,6 +267,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | LINKS-LEANEST-FIRST-REVIEW | 12-27 13:30 | LINKS-LEANEST-FIRST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LINKS-LEANEST-FIRST-FIX (appended by LINKS-LEANEST-FIRST-REVIEW, 12-27) | 12-27 15:40 | LINKS-LEANEST-FIRST-REVIEW done | `docs/app/evidence/page-kept-whole.md` §The decision and §In plain words corrected in place, on `claude/links-leanest-first`; PR 1067 | 12-29 21:00 |
 | LINKS-LEANEST-FIRST-FIX-REVIEW (appended by LINKS-LEANEST-FIRST-REVIEW, 12-27) | 12-27 15:40 | LINKS-LEANEST-FIRST-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:30 |
+| LINKS-LEANEST-FIRST-FIX-2 (appended by LINKS-LEANEST-FIRST-FIX-REVIEW, 12-27: B1 the plain words' return still the socket on the iPhone; B2 the socket's lead in memory understated) | 12-27 16:00 | — | `docs/app/evidence/page-kept-whole.md` §1 and §In plain words corrected in place, on `claude/links-leanest-first` from `acd58ce3c6`; PR 1067 | 12-29 21:30 |
+| LINKS-LEANEST-FIRST-FIX-2-REVIEW | 12-27 16:00 | LINKS-LEANEST-FIRST-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | FEATURES-APPLE-QUIC-MOVES (the app-routes session, 12-27: Apple documents a QUIC connection's move, the study says it does not) | 12-27 15:15 | LINKS-LEANEST-FIRST-REVIEW done | `docs/app/evidence/features-by-theory.md` and the pages that repeat it corrected in place, on `claude/features-apple-quic-moves` from `claude/app-docs-gather`; a draft PR into it | 12-29 21:00 |
 | FEATURES-APPLE-QUIC-MOVES-REVIEW | 12-27 15:15 | FEATURES-APPLE-QUIC-MOVES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:30 |
 | ROUTE-A-PHONE-COST-REVIEW (the app-routes session, 12-27: the S23 answers gap 1 of the app page) | 12-27 16:00 | — | blind review of `claude/page-whole-phone-results` and `docs/queue/PHONE-ROUTE-A-COST-2026-12-27.md`; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
@@ -13708,6 +13710,14 @@ Blind, §Reviews: each figure traced to its run, the two designs' pieces checked
 ### LINKS-LEANEST-FIRST-FIX-REVIEW (appended by LINKS-LEANEST-FIRST-REVIEW, 2026-12-27)
 
 Blind, §Reviews: B1 and m1 closed against the findings, each new figure traced to §1's table, nothing else of the pages changed.
+
+### LINKS-LEANEST-FIRST-FIX-2 (appended by LINKS-LEANEST-FIRST-FIX-REVIEW, 2026-12-27)
+
+*Plan.* Text only, nothing run. From `docs/queue/LINKS-LEANEST-FIRST-FIX-REVIEW/findings.md` B1, B2 and m1, on `claude/links-leanest-first` at `acd58ce3c6`, pushed to PR 1067. Decided: (1) B1, `page-kept-whole.md` §In plain words: the paragraph *Added 2026-12-26, the app away and back* said in place to be the fallback's return (the old sentence quoted), with what the recommended form's return needs from §1's "iOS at a return" row (no socket of ours to reopen; the network's re-dial), no new line count; the closing "Nothing here ran on a real phone" corrected to what ran (§1's S23 sitting; the return untried on a phone). (2) B2: §1's bullet *Where the loopback is lower*, §1's *Recommendation* ("Its one measured lead …") and the plain words' "The socket is the leaner only …" say, from §1's table, peak memory both ways (254.5 against 266.25 decode off, 329.45 against 369.95 on, `ws` against `journal`) and the renderer's main thread decode off (0.569 against 0.648). (3) m1: one clause in the plain words that `wt` stalled in three of four counted visits, so each × `wt` carries it. Simplest: those sentences only; §2 to §7 stay. *Done when* no section outside §2 to §7 gives the socket as the iPhone's or Android's design and every figure of the plain words is a cell of §1's table. `docs/lines/app.md` keeps under 12 288 bytes (12 277 merged: trim as it adds).
+
+### LINKS-LEANEST-FIRST-FIX-2-REVIEW (appended by LINKS-LEANEST-FIRST-FIX-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1, B2 and m1 closed against the findings, each figure a cell of §1's table, nothing else of the pages changed.
 
 ### FEATURES-APPLE-QUIC-MOVES (the app-routes session, 2026-12-27)
 

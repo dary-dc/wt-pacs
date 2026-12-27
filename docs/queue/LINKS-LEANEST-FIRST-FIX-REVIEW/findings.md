@@ -38,7 +38,7 @@ a return" row), and correct "Nothing here ran on a real phone" to what did.
 
 **B2. Where the socket is leaner: the plain words, §1's bullet and its Recommendation understate it against §1's table.**
 New in the plain words: "The socket is the leaner only on the app's own screen thread and, with decoding on, in peak
-memory." §1 (l. 93–94: "peak memory decode on"; l. 115: "Its one measured lead is the app's UI thread and, decode on,
+memory." §1 (l. 89–90: "peak memory decode on"; l. 115: "Its one measured lead is the app's UI thread and, decode on,
 peak memory") says the same. §1's table (*measured*, S23): decode off peak PSS `ws` 254.5 MiB against `journal` 266.25,
 `port` 271.6, `shared` 276.25; decode off renderer main `ws` 0.569 s a GiB against 0.648, 0.663, 0.683. The socket is
 lower in peak memory with decoding off too, and on the renderer's main thread with decoding off. Fix: the three
