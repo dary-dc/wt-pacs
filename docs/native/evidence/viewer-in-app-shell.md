@@ -185,7 +185,9 @@ came over the wire (the status line's count rose by one), so the loopback socket
   and zooms 2 and 0.5" on SwiftShader, and its exact cells are 1:1 at DPR 1 and 2 only. So Δ 1 is inside the
   painter's own measured bound at a non-integer DPR, not a cost of the route; the protocol's rule (worst 0) still
   fails it, as written. A phone's GPU at such a DPR may differ by 1 as well (the README: "the fractional zooms are
-  unproved"). The digests say the decoded pixels are exact.
+  unproved"). The digests say the decoded pixels are exact. *Corrected 2026-12-27:* at 1:1 each device pixel samples a
+  texel's centre, and the emulator's GPU filter blends a neighbour in there on a large texture; with the place pass's own
+  weights the same fill is exact ([`page-whole-android.md`](../../app/evidence/page-whole-android.md) §Why the paint is one level off, §The place pass's fix).
 
 **Verdict, scope: two iOS simulator runtimes on one Mac runner, one x86_64 Android 16 emulator with two WebViews, CI,
 one HTJ2K series.** The product's viewer page, unchanged but for its start-up guard, runs in both systems' web views

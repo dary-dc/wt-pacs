@@ -1,10 +1,11 @@
 # Why the viewer's paint in Android's WebView on the emulator sits one level from its CPU reference: the paint probe
-# (lab/paint-level) and the viewer's fill in the plain shell (lab/page-whole). docs/app/evidence/page-whole-android.md
+# (lab/paint-level) and the viewer's fill in the plain shell (lab/page-whole), and the place pass's fix against its
+# parent's paint (PARENT). docs/app/evidence/page-whole-android.md
 name: android-paint-level
 
 on:
   push:
-    branches: [claude/android-paint-level]
+    branches: [claude/android-paint-level, claude/android-paint-place]
     paths-ignore: ['docs/**']
 
 permissions:
@@ -56,7 +57,7 @@ jobs:
   android:
     needs: series
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 150
     env:
       IMAGE: system-images;android-36;google_apis;x86_64
       GRADLE_DIST: gradle-8.14.3
@@ -134,10 +135,22 @@ jobs:
           sleep 20
           { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done
             adb shell dumpsys webviewupdate | grep -i "current webview package"; } | tee out/device.txt
-      - name: The probe and the viewer's fill, interleaved in a seeded order
+      - name: The probe, the viewer's fill and the fill on the parent's paint, interleaved in a seeded order
+        env:
+          PARENT: 250603db18acc6acd66df2755dd6d354369823dd
         run: |
-          for v in $(python3 -I -c "import random; print(*random.Random(20261227).sample(['paint'] * 3 + ['fill'] * 3, 6))"); do
-            echo "visit $v"; VISITS=$v OUT="out/app" lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
+          git fetch -q --depth 1 origin "$PARENT"
+          git show "$PARENT:client/paint/paint-worker.js" > /tmp/parent-paint-worker.js
+          cp client/paint/paint-worker.js /tmp/paint-worker.js
+          for v in $(python3 -I -c "import random; print(*random.Random(20261228).sample(['paint'] * 3 + ['fill'] * 12 + ['parent'] * 6, 21))"); do
+            echo "visit $v"
+            if [[ $v == parent ]]; then
+              cp /tmp/parent-paint-worker.js client/paint/paint-worker.js
+              VISITS=fill OUT="out/parent" lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json || echo "visit parent failed"
+              cp /tmp/paint-worker.js client/paint/paint-worker.js
+            else
+              VISITS=$v OUT="out/app" lab/page-whole/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json
+            fi
           done
       - if: always()
         run: |
