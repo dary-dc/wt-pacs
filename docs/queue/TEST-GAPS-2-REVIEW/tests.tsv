@@ -1,0 +1,8 @@
+id	clean	mutant	mutant's last line
+I07	pass	fails	error: test failed, to rerun pass `-p pacs-receiver --lib`
+I03	pass	fails	error: test failed, to rerun pass `-p pacs-receiver --lib`
+S07	pass	fails	error: test failed, to rerun pass `-p series-server --lib`
+S19	pass	fails	error: test failed, to rerun pass `-p series-server --lib`
+C07	pass	fails	Node.js v22.24.0
+C11	pass	fails	FAIL the exact ask with no session was failed as such ({"kind":"failed","index":10,"reason":"Cannot read properties of null (reading 'requestFrame')","lost":false})
+C24	pass	fails	1 failure(s)
