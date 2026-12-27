@@ -498,8 +498,8 @@ let listSent = { session: null, frames: [] };
 
 /** The want's frames not held, in its order, as one `want` whenever they change but by landing. */
 function sendWant(wire) {
-  const owed = listSent.frames.filter((i) => wanted.has(i));
-  if (listSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
+  const owed = listSent.session === session ? listSent.frames.filter((i) => wanted.has(i)) : [];
+  if (owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
   // A frame dropped keeps its record: the server finishes what it has begun, and it lands if it comes.
   for (const i of wanted) if (!wire.includes(i)) wanted.delete(i);
   for (const i of wire) if (!records.has(i)) record(i, "fill", now());
