@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 00:16 UTC
-heartbeat: 2026-12-27 00:19 UTC
+heartbeat: 2026-12-27 00:23 UTC
 by: uWsC6voy
-outputs: (none yet)
+outputs: claude/work-ledger 666994f1f9 (findings, fix rows); reviewed claude/list-under-cubic ad46ded20, PR 1041
 
 ## Plan
 
@@ -20,3 +20,12 @@ Blind review (§Reviews, measure-2026-12-22) of `claude/list-under-cubic` at `ad
 2026-12-27 00:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: not ready to merge; fix rows appended. Blind review of `claude/list-under-cubic` at `ad46ded20`, PR 1041 (draft into `claude/list-in-the-product`). Findings: `docs/queue/LIST-UNDER-CUBIC-REVIEW/findings.md`.
+Holds: protocol `cc1a4388d` (23:38:29) before the first row (23:38:42). Recomputed from the 36 rows: B/T 0.847, L/T 1.010, B under T 12 of 12, L 6 of 12, none VOID, no re-dial. SMALL's measure was corrected after T's and B's round-0 rows and before any L row. Under the old measure all three tied at 4 ms and L would have passed, so the correction did not tilt the result L's way. `--bound-asks` gates the bound only: its test passes and its mutant fails (40 of 40 begun). Lib tests pass, 216 default and 242 lab-levers, and the comment budget is ok. The verdict "by link only" (provisional) and the stop after set 1 are as pre-registered.
+B1: the branch does not build on its target's tip `13df05f20`. With lab-levers the merged tree fails with E0560: `Planner.listed` is now derived. `docs/lines/transport.md` also conflicts. The owed rerun needs arm B.
+M1: the product keeps no server-side "written" tally, so step 3's "a frame written twice" goes unmeasured. The rows' client arrivals show bytes arrived per byte needed: T 1.075, B 1.068, L 1.000. The page does not quote them.
+Minors N1 (JUMPS's measure changed unmarked) and N2.
+Appended LIST-UNDER-CUBIC-FIX and LIST-UNDER-CUBIC-FIX-REVIEW. Not run: browser gate steps, CI.
+Fixtures: one 4-core container, headless Chromium, relay 20 Mbit/s with a 170-packet queue and no loss, r150, 600 × 50 kB.
+For the owner: the trial's numbers and its stop are honest, and the list stays off. Two things must be fixed before its rerun. The branch no longer builds on the build's fixed code. Also, today's product receives about 7 % of a small-image study twice on this test, and the list none, and the page did not say so or count it.
