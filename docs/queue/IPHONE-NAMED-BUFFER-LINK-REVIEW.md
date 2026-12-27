@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 22:06 UTC
-heartbeat: 2026-12-27 22:06 UTC
+heartbeat: 2026-12-27 22:08 UTC
 by: a6unWozH
-outputs: (none yet)
+outputs: claude/iphone-named-buffer-link-review 253512cf8
 
 ## Plan
 
@@ -17,6 +17,7 @@ fix rows.
 
 ## Resume
 
+2026-12-27 22:08 UTC: rerun 52178820880 at 253512cf8 on claude/iphone-named-buffer-link-review going (1 round, slow+mutant on both forms); next: recompute the table from rows.jsonl, read the run when done
 2026-12-27 22:06 UTC: claimed. Next: the brief.
 
 ## Result
