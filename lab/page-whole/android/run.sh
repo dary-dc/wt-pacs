@@ -27,9 +27,14 @@ hash=$(sed -n 's/^cert_sha256=//p' "$OUT/server.out")
 # app completes with the relay's ws_url.
 SITE="$OUT/site"
 rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt" "$OUT/lab"
-{ git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' | grep -vE '^client/(contract|native)/|\.test\.'
+{ git -C "$ROOT" ls-files client lab/viewer lab/frame-clock lab/paint-level | grep -E '\.(js|html|css|wasm|sha256)$' | grep -vE '^client/(contract|native)/|\.test\.'
   echo client/transport/ts/dist/ws-session.js; } | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
 cp "$METADATA" "$SITE/series/metadata"
+# The paint probe's cells and frames, when lab/paint-level/cells.mjs made them.
+if [[ -f $ROOT/lab/paint-level/cells.json ]]; then
+  mkdir -p "$SITE/client/paint/frames" && cp "$ROOT"/client/paint/frames/*.raw "$SITE/client/paint/frames/"
+  cp "$ROOT/lab/paint-level/cells.json" "$SITE/lab/paint-level/"
+fi
 printf '{"wt_url": "https://10.0.2.2:%s/", "cert_sha256": "%s"}\n' "$SERVER_PORT" "$hash" > "$SITE/wt/dev-transport.json"
 cp "$ROOT/lab/viewer-shell/drive.js" "$OUT/lab/"
 (cd "$HERE" && SITE="$SITE" LAB="$OUT/lab" $GRADLE assembleDebug)
@@ -85,7 +90,7 @@ visit() {
   [[ $udp == dropped ]] && sudo iptables -I "${RULE[@]}"
   start "$name"
   case $name in
-    fill | on-demand) result=$(wait_for "$name" 420) ;;
+    fill | on-demand | paint) result=$(wait_for "$name" 420) ;;
     first) result=$(wait_for first 120) ;;
     return)
       local before back

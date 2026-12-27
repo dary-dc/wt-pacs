@@ -51,7 +51,7 @@ object Lab {
                 if (finished) return
                 finished = true
                 note("loaded $url")
-                if (visit == "fill" || visit == "on-demand") return poll(webView, RESULT) { write(visit, it) }
+                if (visit in setOf("fill", "on-demand", "paint")) return poll(webView, RESULT) { write(visit, it) }
                 webView.evaluateJavascript(drive, null)
                 run(webView, if (visit == "return") "before()" else "first()") { write(visit, it) }
             }
@@ -60,6 +60,7 @@ object Lab {
         return when (visit) {
             "fill" -> CHECK
             "on-demand" -> "$CHECK&preset=on-demand"
+            "paint" -> "/lab/paint-level/probe.html"
             else -> "/client/viewer/index.html?preset=on-demand"
         }
     }
