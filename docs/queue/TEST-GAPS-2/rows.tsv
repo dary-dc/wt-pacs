@@ -1,0 +1,53 @@
+id	focus	suite	file	outcome	seconds	by
+C19	dial	js	client/transport/downloader.js	killed	66	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+C24	other	tel	client/telemetry/percentiles.ts	survived	0	
+S02	admission	server	server/src/transport/server.rs	killed	20	cargo test --quiet -p series-server | transport::server::tests::silent_initials_do_not_lock_out_an_honest_dial --- FAILED / thread 'transport::server::tests::silent_initials_do_not_lock_out_an_honest_dial' (22814) panicked at server/src/transport/server.rs:1987:13:
+S19	reports	server	server/src/transport/reports.rs	survived	23	
+I05	verification	ingest	ingest/receiver/src/lib.rs	killed	13	cargo test --quiet -p pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s / tests::receive::a_series_package_past_revision_1_is_refused --- FAILED
+C12	wake	js	client/transport/downloader.js	killed	66	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+C11	wait	js	client/transport/downloader.js	survived	66	
+C10	wait	js	client/transport/downloader.js	killed	85	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+S10	read	server	server/src/transport/pipeline.rs	killed	20	cargo test --quiet -p series-server | transport::server::tests::with_an_exact_file_an_exact_ask_reads_the_exact_file --- FAILED / transport::server::tests::with_an_exact_file_a_view_ask_is_not_held_behind_exact_frames_queued --- FAILED
+I04	verification	ingest	ingest/receiver/src/package.rs	killed	1	cargo test --quiet -p pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s / tests::receive::a_package_missing_what_its_kind_needs_is_refused --- FAILED
+C02	exact	js	client/view/controller.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/view/controller.test.mjs
+C09	cache	js	client/transport/downloader.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+C23	other	tel	client/telemetry/percentiles.ts	killed	0	node client/telemetry/test/run.mjs | FAIL: nearest-rank p95 picks last (got 9, want 100)
+C21	budget	js	client/view/controller.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/view/controller.test.mjs
+C01	exact	js	client/view/controller.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/view/controller.test.mjs
+S09	read	server	server/src/transport/server.rs	killed	27	cargo test --quiet -p series-server | transport::server::tests::a_websocket_session_of_a_paired_view_reads_the_exact_file --- FAILED / transport::server::tests::with_an_exact_file_a_view_ask_arrives_while_an_exact_write_is_held --- FAILED
+C14	wake	js	client/viewer/viewer.js	survived	65	
+S01	admission	server	server/src/transport/server.rs	killed	20	cargo test --quiet -p series-server | transport::server::tests::one_address_is_bounded_only_once_half_of_the_bound_in_all_is_taken --- FAILED / transport::server::tests::one_session_past_the_bound_is_refused_on_either_carrier --- FAILED
+C03	exact	js	client/view/controller.js	killed	300	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/view/controller.test.mjs
+S12	read	server	server/src/media/read_path.rs	killed	21	cargo test --quiet -p series-server | media::read_path::tests::a_tile_read_is_not_failed_by_a_read_it_abandoned --- FAILED / ---- media::read_path::tests::a_tile_read_is_not_failed_by_a_read_it_abandoned stdout ----
+I03	verification	ingest	ingest/receiver/src/package.rs	survived	2	
+S04	session	server	server/src/transport/server.rs	killed	22	cargo test --quiet -p series-server | transport::server::tests::a_fin_mid_fill_ends_the_fill_at_its_next_frame --- FAILED / transport::server::tests::a_goodbye_behind_a_fill_ends_it_before_its_next_frame --- FAILED
+C13	wake	js	client/transport/downloader.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+C20	window	js	client/transport/downloader.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+S03	admission	server	server/src/transport/admission.rs	killed	20	cargo test --quiet -p series-server | transport::admission::tests::the_bound_in_all_holds_across_addresses --- FAILED / transport::admission::tests::the_defaults_admit_128_from_one_address_and_256_in_all --- FAILED
+S06	session	server	server/src/transport/server.rs	survived	19	
+C08	identity	js	client/decode/av1-frame.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/decode/av1.test.mjs
+C17	fallback	js	client/transport/downloader.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+C16	fallback	js	client/transport/downloader.js	killed	65	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+S11	read	server	server/src/media/read_path.rs	killed	20	cargo test --quiet -p series-server | media::read_path::tests::a_seek_is_not_failed_by_the_read_it_abandoned --- FAILED / ---- media::read_path::tests::a_seek_is_not_failed_by_the_read_it_abandoned stdout ----
+S14	admission	server	server/src/transport/websocket.rs	killed	20	cargo test --quiet -p series-server | transport::server::tests::behind_a_proxy_each_named_reader_is_bounded_by_its_own_address --- FAILED / thread 'transport::server::tests::behind_a_proxy_each_named_reader_is_bounded_by_its_own_address' (15356) panicked at server/src/transport/server.rs:1922:13:
+S13	admission	server	server/src/transport/websocket.rs	killed	22	cargo test --quiet -p series-server | transport::server::tests::a_named_reader_is_ignored_unless_behind_a_proxy --- FAILED / transport::server::tests::behind_a_proxy_each_named_reader_is_bounded_by_its_own_address --- FAILED
+C22	refusal	js	client/viewer/viewer.js	survived	66	
+I07	integrity	ingest	ingest/receiver/src/merge.rs	survived	2	
+C05	identity	js	client/transport/downloader.js	killed	66	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+C15	memory	js	client/viewer/viewer.js	survived	66	
+I01	integrity	ingest	ingest/receiver/src/package.rs	killed	2	cargo test --quiet -p pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s / tests::receive::a_package_missing_what_its_kind_needs_is_refused --- FAILED
+C06	identity	js	client/transport/downloader.js	killed	66	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+S20	reports	server	server/src/transport/reports.rs	killed	25	cargo test --quiet -p series-server | transport::reports::tests::a_kept_report_is_one_line_of_its_days_file_whole_as_sent --- FAILED / transport::server::tests::a_report_is_kept_on_the_websockets_listener_only_under_reports --- FAILED
+S16	session	server	server/src/transport/websocket.rs	killed	22	cargo test --quiet -p series-server | transport::server::tests::a_websocket_close_mid_fill_is_read_within_a_frame --- FAILED / thread 'transport::server::tests::a_websocket_close_mid_fill_is_read_within_a_frame' (23171) panicked at server/src/transport/server.rs:1445:9:
+S07	order	server	server/src/transport/planner.rs	survived	24	
+S17	bound	server	server/src/transport/websocket.rs	killed	28	cargo test --quiet -p series-server | transport::server::tests::a_report_is_kept_on_the_websockets_listener_only_under_reports --- FAILED / transport::server::tests::a_report_is_refused_from_another_site_past_its_size_and_past_its_rate --- FAILED
+C07	identity	js	client/paint/paint-worker.js	survived	67	
+S18	reports	server	server/src/transport/reports.rs	killed	22	cargo test --quiet -p series-server | transport::reports::tests::an_address_sends_a_burst_then_one_each_period --- FAILED / transport::reports::tests::past_addresses_the_idle_are_forgotten_and_the_indebted_kept --- FAILED
+S15	bound	server	server/src/transport/websocket.rs	killed	17	cargo test --quiet -p series-server | transport::server::tests::an_accepted_websocket_socket_carries_the_user_timeout --- FAILED / thread 'transport::server::tests::an_accepted_websocket_socket_carries_the_user_timeout' (30592) panicked at server/src/transport/server.rs:2242:9:
+I06	integrity	ingest	ingest/receiver/src/merge.rs	killed	2	cargo test --quiet -p pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s / tests::addition::an_addition_omitting_a_key_is_refused --- FAILED
+C04	exact	js	client/transport/downloader.js	killed	67	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+C18	fallback	js	client/transport/downloader.js	killed	66	bash /tmp/wt-ledger/docs/queue/TEST-GAPS-2/js_unit.sh . | FAIL client/transport/downloader.test.mjs
+S05	session	server	server/src/transport/server.rs	killed	23	cargo test --quiet -p series-server | transport::server::tests::a_stopped_server_closes_its_sessions_with_its_code --- FAILED / thread 'transport::server::tests::a_stopped_server_closes_its_sessions_with_its_code' (1187) panicked at server/src/transport/server.rs:1834:9:
+S08	order	server	server/src/transport/link.rs	killed	23	cargo test --quiet -p series-server | transport::link::tests::exact_asks_rank_under_view_asks_and_new_headers_and_over_fill_frames --- FAILED / thread 'transport::link::tests::exact_asks_rank_under_view_asks_and_new_headers_and_over_fill_frames' (2747) panicked at server/src/transport/link.rs:343:9:
+I02	integrity	ingest	ingest/receiver/src/package.rs	killed	2	cargo test --quiet -p pacs-receiver -p series-bundle -p study-db -p pacs-verify -p pack-series | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s / tests::receive::a_package_missing_what_its_kind_needs_is_refused --- FAILED
+E01	order	envelope	common/fod/src/lib.rs	killed	4	cargo test --quiet -p frame-envelope -p fod | tests::an_opening_ask_reads_back_as_written --- FAILED / thread 'tests::an_opening_ask_reads_back_as_written' (4034) panicked at common/fod/src/lib.rs:163:13:
