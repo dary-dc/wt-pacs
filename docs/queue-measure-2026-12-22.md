@@ -226,6 +226,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | REACT-NATIVE-SHELL-TRIAL-FIX-REVIEW | 12-26 20:00 | REACT-NATIVE-SHELL-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | REACT-NATIVE-SHELL-TRIAL-FIX-2-REVIEW | 12-27 00:50 | REACT-NATIVE-SHELL-TRIAL-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | ANDROID-PAINT-ONE-LEVEL-CAUSE-REVIEW | 12-27 00:50 | ANDROID-PAINT-ONE-LEVEL-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
+| ANDROID-PAINT-PLACE-FIX (appended by ANDROID-PAINT-ONE-LEVEL-CAUSE, 12-27: the place pass filters through the GPU, which on the emulator blends a neighbour in at texel centres on a large texture) | 12-27 05:00 | — | `client/paint/` place pass by `texelFetch` and the reference's weights, its mutant, 12 plain-shell fill visits at `worst` 0, on `claude/android-paint-place` from `claude/android-paint-level`, a draft PR into it | 12-29 20:00 |
+| ANDROID-PAINT-PLACE-FIX-REVIEW | 12-27 05:00 | ANDROID-PAINT-PLACE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW | 12-27 00:15 | IOS-PAGE-TWO-HEIGHTS-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | FLUTTER-SHELL (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) (the app-routes session, 12-26: our page and our transport inside a Flutter app) | 12-26 17:05 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/shell-flutter.md` and `lab/shells/flutter` on `claude/flutter-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
 | FLUTTER-SHELL-REVIEW (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) | 12-26 17:05 | FLUTTER-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
@@ -13038,6 +13040,26 @@ is a phone's, and whether a phone's GPU shows it is said as not measured.
 ### ANDROID-PAINT-ONE-LEVEL-CAUSE-REVIEW
 
 Blind, §Reviews: the differing pixels recounted from the rows, the mutant redone if a fix ships.
+
+### ANDROID-PAINT-PLACE-FIX (appended by ANDROID-PAINT-ONE-LEVEL-CAUSE, 2026-12-27)
+
+*Plan.* Found (*measured*, `docs/app/evidence/page-whole-android.md` §Why the paint is one level off, runs 52053596982
+and 52056130390 on `claude/android-paint-level`): on the API 36 emulator the place pass's `LINEAR` sampling at 1:1 of a
+1142 × 1785 texture returns 172 254 of 1 931 370 pixels one level off, `NEAREST` 0, the window pass exact; every
+differing pixel samples a texel centre. Decides: whether the viewer's paint equals its reference on a GPU whose filter
+coordinate is coarse. Options, simplest first: (1) the place pass fetches the four texels with `texelFetch` and weighs
+them in `highp` by `reference.js`'s own formula from `gl_FragCoord` (the inverse placement as uniforms), the
+`picture` texture `NEAREST`: removes the GPU's filter and the `coord` varying from the contract, one formula in two
+languages; (2) `NEAREST` when the scale is 1 and the offset whole, `LINEAR` else: a flag, ruled out by the file's rule
+on fixes unless (1) is shown slower in the suite's bench by more than its noise. Check: `client/paint/check.mjs`
+check and mutants green locally (every cell, fractional ones included, at its present tolerance or tighter); a mutant
+(the weights' half-texel offset dropped) fails it; workflow `android-paint-level` on the new branch: the probe's
+place rows and the 12 plain-shell fill visits at `worst` 0, interleaved with the parent's paint (seeded). Behaviour
+only; a phone's GPU said as not measured. Structural to `client/paint`: the PR is the proposal, merged only by review.
+
+### ANDROID-PAINT-PLACE-FIX-REVIEW
+
+Blind, §Reviews: the fill's read-backs recounted from the rows, the mutant redone, the bench compared interleaved.
 
 ### FLUTTER-SHELL (the app-routes session, 2026-12-26)
 
