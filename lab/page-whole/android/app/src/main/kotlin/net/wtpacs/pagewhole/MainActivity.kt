@@ -70,12 +70,12 @@ class MainActivity : Activity() {
         }
         val made = mapOf("/wt/dev-transport.json" to transport.toString().toByteArray())
         server = try {
-            AssetServer(assets, PORT, key, made, headers(connect)).also { it.start() }
+            AssetServer(assets, PORT, key, made, headers(connect, Lab.drop(intent) != "isolation")).also { it.start() }
         } catch (e: IOException) {
             return end("Another app holds the viewer's port $PORT (${e.message}).")
         }
         webView.settings.javaScriptEnabled = true
-        facts.put("asked", link).put("allowlisted", allowlist())
+        facts.put("asked", link).put("allowlisted", Lab.drop(intent) != "allowlist" && allowlist())
         webView.webViewClient = object : WebViewClient() {
             private var finished = false
 
@@ -165,11 +165,12 @@ class MainActivity : Activity() {
         private val mappings = mutableListOf<ByteBuffer>()
 
         /** The product's host's headers (server/dev-server.py), Document-Isolation-Policy added, connect-src the link's alone. */
-        fun headers(connect: String) = mapOf(
-            "Cross-Origin-Opener-Policy" to "same-origin",
+        fun headers(connect: String, isolated: Boolean) = (if (isolated) mapOf(
             "Cross-Origin-Embedder-Policy" to "require-corp",
-            "Cross-Origin-Resource-Policy" to "same-origin",
             "Document-Isolation-Policy" to "isolate-and-require-corp",
+        ) else mapOf()) + mapOf(
+            "Cross-Origin-Opener-Policy" to "same-origin",
+            "Cross-Origin-Resource-Policy" to "same-origin",
             "Content-Security-Policy" to "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; " +
                 "img-src 'self' data:; connect-src 'self' $connect; object-src 'none'; base-uri 'none'; " +
                 "frame-ancestors 'none'; form-action 'none'",

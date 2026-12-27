@@ -142,7 +142,7 @@ class MainActivity : Activity() {
             override fun onMessage(port: WebMessagePortCompat, message: WebMessageCompat?) {
                 val m = runCatching { JSONObject(message?.data ?: "") }.getOrNull() ?: return
                 when (m.optString("link")) {
-                    "read" -> if (!Native.giveBack(ring, m.getInt("at"))) note("a place given back that was not held: ${m.getInt("at")}")
+                    "read" -> m.optInt("at", -1).let { at -> if (!Native.giveBack(ring, at)) note("a place given back that was not held: $at") }
                     "dial" -> {
                         val session = message?.ports?.firstOrNull() ?: return note("a dial brought no port")
                         note("dial")

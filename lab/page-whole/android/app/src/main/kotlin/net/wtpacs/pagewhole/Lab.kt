@@ -69,6 +69,9 @@ object Lab {
         }
     }
 
+    /** A lab visit's lever on the link's choice: `allowlist` left unset, or the page served without `isolation`. */
+    fun drop(intent: Intent): String? = intent.getStringExtra("visit")?.let { intent.getStringExtra("drop") }
+
     /** Before the app gives its port, so a lab script is in place when the page's link starts. */
     fun loaded(webView: WebView, url: String) {
         val visit = visit ?: return

@@ -49,7 +49,8 @@ wait_for() {
   echo "{\"timeout\": ${got:-null}}"
 }
 
-start() { adb shell "am start -W -S -n $PKG/.MainActivity --es visit $1" > /dev/null; }
+# The loopback WebSocket, the link this protocol measured.
+start() { adb shell "am start -W -S -n $PKG/.MainActivity --es visit $1 --es link ws" > /dev/null; }
 ask() { adb shell "am start -n $PKG/.MainActivity --es step $1" > /dev/null; wait_for "step-$1" 40; }
 
 # The default network's transport once it is $1, or after 30 s: lab/session-survival/emulator_networks.py.
