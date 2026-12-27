@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 18:31 UTC
-heartbeat: 2026-12-27 19:12 UTC
+heartbeat: 2026-12-27 19:31 UTC
 by: CNvLhRAA
 outputs: claude/route-a-app-shared-memory ce44ad4b6
 
 ## Resume
 
+2026-12-27 19:31 UTC: run 52157771189 at ce44ad4b6 in its visits; next: rows, carried.py, results
 2026-12-27 19:12 UTC: ce44ad4b6: run 52154909344 lost its capture (backgrounded sudo), 16 KB read there: both .so LOAD 0x4000, zipalign -P 16 OK, mutant 0x1000; rerun 52157771189 on ce44ad4b6 running; local gate stops at prerequisites (no wasm pkg; wasm-pack not installed here); next: rows, carried.py, results
 2026-12-27 18:49 UTC: 0babecf0b (comment budget); run 52154909344 at 37304b307 running (52155030957 on 0babecf0b cancelled: comment only); gate --quick running locally; next: read rows (gh api artifacts of 52154909344), carried.py, results into app-links-in-the-whole-app.md
 2026-12-27 18:48 UTC: 37304b307: protocol pushed at b9c50e425 (docs/app/evidence/app-links-in-the-whole-app.md), workflow app-links-whole-app.yml pushed; next: wait for its run, read rows with carried.py, fix and rerun if needed, then results, line doc, draft PR into claude/app-docs-gather
