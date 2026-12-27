@@ -9,9 +9,8 @@ RELAY_PORT=47100
 SERVER_PORT=4433
 
 serve() {
-  # The server's WebSocket: the relay's way past a QUIC dial unanswered in 1 s, and the fallback page's.
+  # The server's WebSocket, the relay's way past an unanswered QUIC dial; the fallback page's origin is MainActivity.ORIGIN.
   local sbnd=$1 metadata=$2 out=$3 bin="${CARGO_TARGET_DIR:-$ROOT/target}/release" hash websocket=(--websocket)
-  # The page's origin is the Android shell's (MainActivity.ORIGIN), not the host it dials.
   [[ ${LINK:-ws} == fallback ]] && websocket+=(--allow-origin http://127.0.0.1:47200)
   mkdir -p "$out"
   # CERT, a folder with cert.pem and key.pem: the certificate an APK built earlier names by its hash (LINK=fallback).
