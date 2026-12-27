@@ -1,0 +1,8 @@
+arm=a deliveries=14 sent=33614 needed=4802 ratio=7.000
+arm=b deliveries=2 sent=4802 needed=4802 ratio=1.000
+arm=b deliveries=2 sent=4802 needed=4802 ratio=1.000
+arm=a deliveries=14 sent=33614 needed=4802 ratio=7.000
+arm=b deliveries=2 sent=4802 needed=4802 ratio=1.000
+arm=a deliveries=14 sent=33614 needed=4802 ratio=7.000
+arm=a deliveries=14 sent=33614 needed=4802 ratio=7.000
+arm=b deliveries=2 sent=4802 needed=4802 ratio=1.000
