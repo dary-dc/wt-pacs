@@ -11,6 +11,35 @@ This page is the pre-registration: pushed before any row, its commit cited by th
 B1, the candidate's rule whole and fact 1 as two counts; B2, fact 3's quiet sample; m1–m5). The arms and the reversal of
 §7 hold. The rows cite this correction's commit, not `ce199fb37`.
 
+## Restated 2026-12-27 by CONTROLLERS-SAME-START: `bbr-bound` against `bbr`
+
+*This section is the sitting now; the sections below it are kept as written for their three facts, read only if a `cubic-restart` arm
+returns.* CONTROLLERS-SAME-START (`docs/queue/CONTROLLERS-SAME-START/page.md`, measured on one cloud container, not a phone) sends two arms
+here: **`--congestion bbr-bound --initial-window-bytes 240000`** (8 reads lost of 64 in the lab) and **`--congestion bbr --initial-window-bytes
+240000`** (11). Nothing here was run; no time, port or device is named.
+
+*Decision.* Which of the two the demo runs on a phone's own links. Outcomes: one loses a read on either link by the rule below, the other is the demo's;
+neither loses, `bbr-bound` stays (it lost fewer in the lab); each loses one, the owner weighs them, the page names where each lost.
+
+*Arms and opens.* Two servers on the host, one per arm, the same build (`claude/release-next` `edf816bd5`'s, or the release's if it holds the same
+transport), each proved by its banner. The product's viewer on `dbts_a1`'s exact series, the tool's cell C as §Opens says (a **jump** open: first
+picture, slice 40 asked at once, then the fill; a **read** open: on-demand, a step every 937 ms), both origins in each pair, the order from the seed.
+*Mobile first* (Wi-Fi off by hand, seed 20261227), *then Wi-Fi* (`--wifi`, seed 20261228). **6 pairs a half**, the fewest the rule can judge; one
+warm-up of each origin a half, not counted.
+
+*Reads and rule* (the lab protocol's, unchanged): first picture, jump wait, fill, steps on time and the wait at the read's stop. An arm loses a read
+when its median paired difference is past the lab's bar (first picture 5 % and 27 ms; jump and stop 8.3 % and 61 ms; fill 3.3 % and 138 ms; steps 1)
+and it is worse in at least 5 of 6 pairs. *Predicted (from the lab, theory for a phone):* a tie on Wi-Fi; on mobile data `bbr-bound` ahead on the jump
+only if the carrier's path loses more than 2 % in a round (lab `l05`), else a tie.
+
+*Time, derived:* a jump open 30–40 s, a read open about 65 s; a half 2 × 6 × (40 + 65) + 2 × 105 ≈ 1 470 s ≈ 25 min; **about 60 min with the
+hold, two servers, checks and the Wi-Fi switch, at most 75.** *Mobile data, derived, upper:* 2 × 7 × (89 + 69) MB ≈ **2.2 GB**, bound by
+`--most-mb 2250`; Wi-Fi spends none.
+
+*Commands:* as §Commands below with two origins in place of one:
+`O="--origin bbr-bound=https://$LAB:$PORT_BB --origin bbr=https://$LAB:$PORT_B"`, `--cells C --pairs 6`, the seeds above, `--most-mb 2250` on the
+mobile half; no `WTPACS_CC_TRACE`. Read with `controllers.py` for F, J, R. *Limits:* one phone, one carrier, one home Wi-Fi, stationary; one series.
+
 ## The decision
 
 Not which controller ships (decided without a phone), but **what the controller of the product after must withstand on a
