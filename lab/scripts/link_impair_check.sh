@@ -488,6 +488,12 @@ relay --rate-kbit 1000 --queue-bytes 15000
 read -r _ got _ < <(python3 "$T/probe.py" "$UDP_IN" 500 1000 0)
 want "queue 15000 B: 1000 B survivors of 500" "$got" 15 17
 stop_relay
+# Delivered, lost, overflowed and codel bytes together are every byte the sender sent.
+read -r delivered sent < <(python3 -c 'import re, sys
+m = re.search(r"udp bytes :\d+ client->server delivered (\d+) lost (\d+) overflowed (\d+) codel (\d+)", open(sys.argv[1]).read())
+print(m[1], sum(map(int, m.groups())))' "$T/relay.log")
+want "queue 15000 B: bytes delivered of 500 000" "$delivered" 15000 17000
+want "queue 15000 B: bytes sent of 500 000" "$sent" 500000 500000
 relay --rate-kbit 1000 --queue-bytes 15000
 read -r _ got _ < <(python3 "$T/probe.py" "$UDP_IN" 500 500 0)
 want "queue 15000 B: 500 B survivors of 500" "$got" 30 33

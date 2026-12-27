@@ -310,7 +310,7 @@ class Pipe:
         self.pending = []
         self.seq = 0
         self.sent = self.lost = self.overflowed = self.managed = self.arrived = 0
-        # IP bytes each way, for the tun plane's `bytes` line: sent, lost, overflowed, codel.
+        # Bytes each way, IP on tun and datagram on udp: delivered, lost, overflowed, codel; the sender sent all four.
         self.bytes = [0, 0, 0, 0]
         self.drop_log = None
         # Set on the tun plane's pipes: the log then holds the model's drops, by arrival index.
@@ -502,7 +502,10 @@ class UdpPlane:
         return ("udp :%d client->server sent %d lost %d overflowed %d codel %d | server->client "
                 "sent %d lost %d overflowed %d codel %d swallowed %d promoted %d"
                 % (self.down.getsockname()[1], a.sent, a.lost, a.overflowed, a.managed, b.sent,
-                   b.lost, b.overflowed, b.managed, self.swallowed, self.promoted))
+                   b.lost, b.overflowed, b.managed, self.swallowed, self.promoted)
+                + "\nudp bytes :%d client->server delivered %d lost %d overflowed %d codel %d"
+                " | server->client delivered %d lost %d overflowed %d codel %d"
+                % (self.down.getsockname()[1], *a.bytes, *b.bytes))
 
 
 class TcpConn:

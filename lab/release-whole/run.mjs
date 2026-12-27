@@ -81,7 +81,8 @@ function tallyOf(log) {
   const toClient = flows.filter((m) => m[1] === "client");
   const late = /self-timing packets (\d+) late p50 ([\d.]+) p99 ([\d.]+)/.exec(log);
   return { flowLines: flows.map((m) => m.slice(1, 5).join(" ")), dials: toClient.length, toClientBytes: toClient.reduce((s, m) => s + Number(m[4]), 0),
-    lateP99: late ? Number(late[3]) : null, void: !late || /VOID/.test(log), s2c: /server->client sent (\d+) lost (\d+) overflowed (\d+)/.exec(log)?.slice(1).map(Number) };
+    lateP99: late ? Number(late[3]) : null, void: !late || /VOID/.test(log), s2c: /server->client sent (\d+) lost (\d+) overflowed (\d+)/.exec(log)?.slice(1).map(Number),
+    s2cBytes: /udp bytes .* server->client delivered (\d+) lost (\d+) overflowed (\d+) codel (\d+)/.exec(log)?.slice(1).map(Number) };
 }
 
 /** Each change of the page's number, quality label and status line, timed on the page's own clock. */
@@ -132,7 +133,12 @@ const filledFn = () => /fill \d+ ms/.test(document.getElementById("status")?.tex
 const pageNow = (tab) => tab.evaluate(() => performance.timeOrigin + performance.now());
 
 /** One visit: arm × cell, its own server, relay, host and browser. */
+/** The kernel's UDP receive-buffer drops in this network namespace: a datagram dropped there reaches no relay count. */
+const rcvbufErrors = () => { const [names, values] = readFileSync("/proc/net/snmp", "utf8").split("\n").filter((l) => l.startsWith("Udp:")).map((l) => l.split(/\s+/));
+  return Number(values[names.indexOf("RcvbufErrors")]); };
+
 async function visit(arm, cell, round) {
+  const kernelDropsBefore = rcvbufErrors();
   const port = await freeUdpPort();
   const extra = cell === "refused" ? ["--max-sessions", "1"] : [];
   let srv = server(arm, port, extra);
@@ -229,13 +235,15 @@ async function visit(arm, cell, round) {
   } finally {
     await browser.close().catch(() => {});
     const tail = await ln.end();
-    Object.assign(row, tallyOf(tail));
+    Object.assign(row, tallyOf(tail), { kernelDrops: rcvbufErrors() - kernelDropsBefore });
     await stop(srv);
     await stop(page.http);
   }
   const received = (row.end?.received || 0) + (row.firstEnd?.received || 0);
   const needed = cell === "pause" ? SIZES[0] + SIZES[N - 1] : received * (SIZES.reduce((a, s) => a + s, 0) / N);
-  row.sentPerNeeded = needed ? row.toClientBytes / needed : null;
+  row.deliveredPerNeeded = needed ? row.toClientBytes / needed : null;
+  // Accepted by the relay's queue, or dropped before it: every byte the server sent. The bytes line's delivered lacks what is still queued at exit.
+  row.sentPerNeeded = needed && row.s2cBytes ? (row.toClientBytes + row.s2cBytes.slice(1).reduce((a, n) => a + n, 0)) / needed : null;
   return row;
 }
 
@@ -257,7 +265,7 @@ for (let r = FIRST; r < FIRST + ROUNDS; r++) {
     if (done.has(`${LINK}/${r}/${arm.name}/${cell}`)) continue;
     const row = await visit(arm, cell, r);
     appendFileSync(OUT, JSON.stringify(row) + "\n");
-    const show = ["firstMs", "jumpMs", "stopMs", "onTime", "askMs", "afterRestartMs", "afterCloseMs", "shownBeforeClose", "sentPerNeeded", "lateP99", "void", "error"]
+    const show = ["firstMs", "jumpMs", "stopMs", "onTime", "askMs", "afterRestartMs", "afterCloseMs", "shownBeforeClose", "deliveredPerNeeded", "sentPerNeeded", "lateP99", "void", "error"]
       .filter((k) => row[k] !== undefined).map((k) => `${k}=${typeof row[k] === "number" ? Math.round(row[k] * 100) / 100 : row[k]}`);
     console.log(`round ${r} ${LINK} ${arm.name} ${cell} fill=${row.end?.fill} exact=${row.end?.exact}/${row.end?.received} dials=${row.dials} ${show.join(" ")}`);
   }
