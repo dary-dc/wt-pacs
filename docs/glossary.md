@@ -105,7 +105,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | QUIC part | in an app shell, the native code that holds the QUIC connection to the server, binds it to a network on the OS's signal, and moves or re-dials it; not built ([`native/evidence/migrating-client.md`](native/evidence/migrating-client.md) §2) |
 | local link | how a page in an app shell reaches its QUIC part on the device: a loopback WebSocket, the app's scheme, or a message channel ([`native/design.md`](native/design.md) §Open 4) |
 | web view | a browser engine an app shows as one of its views (Android `WebView`, iOS `WKWebView`), running its page in a process of its own ([`app/how-the-app-is-stacked.md`](app/how-the-app-is-stacked.md) §3) |
-| renderer | the web view's own process, where the page, its workers and its WebGL live, out of the app's reach (there, §3) |
+| web view's process | the process a web view's engine runs its page in (WebKit's *web content process*), where the page, its workers and its WebGL live, out of the app's reach (there, §3) |
 | toolkit | what an app's screens are built with: a language, its controls and what draws them (Swift, Kotlin, Compose, Flutter, React Native, MAUI) (there, §2) |
 | binding | code that turns a call in one language into a call in another inside one process (JNI, `dart:ffi`, JSI, P/Invoke, UniFFI over a C interface) (there, §5) |
 | frames through the page | a frame's bytes crossing from an app's native part into its page by a local link (routes K-a to K-d of [`app/evidence/routes-compared.md`](app/evidence/routes-compared.md)) ([`app/evidence/routes-without-a-link.md`](app/evidence/routes-without-a-link.md) §7) |
