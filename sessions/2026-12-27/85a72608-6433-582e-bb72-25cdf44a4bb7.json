@@ -1,0 +1,28 @@
+{
+ "input": 69,
+ "read": 2592314,
+ "w5m": 0,
+ "w1h": 68326,
+ "out": 17810,
+ "requests": 35,
+ "side_requests": 0,
+ "start_load": 44240,
+ "peak_context": 97737,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.4215,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-27T18:56:05.697Z",
+ "through": "2026-12-27T19:00:15.730Z",
+ "session_id": "85a72608-6433-582e-bb72-25cdf44a4bb7",
+ "line": "usage: 35 requests (0 subagent), read 2592k, write 0 5m + 68k 1h, input 69, output 18k, start load 44k, peak context 98k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.42 at list price, claude-opus-5-5, through 2026-12-27 19:00 UTC",
+ "branch": "claude/route-a-downsides",
+ "remote_session": "cse_01BSzJn1kWX68K9TUe8uLmZY",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
