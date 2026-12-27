@@ -58,7 +58,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: xcode-27, ios: 27, arms: 'buffer scheme ws' }
+          - { runner: xcode-27, ios: 27, arms: 'buffer buffer-slots scheme ws' }
           - { runner: macos-26, ios: 26, arms: auto }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 170

@@ -1,6 +1,6 @@
 // The page's side of the named buffer link, injected by the shell before the page's scripts: our worker sees the port
 // link of client/transport/ts/app-session.ts with no shared memory. docs/app/evidence/iphone-named-buffer-link.md §The link
-// SLOW_MS (the shell's prefix): each notice handled that long late, in order; the slow page.
+// The shell's prefix: SLOW_MS, each notice handled that long late, in order (the slow page); PER_SLOT, each slot's own buffer.
 {
   const SLOT_UNITS = (1 << 20) / 2;
   const send = (m) => webkit.messageHandlers.link.postMessage(m);
@@ -21,11 +21,11 @@
   /** The slot's units into a new buffer, its only copy, handed to our worker; the string is not kept past the pass. */
   function slotToWorker(port, slot, n) {
     const t0 = performance.now();
-    const s = webkit.buffers.ring.asUTF16String();
+    const s = PER_SLOT ? webkit.buffers[`ring${slot}`].asUTF16String() : webkit.buffers.ring.asUTF16String();
     const t1 = performance.now();
     const out = new ArrayBuffer(n);
     const units = new Uint16Array(out, 0, n >> 1);
-    const base = slot * SLOT_UNITS;
+    const base = PER_SLOT ? 0 : slot * SLOT_UNITS;
     for (let i = 0; i < units.length; i++) units[i] = s.charCodeAt(base + i);
     if (n & 1) new Uint8Array(out)[n - 1] = s.charCodeAt(base + (n >> 1)) & 255;
     port.postMessage(out, [out]);

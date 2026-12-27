@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # The visits of docs/app/evidence/iphone-named-buffer-link.md on one simulator runtime, rows to OUT/rows.jsonl.
 #   lab/viewer-shell/ios/named-link.sh SERIES.sbnd METADATA.json RUNTIME   macOS with Xcode; as run.sh needs;
-#   ARMS= (buffer scheme ws), ROUNDS= (3); ARMS=auto runs one check visit, the link the system offers
+#   ARMS= (buffer buffer-slots scheme ws), ROUNDS= (3); ARMS=auto runs one check visit, the link the system offers
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 SBND=$1 METADATA=$2 RUNTIME=$3
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-3}"
-ARMS="${ARMS:-buffer scheme ws}"
+ARMS="${ARMS:-buffer buffer-slots scheme ws}"
 SEED=20261227
 BUNDLE=net.wtpacs.viewershell
 : >"$OUT/rows.jsonl"

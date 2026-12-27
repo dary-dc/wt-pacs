@@ -208,22 +208,22 @@ final class Shell: NSObject, WKNavigationDelegate {
 
   func offerLink(_ asked: String, to controller: WKUserContentController) -> String {
     native["linkAsked"] = asked
-    guard asked == "buffer" || asked == "auto" else { return asked }
+    guard asked.hasPrefix("buffer") || asked == "auto" else { return asked }
     let slots = Int(launchArgument("slots") ?? "") ?? 8
     guard NamedLink.offer(to: controller, slots: slots) != nil else {
       note("no named buffer on this system")
       return asked == "auto" ? "scheme" : "none"
     }
     let source = try! String(contentsOf: Bundle.main.url(forResource: "named-link", withExtension: "js")!, encoding: .utf8)
-    let prefix = "const SLOW_MS = \(Int(launchArgument("slow-ms") ?? "") ?? 0);\n"
+    let prefix = "const SLOW_MS = \(Int(launchArgument("slow-ms") ?? "") ?? 0), PER_SLOT = \(asked == "buffer-slots");\n"
     controller.addUserScript(WKUserScript(source: prefix + source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
-    return "buffer"
+    return asked == "auto" ? "buffer" : asked
   }
 
   /// The site's transport file with the link's client and address; the relay's address kept for ws.
   static func transport(_ body: Data, _ link: String) -> Data {
     var t = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]
-    let (client, url) = ["buffer": ("app", "port:"), "scheme": ("app", "viewer://app/carrier"), "ws": ("ws", Carrier.relay)][link] ?? ("app", "none:")
+    let (client, url) = ["buffer": ("app", "port:"), "buffer-slots": ("app", "port:"), "scheme": ("app", "viewer://app/carrier"), "ws": ("ws", Carrier.relay)][link] ?? ("app", "none:")
     t["client"] = client
     t["ws_url"] = url
     return try! JSONSerialization.data(withJSONObject: t)

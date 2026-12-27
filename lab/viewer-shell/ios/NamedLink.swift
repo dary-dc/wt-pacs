@@ -37,6 +37,9 @@ final class NamedLink: NSObject, WKScriptMessageHandler, URLSessionWebSocketDele
     let add = unsafeBitCast(controller.method(for: selector), to: AddBuffer.self)
     let link = NamedLink(slots: slots)
     add(controller, selector, NSData(bytesNoCopy: link.readOnly, length: slots * slotBytes, freeWhenDone: false), "ring", .page)
+    for k in 0..<slots {
+      add(controller, selector, NSData(bytesNoCopy: link.readOnly + k * slotBytes, length: slotBytes, freeWhenDone: false), "ring\(k)" as NSString, .page)
+    }
     controller.add(link, contentWorld: .page, name: "link")
     current = link
     return link

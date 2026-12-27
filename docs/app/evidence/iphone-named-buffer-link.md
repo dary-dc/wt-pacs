@@ -61,6 +61,18 @@ span, and that the scheme arm built its frame inside the timed loop. This page b
 * **Counted run.** The first run of this workflow at a commit after this page whose visits all answer; earlier runs
   are setup and are listed with what each stopped at. Misses are reported.
 
+### Amendment, 2026-12-27, before the counted run
+
+Two setup runs (rows: [`runs/`](iphone-named-buffer-link/runs/)). **52164673714** at `536f965cd`: the workflow built only
+the product's transports, so `app-session.js` was missing and every arm but ws failed at the downloader's import
+(ws exact 56 of 56 on iOS 27.2); fixed. **52167115713** at `2c704ca95`, one round: every visit answered. The buffer was
+exact 56 of 56, but the bridge's `asUTF16String()` of the whole 8 MiB ring cost 1474 ms over 1069 notices (1.4 ms
+each), against 120 ms for the passes themselves; with 4 slots, 0.21 ms each. So the string's cost grows with the
+buffer, not the slot (*measured*, one visit each; the cause not read in source). Lest the buffer lose to that form, the
+counted run adds the arm **buffer-slots**: the same mapping, each slot also added as its own buffer `ring<k>`, the
+page reading only the slot's (still one memory shared once). Arms: buffer, buffer-slots, scheme, ws, interleaved as
+above. Q4 is read for both buffer arms.
+
 ## Fixtures and limits
 
 Simulators on shared runners: behaviour, and ratios between arms of one job. The carrier is Swift, not our Rust; its
