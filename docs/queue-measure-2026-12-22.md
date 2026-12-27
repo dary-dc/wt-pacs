@@ -296,6 +296,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-APP-SHARED-MEMORY-FIX-REVIEW (appended by ROUTE-A-APP-SHARED-MEMORY-REVIEW, 12-27) | 12-27 21:30 | ROUTE-A-APP-SHARED-MEMORY-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | PAGE-REDIALS-ON-A-FULL-MEMORY (appended by ROUTE-A-APP-SHARED-MEMORY-FIX, 12-27: the review's M1) | 12-27 22:30 | ROUTE-A-APP-SHARED-MEMORY-FIX done | whether the product's page re-dials a live link it is itself not reading, by a lab visit; if it does, the fix and its mutant; on `claude/page-redials-on-a-full-memory`; a draft PR | 12-29 20:00 |
 | PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW | 12-27 22:30 | PAGE-REDIALS-ON-A-FULL-MEMORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 12-28: B1, M1, M2) | 12-28 00:10 | PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW done | the app tells `full` only when the page holds the place it waits for, the hold ends only on a give-back, each tested and mutated; the slow 5000 visit rerun; on `claude/page-redials-on-a-full-memory`, PR 1082 | 12-30 20:00 |
+| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 12-28) | 12-28 00:10 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:45 |
 | ROUTE-A-PHONE-KIT-2 (the app-routes session, 12-27: a phone run able to tell the links apart in the whole app) | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the protocol and a phone kit, on `claude/route-a-phone-kit-2`; a draft PR into `claude/app-docs-gather`; no phone run | 12-29 20:00 |
 | ROUTE-A-PHONE-KIT-2-REVIEW | 12-27 17:30 | ROUTE-A-PHONE-KIT-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-DOWNSIDES (the app-routes session, 12-27: what route A costs or risks, from the platforms' own pages) | 12-27 17:30 | — | `docs/app/evidence/route-a-downsides.md` on `claude/route-a-downsides`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
@@ -13900,6 +13902,28 @@ Blind, §Reviews: `probe-session` rerun with and without the guard, the rubbish 
 ### PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW
 
 Blind, §Reviews: the give-back path read again, the visit's re-dials counted from its rows, the fix's mutant rerun, or the reason checked against the code.
+
+### PAGE-REDIALS-ON-A-FULL-MEMORY-FIX (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 2026-12-28)
+
+*Plan.* From `docs/queue/PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW/findings.md` B1, M1, M2. Decided: the page's hold means the
+page holds the place the writer waits for, and it ends when the page gives one back. Simplest first, on
+`claude/page-redials-on-a-full-memory` (PR 1082): (1) `lib.rs` `take` tells `full` only when the oldest held place is
+told whole (the page's), not when the memory is full of the app's own unfinished places (B1); (2) `frame-session.ts`
+`landing` no longer ends the hold (M1): the carrier tells `full` again after each give-back that does not free enough,
+since `give_back` wakes every waiter; (3) every give-back ends the hold, `portLink`'s own `giveBack` for an unwanted
+frame included (M2); the same rule in `client/contract/fake-app.ts`'s `Places`/`bridge`. Ruled out if (1) needs state
+the carrier lacks: then say what and stop. Checked by: a carrier test (memory full of unfinished places: no `full`)
+and contract clauses (a session whose app's memory is full of its own places goes quiet; a give-back ends the hold; a
+second envelope's landing keeps it), each failing on `36319b366` and mutated; `slow` 5000 beside `fill` rerun on the
+row's workflow as written (dials, bytes sent for each byte needed), results added to
+`redial-while-the-page-holds-the-memory.md` as a dated section, the open re-dial and the 1-dial visit's 1.11 read
+from it or left open. What it gives a reader: no hang on a path that dies while the memory is full, and no re-dial
+left on a slow decode (*derived*).
+
+### PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW
+
+Blind, §Reviews: B1, M1, M2 closed, each new test failing on `36319b366`, the mutants redone, the rerun's dials and
+bytes recounted from its rows, nothing else changed.
 
 ### ROUTE-A-PHONE-KIT-2 (the app-routes session, 2026-12-27)
 
