@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 04:45 UTC
-heartbeat: 2026-12-27 04:50 UTC
+heartbeat: 2026-12-27 04:55 UTC
 by: 5in5x79J
-outputs: (none yet)
+outputs: review of claude/window-redial-owed eae7c188ff, PR 1058; findings ledger ab3b32ff8a
 
 ## Plan
 
@@ -23,3 +23,17 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-27 04:45 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. Ready to merge: `claude/window-redial-owed`, `eae7c188ff` (PR 1058; it carries PR 1042's `6f9a2ee8ea`).
+Reruns (*measured*, one cloud container, loopback, `series(4)`, idle timeout 300 ms, decoders built in scratch): `view::` 12/12 x3 on the fix;
+the new twin test fails 3/3 on the parent ("a frame delivered came again"); the no-`retain` mutant fails both redial tests 2/2.
+`Done.refetch`: still owed and asked again on the next session, by a scratch test (fix 3/3; the refetch-dropped mutant fails 2/2).
+Count recomputed from its rows: 7.00x before, 1.00x after, order as pre-registered, protocol commit before the rows' commit.
+Diff read: `sessions`' bookkeeping moved unchanged into `view::owed`; `download`, `Asking`, the window, the views untouched; nothing
+outside the brief; the design line true of both functions. Gate `--quick --parts lab,native` green; product part and CI not run.
+Minors: m1 the refetch mutant survives the committed suite (same gap in `sessions`), a test that kills it is in the findings folder;
+m2 the protocol's "04:40" stamp is later than its 04:33 commit; m3 the twin test's middle line passes on the parent by order.
+No fix row: m1 to m3 cost the reader, server and network nothing; they are for the row that gathers minors.
+Line doc not updated: this row owns no branch. Findings: `docs/queue/WINDOW-REDIAL-ASKS-OWED-REVIEW/findings.md`.
+For the owner: the desktop window's fix does what it says. An idle window no longer asks again for images it already has,
+and an image re-asked after a bad cache read is still fetched. One check of that second case is not yet a committed test.
