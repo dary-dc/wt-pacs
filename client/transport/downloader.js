@@ -26,7 +26,7 @@ let session = null;
  * docs/adr/client-window-depth.md
  */
 let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, askDepth: 4 };
-/** ms, and the tries of an idle re-dial. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
+/** ms, and the tries of a refused series' first dial and of an idle re-dial. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
 // A decode deadline firing `frozenMs` late found this thread stopped (a hidden page): docs/reviews/hidden-page-decode.md
 const deadlines = { stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
 /** A frame lost with its decoder this many times fails by name. docs/ARCHITECTURE.md §The downloader */
@@ -1027,14 +1027,18 @@ async function connect() {
   }
 }
 
-/** A first dial is tried as a re-dial is, until it opens: Chromium fails a full server's refusal as it fails a dark path. docs/ARCHITECTURE.md §A dial that never settles */
+/**
+ * A first dial is tried as a re-dial is, until it opens: Chromium fails a full server's refusal as it fails a dark path.
+ * A series the server refused (WIRE.md §Refusing a series) is its answer, tried `tries` times. docs/ARCHITECTURE.md §A dial that never settles
+ */
 async function firstDial() {
-  for (;;) {
+  for (let n = 1; ; n++) {
     const dialledAt = performance.now();
     try {
       return await connect();
     } catch (e) {
-      if (!cfg.survival || closed) throw e;
+      const answered = /^session closed/.test(e?.message);
+      if (!cfg.survival || closed || (answered && n >= deadlines.tries)) throw e;
       toConsumer({ kind: "unopened", reason: String(e?.message ?? e) });
       await sleepUnlessNetwork(deadlines.redialMs - (performance.now() - dialledAt));
       if (closed) throw e;

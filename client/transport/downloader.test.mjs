@@ -2866,12 +2866,13 @@ async function aRefusalIsNoFailedDial() {
 }
 await aRefusalIsNoFailedDial();
 
-/** Both carriers failing is a server down: the WebTransport error stands and nothing is remembered. Mutant: the remember call moved ahead of the WebSocket's dial. */
+/** Both carriers failing is a server down: the WebTransport error stands, heard as `unopened`, nothing is remembered, and the page dials both until one opens. Mutants: the remember call moved ahead of the WebSocket's dial; the first dial bounded by `tries`. */
 async function bothDownRemembersNothing() {
   idb.clear();
-  const w = await carriersWorld("both-down", unreached, () => Promise.reject(new Error("the WebSocket dial failed (code 1006)")));
-  const f = posted.find((m) => m.kind === "failed");
-  check(w.dials.slice(0, 2).join() === "quic,tcp" && /handshake timed out/.test(f?.reason) && idb.size === 0, `both down: ${w.dials}, "${f?.reason}", ${idb.size} remembered`);
+  const w = await carriersWorld("both-down", unreached, (n) => (n <= 4 ? Promise.reject(new Error("the WebSocket dial failed (code 1006)")) : true));
+  const u = posted.find((m) => m.kind === "unopened");
+  check(w.dials.slice(0, 2).join() === "quic,tcp" && /handshake timed out/.test(u?.reason) && idb.size === 0, `both down: ${w.dials}, "${u?.reason}", ${idb.size} remembered`);
+  check(!posted.some((m) => m.kind === "failed") && posted.some((m) => m.kind === "frame") && w.dials.filter((d) => d === "tcp").length === 5, `dialled until the server is back: ${w.dials}`);
 }
 await bothDownRemembersNothing();
 
