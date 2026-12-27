@@ -88,10 +88,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
-* **The list in the product**, off, fixed 12-27 (§PRs, [`WIRE.md`](../WIRE.md) §The list). Rerun on the fixed rank under
-  `cubic-restart`, sets 1–4 whole: by link only, off on every link (TURN-CLOCK 1.3–1.6 s against 4 ms; c725 slower,
-  bytes twice); the bound fails step 1 by 0.5 ms at TURN-CLOCK ([evidence](../design/evidence/list-under-cubic.md) §5, #1041).
-  Owed: the rerun's review; adopting either, the owner's.
+* **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list). On the fixed rank, `cubic-restart`: off on
+  every link (TURN-CLOCK 1.3–1.6 s, today 4 ms); the bound fails step 1 by 0.5 ms
+  ([evidence](../design/evidence/list-under-cubic.md) §5, #1041). Owed: its review; adopting, the owner's.
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 
