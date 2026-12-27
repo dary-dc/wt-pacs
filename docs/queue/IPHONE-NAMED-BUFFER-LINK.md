@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 19:50 UTC
-heartbeat: 2026-12-27 21:58 UTC
+heartbeat: 2026-12-27 22:02 UTC
 by: Pah8PrjW
-outputs: claude/iphone-named-buffer-link 2e610df49
+outputs: claude/iphone-named-buffer-link 107474ddc, PR 1080
 
 ## Plan
 
@@ -23,6 +23,7 @@ Protocol page `docs/app/evidence/iphone-named-buffer-link.md` pushed before the 
 
 ## Resume
 
+2026-12-27 22:02 UTC: 22:05 UTC: results at 107474ddc, PR 1080 draft, fix row FIGURES appended (75c552708); next: ledger.py done
 2026-12-27 21:58 UTC: 23:35 UTC: counted run 52171714477 still in its visits; next: read with named_link_table.py, commit rows, results, docs, PR
 2026-12-27 21:28 UTC: 22:55 UTC: counted run 52171714477 at 2e610df49 going; next: read with named_link_table.py, commit rows, results, docs, PR
 2026-12-27 21:08 UTC: 22:35 UTC: setup 52167115713: every arm answered, buffer exact 56/56 but its whole-ring string costs 1.4 ms a notice; amended (buffer-slots arm) at 2e610df49; counted run going; next: wait (HOST n/a, gh api runs), read with lab/viewer-shell/ios/named_link_table.py, results
