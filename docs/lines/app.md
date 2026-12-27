@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the app page rewritten by route on `claude/app-page-by-theory`, from `claude/app-studies-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-26 (every feature by the documents, on `claude/app-features-by-theory`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -73,7 +73,7 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
-  (no client authenticated; which address the server saw); its fix's review owed.
+ ; its fix's review owed.
 * **Every way to share or pass a frame, against the page's own transports** (2026-12-25):
   [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
   WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
@@ -93,16 +93,17 @@ their minors. Its review's fixes (12-26): the summary's computer clause, the car
   [`engine-without-web-view.md`](../app/evidence/engine-without-web-view.md), [`routes-by-channel.md`](../app/evidence/routes-by-channel.md);
   read, theory, provisional; PRs 864 to 868. Owed: the planner on one engine.
 * **Every channel on computers** (2026-12-25): [`../app/evidence/channels-desktop.md`](../app/evidence/channels-desktop.md),
-  read; PR 875, its fix reviewed, no blocker.
+  read; PR 875, reviewed, no blocker.
 * **A view our GPU painter draws in a Valdi screen, and in a Skip one** (2026-12-25): [`routes-wide-search.md`](../app/evidence/routes-wide-search.md) §7;
-  PR 878, its fix reviewed, no blocker. Owed: Valdi's trial of behaviour (queued).
+  PR 878, reviewed, no blocker. Owed: Valdi's trial of behaviour (queued).
 * **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md);
-  read, nothing opened; PR 881, its fix reviewed, no blocker; its borrowed way closed by the owner's rule (12-25).
+  read; PR 881, reviewed; closed by the owner's rule (12-25).
 * **Can the app be Rust completely** (2026-12-25): [`../app/evidence/rust-only-how-far.md`](../app/evidence/rust-only-how-far.md);
-  read; PR 889, its fix reviewed, no blocker.
+  read; PR 889, reviewed, no blocker.
 * **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md);
   read; PR 888, fixed at `ddbddd48a`, its fix's review owed.
-* **The app routes' order** (2026-12-25): the page's earlier form, PR 944, gathered; replaced by the page by route.
+* **Every feature against every way to build the app, by the documents** (2026-12-26): [`../app/evidence/features-by-theory.md`](../app/evidence/features-by-theory.md);
+  read, official sources only; `claude/app-features-by-theory`, a draft PR; `features-native-routes.md` corrected in place. Review next.
 
 ## Owed
 
