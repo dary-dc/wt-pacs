@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 01:09 UTC
-heartbeat: 2026-12-27 01:09 UTC
+heartbeat: 2026-12-27 01:11 UTC
 by: M2gDkUPu
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows; findings in docs/queue/VIEW-D
 
 ## Resume
 
+2026-12-27 01:11 UTC: 01:25 UTC: counts recomputed from rows (own script), hidden.json reproduces bit-identical, two mutants move dialsHidden; no blocker so far; minors m1-m3. Next: merge preview onto claude/under-page-whole-together, comment budget + line-doc size, findings.md, ledger done.
 2026-12-27 01:09 UTC: claimed. Next: the brief.
 
 ## Result
