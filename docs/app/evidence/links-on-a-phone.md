@@ -164,3 +164,36 @@ ADDR=… SITTING=debug ROUNDS=3 OUT=phone-debug lab/page-whole/phone/run.sh demo
 ```
 
 `phone/table.txt` is the table; `phone/rows.jsonl` a row a visit. The run's rows are committed whole.
+
+## The dry run on an emulator (2026-12-27)
+
+*Behaviour and order only; no time, processor second or MiB here is a phone's.* Fixtures: one API 36 x86_64 emulator
+(`sdk_gphone64_x86_64`, 4 GiB, software GL), WebView 162.0.8232.0 from a Chromium snapshot, its own browser
+(`org.chromium.chrome` 162, in place of Chrome Beta, which an emulator does not carry), one series `dbts_a1`, the server on
+the runner, one round, `BYTES` 256 MiB, rows in [`links-on-a-phone/`](links-on-a-phone/).
+
+* **Run 52177998678** (`246b55e1f`): the kit built (release not debuggable and profileable, debug debuggable, both
+  ABIs); every visit ran. Its defects, each fixed before the next run: the app's results outlived a visit (no `pm clear`
+  any more), so every app cost visit read the first one's; exactness read as a number where the client counts by codec;
+  the two builds' keys refused the debug sitting's install; the capture empty; the web view's canvas 1079 × 1575 against
+  the browser's 1079 × 1916 at the same viewport (the page's safe-area insets under the system bars); the sampler's own
+  children 9.6 s a 60 s visit at 0.25 s.
+* **Run 52182774965** (`cfd424fa0`): 24 visits, warm and counted, every one exact. Each app arm's own evidence names its
+  link (`journal` the ring written, `port` arrays posted and no ring, `ws` and `wt` as asked); `wt` was refused by the
+  proof because the relay's log is appended across visits and the `ws` visit's sessions were in it (fixed: every app
+  file removed before a visit); the capture empty again (tshark as root cannot write into the work tree: fixed, its own
+  folder). Read with the app's side alone (`table-app-side-proof.txt`), the table is whole: 10 of 12 visits.
+  * **The sensitivity arm is seen**: `burn − journal` in the idle part 3.21 s against its thread's 3.03; in the start
+    0.55 against 0.45; the fill's peak RSS 63.4 MiB against 64. In the cine 0.53 against 1.11: the cine saturates this
+    emulator's processors (the app's `RenderThread` 6.2 s of 10), so a known cost is not seen whole there; on the
+    emulator a cine difference under about 0.6 s is not resolved.
+  * **The canvas is the browser's**: 1079 × 1914 in the web view, 1079 × 1916 in the browser.
+  * **Painting**: cine asked 100 frames in each arm; the web view painted 100 (1 to 3 late), the browser 88 (51 late).
+    The frame timeline saw the web view's frames (65–71 in the cine, every one late on this emulator) and none of the
+    browser's page, whose frames are drawn by its GPU process: hence `presents.sh` (fixed in run 3, the newer layer
+    list's names).
+  * **The sampler**: 4.2–6.6 s of its children's processor a visit at 0.5 s and the process list every fourth tick.
+    It is the same in every arm, outside every arm's figures, and given in each row (`sampler_s`).
+* **Release beside debug** (`SITTING=debug`, same run): 4 of 4 exact and proved; the debug build's start 4.39 s against
+  the release's 3.45 (+0.94, one round), its fill's peak RSS +36 MiB; the earlier run's debug build was 0.8–1.0 s by
+  its first sample. One round on an emulator: *a direction, not a figure*.
