@@ -125,7 +125,8 @@ bytes are measured in the dry run below; *theory:* a visit moves `dbts_a1`'s 68 
 Compatibility" over Compose's trial, whose arm64 libraries are not aligned to 16 KB pages (`libcompose_app_core.so`, `libdecode.so`,
 `libandroidx.graphics.path.so`, `libjnidispatch.so`; it names none of the page's APK). The dialog is the system's, so it outlives `force-stop`: in
 the uncounted first pass on the S23 it lay over arm (a)'s visit, the one after Compose's. In the seeded orders (a) follows (d) in four rounds of
-seven, (b) in one, (c) in none, so it would have fallen unevenly. `run.sh` now looks for that window before each visit, presses Back only while it is
+seven, (b) in one, (c) in two, each the first visit of the next round (*corrected* 2026-12-27, after the run; *was* "(c) in none"), so it would have
+fallen unevenly. `run.sh` now looks for that window before each visit, presses Back only while it is
 there, and writes `dialog.txt`. Over Compose's own visits it stays, as its build makes it; its cost there is not measured.
 
 ## Fixtures and limits
