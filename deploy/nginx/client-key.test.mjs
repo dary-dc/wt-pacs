@@ -19,7 +19,7 @@ fs.chmodSync(T, 0o755); // nginx started as root reads as nobody
 const SITE = path.join(T, "srv");
 const MONTH_AGO = new Date(Date.now() - 30 * 86400e3);
 
-const MARKED = { page: "client/viewer/index.html", module: "client/viewer/screen.js", worker: "client/transport/downloader.js" };
+const MARKED = { page: "client/viewer/index.html", module: "client/viewer/screen.js", worker: "client/transport/downloader.js", late: "client/viewer/strip.js" };
 const mark = (file, build) => {
   const f = path.join(SITE, MARKED[file]);
   const ran = `/ran?build=${build}&at=${file}`;
@@ -27,15 +27,15 @@ const mark = (file, build) => {
   else fs.appendFileSync(f, `\nfetch(${JSON.stringify(ran)}).catch(() => {});\n`);
 };
 
-/** A deploy: build `n`'s files in place of the last, each stamped with its build's time as the image's are, the key written, nginx reloaded. */
+/** A deploy: build `n`'s files in place of the last, each stamped with its build's time as the image's are, keyed at build, kept at start, nginx reloaded. */
 function deploy(n, built) {
-  fs.rmSync(SITE, { recursive: true, force: true });
+  fs.rmSync(path.join(SITE, "client"), { recursive: true, force: true });
   execFileSync(path.join(ROOT, "deploy/web-files.sh"), [SITE]);
   fs.cpSync(path.join(ROOT, "client/transport/ts/dist"), path.join(SITE, "client/transport/ts/dist"), { recursive: true });
   for (const file of Object.keys(MARKED)) mark(file, n);
-  if (!UNKEYED) execFileSync(path.join(ROOT, "deploy/nginx/client-key.sh"), [SITE, path.join(T, "client-key.conf")]);
-  else fs.writeFileSync(path.join(T, "client-key.conf"), "");
-  for (const f of fs.readdirSync(SITE, { recursive: true })) fs.utimesSync(path.join(SITE, f), built, built);
+  if (!UNKEYED) execFileSync(path.join(ROOT, "deploy/nginx/client-key.sh"), [SITE]);
+  for (const f of fs.readdirSync(path.join(SITE, "client"), { recursive: true })) fs.utimesSync(path.join(SITE, "client", f), built, built);
+  if (!UNKEYED) execFileSync(path.join(ROOT, "deploy/nginx/keep-client.sh"), [SITE]);
   if (nginx) execFileSync(NGINX, ["-c", path.join(T, "nginx.conf"), "-s", "reload"]);
 }
 
@@ -58,7 +58,6 @@ fs.writeFileSync(path.join(T, "server.conf"), fs.readFileSync(path.join(ROOT, "d
   .replace(/\$\{SERIES\}/g, "us_cine_smoke").replace(/\$\{TLS_LISTEN\}|\$\{WEBSOCKET\}/g, "")
   .replace(/\$\{WT_ORIGINS\}/g, "https://127.0.0.1:9").replace(/\$\{HTTP_LISTEN\}/g, `127.0.0.1:${PORT}`)
   .replaceAll("/srv/wt-pacs/wt/", `${T}/wt/`).replaceAll("/srv/wt-pacs", SITE).replace("/studies/", `${ROOT}/fixtures/us_cine_smoke/`)
-  .replace("/etc/nginx/client-key*.conf", path.join(T, "client-key.conf"))
   .replace("/etc/nginx/mime.types", NGINX_ROOT ? path.join(NGINX_ROOT, "etc/nginx/mime.types") : "/etc/nginx/mime.types"));
 fs.writeFileSync(path.join(T, "nginx.conf"), `pid ${T}/nginx.pid;\nerror_log ${T}/error.log error;\nevents {}\nhttp {\n` +
   `  access_log ${T}/access.log;\n  default_type application/octet-stream;\n` +
@@ -72,34 +71,59 @@ const ctx = await chromium.launchPersistentContext(path.join(T, "profile"), { he
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 
 const logged = () => fs.readFileSync(path.join(T, "access.log"), "utf8").split("\n").filter(Boolean).map((l) => l.split('"')[1].split(" ")[1]);
+const ranOf = () => Object.fromEntries(logged().filter((u) => u.startsWith("/ran?")).map((u) => new URLSearchParams(u.slice(5))).map((q) => [q.get("at"), Number(q.get("build"))]));
+const freshLog = () => {
+  fs.writeFileSync(path.join(T, "access.log"), "");
+  execFileSync(NGINX, ["-c", path.join(T, "nginx.conf"), "-s", "reopen"]);
+};
+const settle = async (until) => { for (let i = 0; i < 100 && !until(); i++) await page.waitForTimeout(100); };
+
 /** A visit as a returning reader makes it: away from the page, then to it, a navigation and not a reload; what it ran and asked for. */
 async function visit() {
   await page.goto("about:blank");
-  fs.writeFileSync(path.join(T, "access.log"), "");
-  execFileSync(NGINX, ["-c", path.join(T, "nginx.conf"), "-s", "reopen"]);
+  freshLog();
   await page.goto(`http://127.0.0.1:${PORT}/`);
-  const ran = {};
-  for (let i = 0; i < 100 && Object.keys(ran).length < 3; i++) {
-    await page.waitForTimeout(100);
-    for (const u of logged()) if (u.startsWith("/ran?")) { const q = new URLSearchParams(u.slice(5)); ran[q.get("at")] = Number(q.get("build")); }
-  }
-  return { ran, code: logged().filter((u) => u.startsWith("/client/")) };
+  await settle(() => Object.keys(ranOf()).length >= 3);
+  return { ran: ranOf(), code: logged().filter((u) => u.startsWith("/client/")) };
+}
+
+/** In the tab still open on its page, code it first loads after a deploy: a module (the strip) and a decoder (dav1d's WASM). */
+async function lateLoads() {
+  freshLog();
+  const answered = await page.evaluate(async () => {
+    const at = (p) => new URL(p, document.querySelector('script[type="module"]').src).href;
+    const strip = await import(at("./strip.js")).then(() => 200, () => 404);
+    return { strip, dav1d: (await fetch(at("../decode/wasm/built/dav1d/dav1d.wasm"))).status };
+  });
+  await settle(() => answered.strip !== 200 || ranOf().late);
+  return { ...answered, ran: ranOf().late };
 }
 
 try {
   await served(1);
   const first = await visit();
   assert.deepEqual(first.ran, { page: 1, module: 1, worker: 1 }, "the first visit runs build 1");
+  const key1 = first.code[0].split("/")[2];
   deploy(2, new Date());
   await served(2);
+  const openTab = await lateLoads();
   const second = await visit();
   const third = await visit();
-  console.log(JSON.stringify({ unkeyed: UNKEYED, first: { ...first, code: first.code.length }, second, third }));
+  deploy(3, new Date());
+  await served(3);
+  const openTabAgain = await lateLoads();
+  const gone = (await fetch(`http://127.0.0.1:${PORT}/client/${key1}/viewer/strip.js`)).status;
+  console.log(JSON.stringify({ unkeyed: UNKEYED, first: { ...first, code: first.code.length }, openTab, second, third, openTabAgain, gone }));
+  /** A tab left open over a deploy loads what it had not yet loaded from its own build: answered, and the strip ran build 1. */
+  assert.deepEqual(openTab, { strip: 200, dav1d: 200, ran: 1 }, "the tab open over the deploy loads build 1's late code");
   /** After a deploy the returning reader runs the new build alone: page, module and worker's module. */
   assert.deepEqual(second.ran, { page: 2, module: 2, worker: 2 }, "the second visit runs build 2 alone");
   /** A client unchanged since the last visit is asked for nothing: no request for code. */
   assert.deepEqual(third.code, [], "a third visit, nothing deployed, asks for no code");
-  console.log("client-key: a deploy's code runs whole on a returning browser, and an unchanged client is not asked again");
+  /** Kept are this build and the last: a tab open on build 2 over build 3's deploy still loads build 2; build 1 is gone. */
+  assert.deepEqual(openTabAgain, { strip: 200, dav1d: 200, ran: 2 }, "the tab open over the next deploy loads build 2's late code");
+  assert.equal(gone, 404, "the build before the last is not kept");
+  console.log("client-key: a deploy's code runs whole on a returning browser and in a tab left open over it; an unchanged client is not asked again");
 } finally {
   await ctx.close();
   nginx.kill();

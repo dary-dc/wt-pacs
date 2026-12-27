@@ -45,12 +45,12 @@ if [ "$LOCAL" -eq 0 ]; then
   # Its pages are compared without the build key, which they name (deploy/nginx/client-key.sh).
   in_image='cd /srv/wt-pacs && find client -type f ! -path "client/transport/ts/dist/*" ! -path "client/transport/wasm/pkg/*" ! -name "*.html" -exec sha256sum {} + &&
     for f in $(find client -name "*.html"); do sed "s#\"/client/[0-9a-f]\{16\}/#\"/client/#g" "$f" | sha256sum | sed "s#  -\$#  $f#"; done &&
-    sha256sum /etc/nginx/templates/wt-pacs.conf.template /etc/nginx/templates/websocket.conf /usr/local/bin/entrypoint.sh /usr/local/bin/client-key.sh | sed "s#  /.*/#  deploy/nginx/#"'
+    sha256sum /etc/nginx/templates/wt-pacs.conf.template /etc/nginx/templates/websocket.conf /usr/local/bin/entrypoint.sh /usr/local/bin/client-key.sh /usr/local/bin/keep-client.sh | sed "s#  /.*/#  deploy/nginx/#"'
   in_tree() {
     local t; t=$(mktemp -d)
     "$ROOT/deploy/web-files.sh" "$t" && (cd "$t" && find client -type f -exec sha256sum {} +)
     rm -rf "$t"
-    sha256sum deploy/nginx/wt-pacs.conf.template deploy/nginx/websocket.conf deploy/nginx/entrypoint.sh deploy/nginx/client-key.sh
+    sha256sum deploy/nginx/wt-pacs.conf.template deploy/nginx/websocket.conf deploy/nginx/entrypoint.sh deploy/nginx/client-key.sh deploy/nginx/keep-client.sh
   }
   image=$("$RUNTIME" run --rm --entrypoint sh "$IMAGE" -c "$in_image" 2>/dev/null | LC_ALL=C sort -k2) && [ -n "$image" ] \
     || { echo "no image $IMAGE: docker compose -f deploy/compose.yml build web" >&2; exit 2; }
@@ -94,10 +94,10 @@ if [ "$LOCAL" -eq 1 ]; then
   # The image's wasm stage builds these; here they are the tree's build.
   install -D -m 0644 -t "$NG/root/client/transport/wasm/pkg" "$ROOT"/client/transport/wasm/pkg/transport_wasm{.js,_bg.wasm} \
     || { kill $PY; exit 2; }
-  "$ROOT/deploy/nginx/client-key.sh" "$NG/root" "$NG/client-key.conf"
+  "$ROOT/deploy/nginx/client-key.sh" "$NG/root" && "$ROOT/deploy/nginx/keep-client.sh" "$NG/root"
   ln -s "$WT" "$NG/root/wt"
   sed -e 's#\${SERIES}#'"$SERIES-oq"'#g' -e 's#\${TLS_LISTEN}##' -e 's#\${VISIT_REPORT}##' -e 's#\${WEBSOCKET}##' \
-    -e 's#\${WT_ORIGINS}#https://127.0.0.1:4433 wss://127.0.0.1:4433#' -e "s#/srv/wt-pacs#$NG/root#g" -e "s#/studies/#$SEVERAL/#g" -e "s#/etc/nginx/client-key\*.conf#$NG/client-key.conf#" \
+    -e 's#\${WT_ORIGINS}#https://127.0.0.1:4433 wss://127.0.0.1:4433#' -e "s#/srv/wt-pacs#$NG/root#g" -e "s#/studies/#$SEVERAL/#g" \
     -e 's#\${HTTP_LISTEN}#127.0.0.1:'"$NG_PORT"'#' "$ROOT/deploy/nginx/wt-pacs.conf.template" > "$NG/server.conf"
   printf 'pid %s/nginx.pid;\nerror_log %s/error.log error;\nevents {}\nhttp {\n  access_log off;\n  default_type application/octet-stream;\n' "$NG" "$NG" > "$NG/nginx.conf"
   for d in client_body proxy fastcgi uwsgi scgi; do printf '  %s_temp_path %s/tmp;\n' "$d" "$NG"; done >> "$NG/nginx.conf"

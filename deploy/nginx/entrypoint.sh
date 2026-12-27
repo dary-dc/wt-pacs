@@ -36,6 +36,8 @@ HINTS=$(hint "$WT_URL" WT_URL)
 PAGE=/srv/wt-pacs/client/viewer/index.html
 # A restarted container renders its page again, so the previous hints go first.
 HINTS="$HINTS" awk '!/^<link rel="dns-prefetch"/ { print } /<\/title>/ { print ENVIRON["HINTS"] }' "$PAGE" > "$PAGE.new" && mv "$PAGE.new" "$PAGE"
+# The image's code under its build key, and the last build's for a tab still open on it: deploy/README.md §The client under its key.
+[ ! -f /srv/wt-pacs/client.key ] || keep-client.sh /srv/wt-pacs
 export SERIES HTTP_LISTEN TLS_LISTEN WT_ORIGINS WEBSOCKET
 envsubst '${SERIES} ${HTTP_LISTEN} ${TLS_LISTEN} ${WT_ORIGINS} ${WEBSOCKET}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
 exec nginx -g 'daemon off;'

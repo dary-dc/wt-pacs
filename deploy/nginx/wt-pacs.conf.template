@@ -56,8 +56,11 @@ server {
         rewrite ^ /client/viewer/index.html last;
     }
     location /client/ { try_files $uri =404; }
-    # The image's code under its build key, which its pages name (client-key.sh); a host without that file has none.
-    include /etc/nginx/client-key*.conf;
+    # A build's code under its key, kept for good by the browser; this build's and the last (keep-client.sh), else 404.
+    location ~ "^/client/([0-9a-f]{16})/(.*)$" {
+        alias /srv/wt-pacs/kept/$1/$2;
+        expires max;
+    }
     # A dev image's lab modules (deploy/web-files.sh); a prod image has none, so 404.
     location /lab/ { try_files $uri =404; }
     location = /series/metadata {
