@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 00:46 UTC
-heartbeat: 2026-12-27 00:46 UTC
+heartbeat: 2026-12-27 00:47 UTC
 by: Yi7zSsY4
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-27 00:47 UTC: diff read d9cc37c2d..886b3b60c: tests and one doc comment only; next: cargo test --release --lib the admission tests, then mutants M3 M7 M8 (and M1-M6) by my own script in docs/queue/ADMISSION-CROWDED-BY-SESSIONS-FIX-REVIEW/
 2026-12-27 00:46 UTC: claimed. Next: the brief.
 
 ## Result
