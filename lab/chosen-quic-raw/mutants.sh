@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # The verdict of OUT into OUT/verdict.jsonl, then the verdict's own checks on copies of OUT, each into OUT/mutants.txt:
-# one frame's digest altered in the first fill, then its session's leaf hash altered. Each must make the verdict fail.
+# one frame's digest altered in the first fill (NetworkConnection's where there is one), then its session's leaf hash
+# altered. Each must turn that visit's own line from ok to not ok.
 #   lab/chosen-quic-raw/mutants.sh SERIES.sbnd OUT
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SBND=$1 OUT=$2
 python3 "$HERE/verdict.py" "$SBND" "$OUT" | tee "$OUT/verdict.jsonl"
-visit=$(ls "$OUT" | grep -m1 -- '-fill$') || { echo "no fill visit: no mutant" | tee "$OUT/mutants.txt"; exit 0; }
+visit=$(ls "$OUT" | grep -m1 -- '-connection-fill$' || ls "$OUT" | grep -m1 -- '-fill$') || { echo "no fill visit: no mutant" | tee "$OUT/mutants.txt"; exit 0; }
+arm=${visit#*-}
+ok() { grep "\"visit\": \"$visit\"" "$1" | grep -o '"ok": [a-z]*'; }
 : >"$OUT/mutants.txt"
 for mutant in frame leaf; do
   rm -rf /tmp/mutant && cp -R "$OUT" /tmp/mutant
-  python3 - "/tmp/mutant/$visit/fill.json" "$mutant" <<'PY'
+  python3 - "/tmp/mutant/$visit/$arm.json" "$mutant" <<'PY'
 import json, sys
 path, mutant = sys.argv[1:]
 record = json.load(open(path))
@@ -22,5 +25,5 @@ else:
 json.dump(record, open(path, "w"))
 PY
   python3 "$HERE/verdict.py" "$SBND" /tmp/mutant >/tmp/mutant.jsonl && code=0 || code=$?
-  echo "$mutant altered in $visit: verdict exit $code; $(grep "\"$visit\"" /tmp/mutant.jsonl | head -c 300)" | tee -a "$OUT/mutants.txt"
+  echo "$mutant altered in $visit: before $(ok "$OUT/verdict.jsonl"), after $(ok /tmp/mutant.jsonl); verdict exit $code" | tee -a "$OUT/mutants.txt"
 done

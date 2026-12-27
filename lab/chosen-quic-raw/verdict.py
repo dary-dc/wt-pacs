@@ -28,7 +28,7 @@ def frames(record, served):
 def judge(arm, record, served, pins):
     sessions = record["sessions"]
     opened = [s for s in sessions if s["opened"]]
-    if arm in ("wrong-cert", "product-cert"):
+    if arm.removeprefix("connection-") in ("wrong-cert", "product-cert"):
         return bool(sessions) and not opened, {"refused": bool(sessions) and not opened}
     # The leaf each opened session saw is the one its server holds: the pin the app checked is the server's own.
     leaf_ok = bool(opened) and all(s.get("peer_cert_sha256") == pins.get(s.get("port"), pins.get(None)) for s in opened)

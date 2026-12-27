@@ -4,9 +4,9 @@ import CryptoKit
 import Foundation
 import Network
 
-private let queue = DispatchQueue(label: "visit")
-private let dialSeconds = 30.0
-private let frameSeconds = 60.0
+let queue = DispatchQueue(label: "visit")
+let dialSeconds = 30.0
+let frameSeconds = 60.0
 
 struct Server: Decodable {
     let port: UInt16
@@ -56,6 +56,8 @@ final class Visit {
     var peerCert = ""
     let done = DispatchSemaphore(value: 0)
     var wanted = 0
+    var inboundIds: [UInt64] = []
+    var state = "setup"
 
     init(_ arm: String) { report = Report(arm: arm) }
 
@@ -89,13 +91,18 @@ func quic(pin: String, _ visit: Visit) -> NWParameters {
     options.initialMaxStreamDataBidirectionalLocal = 1 << 20
     options.initialMaxStreamsUnidirectional = 1000
     sec_protocol_options_set_verify_block(options.securityProtocolOptions, { _, trust, complete in
-        let chain = SecTrustCopyCertificateChain(sec_trust_copy_ref(trust).takeRetainedValue()) as? [SecCertificate] ?? []
-        let leaf = chain.first.map { hex(SHA256.hash(data: SecCertificateCopyData($0) as Data)) } ?? ""
-        visit.peerCert = leaf
-        visit.checks.append(leaf)
-        complete(leaf == pin)
+        complete(acceptsLeaf(trust, pin: pin, visit))
     }, queue)
     return NWParameters(quic: options)
+}
+
+/// Called on `queue` only.
+func acceptsLeaf(_ trust: sec_trust_t, pin: String, _ visit: Visit) -> Bool {
+    let chain = SecTrustCopyCertificateChain(sec_trust_copy_ref(trust).takeRetainedValue()) as? [SecCertificate] ?? []
+    let leaf = chain.first.map { hex(SHA256.hash(data: SecCertificateCopyData($0) as Data)) } ?? ""
+    visit.peerCert = leaf
+    visit.checks.append(leaf)
+    return leaf == pin
 }
 
 /// Reads one server stream to its end, then hands it to `visit`.
