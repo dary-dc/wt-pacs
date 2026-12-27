@@ -127,13 +127,22 @@ may reclaim any socket, UDP included (I1, I3); WebKit holds a background web pro
   timer, the app on UIKit's, so for up to the 20 s one side may write while the other sleeps (*derived* from I1, I4).
 * **Others.** A page in the browser loses the same QUIC session, held by the browser instead. A native app loses the
   same socket and session; it has no link and no second process to bring back (*derived*).
-* **The first version.** *PK* §8's table: an endpoint per page session, the relay closing the page's WebSocket when
-  QUIC ends, the listener re-bound at the return (~12 Rust, 8 Kotlin, 9 Swift lines, *theory*). One emulator cell
-  measured (*PK* §8). **Open:** on a phone, nothing.
+* **The first version** (*corrected 2026-12-27*: it gave *PK* §8's re-bind as the first version's; that table is the
+  loopback's form, which *PK* §1 at `c523860f46` keeps as the fallback). On the iPhone the scheme leaves no socket of
+  ours to reopen at a return, only the network's own re-dial; on Android the frames cross no socket, but the page server
+  stays a loopback socket in both designs (*PK* §1, the two designs' table, *derived*). The shared memory and its journal
+  across a freeze: the bullet above, *theory*. The fallback keeps *PK* §8's table: an endpoint per page session, the
+  relay closing the page's WebSocket when QUIC ends, the listener re-bound at the return (~12 Rust, 8 Kotlin, 9 Swift
+  lines, *theory*). One emulator cell measured, of the loopback (*PK* §8). **Open:** on a phone, nothing; for the
+  scheme, the port and the journal, no cell away and back.
 
-## 4. Work crossing the app's UI thread and the page's main thread, on the iPhone
+## 4. Work crossing the app's main thread and the page's, link by link
 
-**Mechanism.** The app side: `WKWebView` is declared `@MainActor class WKWebView`, `WKURLSchemeHandler` `@MainActor
+*Corrected 2026-12-27:* titled "Work crossing the app's UI thread and the page's main thread, on the iPhone", it gave
+the loopback WebSocket as the first version's link; the reviewed choice is *PK* §1 at `c523860f46`, and Android's
+links are added.
+
+**Mechanism, iPhone.** The app side: `WKWebView` is declared `@MainActor class WKWebView`, `WKURLSchemeHandler` `@MainActor
 protocol`, `WKScriptMessageHandler` `@MainActor protocol` (*source*, S17's declarations); `evaluateJavaScript`'s
 "completion handler always runs on the app's main thread" (*source*, S18). `WKURLSchemeTask` is not `@MainActor`, but
 each of its calls runs `callOnMainRunLoopAndWait` (`UIProcess/API/Cocoa/WKURLSchemeTask.mm:40-48`, *read*; *FT* [w19]):
@@ -146,17 +155,57 @@ land) and the page's (where the viewer's controller runs), and a busy one delays
 WebSocket, neither of the app's, only the page's (Network.framework or our socket on our own thread, *theory*). A
 blocked app main thread is also a watchdog kill (S13).
 
-**Others.** A page in Safari: one main thread, the page's; the network is Safari's. A native app: one main thread for
-the screen, the network on its own threads; no crossing.
+**Mechanism, Android** (*measured*, *PK* §1's S23 sitting, kit run 51923069213: one S23, Android 16, WebView 159, client
+and server both on the phone over loopback, one series, two rounds; s of busy time a GiB, decode off / on). The port
+pays Chromium's send on the app's UI thread at every message; the journal pays only the port's control and a wake to a
+reader asleep (*PK* §1's table, *derived* from `AppWebMessagePort`).
 
-**How often.** Each frame through the scheme (*derived*); the delay's size **not measured**.
+| link | the app's UI thread | the renderer's main thread |
+| --- | --- | --- |
+| shared memory with its journal | 0.797 / 0.98 | 0.648 / 1.192 |
+| shared memory, a notice a write | 1.207 / 1.188 (decode on: 1 round) | 0.683 / 1.148 |
+| the message port | 1.227 / 1.549 | 0.663 / 1.192 |
+| the loopback WebSocket | 0.069 / 0.089 | 0.569 / 1.247 |
+| the page's own WebTransport (no app) | 0.104 / 0.134 | 0.544 / 1.212 |
 
-**The first version.** The loopback WebSocket (*PK* §1), which crosses no app main thread (*derived*); the scheme is the
-fallback behind `TransportSession` (*PK* §5). The loopback has its own costs, read before: ports other apps on the
-phone can dial, the relay's and on Android the page server's (*PK* §1, *Ports other apps can dial*), and on Android
-the cleartext leave for loopback (`android:usesCleartextTraffic="true"`,
-`lab/viewer-shell/android/app/src/main/AndroidManifest.xml:7`; [`shell-capacitor.md`](shell-capacitor.md)). **Open:** whether WebKit lets a page on the app's scheme open
-`ws://127.0.0.1` on a phone is **not documented** (*FT* [w21b]); the simulator trial is in §Results of the README.
+**Others.** A page in Safari or Chrome: one main thread, the page's; the network is the browser's. A native app: one
+main thread for the screen, the network on its own threads; no crossing.
+
+**How often.** Each frame through the scheme or the port; through the journal, the wakes only (*derived*). On an
+iPhone the delay's size is **not measured**; the page's main thread's cost a MiB on a simulator is below.
+
+**The first version, link by link** (*PK* §1 at `c523860f46`; *corrected 2026-12-27*: it read "The loopback WebSocket
+(*PK* §1), which crosses no app main thread (*derived*); the scheme is the fallback behind `TransportSession` (*PK*
+§5)"). Each cost below is a reason against its link, stated; none changes the choice, which *PK* §1 makes on the
+whole of its measures.
+
+* **Android, shared memory with its journal**, where the web view offers it and the page reports itself isolated: the
+  app's UI thread at 0.797 s a GiB decode off and 0.98 on, 11 to 12 times the loopback's 0.069 and 0.089; the
+  renderer's main thread decode off 0.648 against the loopback's 0.569, decode on level (1.192 against 1.247)
+  (*measured*, the S23 sitting above).
+* **Android, else the message port**: the app's UI thread at 1.227 and 1.549 s a GiB, the most of the four links, 17
+  to 18 times the loopback's (*measured*, the same). An app whose UI thread is blocked long is not answering the
+  reader; Android's rule for it is **not read** here (§Fixtures).
+* **iPhone, the app's scheme**: every frame through both main threads (above), the app's waiting in
+  `callOnMainRunLoopAndWait`; the page's main thread pays **3.00 ms a MiB** to `fetch` a frame into an `ArrayBuffer`
+  (*measured*, one iOS 27.2 simulator, run 52155015626, *IM* §Results; behaviour and ratios within that job, no
+  iPhone's time). That run's review found the scheme's app building its 1 MiB frame at every fetch, inside the timed
+  loop, so the 3.00 may be overstated (*theory*: 0.5 to 1 ms of it); a rerun with the frame built once is owed. The
+  app's main thread's share is **not measured**.
+* **iPhone on iOS 27, the named buffer** (not in the first version: its link is designed, *IM* §The named buffer as a
+  link, *theory*, not built): live, one way, read on the page's main thread only, **1.19 ms a MiB** to turn into bytes
+  against the scheme's 3.00, 0.4× (*measured*, run 52155015626, the same caveat); our worker cannot read it (*measured*,
+  `typeof self.webkit` undefined). Each frame's notice and the page's answer are script messages, which pass the app's
+  main thread, the bytes not (*derived*, S17). The page must not keep the string past its pass: a held string changes
+  under it (*measured*). WebKit's next train shares only a span whose start and end are page-aligned, and otherwise
+  hands the page a copy (*read* by that run's review at WebKit-7626.1.17.10.8, `wrapMapWithZeroedEdges`; not re-read
+  here). iOS 26 has no app side to it: the scheme there.
+* **The loopback WebSocket, the fallback on both**: no app main thread crossed (*derived* on iOS; *measured* on the S23,
+  above). Its own costs, read before: ports other apps on the phone can dial, the relay's and on Android the page
+  server's (*PK* §1, *Ports other apps can dial*), and on Android the cleartext leave for loopback
+  (`android:usesCleartextTraffic="true"`, `lab/viewer-shell/android/app/src/main/AndroidManifest.xml:7`;
+  [`shell-capacitor.md`](shell-capacitor.md)). **Open:** whether WebKit lets a page on the app's scheme open
+  `ws://127.0.0.1` on a phone is **not documented** (*FT* [w21b]); the simulator trial is in §Results of the README.
 
 ## 5. Shared memory on Android: an alpha library, an allowlist, contents untrusted
 
@@ -178,8 +227,16 @@ the cleartext leave for loopback (`android:usesCleartextTraffic="true"`,
   WebView has none; the version that first answers yes is in *LS* (WebView 159 and 162 tried).
 * **Others.** A page in the browser has neither the allowlist nor this class. A native app shares memory within its own
   process with none of these terms.
-* **The first version.** Does not use it: the loopback WebSocket (*PK* §1). The README's owner choice 3 asks whether a
-  product way may rest on an alpha. Nothing to fix now.
+* **The first version** (*corrected 2026-12-27*: it read "Does not use it: the loopback WebSocket (*PK* §1)."). It uses
+  it, with its journal, where the web view offers the feature and the page reports itself isolated, else the message
+  port (*PK* §1 at `c523860f46`, the order of fallbacks). So the three terms above are the first version's own on
+  Android, reasons against it stated, not a change of it: a product way on an alpha (the README's owner choice 3 asks
+  whether one may rest on it); an allowlist naming our page's origin only, never `"*"`; and every word read back from
+  memory the page can write treated as untrusted. In the lab's carrier the journal's slot is a counter the page can
+  write, taken modulo the slot count, and where a frame goes is kept in Rust, a place given back only if Rust holds it,
+  not read back from the ring (`lab/viewer-shell/android/carrier/src/lib.rs:64-74`, `:98-205`, *read*), so a page that writes them can stall or spoil its
+  own frames but not make our Rust write outside the mapping (*derived*). Its main threads' costs are item 4's.
+  Nothing to fix now.
 
 ## 6. The web view updating apart from the app
 
@@ -246,7 +303,9 @@ without permission from the website owner", and the site is ours (*RC* §5, R3).
   Most of the lab's Android builds pin NDK `27.1.12297006` (`.github/workflows/app-client-cost.yml:61` and others;
   `shell-capacitor.yml` and `flutter-app.yml` pin r28) and no file in `lab/`, `client/` or `.github/` sets
   `max-page-size` (*read*, grep). Whether rustc's Android target aligns to 16 KB without the flag is **not read**;
-  `readelf -lW` on the built `.so` decides it. Play's target level moves yearly too: "Starting August 31, 2026: New apps
+  `readelf -lW` on the built `.so` decides it. On the S23 an Android dialog lay over the app in every visit of the
+  links' sitting, which *PK* §1 puts to the carrier's library not being aligned to 16 KB pages (its cause not read
+  here). Play's target level moves yearly too: "Starting August 31, 2026: New apps
   and app updates must target Android 16 (API level 36) or higher to be submitted to Google Play" (*source*, S26).
 * **Old apps against a new server** (*derived*): a reader keeps the app version they installed; no source read forces an
   update. The server then answers the oldest app still in use, where today it answers one page it serves itself.
@@ -270,14 +329,17 @@ without permission from the website owner", and the site is ours (*RC* §5, R3).
 
 ## The table
 
+*Corrected 2026-12-27:* its rows 3, 4, 4′ and 5 gave the loopback WebSocket as the first version's link (row 4
+read "the loopback, no app main thread", row 5 "not used"); the first version is *PK* §1's at `c523860f46`.
+
 | item | the browser's page has it | a native app has it | our answer (first version) | untested |
 | --- | --- | --- | --- | --- |
 | 1 page's process ended | yes, the browser reloads | no | reload (iOS) or a new web view (Android), *PK* §8 | the recovery (ROUTE-A-PROCESS-GONE); how often; which iOS ships WebKit's 2 GB limit |
 | 2 app's process ended | yes (the browser is an app) | yes | a cold start; no place saved | whether the place should survive |
-| 3 suspended, frozen | the same session lost | the same | *PK* §8's re-bind and re-dial | everything on a phone |
-| 4 two main threads (iOS) | one, the page's | none crossed | the loopback, no app main thread | loopback from the app's scheme on a phone; the scheme's delay |
-| 4′ the loopback's own costs | no | no | *PK* §1's fixed port and bind check; cleartext to loopback only (Android) | another app on the port |
-| 5 shared memory | no | in-process, no terms | not used | — (an owner choice) |
+| 3 suspended, frozen | the same session lost | the same | the network's re-dial, no socket of ours for the frames (Android's page server still one); the fallback: *PK* §8's re-bind | everything on a phone; the scheme, port and journal away and back |
+| 4 main threads, by link | one, the page's | none crossed | Android: the journal, the app's UI thread 0.80 / 0.98 s a GiB (the port 1.23 / 1.55), S23 sitting, run 51923069213; iPhone: the scheme, both main threads, the page's 3.00 ms a MiB (iOS 27's named buffer 1.19, not in the first version), simulator run 52155015626 | the scheme's 3.00 with its frame built once; the app's main thread's share; any of it on an iPhone |
+| 4′ the loopback's own costs (the fallback) | no | no | *PK* §1's fixed port and bind check; cleartext to loopback only (Android) | another app on the port; loopback from the app's scheme on a phone |
+| 5 shared memory | no | in-process, no terms | used with its journal where offered and isolated, else the port; our origin alone on the allowlist; nothing read back from it that can send our Rust outside the mapping (the lab's carrier, *read*) | — (an owner choice) |
 | 6 web view updates | yes, with the browser | no (OS libraries only) | the page runs on every engine; a kill is item 2 | none owed |
 | 7 two processes' memory | one page among tabs | one process | none | both systems on a phone |
 | 7′ the page's disk (iOS) | 60 % of the disk | its own files, no origin quota | none | — |
@@ -339,10 +401,16 @@ decoders sit; WebKit's own code ends it at 2 GB on an iPhone (corrected: we firs
 Linux), and the extra-memory permission an app can ask for raises the app's limit, not that process's, by WebKit's own
 files (Apple does not say either). On Android, an update of the web view from the Play Store ends any app
 using it, ours included, by Google's own page; it is then a fresh start, as after any other kill. On the iPhone, the
-app's custom address for the page passes every piece through the app's main thread and waits there, so the first
-version uses the local socket, which does not. The shared memory Android offers is an early ("alpha") library whose own
-page tells us to treat its contents as untrusted and to allow it only for origins we trust; the first version does
-not use it. Two smaller ones: on the iPhone the page's store gets up to 15 % of the disk in an app against 60 % in
+app's custom address for the page passes every piece through the app's main thread and waits there, and the page's
+own main thread spends about 3 ms on each megabyte it fetches (a simulator, perhaps less once its test is made fair);
+the first version uses that address anyway, as the reviewed choice, with the local socket kept as the fallback
+(corrected: this said the first version uses the local socket). On iOS 27 a buffer the app shares with the page costs
+the page's main thread about 1.2 ms a megabyte instead; it is designed, not built. On Android the first version shares
+memory with the page where the web view allows it, else passes messages: both put work on the app's own screen thread,
+about 11 and 17 times what the local socket does on the S23, though less processor in all. That shared memory is an
+early ("alpha") library whose own page tells us to treat its contents as untrusted and to allow it only for origins
+we trust; our lab code already keeps a misbehaving page from making it write outside the memory (corrected: this said
+the first version does not use it). Two smaller ones: on the iPhone the page's store gets up to 15 % of the disk in an app against 60 % in
 Safari, and from February 2027 Google Play refuses updates whose native library is not built for 16 KB pages, which a
 check on the built library decides. The rest is what any app pays: the phone may kill or freeze it, stores review and sign it, and the
 connection's security fixes become ours to ship rather than Chrome's or Safari's. Against the browser, the reader must
