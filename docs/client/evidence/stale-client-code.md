@@ -69,3 +69,98 @@ cold open, and one or more on a warm open. Not measured on the viewer: the cell 
      after every deploy, and free once warm. A structural change: the 11 absolute `/client/` specifiers in 3
      product modules and the page's 15 `/client/` references move under the key, in both servers, and in the equivalence check.
   3. Neither: a deploy waits a tenth of the build's age, or users clear their cache.
+
+## 2026-12-27: the client under its key, built on the release
+
+*The owner, 2026-12-27:* a returning reader never runs an old module beside a new page. This replaces the 12-18 decision
+above (no `no-cache`, a fresh deploy checked in a private tab) and today's heuristic lifetime of the code.
+
+**Written again, not merged.** PR 502 (`claude/code-fresh` `e18f7b12b`, 2026-12-06) built option 2 on the 12-07 release,
+2312 commits behind today's `claude/release-v0`. Its design is kept; its form changes in two places:
+
+* **The pages are keyed at the image's build, not by nginx at each answer.** `deploy/nginx/client-key.sh` hashes `client/`
+  (the first 16 hex digits of a SHA-256 over every file's digest, sorted by path), rewrites the two pages' `"/client/` to
+  `"/client/<key>/` and writes the key to `client.key`. PR 502's `sub_filter` needed nginx's sub module and its own
+  validator fix (§2026-12-06 above, B1); a page rewritten at build is a new file, so its `ETag` and `Last-Modified` move
+  with it and nothing in the slim image is relied on.
+* **The last build's files are kept** (the open tab, below): `deploy/nginx/keep-client.sh`, at the web container's start,
+  copies the client to `kept/<key>/` on the `client-builds` volume and keeps the two latest. One location in the template
+  serves any kept key with `expires max`; any other key answers 404.
+
+The product's scripts name their code relative to themselves (`viewer.js`'s imports, `head.js`'s client and decoder
+paths, the downloader's default client, the list's prefetch), so the page's key reaches every file the chain loads;
+`deploy/web-files_test.sh` refuses a script naming `/client/`. The unkeyed paths answer as before: `server/dev-server.py`
+and the lab's hosts are unchanged.
+
+### Two builds on one profile (tested)
+
+`deploy/nginx/client-key.test.mjs`, in the gate: the product's viewer from `deploy/web-files.sh`, served by nginx from the
+deploy template, opened in one persistent Chromium profile. Each build marks its page, a module the page imports
+(`screen.js`) and the downloader worker's module with a request nginx logs. Build 1 is stamped a month old (today's
+headers then leave its modules fresh for three days), build 2 just made.
+
+| | the second visit, after build 2 | a third visit, nothing deployed |
+| --- | --- | --- |
+| the key | page 2, module 2, worker 2 | asks for no code |
+| today's headers (`--unkeyed`) | **page 2, module 1, worker 1** | asks for no code |
+
+Mutants, each failing it: today's headers (above); the key held across builds (page 2 over modules 1, the kept copy of
+the old build answering); `expires max` dropped (the third visit asks again, build 2 being young).
+
+Fixtures: the tree's product files with a stub transport (port 9: the dial fails, so the WebSocket fallback is fetched
+too), `fixtures/us_cine_smoke`'s metadata, nginx 1.24 from Ubuntu's package (here unpacked, not installed; CI's runner
+installs it), headless Chromium 159 from Playwright, loopback. The image's nginx 1.29 (Alpine) not run: no container
+runtime in this container.
+
+### A tab left open over a deploy
+
+What a tab loads after its open, read from the code at `2a0e8f7f2`, the HTJ2K fixture's open run (the files it did not
+fetch, `client-key.test.mjs`'s first visit):
+
+* the WebSocket client, `ts/dist/ws-session.js`, when WebTransport fails later (a network change);
+* for an AV1 view, its exact series' decoder (`htj2k.js`, `openjph.js`, `openjph.wasm`, `xxh3` with digests), started by
+  the downloader for the exact frames it asks (`downloader.js`, the view's exact frames on a decoder of their own);
+* dav1d's module, glue and WASM (239 KB gzip) where WebCodecs fails after accepting the configuration;
+* any file the browser has evicted from its HTTP cache, which a worker started later (a decoder, a cine clock's import
+  in the view worker) fetches again.
+
+Under the key alone each of these meets a 404 once its build is replaced. **Chosen: keep the last build's files.** The
+other ways and why not:
+
+* *Load it at the start*: every listed file fetched after the first picture, at low priority. About 98 KB gzip for an
+  AV1 view without dav1d, 337 KB with it (*derived*: the files' gzip sizes at level 6), on every cold open, for code most
+  opens never run; dav1d's is the cost `dav1d-fetched-on-need.md` removed; and an evicted file still meets a 404.
+* *Reload the page on a failed late load*: every load site, in four workers, would catch and report it, and the reader
+  loses the view's place.
+* *Keep the last build*: no byte for the reader, every late load covered, eviction included; the cost is the server's,
+  one copy of the client a build (about 1.4 MiB) on a volume, two kept.
+
+**Tested**, the same test: a tab opened on build 1, build 2 deployed, then the tab imports the strip (`strip.js`, never
+loaded by its open) and fetches dav1d's WASM: both 200, and the strip ran build 1. After build 3, the tab now on build 2
+loads both again; build 1's key answers 404. Mutants, each failing it: only this build kept (both 404); three kept
+(build 1 still answers); today's headers (the open tab runs build 2's strip beside build 1's page). Limit: a tab open
+over two deploys meets the 404s again.
+
+### Its cost at an open (protocol, pushed before the first counted run)
+
+*The decision.* Whether the key costs the reader anything a warm open did not, and what the first open after a deploy
+costs, against the two other policies: today's headers (heuristic lifetimes) and `no-cache` on every response.
+*Outcomes:* the key's cold and warm opens equal today's (keep it as built); the key's warm open asks for code or its first
+picture is later than today's by more than the noise between rounds (find why before the release); `no-cache` costs a
+round trip a link of the chain on a warm open (confirms that option stays out).
+
+*Predictions (theory).* Cold: the three policies alike, every file fetched. Warm, nothing deployed: the key and today's
+ask for the page and the series' two JSON files alone (today's because the fixture's files are a day old, so fresh for
+2.4 h); `no-cache` asks for every file again, answered 304, and its first picture waits about one round trip a link of
+the chain (page → its modules → the downloader → its client module → the decoder worker → its glue → its WASM). After a
+deploy that changes one module: the key fetches every file in full, as a cold open does; `no-cache` that file in full
+and 304s; today's that file only if it was stale, else nothing (old code). *Refuted by:* the key's warm open asking for any
+code, or its cold open more requests than today's.
+
+*Run.* `lab/page-open/header-policy.mjs`: the product's viewer (dev web set, for its result hook) under three nginx
+sites from the deploy template, one per policy, plaintext HTTP/1.1, through `lab/scripts/link_impair.py`'s TCP and UDP
+relays at round trips 40 and 80 ms; the series server on a 12-frame HTJ2K series as `run.mjs` makes it. A cell is one
+policy at one round trip in a fresh profile: a cold open, a warm open, then a deploy (one byte appended to `screen.js`)
+and an open after it. Cells in `lab/order.mjs`'s seeded order, round by round. Each open: requests and bytes sent from
+that site's nginx log, the first picture from the viewer's own report (frame 0 in the page, ms from navigation). Rows:
+`lab/page-open/rows/header-policy.jsonl`.
