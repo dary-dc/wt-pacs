@@ -52,7 +52,7 @@ WebView 162.0.8232.0, series `dbts_a1` (56 frames, 67 815 143 bytes). The two AP
 * **B3** closed. `page-kept-whole.md` §1 and the evidence page's gap line corrected in place, quoting the review's
   mutant's exception as measured; the Results' rubbish row, the verdict and the plain words match the rows.
 * **M1**'s cause checked against the held visit's rows (run 52176005281): four `wt-pacs/1` handshakes; server bursts
-  start at seconds 0–1, 4, 9–10 and 20–21 of the visit, 3, 6 and 12 s apart as `watch`'s 3 s doubled predicts
+  start at seconds 0–1, 4, 9–10 and 20–21 of the visit, 4, 5 and 11 s apart in one-second bins, near `watch`'s 3, 6 and 12 s of quiet (3 s doubled)
   (`downloader.js` `deadlines.stallMs`, `quietMs *= 2`); the first three bursts 15.8, 16.1 and 16.1 MB of UDP, each
   about one 15 MiB window and overhead; 119 114 688 / 67 815 143 = 1.756 recomputed. *Derived*, consistent with the
   rows. Its action is the appended PAGE-REDIALS-ON-A-FULL-MEMORY and its review: an action, per §Rules.
