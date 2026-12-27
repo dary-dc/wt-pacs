@@ -1,0 +1,15 @@
+# android.webkit types each dex names (its string table)
+classes.dex       2 Landroid/webkit/CookieManager;
+classes.dex       1 Landroid/webkit/MimeTypeMap;
+classes.dex       1 Landroid/webkit/ValueCallback;
+classes.dex       1 Landroid/webkit/WebView;
+classes13.dex       1 Landroid/webkit/SafeBrowsingResponse;
+classes13.dex       1 Landroid/webkit/TracingConfig$Builder;
+classes13.dex       1 Landroid/webkit/TracingConfig;
+classes13.dex       1 Landroid/webkit/TracingController;
+classes13.dex       1 Landroid/webkit/WebViewRenderProcess;
+classes13.dex       1 Landroid/webkit/WebViewRenderProcessClient;
+# instructions naming android.webkit.WebView, by method
+classes.dex 'Landroidx/core/text/util/LinkifyCompat;'     #12              : (in Landroidx/core/text/util/LinkifyCompat;)
+    2497a8: 7110 8610 0200                         |0006: invoke-static {v2}, Landroid/webkit/WebView;.findAddress:(Ljava/lang/String;)Ljava/lang/String; // method@1086
+# classes whose superclass is in android.webkit

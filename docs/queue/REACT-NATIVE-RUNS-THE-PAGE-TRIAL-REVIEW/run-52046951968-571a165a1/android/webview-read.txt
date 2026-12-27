@@ -1,0 +1,5 @@
+# android.webkit types each dex names (its string table)
+classes.dex       2 Landroid/webkit/CookieManager;
+classes.dex       1 Landroid/webkit/MimeTypeMap;
+classes.dex       1 Landroid/webkit/ValueCallback;
+classes.dex       1 Landroid/webkit/WebView;
