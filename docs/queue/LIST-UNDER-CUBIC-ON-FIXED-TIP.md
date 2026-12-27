@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:53 UTC
-heartbeat: 2026-12-27 10:42 UTC
-by: hWc92b5s
+heartbeat: 2026-12-27 14:58 UTC
+by: CY5pnGfC
 outputs: claude/list-under-cubic 914f66cd1, PR 1041
 
 ## Resume
 
+2026-12-27 14:58 UTC: claimed, a resume (by CY5pnGfC). Next: this Resume and the output branch's tip.
 2026-12-27 10:42 UTC: 10:42 914f66cd1: set 2 running, 777 rows pushed in all (scratchpad set*.sh). Next: set 2 via set2r.sh; set34.sh waits for it, checks test 1, runs set 3 (SMALL r40,c725) and set 4 (gestures); then write results §5
 2026-12-27 10:17 UTC: 10:17 84737d379: set 2 running, 750 rows pushed in all (scratchpad set*.sh). Next: set 2 via set2r.sh; set34.sh waits for it, checks test 1, runs set 3 (SMALL r40,c725) and set 4 (gestures); then write results §5
 2026-12-27 09:52 UTC: 09:52 aacb4e739: set 2 running, 718 rows pushed in all (scratchpad set*.sh). Next: set 2 via set2r.sh; set34.sh waits for it, checks test 1, runs set 3 (SMALL r40,c725) and set 4 (gestures); then write results §5
