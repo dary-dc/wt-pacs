@@ -933,7 +933,7 @@ async function openSession(opening) {
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
-  const next = await dialEither(options, first).catch((e) => {
+  const next = await dialEither(options, first, ep).catch((e) => {
     if (ep === epoch && e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
     // Read during the wait before the next try, not ahead of it: the next dial takes whatever pair is in hand.
     if (cfg.transportFileOnFailure && cfg.transportFile) void followTransportFile();
@@ -948,9 +948,8 @@ async function openSession(opening) {
   return next;
 }
 
-/** WebTransport, else the WebSocket when WebTransport never reached the server; only the page's first dial is remembered for the host. */
-async function dialEither(options, first) {
-  const ep = epoch;
+/** WebTransport, else the WebSocket when WebTransport never reached the server and `ep` is still the epoch; only the page's first dial is remembered for the host. */
+async function dialEither(options, first, ep) {
   const host = new URL(dial.url).hostname;
   if (first && cfg.fallback) overWebSocket = Date.now() - ((await failedHosts).get(host) ?? -Infinity) < DAY_MS;
   const webTransport = cfg.transport ?? DEFAULT_TRANSPORT;
