@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 01:34 UTC
-heartbeat: 2026-12-27 01:34 UTC
+heartbeat: 2026-12-27 01:39 UTC
 by: KzQiM1KX
-outputs: (none yet)
+outputs: claude/cubic-queue-cap 6e77c52df
 
 ## Plan
 
@@ -14,6 +14,7 @@ Decided by the brief: a pre-registered protocol only, written by a session that 
 
 ## Resume
 
+2026-12-27 01:39 UTC: protocol pushed at 6e77c52df on claude/cubic-queue-cap (docs/transport/evidence/cubic-queue-cap.md, design.md's line). Next: append the harness parts to CUBIC-QUEUE-CAP-BUILD's brief, line doc, draft PR into claude/release-gather-13, merged-tree size check, done.
 2026-12-27 01:34 UTC: claimed. Next: the brief.
 
 ## Result
