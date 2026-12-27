@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:24 UTC
-heartbeat: 2026-12-27 00:24 UTC
+heartbeat: 2026-12-27 00:27 UTC
 by: jcPu3SNp
 outputs: (none yet)
 
 ## Resume
 
+2026-12-27 00:27 UTC: 2026-12-27 00:27 UTC: three tests and the crowded() pointer pushed (e0b2949fd); next: mutants M3 M7 M8 (copy of the review's mutants.sh), evidence file §2026-12-26, gate
 2026-12-27 00:24 UTC: claimed. Next: the brief.
 
 ## Result
