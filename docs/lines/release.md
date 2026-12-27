@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-27 (§In flight, gathers 7 to 13 and the test gaps; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
+Last verified 2026-12-27 (§In flight, gathers 7 to 13; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -92,7 +92,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 
 * **Gather 12** (12-26, `claude/release-gather-12`, on #975): 921, 930, 932, 917, 890, 927, 958, 922, 898, 973, 969, 924, 985, 988; 979 reverted; out: 986, 987, 959.
 * **Gather 13** (12-26, `claude/release-gather-13`, on #994): 979 back, 992, 991, 986, 987, 917 at their reviewed commits; a re-dial check made load-proof.
-* **Test gaps since 12-22** (12-27, `claude/test-gaps-2` on gather 13, tests only): 7 tests for mutants that survived; a browser test of the viewer's `pagehide`/`pageshow` owed; its blind review next. Page: `claude/work-ledger:docs/queue/TEST-GAPS-2/page.md`.
+* **Test gaps** (12-27): `claude/test-gaps-2`, 7 tests; owed: a browser test of `pageshow`.
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
@@ -113,7 +113,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 | #873: 861, 862, 869 | reviewed | in this branch (`851d5130c`, 12-25); #854 merges it |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule; the shape adopted 12-11 |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
-| #411, #412, #424 | the frame clock's lab arms removed (the clock kept), `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
+| #411, #412, #424 | the frame clock's lab arms, `handoff/`, the lab workspace removed: merged into the release 12-01 (RELEASE-REMOVALS) | still open, drafts into `claude/unified`; closing is the owner's |
 | #351, #355, #363, #498, #499, #500, #501 | the demo's chain into `claude/core` (`core-next`, `demo-fixes-0`, `-1`; #367 in [`client.md`](client.md) §PRs); the 12-07 plain-HTTP deploy, endpoint origin, certificate renewal and endpoint admission into `claude/release-2026-12-07`; every branch in the release | still open, drafts; closing is the owner's |
 | #404, #406, #409 | `claude/agents-docs`, `claude/delivery` (rigs), `claude/phone-run` (the device round, [`client.md`](client.md) §In flight): outside the release, skipped by UNIFIED-SYNC-1124 | still open, drafts into `claude/unified`; the owner's |
 | #524, #507, #503, #497, #490, #482, #480, #257, #255 | the other open PRs into `main`: work the release does not carry | drafts; each the owner's |
