@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 00:53 UTC
-heartbeat: 2026-12-27 09:27 UTC
+heartbeat: 2026-12-27 09:52 UTC
 by: hWc92b5s
-outputs: claude/list-under-cubic 04c1c4e81, PR 1041
+outputs: claude/list-under-cubic aacb4e739, PR 1041
 
 ## Resume
 
+2026-12-27 09:52 UTC: 09:52 aacb4e739: set 2 running, 718 rows pushed in all (scratchpad set*.sh). Next: set 2 via set2r.sh; set34.sh waits for it, checks test 1, runs set 3 (SMALL r40,c725) and set 4 (gestures); then write results §5
 2026-12-27 09:27 UTC: 09:27 04c1c4e81: set 4 running, 692 rows pushed in all (scratchpad set*.sh). Next: set 4 running (set34.sh); then results §5, verdict, line doc, result
 2026-12-27 09:26 UTC: 09:26 c5ffb04c1: set 2 running, 691 rows pushed in all (scratchpad set*.sh). Next: set 2 via set2r.sh; set34.sh waits for it, checks test 1, runs set 3 (SMALL r40,c725) and set 4 (gestures); then write results §5
 2026-12-27 09:01 UTC: 09:01 5632a693e: set 2 running, 650 rows pushed in all (scratchpad set*.sh). Next: set 2 via set2r.sh; set34.sh waits for it, checks test 1, runs set 3 (SMALL r40,c725) and set 4 (gestures); then write results §5
