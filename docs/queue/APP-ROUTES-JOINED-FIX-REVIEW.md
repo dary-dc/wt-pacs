@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 07:50 UTC
-heartbeat: 2026-12-27 07:50 UTC
+heartbeat: 2026-12-27 07:52 UTC
 by: DVDot4gX
 outputs: (none yet)
 
@@ -10,6 +10,7 @@ Decided: a review only, nothing merged (the row says not merged). (1) The fix's 
 
 ## Resume
 
+2026-12-27 07:52 UTC: 07:58 plan pushed; fix diff 941335e82..adf75e17c read (README and line doc only); cells checked against features-by-theory.md keys. Next: B2-B4 at their sources (probe.md, shell-capacitor/react-native paint lines, rust-app-flick vs drag-fix), then findings.
 2026-12-27 07:50 UTC: claimed. Next: the brief.
 
 ## Result
