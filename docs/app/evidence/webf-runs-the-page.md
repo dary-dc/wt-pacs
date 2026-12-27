@@ -157,7 +157,8 @@ Android emulator and the iOS simulator. Each prediction (*derived*, §2) and wha
 
 ## 6. Results: the trial, 2026-12-27
 
-*Measured, behaviour only; no time is quoted.* Protocol: §5's table, written 2026-12-26 before any run. Run by the
+*Measured, behaviour only; no time is quoted.* Protocol: §5's table at `7efcfd091b` (2026-12-27 02:21, case 1's last correction), before the first run's commit
+`6d153b71d8` (02:57) (*corrected 2026-12-27*: this said written 2026-12-26). Run by the
 trial's worker session with [`lab/shells/webf-page`](../../../lab/shells/webf-page) and
 [`.github/workflows/webf-page.yml`](../../../.github/workflows/webf-page.yml).
 
@@ -178,8 +179,10 @@ stands in for a `Texture`: a texture needs a platform plugin, not written here.
 | 1 | `1b4f45108b` | [`runs/52047931555`](../../../lab/shells/webf-page/runs/52047931555): the cases measured before layout (every rect 0) |
 | 2 | `36cf82ad80` | [`runs/52049234462`](../../../lab/shells/webf-page/runs/52049234462): after layout, each page's text read, the list served |
 | 3 | `b2d6df1017` | [`runs/52050445792`](../../../lab/shells/webf-page/runs/52050445792): WebF's own touch element added |
+| 4 | `fa549bc6c4` | [`runs/52051755533`](../../../lab/shells/webf-page/runs/52051755533): run 3's probe and app again, unchanged; agrees with run 3 in every case but Android's counts from the app's files (2 / 47 / 2 touchstart / touchmove / touchend) and, over HTTP, Android's rects read 0 (its layout line came 54 ms before `onLoad`, as in run 1) |
 
-Android and the iPhone agree in every case below; the counts are run 3's unless named.
+Android and the iPhone agree in every case below but `<webf-toucharea>` over HTTP, where Android saw no event (*Misses*); the
+counts are run 3's unless named (*corrected 2026-12-27*: this said they agree in every case).
 
 | case | predicted | seen | verdict |
 | --- | --- | --- | --- |
@@ -189,16 +192,21 @@ Android and the iPhone agree in every case below; the counts are run 3's unless 
 | the study list, over HTTP | not drawn: throws on `URL.canParse` | the table's body reads "error: not a function", the list's own catch | as predicted |
 | `Worker`, `WebAssembly`, `OffscreenCanvas`, `WebTransport`, `VideoDecoder` | each `"undefined"` | each `"undefined"`; `crypto` too; `PointerEvent` and `TouchEvent` are functions | as predicted |
 | a WebGL2 context | `null` | `null`; a 2D context is given | as predicted |
-| the slice slider | a text field, no turn | a blank box of its size (300×40) on a white ground: no thumb, no value shown, no `input` or `change` on a drag | not reversed: no slider |
+| the slice slider | a text field, no turn | a blank box of its size (300×40) on a white ground: no thumb, no value shown, no `input` or `change` on a drag | form missed, not reversed: no slider |
 | a finger drag on a plain element (our canvas's case) | `touchmove` arrives, `pointermove` does not | **neither**: no touch, pointer or mouse event, from Dart's drag or Android's swipe, at the element or at `document` (runs 2 and 3: the iPhone's four page-runs, Android's two from the app's files) | **half reversed**: see below |
-| the same inside `<webf-toucharea>` | — | `touchstart`, `touchmove` (12 from Dart's 12 moves on the iPhone), `touchend`, at the element and at `document`; on Android both Dart's and the swipe's; never a pointer event | new |
-| the bar under the notch | `env(safe-area-inset-top)` gives `0px` | the computed `padding-top` reads `auto`; the bar's box is its text's height (18) at the top, under the 59 (iPhone) and 48.8 (Android) inset | as predicted: no inset |
+| the same inside `<webf-toucharea>` | — | `touchstart`, `touchmove` (12 from Dart's 12 moves on the iPhone), `touchend`, at the element and at `document`; on Android from the app's files both Dart's and the swipe's (2 / 48 / 2); never a pointer event. Scope: the page-runs where the drag followed `onLoad` (the iPhone's, Android's from the app's files); on Android over HTTP none, runs 3 and 4 (*Misses*) | new |
+| the bar under the notch | `env(safe-area-inset-top)` gives `0px` | the computed `padding-top` reads `auto`; the bar's box is its text's height (18) at the top, under the 59 (iPhone) and 48.8 (Android) inset | form missed (`auto`, the declaration dropped, not `0px`), not reversed: no inset |
 | a WebSocket's binary message | not predicted | an `ArrayBuffer`, bytes `[1,2,3,250]` as sent, with `binaryType` `"arraybuffer"` and with none set (a browser gives a `Blob` there) | read now |
 | a Flutter widget in a custom element | shows among the page's elements | a `WidgetElement` drawn green at its box (20, 520, 120×60) beside a red `div`, in a positioned holder; set `position: absolute` itself (run 1) it did not draw, one run | as predicted, for a widget; a `Texture` not tried |
 
-**Misses.** Android over HTTP, runs 2 and 3: the page's load ended after Dart's and the swipe's drags, so its listeners
-were not yet there; no event is counted for them, and the touch cases rest on the other six page-runs. Run 1's rects were read before
-layout and are not used.
+**Misses.** Android over HTTP, runs 2 to 4: the probe's listeners were attached (they are set at its module's top level
+right after its first line, `probe/probe.js:12`, `:40-44`, which came 1.4, 1.2 and 1.7 s after the page opened), Dart's
+drags came 4.0 to 6.9 s after it, WebF's `onLoad` at 12.8, 10.3 and 12.3 s, and no event reached even
+`<webf-toucharea>` (`CASE pad events {}`), where the same probe from the app's files got Dart's and the swipe's. The
+cause is not known; what the three share is a drag before `onLoad`, and that WebF dispatches no touch before its load
+ends is a hypothesis, not tested. The touch cases' counts rest on the other page-runs. Rects read before layout (run 1;
+run 4 on Android over HTTP) are not used (*corrected 2026-12-27*: this said the load ended after the drags, so the
+listeners were not yet there; the rows refute it).
 
 **New: the page does not open from the app's files** (*measured*, *derived* from the error). WebF resolves an absolute
 import (`/client/…`) inside a module loaded from `assets:///` as `/assets:/client/…` and fails; a page's own
@@ -211,9 +219,10 @@ is what would fail when run, not at load.
 **New: touch events only inside WebF's own element** (*read*, then *measured*). WebF builds its touch listener only for
 `WebFTouchAreaElement` (`enableTouchEvent: webFElement is WebFTouchAreaElement`, `dom/element_widget_adapter.dart:424`),
 the `<webf-toucharea>` tag (`html/touch_area.dart:10`); every other element gets none. Our canvas, a plain element, would
-see no finger at all until wrapped in that tag, which is WebF's alone.
+see no finger at all until wrapped in that tag, which is WebF's alone. Measured where the drag followed `onLoad`; on
+Android over HTTP not even the tag got one (*Misses*).
 
-**Verdict** (scope: WebF 0.24.27 on one emulator and one simulator, debug builds, three runs): **§2's reading holds** —
+**Verdict** (scope: WebF 0.24.27 on one emulator and one simulator, debug builds, four runs, the fourth a repeat of the third's code): **§2's reading holds** —
 our viewer stops at `viewer.js:59` on `new Worker`, and no Worker, WebAssembly, WebGL2, WebTransport, `VideoDecoder` or
 `crypto` is there — with two findings the reading missed: the page must be served over HTTP(S), not from the app's
 files, unless every absolute import is made relative; and a finger reaches script only inside `<webf-toucharea>`. Both
