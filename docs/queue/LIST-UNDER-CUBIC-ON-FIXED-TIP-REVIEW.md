@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 18:26 UTC
-heartbeat: 2026-12-27 18:26 UTC
+heartbeat: 2026-12-27 18:29 UTC
 by: T6Dam9zL
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews. N
 
 ## Resume
 
+2026-12-27 18:29 UTC: rechecked: order (page pushed 00:55:14, first row 00:58:18), build commit holds 13df05f20 and 24bef4c60, protocol unchanged since 623cb4e3b, every test recomputed by an own script (scratchpad rv/recompute.py, bytes.py), ef28a40eb's test and 2 mutants. Next: findings.md (B1 c725 RUN tie scored refuted; m1 580 not 600), fix rows, done
 2026-12-27 18:26 UTC: claimed. Next: the brief.
 
 ## Result
