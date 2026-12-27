@@ -99,9 +99,10 @@ The app's routes have their own session. Where this differs from the sections be
 
 * **The owner, 12-27:** the project's improvements are finished first; the deploy's verification comes after them. DEPLOY-READY and the rows behind it stay waiting; the candidate `1a5f52324` is not the one to deploy.
 * **The release, reviewed and unmerged:** PR 1060 (`954f735cd`, holds 999 and 1044), then 959, 1052 (conflicts with 1060 in `downloader.js` and `viewer.js`), 1066; the first window of 240 000 B under `cubic-restart` waits for the owner's word.
-* **The ordered list:** LIST-UNDER-CUBIC-ON-FIXED-TIP lost its container after 10:42 and a new session took it up at 14:59, 89 of 324 gesture visits in; it runs to its end and is the fix's baseline. Its losses on r40 and r150 TURN-CLOCK and BURST come with one rule (**read** in `link.rs` `walk_priority`, seen in the rows' landing order, no arm isolates it): a begun frame keeps
-  its old list's rank, so the frame on view lands after every newer list's frames (r40 BURST: frame 15 begun at 125 ms, landed last at 9 955). The gestures' trial's server raised it and tied TURN-CLOCK at 4 ms; the model that dropped the raise did not show this. Proposed to the owner: raise it, then rerun; not queued.
-* **Code left in a browser's cache after a deploy:** `no-cache` on the modules costs round trips at every open (`docs/client/evidence/stale-client-code.md`); the build key (PR 502) does not. Put to the owner again with that cost.
+* **The ordered list:** the trial is done and reviewed (`list-under-cubic.md` §5: off on every link). *Corrected 19:50:* the cause given here at 15:10, a begun frame keeping its old rank, was one of three rules (**read**, `docs/queue/LIST-DESIGN/page.md` §5): every message also begins one more frame past the limit, and the newest
+  list's farthest frame goes first, so near frames are overtaken in a plain forward scroll. The owner asked for the design stated first: that page is the draft; no build is queued until they agree.
+* **Queued at the owner's word, 19:50:** CONTROLLERS-SAME-START (`bbr`, `bbr-bound`, `cubic-restart`, each from 240 000 B; the best two go to a short phone sitting) and CLIENT-UNDER-ITS-KEY (PR 502 on today's release).
+* **Code left in a browser's cache after a deploy:** `no-cache` on the modules costs round trips at every open (`docs/client/evidence/stale-client-code.md`); the build key (PR 502) does not. The owner chose to go on with the key (CLIENT-UNDER-ITS-KEY).
 
 ## Resume 2026-12-26, 18:30 UTC (the release's four gathers are one merge; the list's losses before its build)
 

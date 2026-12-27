@@ -298,6 +298,10 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-DOWNSIDES-FIRST-LINK-REVIEW | 12-27 19:15 | ROUTE-A-DOWNSIDES-FIRST-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-NAMED-BUFFER-LINK (the app-routes session, 12-27: the named buffer is live on iOS 27.2's simulator; tried as the link of the whole page) | 12-27 19:15 | IPHONE-NAMED-BUFFER-LIVE-REVIEW done | the iOS shell's link over one shared ring, on `claude/iphone-named-buffer-link`; a draft PR into `claude/app-docs-gather` | 12-29 21:00 |
 | IPHONE-NAMED-BUFFER-LINK-REVIEW | 12-27 19:15 | IPHONE-NAMED-BUFFER-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:50 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
+| CONTROLLERS-SAME-START-REVIEW | 12-27 19:50 | CONTROLLERS-SAME-START done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
+| CLIENT-UNDER-ITS-KEY (the coordinating session, 12-27, the owner's word: a returning reader never runs an old module beside a new page) | 12-27 19:50 | — | `claude/client-under-its-key` from `claude/release-v0`, a draft PR into it; its cost at an open on `docs/client/evidence/stale-client-code.md` | 12-29 18:00 |
+| CLIENT-UNDER-ITS-KEY-REVIEW | 12-27 19:50 | CLIENT-UNDER-ITS-KEY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | IPHONE-NAMED-BUFFER-LIVE (the app-routes session, 12-27: can the iPhone share memory one way, app to page) | 12-27 17:30 | — | `docs/app/evidence/iphone-memory-doors.md` §iOS 27 answered, on `claude/iphone-named-buffer-live`; a draft PR into `claude/app-docs-gather` | 12-29 18:00 |
 | IPHONE-NAMED-BUFFER-LIVE-REVIEW | 12-27 17:30 | IPHONE-NAMED-BUFFER-LIVE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-NAMED-BUFFER-LIVE-FIX (appended by IPHONE-NAMED-BUFFER-LIVE-REVIEW, 12-27) | 12-27 19:35 | — | B1, B2, m1–m3 of `docs/queue/IPHONE-NAMED-BUFFER-LIVE-REVIEW/findings.md` on `claude/iphone-named-buffer-live`, one runner job, PR 1074 updated | 12-29 18:00 |
@@ -13916,3 +13920,37 @@ Blind, §Reviews: no sentence still names the socket as the first version's link
 ### IPHONE-NAMED-BUFFER-LINK-REVIEW (2026-12-27)
 
 Blind, §Reviews: each arm proved by what carried the bytes; the mutant and the full ring rerun.
+
+### CONTROLLERS-SAME-START (the coordinating session, 2026-12-27)
+
+*Decision.* Which congestion controller the demo runs. The owner wants the fastest load and steps there; the server's cost is reported, not weighed. The two best go to a short phone sitting on mobile data and on Wi-Fi.
+
+*Arms.* `bbr`, `bbr-bound`, `cubic-restart`, all three with `--initial-window-bytes 240000`, so the start does not separate them; plus `cubic-restart` at its own 12 000 B, as today's candidate. One build with every fix of `claude/release-next` that touches the transport; the row names the commit and proves each arm from the server's own banner.
+
+*Links,* by the rigs that exist (`lab/controller-tests` on `claude/controller-tests`, `lab/release-whole` with the relay fixed by FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE-FIX), none faster than about 35 Mbit/s where a fill is read, since this host tops out near 41: a deep buffer (constant, 725 ms, and the recorded driving windows W3 and W4); an ordinary buffer (100 ms); a Wi-Fi-like link; and random loss of 0.1, 0.5 and 1 % on the ordinary one. The first check of a 240 000 B start under `cubic-restart` with random loss is this row's.
+
+*Cells,* the product's viewer: opening (first picture), fill, one jump, a steady scroll and a fast one, and a step after a 12 s pause. Read: each wait, bytes sent for each byte needed, the bottleneck's queue p50 and p99, the server's processor time.
+
+*Protocol.* Pushed before the first counted row: seed, order, at least six rounds interleaved within a link, and what each cell is predicted to do from `docs/transport/controllers-in-code.md`. Before the run, state the smallest difference the rounds can show, from the spread of earlier rows, and use it in place of a chosen limit. An arm loses a cell only past that difference and in at least five of six rounds. Read CONTROLLER-TESTS, BBR-CUBIC-RANDOM, CUBIC-ON-A-DEEP-QUEUE and FIRST-PICTURE-UNDER-CUBIC-RESTART first; do not rerun a cell they already settle on the same build, cite it.
+
+*Ends with* one table, link by cell, the winner and by how much; the two arms for the phone; and `docs/queue/PHONE-SITTING-C.md` restated in place for those two, both links, the shortest sitting that separates them. BBRv3 for quinn (PR 2481, a draft) is not an arm: one line on its state. Nothing on a phone or the lab host; no default changes.
+
+### CONTROLLERS-SAME-START-REVIEW (2026-12-27)
+
+Blind, §Reviews: the order redrawn from the seed, the arms from the banners, every median and count from the rows; the two arms for the phone follow from the protocol's rule as written.
+
+### CLIENT-UNDER-ITS-KEY (the coordinating session, 2026-12-27)
+
+*Why.* `docs/client/evidence/stale-client-code.md`: modules, workers and WASM carry no lifetime, so after a deploy a returning browser can run old ones beside the new page. PR 502 (`claude/code-fresh` `e18f7b12b`) serves the client under `/client/<key>/`, the key a hash of its files, kept for good, the page naming the current one; it was built on the release of 12-07.
+
+*Do.* Bring it to today's `claude/release-v0`: merge it in if that is the smaller change, else write it again in its simplest form; name what it replaces. Two builds in turn on one browser profile: the second visit runs only the second build (the mutant, today's headers, must show the mix). An unchanged client asks for nothing again.
+
+*Measure* on the viewer, interleaved against today's headers and against `no-cache` everywhere (`lab/page-open`, cold and warm, round trips 40 and 80 ms): requests, bytes and the first picture; and the bytes of the first open after a deploy.
+
+*One case to close, not note:* a tab left open over a deploy that then loads a module late meets a 404. List what loads late; choose the least that keeps such a tab working (load it at the start, keep the last build's files, or another), and test it.
+
+The gate in CI on the draft PR. No Generated-by line in its body. The branch `claude/code-fresh` stays.
+
+### CLIENT-UNDER-ITS-KEY-REVIEW (2026-12-27)
+
+Blind, §Reviews: the two-build visit and its mutant rerun; the open tab's case rerun.
