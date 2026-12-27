@@ -148,8 +148,8 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
 
 final class Shell: NSObject, WKNavigationDelegate {
   static var probes: [String] = []
-  /// `--link buffer|scheme|ws|auto` names the page's link over the site's transport file; auto is the buffer where the
-  /// system offers it, else the scheme. docs/app/evidence/iphone-named-buffer-link.md
+  /// `--link buffer|buffer-slots|scheme|ws|auto` names the page's link over the site's transport file; auto is
+  /// buffer-slots where the system offers it, else the scheme. docs/app/evidence/iphone-named-buffer-link.md
   static var link: String?
   let visit = launchArgument("visit") ?? "check"
   var webView: WKWebView!
@@ -215,9 +215,10 @@ final class Shell: NSObject, WKNavigationDelegate {
       return asked == "auto" ? "scheme" : "none"
     }
     let source = try! String(contentsOf: Bundle.main.url(forResource: "named-link", withExtension: "js")!, encoding: .utf8)
-    let prefix = "const SLOW_MS = \(Int(launchArgument("slow-ms") ?? "") ?? 0), PER_SLOT = \(asked == "buffer-slots");\n"
+    let link = asked == "buffer" ? "buffer" : "buffer-slots"
+    let prefix = "const SLOW_MS = \(Int(launchArgument("slow-ms") ?? "") ?? 0), PER_SLOT = \(link == "buffer-slots");\n"
     controller.addUserScript(WKUserScript(source: prefix + source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
-    return asked == "auto" ? "buffer" : asked
+    return link
   }
 
   /// The site's transport file with the link's client and address; the relay's address kept for ws.
