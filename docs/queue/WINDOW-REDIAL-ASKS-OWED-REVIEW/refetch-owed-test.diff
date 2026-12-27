@@ -1,0 +1,51 @@
+diff --git a/client/native/src/view.rs b/client/native/src/view.rs
+index 868b96e6ea..ce1abc95dd 100644
+--- a/client/native/src/view.rs
++++ b/client/native/src/view.rs
+@@ -199,7 +199,7 @@ fn owed(mut view: watch::Receiver<Vec<u32>>, mut done: mpsc::UnboundedReceiver<S
+             tokio::select! {
+                 d = done.recv() => {
+                     let Some(d) = d else { return };
+-                    if let (Some(owed), false) = (&owed, d.refetch) {
++                    if let (Some(owed), _) = (&owed, d.refetch) {
+                         // Unannounced: the running session's asks stand; the next session's want is read without it.
+                         owed.send_if_modified(|w| {
+                             w.retain(|&i| i != d.index);
+@@ -762,6 +762,37 @@ mod tests {
+         std::fs::remove_dir_all(&dir).ok();
+     }
+ 
++    /// scratch: a refetched frame stays owed across the window's redial.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn scratch_a_refetch_stays_owed_across_the_windows_redial() {
++        let (metadata, coded) = series(4);
++        let dir = temp_dir("view-window-refetch");
++        let bundle = dir.join("series.sbnd");
++        let frames: Vec<&[u8]> = coded.iter().map(|c| &c[..]).collect();
++        series_bundle::write_bundle(&bundle, metadata.as_bytes(), &frames).unwrap();
++        let (url, hash) = serve_with(&dir, &bundle, &["--max-idle-timeout-ms", "300"]).await;
++        let windows = Windows::default();
++        until_up(|| dial(&url, hash, &windows)).await.close();
++        let (_want, wanted) = watch::channel(vec![0, 1]);
++        let (jobs, mut queued) = mpsc::channel(4);
++        let (done, finished) = mpsc::unbounded_channel();
++        tokio::spawn(async move { redialling(&url, hash, 1, wanted, jobs, finished, None, 4).await });
++        let mut next = async |ms: u64| {
++            let job = tokio::time::timeout(Duration::from_millis(ms), queued.recv()).await.ok().flatten();
++            job.map(|j| j.received("job").index)
++        };
++        let mut first = [next(10_000).await, next(10_000).await];
++        first.sort();
++        assert_eq!(first, [Some(0), Some(1)]);
++        done.send(Sent::now(Done { index: 1, refetch: false })).unwrap();
++        done.send(Sent::now(Done { index: 0, refetch: true })).unwrap();
++        assert_eq!(next(10_000).await, Some(0), "the refetch was not asked");
++        assert_eq!(next(10_000).await, Some(0), "the refetched frame was not owed to the next session");
++        done.send(Sent::now(Done { index: 0, refetch: false })).unwrap();
++        assert_eq!(next(3 * 300 + 600).await, None, "a frame delivered came again");
++        std::fs::remove_dir_all(&dir).ok();
++    }
++
+     /// **The window's downloader answers a viewer idle past the server's idle timeout.** With the server's idle
+     /// timeout at 300 ms, a viewer that holds what it wants stays idle through three of them; a frame then wanted
+     /// arrives, and the downloader is still running.
