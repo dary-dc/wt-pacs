@@ -141,6 +141,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | OPEN-PRS-AFTER-GATHER-13-REVIEW | 12-27 00:15 | OPEN-PRS-AFTER-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | STUDY-PAGES-GATHER (appended by OPEN-PRS-AFTER-GATHER-13, 12-27: fifteen reviewed study pages the release cites, only on branches; the phone decode pages first) | 12-27 01:45 | OPEN-PRS-AFTER-GATHER-13 done | `claude/study-pages-gather` from `claude/release-gather-13` `f85ee6319`, a draft PR into `claude/release-v0` | 12-29 20:00 |
 | STUDY-PAGES-GATHER-REVIEW | 12-27 01:45 | STUDY-PAGES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:59 |
+| OPEN-PRS-AFTER-GATHER-13-FIX (appended by OPEN-PRS-AFTER-GATHER-13-REVIEW, 12-27: three closes before their condition, seventeen keeps with no next step) | 12-27 02:00 | OPEN-PRS-AFTER-GATHER-13-REVIEW done | `docs/queue/OPEN-PRS-AFTER-GATHER-13/table.md` rewritten in place on the ledger; closes nothing | 12-28 12:00 |
+| OPEN-PRS-AFTER-GATHER-13-FIX-REVIEW | 12-27 02:00 | OPEN-PRS-AFTER-GATHER-13-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE (the app-routes session, 12-26: every page that held used our own painter; is the fault ours?) | 12-26 17:50 | — | `docs/client/evidence/safari-hold-whose-fault.md` on `claude/safari-hold-whose-fault` from `claude/safari-bitmap-handoff`, a draft PR into it; CI on macOS and iOS simulator | 12-28 04:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW | 12-26 17:50 | SAFARI-HOLD-WITHOUT-OUR-CODE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 12:00 |
 | SAFARI-HOLD-WITHOUT-OUR-CODE-FIX (appended by SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, 12-26: every Safari 27.2 round logs an IOSurface refused, no Technology Preview round does; §5.1 and §6 omit it) | 12-27 00:00 | SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW done | `claude/safari-hold-whose-fault` from `25768098a`, PR 1015 pushed on; no new run | 12-28 16:00 |
@@ -2019,6 +2021,25 @@ link; the line-doc size step on the PR merged in a scratch tree onto `claude/rel
 
 *Plan.* Each page's blob equals the one at the head named; nothing outside `docs/`; each citation changed points at a page
 that is there; a left-out page's reason holds.
+### OPEN-PRS-AFTER-GATHER-13-FIX (appended by OPEN-PRS-AFTER-GATHER-13-REVIEW, 2026-12-27)
+
+*Found* (`docs/queue/OPEN-PRS-AFTER-GATHER-13-REVIEW/findings.md`): B1, `table.py` files a PR in *Close now* when its next
+step starts with "close", so 739, 744, 775 ("close when #785 is decided", 785 open) are listed to close while 703, same
+condition, is kept; B2, seventeen *Keep* lines have next step "none" and no owner. *Plan.* Simplest first: in `table.py`,
+a next step "close when/once/with <X>" goes to *Close now* only when X has happened (a merged or listed-to-close PR),
+else to *Keep* with X as its step; rerun `table.py`, nothing else of the method changes. For each "none" keep, one next
+step and one owner: a reviewed study not cited by the release gets either "the owner: archive on its branch, close" or a
+named gather, by its status file; the five older ones (405, 408, 409, 436, 526) the same. Also m1 to m3: the four PRs
+opened since 00:35 and the eight moved get a line each; the close note says 999 must be merged by a merge commit; 886 and
+936 go to a named row or are said to wait for one. *Checked by:* the review's `anc.py` rerun on the new lists; no
+*Close now* line whose next step names an open PR; no *Keep* line without owner. Closes, deletes, merges nothing.
+
+### OPEN-PRS-AFTER-GATHER-13-FIX-REVIEW
+
+Blind, §Reviews: B1 and B2 closed by the new lists, the classifier's change read and a mutant of it (the old
+`startswith`) shown to put 739 back in *Close now*, nothing else of the table changed but the lines named. Ends "ready to
+merge: branch, commit" or fix rows.
+
 ### LAB-TOOLS-GATHER
 
 *Plan.* Decided: one branch holds every reviewed lab tool, so each later run names one build. From the release's tip, merge
