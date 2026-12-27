@@ -269,7 +269,7 @@ From *WA* §4.1 and §5, where each is sourced and run; repeated here only to cr
 | loopback socket | yes from A-app's loopback origin (**M** VS) | from I-app only (**M** IS i3); never from I-net (i4) | on iOS, excludes n5 (isolation needs I-net) |
 | the app's scheme, streamed | `shouldInterceptRequest`, not served whole in that shell (VS setup 5, cause derived) | yes, piece by piece (**M** IS i5) | none of §1 |
 | message port, binary | yes (**M** *WA* §5.3, 5 of 6 re-dials) | to iOS 26 not binary; from 27 app to page only, as a Latin-1 string on the main thread (S, *WA* §5.3) | on iOS, n11's zero copy |
-| shared memory | an alpha library, WebView 162 only (**M** *WA* §5.4) | none found | the alpha's (owner's question 2 in `../README.md`) |
+| shared memory | an alpha library; offered on WebView 162 (emulator) and 159 (the S23, `page-kept-whole.md` §1), not 133 (**M** *WA* §5.4) | none found | the alpha's (owner's question 2 in `../README.md`) |
 
 ## 5. No web view: each need's native counterpart
 
