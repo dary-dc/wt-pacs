@@ -290,6 +290,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SAFARI-PAINT-THREE-WAYS-FIX-REVIEW (appended by SAFARI-PAINT-THREE-WAYS-REVIEW, 12-27) | 12-27 21:00 | SAFARI-PAINT-THREE-WAYS-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-APP-SHARED-MEMORY (the app-routes session, 12-27: the packaged app has only ever run over the loopback WebSocket) | 12-27 17:30 | — | `lab/page-whole/android` over shared memory and over the message port, on `claude/route-a-app-shared-memory`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
 | ROUTE-A-APP-SHARED-MEMORY-REVIEW | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| APP-DEATH-ON-THE-PORT-CAUSE (appended by ROUTE-A-APP-SHARED-MEMORY, 12-27) | 12-27 21:15 | ROUTE-A-APP-SHARED-MEMORY done | the cause of the app's one death on the port, its crash kept, and its fix, on `claude/app-death-on-the-port` from `claude/route-a-app-shared-memory`; a draft PR into it | 12-29 20:00 |
+| APP-DEATH-ON-THE-PORT-CAUSE-REVIEW | 12-27 21:15 | APP-DEATH-ON-THE-PORT-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-PHONE-KIT-2 (the app-routes session, 12-27: a phone run able to tell the links apart in the whole app) | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the protocol and a phone kit, on `claude/route-a-phone-kit-2`; a draft PR into `claude/app-docs-gather`; no phone run | 12-29 20:00 |
 | ROUTE-A-PHONE-KIT-2-REVIEW | 12-27 17:30 | ROUTE-A-PHONE-KIT-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-DOWNSIDES (the app-routes session, 12-27: what route A costs or risks, from the platforms' own pages) | 12-27 17:30 | — | `docs/app/evidence/route-a-downsides.md` on `claude/route-a-downsides`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
@@ -13858,6 +13860,14 @@ Blind, §Reviews: each corrected sentence against the rows; the cause traced to 
 ### ROUTE-A-APP-SHARED-MEMORY-REVIEW (2026-12-27)
 
 Blind, §Reviews: each arm's proof, the fallback's three conditions, the full-memory and rubbish cases rerun from the branch.
+
+### APP-DEATH-ON-THE-PORT-CAUSE (appended by ROUTE-A-APP-SHARED-MEMORY, 2026-12-27)
+
+*Plan.* In run 52162944319 the whole app (`lab/page-whole/android`) died once in 54 visits: stock WebView 133, the `app` link falling to the port, a fill, 14 s in; its own thread sent it `SIGKILL` (Android's handler of an uncaught exception), and the crash buffer was cleared before it was saved (`docs/app/evidence/app-links-in-the-whole-app.md` §Results, *The death*). `links.sh` now keeps each visit's crash buffer. Decide: is the death ours (the carrier's thread, `Native.next`'s exception, a post on a closed port, memory) or the web view's. Options, simplest first: (1) rerun that visit alone, `VISITS="journal:fill:port"` on the stock WebView, 20 times in one job, crash buffers kept, and read the stack; (2) if it does not recur, the same on the snapshot WebView and with on-demand. A stack in our code gets its fix, the simplest form that removes the cause (a caught exception that only hides it is not one), with a test or a mutant run that shows the death without the fix; a stack in the web view's code is named with its source and the app's way around it, if any. Not recurring in 40 visits: say so with the count, and nothing changed. Behaviour only.
+
+### APP-DEATH-ON-THE-PORT-CAUSE-REVIEW (2026-12-27)
+
+Blind, §Reviews: the stack read from the rows, the fix's mutant rerun, or the count of visits without a death.
 
 ### ROUTE-A-PHONE-KIT-2 (the app-routes session, 2026-12-27)
 
