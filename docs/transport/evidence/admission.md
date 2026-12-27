@@ -352,7 +352,7 @@ Each refused dial cost the server one Initial and its `CONNECTION_REFUSED`: 2 to
 client (the relay's tally). One waiting reader is about **54 refusals a minute** (*derived*: 9 in the 10 s wait), each
 before the handshake; 256 waiting readers would be about 230 a second. Not measured: many waiting at once, what they cost a
 crowded server's accept loop, and whether a browser holds dials back after many failures (none seen in 10 dials).
-`afterCloseMs` is up to one `redialMs` plus a dial and the first frame; times are this container's, between interleaved
+A page whose pinned certificate the browser refuses fails with the same message and dials on too, reading the transport file before each dial where one is named, so a restarted server's new certificate is taken (*derived* from `openSession`; not run). `afterCloseMs` is up to one `redialMs` plus a dial and the first frame; times are this container's, between interleaved
 arms only.
 
 **Fixtures and limits.** One cloud container (4 cores), headless Chromium with the software painter, loopback behind the
