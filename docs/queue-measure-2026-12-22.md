@@ -52,6 +52,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW, 12-27) | 12-27 00:50 | LIST-UNDER-CUBIC-ON-FIXED-TIP done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | DEPLOY-WITH-LIST (the coordinating session, 12-26: the owner wants the list in the deploy if it earns it) | 12-26 18:55 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW done, LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW done, LIST-UNDER-CUBIC-REVIEW done, DEPLOY-READY done | `docs/queue/DEPLOY-WITH-LIST/page.md`; images at its commit; then `docs/queue/DEPLOY-READY/notice.md` again | 12-29 12:00 |
 | RELEASE-NEXT-WHOLE (the coordinating session, 12-26: PR 999 holds 972, 975 and 994; the four and the default controller were never run as one) | 12-27 00:15 | DEPLOY-CANDIDATE-AGAIN done | rows on `claude/release-next-whole` from `claude/release-next`; `docs/queue/RELEASE-NEXT-WHOLE/page.md` | 12-28 12:00 |
+| FIRST-PICTURE-UNDER-CUBIC-RESTART (appended by RELEASE-NEXT-WHOLE, 12-27: under PR 959 a fresh visit's first picture is ~136 ms later on the cellular link, 5 of 5 pairs; does not hold the merge) | 12-27 02:00 | — | rows on `claude/first-picture-under-cubic-restart` from `claude/release-next`; `docs/queue/FIRST-PICTURE-UNDER-CUBIC-RESTART/page.md`; no default changed | 12-29 20:00 |
+| FIRST-PICTURE-UNDER-CUBIC-RESTART-REVIEW | 12-27 02:00 | FIRST-PICTURE-UNDER-CUBIC-RESTART done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
 | WEBF-RUNS-THE-PAGE-FIX-REVIEW | 12-27 00:00 | WEBF-RUNS-THE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | ADMISSION-CROWDED-BY-SESSIONS-FIX (appended by ADMISSION-CROWDED-BY-SESSIONS-REVIEW, 12-26: B1) | 12-27 00:15 | ADMISSION-CROWDED-BY-SESSIONS-REVIEW done | on `claude/admission-crowded-by-sessions` from `d9cc37c2d`; PR 1029 updated | 12-29 12:00 |
 | IPHONE-PAINT-CORRECTED-REVIEW | 12-27 00:00 | IPHONE-PAINT-CORRECTED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
@@ -1863,6 +1865,18 @@ The product's viewer and server, each arm's own page with its own server. Cells:
 (3) `page.md`, for the owner: what a reader notices, change by change, in at most a page; every default that changes, its old and new value and the flag back; what gets worse; the two words asked. A loss that comes from PR 959 is set beside that PR's own list, which already names several.
 *Checked by:* the numbers recomputed from the rows; `git merge-base --is-ancestor` shown for each PR said to be inside. Merges nothing.
 
+
+### FIRST-PICTURE-UNDER-CUBIC-RESTART (appended by RELEASE-NEXT-WHOLE, 2026-12-27)
+
+*Found* (**measured**, `docs/queue/RELEASE-NEXT-WHOLE/page.md`; rows on `claude/release-next-whole` `e64156c69`; one 4-core cloud container, headless Chromium, the userspace relay at 103/19 Mbit/s and 46 ms, a synthetic 0.97 MB-a-frame series): the page's first picture median 551 ms under `claude/release-next` (`cubic-restart`) against 405 under gather 13 (`bbr`). In the open cell it was +136 ms, worse in 5 of 5 pairs. On Wi-Fi (218 Mbit/s, 10 ms) the gap is 13 ms. *Derived:* 12 000 B against `bbr`'s 240 000 B first flight costs 3–4 round trips on a ~1 MB frame.
+*Decides:* nothing by itself. It gives the owner the cost and the gain of a larger first flight under `cubic-restart`, against `bbr`. The owner kept 12 000 on 2026-12-01 (`docs/defaults.md`, `--initial-window-bytes`).
+*Plan.* (1) The protocol pushed first. Arms, interleaved, seeded: `claude/release-next`'s tip at `cubic-restart` with the initial window at 12 000 (the default), 38 400 and 240 000 (`--initial-window-bytes`), and at `--congestion bbr`. One server build serves all four arms. (2) `lab/release-whole/run.mjs` as RELEASE-NEXT-WHOLE ran it, with its open, jump and scroll cells, adding a server flag per arm; cellular first, then Wi-Fi; 5 rounds; the host's edge as measured there (Wi-Fi near it).
+(3) `page.md`: the first picture, the jump and the scroll per arm, and whether a larger first flight keeps PR 959's jump and scroll gains. No default changed: the choice is the owner's.
+*Checked by:* the numbers recomputed from the rows; each arm's banner read off its row.
+
+### FIRST-PICTURE-UNDER-CUBIC-RESTART-REVIEW (appended by RELEASE-NEXT-WHOLE, 2026-12-27)
+
+*Plan.* Blind: the protocol's push before the first counted row; the arms' flags read off the rows' banners; the medians and pair counts recomputed; the claims against the rows' scope. Ends with the verdict or fix rows; merges nothing.
 ### LIST-OPENING-REDIALS-CAUSE (the coordinating session, 2026-12-26)
 
 *Found:* `docs/queue/LIST-PROPOSAL/page.md` §4, loss 1: at r40, 11 of 62, 4 of 36 and 8 of 36 openings gave up the first dial at the page's 5 s deadline and dialled again (first picture 8.3 to 8.6 s against 1.9 s), and 0 of 160 in the arms whose server does not order by the want. At r150, none. Opening today's way did not repair it.
