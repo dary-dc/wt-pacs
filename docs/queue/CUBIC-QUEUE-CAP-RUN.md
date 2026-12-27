@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 02:24 UTC
-heartbeat: 2026-12-27 04:21 UTC
+heartbeat: 2026-12-27 04:41 UTC
 by: 2P8UgBvP
-outputs: claude/cubic-queue-cap a9ddf1178, PR 1045
+outputs: claude/cubic-queue-cap 166b45a9c, PR 1045
 
 ## Resume
 
+2026-12-27 04:41 UTC: Viewer cells 259/320 pushed 166b45a9c. Resume: FIRST=<next round> appending.
 2026-12-27 04:21 UTC: Viewer cells 123/320 pushed a9ddf1178. Resume: FIRST=<next round> appending.
 2026-12-27 04:03 UTC: Viewer cells running, rows pushed ca275140b; lab/cubic-queue-cap/viewer_summary.py reads them. Resume: FIRST=<next round> appending (same env as before).
 2026-12-27 04:02 UTC: Viewer cells running (run.mjs ARMS=C,B,Q2,Q3 LINKS=R1D,R2D,WIFI,R1I,R2I,K01,K1,P50,P30,K0 RUNS=8 SEED=20261227) into lab/cubic-queue-cap/rows-viewer-2026-12-27.jsonl; fixture built here (demo-series dbts_b1 by scripts/demo-series.sh, wasm-pack 0.15.0). If stalled: FIRST=<next round> appending. Then summary, the page's results section, design.md line, review row.
