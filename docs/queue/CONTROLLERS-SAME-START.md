@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 19:53 UTC
-heartbeat: 2026-12-27 20:04 UTC
+heartbeat: 2026-12-27 20:37 UTC
 by: VhfqfXgS
-outputs: claude/controllers-same-start 6014b8b55
+outputs: claude/controllers-same-start c363df86fd
 
 ## Plan
 
@@ -15,6 +15,7 @@ Checked by: banners per arm, void/error counts, the summary recomputed from the 
 
 ## Resume
 
+2026-12-27 20:37 UTC: 20:37 rows pushed at c363df86fd, 251 counted visits of 960; run-all.sh running (RIG=/home/user/rig SERIES=/home/user/series16, resumable); if this session dies: rebuild the rig as the Plan says, rerun run-all.sh (it skips visits on file), then summary.py rows/[!s]*.jsonl, page
 2026-12-27 20:04 UTC: protocol pushed (ledger 3fb5686a6), tool on claude/controllers-same-start 6014b8b55; counted run started 20:2x UTC: RIG=/home/user/rig (worktree of first-flight 751595282 + relay-bytes-balance b934dbec1 merged, cargo build --release, ts client) SERIES=/home/user/series16 (fixture.py --frames 16) lab/controllers-same-start/run-all.sh; resumable (a visit in rows/<link>.jsonl is not redone); next: push rows per link, summary.py, page
 2026-12-27 19:53 UTC: claimed. Next: the brief.
 
