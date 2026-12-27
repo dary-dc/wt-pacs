@@ -1,0 +1,28 @@
+{
+ "input": 119,
+ "read": 5708406,
+ "w5m": 0,
+ "w1h": 94747,
+ "out": 26952,
+ "requests": 62,
+ "side_requests": 0,
+ "start_load": 44245,
+ "peak_context": 124158,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.4392,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-27T21:24:40.368Z",
+ "through": "2026-12-27T22:01:36.610Z",
+ "session_id": "eb319750-b146-5f9a-8b5e-26691e4583e0",
+ "line": "usage: 62 requests (0 subagent), read 5708k, write 0 5m + 95k 1h, input 119, output 27k, start load 44k, peak context 124k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$2.44 at list price, claude-opus-5-5, through 2026-12-27 22:01 UTC",
+ "branch": "claude/app-death-on-the-port",
+ "remote_session": "cse_01BSzJmxRuVkhtuq9PZy8XgB",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
