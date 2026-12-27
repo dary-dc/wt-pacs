@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>webf probe</title>
+<script>
+  const seen = {};
+  function hit(type) {
+    seen[type] = (seen[type] ?? 0) + 1;
+    if (seen[type] === 1) console.log(`CASE pad ${type} "first"`);
+  }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 13px/1.4 sans-serif; }
+  #notch { position: absolute; top: 0; left: 0; width: 100%; padding-top: env(safe-area-inset-top, 0px); background: #036; }
+  #slider { position: absolute; top: 200px; left: 20px; width: 300px; height: 40px; background: #fff; color: #000; }
+  #pad { position: absolute; top: 300px; left: 20px; width: 300px; height: 200px; background: #333; touch-action: none; }
+  #holder { position: absolute; top: 520px; left: 20px; width: 120px; }
+  flutter-box { display: block; width: 120px; height: 60px; }
+  #area { position: absolute; top: 600px; left: 20px; width: 300px; height: 120px; background: #530; }
+  #after { position: absolute; top: 520px; left: 160px; width: 60px; height: 60px; background: #a00; }
+</style>
+</head>
+<body>
+<div id="notch">bar</div>
+<input id="slider" type="range" min="0" max="99" value="0">
+<div id="pad" ontouchstart="hit('ontouchstart')" ontouchmove="hit('ontouchmove')" onpointerdown="hit('onpointerdown')" onpointermove="hit('onpointermove')">drag here</div>
+<webf-toucharea id="area">touch area</webf-toucharea>
+<div id="holder"><flutter-box id="box"></flutter-box></div>
+<div id="after"></div>
+<script type="module" src="/probe/probe.js"></script>
+</body>
+</html>

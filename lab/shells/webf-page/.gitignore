@@ -1,0 +1,13 @@
+/client/
+/wt/
+/series/
+/build/
+/android/
+/ios/
+.dart_tool/
+.flutter-plugins*
+.metadata
+analysis_options.yaml
+*.iml
+.idea/
+README.md

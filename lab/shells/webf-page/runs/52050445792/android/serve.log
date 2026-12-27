@@ -1,0 +1,75 @@
+ws: sent [1, 2, 3, 250]
+ws: sent [1, 2, 3, 250]
+127.0.0.1 - - [27/Dec/2026 03:33:17] "GET /probe/probe.html?host=10.0.2.2&ws=8001 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:18] "GET /probe/probe.js HTTP/1.1" 200 -
+ws: sent [1, 2, 3, 250]
+ws: sent [1, 2, 3, 250]
+127.0.0.1 - - [27/Dec/2026 03:33:19] "GET /client/decode/wasm-glue.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:19] "GET /client/view/clock.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:20] "GET /client/view/controller.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:20] "GET /client/view/store.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:20] "GET /client/decode/depth-cut.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:21] "GET /client/view/presets.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:21] "GET /client/view/view.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:21] "GET /client/transport/consumer.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:22] "GET /client/viewer/fullscreen.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:23] "GET /client/viewer/dial-link.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:24] "GET /client/viewer/pair.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:24] "GET /client/viewer/screen.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:25] "GET /client/viewer/slider.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:26] "GET /client/viewer/touch.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:26] "GET /client/viewer/telemetry.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:27] "GET /client/viewer/strip.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:35] "GET /client/viewer/index.html HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:36] "GET /client/viewer/viewer.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:36] "GET /client/viewer/head.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:37] "GET /client/decode/wasm-glue.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:37] "GET /wt/dev-transport.json HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:37] code 404, message File not found
+127.0.0.1 - - [27/Dec/2026 03:33:37] "GET /series/metadata HTTP/1.1" 404 -
+127.0.0.1 - - [27/Dec/2026 03:33:37] "GET /client/view/clock.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:38] "GET /client/view/controller.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:38] "GET /client/view/store.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:39] "GET /client/decode/depth-cut.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:39] "GET /client/view/presets.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:40] "GET /client/view/view.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:40] "GET /client/transport/consumer.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:41] "GET /client/viewer/fullscreen.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:41] "GET /client/viewer/dial-link.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:42] "GET /client/viewer/pair.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:43] "GET /client/viewer/screen.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:43] "GET /client/viewer/slider.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:44] "GET /client/viewer/touch.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:44] "GET /client/viewer/telemetry.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:45] "GET /client/decode/wasm/build/manifest.sha256 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:51] "GET /client/viewer/index.html?series=dbts_a1&port=4433&n=96&size=512x512&bits=12&lossy=8.4.6&fp=0123456789abcdef HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:52] "GET /client/viewer/head.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:52] "GET /client/viewer/viewer.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:52] "GET /client/decode/wasm-glue.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:53] code 404, message File not found
+127.0.0.1 - - [27/Dec/2026 03:33:53] "GET /series/dbts_a1/metadata HTTP/1.1" 404 -
+127.0.0.1 - - [27/Dec/2026 03:33:53] "GET /wt/dbts_a1/dev-transport.json HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:33:53] "GET /client/view/clock.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:53] "GET /client/view/controller.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:54] "GET /client/view/store.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:54] "GET /client/decode/depth-cut.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:54] "GET /client/view/presets.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:54] "GET /client/view/view.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:55] "GET /client/transport/consumer.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:55] "GET /client/viewer/fullscreen.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:56] "GET /client/viewer/dial-link.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:56] "GET /client/viewer/pair.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:57] "GET /client/viewer/screen.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:57] "GET /client/viewer/slider.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:58] "GET /client/viewer/touch.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:58] "GET /client/viewer/telemetry.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:33:59] "GET /client/decode/wasm/build/manifest.sha256 HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:34:07] "GET /client/viewer/list.html HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:34:07] "GET /client/viewer/list.js HTTP/1.1" 200 -
+127.0.0.1 - - [27/Dec/2026 03:34:08] "GET /client/viewer/dial-link.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:34:08] "GET /client/viewer/pair.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:34:09] "GET /client/decode/depth-cut.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:34:09] "GET /client/view/presets.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:34:10] "GET /client/viewer/screen.js HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:34:10] "GET /wt/dev-transport.json HTTP/1.1" 304 -
+127.0.0.1 - - [27/Dec/2026 03:34:10] "GET /series/index.json HTTP/1.1" 200 -

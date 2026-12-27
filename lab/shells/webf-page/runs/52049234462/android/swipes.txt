@@ -1,0 +1,2 @@
+probe-assets: adb swipe at scale 2.625
+probe-http: adb swipe at scale 2.625

@@ -194,7 +194,11 @@ toolkit cannot give exact. Each differs in its screens:
 No toolkit with its own script engine runs more of our page than the planner: workers, WebAssembly, WebGL2, WebCodecs,
 WebTransport and the private files are replaced natively in each, so each is a C route; the rest only pack the page in
 a web view (*read*, not run, [`which-toolkits-run-our-page.md`](evidence/which-toolkits-run-our-page.md)). WebF, its own
-HTML and CSS on Flutter, is the one exception read: a study and a trial are queued.
+HTML and CSS on Flutter, runs our screens' HTML and part of their CSS, none of P2 to P5, and a Flutter texture can sit
+in its DOM: route B's form with a second engine, below route B in the web view, GPL-3.0 unless bought (*read* in its
+0.24.27 source, [`webf-runs-the-page.md`](evidence/webf-runs-the-page.md)); its trial (an emulator and a simulator,
+behaviour) saw the viewer stop at `new Worker` as read, the page fail to open from the app's files, and a finger reach
+script only inside WebF's own element (§6).
 
 ### D. No Rust of ours: the rewrite with a QUIC library we choose
 
@@ -328,8 +332,7 @@ version re-dials rather than moves, and whether the server's loss bound becomes 
   PR 1023), both reviewed, ready to merge, the client's pages on `claude/safari-bitmap-handoff`, whose product code is
   not this page's to bring in; the Android paint's one level
   ([`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/android-paint-level/docs/app/evidence/page-whole-android.md)
-  §Why the paint is one level off, PR 1059, reviewed, its fix queued), on the plain shell's branch; WebF running the
-  page (PR 1013), its fix still open; the Flutter, Compose and MAUI shells, held: they would re-test the plain shell's web view; Tauri's, read and not run;
+  §Why the paint is one level off, PR 1059, reviewed, its fix queued), on the plain shell's branch; the Flutter, Compose and MAUI shells, held: they would re-test the plain shell's web view; Tauri's, read and not run;
 * in flight: the copies on the painted frame's wait, the page keeping its controls' third fix, Valdi's trial, and the
   phone kit with our QUIC inside the app (gap 1);
 * reviews owed: the page's dial at every change (PR 921), Android's gain's fix, the features by route's fix, the 16 KB
