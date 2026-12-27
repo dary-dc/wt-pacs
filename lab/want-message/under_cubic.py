@@ -5,6 +5,7 @@ docs/design/evidence/list-under-cubic.md
   python3 lab/want-message/under_cubic.py lab/want-message/rows/under-cubic-*.jsonl
 """
 import json
+import re
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -26,9 +27,16 @@ def measure(row):
     return steps[-1]
 
 
-def twice(row):
+def handed_twice(row):
     seen = Counter(f["i"] for f in row.get("landed") or [])
     return sum(n - 1 for n in seen.values())
+
+
+def bytes_per_byte_needed(row):
+    """The client's arrivals over the series' bytes, a small-frame fixture's only (`small-<frames>x<bytes>`)."""
+    size = re.fullmatch(r"small-\d+x(\d+)", row.get("fixture", ""))
+    arrived = ((row.get("telemetry") or {}).get("arrivals") or {}).get("bytes")
+    return arrived / (row["frames"] * int(size.group(1))) if size and arrived else None
 
 
 def listed(row):
@@ -42,7 +50,8 @@ def main():
         cells[(r["link"], r["cell"], r["arm"])].append(r)
     med = lambda xs: statistics.median(xs) if xs else None
     table = {}
-    print("link cell arm | visits void error miss | measure ms median (range) | first picture ms | dials>1 | twice | listed")
+    print("link cell arm | visits void error miss | measure ms median (range) | first picture ms | dials>1"
+          " | handed twice | bytes per byte needed median (range) | listed")
     for (link, cell, arm), rs in sorted(cells.items()):
         counted = [r for r in rs if not r.get("void") and not r.get("error")]
         xs = [m for m in map(measure, counted) if m is not None]
@@ -51,8 +60,10 @@ def main():
         redials = sum((r.get("dials") or 1) > 1 for r in rs if not r.get("error"))
         miss = sum(bool(r.get("stepError")) for r in counted)
         span = f"({min(xs):.0f}–{max(xs):.0f})" if xs else ""
+        sent = [b for b in map(bytes_per_byte_needed, counted) if b is not None]
+        sent_span = f"{med(sent):.3f} ({min(sent):.3f}–{max(sent):.3f})" if sent else "-"
         print(f"{link} {cell} {arm} | {len(rs)} {sum(bool(r.get('void')) for r in rs)} {sum(bool(r.get('error')) for r in rs)} {miss}"
-              f" | {med(xs) or 0:.0f} {span} | {med(first) or 0:.0f} | {redials} | {sum(map(twice, rs))}"
+              f" | {med(xs) or 0:.0f} {span} | {med(first) or 0:.0f} | {redials} | {sum(map(handed_twice, rs))} | {sent_span}"
               f" | {sum(map(listed, rs))}/{len(rs)}")
     print("\nratios to T (medians)")
     for (link, cell, arm), (m, first) in sorted(table.items()):
@@ -74,4 +85,5 @@ def main():
         print(f"{link} {cell} {arm}/T {ratio:.3f} ({m:.0f} / {t[0]:.0f}) {'; '.join(notes)}")
 
 
-main()
+if __name__ == "__main__":
+    main()

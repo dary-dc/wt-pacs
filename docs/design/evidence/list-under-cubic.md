@@ -35,8 +35,12 @@ starts about 3 s after the opening's fill).
 
 **Measures** (per visit; medians by arm, link, cell): `dials`, the server log's sessions begun (`wtransport::driver::worker:
 Started`), one when nothing re-dialled; the first picture (ms from the page's start); a step's wait from its input to its
-frame shown; SMALL's jump, its first step's wait (to frame 599; *corrected during set 1, after its first row was read:* the page at `cc1a4388d` left SMALL to the stop, which there is a held frame, 4 ms; the jump is the first step as in `list-small-jump.md`); **the stop**, the last step's wait (JUMPS: the mean of its three); BURST, the mean of its six bursts' waits; frames twice,
-a frame handed to the page more than once (`landed`); the page's messages up by op (`up`), so a visit shows whether it
+frame shown; SMALL's jump, its first step's wait (to frame 599; *corrected during set 1, after its first row was read:* the page at `cc1a4388d` left SMALL to the stop, which there is a held frame, 4 ms; the jump is the first step as in `list-small-jump.md`); **the stop**, the last step's wait (JUMPS: the mean of its three; *changed in the same commit, `a5ae289b1`, from each step; set 4 not run, so no row is affected*); BURST, the mean of its six bursts' waits; handed twice,
+a frame handed to the page more than once (`landed`; the client drops a second copy, so this is not test 4's measure);
+**written twice**, test 4's measure, the client's bytes arrived (`telemetry.arrivals.bytes`) for each byte of the series
+needed, over 1.000 when any frame's bytes came twice: the product keeps no tally of the server's writes, and the rig's
+`written` reads one only the lab's server keeps (*named in the fix, 2026-12-27, from set 1's rows, before the rerun*).
+Arrivals count what reached the page, not what the queue dropped and QUIC re-sent, so they are a floor on what was sent. The page's messages up by op (`up`), so a visit shows whether it
 listed. A VOID visit (the relay late, p99 over 1 ms) is kept and reported, not counted; a step not shown in `STEP_MS` is a
 miss at that cap.
 
@@ -65,7 +69,7 @@ The stopping tests are §6's, applied per link (a ratio is of medians; "today" i
 3. **Step 1, the bound alone:** B over 1.10 × T in any cell of sets 3–4 fails step 1. *Prediction:* B within 1.10 × T
    everywhere (under `bbr-bound` B and today's tied: the proposal §3), and under it on SMALL r40.
 4. **Step 3, the list:** fails on any of: the first picture over one RTT later than T's; a stop of RUN, FLICK or JUMPS not
-   under 0.90 × T's; NORMAL or TURN-CLOCK over 1.05 × T's and over it by 17 ms; a frame written twice.
+   under 0.90 × T's; NORMAL or TURN-CLOCK over 1.05 × T's and over it by 17 ms; a frame written twice (§1's measure).
    *Prediction:* passes at r40 and r150 (RUN, FLICK and JUMPS 0.3–0.5 × under `bbr-bound`); at c725, where every arm's
    frames are held before the stop, RUN, FLICK and JUMPS tie (ratio 0.9–1.1) and so **fail the 0.90 bar there**: a tie
    on held frames, which the verdict names as such (**theory**, from the pilot).
@@ -86,13 +90,17 @@ Set 1 ran as §2 pre-registered (`cc1a4388d`), 2026-12-26 23:38 to 12-27 00:10 U
 none VOID, none failed, every L visit listed (`want` up, 2 messages each) and no T or B visit did. Rows:
 [`under-cubic-small.jsonl`](../../../lab/want-message/rows/under-cubic-small.jsonl). **Measured.**
 
-| r150, SMALL, 12 visits an arm | the jump to frame 599, median (range), ms | ÷ T | first picture, ms | every frame viewable, ms, median |
-| --- | --- | --- | --- | --- |
-| **T**, today | 576 (562–595) | – | 2 898 | 26 533 |
-| **B**, the bound alone | 488 (463–500) | **0.847** | 2 892 | 27 187 |
-| **L**, the list | 581 (541–599) | **1.010** | 2 898 | 13 916 |
+| r150, SMALL, 12 visits an arm | the jump to frame 599, median (range), ms | ÷ T | first picture, ms | every frame viewable, ms, median | bytes arrived per byte needed, median (range) |
+| --- | --- | --- | --- | --- | --- |
+| **T**, today | 576 (562–595) | – | 2 898 | 26 533 | 1.075 (1.072–1.082) |
+| **B**, the bound alone | 488 (463–500) | **0.847** | 2 892 | 27 187 | 1.068 (1.067–1.070) |
+| **L**, the list | 581 (541–599) | **1.010** | 2 898 | 13 916 | 1.000 (1.000–1.000) |
 
 Paired by round: B's jump under T's in 12 of 12 rounds, L's in 6 of 12. No visit re-dialled and none handed a frame twice.
+By §1's written-twice measure (**derived** from the rows, `under_cubic.py`), today's asks and the bound alone brought
+about 7 % of the series' bytes to the page a second time on this cell, and the list none; the relay's server-to-client
+packets, median, 23 154 (T), 23 046 (B) and 21 057 (L), of which its queue dropped 761, 822 and 758. Test 4 is not run (set 1 is not its cells), so this fails no test; it is
+the measure the rerun reads.
 
 **Test 2 fails for L**: its jump is over today's (1.010, refuted as pre-registered by a ratio over 1.00), a tie by its
 range and a loss by the rule. The prediction (L ÷ T 0.3–0.8) is refuted; B's (under 1) holds. **So the trial stopped
@@ -121,6 +129,7 @@ quick jump across a study of small images any faster than today: about 0.58 s ei
 under the lab's other setting, it was about three times faster. The rule written before the run said the list must not be
 slower than today on this one check, and by 5 thousandths of a second it was, so the trial stopped there as written. The
 list stays off. Two other things showed up. The server's pacing limit alone, with today's requests, made that jump 15 %
-faster. And with the list on, the whole study arrived in about half the time. Why it lost its advantage is not measured, but a
+faster. And with the list on, the whole study arrived in about half the time, with no image's bytes sent twice, where today's
+requests sent about 7 % of the study's bytes a second time. Why it lost its advantage is not measured, but a
 review of the build has already found the likely reason: the server puts the image you jumped to behind images it
 started earlier. That fix is queued, and this check is owed again once it is in.
