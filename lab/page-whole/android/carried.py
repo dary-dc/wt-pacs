@@ -20,7 +20,7 @@ def carried(row):
         return None
     if relayed and not ring and not app.get("postedTexts"):
         return "ws"
-    if ring.get("written", 0) > 0:
+    if ring.get("written", 0) > 0 and not app.get("postedArrays"):
         return "journal"
     if not ring and app.get("postedArrays", 0) > 0:
         return "port"
@@ -36,6 +36,13 @@ def exact(row):
     return f"{r.get('exact')} of {want} exact, {r.get('inexact')} not" + (f", errors {r['errors'][:2]}" if r.get("errors") else "")
 
 
+def port_notes(row):
+    """The app's notes of what it dropped from the page's port, `port:` in its events."""
+    result = row.get("result") or {}
+    events = result.get("events") or result.get("timeout") or []
+    return sum(1 for e in events if isinstance(e, str) and " port: " in e)
+
+
 def main(path):
     rows = [json.loads(line) for line in open(path)]
     proved = 0
@@ -48,7 +55,7 @@ def main(path):
         print(f"{row['webview'][:40]:40} {row['label']:8} {row['visit']:10} {row['drop'] or '-':10} carried {got or '?':8} "
               f"{'proved' if ok else 'NOT PROVED'} | {exact(row)} | link {app.get('link')} offered {app.get('offered')} "
               f"allowlisted {app.get('allowlisted')} isolated {app.get('isolated')} | ring {app.get('ringCounts')} "
-              f"arrays {app.get('postedArrays')} | alive {bool(alive)}")
+              f"arrays {app.get('postedArrays')} | port notes {port_notes(row)} | alive {bool(alive)}")
     print(f"proved {proved} of {len(rows)}")
     return 0 if proved == len(rows) else 1
 

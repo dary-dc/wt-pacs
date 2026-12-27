@@ -164,6 +164,9 @@ jobs:
       - name: The memory full behind a held reader, and the page's rubbish
         if: always()
         run: VISITS="journal:hold journal:rubbish port:rubbish" OUT=out/app lab/page-whole/android/links.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
+      - name: "A buffer on a session's port"
+        if: always()
+        run: VISITS="journal:probe-session port:probe-session" ROWS=probes.jsonl OUT=out/app lab/page-whole/android/links.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
       - name: "Mutants: each proof under another arm's label"
         if: always()
         run: |
@@ -172,6 +175,7 @@ jobs:
       - if: always()
         run: |
           python3 -I lab/page-whole/android/carried.py out/app/rows.jsonl || true
+          python3 -I lab/page-whole/android/carried.py out/app/probes.jsonl || true
           python3 -I lab/page-whole/android/carried.py out/app/mutants.jsonl || true
           cp emulator.log out/ 2> /dev/null || true
           timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true

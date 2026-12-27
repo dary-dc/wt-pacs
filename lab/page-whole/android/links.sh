@@ -73,7 +73,7 @@ visit() {
   link=$([[ $arm == journal ]] && echo app || echo "$arm")
   [[ -n $drop ]] && extra=(--es drop "$drop")
   [[ $name == hold ]] && extra+=(--ei ringBytes $((2 << 20)) --ei holdS 20)
-  [[ $name == rubbish ]] && secs=150
+  [[ $name == rubbish || $name == probe-session ]] && secs=150
   adb shell pm clear "$PKG" > /dev/null
   adb logcat -b crash -c
   sudo rm -f "$CAP/visit.pcap"

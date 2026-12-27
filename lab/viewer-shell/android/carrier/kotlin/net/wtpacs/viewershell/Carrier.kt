@@ -19,7 +19,9 @@ class Carrier(private val port: WebMessagePortCompat, url: String, server: Strin
     init {
         port.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
             override fun onMessage(p: WebMessagePortCompat, message: WebMessageCompat?) {
-                val text = message?.data ?: return
+                // The page's word is untrusted: `data` throws on a buffer, docs/app/evidence/app-links-in-the-whole-app.md.
+                if (message?.type != WebMessageCompat.TYPE_STRING) return
+                val text = message.data ?: return
                 if (text.startsWith("{\"link\":\"close\"")) close()
                 else if (!text.startsWith("{\"link\"")) {
                     Stamps.put(Stamps.ASKED)

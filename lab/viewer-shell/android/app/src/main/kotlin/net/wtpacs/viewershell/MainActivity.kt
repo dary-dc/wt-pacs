@@ -147,7 +147,7 @@ class MainActivity : Activity() {
                         val session = message?.ports?.firstOrNull() ?: return note("a dial brought no port")
                         note("dial")
                         current?.close()
-                        current = Carrier(session, m.getString("url"), address, cert, ring, m.optInt("dial"), ::note)
+                        current = Carrier(session, m.optString("url"), address, cert, ring, m.optInt("dial"), ::note)
                     }
                 }
             }

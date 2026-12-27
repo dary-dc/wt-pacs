@@ -16,7 +16,7 @@ import java.io.FileOutputStream
 
 /**
  * The lab's visits, none of them the app's (lab/page-whole/android/run.sh). Started with `visit` (fill, on-demand, first,
- * return, hold or rubbish), it picks the page and writes files/<visit>.json once the page answers, with what carried the
+ * return, hold, rubbish or probe-session), it picks the page and writes files/<visit>.json once the page answers, with what carried the
  * frames; a later start with `step` (a slice, 1-based, or `after`) asks it and writes files/step-<step>.json. The relay's
  * stderr goes to files/relay.log, and what the page and the web view said to files/events.json.
  */
@@ -24,15 +24,21 @@ object Lab {
     private const val CHECK = "/client/viewer/index.html?check=1&deadline=300"
     private const val RESULT = "globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, isolated: crossOriginIsolated}) : null"
 
-    /** Once frames arrive, for `s` seconds, random words over both shared memories and rubbish on the app's port, as any page could. */
-    private fun rubbish(s: Int) = "viewerApp.then(({ port, ring, journal }) => { let end = 0;" +
+    /** Eleven malformed messages and a stray buffer on the app's port as `viewerApp` resolves, before the page's worker takes the port. */
+    private const val JUNK = "for (const j of ['', 'x', '{}', '[1]', '{\"link\":\"read\"}', '{\"link\":\"read\",\"at\":\"x\"}'," +
+        " '{\"link\":\"read\",\"at\":-1}', '{\"link\":\"read\",\"at\":1e12}', '{\"link\":\"read\",\"at\":0}'," +
+        " '{\"link\":\"dial\"}', '{\"link\":\"dial\",\"url\":7}']) port.postMessage(j); port.postMessage(new Uint8Array(16).buffer);"
+
+    /** The junk, then once frames arrive, for `s` seconds, random words over both shared memories, as any page could. */
+    private fun rubbish(s: Int) = "viewerApp.then(({ port, ring, journal }) => { $JUNK let end = 0;" +
         " const r = () => Math.random() * 2 ** 32 >>> 0, words = [ring, journal].filter(Boolean).map((b) => new Uint32Array(b));" +
-        " const junk = ['', 'x', '{}', '[1]', '{\"link\":\"read\"}', '{\"link\":\"read\",\"at\":\"x\"}', '{\"link\":\"read\",\"at\":-1}'," +
-        "  '{\"link\":\"read\",\"at\":1e12}', '{\"link\":\"read\",\"at\":0}', '{\"link\":\"dial\"}', '{\"link\":\"dial\",\"url\":7}'];" +
         " (function tick() { if (!end) { if (!/received [1-9]/.test(document.getElementById('status')?.textContent ?? '')) return setTimeout(tick, 20);" +
         "  end = performance.now() + ${s * 1000}; } if (performance.now() > end) return;" +
-        "  for (const w of words) for (let i = 0; i < 64; i++) w[i < 8 ? i : r() % w.length] = r();" +
-        "  port.postMessage(junk[r() % junk.length]); port.postMessage(new Uint8Array(16).buffer); setTimeout(tick, 20); })(); })"
+        "  for (const w of words) for (let i = 0; i < 64; i++) w[i < 8 ? i : r() % w.length] = r(); setTimeout(tick, 20); })(); })"
+
+    /** The junk, then a dial of its own and, 0.5 s later, a buffer on that session's port. */
+    private const val PROBE_SESSION = "viewerApp.then(({ port }) => { $JUNK const c = new MessageChannel();" +
+        " port.postMessage(JSON.stringify({ link: 'dial', url: '' }), [c.port2]); setTimeout(() => c.port1.postMessage(new Uint8Array(16).buffer), 500); })"
 
     private val ui = Handler(Looper.getMainLooper())
     private val events = JSONArray()
@@ -57,7 +63,7 @@ object Lab {
         sample()
         return when (visit) {
             "fill", "hold" -> CHECK
-            "rubbish" -> "/client/viewer/index.html?check=1&deadline=90"
+            "rubbish", "probe-session" -> "/client/viewer/index.html?check=1&deadline=90"
             "on-demand" -> "$CHECK&preset=on-demand"
             else -> "/client/viewer/index.html?preset=on-demand"
         }
@@ -73,8 +79,9 @@ object Lab {
         when (visit) {
             "hold" -> Carrier.holdFirstWakeMs = app.intent.getIntExtra("holdS", 20) * 1000L
             "rubbish" -> webView.evaluateJavascript(rubbish(app.intent.getIntExtra("rubbishS", 10)), null)
+            "probe-session" -> webView.evaluateJavascript(PROBE_SESSION, null)
         }
-        if (visit in listOf("fill", "on-demand", "hold", "rubbish")) return poll(webView, RESULT) { write(visit, it) }
+        if (visit in listOf("fill", "on-demand", "hold", "rubbish", "probe-session")) return poll(webView, RESULT) { write(visit, it) }
         webView.evaluateJavascript(app.assets.open("drive.js").bufferedReader().readText(), null)
         run(webView, if (visit == "return") "before()" else "first()") { write(visit, it) }
     }
