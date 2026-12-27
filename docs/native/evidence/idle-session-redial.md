@@ -126,3 +126,39 @@ view has no store, no paint and no decode; nothing here is a phone's.
 viewer had asked for at the start, even those it already had, so a series of 56 images came 3 to 4 times. The
 downloader now remembers what it has handed on and asks the new connection only for the rest; once everything is in,
 it does not reconnect at all. On the test series, before: 3.00× the bytes needed in 2.1 s; after: 1.00×.
+
+## The window's redial asks only what is owed (2026-12-27)
+
+*Found* (*measured*, behaviour only, a scratch test, one cloud container): the window's `redialling` handed each new
+session the view's last want, and `window.rs` sends its want only on an intent, never as frames arrive, so an idle
+window redialled after each idle timeout and asked its whole last want again: a fill each time without `--cache`, a
+decode of each frame from the cache with one. The rule of the section above was not yet true of the window.
+
+*The fix* (`claude/window-redial-owed`): `sessions`' owed want (the view's want less each frame `Done` under it,
+replaced whole by a new want) moved into one function, `view::owed`, which both `sessions` and `redialling` start
+from; it relays each `Done` to the running session's downloader. `download`, `Asking`, the window and the views are
+unchanged; a frame refetched after a failed cache read (`Done.refetch`) stays owed, as before.
+
+*Checked* by `view::tests::the_windows_redial_asks_none_of_the_frames_delivered`, the twin of `sessions`' test for
+`redialling`. It fails on `6f9a2ee8ea` 3/3 ("a frame delivered came again") and on the mutant that keeps every frame in
+the owed want 3/3, where `sessions`' test fails too; `view::` passes 12/12 in each of three runs on the fix.
+
+*Counted* (*measured*, protocol pushed to the row's status file before the runs, ledger `5293c7c49d`; a scratch test
+in `view.rs`'s test module, not committed: `series(4)`, frames 0 and 1 of 4 802 frame bytes, the server's idle timeout
+300 ms, loopback, `redialling(.., held 1, cache None, depth 4)`, the want `[0, 1]` set once, each job answered done at
+once with no decode, 2.1 s a run; arm a the parent `6f9a2ee8ea`'s `redialling` copied into the test, arm b the fix;
+interleaved a b b a b a a b in one process). Rows: [`idle-session-redial/window-redial-asks-owed.txt`](idle-session-redial/window-redial-asks-owed.txt).
+
+| arm | runs | frame bytes delivered per byte needed | deliveries |
+| --- | --- | --- | --- |
+| a, the parent | 4 | 7.00×, all 4 | 14 |
+| b, the fix | 4 | 1.00×, all 4 | 2 |
+
+Limits: frame payload bytes reaching the decoders, not the wire's; **a**'s ratio grows by one fill per idle timeout, so
+7.00× is this 2.1 s window's, not a constant; with `--cache` arm a would decode from the cache rather than refetch
+(*by reading*, not run); the stand-in view has no store, no paint and no decode; nothing here is a phone's.
+
+*For the owner.* The desktop window had the same fault the trial cores had: when it sat idle, each quiet connection
+was replaced by a new one that asked again for every image last requested, even those already shown. It now uses the
+same bookkeeping as the trial cores, written once, and asks a new connection only for what is still missing; once all
+is in, it does not reconnect. On the test series, before: 7.00× the bytes needed in 2.1 s; after: 1.00×.
