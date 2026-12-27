@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the page kept whole built once on iOS's simulator, `claude/page-whole-iphone`; the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (the two heights on iOS, `claude/ios-page-heights`; the page kept whole built once on iOS's simulator, `claude/page-whole-iphone`; the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -65,7 +65,10 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   `lab/loopback-relay/src/ios.rs` and `lab/page-whole/ios`, the iOS 26.2 simulator, behaviour only, workflow
   `page-whole-iphone`; `claude/page-whole-iphone`, draft PR 974 into `claude/page-whole-android`. The return's
   fix (12-26, run 51925707577): Android's relay change merged, nothing of iOS changed; the loss read before the ask 3 of 3.
-  Owed: its blind review and that fix's; an iPhone.
+  Owed: its blind review and that fix's; an iPhone. The two heights (12-27, runs 52038135017 and 52040445224): both
+  causes ours, the shell's and `client/viewer`'s, fixed, 12 of 12 at one height; the page check's loop error in
+  Chromium fixed (the bar's height in the next frame), run 52070117254 12 of 12 again; `claude/ios-page-heights`, draft
+  PR 1056 into `claude/page-whole-iphone`; owed: its blind review.
 * **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
   `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place

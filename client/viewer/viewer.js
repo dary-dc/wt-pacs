@@ -101,6 +101,8 @@ const on = viewEvents();
 
 boot.viewWorker = now();
 view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check, logCine: Boolean(levers.cine), held: levers.held } });
+// The canvas's own box, so a change before the page is ready is not lost: docs/app/evidence/page-whole-iphone.md §Two heights.
+new ResizeObserver(() => view.resize(size())).observe(canvas);
 // A browser may end a left page's sessions only at the idle timeout, and a page restored from the back-forward cache has
 // none: docs/transport/evidence/admission.md §2026-12-22.
 addEventListener("pagehide", () => view.close());
@@ -208,7 +210,6 @@ touchOn(canvas, document.getElementById("finger"), {
 // A tap's own click would press the control it brings up under the finger: client/README.md §The viewer, *A touch screen*.
 if (tapMode) canvas.addEventListener("touchend", (e) => e.preventDefault());
 canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-addEventListener("resize", () => view.resize(size()));
 
 /** The telemetry's report: sent at each hide and once at the fill while it is on; the button saves it either way. */
 function report() {
@@ -470,11 +471,10 @@ function status() {
 function size() {
   return { width: canvas.clientWidth, height: canvas.clientHeight, dpr: self.devicePixelRatio || 1 };
 }
-/** Sets a height index.html's layout takes from the picture, and resizes the view if the picture's room changed. */
+/** Sets a height index.html's layout takes from the picture; the canvas's observer resizes the view. */
 function makeRoom(name, element) {
-  const before = canvas.clientHeight;
-  document.body.style.setProperty(name, `${element.getBoundingClientRect().height}px`);
-  if (canvas.clientHeight !== before) view?.resize(size());
+  // Not in the bar's observer callback: the canvas it resizes is observed at the bar's depth, a loop error in Chromium.
+  requestAnimationFrame(() => document.body.style.setProperty(name, `${element.getBoundingClientRect().height}px`));
 }
 /** The bar's or the counts' height followed, once `delivered` has measured the canvas. */
 function watchRoom() {

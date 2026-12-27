@@ -10,7 +10,8 @@ let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomai
 
 final class Lab: NSObject, WKNavigationDelegate {
   static let check = "/client/viewer/index.html?check=1&deadline=300"
-  static let result = "globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, isolated: crossOriginIsolated}) : null"
+  static let result =
+    "globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, isolated: crossOriginIsolated, heights: globalThis.__heights ?? null}) : null"
   let visit: String
   let page: String
   let paths = NWPathMonitor()
@@ -43,7 +44,20 @@ final class Lab: NSObject, WKNavigationDelegate {
     try? JSONSerialization.data(withJSONObject: events).write(to: documents.appendingPathComponent("events.json"))
   }
 
+  /// heights.js, the page's heights at each size it sends its view.
+  func prepare(_ config: WKWebViewConfiguration) {
+    let heights = try! String(contentsOf: Bundle.main.url(forResource: "heights", withExtension: "js")!, encoding: .utf8)
+    config.userContentController.addUserScript(WKUserScript(source: heights, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+  }
+
+  func noteInsets(_ when: String) {
+    guard let view = webView else { return }
+    let (safe, scroll) = (view.safeAreaInsets, view.scrollView.adjustedContentInset)
+    note("\(when): web view \(view.bounds.width)x\(view.bounds.height) pt, safe area \(safe.top)+\(safe.bottom) pt, scroll inset \(scroll.top)+\(scroll.bottom) pt")
+  }
+
   func write(_ name: String, _ page: Any) {
+    noteInsets("result")
     let data = try! JSONSerialization.data(withJSONObject: ["page": page, "events": events], options: [.sortedKeys])
     try! data.write(to: documents.appendingPathComponent(name + ".json"), options: .atomic)
   }
@@ -53,6 +67,7 @@ final class Lab: NSObject, WKNavigationDelegate {
     finished = true
     self.webView = webView
     note("loaded \(webView.url?.absoluteString ?? "")")
+    noteInsets("load")
     if visit == "fill" || visit == "on-demand" { return poll(Lab.result) { self.write(self.visit, $0) } }
     let drive = try! String(contentsOf: Bundle.main.url(forResource: "drive", withExtension: "js")!, encoding: .utf8)
     webView.evaluateJavaScript(drive)
