@@ -1,0 +1,37 @@
+M1-gain: transport::bdp_cap::tests::holding_the_window_is_g_bdps --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun pass `--lib` 
+M2-floor: transport::bdp_cap::tests::the_floor_is_four_packets --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun pass `--lib` 
+M3-filter: transport::bdp_cap::tests::the_filter_keeps_ten_rounds --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun pass `--lib` 
+M4-applimited: transport::bdp_cap::tests::an_application_limited_round_counts_only_if_larger --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test fai
+M5-told: transport::bdp_cap::tests::a_binding_cap_reads_as_application_limited --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun 
+M6-clock: transport::bdp_cap::tests::a_failed_reading_resets_the_rate_and_reads_again --- FAILED transport::bdp_cap::tests::the_clock_drains_then_holds_on_our_own_queue --- FAILED transport::bdp_cap::tests::two_failed_re
+M7-drainwin: transport::bdp_cap::tests::a_failed_reading_resets_the_rate_and_reads_again --- FAILED transport::bdp_cap::tests::the_clock_drains_then_holds_on_our_own_queue --- FAILED test result: FAILED. 11 passed; 2 fai
+M8-pass: transport::bdp_cap::tests::the_clock_drains_then_holds_on_our_own_queue --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to reru
+M10-reset: transport::bdp_cap::tests::a_failed_reading_resets_the_rate_and_reads_again --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, t
+M11-letgo: transport::bdp_cap::tests::two_failed_readings_let_go_for_good --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun pass 
+M12-roundend: transport::bdp_cap::tests::an_older_packet_does_not_end_the_round --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun
+M14-emptyround: transport::bdp_cap::tests::a_failed_reading_resets_the_rate_and_reads_again --- FAILED transport::bdp_cap::tests::the_clock_drains_then_holds_on_our_own_queue --- FAILED transport::bdp_cap::tests::the_ala
+M13-factory: transport::tuning::tests::the_bdp_caps_wrap_cubic_restart --- FAILED test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun pass `--
+M15-nodrain-before-rate: test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s test
+M15-nodrain-before-rate: transport::bdp_cap::tests::no_drain_before_a_rate --- FAILED test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun pass
+R1-nohold: AssertionError: ({0.013319943, 0.013617247, 0.014637237, 0.014261343, 0.014574504, 0.013644188, 0.014133891, 0.014274453, 0.011497927, 0.014901541, 0.012643473, 0.013820943, 0.011478213}, {
+R2-unordered: ok test_a_held_offset_is_one_per_span AssertionError 
+R3-delayfixed: ok test_a_held_offset_is_one_per_span AssertionError 
+R5-noredraw: AssertionError: the second span kept the first's offset 
+R4-nodatagram: ok test_delay_moves_from_the_next_packet AssertionError: (nothing in 5 s) 
+D1-trace: ok test_the_mean_leaves_out_the_first_two_seconds AssertionError: 3333 
+D3-armorder: ok test_each_poll_reads_its_own_port AssertionError 
+D4-linkorder: ok test_each_poll_reads_its_own_port AssertionError 
+D5-tallyinwindow: ok test_the_cells_carry_the_protocols_relay AssertionError 
+D6-port: ok test_a_round_and_link_share_one_seed AssertionError 
+D7-skip: ok test_the_exit_tally_is_not_a_window AssertionError 
+D8-drainlines: ok test_every_round_runs_each_cell_and_arm_once AssertionError 
+D9-resume: ok test_only_drain_round_lines_are_kept AssertionError 
+D10-held: ok test_the_arms_are_balanced_over_six_rounds AssertionError 
+D2-seedindex: AssertionError: {'round': 0, 'cell': 'STEP-RATE', 'arm': 'cubic-restart', 'prev': None, 'seed': 20261227} 
+R6-windowclearsall: ok test_a_held_offset_is_ordered AssertionError: [(True, 3), (True, 2)] 
+D11-ansi: ok test_every_round_runs_each_cell_and_arm_once AssertionError 
+M9-alarm-edge: transport::bdp_cap::tests::the_alarm_drains_at_once --- FAILED test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun pass `--lib`
+M16-alarm-at-g: transport::bdp_cap::tests::the_alarm_drains_at_once --- FAILED test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun pass `--lib
+M17-alarm-fixed-3x: transport::bdp_cap::tests::the_alarm_drains_at_once --- FAILED test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 226 filtered out; finished in 0.00s error: test failed, to rerun pass `-
+J-mutant s|.replace(/\\x1b\\\[\[0-9;\]\*m/g, "")||: # fail 1
+J-mutant s|.filter((l) => l.includes("drain round"))||: # fail 1
