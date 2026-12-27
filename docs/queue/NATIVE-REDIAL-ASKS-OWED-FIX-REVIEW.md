@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 02:52 UTC
-heartbeat: 2026-12-27 02:52 UTC
+heartbeat: 2026-12-27 02:55 UTC
 by: YQPyMoKN
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Reviews PR 1042 (`claude/native-redial-owed` 6f9a2ee8ea) blind, against the FIX 
 
 ## Resume
 
+2026-12-27 02:55 UTC: 02:59 UTC: plan pushed; decoders built in scratch (INGEST_BUILD=/tmp/claude-0/-home-user-wt-pacs/e61682e7-2eb9-5c34-8d43-3aeac81a137d/scratchpad/ingest-build, meson in a scratch venv). Next: cargo test -p native-client --features decode -- view:: on the fix, the tip, the mutants.
 2026-12-27 02:52 UTC: claimed. Next: the brief.
 
 ## Result
