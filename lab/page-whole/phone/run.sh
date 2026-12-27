@@ -165,7 +165,7 @@ visit() {
     adb uninstall "$APP" > /dev/null || true
     adb install "$KIT/$([[ $arm == debug ]] && echo page-whole-debug.apk || echo page-whole.apk)" > /dev/null
   fi
-  adb shell "rm -f /sdcard/Android/data/$APP/files/*.json" 2> /dev/null || true
+  adb shell "rm -f /sdcard/Android/data/$APP/files/*" 2> /dev/null || true
   # Each visit starts cool: thermal status 0 and the battery under 38 °C, waited for up to 5 minutes.
   local waited=0
   while (( waited < 300 )) && ! thermal | python3 -I -c 'import json, sys; t = json.load(sys.stdin)
