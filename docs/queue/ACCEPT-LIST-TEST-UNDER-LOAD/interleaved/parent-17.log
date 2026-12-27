@@ -1,0 +1,74 @@
+
+running 1 test
+test transport::server::tests::the_accept_says_list_only_when_offered_or_by_default ... FAILED
+
+failures:
+
+---- transport::server::tests::the_accept_says_list_only_when_offered_or_by_default stdout ----
+wt_url=https://127.0.0.1:55260/
+cert_sha256=37228c28e390b6f1f88a4c8a4198d0507a37d6a41fda7c90a2a1ea4ff7420286
+series=/tmp/wtpacs-test-23405-0/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:42539/
+cert_sha256=9491d3add1712f63d88ac6217c2b010f9e8e2464a79ce1e593de5dd410b6e7c3
+series=/tmp/wtpacs-test-23405-1/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:52590/
+cert_sha256=78ed359f689238c5e99b1368e009881091d7f7b6cec97dfc39506df32755b10f
+series=/tmp/wtpacs-test-23405-2/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:40514/
+cert_sha256=73503efc14e349c8459fa85f858c1d50da80dc47cfa7b21abdc11e420c48cfea
+series=/tmp/wtpacs-test-23405-3/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:60570/
+cert_sha256=0eb5bcd992b8734e0c25feb80145124e62e67b008ddc34fbebba9da9d326ffad
+series=/tmp/wtpacs-test-23405-4/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+wt_url=https://127.0.0.1:38223/
+cert_sha256=8e67dfc8df73cd604a581d2437de48acd19f36d2ea3a185639e1f85300aef692
+series=/tmp/wtpacs-test-23405-5/batch.sbnd
+frames=6
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=cubic-restart
+telemetry=absent
+
+thread 'transport::server::tests::the_accept_says_list_only_when_offered_or_by_default' (23406) panicked at server/src/transport/server.rs:3930:17:
+assertion `left == right` failed: ?ask=fill:0-0&list=1: the want was not walked in its order
+  left: [1, 2]
+ right: [2, 1]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transport::server::tests::the_accept_says_list_only_when_offered_or_by_default
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.19s
+
