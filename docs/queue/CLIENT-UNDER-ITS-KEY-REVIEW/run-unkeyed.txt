@@ -1,0 +1,26 @@
+{"unkeyed":true,"first":{"ran":{"page":1,"module":1,"worker":1},"code":32},"openTab":{"strip":200,"dav1d":200,"ran":2},"second":{"ran":{"page":2,"module":1,"worker":1},"code":[]},"third":{"ran":{"page":2,"module":1,"worker":1},"code":[]},"openTabAgain":{"strip":200,"dav1d":200,"ran":3},"gone":404}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: the tab open over the deploy loads build 1's late code
++ actual - expected
+
+  {
+    dav1d: 200,
++   ran: 2,
+-   ran: 1,
+    strip: 200
+  }
+
+    at file:///home/user/wt-pacs/deploy/nginx/client-key.test.mjs:118:10
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: { strip: 200, dav1d: 200, ran: 2 },
+  expected: { strip: 200, dav1d: 200, ran: 1 },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.24.0
