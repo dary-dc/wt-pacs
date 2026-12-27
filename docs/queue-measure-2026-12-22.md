@@ -181,6 +181,10 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | REACT-NATIVE-SHELL-TRIAL (the app-routes session, 12-26: our page and our transport inside a React Native app) | 12-26 17:05 | REACT-NATIVE-AROUND-THE-PAGE done, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `lab/shells/react-native` and a Results section on `claude/shell-react-native`, its PR updated; CI on a new workflow | 12-29 20:00 |
 | REACT-NATIVE-SHELL-TRIAL-FIX (REACT-NATIVE-SHELL-TRIAL, 12-26: iOS `OurPage` makes its web view before its frame) | 12-26 20:00 | REACT-NATIVE-SHELL-TRIAL done | `lab/shells/react-native/ios` and §Trial on `claude/shell-react-native`, PR 1006 updated | 12-29 20:00 |
 | REACT-NATIVE-SHELL-TRIAL-FIX-REVIEW | 12-26 20:00 | REACT-NATIVE-SHELL-TRIAL-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
+| REACT-NATIVE-SHELL-TRIAL-FIX-2 (appended by REACT-NATIVE-SHELL-TRIAL-REVIEW, 12-27: Android's paint read back one level from the decode in both arms, reported as passing) | 12-27 00:50 | — | §Trial, README and the line doc on `claude/shell-react-native`, PR 1006 updated | 12-29 20:00 |
+| REACT-NATIVE-SHELL-TRIAL-FIX-2-REVIEW | 12-27 00:50 | REACT-NATIVE-SHELL-TRIAL-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
+| ANDROID-PAINT-ONE-LEVEL-CAUSE (appended by REACT-NATIVE-SHELL-TRIAL-REVIEW, 12-27: the viewer in Android's WebView on the emulator paints one level from its CPU reference, every read-back, both shells) | 12-27 00:50 | — | a cause section in `page-whole-android.md`, `client/` if the cause is there, on `claude/android-paint-level` from `claude/page-whole-iphone`, a draft PR into it | 12-29 20:00 |
+| ANDROID-PAINT-ONE-LEVEL-CAUSE-REVIEW | 12-27 00:50 | ANDROID-PAINT-ONE-LEVEL-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | IOS-PAGE-TWO-HEIGHTS-CAUSE-REVIEW | 12-27 00:15 | IOS-PAGE-TWO-HEIGHTS-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 20:00 |
 | FLUTTER-SHELL (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) (the app-routes session, 12-26: our page and our transport inside a Flutter app) | 12-26 17:05 | WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW done | `docs/app/evidence/shell-flutter.md` and `lab/shells/flutter` on `claude/flutter-shell` from `claude/app-docs-gather`, a draft PR into it; CI on a new workflow | 12-29 12:00 |
 | FLUTTER-SHELL-REVIEW (**held**: packs A in the same web view as the plain shell; its links read in `channels-cross-platform.md` §2, WHICH-TOOLKITS-RUN-OUR-PAGE-REVIEW 12-26) | 12-26 17:05 | FLUTTER-SHELL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
@@ -12776,6 +12780,47 @@ Simplest form: make the web view in `layoutSubviews` once the view's bounds are 
 every read-back's size the plain shell's; the mutant (the old creation restored) notes an empty bounds in at least one
 visit, else the theory is withdrawn in §Trial and the cause left named as not found. Results in §Trial's Results, the
 first run's row kept, corrected in place.
+
+### REACT-NATIVE-SHELL-TRIAL-FIX-2 (appended by REACT-NATIVE-SHELL-TRIAL-REVIEW, 2026-12-27)
+
+*Plan.* From `docs/queue/REACT-NATIVE-SHELL-TRIAL-REVIEW/findings.md` B1 and m2. Decided: the claim only, on its branch,
+corrected in place as `docs/adr/disk-access.md` §2 corrects (the claim, what refutes it, the corrected claim). Every
+Android read-back of the trial (96, 24 visits, both arms) has `worst` 1 against the CPU reference, which
+`client/viewer/check.mjs` 557 counts a failure; iOS has 0 in all 64. (1) §Trial's Android `fill` and `cine` cells and its
+verdict: "painted equal to decoded" failed on Android in both arms (by one level, on the emulator's SwiftShader), so by
+the protocol it is the plain shell's, not React Native's; the viability verdict unchanged; iOS's cell unchanged. (2) The
+same in `docs/app/README.md`'s results row and the line doc where they say "read-backs equal" or "every image exact",
+and in PR 1006's body. (3) m2: re-run the failed iOS job of run 52020024786 once
+(`gh api -X POST repos/dary-dc/wt-pacs/actions/runs/52020024786/rerun-failed-jobs`); green → say so; red at the same
+launch → the simplest harness fix in `ios/run.sh` (launch only once the install is registered), pushed with `[ios]`, its
+run read. Nothing else. Checked by: a grep of the branch for the corrected phrases; the line doc within its size on a
+scratch merge onto `claude/app-docs-gather`.
+
+### REACT-NATIVE-SHELL-TRIAL-FIX-2-REVIEW
+
+Blind, §Reviews: each corrected sentence against the rows (`docs/queue/REACT-NATIVE-SHELL-TRIAL-REVIEW/recount.py`), the
+iOS job's re-run read.
+
+### ANDROID-PAINT-ONE-LEVEL-CAUSE (appended by REACT-NATIVE-SHELL-TRIAL-REVIEW, 2026-12-27)
+
+*Plan.* Found (*measured*, `docs/queue/REACT-NATIVE-SHELL-TRIAL-REVIEW/findings.md` B1): the viewer in Android's WebView
+on the API 36 emulator (renderer "Android Emulator OpenGL ES Translator (Google SwiftShader)") paints within one level of
+its CPU reference (`lab/viewer/check-view.js` 76–98) but not equal to it, in every read-back: 96 of 96 in
+`claude/shell-react-native`'s runs (both shells), 36 of 36 in `lab/page-whole/rows/counted-51905674466`, and the browser
+arm of `client-cost-emulated`'s dry run 51681425642; the iOS simulator's WebKit 0 in 64 of 64; Compose's native paint 0.
+The shaders already declare `highp`. Decides: whether a reader on Android sees the grey levels the decoder made, and
+whether the viewer's exactness claim holds there. *Theory* (unconfirmed), simplest first: (a) the emulator's GL
+translator rounds the float-to-8-bit write differently (the emulator's, not a phone's: nothing for the product); (b) the
+page's shader leaves a value at .5 that a GPU may round either way (ours: fixed in the shader so the reference and any
+GPU agree); (c) WebView's compositor or colour conversion touches the canvas (the read-back path's, then the paint's).
+Check: the read-back's differing pixels counted and their input values noted (one frame, the plain shell), against
+`client/paint/check.mjs`'s cells on the same emulator; (b) holds if every differing pixel sits at a .5 boundary of the
+window, and a shader fix ships with its mutant and the 12 plain-shell visits at `worst` 0. Behaviour only; nothing here
+is a phone's, and whether a phone's GPU shows it is said as not measured.
+
+### ANDROID-PAINT-ONE-LEVEL-CAUSE-REVIEW
+
+Blind, §Reviews: the differing pixels recounted from the rows, the mutant redone if a fix ships.
 
 ### FLUTTER-SHELL (the app-routes session, 2026-12-26)
 
