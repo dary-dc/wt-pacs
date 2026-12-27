@@ -164,6 +164,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | TEST-GAPS-2-REVIEW | 12-27 00:15 | TEST-GAPS-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | VIEWER-PAGE-CACHE-TEST (appended by TEST-GAPS-2-REVIEW, 12-27: C14, C15 untested) | 12-27 02:20 | TEST-GAPS-2-REVIEW done | `claude/viewer-page-cache-test` from `claude/test-gaps-2`, tests only, a draft PR into `claude/release-v0`; CI's gate read | 12-29 12:00 |
 | VIEWER-PAGE-CACHE-TEST-REVIEW (appended by TEST-GAPS-2-REVIEW, 12-27) | 12-27 02:20 | VIEWER-PAGE-CACHE-TEST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| VIEWER-PAGE-CACHE-HOLD (appended by VIEWER-PAGE-CACHE-TEST, 12-27: under CI's Chromium the real cache kept the page in 1 of 3 runs, held its place past 1 s in 1) | 12-27 04:05 | VIEWER-PAGE-CACHE-TEST done | `claude/viewer-page-cache-hold` from `claude/viewer-page-cache-test`; a workflow on that branch, its rows committed; a fix only if the rows show one; a draft PR into `claude/release-v0` | 12-29 20:00 |
+| VIEWER-PAGE-CACHE-HOLD-REVIEW (appended by VIEWER-PAGE-CACHE-TEST, 12-27) | 12-27 04:05 | VIEWER-PAGE-CACHE-HOLD done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | OPEN-PRS-AFTER-GATHER-13-REVIEW | 12-27 00:15 | OPEN-PRS-AFTER-GATHER-13 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | STUDY-PAGES-GATHER (appended by OPEN-PRS-AFTER-GATHER-13, 12-27: fifteen reviewed study pages the release cites, only on branches; the phone decode pages first) | 12-27 01:45 | OPEN-PRS-AFTER-GATHER-13 done | `claude/study-pages-gather` from `claude/release-gather-13` `f85ee6319`, a draft PR into `claude/release-v0` | 12-29 20:00 |
 | STUDY-PAGES-GATHER-REVIEW | 12-27 01:45 | STUDY-PAGES-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:59 |
@@ -2112,6 +2114,27 @@ red at the new assertion, then reverted and read green; nothing else changed. Th
 ### VIEWER-PAGE-CACHE-TEST-REVIEW
 
 Blind, §Reviews: both mutants' red CI runs and the green one read; the cache restore or its stand-in as the page says.
+Ends "ready to merge: branch, commit" or fix rows.
+
+### VIEWER-PAGE-CACHE-HOLD (appended by VIEWER-PAGE-CACHE-TEST, 2026-12-27)
+
+*Found:* `docs/transport/evidence/admission.md` §2026-12-27 on `claude/viewer-page-cache-test`: with Playwright's
+`--disable-back-forward-cache` dropped, CI's Chromium 141 restored a left viewer page from the cache in 1 of 3 runs, and
+in 1 the next page was refused 1 s after the leave (`Opening handshake failed`); Chromium 159 here restored it 8 of 8
+and gave the place back 8 of 8. Theory: the `pagehide` close has not ended the sessions when the browser chooses to keep
+the page. A reader on such a browser gets a reload, as before 12-22; one held place is the cost, if it recurs.
+*Decides:* does a reader's page left with the cache on hold its place past 1 s on Chromium 141, and how often? *Plan.*
+Simplest first: (1) a workflow on the row's branch (§CI machines) runs `check.mjs --leave`'s real-cache way of
+`claude/viewer-page-cache-test` `9294846345` 30 times on playwright 1.56.1's Chromium, the page pushed before the first
+counted run; per run: restored or not, the next page filled 1 s after the leave or refused. (2) No refusal in 30:
+nothing to fix, say so with the rows. (3) Refusals: the simplest change in `viewer.js` or `View.close()` that ends the
+sessions before the browser's choice, named with what it removes, rerun 30 interleaved against the unchanged page.
+*Checked by:* the rows as a workflow artifact, committed; the fix, if any, kept by `--leave`'s stand-in and its own
+mutant. Behaviour only: no time from a runner quoted as a reader's.
+
+### VIEWER-PAGE-CACHE-HOLD-REVIEW
+
+Blind, §Reviews: the rows reread from the artifact; the counts against the page's predictions; a fix's mutant redone.
 Ends "ready to merge: branch, commit" or fix rows.
 
 ### OPEN-PRS-AFTER-GATHER-13 (the coordinating session, 2026-12-26)
