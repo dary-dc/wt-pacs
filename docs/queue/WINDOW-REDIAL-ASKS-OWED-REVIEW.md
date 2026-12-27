@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 04:45 UTC
-heartbeat: 2026-12-27 04:45 UTC
+heartbeat: 2026-12-27 04:48 UTC
 by: 5in5x79J
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-27 04:48 UTC: fix: view:: 12/12 x3 (decoders built in scratch); next: twin test on 6f9a2ee8ea, mutants
 2026-12-27 04:45 UTC: plan pushed; next: cargo test -p native-client view:: on fix and on 6f9a2ee8ea, mutants, refetch scratch test
 2026-12-27 04:45 UTC: claimed. Next: the brief.
 
