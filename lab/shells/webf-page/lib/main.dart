@@ -110,7 +110,7 @@ class _TrialState extends State<Trial> {
     final binding = GestureBinding.instance;
     row(name, 'drag', '$what $from -> $to');
     binding.handlePointerEvent(PointerDownEvent(pointer: pointer, kind: PointerDeviceKind.touch, position: from));
-    const steps = 12;
+    const steps = 12.0;
     for (var i = 1; i <= steps; i++) {
       await Future.delayed(const Duration(milliseconds: 16));
       final at = Offset.lerp(from, to, i / steps)!;
