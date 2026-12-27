@@ -1,0 +1,11 @@
+# order: base c14 c15 c15 base c14 c14 c15 base; 562a1f7e45, Chromium 159.0.8154.112, playwright 1.63.0, TS client, this 4-core container
+run	arm	exit	failures
+1	base	0	
+2	c14	1	FAIL: series (htj2k), a page sent the back-forward cache's events: no new page filled 15 s after its pageshow |
+3	c15	1	FAIL: series (htj2k), a page sent the back-forward cache's events, 1 s after its pagehide: page error: the dow|FAIL: series (htj2k), a page sent the back-forward cache's events, 1 s after its pagehide: no fill in 15 s, th|
+4	c15	1	FAIL: series (htj2k), a page sent the back-forward cache's events, 1 s after its pagehide: page error: the dow|FAIL: series (htj2k), a page sent the back-forward cache's events, 1 s after its pagehide: no fill in 15 s, th|
+5	base	0	
+6	c14	1	FAIL: series (htj2k), a page sent the back-forward cache's events: no new page filled 15 s after its pageshow |
+7	c14	1	FAIL: series (htj2k), a page sent the back-forward cache's events: no new page filled 15 s after its pageshow |
+8	c15	1	FAIL: series (htj2k), a page sent the back-forward cache's events, 1 s after its pagehide: page error: the dow|FAIL: series (htj2k), a page sent the back-forward cache's events, 1 s after its pagehide: no fill in 15 s, th|
+9	base	0	
