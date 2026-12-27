@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-26 (the phone's kit for the page kept over our transport, `claude/page-whole-phone-kit`; the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (the relay's opening envelope alone as it lands, `claude/relay-forward-as-read`; the phone's kit for the page kept over our transport, `claude/page-whole-phone-kit`; the page kept whole built once on Android, `claude/page-whole-android`; the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -61,7 +61,9 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   not reproduced, dial to last byte (a) − (b) +2 to +94 ms both signs, the relay's whole-envelope read 25 to 46 ms (corrected after review); `claude/relay-first-picture`,
   draft PR 1002 into `claude/page-whole-phone-kit`. The relay now forwards frame 0 64 KiB at a time as it lands (12-26,
   `claude/relay-forward-as-read`, draft PR 1017 into `claude/relay-first-picture`; job `relay-forward-as-read.yml`, run
-  51991858629): the tail after its last read 4 to 13 ms; a message per read was worse (run 51989314751). Owed: its review.
+  51991858629): the tail after its last read 4 to 13 ms; a message per read was worse (run 51989314751). Its review's B1 (12-27): every
+  stream taking the socket at its head made an ask wait behind a fill; now only the opening envelope forwards as it lands (`758d42010`,
+  run 52038967489). Owed: the fix's review.
 * **The page kept whole, built once on Android** (2026-12-26): [`../app/evidence/page-whole-android.md`](../app/evidence/page-whole-android.md),
   `lab/loopback-relay` as a library and `lab/page-whole/android`, the emulator and this container, behaviour only,
   workflow `page-whole-android`; `claude/page-whole-android`, draft PR 966 into `claude/page-kept-whole`. The return's
