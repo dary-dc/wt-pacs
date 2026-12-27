@@ -211,7 +211,31 @@ shell or page and its parent (the fix removed, its mutant) interleaved in an ord
 it holds if the fix's 12 are all at one height, 2277, and the parent shows the other in any visit. Behaviour on one
 simulator; no time is quoted.
 
-*The fixes' run (pre-registered 2026-12-27, after the cause's run below and before its own).* Three arms, each
+### The cause's results (measured, run 52038135017 at `f00b4c807`, the protocol at `fe9b87de3`, 2026-12-27)
+
+Raw rows: [`lab/page-whole/rows/ios-heights-52038135017`](../../../lab/page-whole/rows/ios-heights-52038135017). Xcode
+16.4, iOS 18.6 (22G86), iPhone 16, 12 `fill` visits, 56 of 56 exact in each. A run started by the rows' own commit
+(52040319628) was cancelled, not counted.
+
+| per visit | 10 visits | 2 visits (6th, 9th) |
+| --- | --- | --- |
+| read-back | 1179×1998 | 1179×2277 |
+| `innerHeight` at every note | 759 pt | 759 pt |
+| insets as the CSS resolves them, at load | 0 + 0 | 0 + 0 |
+| the view's first size | 393×759 (9; the 1st visit: 393×666, the insets came 34 ms before it) | 393×759 |
+| the window's `resize`, insets now 59 + 34, the canvas 393×666 | 100 to 400 ms after load | the same |
+| a size sent after it | 393×666, at once | **none** |
+
+The shell's web view had safe area 59 + 34 pt and its scroll view's adjusted inset 59 + 34 pt at load (0 + 0 at the
+result, after the page's layout), in all 12. **H1 holds**: each read-back is the last size sent, 12 of 12. **H3
+holds**: `innerHeight` is 759 pt in 12 of 12, so every visit takes the insets twice, once in the web view and once in
+the CSS. **H2 holds as to the taller visits** (sized at 0 + 0, never sized again); the shorter ones too sized first at
+0 + 0 in 11 of 12 visits, and were sized again by the window's `resize`. The two taller visits are those where that
+`resize` came before the page listened: `viewer.js` added its listener after `await connectView()` and the pair's
+check (*read*, at `956fa267d`), so a viewport change during the connection was lost. Both causes are ours: the page's
+(any browser, any change of the viewport while it connects, *theory* past this simulator) and the shell's.
+
+*The fixes' run (pre-registered 2026-12-27, after the cause's run above and before its own).* Three arms, each
 visit a fresh build and simulator, 12 rounds, the arms in an order seeded per round (`20261228 + round`): **fix**
 (both fixes); **page parent** (the shell's fix, the page as at `956fa267d`: its mutant); **shell parent** (the page's
 fix, the web view's adjustment left `.automatic`: its mutant). *Predicted (theory):* fix 12 of 12 at 1179×2277 with
