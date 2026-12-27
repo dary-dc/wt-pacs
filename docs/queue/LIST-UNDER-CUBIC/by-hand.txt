@@ -1,0 +1,7 @@
+test result: ok. 216 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 15.61s
+-- lab-levers
+test result: ok. 242 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 17.69s
+-- comment budget
+comment budget ok
+py ok
+mjs ok
