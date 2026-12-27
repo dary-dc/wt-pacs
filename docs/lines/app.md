@@ -21,7 +21,7 @@ D beside C); three pages corrected in place. Left out, named: PRs 1015 and 1023 
 `claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`). Then PRs 1014, 1018 and 1013 merged.
 
 **2026-12-27, `claude/route-a-app-shared-memory`** (draft PR into `claude/app-docs-gather`, PR 966 merged in): the whole
-Android app over `app-session.ts`, every arm exact and proved on an emulator, 16 KB pages, one death unexplained:
+Android app over `app-session.ts`, every arm exact and proved on an emulator, 16 KB pages, one death, not recurring in 40 more ([`app-death-on-the-port.md`](../app/evidence/app-death-on-the-port.md)):
 [`app-links-in-the-whole-app.md`](../app/evidence/app-links-in-the-whole-app.md).
 **2026-12-27, `claude/links-leanest-first`** (draft PR 1067 into `claude/app-docs-gather`): §A's links leanest first; `page-kept-whole.md` §1, answer and plain words take `app-session.ts`, the loopback the fallback (its return, leads).
 
