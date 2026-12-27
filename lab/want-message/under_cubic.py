@@ -28,15 +28,21 @@ def measure(row):
 
 
 def handed_twice(row):
-    seen = Counter(f["i"] for f in row.get("landed") or [])
+    """A frame's landings past its first: an ask after the frame left the memory window and not answered is not one."""
+    seen = Counter(f["i"] for f in row.get("landed") or [] if f.get("lastByte"))
     return sum(n - 1 for n in seen.values())
 
 
 def bytes_per_byte_needed(row):
-    """The client's arrivals over the series' bytes, a small-frame fixture's only (`small-<frames>x<bytes>`)."""
+    """The client's arrivals over the bytes needed: a small-frame fixture's whole series (`small-<frames>x<bytes>`),
+    otherwise the distinct frames landed, since a gesture's visit ends before the series is whole."""
     size = re.fullmatch(r"small-\d+x(\d+)", row.get("fixture", ""))
     arrived = ((row.get("telemetry") or {}).get("arrivals") or {}).get("bytes")
-    return arrived / (row["frames"] * int(size.group(1))) if size and arrived else None
+    if size:
+        needed = row["frames"] * int(size.group(1))
+    else:
+        needed = sum({f["i"]: f["bytes"] for f in row.get("landed") or [] if f.get("lastByte")}.values())
+    return arrived / needed if arrived and needed else None
 
 
 def listed(row):
