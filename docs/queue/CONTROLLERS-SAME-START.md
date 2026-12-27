@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-27 19:53 UTC
-heartbeat: 2026-12-27 21:44 UTC
+heartbeat: 2026-12-27 22:04 UTC
 by: VhfqfXgS
-outputs: claude/controllers-same-start b808f01a16
+outputs: claude/controllers-same-start f34f92bb33
 
 ## Plan
 
@@ -15,6 +15,7 @@ Checked by: banners per arm, void/error counts, the summary recomputed from the 
 
 ## Resume
 
+2026-12-27 22:04 UTC: 22:04 rows pushed at f34f92bb33, 696 counted visits of 960; run-all.sh running (RIG=/home/user/rig SERIES=/home/user/series16, resumable); if this session dies: rebuild the rig as the Plan says, rerun run-all.sh (it skips visits on file), then summary.py rows/[!s]*.jsonl, page
 2026-12-27 21:44 UTC: 21:44 rows pushed at b808f01a16, 532 counted visits of 960; run-all.sh running (RIG=/home/user/rig SERIES=/home/user/series16, resumable); if this session dies: rebuild the rig as the Plan says, rerun run-all.sh (it skips visits on file), then summary.py rows/[!s]*.jsonl, page
 2026-12-27 21:09 UTC: 21:09 rows pushed at 45a22b02e4, 353 counted visits of 960; run-all.sh running (RIG=/home/user/rig SERIES=/home/user/series16, resumable); if this session dies: rebuild the rig as the Plan says, rerun run-all.sh (it skips visits on file), then summary.py rows/[!s]*.jsonl, page
 2026-12-27 20:37 UTC: 20:37 rows pushed at c363df86fd, 251 counted visits of 960; run-all.sh running (RIG=/home/user/rig SERIES=/home/user/series16, resumable); if this session dies: rebuild the rig as the Plan says, rerun run-all.sh (it skips visits on file), then summary.py rows/[!s]*.jsonl, page
