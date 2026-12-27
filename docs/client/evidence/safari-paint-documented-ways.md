@@ -40,7 +40,7 @@ read whole. Not searchable: security bugs and Apple's internal radars, which the
 
 *Corrected 2026-12-27:* these components leave out *Layout and Rendering*, where WebKit files OffscreenCanvas work (244877, 247103,
 248419, 250479, 251341) and the stream fix of §1.2 (328269), and *Media*. A later search over every component, with 24
-other terms (raw rows under `docs/queue/SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW/`: 3891 bugs, the tracker's 1000-row cap hit
+other terms (raw rows `claude/work-ledger:docs/queue/SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW/`: 3891 bugs, the tracker's 1000-row cap hit
 on the titles "worker" and "hang"; 581 new topical titles read, 25 opened), found the fix in §1.2 and the records added
 below.
 
