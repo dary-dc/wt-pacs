@@ -1,0 +1,7 @@
+# late.mjs mode css (300 ms after the view's start), 390x760 CSS px, dpr 1; fix = viewer.js at 63b7f8726, page parent = at 956fa267d; interleaved
+1 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x731","size 390x706","size 390x613"],"readbacks":["390x706"],"exact":3,"n":3}
+1 old {"mode":"css","box":"390x613","sent":["start 390x731","size 390x706"],"readbacks":["390x706"],"exact":3,"n":3}
+2 old {"mode":"css","box":"390x613","sent":["start 390x731","size 390x706"],"readbacks":["390x706"],"exact":3,"n":3}
+2 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x731","size 390x706","size 390x613"],"readbacks":["390x706"],"exact":3,"n":3}
+3 fix {"mode":"css","box":"390x613","sent":["start 390x731","size 390x731","size 390x706","size 390x613"],"readbacks":["390x706"],"exact":3,"n":3}
+3 old {"mode":"css","box":"390x613","sent":["start 390x731","size 390x706"],"readbacks":["390x706"],"exact":3,"n":3}
