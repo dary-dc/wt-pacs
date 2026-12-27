@@ -1,6 +1,7 @@
 # When the page's process ends, do the shells bring the reader back?
 
-*Written 2026-12-27 by the row that built the recovery, its protocol before any row of a run was read. Emulation only:
+*Written 2026-12-27 by the row that built the recovery, its protocol pushed (`7bab70623`) before any row of a run was
+read; four cells of §3 changed later, each quoted in §3's *Changed after*. Emulation only:
 behaviour; no memory limit and no time here is a phone's. Labels: **source** (quoted), **read** (code read, file and
 line), **measured** (a run, named with its fixture), **derived**, **theory**.*
 
@@ -31,10 +32,19 @@ open, for each way the page's process ends.
 
 | cause | Android emulator | iOS simulator |
 |---|---|---|
-| **fill**: the page's process crashed as the first page fills | at its first picture, `loadUrl("chrome://crash")` (the documented test) from the page's own paint (`crash=first`) | `kill -SEGV` on the runtime's `WebContent` process (the Mac's own), once a first slice is kept |
+| **fill**: the page's process crashed as the first page fills | at its first picture, `loadUrl("chrome://crash")` (the documented test) from the page's own paint (`crash=first`) | `kill -SEGV` on the runtime's `WebContent` process (the Mac's own) as the relay sends that page life its first frame (`to the page: frame` in its log) |
 | **rest**: ended by the system after the fill and the cache's writes (20 s) | `kill -9` (root) on the `sandboxed_process` renderers, as the low-memory killer ends one | `kill -KILL` on `WebContent`, as jetsam ends one |
 | **memory**: a low-memory signal | `am send-trim-memory … RUNNING_CRITICAL`, then the kept slice asked | `notifyutil -p com.apple.system.lowmemory` in the simulator, and UIKit's memory warning in the app (private `_performMemoryWarning`, lab only) |
 | **app**: the app's own process ended in the background, opened again | home, `kill -9` the app, `am start` | the Settings app in front, `kill -KILL` the app, `simctl launch` |
+
+*Changed after* (old words quoted). At `67305c2da` (2026-12-27 19:40), after the tools' run 52158304644 was read: the
+fill's cause "just after it showed a third of the way in", and Android's fill "`loadUrl("chrome://crash")` (the
+documented test)" alone, became the first picture and `crash=first` (the third of the way in moved to the later causes);
+iOS's fill gained "once a first slice is kept"; iOS's memory cell "`memory_pressure -S -l critical` on the Mac,
+`notifyutil -p com.apple.system.lowmemory` in the simulator" lost the Mac's half (it left the simulator not booted, *The
+runs*) and gained UIKit's warning. At 2026-12-27 21:30, after review found every iOS kill of run 52161237666 came once
+the relay had sent all 56 (no death in a fill), iOS's fill "once a first slice is kept" became "as the relay sends that
+page life its first frame", before the rerun.
 
 Three rounds a system with the recovery, one round with the mutant (the fill alone). On Android the later causes run
 a third of the way in (slice 18 of 56: the fill's page died at slice 1). Android twice: the image's own
@@ -49,7 +59,8 @@ shared memory (`LINK=shared`), whose session is the app's Rust. iOS: `LINK=ws`, 
 * **Frames sent twice**: within a round, a frame the relay sent "to the page" in a session after another session already
   had it (`gone_read.py` over the relay's log; `LINK=ws` arms only).
 * **The app's session**: on `LINK=shared`, the `carrier {"link":"close"…}` event after a death (the Rust session closed
-  and freed), and `ringsNeverFreed`, the shared rings the process holds.
+  and freed), and `ringsNeverFreed`, the shell's count of rings opened in the process (`MainActivity.kt` l. 181,
+  `++rings`): it cannot show a ring freed or held, so a ring held is *read*, not measured.
 * **The mutant**: Android, the app's process gone after the crash; iOS, the screenshot blank and `slice.json`'s `shown`
   null.
 
@@ -99,7 +110,7 @@ low-memory killer is not driven either: its kill is forced with `kill -9`.
 | app: back | 3 of 3, slice 18 from the stored file | 3 of 3, slice 18 | 3 of 3, slice 18 |
 | frames sent again, a round (relay) | 0, 0, 0 of 56 | 8, 4, 26 of 56, all after the fill's death; 0 after rest and app | not read (no relay on this link) |
 | the app's session for the dead page | — (the page's own socket; the relay saw it reset) | — (the same) | closed at each death: `carrier {"link":"close","code":1000,"reason":"closed"}`, then freed |
-| shared rings held | — | — | one more each page life: `ringsNeverFreed` 2 after the first death, 3 after the second, 1 in a new process; one per process since ([ring-per-process.md](ring-per-process.md)) |
+| shared rings opened (held: *read*) | — | — | one more each page life: `ringsNeverFreed` 2 after the first death, 3 after the second, 1 in a new process; one per process since, its mappings measured: [ring-per-process.md](ring-per-process.md) |
 | **mutant**, the handler removed | blank: the screenshot black, `shown` null 15 s on (one round) | the app ended: "Render process (7495)'s crash wasn't handled by all associated  webviews, triggering application crash." (crash log), the home screen shown (one round) | not run |
 
 * **In a fill.** On iOS round 1 the relay had sent 1 frame when the page died and the new page took the other 55; in
@@ -120,7 +131,8 @@ the shell had stored, after the page's process crashed or was killed, and after 
 reopened: 27 of 27 forced deaths. A low-memory signal ended nothing. Without the handler the Android app ended with its
 page and the iOS view stayed blank. Two costs remain in what was built: frames the dead page held but had not yet
 written are asked again, and on the shared-memory link each page life leaves one 16 MiB ring the process never frees
-(*read* in `Native.kt`; *measured* by the count; one per process since, [ring-per-process.md](ring-per-process.md)). **Not shown:** a real phone's memory limits (no jetsam limit and no
+(*read* in `Native.kt` and the shell's `mappings`; the count measured is of rings opened, and the process's mappings
+were not measured; one per process since, its mappings measured: [ring-per-process.md](ring-per-process.md)). **Not shown:** a real phone's memory limits (no jetsam limit and no
 low-memory killer drove a death here; both were forced), how often any of this happens, the iOS scheme link's sessions
 (this run's iOS page used the loopback socket), and the slice kept by the page itself (the shell kept it).
 

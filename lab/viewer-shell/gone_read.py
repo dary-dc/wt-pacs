@@ -28,6 +28,17 @@ def relay_sessions(path):
     return sorted((s for s in sessions.values() if s["opened"]), key=lambda s: s["opened"])
 
 
+def sends(path):
+    return [(float(m[1]), int(m[2])) for line in open(path)
+            if (m := re.match(r"([\d.]+) session \d+ to the page: frame (\d+)$", line.rstrip()))]
+
+
+def around_kill(sent, start_s, r):
+    before = {f for t, f in sent if start_s < t <= r["at"] / 1000}
+    after = {f for t, f in sent if r["at"] / 1000 < t <= r["end"] / 1000}
+    return f"at the kill {len(before)} frames sent; after it {len(after)}, {len(after & before)} of them again"
+
+
 def twice(sessions, start_s, end_s):
     seen, again, each = set(), set(), []
     for s in sessions:
@@ -61,6 +72,7 @@ def main():
     for key, rs in rounds.items():
         log = os.path.join(os.path.dirname(sys.argv[1]), key[0], "relay.log")
         sessions = relay_sessions(log) if os.path.exists(log) else []
+        sent = sends(log) if os.path.exists(log) else []
         print(" ".join(map(str, key)))
         life = 0
         for r in rs:
@@ -71,10 +83,14 @@ def main():
             print(f"  {r['cause']:6} ended {ended!s:5} back {back!s:5} kept {(r.get('slice') or {}).get('kept')} "
                   f"shown {(r.get('slice') or {}).get('shown')!r} life {(r.get('slice') or {}).get('life')} "
                   f"step {step.get('ms') if isinstance(step, dict) else None} ms; {'; '.join(events)}")
+            if r["cause"] == "fill" and sent:
+                print(f"    {around_kill(sent, last_end[key[0]], r)}")
+            if r["recover"] == "none" and r["system"] == "android":
+                print("    the app's id is read before the shell starts it, so `ended` cannot show its end: the crash log does")
         if sessions:
             end = max(r["end"] for r in rs) / 1000
-            sent, again, each = twice(sessions, last_end[key[0]], end)
-            print(f"  relay: {sent} frames to the page this round, {again} of them sent again; by session: {', '.join(each)}")
+            total, again, each = twice(sessions, last_end[key[0]], end)
+            print(f"  relay: {total} frames to the page this round, {again} of them sent again; by session: {', '.join(each)}")
             last_end[key[0]] = end
 
 
