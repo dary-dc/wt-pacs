@@ -44,7 +44,32 @@ assert.deepEqual(start(canvas(true)), { kind: "lost", reason: "the WebGL2 contex
   await painter.paint({ frame: { width: 2, height: 2, bits: 8, signed: false, components: 1, samples: new Uint8Array(4) }, display: { voi: { center: 128, width: 256 } }, width: 2, height: 2, dpr: 1 });
 }
 
+/** A frame of the same width and a new height is uploaded into a texture of its own size, not the last frame's: its rows past the old height would be cut. */
+{
+  const size = new Map();
+  const uploads = [];
+  let bound = null;
+  const base = canvas(false).getContext();
+  const answers = {
+    getShaderParameter: () => true,
+    getProgramParameter: () => true,
+    createTexture: () => ({}),
+    bindTexture: (_target, t) => (bound = t),
+    texStorage2D: (_target, _levels, _internal, w, h) => size.set(bound, [w, h]),
+    texSubImage2D: (_target, _level, _x, _y, w, h) => uploads.push({ into: size.get(bound), w, h }),
+  };
+  // A constant answers its own name, so a format compares equal from one paint to the next.
+  const gl = new Proxy(base, { get: (t, k) => t[k] ?? answers[k] ?? (/^[A-Z]/.test(k) ? k : () => ({})) });
+  start({ width: 1, height: 1, addEventListener() {}, getContext: () => gl });
+  const paint = (height) => painter.paint({ frame: { width: 2, height, bits: 8, signed: false, components: 1, pixels: new ArrayBuffer(2 * height) }, display: { voi: { center: 128, width: 256 } }, width: 2, height: 2, dpr: 1 });
+  await paint(2);
+  await paint(3);
+  const last = uploads.at(-1);
+  assert.deepEqual([last.w, last.h], [2, 3]);
+  assert.deepEqual(last.into, [2, 3], `a 2 × 3 frame was uploaded into a ${last.into?.join(" × ")} texture`);
+}
+
 /** A live context starts as before: its renderer named. */
 assert.deepEqual(start(canvas(false)), { kind: "ready", renderer: "stub" });
 
-console.log("paint-worker: 3 passed");
+console.log("paint-worker: 4 passed");
