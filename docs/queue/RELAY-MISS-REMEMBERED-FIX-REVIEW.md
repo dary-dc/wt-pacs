@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 01:23 UTC
-heartbeat: 2026-12-27 01:23 UTC
+heartbeat: 2026-12-27 01:26 UTC
 by: HR2yvMBE
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-27 01:26 UTC: 2026-12-27 01:26 UTC: diff read (one spawn after both paths; script +slow check). Building series-server and loopback-relay --release in /tmp/wt-tip (CARGO_TARGET_DIR=/tmp/wt-tip/target). Next: fix/run.sh arms + own mutant (spawn on miss path only) + repeats of the new check under CPU load.
 2026-12-27 01:23 UTC: claimed. Next: the brief.
 
 ## Result
