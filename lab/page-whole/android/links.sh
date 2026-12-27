@@ -12,10 +12,13 @@ OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 PKG=net.wtpacs.pagewhole
 SERVER_PORT=4433
 BIN="${CARGO_TARGET_DIR:-$ROOT/target}/release"
+# The capture's own folder: tshark, as root, cannot write into the runner's work tree.
+CAP=$(mktemp -d) && chmod 777 "$CAP"
 
 if [[ ! -f $HERE/app/build/outputs/apk/debug/app-debug.apk ]]; then
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$OUT/key.pem" -out "$OUT/cert.pem" -days 2 -nodes \
-    -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:10.0.2.2' 2>/dev/null
+    -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' -addext 'keyUsage=critical,digitalSignature' \
+    -addext 'extendedKeyUsage=serverAuth' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:10.0.2.2' 2>/dev/null
 fi
 "$BIN/series-server" --port "$SERVER_PORT" --series "$SBND" --raw-quic --cert-pem "$OUT/cert.pem" --key-pem "$OUT/key.pem" \
   > "$OUT/server.out" 2> "$OUT/server.log" &
@@ -72,19 +75,20 @@ visit() {
   [[ $name == rubbish ]] && secs=150
   adb shell pm clear "$PKG" > /dev/null
   adb logcat -b crash -c
-  sudo sh -c 'tshark -q -i any -f "udp port $1" -w "$2/visit.pcap" > "$2/tshark.log" 2>&1 & echo $! > "$2/tshark.pid"' - "$SERVER_PORT" "$OUT"
+  sudo rm -f "$CAP/visit.pcap"
+  sudo sh -c 'tshark -q -i any -f "udp port $1" -w "$2/visit.pcap" > "$2/tshark.log" 2>&1 & echo $! > "$2/tshark.pid"' - "$SERVER_PORT" "$CAP"
   sleep 3
   adb shell "am start -W -S -n $PKG/.MainActivity --es visit $name --es link $link ${extra[*]}" > /dev/null
   pid=$(adb shell pidof "$PKG" | tr -d '\r' || true)
   result=$(wait_for "$name" "$secs")
   sleep 1
-  sudo kill -INT "$(cat "$OUT/tshark.pid")" || cat "$OUT/tshark.log"
-  timeout 30 bash -c "while sudo kill -0 $(cat "$OUT/tshark.pid") 2> /dev/null; do sleep 0.5; done" || true
-  sudo chmod a+r "$OUT/visit.pcap" || true
+  sudo kill -INT "$(cat "$CAP/tshark.pid")" || true
+  timeout 30 bash -c "while sudo kill -0 $(cat "$CAP/tshark.pid") 2> /dev/null; do sleep 0.5; done" || true
+  sudo chmod a+r "$CAP/visit.pcap" || true; cat "$CAP/tshark.log" >> "$OUT/tshark.log"
   crash=$(adb logcat -b crash -d | grep -c "$PKG" || true)
   printf '{"webview": "%s", "label": "%s", "arm": "%s", "visit": "%s", "drop": "%s", "pid_start": "%s", "pid_end": "%s", "crash_lines": %s, "wire": %s, "relay_log": %s, "result": %s}\n' \
-    "$WEBVIEW $webview" "$label" "$arm" "$name" "$drop" "$pid" "$(adb shell pidof "$PKG" | tr -d '\r')" "$crash" "$(wire "$OUT/visit.pcap")" \
-    "$(file relay.log | grep ' session ' | tail -40 | python3 -I -c 'import json, sys; print(json.dumps(sys.stdin.read().splitlines()))')" "$result" >> "$OUT/${ROWS:-rows.jsonl}"
+    "$WEBVIEW $webview" "$label" "$arm" "$name" "$drop" "$pid" "$(adb shell pidof "$PKG" | tr -d '\r')" "$crash" "$(wire "$CAP/visit.pcap")" \
+    "$(file relay.log | grep -E ' session [0-9]+ (opened|ended)' | tail -40 | python3 -I -c 'import json, sys; print(json.dumps(sys.stdin.read().splitlines()))')" "$result" >> "$OUT/${ROWS:-rows.jsonl}"
   echo "$WEBVIEW $label($arm) $name $drop: $(tail -1 "$OUT/${ROWS:-rows.jsonl}" | head -c 200)"
   adb shell am force-stop "$PKG"
 }

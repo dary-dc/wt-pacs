@@ -24,19 +24,13 @@ object Lab {
     private const val CHECK = "/client/viewer/index.html?check=1&deadline=300"
     private const val RESULT = "globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, isolated: crossOriginIsolated}) : null"
 
-    /** The page's give-backs held for `s` seconds from the first, so the app's memory fills behind a slow reader. */
-    private fun hold(s: Int) = "{ const post = MessagePort.prototype.postMessage, held = []; let until = 0;" +
-        " MessagePort.prototype.postMessage = function (m, ...r) {" +
-        "  if (typeof m !== 'string' || !m.startsWith('{\"link\":\"read\"')) return post.call(this, m, ...r);" +
-        "  if (!until) { until = performance.now() + ${s * 1000}; setTimeout(() => { for (const [p, a] of held.splice(0)) post.call(p, a); }, ${s * 1000}); }" +
-        "  if (performance.now() < until) held.push([this, m]); else post.call(this, m, ...r); }; }"
-
-    /** For `s` seconds, random words over both shared memories and rubbish on the app's port, as any page could. */
-    private fun rubbish(s: Int) = "viewerApp.then(({ port, ring, journal }) => { const end = performance.now() + ${s * 1000};" +
+    /** Once frames arrive, for `s` seconds, random words over both shared memories and rubbish on the app's port, as any page could. */
+    private fun rubbish(s: Int) = "viewerApp.then(({ port, ring, journal }) => { let end = 0;" +
         " const r = () => Math.random() * 2 ** 32 >>> 0, words = [ring, journal].filter(Boolean).map((b) => new Uint32Array(b));" +
         " const junk = ['', 'x', '{}', '[1]', '{\"link\":\"read\"}', '{\"link\":\"read\",\"at\":\"x\"}', '{\"link\":\"read\",\"at\":-1}'," +
         "  '{\"link\":\"read\",\"at\":1e12}', '{\"link\":\"read\",\"at\":0}', '{\"link\":\"dial\"}', '{\"link\":\"dial\",\"url\":7}'];" +
-        " (function tick() { if (performance.now() > end) return;" +
+        " (function tick() { if (!end) { if (!/received [1-9]/.test(document.getElementById('status')?.textContent ?? '')) return setTimeout(tick, 20);" +
+        "  end = performance.now() + ${s * 1000}; } if (performance.now() > end) return;" +
         "  for (const w of words) for (let i = 0; i < 64; i++) w[i < 8 ? i : r() % w.length] = r();" +
         "  port.postMessage(junk[r() % junk.length]); port.postMessage(new Uint8Array(16).buffer); setTimeout(tick, 20); })(); })"
 
@@ -77,7 +71,7 @@ object Lab {
         val visit = visit ?: return
         note("loaded $url")
         when (visit) {
-            "hold" -> webView.evaluateJavascript(hold(app.intent.getIntExtra("holdS", 20)), null)
+            "hold" -> Carrier.holdFirstWakeMs = app.intent.getIntExtra("holdS", 20) * 1000L
             "rubbish" -> webView.evaluateJavascript(rubbish(app.intent.getIntExtra("rubbishS", 10)), null)
         }
         if (visit in listOf("fill", "on-demand", "hold", "rubbish")) return poll(webView, RESULT) { write(visit, it) }

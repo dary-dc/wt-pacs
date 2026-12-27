@@ -31,6 +31,7 @@ class Carrier(private val port: WebMessagePortCompat, url: String, server: Strin
             while (true) {
                 val next = Native.next(session, 1000) ?: continue
                 Stamps.put(Stamps.NEXT)
+                if (holdFirstWakeMs > 0 && next == WAKE) Thread.sleep(holdFirstWakeMs).also { holdFirstWakeMs = 0 }
                 val message = if (next is ByteArray) WebMessageCompat(next) else WebMessageCompat(next as String)
                 // From this thread: the port takes any thread, docs/app/evidence/link-total-cost.md §Posting from the relay's thread.
                 port.postMessage(message)
@@ -54,6 +55,9 @@ class Carrier(private val port: WebMessagePortCompat, url: String, server: Strin
         const val PORT_SCRIPT = "{ let ring = null, journal = null; globalThis.viewerApp = new Promise((r) => addEventListener('message', (e) => {" +
             " if (globalThis.SharedArrayBuffer && e.data instanceof SharedArrayBuffer) { if (ring) journal = e.data; else ring = e.data; }" +
             " if (e.data === 'app-port') r({ port: e.ports[0], ring, journal }); })); }"
+        const val WAKE = "{\"link\":\"wake\"}"
+        /** A lab lever: the first wake held this long, so the page reads nothing meanwhile: docs/app/evidence/app-links-in-the-whole-app.md. */
+        @Volatile var holdFirstWakeMs = 0L
         const val RING_BYTES = 16 shl 20
         /** Four words of header and 4095 records of four: client/transport/ts/app-session.ts's `Journal`. */
         const val JOURNAL_BYTES = 16 shl 12

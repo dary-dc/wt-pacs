@@ -58,10 +58,11 @@ on-demand steps, the frames asked one at a time as a scroll asks them.
    on a web view that offers both.
 2. **The arms.** Snapshot: `journal`, `port`, `ws`, `wt`, each a `fill` and an `on-demand`, in an order seeded before the
    run (`20261227`).
-3. **The memory full.** Snapshot, `journal`, the ring made 2 MiB (a lab lever), the page's give-backs held 20 s from the
-   first: the app's `take` waits (its count rises), its written bytes stop, the server's UDP bytes a second fall, then
-   once released the fill goes on and ends exact: nothing was written over a place the page held.
-4. **Rubbish.** Snapshot, `journal` and `port`: for 10 s the page writes random words over both shared memories (the
+3. **The memory full.** Snapshot, `journal`, the ring made 2 MiB (a lab lever), the carrier's first `wake` held 20 s
+   (a lab lever, `Carrier.holdFirstWakeMs`), so the page's reader sleeps and reads nothing: the app's `take` waits (its
+   count rises), its written bytes stop, the server's UDP bytes a second fall, then once woken the page reads every
+   frame and the fill ends exact by digest: nothing was written over a place the page had not read.
+4. **Rubbish.** Snapshot, `journal` and `port`: from its first frame received, for 10 s the page writes random words over both shared memories (the
    journal's header among them) and posts eleven kinds of malformed message and a stray buffer on the app's port. The app
    must not crash: the same process at start and end, no line for it in the crash buffer. The fill is not expected exact.
 5. **Mutants of the proofs.** One `on-demand` each run under another arm's label: `port` written as `journal`, `journal`
@@ -79,6 +80,14 @@ carrier posted. `journal`: `wt-pacs/1`, bytes written in the ring. `port`: `wt-p
 0 and the server's bytes a second near 0 while held (QUIC's flow control: the carrier stops reading the stream once it
 cannot take a place). **Refuted by** any arm not exact, a proof that passes under a wrong label, a crash, or a hold whose
 server keeps sending at its open rate.
+
+**Amended 2026-12-27, after the setup runs 52154909344 and 52157771189** (neither counted: the first lost its capture,
+the second's capture could not write its file, so no row has its wire proof). What they showed, as setup: every arm
+but `wt` ran; `wt` failed its opening handshake, its certificate made with `CA:TRUE` by `openssl req`'s default, now
+`CA:FALSE` with `serverAuth` as `lab/viewer-shell/serve.sh` makes it; the page's give-backs held in its window did not
+hold, as the port is the downloader worker's (`client/view/view.js`, `dial`), so step 3 holds the first wake instead;
+the rubbish began before the first dial, so the page failed on its own journal before the app read a word of it, and
+step 4 now begins at the first frame. Steps, predictions and proofs otherwise as above.
 
 **Not run here.** A phone; a 16 KB device or image (the dialog itself is not seen: the libraries' and the APK's
 alignment are read instead); the iPhone's scheme; any time.
