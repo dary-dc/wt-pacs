@@ -144,3 +144,17 @@ fixtures as §1, one 4-core cloud container (a different one from §4's: no time
 land: [`fixed-tip-small.jsonl`](../../../lab/want-message/rows/fixed-tip-small.jsonl) (sets 1 and 3),
 `fixed-tip-opening.jsonl` (set 2), `fixed-tip-gestures.jsonl` (set 4), in the same folder.
 
+
+**Set 1** ran 2026-12-27 00:58 to 01:30 UTC: 36 visits, none VOID, none failed, every L visit listed and no T or B visit
+did, none re-dialled, none handed a frame twice. **Measured.**
+
+| r150, SMALL, 12 visits an arm | the jump to frame 599, median (range), ms | ÷ T | first picture, ms | every frame viewable, ms, median | bytes arrived per byte needed, median (range) |
+| --- | --- | --- | --- | --- | --- |
+| **T**, today | 588 (565–607) | – | 2 884 | 26 563 | 1.074 (1.070–1.080) |
+| **B**, the bound alone | 483 (468–505) | **0.822** | 2 894 | 27 252 | 1.068 (1.067–1.070) |
+| **L**, the list | 587 (560–624) | **0.999** | 2 886 | 13 946 | 1.000 (1.000–1.000) |
+
+Paired by round: B's jump under T's in 12 of 12 rounds, L's in 7 of 12. **Test 2 passes for both** (no ratio over 1.00),
+L's by a tie: its prediction (L ÷ T 0.3–0.8) is refuted again, B's (under 1) holds. On the fixed rank L's jump is where
+it was on `9efbea46d` (§4: 581 ms, 1.010), so the walk's rank (B1) is **not** what held the list's jump back under
+`cubic-restart` (**derived**, across two containers, by ratio only). So set 2 runs.
