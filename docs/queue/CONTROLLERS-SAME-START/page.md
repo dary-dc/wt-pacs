@@ -5,7 +5,7 @@
 at 12 000 B 28.** The phone sitting takes `bbr-bound` and `bbr`, both at a 240 000 B start (`docs/queue/PHONE-SITTING-C.md`, restated).
 No default changed.
 
-Protocol: `docs/queue/CONTROLLERS-SAME-START/protocol.md`, ledger `3fb5686a6`, pushed before the first counted visit (20:2x UTC); tool
+Protocol: `docs/queue/CONTROLLERS-SAME-START/protocol.md`, ledger `3fb5686a6`, pushed at 20:04:11 UTC, 27 s before the first counted visit (20:04:38Z); tool
 `claude/controllers-same-start` `6014b8b55`. Rows and the verdict: `lab/controllers-same-start/rows/<link>.jsonl` and `summary-2026-12-27.md` at
 `b7457fe7e`, `summary.py` over the eight files. Labels: **measured** (these rows), *derived*, *theory*.
 
@@ -18,21 +18,21 @@ Arms, each proved by its banner on all its rows: **B** `initial_window=240000,co
 15.5 MB. Links as the protocol names them (`ord` 30 Mbit/s, 26 ms, 100 ms queue; `deep` 725 ms; `w3d`, `w4d` the recorded driving windows behind
 ≈ 725 ms; `wifi` 35 Mbit/s with 4 ms ordered jitter, assumed Wi-Fi-like; `l01`, `l05`, `l1` `ord` with 0.1, 0.5, 1 % iid loss).
 960 counted visits, 6 rounds × 20 a link, interleaved by the seed; **25 void** (relay self-timing p99 over 1 ms: `w4d` 12, `wifi` 8, `w3d` 2, `l01` 2,
-`ord` 1; `w4d`'s B has 6 of 30 void), 0 errors, every frame exact. Where a void leaves 5 pairs, the rule's "all but one" was used.
+`ord` 1). They lean to B: 10 of the 25 (6 of its 30 on `w4d`, 3 on `wifi`), against C 7, C12 6, BB 2. 0 errors, every frame exact. Where a void leaves 5 pairs, the rule's "all but one" was used; where it leaves fewer, the rule gives no verdict and the table says "no verdict for" the arms in such a pair. *Sensitivity* (not the rule; the blind review's recount with the voids counted too): B 12, BB 8, C 25, C12 28 lost, the same two arms.
 The host: one 4-core cloud container, loopback under a userspace relay (exact to 50 Mbit/s; every link here at or under 35), headless Chromium,
 software WebGL; recorded rates replayed, not a radio; no phone. Times compare the arms with each other here and none is a phone's or a reader's wait.
 
-## The table: link by cell (measured; winners = the arms that lose no read there; in brackets the nearest loser's median against the best)
+## The table: link by cell (measured; winners = the arms that lose no read there and have 5 pairs with every other arm; in brackets the nearest loser's median against the best)
 
 | cell | ord | deep | w3d | w4d | wifi | l01 | l05 | l1 |
 |---|---|---|---|---|---|---|---|---|
-| opening | B,BB (+77 ms, ×1.14) | C (+38 ms, ×1.07) | BB,C (+153 ms, ×1.10) | B,C,C12 (+256 ms, ×1.22) | C,C12 (+66 ms, ×1.12) | B,BB,C (+155 ms, ×1.27) | B,BB,C (+122 ms, ×1.23) | B,BB,C (+948 ms, ×2.76) |
-| fill | tie | tie | tie | tie | tie | B,BB (+2412 ms, ×1.55) | B,BB (+12940 ms, ×3.97) | B,BB (+20553 ms, ×5.68) |
+| opening | B,BB (+77 ms, ×1.14) | C (+38 ms, ×1.07) | BB,C (+153 ms, ×1.10) | none clear (+256 ms, ×1.22); no verdict for B,C,C12 | C,C12 (+66 ms, ×1.12) | B,BB,C (+155 ms, ×1.27) | B,BB,C (+122 ms, ×1.23) | B,BB,C (+948 ms, ×2.76) |
+| fill | tie | tie | tie | no verdict for B,BB,C,C12 | tie | B,BB (+2412 ms, ×1.55) | B,BB (+12940 ms, ×3.97) | B,BB (+20553 ms, ×5.68) |
 | jump | C,C12 (+103 ms, ×1.16) | B,BB (+1899 ms, ×3.46) | B,BB (+1996 ms, ×1.76) | tie | BB,C,C12 (+196 ms, ×1.41) | C,C12 (+170 ms, ×1.27) | BB (+144 ms, ×1.18) | B,BB (+2036 ms, ×3.63) |
 | steady scroll, steps on time | tie | B,BB (6 vs 15 steps) | B,BB (2 vs 5 steps) | tie | tie | B,BB (9 vs 15 steps) | BB (4 vs 15 steps) | B,BB (1 vs 15 steps) |
 | steady scroll, wait at the stop | tie | B,BB (+1761 ms) | B,C,C12 (+205 ms, ×1.67) | tie | tie | B,BB (+1828 ms) | BB (+1134 ms) | B,BB (+10471 ms) |
-| fast scroll, steps on time | tie | tie | tie | tie | tie | tie | tie | tie |
-| fast scroll, wait at the stop | B,BB,C12 (+177 ms, ×1.13) | B,BB (+2004 ms, ×2.46) | tie | B,BB,C (+280 ms, ×1.18) | tie | B,BB (+1347 ms, ×1.96) | BB (+388 ms, ×1.26) | B,BB (+9205 ms, ×7.16) |
+| fast scroll, steps on time | tie | tie | tie | no verdict for B,BB,C,C12 | no verdict for B,BB,C,C12 | tie | tie | tie |
+| fast scroll, wait at the stop | B,BB,C12 (+177 ms, ×1.13) | B,BB (+2004 ms, ×2.46) | tie | none clear (+280 ms, ×1.18); no verdict for B,BB,C | no verdict for B,BB,C,C12 | B,BB (+1347 ms, ×1.96) | BB (+388 ms, ×1.26) | B,BB (+9205 ms, ×7.16) |
 | step after 12 s | BB,C,C12 (+30 ms, ×1.10) | tie | B,BB,C12 (+109 ms, ×1.09) | tie | B,C,C12 (+48 ms, ×1.18) | tie | tie | B (+131 ms, ×1.40) |
 
 Bars (protocol): opening and the pause step 5 % and 27 ms, jump and stop waits 8.3 % and 61 ms, fill 3.3 % and 138 ms, steps 1; a loss needs both and
@@ -54,7 +54,7 @@ not a byte's).
 
 ## Predictions against the rows
 
-1. *Opening, B = BB = C on the lossless links:* **refuted on `ord`** (C +83 ms against B, 6/6) and on `w4d`/`wifi` the other way (C ahead of BB); C12 losing
+1. *Opening, B = BB = C on the lossless links:* **refuted on `ord`** (C +83 ms against B, 6/6) and on `w4d`/`wifi` C is ahead of BB by median only, no C-over-BB loss judged (`w4d`: C has 4 pairs; `wifi`: C beats BB in fewer than 5 rounds); the losses the rule gives there are BB to B and C12 on `w4d`, BB and B to C12 on `wifi`; C12 losing
    the opening on `ord` **held** (+175 ms, 6/6), and on `w3d`/`w4d` it is not the tie predicted on `w3d` (C12 +184 ms against C, 5/5).
 2. *Fill:* the lossless tie **held**; B fastest on `l1` **held** (and BB with it, a tie at 0.1, 0.5 and 1 %, so the 2 % round bound did not cost the fill:
    the *derived* one-round-in-five was wrong or the bound regrows fast enough). Cubic's fills 6.8, 17.3, 24.9 s against Mathis's ≈ 9, 19, 27 s.
