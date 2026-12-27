@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 00:17 UTC
-heartbeat: 2026-12-27 00:20 UTC
+heartbeat: 2026-12-27 00:21 UTC
 by: SgZuJf3S
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows (+ their reviews) appended to 
 
 ## Resume
 
+2026-12-27 00:21 UTC: rows, sources, painter lines, grep, workflow checked; next: scratch merge onto claude/app-docs-gather, gate, findings
 2026-12-27 00:20 UTC: sources opened and matched (blog 14445, BCD, WebKit main files, 2.5.6, EU/JP pages, Android, GeckoView, bugs); next: painter lines, git grep, diff scope, line-doc size
 2026-12-27 00:19 UTC: pre-registration checked (cc77029eb before counted runs, predictions unchanged); both runs' rows equal the artifacts, table.py recomputes table.txt; next: sources, grep, diff scope
 2026-12-27 00:18 UTC: plan pushed; reviewing claude/iphone-paint-corrected 49077f100 (PR 1024): pre-registration, rows, sources, grep. Notes go to the scratchpad, findings into docs/queue/IPHONE-PAINT-CORRECTED-REVIEW/findings.md
