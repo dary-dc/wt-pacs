@@ -52,8 +52,8 @@ bytes over 67 815 143 (bytes sent for each byte needed), the ring's `waits`, and
 
 **Predictions** (*derived*, above). `fill`: one dial, the ratio as the earlier fills (1.02 to 1.18). `slow` 5000: the
 memory full within the first frames, its oldest place held about 5 s, so two dials or more and a ratio above the
-fill's; exact. `slow` 1000: the oldest place held up to about 2 s, so one dial (*theory*: a frame queued behind more
-than two in its decoder would wait longer). **Refuted by** `slow` 5000 with one dial (the watch does not take the
+fill's; exact. `slow` 1000: the oldest place held about 1 to 2 s, so one dial (*theory*: a frame queued in the downloader behind
+frames the view wants first would hold its place longer). **Refuted by** `slow` 5000 with one dial (the watch does not take the
 page's own hold for a dead link: outcome two), or `fill` with more than one.
 
 **If the page re-dials**, the fix and its check are decided before they run: the app tells the page when its writer
