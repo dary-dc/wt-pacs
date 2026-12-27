@@ -100,6 +100,21 @@ def main(paths):
     for lk, label, winners, med, best, lower in table:
         meds = ", ".join(f"{a} {med[a]:.0f}" for a in ARMS if med[a] is not None)
         print(f"| {lk} | {label} | {', '.join(winners) if len(winners) < len(ARMS) else 'tie'} | {meds} |")
+    print("\n# The grid: link by cell, the arms that lose nothing and the nearest loser's median against the best\n")
+    print("| cell | " + " | ".join(links) + " |\n|---|" + "---|" * len(links))
+    for _, _, label, _, _, _ in READS:
+        cells = []
+        for lk in links:
+            got = next(t for t in table if t[0] == lk and t[1] == label)
+            _, _, winners, med, best, lower = got
+            rest = [med[a] for a in ARMS if a not in winners and med[a] is not None]
+            if not rest:
+                cells.append("tie")
+                continue
+            near = (min if lower else max)(rest)
+            by = f"{near:g} vs {best:g} steps" if not lower else f"+{near - best:.0f} ms, ×{near / best:.2f}" if best >= 100 else f"+{near - best:.0f} ms"
+            cells.append(f"{','.join(winners)} ({by})")
+        print(f"| {label} | " + " | ".join(cells) + " |")
     print("\n# Losses per arm\n")
     score = {a: (len(losses[a]), sum(1 for lk, _ in losses[a] if lk in MOBILE)) for a in ARMS}
     for a in ARMS:
