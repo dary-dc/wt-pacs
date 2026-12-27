@@ -35,6 +35,16 @@ pub(crate) trait FramePipeline: Send {
 
     /// However the session ended. `Link::finish`.
     async fn finish(&mut self);
+
+    /// `Link::exact_room`.
+    fn exact_room(&mut self) -> bool {
+        true
+    }
+
+    /// `Link::exact_write_ended`.
+    async fn exact_write_ended(&mut self) {
+        std::future::pending().await
+    }
 }
 
 pub(crate) struct ProductPipeline {
@@ -144,6 +154,14 @@ impl FramePipeline for ProductPipeline {
 
     async fn finish(&mut self) {
         self.link.finish().await;
+    }
+
+    fn exact_room(&mut self) -> bool {
+        self.link.exact_room()
+    }
+
+    async fn exact_write_ended(&mut self) {
+        self.link.exact_write_ended().await
     }
 }
 
@@ -259,6 +277,14 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
 
     async fn finish(&mut self) {
         self.inner.finish().await;
+    }
+
+    fn exact_room(&mut self) -> bool {
+        self.inner.exact_room()
+    }
+
+    async fn exact_write_ended(&mut self) {
+        self.inner.exact_write_ended().await
     }
 }
 
