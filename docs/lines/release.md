@@ -92,7 +92,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 
 * **Gather 12** (12-26, `claude/release-gather-12`, on #975): 921, 930, 932, 917, 890, 927, 958, 922, 898, 973, 969, 924, 985, 988; 979 reverted; out: 986, 987, 959.
 * **Gather 13** (12-26, `claude/release-gather-13`, on #994): 979 back, 992, 991, 986, 987, 917 at their reviewed commits; a re-dial check made load-proof.
-* **Test gaps** (12-27): `claude/test-gaps-2`, 7 tests; `--leave`'s cache: PRs 1049, 1061; the `beforeunload` close, PR 1065 (draft, CI gate owed).
+* **Test gaps** (12-27): `claude/test-gaps-2`, 7 tests; `--leave`'s cache: PRs 1049, 1061, 1065.
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
