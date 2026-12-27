@@ -89,7 +89,8 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   resumable command and `table.py`; kit `links-phone-kit` and its dry run on an emulator, workflow `links-phone-kit`; on
   `claude/links-phone-kit`; corrected 2026-12-26 at `3625bb87d` (review B1); dry run 51923069213 green, 20 of 20, `ws` on the bar. Gathered. Owed: the sitting on the S23, from that run's kit.
 * **Route A's downsides** (2026-12-27): [`../app/evidence/route-a-downsides.md`](../app/evidence/route-a-downsides.md), ten items
-  and a table; read, not run; `claude/route-a-downsides`, PR 1072. Owed: the page's process forced to end (queued).
+  and a table; read, not run; `claude/route-a-downsides`, PR 1072. Corrected 12-27: the first version's link is
+  `page-kept-whole.md` §1's, each main-thread cost beside its link. Owed: the page's process forced to end (queued).
 * **Not gathered:** `claude/paint-under-page-android`, `claude/webview-fetch-fill-cell` (own client and server code, an old base).
 
 * **The routes with no link inside the app; every way the page and a native part talk** (2026-12-25):
