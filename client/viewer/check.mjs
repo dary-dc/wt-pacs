@@ -3,7 +3,7 @@
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
 //     [--engine chromium|firefox] [--cine] [--preset on-demand|nearby|wider|whole-series] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones] [--leave]
-//   --leave: one place for the address; a page left, by another page or by closing its tab, gives it back within 1 s
+//   --leave: one place for the address; a page left, by another page, by closing its tab or into the back-forward cache, gives it back within 1 s
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
@@ -105,9 +105,9 @@ const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error
 
 /** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead.
  *  CHROME_ARGS: flags for a host whose certificate no CA signed, e.g. --ignore-certificate-errors-spki-list=…. */
-async function chromium() {
+async function chromium(launch = {}) {
   const args = [...(process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean), ...(trusted.length ? [`--ignore-certificate-errors-spki-list=${trusted.join(",")}`] : [])];
-  const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args });
+  const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args, ...launch });
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
   const visit = arg("--telemetry-choice");
   if (process.argv.includes("--without-webtransport")) await context.addInitScript(() => delete globalThis.WebTransport);
@@ -492,12 +492,15 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
 /**
  * With one place for the address, a page left by either way gives it back within 1 s: the next page fills. The pages
  * are a reader's, without `?check=1`, whose end closes the view; each in a profile of its own, its frames off the wire;
- * each way on a server of its own.
+ * each way on a server of its own. With the back-forward cache on, a page left for another one is kept in it, gives
+ * its place back within 1 s, and on going back is restored from it, then reloaded and filled again.
  */
 async function onLeaving(name, sbnd) {
   const { browser } = await chromium();
-  const filled = async (at, url) => {
-    const tab = await (await browser.newContext({ viewport: { width: 1024, height: 768 } })).newPage();
+  const cached = await chromium({ ignoreDefaultArgs: ["--disable-back-forward-cache"] });
+  const filled = async (at, url, into = browser) => {
+    const tab = await (await into.newContext({ viewport: { width: 1024, height: 768 } })).newPage();
+    await tab.addInitScript(() => addEventListener("pageshow", (e) => e.persisted && sessionStorage.setItem("restored", "yes")));
     tab.on("pageerror", (e) => fail(`${at}: page error: ${e.message}`));
     await tab.goto(url);
     const fill = /received (\d+).*fill \d+ ms/;
@@ -513,8 +516,23 @@ async function onLeaving(name, sbnd) {
       await new Promise((r) => setTimeout(r, 1000));
       await filled(`${name}, 1 s after a page ${way}`, url);
     }
+    const at = `${name}, a page kept in the back-forward cache`;
+    const { url } = await host(sbnd, "leave-cached", 1);
+    const left = await filled(`${at}, before it is left`, url, cached.browser);
+    await left.evaluate(() => (window.left = true));
+    await left.goto("about:blank");
+    await new Promise((r) => setTimeout(r, 1000));
+    await (await filled(`${at}, 1 s after it is left`, url)).close();
+    await new Promise((r) => setTimeout(r, 1000));
+    // A page restored from the cache fires no load, so the step back waits for its commit alone.
+    await left.goBack({ waitUntil: "commit" });
+    const refilled = /received (\d+).*fill \d+ ms/.source;
+    await left.waitForFunction((re) => !window.left && new RegExp(re).test(document.getElementById("status").textContent), refilled, { timeout: 15000 })
+      .catch(async () => fail(`${at}: no new page filled 15 s after the step back (the old one still shown: ${await left.evaluate(() => window.left === true)})`));
+    say(at, await left.evaluate(() => sessionStorage.getItem("restored")) === "yes", "the step back did not restore it from the cache");
   } finally {
     await browser.close();
+    await cached.browser.close();
   }
 }
 
