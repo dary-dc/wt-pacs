@@ -1,0 +1,1906 @@
+{
+"602": {
+"what": "Lab network-change options act only on a real network move; follow=failure no longer waits a read",
+"review": "done SWITCH-ARMS-FIXES-REVIEW; gate: local (node tests), no CI",
+"verdict": "in release: its reviewed commit ecd39bce5 is an ancestor of release-v0 (via #624)",
+"next": "none; close the PR",
+"gain": "n"
+},
+"603": {
+"what": "Pre-registered and run: exact frames under loss, WT against HTTP servers (outcome C)",
+"review": "done HTJ2K-TRANSPORTS-RUN-FIX-REVIEW; gate: CI plan only",
+"verdict": "in release: exact-frames-under-loss.md 314/316 lines, lab/htj2k-transports there; lab-get server path left out (#624 body)",
+"next": "owner: lab-get server path in or out",
+"gain": "n"
+},
+"605": {
+"what": "Eleven defects, each held by a failing test (defect hunt)",
+"review": "done DEFECT-HUNT-REVIEW; gate: local cargo/node tests",
+"verdict": "replaced by #620, #621, #636: their fix merges are in release-v0 (GATHER-READY-2: \"nothing more to take\")",
+"next": "close the PR",
+"gain": "n"
+},
+"606": {
+"what": "Phone decode-memory protocol and cells E and M in viewer_cells.py",
+"review": "done PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"609": {
+"what": "Port-only change on a real [::] socket: IPv4-mapped and IPv6 clients",
+"review": "done PORT-CHANGE-IPV6-REVIEW; gate: CI green",
+"verdict": "in release: ancestor; only its one-run workflow stays on the branch",
+"next": "close the PR",
+"gain": "n"
+},
+"614": {
+"what": "Phone driver times switches from the page's ready, seeded offsets",
+"review": "done SWITCH-DRIVER-FROM-READY-FIX-REVIEW; gate: CI green",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"615": {
+"what": "switch-client: phone harness for native reconnect against migration",
+"review": "done NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW; gate: CI build green",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"617": {
+"what": "Emulator network-switch pilot (fails at Wi-Fi's return)",
+"review": "done EMULATOR-PILOT-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor; its one-run workflow kept at its commit",
+"next": "close the PR",
+"gain": "n"
+},
+"618": {
+"what": "app-shell-probe on an Android emulator, functional checks",
+"review": "done LOCAL-LINK-ANDROID-EMULATOR-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor; workflow kept at its commit",
+"next": "close the PR",
+"gain": "n"
+},
+"624": {
+"what": "Gather of the 12-22 lab tools and studies",
+"review": "done GATHER-STUDIES-REVIEW; gate: CI gate green, image job red",
+"verdict": "in release: ancestor (merged at the owner's word 12-22)",
+"next": "close the PR",
+"gain": "n"
+},
+"626": {
+"what": "Emulator switch cell with mobile data always-on off",
+"review": "done EMULATOR-DATA-OFF-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"627": {
+"what": "Phone short sittings: lab page over https, viewer across a switch",
+"review": "done PHONE-SHORT-SITTING-REVIEW; gate: CI gate green, image red",
+"verdict": "in release: ancestor (merged at the owner's word)",
+"next": "close the PR",
+"gain": "n"
+},
+"628": {
+"what": "HTTP/3 fetch across a Wi-Fi switch on the Android emulator",
+"review": "done HTTP3-SWITCH-EMULATED-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"630": {
+"what": "Survey: native parts without a bridge, where the boundary sits",
+"review": "done NATIVE-PARTS-SURVEY-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"632": {
+"what": "Client stops in-flight fill frames a jump no longer wants",
+"review": "done JUMP-WAIT-FIX-REVIEW; gate: local, no CI",
+"verdict": "not adopted: #664's \u00a78 rule ended DROP, \"stop is not proposed for the product's viewer\" (keep-ahead-depth.md)",
+"next": "close with its stack (654, 664)",
+"gain": "n"
+},
+"633": {
+"what": "Sent-bytes ratio: the 150 ms QUIC overflow is quinn's bbr",
+"review": "done SENT-BYTES-PAGE-FIX-REVIEW; gate: CI plan only",
+"verdict": "in release: sent-bytes.md 256/260 lines, taken as files (GATHER-FIXES list)",
+"next": "close the PR",
+"gain": "n"
+},
+"646": {
+"what": "Lab settings idleDecoderMs and decodersAtStart (off); 4.3 MB less per session measured",
+"review": "done EXACT-DECODER-ON-ASK-FIX-REVIEW; gate: none",
+"verdict": "waits: owner's yes to the defaults after a phone session (coordination 12-23 \"idle decoders\"); page idle-decoders.md absent",
+"next": "owner: run the phone session, choose the defaults",
+"gain": "y"
+},
+"648": {
+"what": "Disk readers of asked frames: theory, protocol, arms behind lab levers",
+"review": "done DISK-READERS-PLAN-FIX-2-REVIEW; gate: none",
+"verdict": "waits: its runs on three hosts (owner: when the workstation may be idle; what-stays-list names it)",
+"next": "schedule the disk runs",
+"gain": "n"
+},
+"654": {
+"what": "Why the stop cost a 40 ms scroll 0.28 s: a frame sent twice",
+"review": "done JUMP-WAIT-SCROLL-COST-FIX-REVIEW; gate: local",
+"verdict": "study, kept on its branch: stacked on 632, whose stop was dropped (keep-ahead-depth.md carries it)",
+"next": "close with 632",
+"gain": "n"
+},
+"657": {
+"what": "emscripten 6.0.11 pin measured interleaved (not adopted)",
+"review": "done DECODER-REPIN-FIX-REVIEW; gate: none",
+"verdict": "in release: emscripten-6-pin.md 93/93 lines taken as files; the pin itself not adopted by its rule",
+"next": "close the PR",
+"gain": "n"
+},
+"658": {
+"what": "bbr-delivered: quinn's BBR window from the delivered rate; ~40% fewer bytes at 150 ms",
+"review": "done SENT-BYTES-FIX-TEST-REVIEW; gate: none (full gate owed)",
+"verdict": "waits: the controller choice T1 (owner; \"bbr-delivered stays opt-in\"); page the-window-from-the-delivered-rate.md absent",
+"next": "rebase off the jump stop after T1 decides",
+"gain": "y"
+},
+"662": {
+"what": "A failed exact connect stops its downloader",
+"review": "done EXACT-CONNECT-WORKER-REVIEW; gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"664": {
+"what": "Stop capped at the keep reach, checked on the viewer: DROP",
+"review": "done STOP-KEEP-REACH-FIX-REVIEW; gate: local",
+"verdict": "study, kept on its branch: its DROP verdict is carried by release's keep-ahead-depth.md",
+"next": "close with 632",
+"gain": "n"
+},
+"667": {
+"what": "Server names what an ended fill did not write (fill_ended), no resend after a jump",
+"review": "done FILL-WRITTEN-ONCE-FIX-REVIEW; gate: none",
+"verdict": "not adopted: coordination 12-24 \"`fill_ended` (PR 667) is off\"; RELEASE-GATHER-7 brief \"not adopted\"",
+"next": "close, or reopen with the messages",
+"gain": "y"
+},
+"669": {
+"what": "HTJ2K decoder on a C ABI: 13.9 KB gz less a first open",
+"review": "done OPENJPH-C-ABI-FIX-REVIEW; gate: none",
+"verdict": "waits: owner's choice, 13.9 KB less against 1-2.5% slower on two sets, or a rerun (GATHER-READY-2 Out)",
+"next": "owner: take it, or order the second run",
+"gain": "y"
+},
+"678": {
+"what": "Disk at scale: what binds first; smaller send window saves 1.5-4.5 MB, fill 5-11% slower",
+"review": "done DISK-FILLS-FIRST-FIX-2-REVIEW; gate: none",
+"verdict": "waits: stacked on 648's owed runs and the owner's memory-against-fill choice (GATHER-READY-2 Out)",
+"next": "with 648",
+"gain": "n"
+},
+"683": {
+"what": "Fast link stage A run: four kernel-shaped cells on runners",
+"review": "done FAST-LINK-RUN-FIX-REVIEW; gate: CI plan only",
+"verdict": "in release: fast-link.md 146/147 lines taken as files (GATHER-READY-2 via 697); lab-get left",
+"next": "close the PR",
+"gain": "n"
+},
+"694": {
+"what": "Fill paused while an exact frame is owed: lossless 0.8-1.3 s sooner on lossy links",
+"review": "done EXACT-PAUSES-FILL-REVIEW; gate: none",
+"verdict": "replaced by #861: one downloader E ties or beats the pause (TO-DECIDE D7), ready, owner's conditional yes 12-25",
+"next": "merge #861; close 694",
+"gain": "y"
+},
+"695": {
+"what": "Review's wording corrections to exact-frame-behind-the-fill page",
+"review": "done EXACT-PAUSES-FILL-REVIEW; gate: none",
+"verdict": "replaced by #861: stacked on 694, judged with it",
+"next": "close with 694",
+"gain": "n"
+},
+"697": {
+"what": "Transport chosen by the link: theory, no run",
+"review": "done TRANSPORT-BY-LINK-FIX-REVIEW; gate: none",
+"verdict": "in release: transport-by-link.md 235/235 lines taken as files (GATHER-READY-2)",
+"next": "close the PR",
+"gain": "n"
+},
+"699": {
+"what": "Flaky checks: two server tests via raw QUIC, telemetry check waits",
+"review": "done FLAKY-CHECKS-FIX-REVIEW; gate: none on PR",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"700": {
+"what": "First visit: HTTP/3 page re-run with TCP paying its own slow start",
+"review": "done FIRST-VISIT-H3-FAIR-REVIEW; gate: none",
+"verdict": "waits: owner's choice of HTTP/3 for the page, one round trip for a DNS record and nginx HTTP/3 (GATHER-READY-2 Out)",
+"next": "owner: HTTP/3 for the page, yes or no",
+"gain": "y"
+},
+"701": {
+"what": "Frames over HTTP/3: options and an emulator cell on the product's server",
+"review": "done FRAMES-OVER-HTTP3-DESIGN-FIX-REVIEW; gate: none",
+"verdict": "in release: frames-over-http3.md 181/183 and its rows taken as files; lab-get server change left",
+"next": "phone cell first (FETCH-FILL-PHONE-TOOLS)",
+"gain": "n"
+},
+"702": {
+"what": "On demand past the decoder's rate: three options measured",
+"review": "done ON-DEMAND-FROM-KEPT-FIX-REVIEW; gate: none",
+"verdict": "not adopted: owner 12-23 13:45 \"PR 702 parked; it comes back when on demand is a goal\"",
+"next": "none until on demand is a goal",
+"gain": "y"
+},
+"703": {
+"what": "Late QUIC start traced to bbr's ProbeRtt at the first ack",
+"review": "done WT-START-MODE-REVIEW; gate: CI plan only",
+"verdict": "replaced by #785 (clock-at-start patch, via #739, #744), which waits for controller choice T1 (D5)",
+"next": "with #785 after T1",
+"gain": "n"
+},
+"704": {
+"what": "First visit round trips on the product viewer, HTTP/3 page",
+"review": "done FIRST-VISIT-H3-VIEWER-REVIEW; gate: none",
+"verdict": "waits: owner's HTTP/3-for-the-page choice, stacked on 700 (GATHER-READY-2 Out)",
+"next": "with 700",
+"gain": "y"
+},
+"705": {
+"what": "Server lab lever --fill-one-buffer and the fill stage's F1 arm",
+"review": "done FILL-ONE-BUFFER-FIX-REVIEW; gate: none",
+"verdict": "waits: stacked on 678/648, the disk runs and the owner's memory-against-fill choice",
+"next": "with 648",
+"gain": "n"
+},
+"707": {
+"what": "App: the viewer in a phone app, its ways from zero, routes judged",
+"review": "done APP-ROUTES-JUDGED-FIX-REVIEW; gate: none",
+"verdict": "waits: owner's D10 yes, \"merge PRs 758, 707, ... into their bases\" (TO-DECIDE-12-24); docs/app pages absent",
+"next": "owner: D10 yes, merge into claude/app-frameworks",
+"gain": "n"
+},
+"710": {
+"what": "native design rule: loopback relay listens on the address dialled",
+"review": "done (PROBE-LOOPBACK-FIX row; unsure: no own review row); gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"715": {
+"what": "Short drops: what each browser does, on macOS runners",
+"review": "done SHORT-DROPS-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"716": {
+"what": "Shipped viewer in WKWebView and Android WebView over loopback relay (lab)",
+"review": "done VIEWER-IN-APP-SHELL-FIX-REVIEW; gate: CI cancelled",
+"verdict": "in release: viewer-in-app-shell.md 222/222 taken as files; product code change left by design",
+"next": "close the PR",
+"gain": "n"
+},
+"717": {
+"what": "app-shell-probe: echo on 127.0.0.1, buttons clear, WebSocket check",
+"review": "done PROBE-LOOPBACK-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"718": {
+"what": "Lab host's policer drops bundles; HTTP/2 no loss behind a wire policer",
+"review": "done POLICER-BUNDLES-FIX-REVIEW; gate: CI cell green",
+"verdict": "waits: owner's choice which policer/h2-arm lab stack is kept (GATHER-READY-2 Out); unsure: no later row asks",
+"next": "owner: keep the policer-cause stack or close",
+"gain": "n"
+},
+"719": {
+"what": "h3-fetch.md: bundles behind the host's policer, corrections in place",
+"review": "done POLICER-BUNDLES-FIX-REVIEW; gate: none",
+"verdict": "waits: same owner's lab-stack choice as 718; release h3-fetch.md lacks it (3/116)",
+"next": "with 718",
+"gain": "n"
+},
+"721": {
+"what": "Viewer after a short drop: Chrome and Safari, re-dial measured",
+"review": "done VIEWER-ACROSS-DROPS-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"722": {
+"what": "Lab egress profile: policer-10 judges each datagram on arrival",
+"review": "done POLICER-PROFILE-FIX-REVIEW; gate: CI profile green",
+"verdict": "waits: owner's merge into claude/h2-arm-build, then lab host profile reinstall (its row)",
+"next": "owner: merge, reinstall the profile",
+"gain": "n"
+},
+"723": {
+"what": "Each transport under each controller, measured",
+"review": "done TCP-CONTROLLERS-PAGE-FIX-REVIEW; gate: none",
+"verdict": "in release: tcp-controllers.md and lab/tcp-controllers taken as files (GATHER-READY-2)",
+"next": "close the PR",
+"gain": "n"
+},
+"724": {
+"what": "WebSocket sockets on bbr (--ws-congestion): 3-6x faster lossy fills",
+"review": "done TCP-CONTROLLERS-FIX-REVIEW; gate: CI green",
+"verdict": "waits: controller choice T1, RELEASE-GATHER-7 brief \"724 (another switch, waits for the same)\"",
+"next": "owner: decide T1, then gather it",
+"gain": "y"
+},
+"725": {
+"what": "Re-dial after a short drop: tries start redialMs apart (1.1 s, was 2.1 s)",
+"review": "done REDIAL-AFTER-DROP-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor of release-v0",
+"next": "close the PR",
+"gain": "n"
+},
+"726": {
+"what": "Safari viewer stepped on demand: workers held after the second paint",
+"review": "done SAFARI-STEPPING-STALL-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor (with #731)",
+"next": "close the PR",
+"gain": "n"
+},
+"729": {
+"what": "The dial crossing a 1\u20135 s loss, measured: Chrome's own 4 s timer sets the wait",
+"review": "done, REDIAL-CROSSING-DIAL (no review row); gate: CI none, gate.sh not run",
+"verdict": "study: redial-after-a-drop.md \u00a75 and its design.md line absent from release; base in release",
+"next": "carry \u00a75 and the design line into release docs",
+"gain": "n"
+},
+"730": {
+"what": "Phone cell for fetch-fill over HTTP/3: protocol, driver, emulator dry runs",
+"review": "done, FETCH-FILL-PHONE-TOOLS-FIX-REVIEW ready; gate: CI none",
+"verdict": "waits: the owner's phone sitting (PHONE-SITTING-3-SHEET lists it); #863 builds on it",
+"next": "run at the owner's phone sitting",
+"gain": "n"
+},
+"731": {
+"what": "Safari's view worker: the hand-off holds it; repaint after a restored context",
+"review": "done, SAFARI-PAINT-HOLD-FIX-2-REVIEW ready; gate: CI none",
+"verdict": "in release: head is an ancestor of release-v0",
+"next": "close as merged",
+"gain": "n"
+},
+"732": {
+"what": "The server-set WebSocket congestion controller measured on a cubic host (lab rig)",
+"review": "done, TCP-CONTROLLERS-FIX-REVIEW ready; gate: CI none",
+"verdict": "study, kept on its branch: tcp-controllers.md \u00a712.1 results are in release; rig waits #724's controller choice",
+"next": "keep until the controller choice (T1)",
+"gain": "n"
+},
+"733": {
+"what": "A dns-prefetch to port 4433 ties UDP 443 on the dial (\u22120.98 round trips)",
+"review": "done, FIRST-VISIT-PORT-HINT-REVIEW no blocker; gate: CI none",
+"verdict": "study, kept on its branch: release ARCHITECTURE.md and deploy-from-zero.md carry \u22120.98; #737 builds it in 854",
+"next": "close once 854 merges",
+"gain": "n"
+},
+"735": {
+"what": "Viewer in app shells with no socket: app carrier, messages, shared memory, WebView HTTP/3",
+"review": "done, APP-TRIAL-NO-SOCKET-FIX-REVIEW no blocker; gate: CI none",
+"verdict": "study, kept on its branch: viewer-without-socket.md already in release; carrier code is app-branch work (854 excludes)",
+"next": "keep with the app line",
+"gain": "n"
+},
+"736": {
+"what": "A first dial lost before its open is re-dialled",
+"review": "done, START-LOSS-REDIAL-REVIEW no blocker; gate: CI none",
+"verdict": "in release: aFailedFirstDialIsTriedAsARedialIs in client/contract/dispatch-rig.ts (854's body)",
+"next": "close as already in release",
+"gain": "n"
+},
+"737": {
+"what": "The viewer's page names the transport's origin in a dns-prefetch from WT_URL",
+"review": "done, FIRST-VISIT-PORT-HINT-BUILD-REVIEW ready; gate: CI none",
+"verdict": "in 854: ancestor, ported to the one-transport release",
+"next": "merge with 854",
+"gain": "y"
+},
+"739": {
+"what": "Lab patch: BBR's ProbeRtt clock set at connection start, measured against today's bbr",
+"review": "done, WT-START-PROBE-RTT-FIX-REVIEW no blocker; gate: CI plan only",
+"verdict": "replaced by #785: the release patch carries this clock and both studies' tests",
+"next": "close when #785 is decided",
+"gain": "n"
+},
+"742": {
+"what": "Safari's hold read in WebKit's source: an unanswered flush, GPU process killed at 15 s",
+"review": "done, SAFARI-HOLD-SOURCE-FIX-REVIEW ready; gate: CI none",
+"verdict": "waits: owner's choice of #796 form A or B (D2); 742 is an ancestor of #796",
+"next": "decide with #796",
+"gain": "n"
+},
+"744": {
+"what": "Why BBR's window stays small with the clock at start; the first-sample rule (lab)",
+"review": "done, WT-START-FIRST-SAMPLE-REVIEW ready; gate: CI plan only",
+"verdict": "replaced by #785: \"PR 744's form\" with the first-sample clause (BBR-START-FOR-RELEASE)",
+"next": "close when #785 is decided",
+"gain": "n"
+},
+"745": {
+"what": "Reads phone.py's rows by the first-ask rule, one line per switch",
+"review": "done, PHONE-ROWS-READER-FIX-2-REVIEW ready; gate: CI none",
+"verdict": "waits: owner's phone sitting 3 (NATIVE-FIRST-VERSION-PHONE-ARM reads its rows with it); base in release",
+"next": "merge when the sitting's rows arrive",
+"gain": "n"
+},
+"747": {
+"what": "One connection for both series: theory and trial, ties the cancelling pause",
+"review": "done, ONE-CONNECTION-TRIAL-FIX-REVIEW ready; gate: CI none",
+"verdict": "replaced by #861: carries one-connection-for-both-series.md and the one-downloader build",
+"next": "close when #861 merges",
+"gain": "n"
+},
+"750": {
+"what": "The wire asks trim (#687) onto the 12-23 gather",
+"review": "done, WIRE-ASKS-TRIM-ONTO-GATHER-REVIEW ready; gate: CI green",
+"verdict": "in release: head is an ancestor of release-v0",
+"next": "close as merged",
+"gain": "n"
+},
+"751": {
+"what": "The page messages trim (#684) onto the 12-23 gather",
+"review": "done, PAGE-MESSAGES-TRIM-ONTO-GATHER-REVIEW no blocker; gate: CI green",
+"verdict": "in release: head is an ancestor of release-v0",
+"next": "close as merged",
+"gain": "n"
+},
+"752": {
+"what": "app-shell-probe loopback and title-bar fix (#717) onto the gather",
+"review": "done, PROBE-LOOPBACK-ONTO-GATHER-REVIEW ready; gate: CI green",
+"verdict": "in release: head is an ancestor of release-v0",
+"next": "close as merged",
+"gain": "n"
+},
+"753": {
+"what": "Native first version across a network change: theory and a pre-registered trial",
+"review": "done, NATIVE-FIRST-VERSION-FIX-REVIEW ready; gate: CI none",
+"verdict": "study: docs/native/evidence/first-version.md absent from release; base of the #768\u2013#860 native stack",
+"next": "unsure: whether release docs or the app line take it",
+"gain": "n"
+},
+"754": {
+"what": "Viewer over its own WebTransport in Android WebView and iOS 26 shells, nothing added",
+"review": "none, WEB-VIEW-OWN-TRANSPORT-REVIEW held; gate: CI none",
+"verdict": "not adopted: owner 12-23, \"cannot move a connection, so it decides nothing for the goal\"",
+"next": "keep the page on its branch or close",
+"gain": "n"
+},
+"755": {
+"what": "Server load by transport: the page, WebSocket on BBR as baseline, run pre-registered",
+"review": "done, NATIVE-LOAD-BASELINE-REVIEW ready; gate: CI none",
+"verdict": "study: docs/server/evidence/load-by-transport.md absent from release; results in #777",
+"next": "merge #777 into it, then into release docs",
+"gain": "n"
+},
+"756": {
+"what": "Decisions given a home: two programs, three ADRs, line docs corrected",
+"review": "done, DECISIONS-WITH-A-HOME-FIX-REVIEW ready; gate: CI none",
+"verdict": "in 854: ancestor (df7d1c632)",
+"next": "merge with 854",
+"gain": "n"
+},
+"757": {
+"what": "Lab relay's opening ask reads fill:A-B only, as the server does",
+"review": "done, RELAY-OPENING-ASK-FILL-ONLY-REVIEW no blocker; gate: CI none",
+"verdict": "waits: owner's yes to SIMPLIFY-NOW (held); what-stays-list item 18 names it",
+"next": "merge if SIMPLIFY-NOW gets its yes",
+"gain": "n"
+},
+"758": {
+"what": "By-hand deploy guide: one listen, INNER gone, reports with no hop",
+"review": "done, BY-HAND-NO-INNER-REVIEW ready; gate: CI by-hand green",
+"verdict": "waits: owner's D10 yes (TO-DECIDE-12-24); earlier commits in release via gather-5",
+"next": "merge f5435574f after the owner's yes",
+"gain": "y"
+},
+"760": {
+"what": "Viewer check reads the strip once it shows the asked frames ready",
+"review": "done, STRIP-ON-DEMAND-COUNTS-REVIEW ready; gate: CI none",
+"verdict": "in release: head is an ancestor of release-v0",
+"next": "close as merged",
+"gain": "n"
+},
+"761": {
+"what": "One downloader: the lossless frames in their own file as the design (theory)",
+"review": "done, EXACT-IN-ITS-OWN-FILE-FIX-REVIEW no blocker; gate: CI none",
+"verdict": "replaced by #861: carries one-downloader-design.md; owner's yes 12-24 to EXACT-OWN-FILE-BUILD",
+"next": "close when #861 merges",
+"gain": "n"
+},
+"762": {
+"what": "Native: reconnect first or move first, and how often switches happen (theory)",
+"review": "done, SWITCHES-HOW-OFTEN-REVIEW ready; gate: CI none",
+"verdict": "waits: owner's D10 yes (into native-first-version); release's reconnect-only-cases.md builds on it",
+"next": "merge with the native stack",
+"gain": "n"
+},
+"763": {
+"what": "Every client-server message listed, and a proposal between three candidates (docs)",
+"review": "done, MESSAGES-COMPLETE-FIX-REVIEW no blocker; gate: CI none",
+"verdict": "waits: owner's D6 (TO-DECIDE-12-24); continued by #826, #856, #839",
+"next": "owner answers D6",
+"gain": "n"
+},
+"764": {
+"what": "Viewer on iOS 27's named buffers: not run, no iOS 27 simulator on runners",
+"review": "none, APP-TRIAL-NAMED-BUFFER-REVIEW pending; row blocked; gate: CI none",
+"verdict": "waits: APP-TRIAL-NAMED-BUFFER-REVIEW (pending) and an iOS 27 runner image",
+"next": "run its review; rerun when iOS 27 exists",
+"gain": "n"
+},
+"765": {
+"what": "native-fill closes its session on every exit and waits for the close",
+"review": "done, NATIVE-FILL-CLOSE-FIX-2-REVIEW no blocker; gate: CI none",
+"verdict": "in 854: ancestor (1b3ab9fdc)",
+"next": "merge with 854",
+"gain": "n"
+},
+"767": {
+"what": "The shaper's tc drop count is of GSO sends, not packets; rig-limits corrected",
+"review": "done, SHAPER-DROP-COUNT-REVIEW ready; gate: CI none",
+"verdict": "study: correction to docs/rig-limits.md and fast-link.md absent from release and #785",
+"next": "port the rig-limits.md paragraph to release",
+"gain": "n"
+},
+"768": {
+"what": "Native first version's emulated trial: P3\u2013P5 hold, P1 and P2's formula refuted",
+"review": "done, NATIVE-FIRST-VERSION-TRIAL-REVIEW ready; gate: CI none",
+"verdict": "study: docs/native/evidence/first-version-trial.md absent from release; stacked on #753",
+"next": "judge with #753",
+"gain": "n"
+},
+"771": {
+"what": "E, one downloader with exact frames as further indexes: trial, J1 trace, recount",
+"review": "done, ONE-DOWNLOADER-RECOUNT-REVIEW ready; gate: CI none",
+"verdict": "replaced by #861: carries exact-frames-as-further-indexes.md and builds E for the release",
+"next": "close when #861 merges",
+"gain": "n"
+},
+"775": {
+"what": "A new connection's BBR no longer enters ProbeRtt at its start (native trial)",
+"review": "done, NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW ready; gate: CI none",
+"verdict": "replaced by #785: same cause, the clock-at-start patch for release; #785 waits T1",
+"next": "close when #785 is decided",
+"gain": "n"
+},
+"776": {
+"what": "Viewer's controls over the native painter in a transparent WKWebView (iOS simulator)",
+"review": "done, APP-TRIAL-PAINT-UNDER-PAGE-FIX-REVIEW ready; gate: CI none",
+"verdict": "waits: PAINT-UNDER-PAGE-ANDROID (started) builds on its branch; app branch, out of 854",
+"next": "keep with the app line",
+"gain": "n"
+},
+"777": {
+"what": "Load by transport: the run, driver, workflow, rows, \u00a77 results",
+"review": "done, NATIVE-LOAD-RUN-FIX-REVIEW ready; gate: CI plan only",
+"verdict": "study: load-by-transport.md \u00a77 absent from release; cited by the app's routes-compared.md",
+"next": "merge into #755, then into release docs",
+"gain": "n"
+},
+"778": {
+"what": "Native nearby's depth: the floor from theory and an interleaved emulated run",
+"review": "done, NATIVE-NEARBY-DEPTH-REVIEW ready; gate: CI none",
+"verdict": "study: its first-version-trial.md section absent from release; stacked on #768 and #753",
+"next": "judge with #753",
+"gain": "n"
+},
+"780": {
+"what": "PRS: the exact stream stopped on leaving its slice, lab key, trialled",
+"review": "done, PR-STOP-ON-LEAVE-TRIAL-FIX-REVIEW ready; gate: CI none",
+"verdict": "not adopted: owner chose E over PRS (D7; EXACT-OWN-FILE-BUILD, owner's yes 12-24)",
+"next": "close; page stays on its branch",
+"gain": "n"
+},
+"784": {
+"what": "main by a pull request: main's commit takes the release's images",
+"review": "done, MAIN-BY-PR-BUILD-REVIEW no blocker; gate: CI none",
+"verdict": "in 854: ancestor (42aa9472b)",
+"next": "merge with 854; ruleset is the owner's",
+"gain": "n"
+},
+"785": {
+"what": "BBR's min-RTT clock from the start for release: first image 0.16\u20130.22 s sooner, more bytes",
+"review": "done, BBR-START-UNDER-BOUND-FIX-REVIEW ready; gate: CI none",
+"verdict": "waits: the controller choice T1 (D5 \"PR 785 waits for T1\"; 854 left it out)",
+"next": "decide T1",
+"gain": "y"
+},
+"786": {
+"what": "The stacks check reads the windowed summary (on #773)",
+"review": "done, CHECK-WINDOWED-SERIES-FIX-REVIEW ready; gate: CI green",
+"verdict": "not adopted: merged into 854 then reverted; needs #773, out of release by choice (48a0da6f0)",
+"next": "close with #773",
+"gain": "n"
+},
+"788": {
+"what": "Seven shared switch parts in client/native; native retries as the browser; three test flakes fixed",
+"review": "done, SWITCH-CLIENT-LOADED-SILENCE-REVIEW ready; gate: CI green",
+"verdict": "study: shared-switch-parts.md absent; unsure: native stack has no route to release, TO-DECIDE says nothing owed",
+"next": "name the native stack's route to release",
+"gain": "n"
+},
+"793": {
+"what": "One always-made check, gate-passed, for a ruleset to require",
+"review": "done, MAIN-BY-PR-CHECKS-FIX-REVIEW ready; gate: CI none",
+"verdict": "in 854: ancestor (43ffb8118)",
+"next": "merge with 854; owner sets the ruleset",
+"gain": "n"
+},
+"794": {
+"what": "Proposal page: the next simplifications, read from the code",
+"review": "done, SIMPLIFY-SEARCH-12-24-FIX-REVIEW no blocker; gate: CI none",
+"verdict": "waits: owner's D10 yes and the receipt's words (TO-DECIDE-12-24)",
+"next": "owner answers D10",
+"gain": "n"
+},
+"796": {
+"what": "The bitmap hand-off measured on the release in Safari and Chrome, two forms",
+"review": "done, SAFARI-BITMAP-HANDOFF-FIX-REVIEW no blocker; gate: CI none",
+"verdict": "waits: owner's choice of form A (82eddc317) or B (D2; 854 \"a form to choose\")",
+"next": "owner picks form A or B",
+"gain": "y"
+},
+"798": {
+"what": "Visit report schema 6: the breaks recorded; everyone asked again",
+"review": "done, VISIT-RECORDS-MACOS-BUILD-REVIEW ready at 58bc4e0bd; REPORT-ASKS-AGAIN-REVIEW pending; gate: CI none",
+"verdict": "in 854: ancestor at 59ecae3d8, no review yet at that commit",
+"next": "run REPORT-ASKS-AGAIN-REVIEW",
+"gain": "y"
+},
+"799": {
+"what": "Nearby: the memory window in frames at every group length; a dial asks its fill once",
+"review": "done, NEARBY-WINDOW-ON-GATHER-6-REVIEW ready; gate: CI green",
+"verdict": "not adopted: owner 12-24 (queue l.6762); fill-once fix taken alone as #822",
+"next": "close; #822 carries f04c01ae3",
+"gain": "n"
+},
+"803": {
+"what": "The loss bound judges a round at its end, the first round included",
+"review": "done, BBR-START-UNDER-BOUND-FIX-REVIEW ready; gate: CI none",
+"verdict": "in 854: ancestor (5d1453d3a)",
+"next": "merge with 854",
+"gain": "y"
+},
+"805": {
+"what": "The lab's per-frame stamps out of the downloader, on the telemetry reply",
+"review": "done, GATHER-6-LEFT-OUT-REVIEW ready; gate: CI green",
+"verdict": "in 854: ancestor (d82805bef)",
+"next": "merge with 854",
+"gain": "n"
+},
+"806": {
+"what": "A network change with a frame on the wire: the port, WebView HTTP/3, Compose",
+"review": "done, APP-CHANGE-WITH-FRAME-OWED-FIX-REVIEW no blocker; gate: CI none",
+"verdict": "waits: owner's D10 yes (into claude/app-options); app branch, out of 854",
+"next": "owner answers D10",
+"gain": "n"
+},
+"809": {
+"what": "A play under nearby is decode-bound, measured on the product's viewer",
+"review": "done, NEARBY-PLAY-TIME-FIX-REVIEW no blocker; gate: CI none",
+"verdict": "study: docs/client/evidence/play-outruns-decode.md absent; base #799 not adopted",
+"next": "move the page onto release docs",
+"gain": "n"
+},
+"812": {
+"what": "The want on the wire (C) built under a lab key, counted and measured",
+"review": "done, WANT-MESSAGE-TRIAL-FIX-REVIEW minors only; gate: CI none",
+"verdict": "waits: owner's D6 \"C stays withdrawn / reopens\"; continued by #826, #850, #859",
+"next": "owner answers D6",
+"gain": "n"
+},
+"817": {
+"what": "The server binds before serving; `--port 0` reports the port it got; test port probes removed",
+"review": "review: done SERVER-BOUND-ADDRESS-REVIEW; gate: CI green",
+"verdict": "in 854: ancestor of 854's head, merged at 7145fc00b",
+"next": "owner's yes on PR 854",
+"gain": "n"
+},
+"818": {
+"what": "A by-hand host keeps visit reports in the server, as compose does (deploy/BY-HAND.md)",
+"review": "review: done BY-HAND-REPORTS-IN-SERVER-FIX-REVIEW; gate: CI by-hand one red, one green",
+"verdict": "in release: merged via #795 (c5089e005 \"holds 818\"); only a later status-line commit is missing",
+"next": "close as carried by #795",
+"gain": "n"
+},
+"819": {
+"what": "The server's tests bind port 0 and dial the port read back",
+"review": "review: done SERVER-TEST-PORTS-REVIEW; gate: CI green",
+"verdict": "in 854: ancestor at 24da600da; stacked on #817, same fate",
+"next": "owner's yes on PR 854",
+"gain": "n"
+},
+"823": {
+"what": "The native decision written step by step: migration's account, 0-RTT, what native lets us remove",
+"review": "review: done NATIVE-TRANSPORT-DECISION-FIX-2-REVIEW, SIMPLIFY-AT-NATIVE-FIX-REVIEW; gate: none",
+"verdict": "study: docs/app/decision.md, absent from release; app stack on #707, merged into #848; 854 leaves out app branches",
+"next": "land with the app stack when the owner picks a route",
+"gain": "n"
+},
+"825": {
+"what": "Which phones readers use: public sources plus a count from visit reports (a page)",
+"review": "review: done READERS-DEVICES-REVIEW; gate: CI green",
+"verdict": "in 854: ancestor at f10a295e8; readers-devices.md is there",
+"next": "owner's yes on PR 854",
+"gain": "n"
+},
+"826": {
+"what": "The client-server messages judged by our own metrics; the owner's list written out, with an advocate",
+"review": "review: done MESSAGES-BY-METRICS-FIX-3-REVIEW; gate: none",
+"verdict": "study: docs/design/protocol-metrics.md; the list itself not adopted (WANTED-LIST-IN-PRODUCT: \"today's messages stay\")",
+"next": "keep with #763 as the messages' study",
+"gain": "n"
+},
+"827": {
+"what": "Cell O pre-registered: the phone's switch with frames still owed when Wi-Fi drops; emulator runs",
+"review": "review: done PHONE-SWITCH-FRAMES-OWED-FIX-4-REVIEW; gate: none",
+"verdict": "waits: the owner's phone sitting for cell O (lab/phone/README.md \u00a7Cell O); no row queued",
+"next": "owner runs the cell O sitting (~55 min)",
+"gain": "n"
+},
+"828": {
+"what": "A visit report counts an iPad as iOS, and Safari on iOS 26 as 26",
+"review": "review: done REPORT-APPLE-DEVICES-REVIEW; gate: none on PR (854's CI green)",
+"verdict": "in 854: ancestor at b8254a602",
+"next": "owner's yes on PR 854",
+"gain": "y"
+},
+"829": {
+"what": "The phone's D1 arm runs the first version's make-before-break, with its build from CI",
+"review": "review: done NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW; gate: none",
+"verdict": "waits: the owner's phone sitting; stacked on #788 (native switch parts), not in release",
+"next": "judge with #788 at the phone sitting",
+"gain": "n"
+},
+"830": {
+"what": "A lab callback logger and its reader: when an app hears a network change",
+"review": "review: done APP-NETWORK-CALLBACK-TIMES-FIX-REVIEW; gate: none on PR (854's CI green)",
+"verdict": "in 854: ancestor at 33bb68470; only switches.jsonl rows differ",
+"next": "owner's yes on PR 854",
+"gain": "n"
+},
+"831": {
+"what": "How readers on computers would be served, seven ways compared (theory)",
+"review": "review: done APP-ON-COMPUTERS-REVIEW, no blocker; gate: none",
+"verdict": "study: docs/app/evidence/app-on-computers.md, absent from release; app stack on #707",
+"next": "land with the app stack when the owner picks a route",
+"gain": "n"
+},
+"832": {
+"what": "Where memory, processor and battery go for each app route, in theory",
+"review": "review: done APP-RESOURCES-THEORY-FIX-REVIEW; gate: none",
+"verdict": "study: docs/app/evidence/resources-by-route.md; ancestor of #848, app stack on #707",
+"next": "land with #848 when the owner picks a route",
+"gain": "n"
+},
+"833": {
+"what": "The lossless series in its own file, named by `?exact=` (the one-downloader trial)",
+"review": "review: done EXACT-OWN-FILE-BUILD-REVIEW (its blocker fixed by #842, #846); gate: none",
+"verdict": "replaced by #861: DOWNLOADER-FINAL-CHECK ported this design there (19 of 26 code lines found)",
+"next": "close when #861 merges",
+"gain": "n"
+},
+"834": {
+"what": "The phone's keep-alive arm E-os-ka and its build",
+"review": "review: done NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW; gate: none",
+"verdict": "not adopted: keep-alive arm dropped from the phone sitting; its review says that decision stands",
+"next": "keep on its branch with the #788 stack",
+"gain": "n"
+},
+"835": {
+"what": "Review fix to #830's reader: a loss heard before the line; the log clock checked",
+"review": "review: done APP-NETWORK-CALLBACK-TIMES-FIX-REVIEW; gate: none on PR (854's CI green)",
+"verdict": "in 854: ancestor at 2d71722db; stacked on #830, same fate",
+"next": "owner's yes on PR 854",
+"gain": "n"
+},
+"836": {
+"what": "The compose trial's store capped at the page's 256 MiB (lab)",
+"review": "review: done APP-COST-PARITY-FIX-REVIEW; gate: none",
+"verdict": "study, kept on its branch: lab trial fix; its result is in #837's client-cost-emulated.md",
+"next": "land with #837 in the app stack",
+"gain": "n"
+},
+"837": {
+"what": "App cost: launch ticks counted, ratios re-derived (K/C 1.71x), a link corrected",
+"review": "review: done APP-COST-PARITY-FIX-REVIEW; gate: none",
+"verdict": "waits: APP-CLIENT-COST-EMULATED-REVIEW (pending, not started), the review of its base app-client-cost",
+"next": "after that review, with the app stack",
+"gain": "n"
+},
+"838": {
+"what": "Every need of the viewer checked against every app route; web-view probes on simulators",
+"review": "review: done APP-FEATURES-BY-ROUTE-*-REVIEW, ready 15723b1fc; gate: none",
+"verdict": "study: docs/app/evidence/features-by-route.md; app stack on #707; its viewer fix split out as #862",
+"next": "land with the app stack when the owner picks a route",
+"gain": "n"
+},
+"839": {
+"what": "The number of frames asked at once follows the link (4 to 16); a jump refills ~25% faster on small frames",
+"review": "review: done ASK-DEPTH-BY-LINK-FIX-2-REVIEW; gate: none",
+"verdict": "waits: ASK-DEPTH-BELOW-FOUR (started), built on this branch for big frames' lower floor",
+"next": "gather it with ASK-DEPTH-BELOW-FOUR after that review",
+"gain": "y"
+},
+"840": {
+"what": "protocol-metrics \u00a74: the ask depth by the link measured, with its rig and rows",
+"review": "review: done ASK-DEPTH-BY-LINK-REVIEW; gate: none",
+"verdict": "study, kept on its branch: carried by #839's docs/client/evidence/ask-depth-by-link.md; stacked on #826",
+"next": "keep with #826",
+"gain": "n"
+},
+"841": {
+"what": "Why the iOS app's page cannot share memory between threads, and the ways to have both",
+"review": "review: blocker IOS-PAGE-THREADS-REVIEW (B1); gate: none",
+"verdict": "waits: IOS-PAGE-THREADS-FIX held, \"not run unless the owner asks for a threaded decoder\"",
+"next": "owner says whether a threaded decoder is wanted",
+"gain": "n"
+},
+"842": {
+"what": "The one downloader's dial takes `?exact=` from the view's metadata, no fetch first",
+"review": "review: done EXACT-OWN-FILE-DIAL-FIX-REVIEW; gate: none",
+"verdict": "replaced by #861: pair.js and series_tree.rs lines found there (20 of 23)",
+"next": "close when #861 merges",
+"gain": "n"
+},
+"843": {
+"what": "Apple and a network change: the vendors' own words, searched (a page)",
+"review": "review: done SAFARI-MIGRATION-OFFICIAL-FIX-REVIEW; gate: none on PR (854's CI green)",
+"verdict": "in 854: ancestor at eb3f4f83a",
+"next": "owner's yes on PR 854",
+"gain": "n"
+},
+"844": {
+"what": "The page inside an app on a phone: the kit, the commands, the pre-registrations",
+"review": "review: done APP-SHELL-PHONE-CELL-FIX-2-REVIEW, ready df544dc4a; gate: none",
+"verdict": "waits: the owner's phone sitting; nothing run on a phone yet",
+"next": "run in the owner's phone sitting",
+"gain": "n"
+},
+"845": {
+"what": "The keep-alive cell rerun on netem: the do-nothing client recovers by itself; no arm added",
+"review": "review: done NATIVE-KEEP-ALIVE-LATE-ROUTE-FIX-REVIEW; gate: none",
+"verdict": "study, kept on its branch: client-keep-alive-netem.md backs #834's dropped arm; #788 stack",
+"next": "keep with the #788 stack",
+"gain": "n"
+},
+"846": {
+"what": "A paired view's re-dials and WebSocket sessions read the exact file",
+"review": "review: done EXACT-OWN-FILE-REDIAL-TEST-REVIEW; gate: none",
+"verdict": "replaced by #861: downloader and server lines found there (231 of 303)",
+"next": "close when #861 merges",
+"gain": "n"
+},
+"847": {
+"what": "The viewer in a Tauri 2 app; its Android stall traced to Tauri's page server, not our page",
+"review": "review: done VIEWER-START-STALL-REVIEW; gate: none",
+"verdict": "study: docs/native/evidence/viewer-in-tauri.md, absent from release; app-route evidence",
+"next": "land when the owner picks the app route",
+"gain": "n"
+},
+"848": {
+"what": "App routes with no link inside the app, compared with keeping the page and its link",
+"review": "review: done APP-ROUTES-WITHOUT-LINK-FIX-REVIEW; gate: none",
+"verdict": "study: docs/app/evidence/routes-without-a-link.md; holds #823 and #832, on #707",
+"next": "land with the app stack when the owner picks a route",
+"gain": "n"
+},
+"849": {
+"what": "The gate runs on every PR into release-v0 and main",
+"review": "review: done GATE-ON-RELEASE-PRS-REVIEW; gate: CI green",
+"verdict": "in 854: ancestor at 850e867ae",
+"next": "owner's yes on PR 854",
+"gain": "n"
+},
+"850": {
+"what": "Why today's messages land in fours on the r150 link (want-on-the-wire)",
+"review": "review: done PACE-IN-FOURS-REVIEW; gate: none",
+"verdict": "study, kept on its branch: a lab mechanism with no product change; stacked on #826",
+"next": "keep with #826",
+"gain": "n"
+},
+"851": {
+"what": "A census of what the product carries that only the lab uses",
+"review": "review: done LEFTOVERS-CENSUS-FIX-REVIEW (ready after m1 trim); gate: none",
+"verdict": "waits: SIMPLIFY-NOW held for the owner's yes; 854: \"not to be added, per the brief\"",
+"next": "owner's yes to the removals",
+"gain": "n"
+},
+"852": {
+"what": "An ask no longer waits behind the fill's stream headers (quinn-proto patch)",
+"review": "review: done ASK-AHEAD-TEST-TIMING-REVIEW; gate: none",
+"verdict": "replaced by #861: its patch and ask-behind-fill-headers.md are there (176 of 192 lines)",
+"next": "close when #861 merges",
+"gain": "y"
+},
+"853": {
+"what": "App routes \u00a77: every way the page and a native part talk, and messages only",
+"review": "review: done PAGE-NATIVE-CHANNELS-FIX-REVIEW; gate: none",
+"verdict": "study: the app pages' \u00a77; app stack on #848",
+"next": "land with the app stack when the owner picks a route",
+"gain": "n"
+},
+"854": {
+"what": "Release gather 7: 16 reviewed PRs on one branch, behind one gate",
+"review": "review: done RELEASE-GATHER-7-REVIEW; gate: CI green",
+"verdict": "waits: RELEASE-GATHER-7-FIX (pending, after REPORT-ASKS-AGAIN-REVIEW), then the owner's yes",
+"next": "run RELEASE-GATHER-7-FIX, then the owner merges",
+"gain": "y"
+},
+"855": {
+"what": "The iOS page-threads run on iOS 26.5 and 27.2 simulators (W1, W2, W4)",
+"review": "review: done IOS-PAGE-THREADS-RUN-REVIEW; gate: CI probes green",
+"verdict": "waits: same as #841, its base; IOS-PAGE-THREADS-FIX held for the owner's ask",
+"next": "owner says whether a threaded decoder is wanted",
+"gain": "n"
+},
+"856": {
+"what": "The owner's list, unheld, raced against today's messages: the list loses 6 of 8 cells",
+"review": "review: done LIST-UNHELD-TRIAL-FIX-REVIEW; gate: none",
+"verdict": "study: docs/design/evidence/list-without-a-hold.md, the evidence for why the list is not taken",
+"next": "carry its verdict into the release's protocol docs",
+"gain": "n"
+},
+"857": {
+"what": "0-RTT's three server changes built and counted (native ALPN)",
+"review": "review: done ZERO-RTT-SERVER-COST-FIX-REVIEW; gate: local cargo, CI none",
+"verdict": "study: docs/transport/evidence/zero-rtt-server-cost.md; code \"not to be merged by itself\", no 0-RTT arm (ZERO-RTT-ARM)",
+"next": "keep the page; the code stays on its branch",
+"gain": "n"
+},
+"858": {
+"what": "Coverage of two visits (what the product's code runs); a gate guard on settings nobody sets",
+"review": "review: done CODE-THE-PRODUCT-RUNS-FIX-REVIEW, ready 62bb787a5; gate: none",
+"verdict": "forgotten: ready, not in 854, no gather row; only its follow-ons (LAB-FLAGS-OWNED, UNCALLED-CODE) are held",
+"next": "add to the next gather; run the CI gate",
+"gain": "n"
+},
+"859": {
+"what": "r150's fours under bbr-bound: L holds, F refuted",
+"review": "review: done PACE-IN-FOURS-CONTROLLER-REVIEW; gate: none",
+"verdict": "study, kept on its branch: a lab mechanism; stacked on #850 and #826",
+"next": "keep with #850",
+"gain": "n"
+},
+"860": {
+"what": "C0 fill on Wi-Fi loss: the server's BBR patch moves it; the sitting's image must include it",
+"review": "review: done NATIVE-C0-FILL-MOVES-FIX-REVIEW, ready 1e2acf5dc; gate: none",
+"verdict": "waits: the owner's phone sitting; stacked on #845 (#788 stack)",
+"next": "judge with #788 at the phone sitting",
+"gain": "n"
+},
+"861": {
+"what": "One downloader: lossless frames on the view's session, from their own file (`?exact=`)",
+"review": "review: done DOWNLOADER-REMNANTS-FIX-REVIEW, ready 4cb014328; gate: local, CI none",
+"verdict": "forgotten: owner said merge \"if everything is fine\"; step tie shown; not in 854, no gather row",
+"next": "remove the PR footer, gather it, run the CI gate",
+"gain": "y"
+},
+"862": {
+"what": "The viewer's controls work on a picture painted before the connection settles",
+"review": "review: done WKWEBVIEW-PAINT-STEPS-FIX-2-REVIEW, ready e5fff3c49; gate: none (full gate owed)",
+"verdict": "forgotten: product fix ready, not in 854, no gather row names it",
+"next": "gather it; run the CI gate with the WASM build",
+"gain": "y"
+},
+"863": {
+"what": "The phone cell in the app's web view: protocol, tools, emulator dry runs",
+"review": "review: done WEBVIEW-FETCH-FILL-CELL-REVIEW; gate: none",
+"verdict": "waits: the owner's phone sitting; stacked on #730 (fetch-fill phone tools)",
+"next": "judge with #730 at the phone sitting",
+"gain": "n"
+},
+"864": {
+"what": "Every channel between page and native code inside a native app: app language, core, screen",
+"review": "review: none of its own, read through CHANNELS-JOINED-FIX-REVIEW (#868); gate: none",
+"verdict": "study: docs/app/evidence/channels-native-code.md; ancestor of #868",
+"next": "land with #868 in the app stack",
+"gain": "n"
+},
+"865": {
+"what": "Every page-native channel in the cross-platform frameworks",
+"review": "review: none of its own, read through CHANNELS-JOINED-FIX-REVIEW (#868); gate: none",
+"verdict": "study: docs/app/evidence/channels-cross-platform.md; ancestor of #868",
+"next": "land with #868 in the app stack",
+"gain": "n"
+},
+"866": {
+"what": "Our logic in a script engine with no web view: every engine, client/ by file",
+"review": "review: none of its own, read through CHANNELS-JOINED-FIX-REVIEW (#868); gate: none",
+"verdict": "study: docs/app/evidence/engine-without-web-view.md; ancestor of #868",
+"next": "land with #868 in the app stack",
+"gain": "n"
+},
+"867": {
+"what": "App routes searched wide: other engines, installed web apps, drawing layers, medical viewers' choices",
+"review": "review: none of its own, read through CHANNELS-JOINED-FIX-REVIEW (#868); gate: none",
+"verdict": "study: docs/app/evidence/routes-wide-search.md; ancestor of #868",
+"next": "land with #868 in the app stack",
+"gain": "n"
+},
+"868": {
+"what": "Every app route crossed with every channel, and what that changes in the order",
+"review": "review: done CHANNELS-JOINED-FIX-REVIEW, ready d7297b7b0; gate: none",
+"verdict": "study: the joined docs/app channel pages; app stack on #853",
+"next": "land with the app stack when the owner picks a route",
+"gain": "n"
+},
+"869": {
+"what": "When a network arrives, the re-dial stops waiting (emulator: 1.1 s to 0.2 s after Wi-Fi loss)",
+"review": "review: done REDIAL-ON-NETWORK-RETURN-REVIEW, ready b93e4618e; gate: none",
+"verdict": "forgotten: reviewed ready, not in 854, no row or decision waits for it",
+"next": "gather it; run the CI gate",
+"gain": "y"
+},
+"870": {
+"what": "Port to worker: a native part's messages to our worker, on the emulator and simulators",
+"review": "review: started CHANNELS-PORT-TO-WORKER-REVIEW; gate: none",
+"verdict": "waits: CHANNELS-PORT-TO-WORKER-REVIEW (started)",
+"next": "finish the review",
+"gain": "n"
+},
+"400": {
+"what": "The phone round's one-press runner (round.py, the viewer's `?round=` hook)",
+"review": "done RUNNER-AUTO-FIX-REVIEW; gate: none",
+"verdict": "kept on its branch: an ancestor of `claude/phone-run-2`; not in the release (`client.md` \u00a7PRs: \"the owner's 11-14 to 16 decisions; none in the release\")",
+"next": "none; close with the owner's inventory call",
+"gain": "n"
+},
+"401": {
+"what": "Stage A, client line: 62 branches merged",
+"review": "done MERGE-A-REVIEW-CLIENT, no blocker; gate: none",
+"verdict": "overtaken: the unification by merges (PR 402 into `main`)",
+"next": "close",
+"gain": "n"
+},
+"403": {
+"what": "The transport stacks compared (lab GET arms, H3/H2/WT)",
+"review": "done TRANSPORT-RUN, TRANSPORT-AD-RERUN; gate: none",
+"verdict": "study kept on its branch; `transport.md` \u00a7PRs: \"PRs 391, 403, 473: merge or close\"; decision page not written",
+"next": "owner: close; the results are in `docs/transport/evidence/stacks.md`",
+"gain": "n"
+},
+"404": {
+"what": "`docs/agents/`: the rules every agent follows, in three files",
+"review": "done AGENTS-DOCS-REVIEW, no blocker; gate: none",
+"verdict": "waits: \"the owner's inventory call\" (coordination \u00a7PRs 12-16); `CLAUDE.md` \u00a7Agents kept the rules instead",
+"next": "owner: close or merge",
+"gain": "n"
+},
+"405": {
+"what": "Decision pages, \"do not merge\" (19 pages; exact-frame-layout)",
+"review": "done DECISIONS-OPEN and its pages; gate: none",
+"verdict": "study kept on its branch; `codecs.md` cites `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md`",
+"next": "none",
+"gain": "n"
+},
+"406": {
+"what": "The delivery comparison's rigs (lab/delivery)",
+"review": "done DELIVERY-BUILD-FIX-REVIEW; gate: none",
+"verdict": "kept on its branch: \"outside the release ... the owner's\" (`release.md` \u00a7PRs)",
+"next": "owner: close",
+"gain": "n"
+},
+"408": {
+"what": "HTJ2K stage 3: arm D+T1 and its mutant",
+"review": "done HTJ2K-A1-BUILD-REVIEW, HTJ2K-A1-REVIEW; gate: none",
+"verdict": "study kept on its branch (`codecs.md` \u00a7PRs)",
+"next": "none",
+"gain": "n"
+},
+"409": {
+"what": "Phone run 2026-11-21, \"do not merge\" (raw rows)",
+"review": "rows only; gate: none",
+"verdict": "kept on its branch, carried by `claude/phone-run-2`",
+"next": "none",
+"gain": "n"
+},
+"411": {
+"what": "The frame clock's arms, page, driver removed",
+"review": "done UNIFIED-REMOVALS-REVIEW, no blocker; gate: none",
+"verdict": "in release by content (code 10/10; merged by RELEASE-REMOVALS at `6dea48491`)",
+"next": "close (the owner's)",
+"gain": "n"
+},
+"412": {
+"what": "`handoff/` removed",
+"review": "done UNIFIED-REMOVALS-REVIEW; gate: none",
+"verdict": "in release: ancestor",
+"next": "close (the owner's)",
+"gain": "n"
+},
+"414": {
+"what": "A device model and the 11-21 phone bands",
+"review": "done DEVICE-THEORY-FIX-REVIEW; gate: none",
+"verdict": "in release: `device-model.md` the same blob (DOCS-SYNC-1120)",
+"next": "close",
+"gain": "n"
+},
+"420": {
+"what": "What the optimal-quality view may claim with no reader study (VL criterion; option A)",
+"review": "done VL-CRITERION-FIX-REVIEW, VL-PAGE; gate: none",
+"verdict": "study, page not in the release: `docs/av1/vl-criterion.md` absent, cited by branch from `exact-unasked.md`",
+"next": "bring the page into `docs/av1/` with the next docs gather",
+"gain": "n"
+},
+"424": {
+"what": "The five lab crates in a workspace of their own",
+"review": "done UNIFIED-BUILDS-REVIEW; gate: none",
+"verdict": "in release: ancestor",
+"next": "close (the owner's)",
+"gain": "n"
+},
+"436": {
+"what": "The round's last batch under Chrome's 64 KiB keepalive quota (lab beacon)",
+"review": "done BEACON-LOSS-REVIEW, no blocker; gate: none",
+"verdict": "kept on its branch: merged into `claude/phone-run-2` by PHONE-ROUND-2-PREP",
+"next": "none",
+"gain": "n"
+},
+"438": {
+"what": "A refused frame withheld, the view cleared; a lost ask asked once more",
+"review": "done FAILED-FRAME-WITHHELD-FIX-2-REVIEW; gate: none",
+"verdict": "in release: ancestor (RELEASE-FIX-438)",
+"next": "close",
+"gain": "n"
+},
+"473": {
+"what": "Asks first: every frame on its own stream",
+"review": "done RELEASE-ASKS-FIRST-FIX-REVIEW; gate: CI green",
+"verdict": "in release: ancestor; \"held by its rule\" (T3)",
+"next": "close (the owner's)",
+"gain": "n"
+},
+"480": {
+"what": "Phone cell M17, lossy against lossless HTJ2K",
+"review": "done PHONE-BUILD-M17-REVIEW; gate: CI green",
+"verdict": "forgotten (above)",
+"next": "the phone list's owner",
+"gain": "n"
+},
+"481": {
+"what": "The window live: `?strip=1`",
+"review": "done WINDOW-STRIP-FIX-REVIEW; gate: CI green",
+"verdict": "in release: ancestor",
+"next": "close",
+"gain": "n"
+},
+"482": {
+"what": "`docs/reviews/pr-450.md`: PR 450 read for the merge",
+"review": "done PR-450-READ-REVIEW, no blocker; gate: CI green",
+"verdict": "overtaken: PR 450 merged into `main`",
+"next": "close",
+"gain": "n"
+},
+"483": {
+"what": "The visit report, sent by the user's choice",
+"review": "done VISIT-REPORT-FIX-REVIEW; gate: CI green",
+"verdict": "in release: ancestor (later reshaped; reports now in D4)",
+"next": "close",
+"gain": "n"
+},
+"484": {
+"what": "A slice asked lossless stays lossless",
+"review": "done LOSSLESS-STAYS-REVIEW, no blocker; gate: CI green",
+"verdict": "in release: ancestor",
+"next": "close",
+"gain": "n"
+},
+"489": {
+"what": "Cell 1 from static HTTPS (decoder count on a phone)",
+"review": "done MIDDLE-PHONE-BENCH-FIX-3-REVIEW; gate: none",
+"verdict": "waits: sitting D (above)",
+"next": "sitting D",
+"gain": "y"
+},
+"490": {
+"what": "Hardware decode on one screen",
+"review": "done HARDWARE-TABLE-FIX-REVIEW; gate: CI green",
+"verdict": "waits: sitting D; the owner's word (above)",
+"next": "sitting D",
+"gain": "n"
+},
+"495": {
+"what": "A frame checked false is withheld, never painted",
+"review": "done EXACT-FAILED-BLOCKED-REVIEW, no blocker; gate: none",
+"verdict": "in release by content (code 5 of 6 files the same; coordination \u00a7PRs \"in the release\")",
+"next": "close with the owner's yes",
+"gain": "n"
+},
+"496": {
+"what": "Native path off by default: `wt-pacs/1` behind `--raw-quic`",
+"review": "done NATIVE-OFF-REVIEW; gate: none",
+"verdict": "in release by content (code 4/4)",
+"next": "close with the owner's yes",
+"gain": "n"
+},
+"497": {
+"what": "`docs/design/modes.md`: one mode, stated, pre-registered and run (on demand beats the default in three cells: removal not proposed)",
+"review": "done MODES-ONE-WINDOW-REVIEW, MODES-ONE-RUN; gate: CI green",
+"verdict": "study, page not in the release: `docs/design/modes.md` absent, cited from `keep-ahead-depth.md` and `codecs.md`",
+"next": "bring the page in with the next docs gather; owner's into `main`",
+"gain": "n"
+},
+"498": {
+"what": "No plain-HTTP page beside 443; HSTS on 443",
+"review": "done DEPLOY-PLAIN-HTTP-REVIEW, no blocker; gate: none",
+"verdict": "in release by content (coordination \u00a7PRs)",
+"next": "close with the owner's yes",
+"gain": "n"
+},
+"499": {
+"what": "Both wires admit a page's Origin only from the dialled host",
+"review": "done ENDPOINT-ORIGIN-FIX-REVIEW, no blocker; gate: none",
+"verdict": "in release by content (code 9 of 10 files)",
+"next": "close with the owner's yes",
+"gain": "n"
+},
+"500": {
+"what": "Certificate renewal by a hook, one restart",
+"review": "done CERT-RENEWAL-FIX (review loop closed); gate: none",
+"verdict": "in release by content (code 9 of 11 files)",
+"next": "close with the owner's yes",
+"gain": "n"
+},
+"501": {
+"what": "The admission bound: sessions in all and per address",
+"review": "done ENDPOINT-ADMISSION-FIX-REVIEW, no blocker; gate: none",
+"verdict": "in release by content (code 10 of 11 files)",
+"next": "close with the owner's yes",
+"gain": "n"
+},
+"502": {
+"what": "Code under a build key: a page reopened after a deploy runs fresh modules",
+"review": "done CODE-FRESH-FIX-REVIEW; gate: none",
+"verdict": "not adopted: \"dropped by the owner 12-15\" (coordination \u00a7PRs; `client.md` \"out of V0\")",
+"next": "close (the owner's)",
+"gain": "y"
+},
+"503": {
+"what": "M-R2 measured: rsync's `-z` leaves the file list uncompressed",
+"review": "done PACS-SYNC-MR2-REVIEW, no blocker; gate: CI green",
+"verdict": "study, page not in the release: `docs/ingest/rsync-updates.md` lacks its section; rows on the branch",
+"next": "bring the section with the next docs gather; owner's into `main`",
+"gain": "n"
+},
+"505": {
+"what": "WebTransport status, layer by layer, sources verified 12-06",
+"review": "done WT-STATUS-REVIEW; gate: CI green",
+"verdict": "study, page not in the release: `docs/transport/evidence/webtransport-status.md` absent, no citation",
+"next": "bring it into `docs/transport/evidence/` (re-check its Safari rows first: D2)",
+"gain": "n"
+},
+"506": {
+"what": "The picture edge on a pixel centre",
+"review": "done PAINT-EDGE-ROW-REVIEW; gate: CI green",
+"verdict": "waits: known limit (the owner, 12-15) (above)",
+"next": "after the release",
+"gain": "y"
+},
+"507": {
+"what": "Connection migration: what the vendors and standards say",
+"review": "done (MIGRATION-* rows); gate: CI green",
+"verdict": "in release: ancestor",
+"next": "close",
+"gain": "n"
+},
+"508": {
+"what": "The quad on whole pixels",
+"review": "done SNAPPED-QUAD-REVIEW; gate: none",
+"verdict": "waits: as 506",
+"next": "with 506",
+"gain": "y"
+},
+"513": {
+"what": "`api-v0.md`: four naming candidates from the owner's reading",
+"review": "done API-V0-CANDIDATES-FIX-REVIEW: B2 open; gate: none",
+"verdict": "waits: B2 \"is the owner's: accept with a line or one more fix round\" (API-V0-GATHER, 12-10); left out of the release",
+"next": "put it on the next decision page, or close",
+"gain": "n"
+},
+"519": {
+"what": "LINK-CEILING: the floor of each timed metric per link",
+"review": "done LINK-CEILING-FIX-REVIEW, no blocker; gate: none",
+"verdict": "study, page not in the release: `docs/transport/link-ceiling.md` absent, cited by branch (`708615b98`) from `one-downloader.md`",
+"next": "bring the page into `docs/transport/evidence/`",
+"gain": "n"
+},
+"522": {
+"what": "`tcp_slow_start_after_idle` 0, measured",
+"review": "done TCP-IDLE-ADOPT-REVIEW, no blocker; gate: none",
+"verdict": "waits: the owner's call (above)",
+"next": "next decision page",
+"gain": "y"
+},
+"524": {
+"what": "Why a press during the fill waits behind it (theory)",
+"review": "done EXACT-BEHIND-FILL-FIX-2-REVIEW; gate: CI green",
+"verdict": "study, page not in the release: `docs/design/exact-behind-fill.md` absent, cited by name from `one-downloader.md` (a link the release cannot resolve)",
+"next": "bring the page in beside `one-downloader.md`",
+"gain": "n"
+},
+"526": {
+"what": "The ultrasound element bench",
+"review": "done US-ELEMENT-BENCH-FIX-REVIEW, no blocker; gate: none",
+"verdict": "not adopted: element playback shelved (the owner, 12-15), kept on its branch (`codecs.md`)",
+"next": "none",
+"gain": "n"
+},
+"570": {
+"what": "Telemetry ADR \u00a79: keeping every report (design)",
+"review": "done REPORT-STORAGE-DESIGN-FIX, review done; gate: none",
+"verdict": "waits: \"the owner reads it first\" (REPORT-STORAGE-DESIGN-REVIEW)",
+"next": "owner reads ADR \u00a79",
+"gain": "n"
+},
+"576": {
+"what": "`network-change.md`: what a network change costs",
+"review": "done NETWORK-CHANGE-THEORY-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor",
+"next": "close",
+"gain": "n"
+},
+"577": {
+"what": "Connection migration by platform",
+"review": "done MIGRATION-BY-PLATFORM-FIX; gate: none",
+"verdict": "in release: ancestor",
+"next": "close",
+"gain": "n"
+},
+"578": {
+"what": "The release into `main` by a reviewed PR (design)",
+"review": "done MAIN-BY-PR-DESIGN-FIX-REVIEW; gate: none",
+"verdict": "in 854: ancestor of `claude/release-gather-7`",
+"next": "with 854",
+"gain": "n"
+},
+"579": {
+"what": "`migration-mechanics.md`",
+"review": "done MIGRATION-MECHANICS-REVIEW, MIGRATION-IN-FLIGHT-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor",
+"next": "close",
+"gain": "n"
+},
+"581": {
+"what": "The app shell's two unknowns",
+"review": "done APP-SHELL-PROBE-THEORY-FIX-2-REVIEW; gate: none",
+"verdict": "in release: ancestor",
+"next": "close",
+"gain": "n"
+},
+"586": {
+"what": "The phone's cells with S: the fetch arm, S's phone mode",
+"review": "done H3-PHONE-CELL-BUILD-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor (via LAB-TOOLS-GATHER, PR 601)",
+"next": "close",
+"gain": "n"
+},
+"590": {
+"what": "Phone driver for the split page",
+"review": "done PHONE-SPLIT-DRIVER-FIX-REVIEW; gate: none",
+"verdict": "in release: ancestor",
+"next": "close",
+"gain": "n"
+},
+"37": {
+"what": "Pre-rebuild history: the initial-window experiment and the old tree (1 538 commits)",
+"review": "CI none",
+"verdict": "not adopted: \"do not merge\"; plan.md \"close; archive\" (U12, O12); 85 %, the rest old lab rows and rigs",
+"next": "owner: close",
+"gain": "n"
+},
+"39": {
+"what": "Asks first under a 6 MiB send window (proposal)",
+"review": "CI none",
+"verdict": "not adopted: \"do not merge\"; plan.md close (U12); 0 of 15 lines",
+"next": "close",
+"gain": "n"
+},
+"40": {
+"what": "cubic-classify as the default controller (proposal)",
+"review": "CI none",
+"verdict": "not adopted: as #39; 1 of 12",
+"next": "close",
+"gain": "n"
+},
+"96": {
+"what": "One queue with the send window as product (row 276)",
+"review": "CI green",
+"verdict": "replaced: plan.md close (U12); the planner and dispatch rewritten since (27 %)",
+"next": "close",
+"gain": "n"
+},
+"193": {
+"what": "Viewer requirements",
+"review": "CI red",
+"verdict": "waits (above)",
+"next": "with #255",
+"gain": "n"
+},
+"205": {
+"what": "Day summary 10-27",
+"review": "CI green",
+"verdict": "a note \"not to merge\" (plan.md U15)",
+"next": "close",
+"gain": "n"
+},
+"214": {
+"what": "Viewer architecture spike (throwaway)",
+"review": "CI none",
+"verdict": "study, kept on its branch: plan.md \"close; archive\" (U15)",
+"next": "close",
+"gain": "n"
+},
+"215": {
+"what": "A 1:1 mode on the old page viewer",
+"review": "CI none",
+"verdict": "not adopted: viewer.md \"conflicts with the tip\"; plan.md close (U18); 89 % (docs), the check page absent",
+"next": "close",
+"gain": "n"
+},
+"217": {
+"what": "Merge order 10-28",
+"review": "CI green",
+"verdict": "a note \"not to merge\"",
+"next": "close",
+"gain": "n"
+},
+"255": {
+"what": "Viewer line",
+"review": "CI green",
+"verdict": "waits (above)",
+"next": "owner",
+"gain": "n"
+},
+"257": {
+"what": "Blockers 10-29",
+"review": "CI green",
+"verdict": "a note \"not to merge\"",
+"next": "close",
+"gain": "n"
+},
+"265": {
+"what": "Experiment 2 run (waitAhead)",
+"review": "CI none",
+"verdict": "study, kept on its branch: its rows (`lab/viewer/rows-wait-ahead*.jsonl`) not in the release; plan.md \"close; archive after M3\" (U4); 58 %",
+"next": "close",
+"gain": "n"
+},
+"297": {
+"what": "Seam in Cornerstone3D",
+"review": "CI none",
+"verdict": "waits (above)",
+"next": "with #255",
+"gain": "n"
+},
+"300": {
+"what": "Seam on our core",
+"review": "CI none",
+"verdict": "waits (above)",
+"next": "with #255",
+"gain": "n"
+},
+"303": {
+"what": "onePass AV1 merge ported to core",
+"review": "CI none",
+"verdict": "not adopted: plan.md \"lacks mainbase's signed 8-bit range fix\" (U21, M3); the release has the fix, not onePass",
+"next": "close",
+"gain": "n"
+},
+"309": {
+"what": "Reduced-depth preview painted at its own depth",
+"review": "CI green",
+"verdict": "not adopted: plan.md archive (U11), kept out of unified-codecs (M6); 95 % of lines are its rows, its lab page absent",
+"next": "close",
+"gain": "n"
+},
+"327": {
+"what": "Optimal-quality review fixes (pairing checks the source)",
+"review": "CI none",
+"verdict": "in release, rewritten: plan.md \"close as carried\" (D5); the source check is `sourceFingerprint` (#364, `client/viewer/dial-link.js:12`); 41 %",
+"next": "close",
+"gain": "n"
+},
+"328": {
+"what": "Depth cut: a D > 10 series' optimal quality at 10 bits",
+"review": "CI none",
+"verdict": "in release, rewritten: plan.md \"close as carried\" (D5); 60 %",
+"next": "close",
+"gain": "n"
+},
+"330": {
+"what": "README: the viewer on an Android phone over USB",
+"review": "CI none",
+"verdict": "in release: 92 %",
+"next": "close",
+"gain": "n"
+},
+"332": {
+"what": "Noise ratio",
+"review": "CI none",
+"verdict": "waits (above)",
+"next": "the run",
+"gain": "n"
+},
+"336": {
+"what": "The image's workspace stage copies client/native",
+"review": "CI none",
+"verdict": "in release: 1 of 1",
+"next": "close",
+"gain": "n"
+},
+"337": {
+"what": "Signed 8-bit payload off centre decodes as 9 bits",
+"review": "CI none",
+"verdict": "in release: the rule as #345 corrected it, `av1-frame.js:31-32`",
+"next": "close",
+"gain": "n"
+},
+"343": {
+"what": "README: the phone section serves a pair",
+"review": "CI none",
+"verdict": "in release: 96 %",
+"next": "close",
+"gain": "n"
+},
+"344": {
+"what": "README (phone): Build number path per maker",
+"review": "CI none",
+"verdict": "in release: 100 %",
+"next": "close",
+"gain": "n"
+},
+"345": {
+"what": "Signed under 8 bits past offset 128 decodes as two bytes",
+"review": "CI none",
+"verdict": "in release: `fitsInt8`, `decode.rs:117`",
+"next": "close",
+"gain": "n"
+},
+"346": {
+"what": "The optimal-quality demo end to end, headless",
+"review": "CI none",
+"verdict": "in release, rewritten: 66 %, demo-check and README since rewritten",
+"next": "close",
+"gain": "n"
+},
+"347": {
+"what": "Line doc: the demo run end to end",
+"review": "CI none",
+"verdict": "line doc only, nothing to compare",
+"next": "close",
+"gain": "n"
+},
+"348": {
+"what": "Four tests the depth cut's mutants asked for",
+"review": "CI none",
+"verdict": "in release, rewritten: 71 %",
+"next": "close",
+"gain": "n"
+},
+"349": {
+"what": "A frame asked during a fill decoded once",
+"review": "DOUBLE-DECODE done; CI none",
+"verdict": "in release: `downloader.js:315-316`",
+"next": "close",
+"gain": "n"
+},
+"351": {
+"what": "core-next: the demo's path into core",
+"review": "CI green",
+"verdict": "in release, rewritten: 69 %; release.md \"every branch in the release\"; `lab/av1/decode/breakdown` absent (cited only in `docs/av1/audit-decode.md`, `top-first.md`)",
+"next": "close",
+"gain": "n"
+},
+"352": {
+"what": "Groups: settings amendment, pre-registered",
+"review": "CI none",
+"verdict": "in release: 100 %",
+"next": "close",
+"gain": "n"
+},
+"353": {
+"what": "core-next fixes (signed 8-bit painted, web image module)",
+"review": "CI none",
+"verdict": "in release, rewritten: 74 %",
+"next": "close",
+"gain": "n"
+},
+"354": {
+"what": "Demo end to end from a fresh clone",
+"review": "CI none",
+"verdict": "in release, rewritten: 74 %",
+"next": "close",
+"gain": "n"
+},
+"355": {
+"what": "demo-fixes-0",
+"review": "CI green",
+"verdict": "in release, rewritten: 69 % (as #351)",
+"next": "close",
+"gain": "n"
+},
+"356": {
+"what": "client/README: optimal quality for a presenter",
+"review": "CI none",
+"verdict": "in release, rewritten: 67 %; codecs.md \"stale drafts whose branches the release carries\"",
+"next": "close",
+"gain": "n"
+},
+"359": {
+"what": "Phone run protocol, pre-registered (devices \u00a77)",
+"review": "CI none",
+"verdict": "in release: 100 % (821 of 824 lines)",
+"next": "close",
+"gain": "n"
+},
+"360": {
+"what": "The phone demo from a laptop without installs",
+"review": "CI none",
+"verdict": "in release: 84 %",
+"next": "close",
+"gain": "n"
+},
+"361": {
+"what": "demo-check: `--view` page or worker",
+"review": "CI none",
+"verdict": "in release: 88 %",
+"next": "close",
+"gain": "n"
+},
+"362": {
+"what": "demo-check: lossless checked against its paint",
+"review": "CI none",
+"verdict": "in release: 91 %",
+"next": "close",
+"gain": "n"
+},
+"363": {
+"what": "Demo fixes, round 1",
+"review": "CI red (gate, deploy)",
+"verdict": "in release, rewritten: 70 % (as #351)",
+"next": "close",
+"gain": "n"
+},
+"364": {
+"what": "sourceFingerprint written by every ingest",
+"review": "CI none",
+"verdict": "in release: 79 %, `dial-link.js:12`",
+"next": "close",
+"gain": "n"
+},
+"365": {
+"what": "DEMO-UX: label, status line, slider, show list",
+"review": "CI none",
+"verdict": "in release, rewritten: 85 %",
+"next": "close",
+"gain": "n"
+},
+"367": {
+"what": "Demo tip into `claude/core`",
+"review": "CI green",
+"verdict": "replaced by #509 (the release into `main`, merged 12-17); 86 %",
+"next": "close",
+"gain": "n"
+},
+"368": {
+"what": "Optimal-quality frame checked as coded",
+"review": "no blocker; CI none",
+"verdict": "waits (above)",
+"next": "owner",
+"gain": "y"
+},
+"369": {
+"what": "Phone run tooling (image revision, telemetry image)",
+"review": "CI none",
+"verdict": "not adopted: client.md \"a proposal kept out of the unified branch\"; 79 %",
+"next": "close",
+"gain": "n"
+},
+"370": {
+"what": "Client load report, sampled, off",
+"review": "TELEMETRY-CLIENT done; CI none",
+"verdict": "replaced: client.md \"superseded by the visit's\" report; 59 %",
+"next": "close",
+"gain": "n"
+},
+"372": {
+"what": "The room's network check on arrival (demo)",
+"review": "DEMO-NETWORK done; CI none",
+"verdict": "not adopted: MERGE-INVENTORY-2 M6 \"not-merged\"; 3 %",
+"next": "close",
+"gain": "n"
+},
+"373": {
+"what": "Audit protocols B0, B, A, C measured",
+"review": "CI none",
+"verdict": "in release: 93 %",
+"next": "close",
+"gain": "n"
+},
+"374": {
+"what": "NAMES-1 renames on the demo tip",
+"review": "CI none",
+"verdict": "in release, rewritten: 72 % (renames not checked one by one)",
+"next": "close",
+"gain": "n"
+},
+"375": {
+"what": "CLEAN-2: what CLEAN-PRODUCT left",
+"review": "CI none",
+"verdict": "in release: 82 %; proposals.md \"carried by claude/unified\"",
+"next": "close",
+"gain": "n"
+},
+"376": {
+"what": "A decode deadline late on a stopped page given again",
+"review": "HIDDEN-PAGE-DECODE, PHONE-FIX-REVIEW; CI none",
+"verdict": "in release: 96 %",
+"next": "close",
+"gain": "n"
+},
+"377": {
+"what": "Beacon records visibility, freezes, resumes",
+"review": "CI none",
+"verdict": "in release: 100 %",
+"next": "close",
+"gain": "n"
+},
+"378": {
+"what": "A lost exact ask asked again",
+"review": "PHONE-FIX-378-REVIEW, FIX-378-DIAL-REVIEW no blocker; CI none",
+"verdict": "in release, rewritten (14 % of lines; the behaviour and its tests there, `client/README.md:388-390`)",
+"next": "close",
+"gain": "n"
+},
+"379": {
+"what": "Codecs line's unified branch",
+"review": "CI green",
+"verdict": "in release: 94 %",
+"next": "close",
+"gain": "n"
+},
+"380": {
+"what": "Unified server line",
+"review": "CI none",
+"verdict": "in release: 100 %",
+"next": "close",
+"gain": "n"
+},
+"381": {
+"what": "unified-pacs: the six missed commits",
+"review": "CI none",
+"verdict": "in release: 90 %",
+"next": "close",
+"gain": "n"
+},
+"382": {
+"what": "Client line's unified branch",
+"review": "CI green",
+"verdict": "in release, rewritten: 87 %",
+"next": "close",
+"gain": "n"
+},
+"384": {
+"what": "docs/client: one home",
+"review": "CI none",
+"verdict": "in release: 98 %",
+"next": "close",
+"gain": "n"
+},
+"385": {
+"what": "The cache's plan",
+"review": "CI none",
+"verdict": "in release: 99 %",
+"next": "close",
+"gain": "n"
+},
+"386": {
+"what": "The reader's link profiles",
+"review": "CI none",
+"verdict": "in release: 99 %",
+"next": "close",
+"gain": "n"
+},
+"387": {
+"what": "Hardware decode re-read",
+"review": "CI none",
+"verdict": "in release: 99 %",
+"next": "close",
+"gain": "n"
+},
+"388": {
+"what": "The reports' plan and runs",
+"review": "REPORT-VERDICT-2 done; CI none",
+"verdict": "study, page belongs in `docs/` (above): 79 %, the second run missing",
+"next": "gather its sections",
+"gain": "n"
+},
+"389": {
+"what": "8-bit depth cut for hardware decode",
+"review": "CI none",
+"verdict": "study, page belongs in `docs/` (above): 76 %, \u00a710 missing",
+"next": "gather \u00a710",
+"gain": "n"
+},
+"390": {
+"what": "Optimal-quality series behind `--optimal-quality`",
+"review": "OQ-INGEST-REVIEW; CI green",
+"verdict": "in release: 97 %",
+"next": "close",
+"gain": "n"
+},
+"391": {
+"what": "Transport design inventory",
+"review": "CI none",
+"verdict": "in release, rewritten: 89 %; `docs/transport/design.md` and `stacks.md` rewritten 12-09 to 12-24",
+"next": "close",
+"gain": "n"
+},
+"392": {
+"what": "Every route for a checked 10-bit hardware frame",
+"review": "CI none",
+"verdict": "in release: 100 %",
+"next": "close",
+"gain": "n"
+},
+"393": {
+"what": "D0's hardware-decode probe",
+"review": "HW-PROBE-PAGE-REVIEW; CI none",
+"verdict": "in release: 99 %",
+"next": "close",
+"gain": "n"
+},
+"394": {
+"what": "Cache arms' rig",
+"review": "reviewed; CI none",
+"verdict": "study, kept on its branch (above)",
+"next": "owner",
+"gain": "n"
+},
+"395": {
+"what": "Reports' rig",
+"review": "reviewed; CI none",
+"verdict": "study, kept on its branch (above)",
+"next": "owner",
+"gain": "n"
+},
+"396": {
+"what": "docs/native: paused 11-15, how to resume",
+"review": "CI none",
+"verdict": "in release: 97 %",
+"next": "close",
+"gain": "n"
+},
+"397": {
+"what": "Mobile decode options",
+"review": "reviewed; CI none",
+"verdict": "study, page belongs in `docs/` (above): 3 %",
+"next": "gather the pages",
+"gain": "n"
+},
+"398": {
+"what": "Codecs line's frozen list into a staging branch",
+"review": "CI none",
+"verdict": "replaced by #379 (unified-codecs, in the release); 31 %: lab rows and `lab/htj2k-progressive/layers` kept in history only (`docs/av1/README.md` \u00a7Paths kept in history only, M1)",
+"next": "close",
+"gain": "n"
+},
+"399": {
+"what": "Server line's frozen list into a staging branch",
+"review": "CI none",
+"verdict": "replaced by #380 and the later `docs/WIRE.md`; 16 %: `lab/ask-ahead` rows, its study pages in the release (`ask-during-a-fill.md`, `what-a-scroll-ahead-asks.md`)",
+"next": "close",
+"gain": "n"
+}
+}

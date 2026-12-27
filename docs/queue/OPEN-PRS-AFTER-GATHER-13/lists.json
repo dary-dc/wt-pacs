@@ -1,0 +1,824 @@
+{
+"close_now": [
+37,
+39,
+40,
+96,
+205,
+214,
+215,
+217,
+257,
+265,
+303,
+309,
+327,
+328,
+330,
+336,
+337,
+343,
+344,
+345,
+346,
+347,
+348,
+349,
+351,
+352,
+353,
+354,
+355,
+356,
+359,
+360,
+361,
+362,
+363,
+364,
+365,
+367,
+369,
+370,
+372,
+373,
+374,
+375,
+376,
+377,
+378,
+379,
+380,
+381,
+382,
+384,
+385,
+386,
+387,
+390,
+391,
+392,
+393,
+396,
+398,
+399,
+400,
+401,
+403,
+406,
+411,
+412,
+414,
+424,
+438,
+473,
+481,
+482,
+483,
+484,
+495,
+496,
+498,
+499,
+500,
+501,
+502,
+507,
+576,
+577,
+579,
+581,
+586,
+590,
+602,
+605,
+606,
+609,
+614,
+615,
+617,
+618,
+624,
+626,
+627,
+628,
+630,
+632,
+633,
+654,
+657,
+662,
+664,
+667,
+683,
+694,
+695,
+697,
+699,
+707,
+710,
+715,
+716,
+717,
+721,
+723,
+725,
+726,
+731,
+733,
+736,
+739,
+744,
+747,
+750,
+751,
+752,
+760,
+761,
+771,
+775,
+780,
+793,
+799,
+818,
+819,
+823,
+831,
+832,
+833,
+835,
+838,
+842,
+846,
+848,
+852,
+853,
+864,
+865,
+866,
+867,
+868,
+870,
+949
+],
+"close_999": [
+844,
+883,
+890,
+898,
+902,
+903,
+905,
+911,
+913,
+914,
+915,
+916,
+917,
+918,
+919,
+921,
+922,
+924,
+927,
+930,
+932,
+935,
+939,
+941,
+946,
+950,
+955,
+958,
+960,
+962,
+963,
+964,
+965,
+969,
+972,
+973,
+975,
+979,
+985,
+986,
+987,
+988,
+991,
+992,
+994
+],
+"keep": [
+[
+193,
+"with #255"
+],
+[
+255,
+"owner"
+],
+[
+297,
+"with #255"
+],
+[
+300,
+"with #255"
+],
+[
+332,
+"the run"
+],
+[
+368,
+"owner"
+],
+[
+388,
+"gather its sections"
+],
+[
+389,
+"gather \u00a710"
+],
+[
+394,
+"owner"
+],
+[
+395,
+"owner"
+],
+[
+397,
+"STUDY-PAGES-GATHER takes docs/decode/mobile/ (the phone decode pages); gather the pages"
+],
+[
+404,
+"owner: close or merge"
+],
+[
+405,
+"none"
+],
+[
+408,
+"none"
+],
+[
+409,
+"none"
+],
+[
+420,
+"STUDY-PAGES-GATHER takes docs/av1/vl-criterion.md; bring the page into `docs/av1/` with the next docs gather"
+],
+[
+436,
+"none"
+],
+[
+480,
+"the phone list's owner"
+],
+[
+489,
+"sitting D"
+],
+[
+490,
+"sitting D"
+],
+[
+497,
+"STUDY-PAGES-GATHER takes docs/client/evidence/one-mode.md; bring the page in with the next docs gather; owner's into `main`"
+],
+[
+503,
+"bring the section with the next docs gather; owner's into `main`"
+],
+[
+505,
+"bring it into `docs/transport/evidence/` (re-check its Safari rows first: D2)"
+],
+[
+506,
+"after the release"
+],
+[
+508,
+"with 506"
+],
+[
+513,
+"put it on the next decision page, or close"
+],
+[
+519,
+"STUDY-PAGES-GATHER takes docs/transport/link-ceiling.md; bring the page into `docs/transport/evidence/`"
+],
+[
+522,
+"next decision page"
+],
+[
+524,
+"STUDY-PAGES-GATHER takes docs/design/exact-behind-fill.md; bring the page in beside `one-downloader.md`"
+],
+[
+526,
+"none"
+],
+[
+570,
+"owner reads ADR \u00a79"
+],
+[
+603,
+"owner: lab-get server path in or out"
+],
+[
+646,
+"STUDY-PAGES-GATHER takes docs/client/evidence/idle-decoders.md; owner: run the phone session, choose the defaults"
+],
+[
+648,
+"schedule the disk runs"
+],
+[
+658,
+"STUDY-PAGES-GATHER takes docs/transport/evidence/a-jump-during-a-fill.md, the-window-from-the-delivered-rate.md; rebase off the jump stop after T1 decides"
+],
+[
+669,
+"owner: take it, or order the second run"
+],
+[
+678,
+"with 648"
+],
+[
+700,
+"owner: HTTP/3 for the page, yes or no"
+],
+[
+701,
+"phone cell first (FETCH-FILL-PHONE-TOOLS)"
+],
+[
+702,
+"none until on demand is a goal"
+],
+[
+703,
+"with #785 after T1"
+],
+[
+704,
+"with 700"
+],
+[
+705,
+"with 648"
+],
+[
+718,
+"owner: keep the policer-cause stack or close"
+],
+[
+719,
+"with 718"
+],
+[
+722,
+"owner: merge, reinstall the profile"
+],
+[
+724,
+"owner: decide T1, then gather it"
+],
+[
+729,
+"carry \u00a75 and the design line into release docs"
+],
+[
+730,
+"run at the owner's phone sitting"
+],
+[
+732,
+"keep until the controller choice (T1)"
+],
+[
+735,
+"keep with the app line"
+],
+[
+742,
+"decide with #796"
+],
+[
+745,
+"merge when the sitting's rows arrive"
+],
+[
+753,
+"STUDY-PAGES-GATHER takes docs/native/evidence/first-version.md; unsure: whether release docs or the app line take it"
+],
+[
+754,
+"keep the page on its branch or close"
+],
+[
+755,
+"merge #777 into it, then into release docs"
+],
+[
+757,
+"merge if SIMPLIFY-NOW gets its yes"
+],
+[
+758,
+"merge f5435574f after the owner's yes"
+],
+[
+762,
+"STUDY-PAGES-GATHER takes docs/native/evidence/switch-cases.md, switches-how-often.md; merge with the native stack"
+],
+[
+763,
+"owner answers D6"
+],
+[
+764,
+"run its review; rerun when iOS 27 exists"
+],
+[
+767,
+"port the rig-limits.md paragraph to release"
+],
+[
+768,
+"judge with #753"
+],
+[
+776,
+"keep with the app line"
+],
+[
+777,
+"STUDY-PAGES-GATHER takes docs/server/evidence/load-by-transport.md (777 holds 755); merge into #755, then into release docs"
+],
+[
+778,
+"judge with #753"
+],
+[
+785,
+"STUDY-PAGES-GATHER takes docs/transport/evidence/bbr-clock-at-start.md; decide T1"
+],
+[
+788,
+"name the native stack's route to release"
+],
+[
+794,
+"STUDY-PAGES-GATHER takes docs/proposals/next-simplifications.md; owner answers D10"
+],
+[
+796,
+"owner picks form A or B"
+],
+[
+806,
+"owner answers D10"
+],
+[
+809,
+"move the page onto release docs"
+],
+[
+812,
+"owner answers D6"
+],
+[
+826,
+"STUDY-PAGES-GATHER takes docs/design/protocol-metrics.md; keep with #763 as the messages' study"
+],
+[
+829,
+"judge with #788 at the phone sitting"
+],
+[
+834,
+"keep on its branch with the #788 stack"
+],
+[
+836,
+"land with #837 in the app stack"
+],
+[
+837,
+"after that review, with the app stack"
+],
+[
+840,
+"keep with #826"
+],
+[
+841,
+"owner says whether a threaded decoder is wanted"
+],
+[
+845,
+"keep with the #788 stack"
+],
+[
+850,
+"keep with #826"
+],
+[
+851,
+"owner's yes to the removals"
+],
+[
+855,
+"owner says whether a threaded decoder is wanted"
+],
+[
+856,
+"carry its verdict into the release's protocol docs"
+],
+[
+857,
+"none"
+],
+[
+859,
+"keep with #850"
+],
+[
+860,
+"judge with #788 at the phone sitting"
+],
+[
+863,
+"judge with #730 at the phone sitting"
+],
+[
+876,
+"STUDY-PAGES-GATHER takes docs/what-the-tests-reach.md; STUDY-PAGES-GATHER"
+],
+[
+879,
+"none"
+],
+[
+880,
+"none"
+],
+[
+882,
+"none"
+],
+[
+884,
+"none"
+],
+[
+886,
+"the next gather (coordinator)"
+],
+[
+891,
+"with the list: DEPLOY-WITH-LIST"
+],
+[
+897,
+"none"
+],
+[
+900,
+"none"
+],
+[
+907,
+"none"
+],
+[
+925,
+"none"
+],
+[
+934,
+"none"
+],
+[
+936,
+"the next gather (coordinator)"
+],
+[
+937,
+"with the list: DEPLOY-WITH-LIST"
+],
+[
+942,
+"with 648 (its runs)"
+],
+[
+945,
+"STUDY-PAGES-GATHER takes docs/native/evidence/reconnect-after-a-loss.md; the native stack's route (owner, D10)"
+],
+[
+951,
+"with the list: DEPLOY-WITH-LIST"
+],
+[
+959,
+"RELEASE-NEXT-WHOLE, then the owner"
+],
+[
+967,
+"none"
+],
+[
+968,
+"the native stack's route (owner, D10)"
+],
+[
+976,
+"the native stack's route (owner, D10)"
+],
+[
+978,
+"the native stack's route (owner, D10)"
+],
+[
+980,
+"with 648 (its runs)"
+],
+[
+982,
+"none"
+],
+[
+993,
+"with the list: DEPLOY-WITH-LIST"
+],
+[
+998,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+999,
+"the owner's merge, after 972, 975, 994"
+],
+[
+1015,
+"its fix review; with 796 (D2)"
+],
+[
+1019,
+"a review row (coordinator)"
+],
+[
+1020,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+1021,
+"DEPLOY-READY, then the owner"
+],
+[
+1023,
+"SAFARI-PAINT-DOCUMENTED-WAYS-FIX"
+],
+[
+1025,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+1026,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+1027,
+"with the list: DEPLOY-WITH-LIST"
+],
+[
+1028,
+"a review row; with 1021"
+],
+[
+1029,
+"its fix review, then RELEASE-GATHER-14"
+],
+[
+1030,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+1031,
+"with the list: DEPLOY-WITH-LIST"
+],
+[
+1032,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+1033,
+"none; close when DEPLOY-READY has read it"
+],
+[
+1034,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+1035,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+1036,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+1037,
+"RELEASE-GATHER-14 (queued)"
+],
+[
+1038,
+"with the list: DEPLOY-WITH-LIST"
+],
+[
+1039,
+"LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW, DEPLOY-WITH-LIST"
+],
+[
+1041,
+"its fix and review"
+],
+[
+1042,
+"NATIVE-REDIAL-ASKS-OWED-FIX-REVIEW"
+]
+],
+"app": [
+871,
+875,
+878,
+881,
+885,
+888,
+889,
+896,
+901,
+906,
+909,
+920,
+923,
+928,
+929,
+931,
+938,
+943,
+947,
+948,
+952,
+953,
+956,
+957,
+961,
+966,
+970,
+971,
+974,
+977,
+981,
+983,
+984,
+989,
+995,
+996,
+1000,
+1001,
+1002,
+1003,
+1004,
+1005,
+1006,
+1007,
+1008,
+1009,
+1010,
+1011,
+1012,
+1013,
+1014,
+1016,
+1017,
+1018,
+1022,
+1024,
+1040
+]
+}

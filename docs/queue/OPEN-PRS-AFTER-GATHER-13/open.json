@@ -1,0 +1,4002 @@
+[
+{
+"n": 1042,
+"title": "client/native: a redialled session asks only what is owed",
+"head": "claude/native-redial-owed",
+"sha": "6f9a2ee8eadcf7350aa49e3b528c410996be6784",
+"base": "claude/release-v0",
+"created": "2026-12-27T00:16:55Z",
+"updated": "2026-12-27T00:16:55Z",
+"draft": true
+},
+{
+"n": 1041,
+"title": "Lab: the list under cubic-restart \u2014 set 1, the trial stopped at the r150 small jump",
+"head": "claude/list-under-cubic",
+"sha": "ad46ded2072f97f7173f12395e1ce290b562b74a",
+"base": "claude/list-in-the-product",
+"created": "2026-12-27T00:14:35Z",
+"updated": "2026-12-27T00:15:01Z",
+"draft": true
+},
+{
+"n": 1040,
+"title": "Valdi trial: our painter in a Valdi screen, behaviour on an emulator and a simulator",
+"head": "claude/valdi-trial",
+"sha": "21dc9a4f2fcf7b7c3c919e3ff81defbaef3b9ceb",
+"base": "claude/valdi-our-view",
+"created": "2026-12-26T23:53:19Z",
+"updated": "2026-12-26T23:53:39Z",
+"draft": true
+},
+{
+"n": 1039,
+"title": "The list in the product, off: the page's want as one list where the server takes it",
+"head": "claude/list-in-the-product",
+"sha": "13df05f20d7a0ab9d589cb3a96999fd68628701c",
+"base": "claude/release-next",
+"created": "2026-12-26T23:17:16Z",
+"updated": "2026-12-27T00:12:01Z",
+"draft": true
+},
+{
+"n": 1038,
+"title": "list-opening-redials: the opening's second dial is the 200 ranked under the frames; the session's stream first",
+"head": "claude/list-opening-redials",
+"sha": "e427eb6834d265ce0bf2bb9ffffe4088c129feb6",
+"base": "claude/list-bounded",
+"created": "2026-12-26T22:26:07Z",
+"updated": "2026-12-26T22:31:06Z",
+"draft": true
+},
+{
+"n": 1037,
+"title": "downloader: the exact decoder's deadline armed, a never-up exact decoder failing its frames",
+"head": "claude/exact-decoder-hang",
+"sha": "cd98efd2e12a713acf99f13e3ff3c8a0203cf600",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T22:15:11Z",
+"updated": "2026-12-26T22:15:11Z",
+"draft": true
+},
+{
+"n": 1036,
+"title": "viewer: a report names no renderer kind until the painter names one",
+"head": "claude/report-renderer-unknown",
+"sha": "4abf36d051bed28183fa927d87cc8ebf996ce7d7",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T22:04:23Z",
+"updated": "2026-12-26T22:04:23Z",
+"draft": true
+},
+{
+"n": 1035,
+"title": "client: a restored context clears a paint's loss and names its renderer",
+"head": "claude/paint-restore-status",
+"sha": "b200641de7a140177a87083ff6245d81c9669853",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T21:37:26Z",
+"updated": "2026-12-26T21:37:26Z",
+"draft": true
+},
+{
+"n": 1034,
+"title": "downloader: no session but the one in use left open at a network change or a refused first dial",
+"head": "claude/dial-one-session",
+"sha": "48fbc4c1e5fcc3c3da5bbbd918fbe34ffd49214f",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T21:28:09Z",
+"updated": "2026-12-26T21:28:09Z",
+"draft": true
+},
+{
+"n": 1033,
+"title": "deploy-browsers: the candidate and the deployed commit in a reader's browsers",
+"head": "claude/deploy-browsers",
+"sha": "7e638ab85a998b6147c962a681f9c79f4547b748",
+"base": "claude/release-v0",
+"created": "2026-12-26T21:27:03Z",
+"updated": "2026-12-26T22:06:12Z",
+"draft": true
+},
+{
+"n": 1032,
+"title": "downloader: a failed or crashed exact decode is answered",
+"head": "claude/exact-decoder-kept",
+"sha": "3b1d81a37378cafc5786229a8b916658787a1bbc",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T21:23:41Z",
+"updated": "2026-12-26T21:23:41Z",
+"draft": true
+},
+{
+"n": 1031,
+"title": "list: a message ends the bound's wait; where a jump's begin waits",
+"head": "claude/list-jump-begin",
+"sha": "49b87d215f3fb7c52feb2bbc00035dabdf6ff015",
+"base": "claude/list-bounded",
+"created": "2026-12-26T21:22:00Z",
+"updated": "2026-12-26T21:22:12Z",
+"draft": true
+},
+{
+"n": 1030,
+"title": "Receiver and visit count: the second defect hunt's ingest fixes",
+"head": "claude/ingest-defects-2-fix",
+"sha": "ae7a0090e9232c0573f7293537542cbc94ea5915",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T21:02:19Z",
+"updated": "2026-12-26T21:02:33Z",
+"draft": true
+},
+{
+"n": 1029,
+"title": "Admission: only established places make one address's bound apply",
+"head": "claude/admission-crowded-by-sessions",
+"sha": "e0b2949fde107414ea192e2fe7421bea83fc0b06",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T20:54:00Z",
+"updated": "2026-12-27T00:27:33Z",
+"draft": true
+},
+{
+"n": 1028,
+"title": "By hand: the page proved on more kinds of host for 1a5f52324, step 1 read only, the update from an nginx-kept-reports host",
+"head": "claude/deploy-by-hand-proof",
+"sha": "e341c5da2261e0d8013cbf6f6ab581468ddbb0f5",
+"base": "claude/release-next",
+"created": "2026-12-26T20:43:55Z",
+"updated": "2026-12-26T20:48:37Z",
+"draft": true
+},
+{
+"n": 1027,
+"title": "list-small-jump: the small-frame jump's cause under the list, and the rank's repair",
+"head": "claude/list-small-jump",
+"sha": "336701659b325ed8bc0aa2b69ab99ab4926c4ab0",
+"base": "claude/list-bounded",
+"created": "2026-12-26T19:51:54Z",
+"updated": "2026-12-26T19:58:55Z",
+"draft": true
+},
+{
+"n": 1026,
+"title": "Exact band: asks' writes beside an exact file bounded, apart from fills' acknowledgements",
+"head": "claude/exact-writes-bounded",
+"sha": "881427310f1619bcc9fed81aa2b00e91d607c7e5",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T19:38:56Z",
+"updated": "2026-12-26T22:07:32Z",
+"draft": true
+},
+{
+"n": 1025,
+"title": "Second defect hunt, server and ingest: failing tests only",
+"head": "claude/defect-hunt-server-2",
+"sha": "98d3f47c76042a5c12de8502a0ab1f10d8ecbeee",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T18:59:40Z",
+"updated": "2026-12-26T18:59:40Z",
+"draft": true
+},
+{
+"n": 1024,
+"title": "The iPhone's paint condition, from WebKit's sources and PR 796's page in the iOS shell",
+"head": "claude/iphone-paint-corrected",
+"sha": "49077f1001a543b0310f4e63a92c9f191351debd",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T18:54:28Z",
+"updated": "2026-12-26T19:37:39Z",
+"draft": true
+},
+{
+"n": 1023,
+"title": "Safari's hold: the public record and the documented ways to show a worker's picture",
+"head": "claude/safari-paint-documented-ways",
+"sha": "709ab7bfff1f6a1dfcc864cb55d7de98d22e0fed",
+"base": "claude/safari-bitmap-handoff",
+"created": "2026-12-26T18:54:25Z",
+"updated": "2026-12-26T18:54:25Z",
+"draft": true
+},
+{
+"n": 1022,
+"title": "shell-capacitor: our page and our relay inside a Capacitor app",
+"head": "claude/capacitor-shell",
+"sha": "4604f057e4295f8bc597df96acbdc4c65b0bc9bd",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T18:51:06Z",
+"updated": "2026-12-26T20:41:56Z",
+"draft": true
+},
+{
+"n": 1021,
+"title": "Deploy candidate: gather 13 with cubic-restart the default (DEPLOY-CANDIDATE)",
+"head": "claude/release-next",
+"sha": "edf816bd5d4a6bd98bed0a9f8733c0480974f379",
+"base": "claude/release-v0",
+"created": "2026-12-26T18:48:45Z",
+"updated": "2026-12-26T23:57:14Z",
+"draft": true
+},
+{
+"n": 1020,
+"title": "DEFECT-HUNT-PAGE-2: six page defects as failing tests",
+"head": "claude/defect-hunt-page-2",
+"sha": "ec0c3786c48730eb9673cdfc1e4975b950d7cbaf",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T18:47:27Z",
+"updated": "2026-12-26T18:47:28Z",
+"draft": true
+},
+{
+"n": 1019,
+"title": "transport: keeping the deep queue short under cubic-restart (theory)",
+"head": "claude/cubic-on-a-deep-queue",
+"sha": "60fde01dfd57e636a1dc11c14e962fa503caaaa0",
+"base": "claude/release-gather-13",
+"created": "2026-12-26T18:47:03Z",
+"updated": "2026-12-26T18:47:03Z",
+"draft": true
+},
+{
+"n": 1018,
+"title": "CHOSEN-QUIC-RAW-TRIAL: each phone's own QUIC on wt-pacs/1 (Network.framework, quiche)",
+"head": "claude/chosen-quic-raw",
+"sha": "f0a867cc79336bce3995ac4812810ba9c07518e0",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T18:31:19Z",
+"updated": "2026-12-26T20:44:42Z",
+"draft": true
+},
+{
+"n": 1017,
+"title": "loopback-relay: forward each frame's reads as they land",
+"head": "claude/relay-forward-as-read",
+"sha": "1f27e25e1075d785ec025be885b052168e26ae81",
+"base": "claude/relay-first-picture",
+"created": "2026-12-26T18:24:22Z",
+"updated": "2026-12-26T19:02:46Z",
+"draft": true
+},
+{
+"n": 1016,
+"title": "docs/app: how a phone app is stacked, and where the viewer sits in each route",
+"head": "claude/how-the-app-is-stacked",
+"sha": "5b6a61451e9b62d2d018c798989a04f27feef18c",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T18:23:33Z",
+"updated": "2026-12-26T18:23:33Z",
+"draft": true
+},
+{
+"n": 1015,
+"title": "Safari's hold without our code: the smallest page and three.js's example, \u00a715's control",
+"head": "claude/safari-hold-whose-fault",
+"sha": "703988b5104a214e364b1bf35a90fe20c3be1e2f",
+"base": "claude/safari-bitmap-handoff",
+"created": "2026-12-26T18:23:20Z",
+"updated": "2026-12-26T23:40:20Z",
+"draft": true
+},
+{
+"n": 1014,
+"title": "CHOSEN-QUIC-WEBTRANSPORT-TRIAL: web-transport-ffi on the emulator and the simulator, the server unchanged",
+"head": "claude/chosen-quic-webtransport",
+"sha": "083ece80aac90167ef56709d5efd279d31ad3573",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T18:16:53Z",
+"updated": "2026-12-26T18:45:28Z",
+"draft": true
+},
+{
+"n": 1013,
+"title": "App evidence: which of the page's asks WebF runs, read in its source",
+"head": "claude/webf-runs-the-page",
+"sha": "6d790cf0a53b4d64c0c8d58b0e4b23df6db508e3",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T18:03:39Z",
+"updated": "2026-12-26T18:26:18Z",
+"draft": true
+},
+{
+"n": 1012,
+"title": "page-whole-phone-cost: the kit's app built once by CI (PAGE_APK=)",
+"head": "claude/page-whole-phone-prebuilt",
+"sha": "f5e9c9d846da32334b561d57c2f72b5e0d427da5",
+"base": "claude/page-whole-phone-kit",
+"created": "2026-12-26T18:02:56Z",
+"updated": "2026-12-26T18:32:01Z",
+"draft": true
+},
+{
+"n": 1011,
+"title": "docs/app: React Native running the page itself, with no web view (read, and trialled on an emulator and a simulator)",
+"head": "claude/react-native-runs-the-page",
+"sha": "4fcf98491584b3cd9eefba822b94d0817c557a83",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T17:50:03Z",
+"updated": "2026-12-26T23:58:42Z",
+"draft": true
+},
+{
+"n": 1010,
+"title": "Which toolkits run the page's browser code itself, and which only pack it",
+"head": "claude/which-toolkits-run-our-page",
+"sha": "37119c8647af4d36ce713612aa3bd1a223a5616f",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T17:45:32Z",
+"updated": "2026-12-26T18:23:43Z",
+"draft": true
+},
+{
+"n": 1009,
+"title": "FLUTTER-SHELL: our page and our transport inside a Flutter app",
+"head": "claude/flutter-shell",
+"sha": "79443a90c5426b5cc38d3a9bc9f405fb8ae61b1a",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T17:42:02Z",
+"updated": "2026-12-26T18:43:23Z",
+"draft": true
+},
+{
+"n": 1008,
+"title": "A complete rewrite with a QUIC library we choose: libraries by toolkit, from their own documents",
+"head": "claude/rewrite-with-chosen-quic",
+"sha": "b9daee6d20e3691235cc3dbfc92d49f14cb18421",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T17:32:28Z",
+"updated": "2026-12-26T17:32:28Z",
+"draft": true
+},
+{
+"n": 1007,
+"title": "Every feature against every way to build the app, by the documents",
+"head": "claude/app-features-by-theory",
+"sha": "f3249bc903dddecdaff7b4f3ccc03d5f65a93281",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T17:26:29Z",
+"updated": "2026-12-26T17:26:29Z",
+"draft": true
+},
+{
+"n": 1006,
+"title": "app: React Native as the app around our page (route A), and its trial",
+"head": "claude/shell-react-native",
+"sha": "15e792c8299c138507694126e273895c07f30e02",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T17:24:23Z",
+"updated": "2026-12-26T22:45:47Z",
+"draft": true
+},
+{
+"n": 1005,
+"title": "docs/app: what each app route builds, replaces and keeps in step",
+"head": "claude/app-pieces-of-work",
+"sha": "0daf67277777dccf0a29cd80e01a4d974c7a88e8",
+"base": "claude/app-docs-gather",
+"created": "2026-12-26T17:21:21Z",
+"updated": "2026-12-26T17:45:36Z",
+"draft": true
+},
+{
+"n": 1004,
+"title": "View while hidden: what the app's view sends and tries once the app leaves the screen",
+"head": "claude/view-dials-while-hidden",
+"sha": "21e1e2193db5caec788ec88c39387f98831e1a04",
+"base": "claude/under-page-whole-together",
+"created": "2026-12-26T17:13:31Z",
+"updated": "2026-12-26T18:26:08Z",
+"draft": true
+},
+{
+"n": 1003,
+"title": "loopback-relay: a QUIC miss forgotten once QUIC answers again",
+"head": "claude/relay-miss-remembered",
+"sha": "5392578a8b75cc086c5ca9759b6c3ff7e38459c9",
+"base": "claude/app-studies-gather",
+"created": "2026-12-26T16:49:59Z",
+"updated": "2026-12-26T18:40:07Z",
+"draft": true
+},
+{
+"n": 1002,
+"title": "relay-first-picture: where the page's first picture over the app's relay loses 0.8 to 1.0 s",
+"head": "claude/relay-first-picture",
+"sha": "471d87fbf1da490168c469409db730873b8b367f",
+"base": "claude/page-whole-phone-kit",
+"created": "2026-12-26T16:43:51Z",
+"updated": "2026-12-26T18:25:13Z",
+"draft": true
+},
+{
+"n": 1001,
+"title": "App relay, one endpoint: the two page-kept-whole trials joined to the gathered studies",
+"head": "claude/app-relay-one-endpoint",
+"sha": "7268ee38ddad1fee905b750d20678eceb7413e5d",
+"base": "claude/app-studies-gather",
+"created": "2026-12-26T16:14:25Z",
+"updated": "2026-12-26T16:14:25Z",
+"draft": true
+},
+{
+"n": 1000,
+"title": "page-whole-phone-cost: the phone kit for route A's cost on Android, and its emulator dry run",
+"head": "claude/page-whole-phone-kit",
+"sha": "eebbe38fce067c92b60b0ce1e6eabc8f27fd336f",
+"base": "claude/page-whole-android",
+"created": "2026-12-26T16:14:01Z",
+"updated": "2026-12-26T17:08:13Z",
+"draft": true
+},
+{
+"n": 999,
+"title": "Gather 13: what is owed is dialled for until it comes, the cache's copy off the picture's wait, a restart resets old sessions; three reviewed studies and tools",
+"head": "claude/release-gather-13",
+"sha": "f85ee63190c5a49b986c436b0cb9272b2e53764b",
+"base": "claude/release-v0",
+"created": "2026-12-26T16:02:11Z",
+"updated": "2026-12-26T17:04:07Z",
+"draft": true
+},
+{
+"n": 998,
+"title": "quinn-proto: no RTT sample from an ACK held across an outage (held-ack-no-rtt)",
+"head": "claude/stale-ack-rtt",
+"sha": "453d084cbbbca2fa0505302ef3c8b7e140ef015c",
+"base": "claude/release-v0",
+"created": "2026-12-26T15:52:15Z",
+"updated": "2026-12-26T16:27:09Z",
+"draft": true
+},
+{
+"n": 996,
+"title": "Under the page, whole: the view's four fixes together (PRs 981, 953, 956, 995)",
+"head": "claude/under-page-whole-together",
+"sha": "d42b8d2a046009338e9d2854f6271498a2d09a72",
+"base": "claude/under-page-whole-fix-2",
+"created": "2026-12-26T14:17:24Z",
+"updated": "2026-12-26T16:47:30Z",
+"draft": true
+},
+{
+"n": 995,
+"title": "Under the page, whole: a server that accepts and closes is not dialled in a spin",
+"head": "claude/under-page-whole-accept-close",
+"sha": "bc057cb250075fade8c63cc20e111f6fb587c827",
+"base": "claude/under-page-whole-fix-3",
+"created": "2026-12-26T13:53:18Z",
+"updated": "2026-12-26T14:38:08Z",
+"draft": true
+},
+{
+"n": 994,
+"title": "Gather 12: the page dials at a new network, counts a return on iPhone as a switch, names a refusal; the reviewed studies neither 972 nor 975 holds",
+"head": "claude/release-gather-12",
+"sha": "e26bc73834ebe2190d3934fbd476ee7808be4eaa",
+"base": "claude/release-v0",
+"created": "2026-12-26T13:36:10Z",
+"updated": "2026-12-26T14:12:40Z",
+"draft": true
+},
+{
+"n": 993,
+"title": "Refill under the small bound: theory and one run (not needed below the host's edge)",
+"head": "claude/server-refill-when-busy",
+"sha": "b5d20c0e9c212a729bf0dfe184daccf02854711c",
+"base": "claude/list-bounded",
+"created": "2026-12-26T13:34:55Z",
+"updated": "2026-12-26T14:23:56Z",
+"draft": true
+},
+{
+"n": 992,
+"title": "The cache's copy of a frame taken once decoded, off the wait for its picture",
+"head": "claude/cache-copy-off-wait",
+"sha": "db9ba4fe27aa85b09e2ef2435d39068137300d53",
+"base": "claude/release-v0",
+"created": "2026-12-26T13:26:49Z",
+"updated": "2026-12-26T13:27:00Z",
+"draft": true
+},
+{
+"n": 991,
+"title": "A restarted server resets its predecessor's sessions: the keys from the TLS key; the page in Chromium measured across a restart",
+"head": "claude/server-restart-reset",
+"sha": "89ff647692a472713e46c34c48f8a571da088ca2",
+"base": "claude/release-v0",
+"created": "2026-12-26T12:46:51Z",
+"updated": "2026-12-26T14:01:16Z",
+"draft": true
+},
+{
+"n": 989,
+"title": "ios-shell-server-lost: why the series' server stops answering the iOS shell's relay",
+"head": "claude/ios-shell-server-lost",
+"sha": "377cef9accecc02071aa48ecc1bfb99b66ab1948",
+"base": "claude/app-client-without-webtransport",
+"created": "2026-12-26T12:12:30Z",
+"updated": "2026-12-26T14:24:26Z",
+"draft": true
+},
+{
+"n": 988,
+"title": "The server's CPU quota by load: keep 2, raise per host (theory)",
+"head": "claude/server-cpus-by-load",
+"sha": "980f66ce4d603633cba43724f91e48f219017954",
+"base": "claude/release-v0",
+"created": "2026-12-26T11:46:55Z",
+"updated": "2026-12-26T11:47:48Z",
+"draft": true
+},
+{
+"n": 987,
+"title": "Frame memory: when reusing a let-go frame's buffer would help a reader (theory)",
+"head": "claude/frame-buffer-reuse",
+"sha": "1e09c1d15cc5d7ed3218e789c0662d3b7bda008d",
+"base": "claude/release-v0",
+"created": "2026-12-26T11:37:08Z",
+"updated": "2026-12-26T13:48:58Z",
+"draft": true
+},
+{
+"n": 986,
+"title": "lab/host: probe-page.sh serves the app shell probe's page for W3",
+"head": "claude/host-serves-probe-page",
+"sha": "1a96ec4869e8b41276192772bc4842cddd12187a",
+"base": "claude/release-v0",
+"created": "2026-12-26T11:21:55Z",
+"updated": "2026-12-26T13:46:35Z",
+"draft": true
+},
+{
+"n": 985,
+"title": "The phone's log holds the app's start: phone_net.py's logcat from the buffer's oldest line",
+"head": "claude/callback-app-start-line",
+"sha": "cfde4f06b3d0713a0ea1e6cf0f175ab9abae9baf",
+"base": "claude/release-v0",
+"created": "2026-12-26T11:21:33Z",
+"updated": "2026-12-26T11:21:33Z",
+"draft": true
+},
+{
+"n": 984,
+"title": "All-Rust app: native libraries on 16 KB pages",
+"head": "claude/rust-app-trial-16k",
+"sha": "d889fa5e5c3ba9340f265c5ae963173b66ad01bf",
+"base": "claude/rust-app-trial",
+"created": "2026-12-26T11:15:05Z",
+"updated": "2026-12-26T11:36:11Z",
+"draft": true
+},
+{
+"n": 983,
+"title": "Lean ring: native library on 16 KB pages",
+"head": "claude/link-ring-lean-16k",
+"sha": "05a0a0f5c038df42dbf8b0f83c4d3688fd62d64d",
+"base": "claude/link-ring-lean",
+"created": "2026-12-26T11:15:04Z",
+"updated": "2026-12-26T11:36:17Z",
+"draft": true
+},
+{
+"n": 982,
+"title": "Asked frame under cubic-restart: the Rust client's steps, a third A/B arm",
+"head": "claude/rust-client-under-cubic",
+"sha": "fc11fee61f6d4c0ece34468d83b9f22e2cbb018d",
+"base": "claude/rust-client-drain",
+"created": "2026-12-26T09:58:29Z",
+"updated": "2026-12-26T10:38:46Z",
+"draft": true
+},
+{
+"n": 981,
+"title": "Under the page, whole: a session that fails its first asks is a failed dial",
+"head": "claude/under-page-whole-fix-3",
+"sha": "797112c8f2ab857006d59e82a3e0895f85e66db1",
+"base": "claude/under-page-whole-dial-aside",
+"created": "2026-12-26T09:54:34Z",
+"updated": "2026-12-26T10:46:41Z",
+"draft": true
+},
+{
+"n": 980,
+"title": "Asked-frame readers: cells admit twice their sessions, a failed cell leaves nothing running; forced run to 256 sessions",
+"head": "claude/disk-readers-admission-fix",
+"sha": "b3e2e8ab045bec1d0f864e4abca22d2a38f60198",
+"base": "claude/disk-readers",
+"created": "2026-12-26T09:00:48Z",
+"updated": "2026-12-26T11:27:35Z",
+"draft": true
+},
+{
+"n": 979,
+"title": "downloader: frames owed are dialled for until they come, never failed by the re-dials",
+"head": "claude/quiet-wifi-page-keeps-asks",
+"sha": "10d57a15f6572652ba3d50fe434af6e59aec3b41",
+"base": "claude/release-v0",
+"created": "2026-12-26T08:38:48Z",
+"updated": "2026-12-26T14:40:19Z",
+"draft": true
+},
+{
+"n": 978,
+"title": "redial: what is owed is dialled for until it comes, never failed after six dials",
+"head": "claude/quiet-wifi-native-keeps-asks",
+"sha": "22b31978605888bbb0c10e5cea9556ac64a2afd0",
+"base": "claude/reconnect-move-by-case",
+"created": "2026-12-26T08:31:50Z",
+"updated": "2026-12-26T08:32:03Z",
+"draft": true
+},
+{
+"n": 977,
+"title": "Viewer: a transport file's app client is obeyed without WebTransport",
+"head": "claude/app-client-without-webtransport",
+"sha": "c97fdedb3bd9f9b8ea29788cc6f55d134dea5038",
+"base": "claude/page-whole-android",
+"created": "2026-12-26T08:30:14Z",
+"updated": "2026-12-26T09:47:03Z",
+"draft": true
+},
+{
+"n": 976,
+"title": "switch-client: a connection closed with frames owed re-dials",
+"head": "claude/quiet-wifi-switch-client-redial",
+"sha": "f43824f9d08b657d29b26684f4c8f424dda2d041",
+"base": "claude/reconnect-move-by-case",
+"created": "2026-12-26T08:24:00Z",
+"updated": "2026-12-26T10:16:32Z",
+"draft": true
+},
+{
+"n": 975,
+"title": "The controller and link studies gathered, with their reviews' minors",
+"head": "claude/controller-studies-gather",
+"sha": "68364e04b9e2aaee5dd573abb7b8cff5c7f2935b",
+"base": "claude/release-v0",
+"created": "2026-12-26T07:47:46Z",
+"updated": "2026-12-26T07:54:08Z",
+"draft": true
+},
+{
+"n": 974,
+"title": "page-whole-iphone: the page kept whole on iOS, from Android's Rust library",
+"head": "claude/page-whole-iphone",
+"sha": "956fa267db5d90e3aa09c8314339e027c241b6db",
+"base": "claude/page-whole-android",
+"created": "2026-12-26T07:43:50Z",
+"updated": "2026-12-26T09:48:49Z",
+"draft": true
+},
+{
+"n": 973,
+"title": "controller-tests K3: the candidate on recorded links, iid loss and a policer",
+"head": "claude/controller-candidate-tests",
+"sha": "e526f0f5af9f5969038641f9c2f08119f43a1825",
+"base": "claude/release-v0",
+"created": "2026-12-26T07:41:16Z",
+"updated": "2026-12-26T07:41:43Z",
+"draft": true
+},
+{
+"n": 972,
+"title": "Gather 11: the page's failures read right, one decoding thread, admission by address only when crowded, the build simplified",
+"head": "claude/release-gather-11",
+"sha": "26597eb66c5ab09ceaeba515325a9509e3a29ea8",
+"base": "claude/release-v0",
+"created": "2026-12-26T07:11:42Z",
+"updated": "2026-12-26T07:31:32Z",
+"draft": true
+},
+{
+"n": 971,
+"title": "Links phone kit: the S23 sitting, one resumable command, its table, a dry run on an emulator",
+"head": "claude/links-phone-kit",
+"sha": "dcec097065f1134fb8171d69eca1ab30298c6a51",
+"base": "claude/ring-fewer-notices",
+"created": "2026-12-26T07:08:03Z",
+"updated": "2026-12-26T09:18:13Z",
+"draft": true
+},
+{
+"n": 970,
+"title": "The page kept whole: the app away and back (\u00a78)",
+"head": "claude/page-whole-background",
+"sha": "b8c21e35440dda95354e91a03e5e685749009bb7",
+"base": "claude/page-kept-whole",
+"created": "2026-12-26T06:41:51Z",
+"updated": "2026-12-26T06:41:51Z",
+"draft": true
+},
+{
+"n": 969,
+"title": "How the app's relay names its series: a proposal",
+"head": "claude/raw-quic-series",
+"sha": "a2919e4d5a566a2956ff98b36eccd9af3514ff3d",
+"base": "claude/release-v0",
+"created": "2026-12-26T06:20:29Z",
+"updated": "2026-12-26T08:03:03Z",
+"draft": true
+},
+{
+"n": 968,
+"title": "RECONNECT-MOVE-BY-CASE: reconnect against move by kind of change (emulator)",
+"head": "claude/reconnect-move-by-case",
+"sha": "046bc96df9cfa3746c461b40c893b9b47d2d4b90",
+"base": "claude/reconnect-keeps-dead-wifi",
+"created": "2026-12-26T06:06:54Z",
+"updated": "2026-12-26T16:19:33Z",
+"draft": true
+},
+{
+"n": 967,
+"title": "Rust client drain: the carrier's endpoint off the readers' runtime, or reading until empty, against Chromium on one emulator",
+"head": "claude/rust-client-drain",
+"sha": "5e5813c64b8e3d2870f7d8ecf7f03fe5c824bc0f",
+"base": "claude/ring-fewer-notices",
+"created": "2026-12-26T05:50:21Z",
+"updated": "2026-12-26T06:45:22Z",
+"draft": true
+},
+{
+"n": 966,
+"title": "page-whole-android: the page kept whole, built once on Android (lab trial)",
+"head": "claude/page-whole-android",
+"sha": "40e64284f5110dc31a722f12d19e5a4f20531f32",
+"base": "claude/page-kept-whole",
+"created": "2026-12-26T05:35:14Z",
+"updated": "2026-12-26T11:12:57Z",
+"draft": true
+},
+{
+"n": 965,
+"title": "Sitting C's tools: the CC trace's round trip and in-flight at send, the read arm, the facts' reader, B14",
+"head": "claude/sitting-c-tools",
+"sha": "7fe193cac679250ca4f0dd66fdc920f9af729ad2",
+"base": "claude/release-v0",
+"created": "2026-12-26T05:21:37Z",
+"updated": "2026-12-26T06:48:54Z",
+"draft": true
+},
+{
+"n": 964,
+"title": "controller-tests: K1 and K2 on recorded links, cubic-restart against bbr through the viewer",
+"head": "claude/controller-tests",
+"sha": "62404437934ab5169b7932d6be9589101bc89965",
+"base": "claude/release-v0",
+"created": "2026-12-26T05:19:48Z",
+"updated": "2026-12-26T05:43:56Z",
+"draft": true
+},
+{
+"n": 963,
+"title": "Controller candidate in the lab: cubic-classify-bound under lab-levers, and its relay check",
+"head": "claude/controller-candidate",
+"sha": "75e913092de12cd9d6d967c0491ab633385cd980",
+"base": "claude/release-v0",
+"created": "2026-12-26T04:29:15Z",
+"updated": "2026-12-26T04:48:05Z",
+"draft": true
+},
+{
+"n": 962,
+"title": "Links from open recordings: LTE and 5G traces for the relay, and the relay's ceiling",
+"head": "claude/links-from-recordings",
+"sha": "0c12a0c7877113569223b0b02b98ca138cc7824e",
+"base": "claude/release-v0",
+"created": "2026-12-26T04:23:07Z",
+"updated": "2026-12-26T04:41:48Z",
+"draft": true
+},
+{
+"n": 961,
+"title": "Paint under the page: the phone's kit (one APK, both arms, the step timed on one clock)",
+"head": "claude/under-page-phone-kit",
+"sha": "abc82e0b8585badff7dedccd1b9f41f20ad76fa3",
+"base": "claude/paint-under-page-android",
+"created": "2026-12-26T04:11:56Z",
+"updated": "2026-12-26T11:43:11Z",
+"draft": true
+},
+{
+"n": 960,
+"title": "Reordering on quinn: how often, what it costs, what the server can set",
+"head": "claude/reordering-on-quinn",
+"sha": "7b68ddb2f64d60503a7228a414bb7e4490312214",
+"base": "claude/release-v0",
+"created": "2026-12-26T03:57:04Z",
+"updated": "2026-12-26T05:18:53Z",
+"draft": true
+},
+{
+"n": 959,
+"title": "server: cubic-restart the default controller again, bbr a flag (the owner's merge)",
+"head": "claude/controller-release-default",
+"sha": "50aacdd886287d0aab3953a9e9fdc7af733752a6",
+"base": "claude/release-v0",
+"created": "2026-12-26T03:52:12Z",
+"updated": "2026-12-26T04:26:39Z",
+"draft": true
+},
+{
+"n": 958,
+"title": "The loss bound against a Chrome reader that drops on loopback: measured",
+"head": "claude/receiver-overrun-sends",
+"sha": "775e1cb93484799dda0e02c81cd2e8aa58cb0fd3",
+"base": "claude/release-v0",
+"created": "2026-12-26T03:49:16Z",
+"updated": "2026-12-26T11:06:50Z",
+"draft": true
+},
+{
+"n": 957,
+"title": "Viewer scroll frames on iOS: the picture against the page's frame loop (nothing to change)",
+"head": "claude/viewer-scroll-frames-ios",
+"sha": "1b8a235f6d32d131b17d128f8d125267d5a8e695",
+"base": "claude/viewer-scroll-hold-fix",
+"created": "2026-12-26T03:32:21Z",
+"updated": "2026-12-26T03:32:21Z",
+"draft": true
+},
+{
+"n": 956,
+"title": "A restarted server resets the sessions its predecessor held",
+"head": "claude/under-page-whole-restart-unheard",
+"sha": "23b6ad7983994c08333d71bab6c4b07a3e135f7b",
+"base": "claude/under-page-whole-fix-2",
+"created": "2026-12-26T03:08:41Z",
+"updated": "2026-12-26T12:37:51Z",
+"draft": true
+},
+{
+"n": 955,
+"title": "Controllers: one shaped-lab run beside the specifications, BBRv3 on application-limited traffic",
+"head": "claude/controller-decision",
+"sha": "b7ebe7a2f97442d4023ab72e731f4699315cdf94",
+"base": "claude/controllers-by-spec",
+"created": "2026-12-26T03:04:40Z",
+"updated": "2026-12-26T03:46:02Z",
+"draft": true
+},
+{
+"n": 953,
+"title": "Under the page, whole: each dial beside the view's loop",
+"head": "claude/under-page-whole-dial-aside",
+"sha": "4c51f72924403d88d1d863cd464440f8d8bac73a",
+"base": "claude/under-page-whole-fix-2",
+"created": "2026-12-26T02:51:04Z",
+"updated": "2026-12-26T12:13:33Z",
+"draft": true
+},
+{
+"n": 952,
+"title": "Worker port wait on iOS: the port slower in every pair, within its noise; nothing changed",
+"head": "claude/worker-port-wait-ios",
+"sha": "253304e953f6392f1ccb7fcf245b39d1383e33f4",
+"base": "claude/viewer-scroll-hold-fix",
+"created": "2026-12-26T02:13:03Z",
+"updated": "2026-12-26T02:13:03Z",
+"draft": true
+},
+{
+"n": 951,
+"title": "The want message at every gesture: whole, new only, less arriving, against what ships (theory and model)",
+"head": "claude/list-every-gesture",
+"sha": "aedff337821f5ae950d855311362237e47812305",
+"base": "claude/list-bounded",
+"created": "2026-12-26T01:58:14Z",
+"updated": "2026-12-26T16:15:23Z",
+"draft": true
+},
+{
+"n": 950,
+"title": "Transport: the links, what the product needs of a controller, and the two together",
+"head": "claude/links-and-needs",
+"sha": "7aa2cd56f6a0fef8b5121d01f431419f5ea09538",
+"base": "claude/controllers-by-spec",
+"created": "2026-12-26T01:38:25Z",
+"updated": "2026-12-26T02:33:20Z",
+"draft": true
+},
+{
+"n": 949,
+"title": "switch-client: a loss after a make-before-break keeps no frame on the old connection",
+"head": "claude/switch-client-keep-on-lost",
+"sha": "1c955b8350dea3beae10f2fd2b3152629c57639e",
+"base": "claude/release-v0",
+"created": "2026-12-26T01:24:21Z",
+"updated": "2026-12-26T01:34:58Z",
+"draft": true
+},
+{
+"n": 948,
+"title": "lab/rust-app: the drags' upright wait, fixed in the app's rows file and the runner",
+"head": "claude/rust-app-drag-fix",
+"sha": "0b64eec6929d5d3f20521d2026676c5133367925",
+"base": "claude/rust-app-drag",
+"created": "2026-12-26T00:49:28Z",
+"updated": "2026-12-26T00:49:28Z",
+"draft": true
+},
+{
+"n": 947,
+"title": "Under the page, whole, the second fix: an ask on an ended session dials again",
+"head": "claude/under-page-whole-fix-2",
+"sha": "e94159f0c159d8952be22c811e232ab98e202f8b",
+"base": "claude/under-page-whole-fix",
+"created": "2026-12-26T00:23:21Z",
+"updated": "2026-12-26T01:10:35Z",
+"draft": true
+},
+{
+"n": 946,
+"title": "Server tests bind again when port 0's UDP number is held on TCP",
+"head": "claude/server-test-port-pair",
+"sha": "4ced36228df1c6aff1622e2778676ffca96e113e",
+"base": "claude/release-v0",
+"created": "2026-12-26T00:20:55Z",
+"updated": "2026-12-26T00:20:55Z",
+"draft": true
+},
+{
+"n": 945,
+"title": "switch-client: a reconnect beside a listed old address asks every owed frame on the new connection",
+"head": "claude/reconnect-keeps-dead-wifi",
+"sha": "099f0482b7c02f39c1bd539186e52d3e2a923527",
+"base": "claude/native-first-version-phone-arm",
+"created": "2026-12-26T00:14:32Z",
+"updated": "2026-12-26T00:14:32Z",
+"draft": true
+},
+{
+"n": 943,
+"title": "lab/rust-app: the slider takes the release's position (a fast flick lands)",
+"head": "claude/rust-app-flick",
+"sha": "79e6138cfb691fe900495897015f18a33dabae8c",
+"base": "claude/rust-app-drag",
+"created": "2026-12-25T23:44:38Z",
+"updated": "2026-12-25T23:44:38Z",
+"draft": true
+},
+{
+"n": 942,
+"title": "Asked-frame readers: the forced regime on two standard runners",
+"head": "claude/disk-readers-runners",
+"sha": "34d409d0ecb925679402d645ee326f2c7039e0b1",
+"base": "claude/disk-readers",
+"created": "2026-12-25T22:49:45Z",
+"updated": "2026-12-26T11:12:43Z",
+"draft": true
+},
+{
+"n": 941,
+"title": "The congestion controllers from their specifications (theory)",
+"head": "claude/controllers-by-spec",
+"sha": "ac59e1f0f58d200b4df9d590bb972f545784ed3c",
+"base": "claude/release-v0",
+"created": "2026-12-25T22:26:09Z",
+"updated": "2026-12-26T02:44:56Z",
+"draft": true
+},
+{
+"n": 939,
+"title": "The congestion controllers by their code: quinn, noq and seven stacks against their specifications",
+"head": "claude/controllers-by-code",
+"sha": "212c61e99985700efc6b0e8eb839f43211484fac",
+"base": "claude/release-v0",
+"created": "2026-12-25T22:22:30Z",
+"updated": "2026-12-26T02:36:31Z",
+"draft": true
+},
+{
+"n": 938,
+"title": "Android trials: native libraries built for 16 KB pages, checked in every job",
+"head": "claude/native-libs-16k-pages",
+"sha": "f09fd54b007c71d080b83fb49ebdca32383ee40e",
+"base": "claude/app-docs-gather",
+"created": "2026-12-25T22:21:45Z",
+"updated": "2026-12-25T22:32:44Z",
+"draft": true
+},
+{
+"n": 937,
+"title": "write-ahead.md \u00a71: the place between the read and QUIC",
+"head": "claude/order-claims-write-ahead",
+"sha": "f7602318a3f5415a4d62fe408bd17c75fd6a75b7",
+"base": "claude/list-bounded",
+"created": "2026-12-25T22:19:40Z",
+"updated": "2026-12-25T22:19:40Z",
+"draft": true
+},
+{
+"n": 936,
+"title": "The page's ask order, pinned by tests; what a newest-first server would do with it",
+"head": "claude/order-claims-check",
+"sha": "65e9177d23c7e1f46ef0fbf8c3684db133519805",
+"base": "claude/release-v0",
+"created": "2026-12-25T22:19:32Z",
+"updated": "2026-12-26T02:22:03Z",
+"draft": true
+},
+{
+"n": 935,
+"title": "docs/transport: which QUIC stack the server runs (theory)",
+"head": "claude/server-quic-stack",
+"sha": "1a1f5c5be59e8561bb1d4852ad5f90851ed19b3b",
+"base": "claude/release-v0",
+"created": "2026-12-25T22:15:24Z",
+"updated": "2026-12-26T02:05:42Z",
+"draft": true
+},
+{
+"n": 934,
+"title": "native-change-on-apple: the failed send as the word \u2014 both arms keep 64/64, migrate on one connection",
+"head": "claude/native-change-on-apple-send-error",
+"sha": "963d6ff3124eb5ec358c05de5cfa635abf7e25a4",
+"base": "claude/native-change-on-apple",
+"created": "2026-12-25T21:55:32Z",
+"updated": "2026-12-25T21:55:32Z",
+"draft": true
+},
+{
+"n": 932,
+"title": "Native client: keep-alive every 15 s, so a long read keeps its session",
+"head": "claude/native-client-long-read",
+"sha": "c5908dd32a67dc8f01c60ad5e37ff72b1440ba04",
+"base": "claude/release-v0",
+"created": "2026-12-25T21:51:00Z",
+"updated": "2026-12-25T21:51:00Z",
+"draft": true
+},
+{
+"n": 931,
+"title": "Every copy of a frame from the socket to the screen, each priced",
+"head": "claude/copies-socket-to-screen",
+"sha": "14e7adf2ecaaae0b623126ae86b370791c0e4f4b",
+"base": "claude/app-docs-gather",
+"created": "2026-12-25T21:44:32Z",
+"updated": "2026-12-26T09:51:14Z",
+"draft": true
+},
+{
+"n": 930,
+"title": "Page: a refusal before the picture and a missing pair, seen on a phone",
+"head": "claude/page-refusal-seen",
+"sha": "bc1984871bee474cfa59099d22ecd22f739523fd",
+"base": "claude/release-v0",
+"created": "2026-12-25T21:40:59Z",
+"updated": "2026-12-25T21:41:22Z",
+"draft": true
+},
+{
+"n": 929,
+"title": "The Rust app's drag on Android: the back gesture, kept from it",
+"head": "claude/rust-app-drag",
+"sha": "19b3904e826627cf12f2fa16f552e1446ed9a272",
+"base": "claude/rust-app-trial",
+"created": "2026-12-25T21:39:22Z",
+"updated": "2026-12-25T22:15:28Z",
+"draft": true
+},
+{
+"n": 928,
+"title": "Viewer scroll hold on iOS: the empty-page control and the page's callbacks timed",
+"head": "claude/viewer-scroll-hold-fix",
+"sha": "bd8ae0277a1acade2d4e83bbbfd15a8797314b07",
+"base": "claude/release-v0",
+"created": "2026-12-25T21:38:39Z",
+"updated": "2026-12-25T23:53:32Z",
+"draft": true
+},
+{
+"n": 927,
+"title": "finger-scroll.md \u00a76: targets clear of the series' ends, shared by the arms",
+"head": "claude/finger-scroll-cell-fix",
+"sha": "2ea0c3438b2fc66a013dddf0cbf892ad3f6ffd49",
+"base": "claude/release-v0",
+"created": "2026-12-25T21:33:07Z",
+"updated": "2026-12-26T10:56:35Z",
+"draft": true
+},
+{
+"n": 925,
+"title": "native-transport-change: the platform's clients at a Wi-Fi loss on the Android emulator",
+"head": "claude/native-transport-arms-change",
+"sha": "e18b948765361dd0bc115d00ca910b4f874640b3",
+"base": "claude/release-v0",
+"created": "2026-12-25T21:11:49Z",
+"updated": "2026-12-25T23:29:01Z",
+"draft": true
+},
+{
+"n": 924,
+"title": "Safari and iPhone: online and a return from away count as a network switch",
+"head": "claude/fallback-switch-without-type",
+"sha": "f8dee678c8161311e8cdbe89d68f61d441f31ae2",
+"base": "claude/release-v0",
+"created": "2026-12-25T21:08:25Z",
+"updated": "2026-12-26T09:35:11Z",
+"draft": true
+},
+{
+"n": 923,
+"title": "Leanest link on the iPhone: no way skips the page's main thread; the scheme leads",
+"head": "claude/link-iphone-lean",
+"sha": "a4e1ae843896a0e3a5d4ece45d064494251ec203",
+"base": "claude/app-docs-gather",
+"created": "2026-12-25T21:02:57Z",
+"updated": "2026-12-26T00:45:22Z",
+"draft": true
+},
+{
+"n": 922,
+"title": "Receive cost on a computer: Chrome against a quinn client at its best, three systems",
+"head": "claude/computer-receive-cost",
+"sha": "6faa7cbbaad6daf7a759203c0add4b8d4c6b0605",
+"base": "claude/release-v0",
+"created": "2026-12-25T21:01:45Z",
+"updated": "2026-12-26T07:34:52Z",
+"draft": true
+},
+{
+"n": 921,
+"title": "The page dials at a change to a new network while its session is open",
+"head": "claude/page-dials-at-change",
+"sha": "8698bdb5805df3ff22e9a5e5a2058e34d41e3998",
+"base": "claude/release-v0",
+"created": "2026-12-25T20:56:24Z",
+"updated": "2026-12-26T10:22:11Z",
+"draft": true
+},
+{
+"n": 920,
+"title": "Under the page, whole: dial again at the system's news of a new network",
+"head": "claude/under-page-whole-fix",
+"sha": "ba2b8b87c7552d2b453f14aaacfbd4d04fe3cb02",
+"base": "claude/under-page-whole",
+"created": "2026-12-25T20:49:54Z",
+"updated": "2026-12-25T20:50:02Z",
+"draft": true
+},
+{
+"n": 919,
+"title": "Visit report schema 7: whether each step's frame was held, in the opening fill or after it",
+"head": "claude/jumps-that-wait",
+"sha": "3c7ab972d0ad66f0d5abf53cfe1768327dbe4ecc",
+"base": "claude/release-v0",
+"created": "2026-12-25T20:41:47Z",
+"updated": "2026-12-25T21:26:28Z",
+"draft": true
+},
+{
+"n": 918,
+"title": "Admission: bound one address only once half of the bound in all is taken",
+"head": "claude/admission-when-crowded",
+"sha": "30180ecd304299595cf47b9361d68481900c08e4",
+"base": "claude/release-v0",
+"created": "2026-12-25T20:40:54Z",
+"updated": "2026-12-25T21:45:35Z",
+"draft": true
+},
+{
+"n": 917,
+"title": "Keep-alive on a phone: re-scoped onto the native client (Chromium pings), nothing run on a phone",
+"head": "claude/keep-alive-idle-cell",
+"sha": "dc9d70a0585cff035df50cf63f02e15364946d1b",
+"base": "claude/release-v0",
+"created": "2026-12-25T20:40:01Z",
+"updated": "2026-12-26T15:02:16Z",
+"draft": true
+},
+{
+"n": 916,
+"title": "The finger's slice distance: its phone cell, pre-registered",
+"head": "claude/finger-scroll-cell",
+"sha": "0831b5ab8187842d86a35051a44f8c3a025a8ed2",
+"base": "claude/release-v0",
+"created": "2026-12-25T20:37:10Z",
+"updated": "2026-12-25T20:37:26Z",
+"draft": true
+},
+{
+"n": 915,
+"title": "The initial window's words: bbr's 240 000 B start, the 38 400 proposal scoped to Cubic",
+"head": "claude/initial-window-words",
+"sha": "b3362d04ddcea829c159506a91b26bdd8b27a93e",
+"base": "claude/release-v0",
+"created": "2026-12-25T20:34:26Z",
+"updated": "2026-12-25T20:34:26Z",
+"draft": true
+},
+{
+"n": 914,
+"title": "lab: the emulator scripts take the browser from devtools.py; tests of Phone, handover.run and a faster load",
+"head": "claude/phone-chrome-by-package-fix",
+"sha": "0863c6284b7d95afdfb8ecdaadd5d5c25688e84a",
+"base": "claude/release-v0",
+"created": "2026-12-25T20:13:48Z",
+"updated": "2026-12-25T20:13:48Z",
+"draft": true
+},
+{
+"n": 913,
+"title": "The browser under test by its package: DevTools reached only as the browser named; bench_read.py by its page's table",
+"head": "claude/phone-chrome-by-package",
+"sha": "a81df4d24deb2032b2f656884015e87be3d0d9a1",
+"base": "claude/release-v0",
+"created": "2026-12-25T19:27:40Z",
+"updated": "2026-12-25T19:27:40Z",
+"draft": true
+},
+{
+"n": 911,
+"title": "Decoder threads lab-only: lab/decode-threads/loader.js, the product opens one thread",
+"head": "claude/decoder-threads-out",
+"sha": "849cca0fbf8d5b7874edc13fcb9ec3684609dc88",
+"base": "claude/release-v0",
+"created": "2026-12-25T18:54:05Z",
+"updated": "2026-12-25T20:20:28Z",
+"draft": true
+},
+{
+"n": 909,
+"title": "The page through our proxy: the page untouched, its bytes on our QUIC",
+"head": "claude/page-through-our-proxy",
+"sha": "7e92ddf57194230cdd5ea5ba3ffe4738d53ea3a9",
+"base": "claude/app-docs-gather",
+"created": "2026-12-25T18:43:57Z",
+"updated": "2026-12-26T01:04:11Z",
+"draft": true
+},
+{
+"n": 907,
+"title": "Our own QUIC client across a network change on macOS runners: the monitor's word and the failed send",
+"head": "claude/native-change-on-apple",
+"sha": "4c498a1b2f33559c2266f61da02a269e3e28ca35",
+"base": "claude/release-v0",
+"created": "2026-12-25T18:27:19Z",
+"updated": "2026-12-25T18:27:19Z",
+"draft": true
+},
+{
+"n": 906,
+"title": "Under the page, whole: the release's viewer over the app's view (Android emulator, iOS simulator)",
+"head": "claude/under-page-whole",
+"sha": "e26cc3de03f39ff6349d5b934b3d8abf66e63563",
+"base": "claude/paint-under-page-android",
+"created": "2026-12-25T18:19:08Z",
+"updated": "2026-12-25T18:19:14Z",
+"draft": true
+},
+{
+"n": 905,
+"title": "Simplify the build and deploy: eight of the owner's yeses from the what-stays list",
+"head": "claude/simplify-build-and-deploy",
+"sha": "bbb16a357eb54a8d475cd4dd66d0484a3eecf8f4",
+"base": "claude/release-v0",
+"created": "2026-12-25T17:41:13Z",
+"updated": "2026-12-25T18:06:13Z",
+"draft": true
+},
+{
+"n": 903,
+"title": "The page's failures read right: words, frames from 1, a fill that ends, a loss that clears, a refusal named, a withheld slice marked",
+"head": "claude/page-failures-shown-fix",
+"sha": "24f4441d761bf9b90143f2dc7d22ed61f3ccdaba",
+"base": "claude/release-v0",
+"created": "2026-12-25T17:34:41Z",
+"updated": "2026-12-25T20:51:07Z",
+"draft": true
+},
+{
+"n": 902,
+"title": "Docs: three pages corrected by the client's gain-or-trade reading",
+"head": "claude/adopted-gain-or-trade-client",
+"sha": "1c665111606196ac70ea611e87a538101df5c063",
+"base": "claude/release-v0",
+"created": "2026-12-25T17:33:57Z",
+"updated": "2026-12-25T17:33:57Z",
+"draft": true
+},
+{
+"n": 901,
+"title": "The viewer as an app in Rust alone, on an emulator and a simulator",
+"head": "claude/rust-app-trial",
+"sha": "50b7ed6653da12e220cf7d89aadee86f164585ab",
+"base": "claude/release-v0",
+"created": "2026-12-25T17:10:28Z",
+"updated": "2026-12-25T21:00:29Z",
+"draft": true
+},
+{
+"n": 900,
+"title": "Native transport arms: our QUIC against standard HTTP/3, HTTP/2 and WebSocket clients",
+"head": "claude/native-transport-arms",
+"sha": "04fd9e7f405120101413d076e4c2873ea7506117",
+"base": "claude/release-v0",
+"created": "2026-12-25T17:04:51Z",
+"updated": "2026-12-26T01:29:02Z",
+"draft": true
+},
+{
+"n": 898,
+"title": "A computer on Wi-Fi: what a native QUIC client gives that a browser's does not (theory)",
+"head": "claude/wireless-computer-quic",
+"sha": "e7e06bffe615b81d0de42373e63415c4153d6250",
+"base": "claude/release-v0",
+"created": "2026-12-25T16:53:26Z",
+"updated": "2026-12-26T06:37:25Z",
+"draft": true
+},
+{
+"n": 897,
+"title": "lab: the viewer's paint steps in a macOS app's WKWebView, beside Safari (macos-15, macos-26)",
+"head": "claude/engine-fixes-for-the-app",
+"sha": "971eb5238361e345e3b9b95652ce351f0a25f9f6",
+"base": "claude/release-v0",
+"created": "2026-12-25T16:42:51Z",
+"updated": "2026-12-25T18:19:03Z",
+"draft": true
+},
+{
+"n": 896,
+"title": "The iPhone cell's kit: the table, the sitting, the reader, the commands",
+"head": "claude/iphone-cell-kit",
+"sha": "1a3e8358406a9aaf96608c498a9cfa78fe8d7f28",
+"base": "claude/app-shell-phone-cell",
+"created": "2026-12-25T16:31:39Z",
+"updated": "2026-12-25T21:38:54Z",
+"draft": true
+},
+{
+"n": 891,
+"title": "The bounded list's trial: pre-registered, R and LR built, run; L refuted on a tie cell, wins BURST and SMALL",
+"head": "claude/list-bounded",
+"sha": "c140423ad6642fcda7a71e77b15d74039a98a3e0",
+"base": "claude/messages-by-metrics",
+"created": "2026-12-25T15:08:29Z",
+"updated": "2026-12-26T12:21:09Z",
+"draft": true
+},
+{
+"n": 890,
+"title": "Native gain on Android: the page as shipped against our Rust transport at a network change (emulator)",
+"head": "claude/native-gain-android",
+"sha": "527deebdb1ca4e69ace78be1e75721dc0a8e08ef",
+"base": "claude/release-v0",
+"created": "2026-12-25T15:08:15Z",
+"updated": "2026-12-25T22:07:47Z",
+"draft": true
+},
+{
+"n": 889,
+"title": "App: can the app be Rust completely (read)",
+"head": "claude/rust-only-how-far",
+"sha": "e5fefd5e7b9b87ad5b3a054fee2827918e1484cc",
+"base": "claude/channels-joined",
+"created": "2026-12-25T15:03:58Z",
+"updated": "2026-12-25T19:41:20Z",
+"draft": true
+},
+{
+"n": 888,
+"title": "app: the product's features by route, our own transport",
+"head": "claude/features-native-routes",
+"sha": "1ef919f790d408ae59e7686df8aae6f38f3c4bc8",
+"base": "claude/app-features-by-route",
+"created": "2026-12-25T14:58:13Z",
+"updated": "2026-12-26T10:26:32Z",
+"draft": true
+},
+{
+"n": 886,
+"title": "lab: the switch test's bound less its two millisecond roundings",
+"head": "claude/viewer-cells-switch-test",
+"sha": "e05a5686fe78070030fa8c9329d42b41fff23ffa",
+"base": "claude/release-v0",
+"created": "2026-12-25T14:50:41Z",
+"updated": "2026-12-25T14:51:11Z",
+"draft": true
+},
+{
+"n": 885,
+"title": "Swift screens over the Rust core, against the Compose trial (iOS simulators)",
+"head": "claude/swift-screens-trial",
+"sha": "f3654b3626069cc2d050dadd7915a06679d1a465",
+"base": "claude/release-v0",
+"created": "2026-12-25T14:43:13Z",
+"updated": "2026-12-25T15:16:28Z",
+"draft": true
+},
+{
+"n": 884,
+"title": "Arm decode review: a third run, recomputed",
+"head": "claude/arm-decode-simd-review",
+"sha": "eee0a5cd42dee44f6fbe98d4b4077ecda171d44c",
+"base": "claude/arm-decode-simd",
+"created": "2026-12-25T14:35:05Z",
+"updated": "2026-12-25T14:45:45Z",
+"draft": true
+},
+{
+"n": 883,
+"title": "The page's failures, tested: what a reader sees when a frame, its check, the painter or the pair fails",
+"head": "claude/page-failures-shown",
+"sha": "0a6d99cc00e4a4208fec3eda0febc831a2f025b4",
+"base": "claude/release-v0",
+"created": "2026-12-25T14:20:32Z",
+"updated": "2026-12-25T14:20:32Z",
+"draft": true
+},
+{
+"n": 882,
+"title": "plan parity review: three cases of the review's own, and the loss past one dial",
+"head": "claude/plan-parity-rust-review",
+"sha": "5eac1b2211a8b7a7fb9a932281c60bdd2d796372",
+"base": "claude/plan-parity-rust",
+"created": "2026-12-25T14:07:54Z",
+"updated": "2026-12-25T14:23:48Z",
+"draft": true
+},
+{
+"n": 881,
+"title": "App: one real iPhone without owning one",
+"head": "claude/iphone-by-the-minute",
+"sha": "e924749d5ce77607be3ba3744be180ae84d5b703",
+"base": "claude/channels-joined",
+"created": "2026-12-25T13:57:47Z",
+"updated": "2026-12-25T14:50:36Z",
+"draft": true
+},
+{
+"n": 880,
+"title": "Plan parity: the Rust client's plan against the browser's, a rig and its evidence",
+"head": "claude/plan-parity-rust",
+"sha": "da79093cf22f6768114853909ecb90b8c3e89404",
+"base": "claude/release-v0",
+"created": "2026-12-25T13:57:33Z",
+"updated": "2026-12-25T13:57:33Z",
+"draft": true
+},
+{
+"n": 879,
+"title": "Arm decode: native exact decoding with and without SIMD kernels, on Arm runners",
+"head": "claude/arm-decode-simd",
+"sha": "9e9f221c0645377cef4998ce09db20b44a19df3a",
+"base": "claude/release-v0",
+"created": "2026-12-25T13:56:45Z",
+"updated": "2026-12-25T14:15:14Z",
+"draft": true
+},
+{
+"n": 878,
+"title": "Valdi's custom view and Skip's ComposeView, read for our GPU painter",
+"head": "claude/valdi-our-view",
+"sha": "321383814e64561016d52699c67fd82c419f3be3",
+"base": "claude/channels-joined",
+"created": "2026-12-25T13:51:32Z",
+"updated": "2026-12-25T14:16:04Z",
+"draft": true
+},
+{
+"n": 876,
+"title": "What the tests reach of the code no reader's run reached",
+"head": "claude/code-not-run-is-tested",
+"sha": "8fc21da34c4b45371a6e449b451213ee396d8598",
+"base": "claude/release-v0",
+"created": "2026-12-25T13:45:08Z",
+"updated": "2026-12-25T13:45:16Z",
+"draft": true
+},
+{
+"n": 875,
+"title": "Channels on computers: every desktop shell's channels, and which shares one core with the phones",
+"head": "claude/channels-desktop",
+"sha": "f424c0e1154a4559dac189961bbdce965a75f75a",
+"base": "claude/page-native-channels",
+"created": "2026-12-25T13:22:40Z",
+"updated": "2026-12-25T14:28:49Z",
+"draft": true
+},
+{
+"n": 871,
+"title": "Paint under the page on Android: outcome A on the emulator, as on iOS",
+"head": "claude/paint-under-page-android",
+"sha": "3b24e66a2d89cd463d869c788c6c9f88cda531a4",
+"base": "claude/app-trial-paint-under-page",
+"created": "2026-12-25T07:03:17Z",
+"updated": "2026-12-25T07:03:17Z",
+"draft": true
+},
+{
+"n": 870,
+"title": "Port to worker: a native part's messages to our worker, emulator and simulators",
+"head": "claude/channels-port-to-worker",
+"sha": "3c600f750db839a927bdb3c6dc677dabdbc14280",
+"base": "claude/page-native-channels",
+"created": "2026-12-25T06:50:40Z",
+"updated": "2026-12-25T07:32:08Z",
+"draft": true
+},
+{
+"n": 868,
+"title": "Every app route by every channel, joined, and what it changes in the order",
+"head": "claude/channels-joined",
+"sha": "d7297b7b0c35f423817a3b57b968b49f03960074",
+"base": "claude/page-native-channels",
+"created": "2026-12-25T06:22:54Z",
+"updated": "2026-12-25T06:47:19Z",
+"draft": true
+},
+{
+"n": 867,
+"title": "App routes searched wide: other engines, installed web apps, drawing layers, what medical viewers took",
+"head": "claude/app-routes-wide-search",
+"sha": "14d9daa4cdd74f06299cd4ae0560818ec109b39b",
+"base": "claude/page-native-channels",
+"created": "2026-12-25T06:14:15Z",
+"updated": "2026-12-25T06:14:15Z",
+"draft": true
+},
+{
+"n": 866,
+"title": "Our logic in a script engine with no web view: every engine, client/ by file",
+"head": "claude/channels-engine-without-web",
+"sha": "46b3e9663b7bc0429be0d219729869e55ca3b2cd",
+"base": "claude/page-native-channels",
+"created": "2026-12-25T06:08:44Z",
+"updated": "2026-12-25T06:09:00Z",
+"draft": true
+},
+{
+"n": 865,
+"title": "Every channel in the cross-platform frameworks",
+"head": "claude/channels-cross-platform",
+"sha": "8987040a4a2e26a8cfeeafcb9073e995412dba9f",
+"base": "claude/page-native-channels",
+"created": "2026-12-25T06:00:42Z",
+"updated": "2026-12-25T06:00:56Z",
+"draft": true
+},
+{
+"n": 864,
+"title": "Every channel inside a native app: app language, core, screen",
+"head": "claude/channels-native-code",
+"sha": "fb983b7d94f9d21c8056ffb60d9473c441440d6f",
+"base": "claude/page-native-channels",
+"created": "2026-12-25T05:50:55Z",
+"updated": "2026-12-25T05:50:55Z",
+"draft": true
+},
+{
+"n": 863,
+"title": "The phone cell in the app's web view: protocol, tools, emulator dry runs",
+"head": "claude/webview-fetch-fill-cell",
+"sha": "87936ec45a6c3cc2b6b02b7a06db76c498e91e02",
+"base": "claude/fetch-fill-phone-tools",
+"created": "2026-12-25T05:31:39Z",
+"updated": "2026-12-25T05:31:56Z",
+"draft": true
+},
+{
+"n": 860,
+"title": "C0 fill on Wi-Fi lost: the server BBR patch moves it (do not merge before review)",
+"head": "claude/native-c0-fill-moves",
+"sha": "1e2acf5dc36cacc15036fb01cfe3921f58f218ed",
+"base": "claude/native-keep-alive-late-route",
+"created": "2026-12-25T02:53:56Z",
+"updated": "2026-12-25T03:17:15Z",
+"draft": true
+},
+{
+"n": 859,
+"title": "want-on-the-wire: r150's fours under bbr-bound",
+"head": "claude/pace-in-fours-controller",
+"sha": "1e267fd75202dc070ffe07744c83bb2aa2ccdc9b",
+"base": "claude/pace-in-fours",
+"created": "2026-12-25T01:59:21Z",
+"updated": "2026-12-25T01:59:47Z",
+"draft": true
+},
+{
+"n": 857,
+"title": "0-RTT's three server changes, built and counted (not to be merged by itself)",
+"head": "claude/zero-rtt-server-cost",
+"sha": "e94c4dd4e710ef20f484863d6dfdd54bbb0b0a92",
+"base": "claude/release-v0",
+"created": "2026-12-25T01:54:53Z",
+"updated": "2026-12-25T15:14:07Z",
+"draft": true
+},
+{
+"n": 856,
+"title": "The list unheld against today's messages at their best (lab)",
+"head": "claude/list-unheld-trial",
+"sha": "a209e6339a57045317f06e16e222c014aceba74f",
+"base": "claude/messages-by-metrics",
+"created": "2026-12-25T01:43:14Z",
+"updated": "2026-12-25T05:03:29Z",
+"draft": true
+},
+{
+"n": 855,
+"title": "iOS page threads: the run on iOS 26.5 and 27.2 (W1, W2, W4)",
+"head": "claude/ios-page-threads-run",
+"sha": "3b64e317a655f8d3e7b2e8f1a43fab74f7b11db7",
+"base": "claude/ios-page-threads",
+"created": "2026-12-25T01:37:05Z",
+"updated": "2026-12-25T01:37:05Z",
+"draft": true
+},
+{
+"n": 853,
+"title": "App routes \u00a77: every way the page and a native part talk, and messages only",
+"head": "claude/page-native-channels",
+"sha": "230602b402d34e94b492872d0d1aebc966aff46b",
+"base": "claude/app-routes-without-link",
+"created": "2026-12-25T01:25:35Z",
+"updated": "2026-12-25T04:57:20Z",
+"draft": true
+},
+{
+"n": 852,
+"title": "An ask no longer waits behind the fill's stream headers (quinn-proto patch); the test reads the server's order",
+"head": "claude/ask-ahead-test-timing",
+"sha": "6a9d9f8fe90aa489f420a086a69b922c5e772867",
+"base": "claude/exact-own-file",
+"created": "2026-12-25T01:13:15Z",
+"updated": "2026-12-25T01:13:24Z",
+"draft": true
+},
+{
+"n": 851,
+"title": "What the product carries that only the lab uses (a census)",
+"head": "claude/leftovers-census",
+"sha": "a21eba31c3c835484d9943a5882cc0f527e67280",
+"base": "claude/release-v0",
+"created": "2026-12-25T00:52:51Z",
+"updated": "2026-12-25T02:26:34Z",
+"draft": true
+},
+{
+"n": 850,
+"title": "want-on-the-wire: why today's messages land in fours on r150",
+"head": "claude/pace-in-fours",
+"sha": "f626ee558a3c3fd61205abce16358d3a364a4205",
+"base": "claude/messages-by-metrics",
+"created": "2026-12-25T00:51:24Z",
+"updated": "2026-12-25T00:52:25Z",
+"draft": true
+},
+{
+"n": 848,
+"title": "App routes with no link inside the app, against the page kept with its link",
+"head": "claude/app-routes-without-link",
+"sha": "721af2dd9dc6fde91d93a5ff4e01a2aff60076e9",
+"base": "claude/app-options",
+"created": "2026-12-25T00:46:26Z",
+"updated": "2026-12-25T02:28:23Z",
+"draft": true
+},
+{
+"n": 846,
+"title": "A paired view's re-dials and WebSocket sessions read the exact file",
+"head": "claude/exact-own-file-redial",
+"sha": "28c873d826704ed90eea0bf1dde7cd49eac73f5c",
+"base": "claude/exact-own-file-dial",
+"created": "2026-12-25T00:06:35Z",
+"updated": "2026-12-25T00:49:16Z",
+"draft": true
+},
+{
+"n": 845,
+"title": "Keep-alive cell on the netem emulation: C0 moved by itself, no arm joins N",
+"head": "claude/native-keep-alive-late-route",
+"sha": "2448c66c77ec57258bff53f56495f4c3ea446184",
+"base": "claude/native-keep-alive-arm",
+"created": "2026-12-25T00:06:13Z",
+"updated": "2026-12-25T00:21:06Z",
+"draft": true
+},
+{
+"n": 844,
+"title": "The page inside an app on a phone: the kit, the commands, the pre-registrations",
+"head": "claude/app-shell-phone-cell",
+"sha": "273c0067784e4d4c26c4b8ae27b163bf69400300",
+"base": "claude/release-v0",
+"created": "2026-12-24T23:40:35Z",
+"updated": "2026-12-25T18:40:14Z",
+"draft": true
+},
+{
+"n": 842,
+"title": "One downloader's dial: ?exact= from the view's metadata, no fetch before the dial",
+"head": "claude/exact-own-file-dial",
+"sha": "92f58ab4dea613cf9ac663fca945a10150a79028",
+"base": "claude/exact-own-file",
+"created": "2026-12-24T23:13:02Z",
+"updated": "2026-12-24T23:13:02Z",
+"draft": true
+},
+{
+"n": 841,
+"title": "docs/native: why the iOS app's page shares no memory, and the ways to have both",
+"head": "claude/ios-page-threads",
+"sha": "73dbc354206f6c3dabf226c021f10f52bf424d63",
+"base": "claude/release-v0",
+"created": "2026-12-24T23:02:40Z",
+"updated": "2026-12-24T23:02:40Z",
+"draft": true
+},
+{
+"n": 840,
+"title": "protocol-metrics \u00a74: the ask depth by the link, measured",
+"head": "claude/ask-depth-by-link-metrics",
+"sha": "50e771a933881a1486de734395f3537e83c64179",
+"base": "claude/messages-by-metrics",
+"created": "2026-12-24T23:00:39Z",
+"updated": "2026-12-25T01:15:21Z",
+"draft": true
+},
+{
+"n": 838,
+"title": "docs/app: every need of the page against every app route",
+"head": "claude/app-features-by-route",
+"sha": "15723b1fcf1995345087f8247370470d8b0fc456",
+"base": "claude/app-options",
+"created": "2026-12-24T22:54:08Z",
+"updated": "2026-12-25T05:02:58Z",
+"draft": true
+},
+{
+"n": 837,
+"title": "App's cost: launch ticks counted, ratios re-derived, K's link corrected",
+"head": "claude/app-cost-parity-fix",
+"sha": "895d61dea4a8b5637391e61e44ff7396ebc57ea2",
+"base": "claude/app-client-cost",
+"created": "2026-12-24T22:39:25Z",
+"updated": "2026-12-24T22:39:41Z",
+"draft": true
+},
+{
+"n": 836,
+"title": "Compose trial: the store bounded at the page's 256 MiB",
+"head": "claude/app-cost-parity-store",
+"sha": "305014301181375925624b63169bca23283a4ceb",
+"base": "claude/app-trial-compose",
+"created": "2026-12-24T22:37:30Z",
+"updated": "2026-12-24T22:37:42Z",
+"draft": true
+},
+{
+"n": 835,
+"title": "callback_times.py: the review fix (a loss heard before the line, the log clock checked)",
+"head": "claude/app-network-callback-times-fix",
+"sha": "2d71722db067fa6734b6e456ef4afa934051f6f5",
+"base": "claude/app-network-callback-times",
+"created": "2026-12-24T22:32:06Z",
+"updated": "2026-12-24T22:32:06Z",
+"draft": true
+},
+{
+"n": 834,
+"title": "switch-client: the phone's keep-alive arm E-os-ka and its build",
+"head": "claude/native-keep-alive-arm",
+"sha": "311508523dce3527a102107f532362e5a19642da",
+"base": "claude/native-first-version-phone-arm",
+"created": "2026-12-24T22:06:39Z",
+"updated": "2026-12-24T22:51:07Z",
+"draft": true
+},
+{
+"n": 833,
+"title": "E from two files: the exact series in its own file, named by ?exact=",
+"head": "claude/exact-own-file",
+"sha": "5ada02cb478eb8b82626b8e46ed593166cc64091",
+"base": "claude/one-downloader-trial",
+"created": "2026-12-24T21:50:21Z",
+"updated": "2026-12-24T21:50:21Z",
+"draft": true
+},
+{
+"n": 832,
+"title": "App: where memory, processor and battery go by route, in theory",
+"head": "claude/app-resources-theory",
+"sha": "52679612466842cb72acf7628125e87cebc7f8f1",
+"base": "claude/app-options",
+"created": "2026-12-24T21:32:32Z",
+"updated": "2026-12-24T22:20:02Z",
+"draft": true
+},
+{
+"n": 831,
+"title": "App: how computers are served (theory)",
+"head": "claude/app-on-computers",
+"sha": "65330a87b940be1c5f464e520047ea70a7f84de0",
+"base": "claude/app-options",
+"created": "2026-12-24T21:27:28Z",
+"updated": "2026-12-24T21:27:45Z",
+"draft": true
+},
+{
+"n": 829,
+"title": "native: the phone's D1 is the first version's make-before-break; its build from CI",
+"head": "claude/native-first-version-phone-arm",
+"sha": "e57be33459089ba5d268aed3b990662143420dc4",
+"base": "claude/native-shared-switch-parts",
+"created": "2026-12-24T21:08:57Z",
+"updated": "2026-12-24T21:08:57Z",
+"draft": true
+},
+{
+"n": 826,
+"title": "The messages judged by our own metrics, the list written out, an advocate for today's",
+"head": "claude/messages-by-metrics",
+"sha": "d9b23a625a799834cf14a1dca4931112673df359",
+"base": "claude/ideal-protocol",
+"created": "2026-12-24T20:45:30Z",
+"updated": "2026-12-25T00:14:46Z",
+"draft": true
+},
+{
+"n": 823,
+"title": "App: the native decision, step by step",
+"head": "claude/native-transport-decision",
+"sha": "15ffc0496e793f2e874daccd7bf3eb95d55b2076",
+"base": "claude/app-options",
+"created": "2026-12-24T20:35:26Z",
+"updated": "2026-12-24T23:28:42Z",
+"draft": true
+},
+{
+"n": 819,
+"title": "server tests: bind port 0 and dial the port read back",
+"head": "claude/server-test-ports",
+"sha": "24da600dacf1a0acb61a391fc7405372f6043414",
+"base": "claude/server-bound-address",
+"created": "2026-12-24T14:13:26Z",
+"updated": "2026-12-24T14:13:26Z",
+"draft": true
+},
+{
+"n": 818,
+"title": "deploy/BY-HAND.md: the server keeps the visit reports, as compose does",
+"head": "claude/by-hand-reports",
+"sha": "074686030db547182f0a3a4c32e5f7139e40eede",
+"base": "claude/reports-in-server-build",
+"created": "2026-12-24T13:25:52Z",
+"updated": "2026-12-24T14:53:12Z",
+"draft": true
+},
+{
+"n": 812,
+"title": "The want on the wire: built under a lab key, counted and measured (lab only)",
+"head": "claude/want-message-trial",
+"sha": "06a6d5dcc8afbe699d2463c473cfbd09512dd50f",
+"base": "claude/release-v0",
+"created": "2026-12-24T06:00:42Z",
+"updated": "2026-12-24T08:50:36Z",
+"draft": true
+},
+{
+"n": 809,
+"title": "A play under nearby against its decode rate: decode-bound, measured on the product's viewer",
+"head": "claude/nearby-play-time",
+"sha": "219ebffd0b6add651c9b2d9ba22c7870e338a618",
+"base": "claude/nearby-strip-design",
+"created": "2026-12-24T05:26:12Z",
+"updated": "2026-12-24T06:02:29Z",
+"draft": true
+},
+{
+"n": 806,
+"title": "A network change with a frame on the wire: the port, the WebView's HTTP/3 and Compose",
+"head": "claude/app-change-frame-owed",
+"sha": "88b308072c6fa9e9042716756356f08d439e89c8",
+"base": "claude/app-options",
+"created": "2026-12-24T05:17:28Z",
+"updated": "2026-12-24T05:58:36Z",
+"draft": true
+},
+{
+"n": 799,
+"title": "Nearby: the memory window in frames at every group length",
+"head": "claude/nearby-strip-design",
+"sha": "d55cf7c38685938fa9d1818fd252c45de8ce17ef",
+"base": "claude/release-v0",
+"created": "2026-12-24T02:56:08Z",
+"updated": "2026-12-24T10:43:25Z",
+"draft": true
+},
+{
+"n": 796,
+"title": "paint: the bitmap hand-off, measured on the release in Safari and Chrome (draft)",
+"head": "claude/safari-bitmap-handoff",
+"sha": "4836f5ec96450aa30ec9a19e3c81296c5028bfb0",
+"base": "claude/release-v0",
+"created": "2026-12-24T02:41:11Z",
+"updated": "2026-12-24T06:05:47Z",
+"draft": true
+},
+{
+"n": 794,
+"title": "Proposal: the next simplifications, read from the code (one page, nothing built)",
+"head": "claude/simplify-search-1224",
+"sha": "90f00f1777a2e26c1d155781a66f1b46c76e4fbc",
+"base": "claude/release-gather-5",
+"created": "2026-12-24T02:31:01Z",
+"updated": "2026-12-24T04:50:07Z",
+"draft": true
+},
+{
+"n": 793,
+"title": "gate: one always-made check, gate-passed, for the ruleset to require",
+"head": "claude/main-by-pr-checks",
+"sha": "43ffb8118d9c665fb1639c727a4cb37ce18358af",
+"base": "claude/main-by-pr",
+"created": "2026-12-24T02:19:06Z",
+"updated": "2026-12-24T02:19:06Z",
+"draft": true
+},
+{
+"n": 788,
+"title": "native: the seven shared switch parts in client/native, checked on the trial's cells",
+"head": "claude/native-shared-switch-parts",
+"sha": "e7f5e5df790c29f9e3db124072e70f6789b97ab9",
+"base": "claude/native-nearby-depth",
+"created": "2026-12-24T01:21:43Z",
+"updated": "2026-12-24T14:59:10Z",
+"draft": true
+},
+{
+"n": 785,
+"title": "quinn-proto: BBR's min-RTT clock from the connection's start, for the release (not recommended as is: more bytes)",
+"head": "claude/bbr-start-for-release",
+"sha": "6cf1d9535833fa94c3f2d6bcf43394395c6288c4",
+"base": "claude/release-v0",
+"created": "2026-12-24T00:42:21Z",
+"updated": "2026-12-24T04:30:56Z",
+"draft": true
+},
+{
+"n": 780,
+"title": "The exact stream stopped on leaving its slice (PRS): built under a lab key, trialled against PR",
+"head": "claude/pr-stop-on-leave",
+"sha": "3c720971d884051dfb25870af7ac1821e9213286",
+"base": "claude/one-downloader-trial",
+"created": "2026-12-23T21:20:20Z",
+"updated": "2026-12-23T22:22:10Z",
+"draft": true
+},
+{
+"n": 778,
+"title": "native: nearby's depth, the floor from theory and an interleaved emulated run",
+"head": "claude/native-nearby-depth",
+"sha": "2f8e2b6ad0b6e8e6d2948206d051fe78526d0e77",
+"base": "claude/native-first-version-trial",
+"created": "2026-12-23T20:41:02Z",
+"updated": "2026-12-23T20:41:18Z",
+"draft": true
+},
+{
+"n": 777,
+"title": "Load by transport: the run (driver, workflow, rows, \u00a77 results)",
+"head": "claude/native-load-run",
+"sha": "a5e352555376714f8cd95fcb986eaac7c6045cae",
+"base": "claude/native-load-baseline",
+"created": "2026-12-23T20:30:45Z",
+"updated": "2026-12-23T22:32:19Z",
+"draft": true
+},
+{
+"n": 776,
+"title": "Paint under the page: the viewer's controls over the native painter (iOS simulator trial)",
+"head": "claude/app-trial-paint-under-page",
+"sha": "788531844fbd8c96e35e983ba374982c0e08450e",
+"base": "claude/app-trial-no-socket",
+"created": "2026-12-23T20:10:37Z",
+"updated": "2026-12-23T22:14:01Z",
+"draft": true
+},
+{
+"n": 775,
+"title": "native: a new connection's BBR no longer enters ProbeRtt at its start (the trial's slow transfer)",
+"head": "claude/native-new-connection-transfer",
+"sha": "ddf96f1a1b07227d8bbe9cc14b6ef07006e0ca75",
+"base": "claude/native-first-version-trial",
+"created": "2026-12-23T19:48:41Z",
+"updated": "2026-12-23T19:48:41Z",
+"draft": true
+},
+{
+"n": 771,
+"title": "E, the exact frames as further indexes: its trial (fails J1 against the pause)",
+"head": "claude/one-downloader-trial",
+"sha": "a7a7cad43e2f1595e62192cac9625e0757a6dd26",
+"base": "claude/one-connection-trial",
+"created": "2026-12-23T19:18:07Z",
+"updated": "2026-12-24T13:06:52Z",
+"draft": true
+},
+{
+"n": 768,
+"title": "native: the first version's trial, emulated (P3-P5 hold; P1 and P2's formula refuted)",
+"head": "claude/native-first-version-trial",
+"sha": "dc65f17f8aa49ea0d4fec41dac7e52de45ac48dc",
+"base": "claude/native-first-version",
+"created": "2026-12-23T18:16:38Z",
+"updated": "2026-12-23T18:16:55Z",
+"draft": true
+},
+{
+"n": 767,
+"title": "late-quic-start \u00a718: the shaper's drop count is of GSO sends, not packets",
+"head": "claude/shaper-drop-count",
+"sha": "7136066002c50034c81f69239e02b232925cd110",
+"base": "claude/wt-start-window-read",
+"created": "2026-12-23T17:53:53Z",
+"updated": "2026-12-23T17:53:53Z",
+"draft": true
+},
+{
+"n": 764,
+"title": "Viewer on iOS 27's named buffers: not run, no iOS 27 simulator on the runners",
+"head": "claude/app-trial-named-buffer",
+"sha": "4b0f6d3ed67359c325d9e91a1efb3a973250eaa3",
+"base": "claude/app-trial-no-socket",
+"created": "2026-12-23T17:07:18Z",
+"updated": "2026-12-23T17:07:23Z",
+"draft": true
+},
+{
+"n": 763,
+"title": "The client-server messages: a proposal (docs only)",
+"head": "claude/ideal-protocol",
+"sha": "68db0d66a30f2e08a2580ed88dfb7db6a6e40839",
+"base": "claude/release-v0",
+"created": "2026-12-23T16:44:21Z",
+"updated": "2026-12-24T03:53:17Z",
+"draft": true
+},
+{
+"n": 762,
+"title": "native: reconnect first or move first, the switch cases weighed (theory)",
+"head": "claude/switch-cases",
+"sha": "6bf157237555e937d7ada57fd3bd3d115f9c00e1",
+"base": "claude/native-first-version",
+"created": "2026-12-23T16:39:18Z",
+"updated": "2026-12-24T02:27:28Z",
+"draft": true
+},
+{
+"n": 761,
+"title": "One downloader: why it counted more lines, and one bundle as the design (theory)",
+"head": "claude/one-downloader-design",
+"sha": "0c47a924200de97e561b0700509a70b6fa16f7e8",
+"base": "claude/one-connection-trial",
+"created": "2026-12-23T16:37:47Z",
+"updated": "2026-12-24T03:44:37Z",
+"draft": true
+},
+{
+"n": 760,
+"title": "Viewer check: read the strip once it shows the asked frames ready",
+"head": "claude/strip-on-demand-counts",
+"sha": "aea4cd3faae981e94a8ea6a2d4baee581e3d9a1b",
+"base": "claude/release-gather-2",
+"created": "2026-12-23T16:29:50Z",
+"updated": "2026-12-23T16:30:18Z",
+"draft": true
+},
+{
+"n": 758,
+"title": "By hand: the server's image beside a host's own nginx, each step checked and undone, run on x86-64 and ARM64",
+"head": "claude/host-by-hand",
+"sha": "f5435574fc361f114d19a43f1e6f4ab64552f9d0",
+"base": "claude/deploy-from-zero",
+"created": "2026-12-23T16:06:09Z",
+"updated": "2026-12-24T04:28:50Z",
+"draft": true
+},
+{
+"n": 757,
+"title": "Lab relay: the opening ask is fill:A-B only, as the server reads it",
+"head": "claude/relay-opening-ask-fill-only",
+"sha": "239200041135d3eaefe9a5c52eee3e06a1f19865",
+"base": "claude/release-wire-asks-trim",
+"created": "2026-12-23T16:02:55Z",
+"updated": "2026-12-23T16:03:25Z",
+"draft": true
+},
+{
+"n": 755,
+"title": "docs/server: the server's load by transport, the WebSocket on BBR as the baseline; the run pre-registered",
+"head": "claude/native-load-baseline",
+"sha": "3f569f04ef9271ea69834ab18532229114e5d954",
+"base": "claude/release-v0",
+"created": "2026-12-23T15:48:13Z",
+"updated": "2026-12-23T15:48:34Z",
+"draft": true
+},
+{
+"n": 754,
+"title": "Viewer over its own WebTransport in a phone's web view: every pass on Android WebView and iOS 26.x, nothing added",
+"head": "claude/web-view-own-transport",
+"sha": "de726f1755f13ff0b9146deb2d054b9bcd18d24b",
+"base": "claude/app-trial-no-socket",
+"created": "2026-12-23T15:44:26Z",
+"updated": "2026-12-23T15:45:31Z",
+"draft": true
+},
+{
+"n": 753,
+"title": "native: the first version across a network change (theory, a pre-registered trial)",
+"head": "claude/native-first-version",
+"sha": "377388818511600b7c0d055863783e797cf4684f",
+"base": "claude/release-v0",
+"created": "2026-12-23T15:30:06Z",
+"updated": "2026-12-23T16:08:38Z",
+"draft": true
+},
+{
+"n": 752,
+"title": "app-shell-probe: the loopback and title-bar fix (#717) onto the gathered release",
+"head": "claude/release-probe-loopback",
+"sha": "e51f8915c96a29d295bdfb3511691bebfc8991a4",
+"base": "claude/release-gather-2",
+"created": "2026-12-23T15:18:13Z",
+"updated": "2026-12-23T16:22:46Z",
+"draft": true
+},
+{
+"n": 751,
+"title": "The page messages trim (PR 684) onto the 12-23 gather",
+"head": "claude/release-page-messages-trim",
+"sha": "e7fc1e53941d1ed350d0e644c06959ddb96afd69",
+"base": "claude/release-gather-2",
+"created": "2026-12-23T15:16:34Z",
+"updated": "2026-12-23T15:45:37Z",
+"draft": true
+},
+{
+"n": 750,
+"title": "Wire asks trimmed (#687) onto the 12-23 gather, the goodbye kept",
+"head": "claude/release-wire-asks-trim",
+"sha": "c359e342769ef236f40a72f5ff1b2a4415c6870c",
+"base": "claude/release-gather-2",
+"created": "2026-12-23T15:12:21Z",
+"updated": "2026-12-23T15:50:56Z",
+"draft": true
+},
+{
+"n": 747,
+"title": "One connection for both series: the trial (lab stand-in), refuted against the pause with its streams stopped",
+"head": "claude/one-connection-trial",
+"sha": "b3c5bd4cdabd86c2f8ede8b605e25062cbb0b387",
+"base": "claude/exact-pauses-fill",
+"created": "2026-12-23T14:54:31Z",
+"updated": "2026-12-23T17:20:10Z",
+"draft": true
+},
+{
+"n": 745,
+"title": "Switch client: read phone.py's rows by the first-ask rule",
+"head": "claude/phone-rows-reader",
+"sha": "dbc208b45edc026e031c9399daa57aaf5c917a13",
+"base": "claude/switch-wait-first-ask",
+"created": "2026-12-23T13:56:09Z",
+"updated": "2026-12-23T15:07:41Z",
+"draft": true
+},
+{
+"n": 744,
+"title": "late-quic-start \u00a713: why BBR's window stays small with the ProbeRtt clock at start",
+"head": "claude/wt-start-window-read",
+"sha": "257a0f240caefaeeb43cdf64ee559d2ccf9492a3",
+"base": "claude/wt-start-probe-rtt",
+"created": "2026-12-23T13:42:29Z",
+"updated": "2026-12-23T17:14:52Z",
+"draft": true
+},
+{
+"n": 742,
+"title": "Safari's hold read in WebKit's source and Safari's stacks: an unanswered flush, the GPU process killed at 15 s",
+"head": "claude/safari-hold-source",
+"sha": "d81d4be82f93b851e01257961b92049e88c440a3",
+"base": "claude/safari-paint-hold",
+"created": "2026-12-23T13:29:15Z",
+"updated": "2026-12-23T14:03:07Z",
+"draft": true
+},
+{
+"n": 739,
+"title": "late-quic-start: BBR's ProbeRtt clock at the connection's start, lab only, against today's bbr",
+"head": "claude/wt-start-probe-rtt",
+"sha": "d755e26f3f2d0ceb069a36f63af4b1b5579ca063",
+"base": "claude/wt-start-mode",
+"created": "2026-12-23T12:59:18Z",
+"updated": "2026-12-23T13:30:19Z",
+"draft": true
+},
+{
+"n": 736,
+"title": "Start loss: a first dial lost before its open is re-dialled",
+"head": "claude/start-loss-redial",
+"sha": "3fbc435f5dea0eeb7da43ad5b2c76f72bc74a4fb",
+"base": "claude/release-v0",
+"created": "2026-12-23T10:11:26Z",
+"updated": "2026-12-23T10:11:26Z",
+"draft": true
+},
+{
+"n": 735,
+"title": "Viewer without a socket between page and app: scheme, messages, shared memory, the WebView's HTTP/3",
+"head": "claude/app-trial-no-socket",
+"sha": "63d2333c882059522e7ead0a3fce6481aa0ff9ab",
+"base": "claude/viewer-in-app-shell",
+"created": "2026-12-23T10:00:36Z",
+"updated": "2026-12-23T11:40:31Z",
+"draft": true
+},
+{
+"n": 733,
+"title": "First visit, the port's lookup: a dns-prefetch to 4433 ties UDP 443 on the dial (measured on the viewer)",
+"head": "claude/first-visit-port-hint",
+"sha": "21c5b8f20b3e3c997538fb00b71e1f8cf3a549d2",
+"base": "claude/first-visit-h3-viewer",
+"created": "2026-12-23T09:52:28Z",
+"updated": "2026-12-23T09:52:28Z",
+"draft": true
+},
+{
+"n": 732,
+"title": "lab: the server's own WebSocket controller on a cubic host, measured (tcp-controllers \u00a712)",
+"head": "claude/ws-controller-run",
+"sha": "bd137bdb555e62e7883b1d954e17424388e29689",
+"base": "claude/tcp-controllers",
+"created": "2026-12-23T09:26:20Z",
+"updated": "2026-12-23T09:26:26Z",
+"draft": true
+},
+{
+"n": 731,
+"title": "Safari's view worker: the hand-off holds it; repaint after a restored context",
+"head": "claude/safari-paint-hold",
+"sha": "33a0ae081d0ac1e1ae036692c423e788ac989d4f",
+"base": "claude/safari-stepping-stall",
+"created": "2026-12-23T09:20:06Z",
+"updated": "2026-12-23T09:47:27Z",
+"draft": true
+},
+{
+"n": 730,
+"title": "fetch-fill phone cell: protocol, driver, emulator dry run",
+"head": "claude/fetch-fill-phone-tools",
+"sha": "6572aa4ccd727de4ae4ef7dbf61e0c4e1d26ae5a",
+"base": "claude/frames-over-http3-design",
+"created": "2026-12-23T09:08:46Z",
+"updated": "2026-12-23T13:16:49Z",
+"draft": true
+},
+{
+"n": 729,
+"title": "The dial crossing the restore over 1\u20135 s losses: measured, Chrome's own timer, nothing to fix",
+"head": "claude/redial-crossing-dial",
+"sha": "0b521036191ccacb9a6a314878056681826f79c9",
+"base": "claude/redial-after-drop-fix",
+"created": "2026-12-23T08:54:44Z",
+"updated": "2026-12-23T08:54:53Z",
+"draft": true
+},
+{
+"n": 726,
+"title": "Safari's viewer stepped on demand: the page's workers are held after the second paint",
+"head": "claude/safari-stepping-stall",
+"sha": "8914c043f1fd86eff9968ff2b36bdd3f8c21bff3",
+"base": "claude/viewer-across-drops",
+"created": "2026-12-23T08:27:48Z",
+"updated": "2026-12-23T08:46:08Z",
+"draft": true
+},
+{
+"n": 725,
+"title": "Re-dial after a short drop: tries start redialMs apart (Chrome R+1.1 s after a 3 s loss, was 2.1 s)",
+"head": "claude/redial-after-drop-fix",
+"sha": "cae9bbf355b4fa9c3cfddd86c66038395d8acc95",
+"base": "claude/viewer-across-drops",
+"created": "2026-12-23T08:19:30Z",
+"updated": "2026-12-23T08:19:30Z",
+"draft": true
+},
+{
+"n": 724,
+"title": "server: the WebSocket's sockets on bbr (--ws-congestion), read back into the banner",
+"head": "claude/ws-controller",
+"sha": "7cbe995d0a6b7ed985d29aa724eb7510f2d4ffda",
+"base": "claude/release-v0",
+"created": "2026-12-23T08:15:56Z",
+"updated": "2026-12-23T09:25:43Z",
+"draft": true
+},
+{
+"n": 723,
+"title": "transport: each transport under each controller, measured (tcp-controllers)",
+"head": "claude/tcp-controllers",
+"sha": "b7055df5499d72cc85992fbdc50940a8fd98b31a",
+"base": "claude/fast-link-run",
+"created": "2026-12-23T08:00:18Z",
+"updated": "2026-12-23T08:37:26Z",
+"draft": true
+},
+{
+"n": 722,
+"title": "lab/host/egress-profile: policer-10 judges each datagram on arrival",
+"head": "claude/policer-profile-fix",
+"sha": "77b6ff28633163a1cc0334c2ca44a200bc486dd6",
+"base": "claude/h2-arm-build",
+"created": "2026-12-23T07:46:03Z",
+"updated": "2026-12-23T07:46:03Z",
+"draft": true
+},
+{
+"n": 721,
+"title": "The viewer after a short drop: Chrome and Safari, the re-dial measured",
+"head": "claude/viewer-across-drops",
+"sha": "e8a4fba8ecc90e16169ff7e5d956cecbb40fba56",
+"base": "claude/short-drops",
+"created": "2026-12-23T07:31:01Z",
+"updated": "2026-12-23T07:44:13Z",
+"draft": true
+},
+{
+"n": 719,
+"title": "h3-fetch.md: bundles behind the host's policer (POLICER-BUNDLES's section and corrections in place)",
+"head": "claude/policer-bundles-doc",
+"sha": "f4bdfa07b463da26cb6349dfcc01fed535b4f27c",
+"base": "claude/policer-cause-doc",
+"created": "2026-12-23T06:46:38Z",
+"updated": "2026-12-23T07:23:42Z",
+"draft": true
+},
+{
+"n": 718,
+"title": "POLICER-BUNDLES: the host's policer drops bundles; no loss to HTTP/2 behind a wire policer (CI cell, rows)",
+"head": "claude/policer-bundles",
+"sha": "8c9d4c16a7d711f338f1982e7779203a7b12a690",
+"base": "claude/policer-cause",
+"created": "2026-12-23T06:44:33Z",
+"updated": "2026-12-23T07:23:41Z",
+"draft": true
+},
+{
+"n": 717,
+"title": "app-shell-probe: the echo on 127.0.0.1, buttons clear of the title bar, a WebSocket check before the timed links",
+"head": "claude/probe-loopback-fix",
+"sha": "9f616db927e3e7e4ae18acfe55dfe39a1d05b259",
+"base": "claude/app-shell-probe",
+"created": "2026-12-23T06:24:00Z",
+"updated": "2026-12-23T06:24:16Z",
+"draft": true
+},
+{
+"n": 716,
+"title": "Viewer in an app shell: the shipped page in WKWebView and an Android WebView over the loopback relay (lab, do not merge as is)",
+"head": "claude/viewer-in-app-shell",
+"sha": "1572ef1c613b2e264f88a37448fd2126310c9879",
+"base": "claude/release-v0",
+"created": "2026-12-23T06:20:46Z",
+"updated": "2026-12-23T07:16:27Z",
+"draft": true
+},
+{
+"n": 715,
+"title": "Short drops: what each browser does with one, measured on macOS runners",
+"head": "claude/short-drops",
+"sha": "54c5951066abf4dcbe1a0709ddf36476c14d4f26",
+"base": "claude/apple-network-change",
+"created": "2026-12-23T06:16:20Z",
+"updated": "2026-12-23T06:37:54Z",
+"draft": true
+},
+{
+"n": 710,
+"title": "docs/native/design.md: a loopback relay listens on the address the page dials",
+"head": "claude/probe-loopback-design",
+"sha": "5d8a2d61bdb76825f298bbdb77547eaa974e1d95",
+"base": "claude/app-options",
+"created": "2026-12-23T05:05:12Z",
+"updated": "2026-12-23T05:05:12Z",
+"draft": true
+},
+{
+"n": 707,
+"title": "App: the viewer in a phone app, its ways from zero",
+"head": "claude/app-options",
+"sha": "3c34c742612fbc6c2c4e9e84d729103bcec201f8",
+"base": "claude/app-frameworks",
+"created": "2026-12-23T04:53:20Z",
+"updated": "2026-12-24T03:44:12Z",
+"draft": true
+},
+{
+"n": 705,
+"title": "Server: --fill-one-buffer lab lever and the fill stage's F1 arm",
+"head": "claude/fill-one-buffer",
+"sha": "cbf03fb32d9d41bd4c29e87e820be8b1e9b6da36",
+"base": "claude/disk-fills-first",
+"created": "2026-12-23T04:40:06Z",
+"updated": "2026-12-23T05:56:56Z",
+"draft": true
+},
+{
+"n": 704,
+"title": "First visit round trips on the product viewer (HTTP/3 with the record, TUN plane)",
+"head": "claude/first-visit-h3-viewer",
+"sha": "d0f8aa8bb307e7fc5726ba8eb465ad2d148c9331",
+"base": "claude/first-visit-h3-fair",
+"created": "2026-12-23T02:54:20Z",
+"updated": "2026-12-23T02:54:20Z",
+"draft": true
+},
+{
+"n": 703,
+"title": "late-quic-start: the late QUIC start is bbr's ProbeRtt at the first acknowledgement (WT-START-MODE)",
+"head": "claude/wt-start-mode",
+"sha": "7b13f68b21dfd29a43f6579ffef83daa7705d032",
+"base": "claude/fast-link-run",
+"created": "2026-12-23T02:34:12Z",
+"updated": "2026-12-23T02:34:19Z",
+"draft": true
+},
+{
+"n": 702,
+"title": "On demand past the decoder's rate: three options measured on the viewer",
+"head": "claude/on-demand-from-kept",
+"sha": "938c4f8073f143764d3025449585852f18562d0e",
+"base": "claude/release-v0",
+"created": "2026-12-23T02:33:21Z",
+"updated": "2026-12-23T07:40:35Z",
+"draft": true
+},
+{
+"n": 701,
+"title": "Frames over HTTP/3: the options, and an emulator cell on the product's server",
+"head": "claude/frames-over-http3-design",
+"sha": "8c7d66454f47753f6b98e52a09ba1814a71f3c4a",
+"base": "claude/release-v0",
+"created": "2026-12-23T02:32:43Z",
+"updated": "2026-12-23T06:31:05Z",
+"draft": true
+},
+{
+"n": 700,
+"title": "First visit round trips: the HTTP/3 page re-run where TCP pays its own slow start",
+"head": "claude/first-visit-h3-fair",
+"sha": "c061fe6f86d50acac3378566e2f4848fc6f84844",
+"base": "claude/first-visit-round-trips",
+"created": "2026-12-23T02:21:07Z",
+"updated": "2026-12-23T02:21:07Z",
+"draft": true
+},
+{
+"n": 699,
+"title": "Flaky checks: two server tests read through raw QUIC, the telemetry check waits for the viewer",
+"head": "claude/flaky-checks-fix",
+"sha": "47e0cb773d7bd5012cadbbd4486aa4fb5b8ecdc3",
+"base": "claude/release-gather-fixes",
+"created": "2026-12-23T02:02:56Z",
+"updated": "2026-12-23T02:03:15Z",
+"draft": true
+},
+{
+"n": 697,
+"title": "transport: the transport chosen by the link (theory, no run)",
+"head": "claude/transport-by-link",
+"sha": "14e85902311c202dc133c2e125305445f63c4381",
+"base": "claude/fast-link-run",
+"created": "2026-12-23T01:42:59Z",
+"updated": "2026-12-23T04:28:13Z",
+"draft": true
+},
+{
+"n": 695,
+"title": "exact-frame-behind-the-fill: the review's wording corrections",
+"head": "claude/exact-pauses-fill-review",
+"sha": "cd686c6be34b3ea008ad2a3c96fb667daacd54be",
+"base": "claude/exact-pauses-fill",
+"created": "2026-12-23T01:27:40Z",
+"updated": "2026-12-23T01:27:40Z",
+"draft": true
+},
+{
+"n": 694,
+"title": "EXACT-PAUSES-FILL: the view's fill paused while an exact frame is owed, \u00a75 run",
+"head": "claude/exact-pauses-fill",
+"sha": "c79063c68e3f6b8a4d06c808ea5b27018c4567f4",
+"base": "claude/release-v0",
+"created": "2026-12-23T01:20:55Z",
+"updated": "2026-12-23T01:20:55Z",
+"draft": true
+},
+{
+"n": 683,
+"title": "transport: the fast link's stage A run, four kernel-shaped cells on the runners",
+"head": "claude/fast-link-run",
+"sha": "2d42a6871a7a7915d9b6760a1280f08475684412",
+"base": "claude/fast-link-design",
+"created": "2026-12-22T23:19:47Z",
+"updated": "2026-12-23T01:27:06Z",
+"draft": true
+},
+{
+"n": 678,
+"title": "Disk at scale: what binds first, and what the hosts' runs add",
+"head": "claude/disk-fills-first",
+"sha": "afa040b2cc8a42e45d9478cedde77a0b6e40d2d9",
+"base": "claude/disk-readers",
+"created": "2026-12-22T22:31:07Z",
+"updated": "2026-12-23T07:26:06Z",
+"draft": true
+},
+{
+"n": 669,
+"title": "The HTJ2K decoder on a C ABI (not adopted as is: two cells slower beyond A/A)",
+"head": "claude/openjph-c-abi",
+"sha": "22618409e01afbc0fba42ee9922bb17bbd9467f5",
+"base": "claude/release-v0",
+"created": "2026-12-22T21:13:22Z",
+"updated": "2026-12-22T22:16:50Z",
+"draft": true
+},
+{
+"n": 667,
+"title": "transport: the server names what an ended fill did not write (fill_ended)",
+"head": "claude/fill-written-once",
+"sha": "a86e91d9b1670c2d7423de8a20e9d1c16f3ad759",
+"base": "claude/sent-bytes-fix",
+"created": "2026-12-22T20:54:09Z",
+"updated": "2026-12-22T21:54:56Z",
+"draft": true
+},
+{
+"n": 664,
+"title": "The stop on a jump: capped at the keep reach, and checked on the viewer",
+"head": "claude/stop-keep-reach",
+"sha": "f22af802db28cd3f2338f68e728ef9ca367be888",
+"base": "claude/jump-wait",
+"created": "2026-12-22T20:10:40Z",
+"updated": "2026-12-22T20:58:30Z",
+"draft": true
+},
+{
+"n": 662,
+"title": "View: a failed exact connect stops its downloader",
+"head": "claude/exact-connect-worker",
+"sha": "0fec116e6250a884ef9b317b2c0537871c284d94",
+"base": "claude/list-connect-worker",
+"created": "2026-12-22T20:05:18Z",
+"updated": "2026-12-22T20:05:27Z",
+"draft": true
+},
+{
+"n": 658,
+"title": "transport: bbr-delivered, quinn's BBR window from the delivered rate; measured on five forms",
+"head": "claude/sent-bytes-fix",
+"sha": "56e6a4ddd990fe897bd9ffd22ddb1dd152f9a413",
+"base": "claude/sent-bytes",
+"created": "2026-12-22T18:57:56Z",
+"updated": "2026-12-22T19:21:16Z",
+"draft": true
+},
+{
+"n": 657,
+"title": "Decoders: emscripten 6.0.11 pin with wasmBinary restored, and its interleaved run",
+"head": "claude/decoder-repin",
+"sha": "585c0c96b0a251566f58fab9ed7620b35547e754",
+"base": "claude/release-v0",
+"created": "2026-12-22T18:40:44Z",
+"updated": "2026-12-22T20:09:11Z",
+"draft": true
+},
+{
+"n": 654,
+"title": "The jump-wait scroll cost: WT1's 0.28 s traced to a frame sent twice (page \u00a77, net-log visits)",
+"head": "claude/jump-wait-scroll-cost",
+"sha": "c795c22483dae0a41da688269f006f7367f10c9e",
+"base": "claude/jump-wait",
+"created": "2026-12-22T18:06:59Z",
+"updated": "2026-12-22T18:28:12Z",
+"draft": true
+},
+{
+"n": 648,
+"title": "The readers of asked frames: theory, protocol and arms behind lab levers",
+"head": "claude/disk-readers",
+"sha": "ac7319f44727db60d9031ab2a4e874cb94b5339c",
+"base": "claude/release-v0",
+"created": "2026-12-22T17:40:45Z",
+"updated": "2026-12-22T21:57:48Z",
+"draft": true
+},
+{
+"n": 646,
+"title": "Decoders with nothing owed: idleDecoderMs and decodersAtStart (lab settings, off), measured",
+"head": "claude/idle-decoders",
+"sha": "ff0a8361fa3f2fa115bff57acacf8ad857b5a712",
+"base": "claude/release-v0",
+"created": "2026-12-22T17:37:21Z",
+"updated": "2026-12-22T18:47:22Z",
+"draft": true
+},
+{
+"n": 633,
+"title": "transport: the sent-bytes ratio, and whose the QUIC overflow at 150 ms is (measured)",
+"head": "claude/sent-bytes",
+"sha": "ff95d10b784be0edbfd5d28f1a4e8bcd40289eeb",
+"base": "claude/release-v0",
+"created": "2026-12-22T16:26:12Z",
+"updated": "2026-12-22T17:18:51Z",
+"draft": true
+},
+{
+"n": 632,
+"title": "A jump during a fill: the client stops the fill frames the want dropped",
+"head": "claude/jump-wait",
+"sha": "d5f18195a198b8004c1818f4468dad7b08e545a4",
+"base": "claude/htj2k-transports",
+"created": "2026-12-22T16:15:52Z",
+"updated": "2026-12-22T20:53:21Z",
+"draft": true
+},
+{
+"n": 630,
+"title": "Native parts without a bridge: where the boundary can sit (survey)",
+"head": "claude/native-parts-survey",
+"sha": "0e2e88df94bb465d41ce7e9159892b39c168565c",
+"base": "claude/release-gather-studies",
+"created": "2026-12-22T16:09:27Z",
+"updated": "2026-12-22T16:17:52Z",
+"draft": true
+},
+{
+"n": 628,
+"title": "HTTP/3 fetch across a Wi-Fi switch on the Android emulator",
+"head": "claude/http3-switch-emulated",
+"sha": "77730d9ae46f21611fd65b60941728443967ac0f",
+"base": "claude/emulator-data-off",
+"created": "2026-12-22T15:49:40Z",
+"updated": "2026-12-22T16:38:21Z",
+"draft": true
+},
+{
+"n": 627,
+"title": "Phone short sittings: the lab page over https, the viewer across a switch, the native cut",
+"head": "claude/phone-short-sitting",
+"sha": "524e57ed05534d57c1c5f82d4d1b84da93056928",
+"base": "claude/release-gather-studies",
+"created": "2026-12-22T15:06:03Z",
+"updated": "2026-12-22T15:06:22Z",
+"draft": true
+},
+{
+"n": 626,
+"title": "Emulator: switch cell with mobile data's always-on off; switch event order questions 1 and 2",
+"head": "claude/emulator-data-off",
+"sha": "f16f7a738eaa618532b6f2b913232a0ae3733cd0",
+"base": "claude/emulator-pilot",
+"created": "2026-12-22T14:48:27Z",
+"updated": "2026-12-22T15:08:09Z",
+"draft": true
+},
+{
+"n": 624,
+"title": "Lab tools and studies of 12-22, gathered over the product's gather",
+"head": "claude/release-gather-studies",
+"sha": "55da266aa7e94139cd4fe5a9750876ea0942198b",
+"base": "claude/release-gather-product",
+"created": "2026-12-22T14:04:40Z",
+"updated": "2026-12-22T14:16:24Z",
+"draft": true
+},
+{
+"n": 618,
+"title": "app-shell-probe on an Android emulator: functional checks, behaviour only",
+"head": "claude/local-link-emulator",
+"sha": "4818f8abb5a90f881bb813d65338e0c9dc0e1076",
+"base": "claude/app-shell-probe",
+"created": "2026-12-22T02:10:45Z",
+"updated": "2026-12-22T05:54:22Z",
+"draft": true
+},
+{
+"n": 617,
+"title": "Emulator network-switch pilot: fails at Wi-Fi's return",
+"head": "claude/emulator-pilot",
+"sha": "183f9c83257c9d00778ff3d2f23c500a1d852942",
+"base": "claude/lab-tools",
+"created": "2026-12-22T01:51:00Z",
+"updated": "2026-12-22T03:02:55Z",
+"draft": true
+},
+{
+"n": 615,
+"title": "switch-client: the phone harness for native reconnect against migration",
+"head": "claude/native-switch-harness",
+"sha": "8cf66ed85d6c53ffd91d35c56cab53d67f188ed1",
+"base": "claude/lab-tools",
+"created": "2026-12-22T01:34:56Z",
+"updated": "2026-12-22T14:48:55Z",
+"draft": true
+},
+{
+"n": 614,
+"title": "Phone driver: switches timed from the page's ready, a seeded offset per round, mobile_data_always_on fixed",
+"head": "claude/switch-driver-from-ready",
+"sha": "5b917b0dc761c3f5335a4accfdace8c88455bf39",
+"base": "claude/lab-tools",
+"created": "2026-12-22T01:21:51Z",
+"updated": "2026-12-22T02:14:13Z",
+"draft": true
+},
+{
+"n": 609,
+"title": "The port-only change on a real [::] socket: IPv4-mapped and IPv6 clients",
+"head": "claude/port-change-ipv6",
+"sha": "517c43bc960083646a8c57ed5f224122f0ce8b77",
+"base": "claude/server-port-change-window-review",
+"created": "2026-12-22T00:44:07Z",
+"updated": "2026-12-22T00:44:07Z",
+"draft": true
+},
+{
+"n": 606,
+"title": "Phone cell: HTJ2K decode by size and C9's shared against transferred frames, pre-registered; cells E and M in viewer_cells.py",
+"head": "claude/phone-decode-memory",
+"sha": "23048eb7bab5cab19d249002bc927ae34d6b8ee9",
+"base": "claude/phone-viewer-driver",
+"created": "2026-12-22T00:32:48Z",
+"updated": "2026-12-22T03:05:25Z",
+"draft": true
+},
+{
+"n": 605,
+"title": "DEFECT-HUNT: eleven defects, each held by a failing test",
+"head": "claude/defect-hunt",
+"sha": "928f7183e3b446292d3ebb2b7d4d14699da4d4e5",
+"base": "claude/release-v0",
+"created": "2026-12-22T00:29:36Z",
+"updated": "2026-12-22T00:29:39Z",
+"draft": true
+},
+{
+"n": 603,
+"title": "transport: pre-register the exact frames under loss at mobile round trips (protocol only)",
+"head": "claude/htj2k-transports",
+"sha": "3f1c108eb89da87c414650ba51ac8008e1af307b",
+"base": "claude/release-v0",
+"created": "2026-12-22T00:18:58Z",
+"updated": "2026-12-22T06:27:23Z",
+"draft": true
+},
+{
+"n": 602,
+"title": "Network-change options: act only on a new network; follow=failure's read off the re-dial's path",
+"head": "claude/switch-arms-fixes",
+"sha": "90e692e505c7d24a599f02b0291608fc680f2722",
+"base": "claude/lab-tools",
+"created": "2026-12-22T00:16:24Z",
+"updated": "2026-12-22T00:16:32Z",
+"draft": true
+},
+{
+"n": 590,
+"title": "Phone driver for the split page: switches.py, the page's pace=, a dry run",
+"head": "claude/phone-split-driver",
+"sha": "c31d7bc7efe8290caff987d3c4d0846fccfa9a1e",
+"base": "claude/network-change-split-tools",
+"created": "2026-12-21T17:57:09Z",
+"updated": "2026-12-21T22:48:49Z",
+"draft": true
+},
+{
+"n": 586,
+"title": "The phone's cells with S: the fetch arm, S's phone mode, the outcome reader",
+"head": "claude/h3-phone-cell",
+"sha": "8e88798cfa161a809c0ff905b3f39cf5748c3152",
+"base": "claude/migration-official",
+"created": "2026-12-21T16:08:27Z",
+"updated": "2026-12-21T18:07:32Z",
+"draft": true
+},
+{
+"n": 581,
+"title": "docs/native: the app shell's two unknowns, read in Chromium and WebKit source, with the probe's checks",
+"head": "claude/app-shell-probe-theory",
+"sha": "fc261c2eb0689c0588b0ecbed28e589bf8e5edf8",
+"base": "claude/app-shell-options",
+"created": "2026-12-21T14:14:16Z",
+"updated": "2026-12-21T16:35:46Z",
+"draft": true
+},
+{
+"n": 579,
+"title": "migration-mechanics.md: what a migrated connection keeps, by mechanism and stack",
+"head": "claude/migration-mechanics",
+"sha": "bfb3a29e24f9662508ae0d13d3fc19632c57015e",
+"base": "claude/migration-official",
+"created": "2026-12-21T14:09:24Z",
+"updated": "2026-12-21T15:57:05Z",
+"draft": true
+},
+{
+"n": 577,
+"title": "Connection migration by platform at today's versions (documents only)",
+"head": "claude/migration-by-platform",
+"sha": "3210857e99db56d64709bf5ad4816fa481740ba1",
+"base": "claude/migration-official",
+"created": "2026-12-20T20:20:15Z",
+"updated": "2026-12-21T13:57:03Z",
+"draft": true
+},
+{
+"n": 576,
+"title": "network-change.md: what a network change costs, a reconnect against a migration (theory)",
+"head": "claude/network-change-theory",
+"sha": "059adb62b065d0302a088650820531483ab34dbe",
+"base": "claude/migration-official",
+"created": "2026-12-20T19:18:18Z",
+"updated": "2026-12-21T22:41:34Z",
+"draft": true
+},
+{
+"n": 570,
+"title": "Telemetry ADR \u00a79: keeping every report, a design (nothing built)",
+"head": "claude/report-storage-design",
+"sha": "c603c0c6f5049ce6241f6be8506437d235b76b86",
+"base": "claude/release-v0",
+"created": "2026-12-18T14:49:53Z",
+"updated": "2026-12-18T15:25:28Z",
+"draft": true
+},
+{
+"n": 526,
+"title": "US-ELEMENT-BENCH: the element candidates against the worker decoders, headless",
+"head": "claude/us-element-bench",
+"sha": "addca8ad66bc103e1465f05ab88af973b0e1e6d8",
+"base": "claude/release-v0",
+"created": "2026-12-12T18:24:52Z",
+"updated": "2026-12-12T20:05:49Z",
+"draft": true
+},
+{
+"n": 524,
+"title": "docs/design/exact-behind-fill.md: why a press during the fill waits, and the options",
+"head": "claude/exact-behind-fill",
+"sha": "050087d5bdd849e1a18d3198d85628f207b82df5",
+"base": "main",
+"created": "2026-12-12T14:52:47Z",
+"updated": "2026-12-12T19:11:19Z",
+"draft": true
+},
+{
+"n": 522,
+"title": "TCP-IDLE-ADOPT: the TCP restart after idle in the deploy, measured; not adopted by its rule",
+"head": "claude/tcp-idle-adopt",
+"sha": "0e4f118687b626488871ed1b54fc46e884c701e5",
+"base": "claude/release-v0",
+"created": "2026-12-12T06:04:03Z",
+"updated": "2026-12-12T07:36:01Z",
+"draft": true
+},
+{
+"n": 519,
+"title": "LINK-CEILING: the floor of each timed metric per link, beside the measured medians",
+"head": "claude/link-ceiling",
+"sha": "708615b982ce5a37a054bdd7c9192ac6a53af5c7",
+"base": "claude/release-v0",
+"created": "2026-12-11T12:54:57Z",
+"updated": "2026-12-11T17:19:56Z",
+"draft": true
+},
+{
+"n": 513,
+"title": "docs/design/api-v0: four candidates from the owner's reading (E-H)",
+"head": "claude/api-v0-candidates",
+"sha": "3cd50677e942458abc40b2cdbdc9f290819ca5c1",
+"base": "claude/release-v0",
+"created": "2026-12-09T12:08:49Z",
+"updated": "2026-12-09T14:19:24Z",
+"draft": true
+},
+{
+"n": 508,
+"title": "Paint: the quad on whole pixels in place of the scissor",
+"head": "claude/snapped-quad",
+"sha": "7dbd2230226b056141eceff3967ac7308c97b86c",
+"base": "claude/paint-edge-row",
+"created": "2026-12-07T13:43:46Z",
+"updated": "2026-12-07T13:44:15Z",
+"draft": true
+},
+{
+"n": 507,
+"title": "Connection migration: what the vendors and standards say",
+"head": "claude/migration-official",
+"sha": "265ba3a7b05ab308448a12075be12af9f4340f7d",
+"base": "main",
+"created": "2026-12-06T21:51:00Z",
+"updated": "2026-12-07T06:08:48Z",
+"draft": true
+},
+{
+"n": 506,
+"title": "Paint: a picture edge on a pixel centre, decided by the scissor",
+"head": "claude/paint-edge-row",
+"sha": "9dc330535fed411b1f86325265675e386af4f604",
+"base": "claude/eval-release",
+"created": "2026-12-06T19:50:09Z",
+"updated": "2026-12-06T20:16:50Z",
+"draft": true
+},
+{
+"n": 505,
+"title": "WebTransport status, layer by layer: sources verified; \u00a73 corrected to draft -17",
+"head": "claude/wt-status",
+"sha": "a5c576f9e4106e037d02f303208ab549e834ad12",
+"base": "claude/eval-release",
+"created": "2026-12-06T18:43:04Z",
+"updated": "2026-12-06T19:15:09Z",
+"draft": true
+},
+{
+"n": 503,
+"title": "M-R2 measured: rsync's -z leaves the file list uncompressed",
+"head": "claude/pacs-sync-mr2",
+"sha": "69573793bf835f1f829536a6902dc5166173f47a",
+"base": "main",
+"created": "2026-12-06T14:58:06Z",
+"updated": "2026-12-06T16:32:23Z",
+"draft": true
+},
+{
+"n": 502,
+"title": "Code under a build key: a page reopened after a deploy runs that deploy's code",
+"head": "claude/code-fresh",
+"sha": "e18f7b12baba6eaad881c15ef35ea956ab16a80e",
+"base": "claude/release-2026-12-07",
+"created": "2026-12-06T04:53:37Z",
+"updated": "2026-12-06T05:42:27Z",
+"draft": true
+},
+{
+"n": 501,
+"title": "The admission bound: sessions in all and per address, refused before the handshake",
+"head": "claude/endpoint-admission",
+"sha": "6e888d1bef23cecb42b758975d66e0cd7b95635e",
+"base": "claude/release-2026-12-07",
+"created": "2026-12-06T04:28:55Z",
+"updated": "2026-12-06T04:28:55Z",
+"draft": true
+},
+{
+"n": 500,
+"title": "deploy: certificate renewal by a hook, one restart and a reload; the timer for the dev certificate alone",
+"head": "claude/cert-renewal",
+"sha": "a985c55f9efec0931807b3225f565738b15da024",
+"base": "claude/release-2026-12-07",
+"created": "2026-12-06T03:57:22Z",
+"updated": "2026-12-06T05:26:41Z",
+"draft": true
+},
+{
+"n": 499,
+"title": "Both wires admit a page's Origin only from the dialled host or a list",
+"head": "claude/endpoint-origin",
+"sha": "f865dfd5f7ac73c60162c03fde11689ffcb5134d",
+"base": "claude/release-2026-12-07",
+"created": "2026-12-06T03:38:26Z",
+"updated": "2026-12-06T04:28:13Z",
+"draft": true
+},
+{
+"n": 498,
+"title": "deploy: no plain-HTTP page beside 443, and HSTS on 443",
+"head": "claude/deploy-plain-http",
+"sha": "982ee4ebc43bc93243c99fcfab526d02639e4357",
+"base": "claude/release-2026-12-07",
+"created": "2026-12-06T02:43:51Z",
+"updated": "2026-12-06T02:43:51Z",
+"draft": true
+},
+{
+"n": 497,
+"title": "docs/design/modes.md: one mode, stated and pre-registered (MODES-ONE)",
+"head": "claude/modes-one",
+"sha": "6de386331d8640ea8aa637aefe6122b00ef9735b",
+"base": "main",
+"created": "2026-12-06T01:23:40Z",
+"updated": "2026-12-06T10:04:09Z",
+"draft": true
+},
+{
+"n": 496,
+"title": "Native path off by default: wt-pacs/1 behind --raw-quic, client/native out of default-members",
+"head": "claude/native-off",
+"sha": "3919e7d04844a0b9c159725ec52a98432278e2b0",
+"base": "claude/release-2026-12-04",
+"created": "2026-12-05T23:08:57Z",
+"updated": "2026-12-05T23:09:18Z",
+"draft": true
+},
+{
+"n": 495,
+"title": "A frame checked false is withheld, never painted",
+"head": "claude/exact-failed-blocked",
+"sha": "6f5be29f444df3debe85998dabdfac5db637c0ef",
+"base": "claude/release-2026-12-04",
+"created": "2026-12-05T21:28:56Z",
+"updated": "2026-12-05T21:50:22Z",
+"draft": true
+},
+{
+"n": 490,
+"title": "Hardware decode on one screen; the phone's probe; corrections in place",
+"head": "claude/hardware-table",
+"sha": "bc30ac817f42638180372684e0ccae3d7b1a4cf2",
+"base": "main",
+"created": "2026-12-04T04:33:32Z",
+"updated": "2026-12-08T14:49:25Z",
+"draft": true
+},
+{
+"n": 489,
+"title": "lab/devices: cell 1 from static HTTPS, for the middle-band phone",
+"head": "claude/middle-phone-bench",
+"sha": "c73669770373fe1b8da0f3548af1329e0bd24d06",
+"base": "claude/phone-run-2",
+"created": "2026-12-04T02:05:38Z",
+"updated": "2026-12-06T16:14:31Z",
+"draft": true
+},
+{
+"n": 484,
+"title": "LOSSLESS-STAYS: a slice asked lossless stays lossless",
+"head": "claude/lossless-stays",
+"sha": "78dd35abe86e56e9c6e10d9d5dd1363b8a96e0c9",
+"base": "claude/eval-release",
+"created": "2026-12-03T21:12:28Z",
+"updated": "2026-12-03T23:56:53Z",
+"draft": true
+},
+{
+"n": 483,
+"title": "The visit report: sent by the user's choice, kept by nginx, downloadable (VISIT-REPORT; draft, not to merge)",
+"head": "claude/visit-report",
+"sha": "d67b257dcd9f421ca4c8ad93f4233100116e066c",
+"base": "claude/eval-release",
+"created": "2026-12-03T16:58:57Z",
+"updated": "2026-12-03T23:56:52Z",
+"draft": true
+},
+{
+"n": 482,
+"title": "docs/reviews/pr-450.md: PR 450 read at c5b811b9b for the merge into main",
+"head": "claude/pr450-review",
+"sha": "44676bcd452489eca6a640611aa495f055928c67",
+"base": "main",
+"created": "2026-12-03T16:42:19Z",
+"updated": "2026-12-05T19:28:32Z",
+"draft": true
+},
+{
+"n": 481,
+"title": "The window live: ?strip=1, a cell a frame (WINDOW-STRIP; not to merge without the owner's word)",
+"head": "claude/window-strip",
+"sha": "2a2e071cf8ebdc4ca284d8cea7dd406f9b375a08",
+"base": "claude/eval-release",
+"created": "2026-12-03T16:33:18Z",
+"updated": "2026-12-03T23:56:51Z",
+"draft": true
+},
+{
+"n": 480,
+"title": "lab/devices: cell M17, lossy HTJ2K against lossless on the phone",
+"head": "claude/phone-build-m17",
+"sha": "1fb7418bdaefba7fbcb3903736e7f5c1feb09754",
+"base": "main",
+"created": "2026-12-03T11:13:54Z",
+"updated": "2026-12-05T19:29:11Z",
+"draft": true
+},
+{
+"n": 473,
+"title": "Asks first, the one media shape: every frame on its own stream, asks ranked above the fill; --stream-mode removed",
+"head": "claude/release-asks-first",
+"sha": "83d56fb8cab52565ac27b0c9422c1253c563814a",
+"base": "claude/eval-release",
+"created": "2026-12-02T20:07:08Z",
+"updated": "2026-12-03T00:26:42Z",
+"draft": true
+},
+{
+"n": 438,
+"title": "client/view: a refused frame is withheld, the view cleared in its place",
+"head": "claude/failed-frame-withheld",
+"sha": "56338a602386d172686ab8b6714248d66de3ab9c",
+"base": "claude/unified",
+"created": "2026-11-23T09:23:33Z",
+"updated": "2026-12-01T16:25:29Z",
+"draft": true
+},
+{
+"n": 436,
+"title": "BEACON-LOSS: the round's last batch under Chrome's 64 KiB keepalive quota",
+"head": "claude/beacon-loss",
+"sha": "783674e01c45333f0da0e3758dd25dc045a53dcf",
+"base": "claude/phone-run",
+"created": "2026-11-23T04:37:26Z",
+"updated": "2026-11-23T05:58:08Z",
+"draft": true
+},
+{
+"n": 424,
+"title": "lab/Cargo.toml: the five lab crates no product feature names in a workspace of their own",
+"head": "claude/lab-workspace",
+"sha": "a791353f1b5d84ed4396be474aed48d5a70be33e",
+"base": "claude/unified",
+"created": "2026-11-21T12:14:12Z",
+"updated": "2026-11-22T15:43:41Z",
+"draft": true
+},
+{
+"n": 420,
+"title": "docs/av1: what the optimal-quality view may claim with no reader study (VL-CRITERION, theory)",
+"head": "claude/vl-criterion",
+"sha": "4accfdb3c88c2eb27957aa6ffba2a6c1d9c5cfaa",
+"base": "claude/unified",
+"created": "2026-11-21T01:54:39Z",
+"updated": "2026-11-22T12:56:01Z",
+"draft": true
+},
+{
+"n": 414,
+"title": "docs/decode/mobile: a device model, and the 2026-11-21 phone round's prediction (pre-registered)",
+"head": "claude/device-theory",
+"sha": "055f152b09b33ab877403f193fe4dc20d326114d",
+"base": "claude/docs-client",
+"created": "2026-11-20T01:53:01Z",
+"updated": "2026-11-20T04:19:29Z",
+"draft": true
+},
+{
+"n": 412,
+"title": "Remove handoff/: the metadata hand-off of PR 113, folded into docs/ingest/",
+"head": "claude/remove-handoff",
+"sha": "daa214c324633e06147338dab40941a5e3cd50bb",
+"base": "claude/unified",
+"created": "2026-11-19T14:19:08Z",
+"updated": "2026-11-21T10:16:30Z",
+"draft": true
+},
+{
+"n": 411,
+"title": "Remove the frame clock's arms, page, driver and README (git revert 24b80bcd)",
+"head": "claude/remove-frame-clock",
+"sha": "f0c01b526d9667113b02504cbedd1a775c7702f5",
+"base": "claude/unified",
+"created": "2026-11-19T14:10:53Z",
+"updated": "2026-11-21T10:16:28Z",
+"draft": true
+},
+{
+"n": 409,
+"title": "do not merge: phone run 2026-11-21",
+"head": "claude/phone-run",
+"sha": "8d77ba2b49bc843599c4bdf5dc7087554672f72c",
+"base": "claude/unified",
+"created": "2026-11-19T13:17:23Z",
+"updated": "2026-11-23T09:13:23Z",
+"draft": true
+},
+{
+"n": 408,
+"title": "htj2k-tiles stage 3: A1's arm D+T1 and its mutant",
+"head": "claude/htj2k-a1",
+"sha": "4189ef47ad22c6e65ab3ada5a3da1b45b56e63cb",
+"base": "claude/unified",
+"created": "2026-11-19T11:43:48Z",
+"updated": "2026-11-21T08:19:08Z",
+"draft": true
+},
+{
+"n": 406,
+"title": "lab/delivery: the delivery comparison's protocol and its cloud rig",
+"head": "claude/delivery",
+"sha": "22987dc8640695076b9a7f5a96350c3dcbdd18c5",
+"base": "claude/unified",
+"created": "2026-11-19T10:24:39Z",
+"updated": "2026-11-26T09:29:19Z",
+"draft": true
+},
+{
+"n": 405,
+"title": "do not merge: decision pages",
+"head": "claude/reviews-2026-11-28",
+"sha": "aabe77bf8793d94854e15a3ee40a4210ad88e427",
+"base": "claude/unified",
+"created": "2026-11-19T09:18:26Z",
+"updated": "2026-11-27T12:15:38Z",
+"draft": true
+},
+{
+"n": 404,
+"title": "do not merge: review \u2014 docs/agents/: the rules every agent follows, one home",
+"head": "claude/agents-docs",
+"sha": "9e551129e773621da2b455e59c3ad7a3070c472b",
+"base": "claude/unified",
+"created": "2026-11-18T08:19:52Z",
+"updated": "2026-11-18T13:18:45Z",
+"draft": true
+},
+{
+"n": 403,
+"title": "lab/transport-arms: the transport comparison's build \u2014 a GET path (HTTP/3, HTTP/2), a fetch carrier, the driver (stacks.md \u00a75.6)",
+"head": "claude/transport-arms",
+"sha": "4b2abcb6d351396f95d5b8f625665b77ec12cfe4",
+"base": "claude/docs-client",
+"created": "2026-11-18T08:18:40Z",
+"updated": "2026-11-19T10:25:42Z",
+"draft": true
+},
+{
+"n": 401,
+"title": "Stage A, client line: 62 merges into claude/merge-a-client (MERGE-A-CLIENT)",
+"head": "claude/merge-a-client",
+"sha": "4520a441c82cce4ab50b050c4cd3109bc688b2c2",
+"base": "claude/unified-client",
+"created": "2026-11-15T18:49:33Z",
+"updated": "2026-11-15T22:08:22Z",
+"draft": true
+},
+{
+"n": 400,
+"title": "lab/devices: the phone round's one-press runner (RUNNER-AUTO), tested headless",
+"head": "claude/phone-round",
+"sha": "033833f67c85564a878a9c2ad1fa361e705e7603",
+"base": "claude/hw-probe",
+"created": "2026-11-15T18:06:46Z",
+"updated": "2026-11-18T17:41:59Z",
+"draft": true
+},
+{
+"n": 399,
+"title": "MERGE-A-SERVER: the server line's frozen list merged into a staging branch (stage A2)",
+"head": "claude/merge-a-server",
+"sha": "1597e37c60f850ea2515fa09cf68fb1c296bfe71",
+"base": "claude/unified-server",
+"created": "2026-11-15T17:05:27Z",
+"updated": "2026-11-15T20:01:04Z",
+"draft": true
+},
+{
+"n": 398,
+"title": "MERGE-A-CODECS: the codecs line's frozen list merged into a staging branch (stage A1)",
+"head": "claude/merge-a-codecs",
+"sha": "fc8c427b7320e367754d90d59536be4260ac70ce",
+"base": "claude/unified-codecs",
+"created": "2026-11-15T16:17:41Z",
+"updated": "2026-11-15T19:04:11Z",
+"draft": true
+},
+{
+"n": 397,
+"title": "docs/decode/mobile: decode options on a phone's browser",
+"head": "claude/mobile-decode",
+"sha": "0dcb3baf9281b2bf898326d3212f11f9cc00ccf2",
+"base": "claude/docs-client",
+"created": "2026-11-15T13:57:01Z",
+"updated": "2026-11-26T23:18:47Z",
+"draft": true
+},
+{
+"n": 396,
+"title": "docs/native: paused 2026-11-15; a status screen and how to resume",
+"head": "claude/native-notes",
+"sha": "ce4b9d6c83da91c89fdd504ac61ac0452eeb5b0c",
+"base": "claude/docs-client",
+"created": "2026-11-15T13:19:09Z",
+"updated": "2026-11-15T13:19:09Z",
+"draft": true
+},
+{
+"n": 395,
+"title": "lab/report-arms: the reports' rig (REPORT-BUILD-HARNESS), off and stub arms only",
+"head": "claude/report-arms",
+"sha": "a3b58b612a3594351ea1c4edb28d2c3ed81aec60",
+"base": "claude/docs-client",
+"created": "2026-11-15T12:03:32Z",
+"updated": "2026-11-25T18:13:28Z",
+"draft": true
+},
+{
+"n": 394,
+"title": "lab/cache-arms: the cache arms' rig (ring, seam, rules above it, floor probe, eleven cells; none and a stub)",
+"head": "claude/cache-arms",
+"sha": "bef0b652953d91209198022427e3cac49697cd4c",
+"base": "claude/docs-client",
+"created": "2026-11-15T05:35:14Z",
+"updated": "2026-12-01T14:37:20Z",
+"draft": true
+},
+{
+"n": 393,
+"title": "lab/devices: D0's hardware-decode probe",
+"head": "claude/hw-probe",
+"sha": "af4b6aeb3547656293e87be5f2d04d9a3ac6d8f5",
+"base": "claude/docs-client",
+"created": "2026-11-15T01:17:03Z",
+"updated": "2026-11-15T01:21:56Z",
+"draft": true
+},
+{
+"n": 392,
+"title": "docs/decode: every route for a checked 10-bit hardware AV1 frame, ranked (HW10-ROUTES)",
+"head": "claude/hw10-routes",
+"sha": "6c6b9f157ba939e8dea78cd2a9a14726f4092b93",
+"base": "claude/docs-client",
+"created": "2026-11-14T23:27:04Z",
+"updated": "2026-11-15T13:48:51Z",
+"draft": true
+},
+{
+"n": 391,
+"title": "transport: design.md, an inventory of what is decided and what is open",
+"head": "claude/transport-design",
+"sha": "dd7548948ddee0e2b111c918857e0bc7c2c5ce2f",
+"base": "claude/docs-client",
+"created": "2026-11-14T22:22:44Z",
+"updated": "2026-11-19T10:25:30Z",
+"draft": true
+},
+{
+"n": 390,
+"title": "ingest/from-parser: the optimal-quality series behind --optimal-quality (experimental, off by default)",
+"head": "claude/oq-ingest",
+"sha": "8ea8aba6d8506bc9063d7331337efa65055971a8",
+"base": "claude/unified-client",
+"created": "2026-11-14T21:46:02Z",
+"updated": "2026-11-14T23:19:08Z",
+"draft": true
+},
+{
+"n": 389,
+"title": "An 8-bit depth cut for hardware decode: theory and a pre-registered protocol (DEPTH8-THEORY)",
+"head": "claude/depth8",
+"sha": "853ed8fc157b1a74799234100aa9b966ffd1e08c",
+"base": "claude/docs-client",
+"created": "2026-11-14T21:27:46Z",
+"updated": "2026-11-17T19:20:04Z",
+"draft": true
+},
+{
+"n": 388,
+"title": "report-plan: the client's reports, surveyed, screened and designed per survivor (REPORT-OPTIONS)",
+"head": "claude/report-plan",
+"sha": "f5e249584b498a368643746a4d0b7a06805c8353",
+"base": "claude/docs-client",
+"created": "2026-11-14T20:35:59Z",
+"updated": "2026-11-22T22:10:20Z",
+"draft": true
+},
+{
+"n": 387,
+"title": "Hardware decode re-read for the optimal-quality view (HW-DECODE-DEEP)",
+"head": "claude/hw-decode",
+"sha": "b631179a561bfbdbc9a1925eadd1a5dd14d1a607",
+"base": "claude/docs-client",
+"created": "2026-11-14T19:14:30Z",
+"updated": "2026-11-14T21:18:56Z",
+"draft": true
+},
+{
+"n": 386,
+"title": "The reader's link profiles, and where each delivery arm binds on them",
+"head": "claude/link-targets",
+"sha": "a3b35708a35f0ae6227b5d58ea05539f69f24e4c",
+"base": "claude/docs-client",
+"created": "2026-11-14T19:12:07Z",
+"updated": "2026-11-14T19:12:07Z",
+"draft": true
+},
+{
+"n": 385,
+"title": "The cache's plan: a sourced screen, a best effort per survivor, then a pre-registered run",
+"head": "claude/cache-plan",
+"sha": "70aba834a3ac638e134263be0302267711c5a9e3",
+"base": "claude/docs-client",
+"created": "2026-11-14T19:10:55Z",
+"updated": "2026-11-19T08:52:35Z",
+"draft": true
+},
+{
+"n": 384,
+"title": "docs/client: one home for the client's design, evidence and work state",
+"head": "claude/docs-client",
+"sha": "6120da78518639238877b847356b377c56f994b4",
+"base": "claude/unified-client",
+"created": "2026-11-14T17:35:36Z",
+"updated": "2026-11-19T08:52:46Z",
+"draft": true
+},
+{
+"n": 382,
+"title": "UNIFY-CLIENT: the client line's unified branch (demo tip + CLEAN-2 + NAMES-1), a proposal",
+"head": "claude/unified-client",
+"sha": "e5b20cba8d97905015033c869b6fc464f1a2b57e",
+"base": "claude/core",
+"created": "2026-11-12T15:04:38Z",
+"updated": "2026-11-12T20:26:49Z",
+"draft": true
+},
+{
+"n": 381,
+"title": "unified-pacs: line-pacs with the six commits its 10-30 assembly missed (proposal branch)",
+"head": "claude/unified-pacs",
+"sha": "7afeb9cac22fa5f0cd88583f6a9be86acbbc761a",
+"base": "claude/line-pacs",
+"created": "2026-11-12T14:41:28Z",
+"updated": "2026-11-12T20:24:53Z",
+"draft": true
+},
+{
+"n": 380,
+"title": "Unified server line: claude/line-server as it stands, the two lab arms named for the owner",
+"head": "claude/unified-server",
+"sha": "b9abdc290ff379a32f63b72198aaba4de4328eac",
+"base": "claude/line-server",
+"created": "2026-11-12T14:24:47Z",
+"updated": "2026-11-12T20:25:09Z",
+"draft": true
+},
+{
+"n": 379,
+"title": "UNIFY-CODECS: the codecs line's unified proposal branch (#350, #340)",
+"head": "claude/unified-codecs",
+"sha": "9c050c073bdcd69c471f285af9944a9c6a313a1d",
+"base": "claude/av1-unified-mainbase",
+"created": "2026-11-12T14:19:05Z",
+"updated": "2026-11-12T20:24:42Z",
+"draft": true
+},
+{
+"n": 378,
+"title": "client/view: a lost exact ask is asked again while the reader stays (the phone run's load 6), a proposal",
+"head": "claude/lossless-under-loss",
+"sha": "60635db788e0167e63edd5ce7791c1d539e0c05f",
+"base": "claude/demo-fixes-2",
+"created": "2026-11-12T09:54:19Z",
+"updated": "2026-12-02T00:25:11Z",
+"draft": true
+},
+{
+"n": 377,
+"title": "lab/phone/beacon: record the page's visibility, freezes and resumes (HIDDEN-PAGE-DECODE)",
+"head": "claude/hidden-page-decode-beacon",
+"sha": "5137f44960aeec999fdd53b1320420dcc5c53300",
+"base": "claude/phone-tools",
+"created": "2026-11-12T09:48:11Z",
+"updated": "2026-11-12T14:56:41Z",
+"draft": true
+},
+{
+"n": 376,
+"title": "client/transport: a decode deadline that fires late on a stopped page is given again, not taken as a hung decoder (HIDDEN-PAGE-DECODE)",
+"head": "claude/hidden-page-decode",
+"sha": "22c68824b83ee9c87b4a89dc35c163fb0974a4b7",
+"base": "claude/demo-fixes-2",
+"created": "2026-11-12T09:46:51Z",
+"updated": "2026-11-12T15:11:54Z",
+"draft": true
+},
+{
+"n": 375,
+"title": "CLEAN-2: what CLEAN-PRODUCT left (one pair starter, the product's one transport bundle, lab parameters gated)",
+"head": "claude/clean-2",
+"sha": "18f969386d418a7e556d8ca5a4a3395a219b8492",
+"base": "claude/demo-fixes-2",
+"created": "2026-11-12T08:04:23Z",
+"updated": "2026-11-12T08:04:23Z",
+"draft": true
+},
+{
+"n": 374,
+"title": "NAMES-1: NAMES-FIND's renames on the demo tip (for after the merge)",
+"head": "claude/names-1",
+"sha": "311af9c7f1f46f58c15b813f35e6f7d3546e0c22",
+"base": "claude/demo-fixes-2",
+"created": "2026-11-12T07:54:09Z",
+"updated": "2026-11-12T07:54:09Z",
+"draft": true
+},
+{
+"n": 373,
+"title": "Audit protocols B0, B, A and C measured",
+"head": "claude/audit-measure",
+"sha": "e5f8fff3d8c5ae234b798213b56a682d8d0a4dae",
+"base": "claude/av1-corrections",
+"created": "2026-11-12T05:43:39Z",
+"updated": "2026-11-12T05:43:39Z",
+"draft": true
+},
+{
+"n": 372,
+"title": "DEMO-NETWORK: the room's network check on arrival",
+"head": "claude/demo-network",
+"sha": "4254c99344613deae2068e10e1cf4af8867c121f",
+"base": "claude/demo-fixes-2",
+"created": "2026-11-11T20:09:01Z",
+"updated": "2026-11-11T20:09:01Z",
+"draft": true
+},
+{
+"n": 370,
+"title": "Client telemetry in the product: the load report, sampled, off by default (proposal, not for the demo)",
+"head": "claude/telemetry-client",
+"sha": "b097f5b9ea8639e403176ac49317b3f2bd4d2eb9",
+"base": "claude/demo-fixes-2",
+"created": "2026-11-11T19:28:16Z",
+"updated": "2026-11-11T19:28:16Z",
+"draft": true
+},
+{
+"n": 369,
+"title": "PHONE-TOOLS: tooling for the phone run (image revision, telemetry image, read path, beacon, runner) \u2014 not for the demo",
+"head": "claude/phone-tools",
+"sha": "962226e8f0b9c435f7ce973ab76d67773a81cba2",
+"base": "claude/demo-fixes-2",
+"created": "2026-11-11T18:28:44Z",
+"updated": "2026-11-11T18:50:14Z",
+"draft": true
+},
+{
+"n": 368,
+"title": "Proposal, not for the demo: an optimal-quality frame's integrity and coding error (I1\u2013I3)",
+"head": "claude/oq-integrity-build",
+"sha": "a59aa4310300b0febf3226d05d384a56c0d8a71f",
+"base": "claude/demo-fixes-2",
+"created": "2026-11-11T17:37:33Z",
+"updated": "2026-11-21T16:56:59Z",
+"draft": true
+},
+{
+"n": 367,
+"title": "Demo fixes, round 2: the web image serves a pair; the demo's UX, the source fingerprint and the experiments off",
+"head": "claude/demo-fixes-2",
+"sha": "18d2d1ffb434380529e22da8f51c775602cac49b",
+"base": "claude/core",
+"created": "2026-11-11T16:31:34Z",
+"updated": "2026-11-11T23:05:37Z",
+"draft": true
+},
+{
+"n": 365,
+"title": "DEMO-UX: the demo's label, status line, slice slider and show list, with #360, #362, #359 and #356 merged",
+"head": "claude/demo-ux",
+"sha": "14605f410eff48de39c0b9e63b036c4afb15b379",
+"base": "claude/demo-fixes-1",
+"created": "2026-11-11T15:46:02Z",
+"updated": "2026-11-11T15:46:02Z",
+"draft": true
+},
+{
+"n": 364,
+"title": "The pairing's source check: sourceFingerprint written by every ingest, compared by checkPair",
+"head": "claude/source-fingerprint",
+"sha": "c02b5f32cf13ba39ce74bb4a1e6d13369ad506e8",
+"base": "claude/demo-fixes-1",
+"created": "2026-11-11T15:13:35Z",
+"updated": "2026-11-11T15:13:35Z",
+"draft": true
+},
+{
+"n": 363,
+"title": "Demo fixes, round 1: the red team's tests pass, the blind review's findings fixed or answered",
+"head": "claude/demo-fixes-1",
+"sha": "daee0d1df9a6be0ae0cb408e41a21f90fbdf49ef",
+"base": "claude/core",
+"created": "2026-11-11T03:48:10Z",
+"updated": "2026-11-11T14:35:33Z",
+"draft": true
+},
+{
+"n": 362,
+"title": "demo-check.mjs: Lossless checked against the paint that wrote it, Home's paint checked; the review of demo-e2e-2",
+"head": "claude/demo-e2e-2-fixes",
+"sha": "25c497385d1e5717cd2c803969afd3e74cd8a1f1",
+"base": "claude/demo-fixes-0",
+"created": "2026-11-11T02:52:10Z",
+"updated": "2026-11-11T03:04:04Z",
+"draft": true
+},
+{
+"n": 361,
+"title": "demo-check: --view page|worker; the view worker on all 20 demo series",
+"head": "claude/demo-view-worker",
+"sha": "8f43ca7d4f21d285fcbec6c0c16cd1e864927c2e",
+"base": "claude/demo-fixes-0",
+"created": "2026-11-11T02:26:28Z",
+"updated": "2026-11-11T02:26:28Z",
+"draft": true
+},
+{
+"n": 360,
+"title": "The phone demo from a laptop without installs",
+"head": "claude/phone-no-install",
+"sha": "136c19f4ab0b1ec608b41ff239af82571c6ecaee",
+"base": "claude/demo-fixes-0",
+"created": "2026-11-11T02:21:55Z",
+"updated": "2026-11-11T02:22:58Z",
+"draft": true
+},
+{
+"n": 359,
+"title": "docs/devices \u00a77: the demo's phone run, pre-registered",
+"head": "claude/phone-protocol",
+"sha": "d2c4949b54a343c028ee48f7e5db4f48331e3ff4",
+"base": "claude/demo-fixes-0",
+"created": "2026-11-11T02:12:49Z",
+"updated": "2026-11-15T19:21:30Z",
+"draft": true
+},
+{
+"n": 356,
+"title": "client/README: optimal quality, for a presenter (proposed)",
+"head": "claude/demo-essentials",
+"sha": "9cf2b4f3e8712d0527e629359003a3a871e1655b",
+"base": "claude/demo-fixes-0",
+"created": "2026-11-11T01:43:39Z",
+"updated": "2026-11-11T02:08:35Z",
+"draft": true
+},
+{
+"n": 355,
+"title": "demo-fixes-0: the demo build finished on the demo tip (gate-cloud, double-decode-check, demo-e2e-2)",
+"head": "claude/demo-fixes-0",
+"sha": "36d286cdf489d16b8fb424f341459fcd0939c015",
+"base": "claude/core",
+"created": "2026-11-10T21:28:19Z",
+"updated": "2026-11-11T01:57:07Z",
+"draft": true
+},
+{
+"n": 354,
+"title": "Demo end to end from a fresh clone: the certificate renewed first, README \u00a7Demo fixed, all 20 optimal-quality series measured",
+"head": "claude/demo-e2e-2",
+"sha": "9db541be5f9eaf6627e39f1fff20d573d0ce347b",
+"base": "claude/core-next-fixes",
+"created": "2026-11-10T19:29:04Z",
+"updated": "2026-11-11T02:08:30Z",
+"draft": true
+},
+{
+"n": 353,
+"title": "core-next fixes: signed 8-bit painted, the web image's missing module, the browser end to end",
+"head": "claude/core-next-fixes",
+"sha": "9eee718187d87c4836a4df94e60d384e97574d86",
+"base": "claude/core-next",
+"created": "2026-11-10T16:25:29Z",
+"updated": "2026-11-11T02:08:23Z",
+"draft": true
+},
+{
+"n": 352,
+"title": "Groups: settings amendment, pre-registered (theory and protocol only)",
+"head": "claude/av1-groups-settings",
+"sha": "0e0e58c8913ce184f853dc593e63df890943e3e7",
+"base": "claude/av1-groups",
+"created": "2026-11-10T11:12:22Z",
+"updated": "2026-11-11T02:08:10Z",
+"draft": true
+},
+{
+"n": 351,
+"title": "core-next: the demo's path into core, merge by merge",
+"head": "claude/core-next",
+"sha": "3ddc0aedcbf9e5fef4b9886c86b1bc60af52dead",
+"base": "claude/core",
+"created": "2026-11-10T10:34:00Z",
+"updated": "2026-11-10T11:34:40Z",
+"draft": true
+},
+{
+"n": 349,
+"title": "downloader: a frame the page asks during a fill is decoded once (the default page view reaches #299's double decode)",
+"head": "claude/double-decode-check",
+"sha": "c83a746536d4b51c48ebffb0a7c3647c209918da",
+"base": "claude/core",
+"created": "2026-11-10T08:35:06Z",
+"updated": "2026-11-11T02:07:59Z",
+"draft": true
+},
+{
+"n": 348,
+"title": "oq-depth-cut review: four tests the surviving mutants asked for; the cut's rounding bound corrected",
+"head": "claude/oq-depth-cut-fixes",
+"sha": "886d05b9c7877b2639ceca0bc3075383386858bd",
+"base": "claude/oq-depth-cut",
+"created": "2026-11-10T07:47:47Z",
+"updated": "2026-11-11T02:07:48Z",
+"draft": true
+},
+{
+"n": 347,
+"title": "docs/lines/optimal-quality: the demo run end to end (DEMO-E2E)",
+"head": "claude/demo-e2e-line",
+"sha": "18ea347163091a7603f183e2584596ddfea4b50d",
+"base": "claude/docs-lines-oq-webcodecs",
+"created": "2026-11-10T07:44:08Z",
+"updated": "2026-11-11T02:07:23Z",
+"draft": true
+},
+{
+"n": 346,
+"title": "DEMO-E2E: the optimal-quality demo end to end in headless Chromium; README \u00a7Demo",
+"head": "claude/demo-e2e",
+"sha": "fe28ce84b07e56bee613ca2c20b776e523150519",
+"base": "claude/oq-depth-cut",
+"created": "2026-11-10T07:43:33Z",
+"updated": "2026-11-10T07:43:46Z",
+"draft": true
+},
+{
+"n": 345,
+"title": "av1: a signed payload under 8 bits past offset 128 decodes as two bytes; native decode types it the same",
+"head": "claude/core-int8-fixes",
+"sha": "6bedbd60a6ef858eacad4b9a26f22c2cbb0ae3f4",
+"base": "claude/core-int8",
+"created": "2026-11-10T07:26:58Z",
+"updated": "2026-11-11T02:07:43Z",
+"draft": true
+},
+{
+"n": 344,
+"title": "README (phone): the Build number path per maker; no phone.env without an address",
+"head": "claude/phone-setup-fixes",
+"sha": "efbda4f8ecb511fdb9ca32df4f35de88fc6807da",
+"base": "claude/phone-setup",
+"created": "2026-11-10T07:21:16Z",
+"updated": "2026-11-10T07:27:20Z",
+"draft": true
+},
+{
+"n": 343,
+"title": "README: the phone section serves a pair (exact series on 4434)",
+"head": "claude/phone-pair",
+"sha": "52b9646326b8b8b20bb6a1837c0018676fa57ed4",
+"base": "claude/phone-setup",
+"created": "2026-11-10T06:37:21Z",
+"updated": "2026-11-10T07:27:26Z",
+"draft": true
+},
+{
+"n": 337,
+"title": "av1: a signed 8-bit payload off centre decodes as 9 bits (port of faf6932d to core)",
+"head": "claude/core-int8",
+"sha": "30e8228fddfac1cef510031e5645f7283292db93",
+"base": "claude/core",
+"created": "2026-11-10T02:42:54Z",
+"updated": "2026-11-10T02:47:24Z",
+"draft": true
+},
+{
+"n": 336,
+"title": "deploy: the image's workspace stage copies client/native",
+"head": "claude/core-ci-deploy",
+"sha": "c8efab0e6269e2ed4f81e4dbbc4771b8bc6fe6ea",
+"base": "claude/core",
+"created": "2026-11-10T02:42:46Z",
+"updated": "2026-11-10T02:47:18Z",
+"draft": true
+},
+{
+"n": 332,
+"title": "docs/av1: the noise ratio as a visually-lossless criterion, theory and pre-registered protocol",
+"head": "claude/av1-noise-ratio",
+"sha": "0a9d33ca3564f055688288cb45cb8b3dedf2e478",
+"base": "claude/av1-noise-point",
+"created": "2026-11-10T02:22:05Z",
+"updated": "2026-11-10T02:32:48Z",
+"draft": true
+},
+{
+"n": 330,
+"title": "README: the viewer on an Android phone over USB",
+"head": "claude/phone-setup",
+"sha": "d8a706c1cabf59771bcf53de73668850752f6197",
+"base": "claude/core",
+"created": "2026-11-10T02:21:15Z",
+"updated": "2026-11-10T02:32:12Z",
+"draft": true
+},
+{
+"n": 328,
+"title": "OQ-DEPTHCUT: the depth cut \u2014 a D > 10 series' optimal quality at 10 bits, through WebCodecs",
+"head": "claude/oq-depth-cut",
+"sha": "6f61ff0bd1c9ee7cb6205235019433a9ab15e7f1",
+"base": "claude/core",
+"created": "2026-11-10T01:29:40Z",
+"updated": "2026-11-10T04:08:18Z",
+"draft": true
+},
+{
+"n": 327,
+"title": "viewer: optimal quality review fixes \u2014 pairing checks the source, a failed lossless check can be asked again",
+"head": "claude/oq-client-fixes",
+"sha": "77709134814b2f1edde49de287be3690517682f0",
+"base": "claude/oq-client",
+"created": "2026-11-09T23:13:40Z",
+"updated": "2026-11-10T02:31:49Z",
+"draft": true
+},
+{
+"n": 309,
+"title": "Paint depth: a reduced-depth preview painted at its own depth, behind a flag (theory, build, readback check; no timing)",
+"head": "claude/av1-paint-depth",
+"sha": "1e96552d5ea76aba1ce42e801bb21a9c423c7813",
+"base": "claude/av1-unified-mainbase",
+"created": "2026-11-04T20:34:19Z",
+"updated": "2026-11-10T02:37:08Z",
+"draft": true
+},
+{
+"n": 303,
+"title": "av1: onePass (single-pass merge, mono_chrome chroma skip) ported to core",
+"head": "claude/core-onepass",
+"sha": "16f5e23e98b72689c4fe938f5bfcfd309d934051",
+"base": "claude/core",
+"created": "2026-11-04T16:09:42Z",
+"updated": "2026-11-04T16:09:42Z",
+"draft": true
+},
+{
+"n": 300,
+"title": "viewer: the seam on our real core, option B's costs, what is verified, and the phone protocol",
+"head": "claude/viewer-seam2",
+"sha": "f90fc336bdbc1b259468a8a234d46cceb2d15d33",
+"base": "claude/line-viewer",
+"created": "2026-11-03T00:33:52Z",
+"updated": "2026-11-10T02:31:43Z",
+"draft": true
+},
+{
+"n": 297,
+"title": "viewer: a seam for our painter inside Cornerstone3D",
+"head": "claude/viewer-seam",
+"sha": "6b38c3f03539c99b57fce0bf724e62a580cc0fd9",
+"base": "claude/line-viewer",
+"created": "2026-11-02T19:13:32Z",
+"updated": "2026-11-10T02:43:35Z",
+"draft": true
+},
+{
+"n": 265,
+"title": "Core: Experiment 2 run (waitAhead)",
+"head": "claude/core-exp2",
+"sha": "1ac440b0ba32d509e257cc7c7206268e7cd6bdf7",
+"base": "claude/core",
+"created": "2026-10-30T10:52:50Z",
+"updated": "2026-11-10T02:30:43Z",
+"draft": true
+},
+{
+"n": 257,
+"title": "Blockers 2026-10-29 \u2014 not to merge",
+"head": "claude/merge-order-2026-10-29",
+"sha": "e781955d6f4f36b6e619bbd14f5c17b657e2935e",
+"base": "main",
+"created": "2026-10-30T00:41:44Z",
+"updated": "2026-11-10T02:30:19Z",
+"draft": true
+},
+{
+"n": 255,
+"title": "Viewer (paused by the owner 2026-10-30)",
+"head": "claude/line-viewer",
+"sha": "bbba29fd65f3c6ad9852e43853f9a8bd80f4b58a",
+"base": "main",
+"created": "2026-10-30T00:33:28Z",
+"updated": "2026-11-10T02:42:06Z",
+"draft": true
+},
+{
+"n": 217,
+"title": "Merge order 2026-10-28 \u2014 not to merge",
+"head": "claude/merge-order-2026-10-28",
+"sha": "5cc5cffaa258c6a9dddd2193879178ae54c7374d",
+"base": "claude/av1-unified-mainbase",
+"created": "2026-10-28T11:16:46Z",
+"updated": "2026-11-10T02:41:29Z",
+"draft": true
+},
+{
+"n": 215,
+"title": "viewer A, step 1: a 1:1 mode, so the painter's exactness reaches the screen",
+"head": "claude/viewer-a-step1",
+"sha": "5a3acbd2733ca2f0a520b1f3a4a999560dba15fb",
+"base": "claude/viewer-requirement-fixes",
+"created": "2026-10-28T07:29:37Z",
+"updated": "2026-11-10T02:33:48Z",
+"draft": true
+},
+{
+"n": 214,
+"title": "Spike (throwaway, not for the product): the viewer architecture's pre-registered A-against-Cornerstone3D run",
+"head": "claude/viewer-spike",
+"sha": "413395825dfc5c73722289172c4a34953ff52cf5",
+"base": "claude/viewer-architecture",
+"created": "2026-10-28T03:37:15Z",
+"updated": "2026-11-10T02:45:00Z",
+"draft": true
+},
+{
+"n": 205,
+"title": "Day summary 2026-10-27 \u2014 not to merge",
+"head": "claude/day-summary-2026-10-27",
+"sha": "d4021361b41a06a63c2fb3c1dca0460cc54079b3",
+"base": "claude/av1-unified-mainbase",
+"created": "2026-10-27T21:36:34Z",
+"updated": "2026-10-28T14:09:10Z",
+"draft": true
+},
+{
+"n": 193,
+"title": "docs/viewer: the viewer product's requirements, on their sources",
+"head": "claude/viewer-requirements",
+"sha": "aba1adcc26406bfe25ce5bf84c858994f023b452",
+"base": "claude/av1-unified-mainbase",
+"created": "2026-10-27T03:31:24Z",
+"updated": "2026-10-31T01:06:36Z",
+"draft": true
+},
+{
+"n": 96,
+"title": "Row 276 ONEQUEUEPRODUCT: the one queue with the send window as product code (candidate, not adopted)",
+"head": "claude/wip-276-ONEQUEUEPRODUCT",
+"sha": "1788be66c623c7c4e8dacac86b9642ebd136d5d3",
+"base": "claude/av1-unified-mainbase",
+"created": "2026-10-16T19:57:55Z",
+"updated": "2026-10-17T18:57:58Z",
+"draft": true
+},
+{
+"n": 40,
+"title": "Proposal (trade-off, do not merge): cubic-classify as the default congestion controller",
+"head": "claude/project-thread-9jumbi-212",
+"sha": "d7c6fe598f3246eeb42af9b878f63e9cbb7614b4",
+"base": "claude/av1-unified-mainbase",
+"created": "2026-10-14T15:26:23Z",
+"updated": "2026-11-10T02:31:18Z",
+"draft": true
+},
+{
+"n": 39,
+"title": "Proposal (trade-off, do not merge): asks first under a 6 MiB send window as the server default",
+"head": "claude/project-thread-9jumbi",
+"sha": "72395e8ca9ce5b8c3aa390e19cb7ac220e80e638",
+"base": "claude/av1-unified-mainbase",
+"created": "2026-10-14T15:26:14Z",
+"updated": "2026-10-17T18:58:01Z",
+"draft": true
+},
+{
+"n": 37,
+"title": "Proposal (experimental, do not merge): 38 400-byte initial window as the server default",
+"head": "ccr-10b47d42-tr6zpv",
+"sha": "543afcd2a395ff18fdf9cc36f2f6f5a0ff12f7e1",
+"base": "claude/av1-unified-mainbase",
+"created": "2026-10-14T01:15:34Z",
+"updated": "2026-11-10T02:46:46Z",
+"draft": true
+}
+]
