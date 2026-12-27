@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-25 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-27 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -31,12 +31,12 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
 12-25, in gather 9: #872 (the ask-during-fill red was its wait,
 [evidence](../client/evidence/fill-stops-after-ask.md)), #827 (`linkOwed`); #839 reverted, open.
-12-25, in gather 10: #894 (uncalled code out), #895 (the owner's removals, `--hold-sessions` kept), #887 (the notice off Chromium, none in an app's web view).
+12-25, in gather 10: #894, #895 (`--hold-sessions` kept), #887 (the notice off Chromium).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
 
-Safari's hold: bitmap hand-off, PR 796; cells read shown, both paths ([evidence](../client/evidence/bitmap-hand-off.md)).
+Safari's paint: three ways, #1071 ([evidence](../client/evidence/safari-paint-three-ways.md)).
 
 **Known, not carried by a row:**
 

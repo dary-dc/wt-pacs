@@ -46,7 +46,7 @@ jobs:
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup default "$RUST_VERSION"
-          python3 lab/safari-draws/macos_build.py .
+          python3 lab/safari-session/macos_build.py
           cargo build --release -p pack-series
           cargo build --release --no-default-features -p series-server
           bash client/transport/ts/build.sh --product
@@ -82,9 +82,6 @@ jobs:
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup default "$RUST_VERSION"
           python3 lab/safari-session/macos_build.py
-          W=server/src/transport/websocket.rs
-          [[ $(grep -c 'set_tcp_user_timeout(Some(USER_TIMEOUT))' $W) == 1 ]] || { echo "TCP_USER_TIMEOUT call not in $W once"; exit 1; }
-          sed -i 's/SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;/let _ = USER_TIMEOUT;/' $W
           cargo build --release -p pack-series
           cargo build --release --no-default-features -p series-server
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
