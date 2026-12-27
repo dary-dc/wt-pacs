@@ -4,6 +4,17 @@ heartbeat: 2026-12-27 04:45 UTC
 by: 5in5x79J
 outputs: (none yet)
 
+## Plan
+
+Decided: review PR 1058 (`claude/window-redial-owed` at `eae7c188ff`, parent `6f9a2ee8ea`) blind; nothing merged.
+1. Diff read against the brief: `sessions`' owed bookkeeping moved verbatim into `view::owed`; `download`, `Asking`, the
+   window and the views unchanged; nothing outside the brief changed; a simpler form looked for.
+2. Both tests (`the_windows_redial_asks_none_of_the_frames_delivered`, `sessions`' twin) run on the parent and on the fix.
+3. Mutants redone: no `retain` in `owed`; `redialling` back to `want.clone()` of the view; refetch frames dropped from the owed want.
+4. `Done.refetch`: a scratch test (not committed) that a refetched frame stays owed across a redial, on the fix.
+5. The count recomputed from the committed rows; the design line read against both functions.
+Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-27 04:45 UTC: claimed. Next: the brief.
