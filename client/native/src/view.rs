@@ -184,51 +184,15 @@ pub async fn download(
     }
 }
 
-/// The window's downloader: `download` on one session at a time, each read at most `held` events ahead; a session that
-/// ends is dialled again only once the want is not empty, as in `sessions`. Ends when the view drops `want`.
-#[allow(clippy::too_many_arguments)]
-pub async fn redialling(
-    url: &str,
-    hash: [u8; 32],
-    held: usize,
-    mut want: watch::Receiver<Vec<u32>>,
-    jobs: mpsc::Sender<Sent<Job>>,
-    mut done: mpsc::UnboundedReceiver<Sent<Done>>,
-    cache: Option<Arc<Cache>>,
-    depth: usize,
-) -> Result<()> {
-    loop {
-        let session = dial_bounded(url, hash, &Windows::default(), held).await?;
-        match download(session, want.clone(), jobs.clone(), &mut done, cache.clone(), depth).await {
-            Ok(()) => return Ok(()),
-            Err(e) if jobs.is_closed() => return Err(e),
-            Err(e) => println!("ended scope=session reason={e:#}"),
-        }
-        if want.wait_for(|w| !w.is_empty()).await.is_err() {
-            return Ok(());
-        }
-    }
-}
+/// The running session's downloader, which `owed` hands each `Done`.
+type Relay = Arc<std::sync::Mutex<Option<mpsc::UnboundedSender<Sent<Done>>>>>;
 
-/// The downloader on one session at a time, each dial, end and network change told to `events`. On `network`'s word a
-/// new session is dialled first and the old one's downloader then dropped (make-before-break); a session that ends is
-/// dialled again only once the want less what it delivered is not empty: an idle viewer holds no session. A new
-/// session asks the view's last want less the frames delivered under it. Ends when the view drops `want`.
-#[allow(clippy::too_many_arguments)]
-pub async fn sessions(
-    url: String,
-    hash: [u8; 32],
-    mut view: watch::Receiver<Vec<u32>>,
-    jobs: mpsc::Sender<Sent<Job>>,
-    mut done: mpsc::UnboundedReceiver<Sent<Done>>,
-    mut network: mpsc::UnboundedReceiver<()>,
-    events: std::sync::mpsc::Sender<serde_json::Value>,
-    started: Instant,
-) {
-    let at = || started.elapsed().as_secs_f64() * 1e3;
-    let current: Arc<std::sync::Mutex<Option<mpsc::UnboundedSender<Sent<Done>>>>> = Arc::default();
+/// What a new session asks: the view's last want less each frame `Done` under it, replaced whole by a new want, with
+/// every `Done` relayed on. Its sender drops when the view drops `view`.
+fn owed(mut view: watch::Receiver<Vec<u32>>, mut done: mpsc::UnboundedReceiver<Sent<Done>>) -> (watch::Receiver<Vec<u32>>, Relay) {
+    let current: Relay = Arc::default();
     let relay = current.clone();
-    let (owed, mut want) = watch::channel(view.borrow_and_update().clone());
+    let (owed, want) = watch::channel(view.borrow_and_update().clone());
     tokio::spawn(async move {
         let mut owed = Some(owed);
         loop {
@@ -255,6 +219,56 @@ pub async fn sessions(
             }
         }
     });
+    (want, current)
+}
+
+/// The window's downloader: `download` on one session at a time, each read at most `held` events ahead; a session that
+/// ends is dialled again only once what is `owed` is not empty, and asks only that, as in `sessions`. Ends when the view
+/// drops `view`.
+#[allow(clippy::too_many_arguments)]
+pub async fn redialling(
+    url: &str,
+    hash: [u8; 32],
+    held: usize,
+    view: watch::Receiver<Vec<u32>>,
+    jobs: mpsc::Sender<Sent<Job>>,
+    done: mpsc::UnboundedReceiver<Sent<Done>>,
+    cache: Option<Arc<Cache>>,
+    depth: usize,
+) -> Result<()> {
+    let (mut want, current) = owed(view, done);
+    loop {
+        let session = dial_bounded(url, hash, &Windows::default(), held).await?;
+        let (tx, mut done) = mpsc::unbounded_channel();
+        *current.lock().unwrap() = Some(tx);
+        match download(session, want.clone(), jobs.clone(), &mut done, cache.clone(), depth).await {
+            Ok(()) => return Ok(()),
+            Err(e) if jobs.is_closed() => return Err(e),
+            Err(e) => println!("ended scope=session reason={e:#}"),
+        }
+        if want.wait_for(|w| !w.is_empty()).await.is_err() {
+            return Ok(());
+        }
+    }
+}
+
+/// The downloader on one session at a time, each dial, end and network change told to `events`. On `network`'s word a
+/// new session is dialled first and the old one's downloader then dropped (make-before-break); a session that ends is
+/// dialled again only once the want less what it delivered is not empty: an idle viewer holds no session. A new
+/// session asks the view's last want less the frames delivered under it. Ends when the view drops `want`.
+#[allow(clippy::too_many_arguments)]
+pub async fn sessions(
+    url: String,
+    hash: [u8; 32],
+    view: watch::Receiver<Vec<u32>>,
+    jobs: mpsc::Sender<Sent<Job>>,
+    done: mpsc::UnboundedReceiver<Sent<Done>>,
+    mut network: mpsc::UnboundedReceiver<()>,
+    events: std::sync::mpsc::Sender<serde_json::Value>,
+    started: Instant,
+) {
+    let at = || started.elapsed().as_secs_f64() * 1e3;
+    let (mut want, current) = owed(view, done);
     let mut dials = 0u32;
     let mut cause = "open";
     loop {
@@ -709,6 +723,40 @@ mod tests {
         assert_eq!(next(3 * 300 + 600).await, None, "a frame delivered came again");
         let dialled = told.try_iter().filter(|e| e["ok"] == true).count();
         assert_eq!(dialled, 2, "not one dial for frame 1 and none once all was delivered");
+        want.send_replace(vec![0]);
+        assert_eq!(next(10_000).await, Some(0), "a new want's frame was not asked");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// **The window's downloader, dialled again, asks only what was not delivered, and a new want all it names.** As
+    /// for `sessions`: with the server's idle timeout at 300 ms and a want of frames 0 and 1 set once, frame 0 is
+    /// delivered and frame 1 held at a decoder; the next session asks frame 1 and not frame 0, and once both are
+    /// delivered neither comes again. A want of frame 0 then brings it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn the_windows_redial_asks_none_of_the_frames_delivered() {
+        let (metadata, coded) = series(4);
+        let dir = temp_dir("view-window-redial");
+        let bundle = dir.join("series.sbnd");
+        let frames: Vec<&[u8]> = coded.iter().map(|c| &c[..]).collect();
+        series_bundle::write_bundle(&bundle, metadata.as_bytes(), &frames).unwrap();
+        let (url, hash) = serve_with(&dir, &bundle, &["--max-idle-timeout-ms", "300"]).await;
+        let windows = Windows::default();
+        until_up(|| dial(&url, hash, &windows)).await.close();
+        let (want, wanted) = watch::channel(vec![0, 1]);
+        let (jobs, mut queued) = mpsc::channel(4);
+        let (done, finished) = mpsc::unbounded_channel();
+        tokio::spawn(async move { redialling(&url, hash, 1, wanted, jobs, finished, None, 4).await });
+        let mut next = async |ms: u64| {
+            let job = tokio::time::timeout(Duration::from_millis(ms), queued.recv()).await.ok().flatten();
+            job.map(|j| j.received("job").index)
+        };
+        let mut first = [next(10_000).await, next(10_000).await];
+        first.sort();
+        assert_eq!(first, [Some(0), Some(1)]);
+        done.send(Sent::now(Done { index: 0, refetch: false })).unwrap();
+        assert_eq!(next(10_000).await, Some(1), "the next session asked a frame delivered");
+        done.send(Sent::now(Done { index: 1, refetch: false })).unwrap();
+        assert_eq!(next(3 * 300 + 600).await, None, "a frame delivered came again");
         want.send_replace(vec![0]);
         assert_eq!(next(10_000).await, Some(0), "a new want's frame was not asked");
         std::fs::remove_dir_all(&dir).ok();
