@@ -69,8 +69,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **A vanished WebSocket reader** (#779, #781): its place back in 31 s (**measured**, `claude/ws-dead-reader-run` §7.1), 12 s behind nginx.
 * **Fill cut cost** (#612): a cut frame re-asked whole against resumed by offset, over 100 ms on 262 kB–1 MB frames; open
   for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md)).
-* **Defect hunt 2** (12-26, `claude/defect-hunt-server-2`): exact writes bounded (#1026) and only established sessions
-  crowding admission (#1029), both reviewed, joined in `claude/release-gather-14`.
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
   protocol. Studies: [connection-migration](../transport/evidence/connection-migration.md) §6, [migration-mechanics](../transport/evidence/migration-mechanics.md), [network-change](../transport/evidence/network-change.md),
   [reconnect-0rtt](../transport/evidence/reconnect-0rtt.md), [network-change-ranking](../transport/evidence/network-change-ranking.md), [apple-network-change](../transport/evidence/apple-network-change.md),
@@ -92,7 +90,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
-* **A held ACK** (#998, reviewed): no RTT sample from it ([held-ack-rtt](../transport/evidence/held-ack-rtt.md)); in gather 14.
 
 ## PRs
 
@@ -103,8 +100,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #975 | ten controller and link studies (#941 to #965) | draft |
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
-| gather 14 | #998 (no RTT sample from a held ACK), #1026, #1029, #1030 (the server hunt's fixes) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
+| gather 14 | #998 (no RTT sample from a held ACK, [held-ack-rtt](../transport/evidence/held-ack-rtt.md)); the server hunt's fixes #1026, #1029, #1030 | draft |
 
 ## Owed runs
 

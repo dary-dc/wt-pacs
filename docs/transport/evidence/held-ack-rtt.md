@@ -85,7 +85,7 @@ in each, the order of the two servers from `random.Random(20261226 + round)`, an
 two arms by `by_case.py`'s own seed, so each round holds four tries.
 
 Read: each try's added wait as `reconnect-after-a-loss.md` §8's metric (`by_case.py read`); per round, move − reconnect
-on each server and patched − unpatched for each arm; the medians and ranges. From each server's trace, the count of
+on each server and patched − unpatched for each arm; the medians and ranges (each median the lower of the middle two, `median_low`: noted 12-27). From each server's trace, the count of
 `ACK held past a PTO` lines and `trace_read.py`'s first sample after each return. A try whose cut or start fails is void
 and named. Times are compared only between arms interleaved on one runner; nothing here is a phone's time.
 
