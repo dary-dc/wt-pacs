@@ -110,6 +110,9 @@ their minors. Its review's fixes landed 12-26.
 * **The iPhone's paint** (2026-12-26): [`page-paint-on-iphone.md`](../app/evidence/page-paint-on-iphone.md), WebKit's
   documents and source, PR 796's page on two iOS simulators, behaviour only, workflow `iphone-paint-corrected`. Owed:
   the hand-off on a device.
+* **React Native around our page** (2026-12-26): [`shell-react-native.md`](../app/evidence/shell-react-native.md); draft
+  PR 1006. Trial (CI, 4 runs): viable on both systems as the plain app; iOS's two heights and Android's paint one
+  level off (*corrected 12-27*) are both shells'. Owed: both causes, the correction's review.
 
 ## Owed
 

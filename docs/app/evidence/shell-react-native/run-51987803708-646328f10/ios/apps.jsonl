@@ -1,0 +1,10 @@
+{"arm": "plain", "app_kib_without_site": 3268, "executable_bytes":   File: /Users/runner/work/wt-pacs/wt-pacs/out/trial/build/PageWhole.app/PageWhole
+    ID: 100000d0000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 83758080   Free: 10170449   Available: 10170449
+Inodes: Total: 409162436  Free: 406817960}
+{"arm": "react-native", "app_kib_without_site": 18780, "executable_bytes":   File: /Users/runner/work/wt-pacs/wt-pacs/lab/shells/react-native/ios/build/Build/Products/Release-iphonesimulator/Shell.app/Shell
+    ID: 100000d0000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 83758080   Free: 10170438   Available: 10170438
+Inodes: Total: 409162081  Free: 406817520}
