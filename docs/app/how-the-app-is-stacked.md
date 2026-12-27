@@ -265,7 +265,7 @@ holding the QUIC connection to the server and forwarding frames to the page over
 Everything is one program in one language, inside the engine; each decoder sends its pixels to the store by a port of
 its own; workers pass buffers by **transfer** (handed over, not copied) (*read*, [pow] §0). The app, if any, only loads
 the page. **Costs**: what the browser costs, nothing more; it gives nothing a native part could (the system's network
-news, a QUIC connection that outlives the page). On the iPhone its WebTransport needs iOS 26.4 or later (*source*, MDN,
+news, a QUIC connection that outlives the page). On the iPhone its WebTransport needs iOS 26.4 or later (*source*, MDN, MDN's mirror of Safari's version, not Apple's word on WKWebView;
 [`README.md`](README.md) §0).
 
 ### A, in a plain app shell: the page whole, our Rust holds the connection
