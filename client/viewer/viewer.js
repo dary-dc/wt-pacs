@@ -96,6 +96,8 @@ const errors = [];
 const errorsWhenShown = new Map();
 /** `errors.length` when the painter's context last came back. */
 let restoredAt = 0;
+/** Why the last first dial failed, while no frame has come: the downloader dials again until one opens. */
+let unopened = null;
 let rendererName = "starting";
 let userVoi = null;
 let pose = FIT;
@@ -449,6 +451,7 @@ function viewEvents() {
     restored: () => ((restoredAt = errors.length), status()),
     step: (w) => visit.steps.told(w),
     ended: ({ cause, code }) => broke(cause, code),
+    unopened: ({ reason }) => ((unopened = reason), status()),
     failed: ({ scope, i, reason }) => fail(scope === "frame" ? `frame ${i + 1}: ${reason}` : `${scope}: ${reason}`),
   };
 }
@@ -489,6 +492,7 @@ function status() {
     `codec ${meta.codec ?? "htj2k"}`,
     `renderer ${rendererName}${soft}`,
     ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
+    ...(unopened && !progress.have ? [`server full or out of reach, dialling again: ${unopened}`] : []),
     progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms${progress.failed ? `, ${progress.failed} failed` : ""}` : preset.decode === 1 ? "on demand" : "filling",
     ...[lastError(errors, shown, errorsWhenShown, restoredAt)].filter(Boolean).map((e) => `error: ${e}`),
   ].join(" · ");

@@ -155,6 +155,39 @@ async function framesOwedThroughFailingDialsAllArrive() {
 }
 await framesOwedThroughFailingDialsAllArrive();
 
+/** A reader turned away by a full server gets the picture once a seat frees, without reloading: a first dial refused for
+ *  15 times `redialMs`, past the six tries, is dialled again until it opens, each refusal heard as `unopened`, and the want
+ *  riding the start arrives; nothing fails. Mutants: the first dial bounded by `tries` again; no `unopened` posted. */
+async function aRefusedFirstDialWaitsForASeat() {
+  const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
+  const fill = (from, to, onFrame) => { for (let i = from; i <= to; i++) onFrame(frame(i)); };
+  let dials = 0;
+  const seatFreesAt = performance.now() + 150;
+  globalThis.fakeTransport = {
+    connect: async (_url, _hash, options) => {
+      dials++;
+      if (performance.now() < seatFreesAt) throw new Error("Opening handshake failed.");
+      if (options.fill) setTimeout(() => fill(options.fill.from, options.fill.to, options.fill.onFrame));
+      return { requestFrame: async (i) => frame(i), stats: () => ({ closed: null, lastByteAt: performance.now() }), fillFrames: fill, endStream: async () => {}, close() {} };
+    },
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // refused-first-dial`;
+  posted.length = 0;
+  await import("./downloader.js?refused-first-dial");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, want: [0, 1, 2], survival: { stallMs: 60_000, redialMs: 10, tries: 6 } } } });
+  const dialled = onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  const timedOut = new Promise((r) => setTimeout(() => r("timed out"), 2000));
+  check((await Promise.race([dialled.then(() => "started"), timedOut])) === "started", `the first dial opened once the seat freed (${dials} dials)`);
+  for (let n = 0; n < 50 && posted.filter((m) => m.kind === "frame").length < 3; n++) await new Promise((r) => setTimeout(r, 10));
+  const failed = posted.filter((m) => m.kind === "failed");
+  check(failed.length === 0, `nothing failed while the server was full (${JSON.stringify(failed)})`);
+  check(posted.some((m) => m.kind === "started") && [0, 1, 2].every((i) => posted.some((m) => m.kind === "frame" && m.index === i)), `started, and frames 0-2 arrived (${posted.map((m) => m.kind)})`);
+  check(dials > 6 + 1, `the dials went on past the six tries (${dials} dials)`);
+  const unopened = posted.filter((m) => m.kind === "unopened");
+  check(unopened.length === dials - 1 && unopened.every((m) => m.reason === "Opening handshake failed."), `each refusal heard as unopened (${unopened.length} of ${dials - 1})`);
+}
+await aRefusedFirstDialWaitsForASeat();
+
 /** An ask and a want sent after the session closed re-dial; a dial that fails fails their frames as lost, not refused. */
 async function aCommandsOwnRedialThatFailsIsLost() {
   for (const [label, command, indices] of [["ask", { kind: "ask", index: 4 }, [4]], ["want", { kind: "want", indices: [5, 6] }, [5, 6]]]) {
