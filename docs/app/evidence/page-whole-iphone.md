@@ -172,6 +172,45 @@ dial at `visible` was measured and withdrawn (`page-whole-android.md` §The retu
 *Verdict, with its scope.* On one simulator: Android's change to the shared relay is iOS's fix as well; nothing of iOS
 changes, and the second form (`didBecomeActive` telling the relay) is not needed. An iPhone's time is owed.
 
+## Two heights: the cause (pre-registered 2026-12-27, before its counted run)
+
+*Found* (*measured*, elsewhere): the viewer's read-backs on the iOS 18.6 simulator, iPhone 16, are 1179×2277 on some
+opens and 1179×1998 on others, exact at each, in this shell and in the React Native one alike
+([`shell-react-native.md`](shell-react-native.md), run 52015336373: 3 of 12 plain visits taller, 5 of 12 React Native);
+this page's own setup run 51914819378 had 1 of 3 `fill` visits taller, its counted run 51917097087 none of 9. A
+read-back's size is the size the page last gave its view (`lab/viewer/check-view.js`, `controller.size`). *Derived:*
+393×852 pt at 3× is 2556 px; 2277 = 2556 − 279 and 1998 = 2556 − 2 × 279, 279 px being the two safe-area insets,
+59 + 34 pt; so the two opens differ by the insets taken once more, and neither is the full screen.
+
+*The decision.* Which height a reader on an iPhone gets on a given open, and the fix that makes it the one the viewer
+means: the screen less the insets once, as `client/viewer/index.html` lays it out under `viewport-fit=cover` (its
+`--top`, `--bottom` from `env(safe-area-inset-*)`).
+
+*Predictions (theory, unconfirmed).* (H1) Each visit's read-back is the size the page sent its view last, and the
+page sends it at the view's start and again only on a window `resize` or a bar's change (`viewer.js` `size()`,
+`makeRoom`). (H2) The taller visits sized with the insets resolving to 0 + 0 and never sized again; the shorter ones
+sized with 59 + 34. (H3) `innerHeight` is 759 pt (852 − 93), not 852: the web view's scroll view takes the insets out
+of the page's viewport (`contentInsetAdjustmentBehavior` left at `.automatic`) and the CSS takes them again, so the
+shorter visits are the ones that take them twice. *Refuted:* H2 if a taller visit sized with non-zero insets, or a
+shorter one with 0 + 0, or a taller one sized again; H3 if `innerHeight` is 852 pt in any visit.
+
+*What each leads to.* H2 holds: the page's cause, fixed in the page by its canvas's own box deciding the size (a
+`ResizeObserver` on the canvas in place of the window's `resize` and `makeRoom`'s call), which re-sizes on a late
+inset as on any other change. H3 holds: the shell's cause, fixed in the shell by making the web view with
+`contentInsetAdjustmentBehavior = .never`, so under `viewport-fit=cover` the page alone takes the insets. Both: both
+fixes, each with its mutant. Neither: the cause is not ours and nothing is changed; what was seen is written here.
+
+*Protocol.* The workflow `ios-page-heights.yml` on `claude/ios-page-heights`: this shell (`lab/page-whole/ios`) alone,
+the `fill` visit 12 times, the app built once and installed afresh per visit on one simulator, iOS 18.6, iPhone 16,
+Xcode 16.4 (the finding's). A lab-only user script (`lab/page-whole/ios/heights.js`, injected at document start) notes
+`innerHeight`, the insets as the page's CSS resolves them (a probe padded by `env(safe-area-inset-*)`) and the
+canvas's box at each size the page sends its view, each window `resize`, each change of the canvas's box and the
+first paint; the shell notes the web view's `safeAreaInsets` and its scroll view's `adjustedContentInset` at load and
+at the result. Read per visit: the read-back's size against the sizes sent, and H1 to H3. A fix's run: the fixed
+shell or page and its parent (the fix removed, its mutant) interleaved in an order seeded per round, 12 visits each;
+it holds if the fix's 12 are all at one height, 2277, and the parent shows the other in any visit. Behaviour on one
+simulator; no time is quoted.
+
 ## Verdict, with its scope
 
 **One Rust library serves both systems: yes**, as built, with one line of `cfg` and a C entry like Android's JNI. **Swift
