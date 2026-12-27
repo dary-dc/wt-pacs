@@ -296,8 +296,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-APP-SHARED-MEMORY-FIX-REVIEW (appended by ROUTE-A-APP-SHARED-MEMORY-REVIEW, 12-27) | 12-27 21:30 | ROUTE-A-APP-SHARED-MEMORY-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | PAGE-REDIALS-ON-A-FULL-MEMORY (appended by ROUTE-A-APP-SHARED-MEMORY-FIX, 12-27: the review's M1) | 12-27 22:30 | ROUTE-A-APP-SHARED-MEMORY-FIX done | whether the product's page re-dials a live link it is itself not reading, by a lab visit; if it does, the fix and its mutant; on `claude/page-redials-on-a-full-memory`; a draft PR | 12-29 20:00 |
 | PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW | 12-27 22:30 | PAGE-REDIALS-ON-A-FULL-MEMORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
-| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 12-28: B1, M1, M2) | 12-28 00:10 | PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW done | the app tells `full` only when the page holds the place it waits for, the hold ends only on a give-back, each tested and mutated; the slow 5000 visit rerun; on `claude/page-redials-on-a-full-memory`, PR 1082 | 12-30 20:00 |
-| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 12-28) | 12-28 00:10 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:45 |
+| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 12-27: B1, M1, M2) | 12-27 23:50 | PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW done | the app tells `full` only when the page holds the place it waits for, the hold ends only on a give-back, each tested and mutated; the slow 5000 visit rerun; on `claude/page-redials-on-a-full-memory`, PR 1082 | 12-30 20:00 |
+| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 12-27) | 12-27 23:50 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:45 |
 | ROUTE-A-PHONE-KIT-2 (the app-routes session, 12-27: a phone run able to tell the links apart in the whole app) | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the protocol and a phone kit, on `claude/route-a-phone-kit-2`; a draft PR into `claude/app-docs-gather`; no phone run | 12-29 20:00 |
 | ROUTE-A-PHONE-KIT-2-REVIEW | 12-27 17:30 | ROUTE-A-PHONE-KIT-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-DOWNSIDES (the app-routes session, 12-27: what route A costs or risks, from the platforms' own pages) | 12-27 17:30 | — | `docs/app/evidence/route-a-downsides.md` on `claude/route-a-downsides`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
@@ -13903,7 +13903,7 @@ Blind, §Reviews: `probe-session` rerun with and without the guard, the rubbish 
 
 Blind, §Reviews: the give-back path read again, the visit's re-dials counted from its rows, the fix's mutant rerun, or the reason checked against the code.
 
-### PAGE-REDIALS-ON-A-FULL-MEMORY-FIX (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 2026-12-28)
+### PAGE-REDIALS-ON-A-FULL-MEMORY-FIX (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 2026-12-27)
 
 *Plan.* From `docs/queue/PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW/findings.md` B1, M1, M2. Decided: the page's hold means the
 page holds the place the writer waits for, and it ends when the page gives one back. Simplest first, on
