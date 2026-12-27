@@ -334,7 +334,12 @@ Initials forwarded from four addresses and nothing after, under four places: the
 Initial, the last two with a Retry, and two honest sessions open beside them. Mutants, each seen failing: `crowded`
 counting established places (the Retry test, the lock-out test, two unit tests); `admit`'s trigger on every place
 (the 17th-reader test, a unit test); no mark after the CONNECT, or at either WebSocket admission (the per-address
-tests on that carrier). The raw QUIC session's mark has no test of its own.
+tests on that carrier). Added 2026-12-27 after the change's review, each seen failing under its mutant:
+`an_established_place_is_given_back_however_its_session_ends` (eight places, two an address: two sessions refused for
+their origin and two closed by the reader, then three from one address all admitted; fails when `Drop` keeps the
+established count), `a_place_marked_established_twice_is_counted_once` (a unit test; fails with the once-only guard
+removed) and `raw_quic_sessions_count_as_established` (32 places: 16 raw QUIC sessions from one address, the 17th
+refused; fails with no mark after the raw handshake).
 
 **For the owner, in plain words.** Dials that never finish their handshake, which anyone can send from made-up
 addresses, could make the server look half full and so cut readers behind one address back to 16 pages. Now only
