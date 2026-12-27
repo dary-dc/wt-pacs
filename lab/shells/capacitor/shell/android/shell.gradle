@@ -1,0 +1,11 @@
+// Appended to the template's app/build.gradle by shell/android/run.sh: what the plain shell's build adds
+// (lab/page-whole/android/app/build.gradle.kts). SITE: the page's tree, for the loopback arm's page server; LAB: the lab's scripts.
+android {
+    sourceSets.main.assets.srcDirs += [System.getenv("SITE") ?: "site", System.getenv("LAB") ?: "lab"]
+    sourceSets.main.jniLibs.srcDirs += ["jniLibs"]
+    androidResources { noCompress += ["wasm"] }
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.19.0-alpha04"
+}

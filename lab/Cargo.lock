@@ -2092,6 +2092,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "rn-page-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "native-client",
+ "serde_json",
+ "tokio",
+ "xxhash-rust",
+]
+
+[[package]]
 name = "rsqlite-vfs"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

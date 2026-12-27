@@ -8,7 +8,7 @@ What is not known is said.
 
 ## In plain words
 
-On the emulator, the app that keeps our page used about twice the memory of the Compose app. **Both held the same frames**:
+On the emulator, the app that keeps our page, with its QUIC outside the phone (below), used about twice the memory of the Compose app. **Both held the same frames**:
 the whole series, 218 MiB. The gap is the web engine. Its second process holds about 270 MiB besides the frames at the
 peak of the fill, and about half of that is gone once the fill ends. Three WebAssembly decoders keep their memory for
 good, where Compose has one native decoder. Copies wait in memory to be written to the cache. And the engine has a base

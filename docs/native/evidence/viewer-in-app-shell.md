@@ -132,6 +132,12 @@ folder per run's commit, `setup-<commit>`):
    among the files the list preloads), so the nested worker's bypass is derived, not shown, and no source was found.
    The smallest check that would show it, not run: a page on `appassets.androidplatform.net` starting a module worker
    inside a worker, with one static import, each intercepted path logged.
+   *Corrected 2026-12-26:* the derived cause does not hold as a rule of `shouldInterceptRequest`. Capacitor's own server
+   answers every file of the page in that call at `https://localhost`, and there, at WebView 133, the page's decoders
+   started and every fill was exact (*measured*, emulator,
+   [`shell-capacitor.md`](../../app/evidence/shell-capacitor.md) §Results). That run differs from this one in the origin,
+   in the headers (Capacitor sends no isolation headers, this shell sent COOP, COEP and Document-Isolation-Policy) and
+   in the page's version (`956fa267d`'s); which of them decided setup run 5 is not known.
 
 ## Results, 2026-12-23 (measured, behaviour only)
 

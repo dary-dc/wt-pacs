@@ -1,0 +1,11 @@
+node_modules/
+android/.gradle/
+android/app/build/
+android/build/
+android/app/jniLibs/
+ios/Pods/
+ios/build/
+ios/relay/
+ios/Shell/Plain.swift
+ios/Shell/relay.h
+ios/Shell.xcworkspace/

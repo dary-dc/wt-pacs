@@ -1,0 +1,2 @@
+{"arm": "plain", "apk_bytes": 6092031, "libs": ["lib/x86_64/libloopback_relay.so"]}
+{"arm": "react-native", "apk_bytes": 21991249, "libs": ["lib/x86_64/libappmodules.so", "lib/x86_64/libc++_shared.so", "lib/x86_64/libfbjni.so", "lib/x86_64/libhermes.so", "lib/x86_64/libhermestooling.so", "lib/x86_64/libimagepipeline.so", "lib/x86_64/libjsi.so", "lib/x86_64/libloopback_relay.so", "lib/x86_64/libnative-filters.so", "lib/x86_64/libnative-imagetranscoder.so", "lib/x86_64/libreactnative.so"]}

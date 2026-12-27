@@ -275,7 +275,8 @@ Theory, each with what would show it:
 
 * **The loopback over the bar on a phone.** The port's carrier then comes back: `app-session.ts` 191 lines, Kotlin 53,
   and on Android Chromium's UI-thread send. The kit on the S23 decides it.
-* **iOS's page on a device.** Its memory, its decode on one thread for good, the WebKit paint stall: `decision.md`
+* **iOS's page on a device.** Its memory, its decode on one thread for good, the paint by the bitmap hand-off (the stall's call not made,
+  [`page-paint-on-iphone.md`](page-paint-on-iphone.md); *corrected 2026-12-26*: it read "the WebKit paint stall"): `decision.md`
   step 4. Below iOS 26, no cache between visits; and never cross-origin isolated (§6). This is not the transport's size, but it may end the route on iOS.
 * **Migration's server side**, if a move earns its place on the phone: `quic-part-levers.md`'s steering. This is server
   work, not the app's.
@@ -466,7 +467,7 @@ app (adj 700) through 60 s and is frozen by 600 s; with the screen off it stays 
 decision. In the two frozen cells the loopback WebSocket stayed established and the return painted, as A3 reads. *Scope stated
 2026-12-26*: with the relay on the runner, the device's end of that socket was `adb reverse`'s, so the frozen app held
 neither the relay's listener nor its UDP socket; this shows the web view's socket kept, not the relay inside the app
-kept (`run.sh` l. 23 at `ff017f008`).
+kept (`lab/viewer-shell/android/run.sh` l. 24 at `ff017f008`; *corrected 2026-12-26*: cited l. 23, the `serve` call).
 **The Android lines stand.** The iOS lines rest on source and are owed to an iPhone. One more line is owed in the
 shared part: in every 60 s and 600 s cell the relay learnt that its session was dead only at the page's ask ("ended:
 connection lost: timed out" in the same millisecond). The relay's close of the page's WebSocket (above) is counted at

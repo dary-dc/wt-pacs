@@ -2,14 +2,22 @@
 
 A subproject started 2026-12-23 at the owner's word: the reader's viewer in an app, phones first (Android and the
 iPhone apart), computers second. **Nothing here is decided, and the owner has not decided to build an app.** This page
-was rewritten 2026-12-26 to lead with what each route *is* by its sources; the results come after, each with what ran
-and what did not. The work in flight: [`../lines/app.md`](../lines/app.md). Whether to build the network part native,
+was rewritten 2026-12-26 to lead with what each route *is* by its sources, and joined 2026-12-27 with the shells that
+can pack route A, every feature by the platforms' documents alone ([`features-by-theory.md`](evidence/features-by-theory.md)),
+the rewrite with a QUIC library we choose, and what each route builds, replaces and keeps in step in place of every count
+of lines ([`pieces-of-work.md`](evidence/pieces-of-work.md)); the results come after, each with what ran and what did not. The work in flight: [`../lines/app.md`](../lines/app.md). Whether to build the network part native,
 step by step: [`decision.md`](decision.md).
+New to phone apps (processes, toolkits, web views, bindings, what crosses between them): read
+[`how-the-app-is-stacked.md`](how-the-app-is-stacked.md) first.
 
 Labels: **source** (quoted from the page named), **read** (code or documentation read at a commit), **measured** (a run,
 its fixture named), **derived** (arithmetic on those), **theory** (reasoned, not checked). **Viable** words: *viable*
-(the sources and our trials show nothing in its way), *viable if* (a condition named), *not viable* (a sourced hard
-fact), *not known* (no source and no run settles it). A trial on an emulator or a simulator shows behaviour only. A
+(the documents show nothing in its way), *viable if* (a condition named), *not viable* (a sourced hard fact), *not
+known* (no document settles it). Every viability word and every cell before §Results takes the documents' answer from
+*FT* (below) or its own official source, or says **not documented**; a trial of ours is never its source, only a
+pointer beside it, "(trial: §Results)". *Corrected 2026-12-27*: these words rested on our trials as well, against
+*FT*'s rule that "our trials are never a cell's source"; each now gives the documents' word, which is often a different
+one, and the trials are in §Results. A trial on an emulator or a simulator shows behaviour only. A
 page on another branch is linked there; it has been reviewed unless it says otherwise.
 
 ## The owner's rules, first
@@ -25,6 +33,7 @@ page on another branch is linked there; it has been reviewed unless it says othe
  A  page (asks, decoders, paint) ── link ── our Rust QUIC ── server  one client; a link inside the app
  B  page (controls only) ── gestures ── our Rust core + painter ── server   a second decoder and painter
  C  our screens ── our Rust core + painter ── server                no link; every screen again
+ D  our screens and session ── a QUIC library we choose ── server   none of our client code
 ```
 
 ## What an app can do that a page cannot, route by route
@@ -32,23 +41,27 @@ page on another branch is linked there; it has been reviewed unless it says othe
 Each cell from the sources named (*decision.md* §1 holds most of them, *FR* is
 [`features-by-route.md`](evidence/features-by-route.md), *WA* [`ways-into-an-app.md`](evidence/ways-into-an-app.md),
 *RC* [`routes-compared.md`](evidence/routes-compared.md)). "Ours" means our Rust core holds the connection, as in A, B
-and every C.
+and every C. Every feature against every route on the platforms' and toolkits' own documents, with no trial of ours as
+a source, its "no" and "possible if" cells first: [`features-by-theory.md`](evidence/features-by-theory.md) (*FT*; its
+route X is D here).
 
 | | 0, the page dials | A, B and C: ours dials |
 | --- | --- | --- |
-| **choosing the network** (send on mobile while Wi-Fi is the default; refuse metered mobile) | none: "a page cannot choose a network for its WebTransport" (*source*, *decision.md* §1) | Android `Network.bindSocket` (*source*); iOS `requiredInterfaceType` (*theory*: not read); tens of lines (*theory*) |
-| **noticing a change** | Android's WebView: `navigator.connection` `change` (WebView 50, *source*, MDN); iOS: none, WebKit declines the Network Information API (*source*) and handles no path event (*read*, *WA* O65, O66) | Android `NetworkCallback`; iOS `NWPathMonitor` (*source*); tens of lines a system (*theory*) |
+| **choosing the network** (send on mobile while Wi-Fi is the default; refuse metered mobile) | none: "a page cannot choose a network for its WebTransport" (*source*, *decision.md* §1) | Android `Network.bindSocket` on the socket's descriptor (*source*, *FT* [p5]); iOS `requiredInterfaceType` is Network.framework's, for our BSD socket **not documented** (*FT* [p6]); in A a piece of the shell, which passes the network's news (*PW* §A; *corrected 2026-12-27*: gave "tens of lines" as its cost) |
+| **noticing a change** | Android's WebView: `navigator.connection` `change` (WebView 50, *source*, MDN); iOS: none, WebKit declines the Network Information API (*source*); no path event of WebKit's found (*source*: not found, *WA* O65, O66) | Android `NetworkCallback`; iOS `NWPathMonitor` (*source*, *FT* [p3, p4]); in A the shell passes them to the relay (*PW* §A; *corrected 2026-12-27*: gave "tens of lines a system" as its cost) |
 | **moving the connection** | "no browser moves a WebTransport session" (*source*, `connection-migration.md` §6.4) | quinn `Endpoint::rebind` (*source*); Network.framework `.handover` (*source*, untried); the first version re-dials (a recommendation: [`reconnect-after-a-loss.md`](https://github.com/dary-dc/wt-pacs/blob/claude/reconnect-move-by-case/docs/native/evidence/reconnect-after-a-loss.md) §9) |
 | **the background** | the same for every app: Android cuts a backgrounded app's network after 5 s, so nothing stays ready without a foreground service (*source*, AOSP android-16.0.0_r1); iOS may take an app's sockets at each suspension (*source*, Apple TN2277) | the same; ours can re-dial the moment the app is in front |
 | **memory signals** | none to the page; in an app, Android's system may end the web view's renderer by itself and the app must catch it; Apple documents no limit for the web content process (*source*, [`resources-by-route.md`](evidence/resources-by-route.md) §5) | A: the part hears `onTrimMemory` and `os_proc_available_memory` (*source*), but the frames sit in the web process. B, C: the frames sit in the app's own process, which hears both |
-| **decoders** | the page's WebAssembly with SIMD128; one thread on an iOS app scheme, never isolated (*measured*, simulator, *FR* §4); WebCodecs AV1 exact in Android's WebView (*measured*, emulator, *FR* §7) | A: the page's. B, C: OpenJPH, dav1d, XXH3 built natively; OpenJPH has **no SIMD on Arm** (*read*) |
-| **paint** | the page's WebGL2 `R16UI` in a worker (*FR* n2, n3); on WebKit it stalled about 15 s and lost its context on macOS runners (*measured*), passed on the iOS 26.5 simulator (*measured*), a real Apple GPU **not known**; nothing in Lockdown Mode (*measured*, simulator) | A: the page's. B, C: our wgpu painter, GL ES or Vulkan, Metal (*FR* §5) |
+| **decoders** | the page's WebAssembly with SIMD128 (WebView 91, iOS 16.4, *FT* [w5]); a threaded decoder if the page is cross-origin isolated: on Android if the app allows the origin and the page sends `Document-Isolation-Policy` (*FT* [w6b]), for a page on an iOS app scheme **not documented** (*FT* [w6]); WebCodecs AV1 on Android if the device's decoder answers `isConfigSupported`, on iOS no (*FT* [w12]) (trial: §Results) | A: the page's. B, C: OpenJPH, dav1d, XXH3 built natively; OpenJPH has **no SIMD on Arm** (*read*, [`resources-by-route.md`](evidence/resources-by-route.md), the decode row) |
+| **paint** | the page's WebGL2 `R16UI` in a worker (*FR* n2, n3): `OffscreenCanvas` `webgl2_context` from WebView 69 and iOS 17 (*FT* [w4]); WebKit's source makes, on any GPU, the call in which a transferred canvas stalled, and PR 796's bitmap hand-off does not make it (*read*, [`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md) §2); none in Lockdown Mode unless the reader excludes the app: `disableInLockdownMode: true` (*source code*, *FT* [w25]) (trials: §Results) | A: the page's. B, C: our wgpu painter, GL ES or Vulkan, Metal (*FR* §5) |
 | **gestures** | the page's | A: the page's. B: the page's, each crossing as one 16–200-byte message. C: written again in each toolkit |
 | **stores** | an app either way: Google Play 25 USD once, Apple 99 USD a year (*source*, [`page-kept-whole.md`](evidence/page-kept-whole.md) §5); App Store 4.2 "elevate it beyond a repackaged website" bears hardest on a page unchanged, 2.5.2 on a page fetched at run time (*theory* from *RC* §5's sources); 1.4.1, a medical app's closer review, for all | the same; Play's target API 36 from 2026-08-31 (*source*, *RC* §5) |
 
 ## Each route by its sources
 
-Every frame has the same lines. **Works**: how, step by step. **Ours**: what is kept and what is written. **Gives**: what
+Every frame has the same lines. **Works**: how, step by step. **Ours**: what is kept, replaced, new or doubled (kept in
+the page and written again natively, both in use), and its size as **small**, **medium** or **large** with the reason, by
+[`pieces-of-work.md`](evidence/pieces-of-work.md) (*PW*): what the pieces are, never how many lines. **Gives**: what
 it adds or loses beside the table above. **Cost**: by reasoning, copies, processes, threads, a second decoder or painter
 (*theory* unless marked). **Refuted by**: the result that would end it. **Android** and **iPhone**: the viability word
 and its source.
@@ -62,18 +75,24 @@ and its source.
 * **Gives**: nothing of the table's right column. **Cost**: the browser's copies and processes, the web view's renderer
   and the app (*RC* §1).
 * **Refuted by**: it is the bar, not a candidate (rule 1).
-* **Android**: viable: our server's 32 MiB carried exact from `appassets.androidplatform.net` with
-  `serverCertificateHashes` (*measured*, emulator, WebView 133 and 162, [`probe.md`](evidence/features-by-route/probe.md)).
-* **iPhone**: viable if iOS 26.4 or later (*source*, MDN; absent on 26.2, carried on 26.5, *measured*, simulators) and
-  the server lists the app scheme's origin (*measured*, *FR* §7), and not in Lockdown Mode (*measured*, simulator).
+* **Android**: viable by its documents: WebTransport from WebView 97 (*FT* [w11]), the page's paint from WebView 69
+  (*FT* [w4]) (trial, with a stand-in server: §Results). *Corrected 2026-12-27*: this read "our server's 32 MiB carried
+  exact"; the 32 MiB came from a stand-in, `wt_server.py` (aioquic 1.2.0) on the runner
+  ([`probe.md`](evidence/features-by-route/probe.md)), so our server inside an Android web view has not been run.
+* **iPhone**: viable if iOS 26.4 or later (WebTransport `webview_ios` `26.4`, *FT* [w11]) and the reader is not in
+  Lockdown Mode or excludes the app (*FT* [w25]); a page on the app's scheme reaches our server only once the server
+  lists that origin (*read*: ours refuses an origin not allowed, *FR* §7) (trial: §Results).
 
 ### A. The page kept whole over our transport, with a link
 
 * **Works**: the release's page in the web view, unchanged; a Rust library in the app holds the QUIC connection and
   hands each frame to the page by one of the links below. Today's lab form serves a loopback WebSocket, so the page
   takes its existing WebSocket carrier ([`page-kept-whole.md`](evidence/page-kept-whole.md)).
-* **Ours**: all 5 829 lines of the page and the Rust session kept (*RC* §2); written: the relay library (368 lines of
-  Rust on Android, 370 on iOS), JNI 54 and Kotlin 142, or a C entry 39 and Swift 88 (*counted*, the lab trials
+* **Ours**: **kept**, the page whole (view worker, controller, store, paint, decoders, cache, report) and its
+  downloader's session over the loopback WebSocket; **new**, our Rust relay (one raw QUIC session per page WebSocket)
+  and two thin shells, Kotlin and Swift, that start it, serve the page and pass the network's news; nothing doubled.
+  A change to the viewer is made once, in the page; a change to the wire in the server, the page and the relay, where
+  the two mappings meet. **Small** for the network part, nothing of the viewer (*PW* §A; built in the lab trials
   [`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-android/docs/app/evidence/page-whole-android.md),
   [`page-whole-iphone.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-iphone/docs/app/evidence/page-whole-iphone.md)).
 * **Gives**: the table's right column for the network; the page's decoders, paint and gestures stay WebKit's or
@@ -85,58 +104,125 @@ and its source.
 * **Refuted by**: on Android, a kill or a memory far beyond the baseline's with our QUIC in the app, every arm on one
   Wi-Fi (not run: §Results); on the iPhone, painted ≠ decoded, a decode over 500 ms on one thread, or a web-content
   peak over 1.50 × Safari's ([`iphone-cell.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-cell-kit/docs/app/evidence/iphone-cell.md)).
-* **Android**: viable by its sources and its trials (§Results); its cost on a phone **not known**.
-* **iPhone**: viable if WebKit paints the page on a real Apple GPU (**not known**) and the reader is not in Lockdown
-  Mode, where WKWebView's page has no WebAssembly, WebGL2 or WebTransport (*measured*, iOS 26.5 simulator, *FR* §7).
-  Every link tried waits on the page's main thread (§Results).
+* **Android**: viable by its documents: every feature of the viewer as in 0, and a loopback WebSocket is "considered
+  to be from secure origins, just like HTTPS origins" (*FT* [w21]) (trial: §Results); its cost on a phone **not known**.
+* **iPhone**: viable if the page paints by the bitmap hand-off (PR 796, reviewed, not merged), the phone runs iOS 17 or
+  later (*FT* [w4]), and the reader is not in Lockdown Mode or excludes the app (*FT* [w25]) ([`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md); *corrected 2026-12-26*: it read "if
+  WebKit paints the page on a real Apple GPU", whose cause the hand-off removes from the paint's path). The link: the app's scheme, each `didReceive` waiting for
+  the main run loop (*source code*, *FT* [w19]), or a loopback WebSocket, **not documented** (*FT* [w21b]) (trials:
+  §Results; *corrected 2026-12-27*: said every link tried waits on the page's main thread, but the WebRTC channel
+  passes it).
+* **Packed in a toolkit**: §The shells of A, below.
 
-The links, each against the baseline:
+The links, each against the baseline, by *FT* §A by link:
 
 | link | Android | iPhone |
 | --- | --- | --- |
-| loopback WebSocket | from the app's loopback or asset origin (*measured*, *FR* §4) | from the app's scheme only, which is never isolated; an https page cannot open `ws://127.0.0.1` (*measured*, simulator, *FR* §4) |
-| the app's scheme, streamed | `shouldInterceptRequest`, "a thread other than the UI thread" (*source*, *WA* 5.2) | `WKURLSchemeHandler`, piece by piece (*measured*, simulator), each `didReceive` through the app's main thread (*theory*) |
+| loopback WebSocket | yes: loopback addresses are "considered to be from secure origins, just like HTTPS origins"; Chromium's local-network checks do not apply in WebView (*FT* [w21], [w21c]) (trial: §Results) | **not documented**: WebKit's bug "Don't treat loopback addresses … as mixed content" is open (*FT* [w21b]); possible from a page on the app's scheme (*theory*) (trial: §Results) |
+| the app's scheme, streamed | `shouldInterceptRequest` "is called on a thread other than the UI thread"; which thread reads the body **not documented** (*FT* [w18]) | `WKURLSchemeHandler`: `didReceive` "multiple times to deliver data incrementally", each call waiting for the main run loop (*source code*, *FT* [w19]) (trial: §Results) |
 | a message port | binary from WebView 116 (*source*) | not binary to iOS 26; from 27 app to page only, a Latin-1 string on the main thread (*source*, *WA* 5.3) |
-| shared memory | an alpha `androidx.webkit` library, WebView 162 (*measured*) | none found |
-| a WebRTC data channel | not tried | reaches our worker past the page's main thread, between two peers in the page (*measured*, simulators); the app's own peer is not built |
-| our proxy under the page's own socket | the page's WebSocket through the app's proxy over our QUIC (*measured*, emulator) | WKWebView's WebTransport goes round the proxy, so only the WebSocket (*measured*, simulator); [`page-through-our-proxy.md`](evidence/page-through-our-proxy.md) |
+| shared memory | **not documented** here: an alpha `androidx.webkit` API, not read for *FT* (trial: §Results) | none found |
+| a WebRTC data channel | in the page from WebView 4.4 (*FT* [w23]); the app's own peer needs a WebRTC library, none in the platform (*theory*) | in the page from iOS 11 (*FT* [w23]); the app's own peer as Android (trial, two peers in the page: §Results) |
+| our proxy under the page's own socket | `ProxyController`, "used by all WebViews in the app"; for WebTransport or QUIC **not documented** (*FT* [w24]) (trial: §Results) | `proxyConfigurations`, iOS 17; for WebTransport or QUIC **not documented** (*FT* [w24]) (trial: §Results) |
+
+### The shells of A
+
+Every shell below shows our page in the system's web view, Android's `WebView` or `WKWebView` (*read*,
+[`which-toolkits-run-our-page.md`](evidence/which-toolkits-run-our-page.md) §3.3, *WT*), so the page's decoders, paint,
+gestures and the links above are the plain shell's in each. A shell changes only what sits beside the page, the
+link it adds, and what the app carries. *CCP* is [`channels-cross-platform.md`](evidence/channels-cross-platform.md).
+
+| shell | adds | takes away | needs | trial (§Results) |
+| --- | --- | --- | --- | --- |
+| **plain Kotlin and Swift** | nothing: the form the others are weighed against | — | Gradle and Xcode; on Android a page server of ours on `127.0.0.1` with a cookie ([`shell-capacitor.md`](evidence/shell-capacitor.md) §5); on iOS the app's scheme (*PW* §A) | every check on both systems but one: on Android the paint is one level from the decode in every arm, which the viewer's own check fails (*measured*, emulator and simulator, behaviour only; *corrected 2026-12-27*: read "viable on both, every check") |
+| **Tauri 2** | its commands as a link: JSON text on Android ("Android does not have support to reading the request body"), binary over `ipc://` on iOS (*read*, *CCP* §6) | nothing of the plain shell's links | its toolchain; "no C ABI or plugin class between our Rust and the bridge" (*read*, there) | not run; viable by its sources (*WT* §3.3) |
+| **Capacitor** | its Java and Swift, its server serving the page from the app's files, its JSON bridge injected into every page of the app's origin, its plugins (files, sharing, sign-in) | Android's page server and its cookie: no socket of ours for the page | Node and its tooling; the shell answers the paths with no extension, which Capacitor routes to `index.html`; our CSP and isolation headers added by the shell or absent ([`shell-capacitor.md`](evidence/shell-capacitor.md) §5) | every check equal to the plain shell's, so on Android the paint one level from the decode in every arm, a failure of the viewer's check (*measured*, API 36 emulator, iOS 26.2 simulator, behaviour only, there §Verdict; *corrected 2026-12-27*: read "viable on both, every check the plain shell's") |
+| **React Native** | a second JavaScript engine beside the page's, React's libraries for screens beside the page, a minor release every two months to follow | nothing on a frame's way: React Native is on no step of it (*theory*, there) | Node, Metro and Codegen; on iOS a web view component of our own for the scheme link (the community web view takes our proxy unchanged, the WebSocket only) ([`shell-react-native.md`](evidence/shell-react-native.md) §2, §5) | with our own component, every check equal to the plain shell's, the Android paint's failure included (*measured*, API 36 emulator, iOS 18.6 simulator, behaviour only, there §Trial; *corrected 2026-12-27*, as Capacitor's) |
+| **Flutter** | the system's web view by a plugin; platform channels that serialise and hop (*CCP* §2) | nothing of the plain shell's links | a plugin for the web view | not run: it would re-test the plain shell's web view (*WT* §3.3) |
+| **Compose Multiplatform** | the system's web view by a plugin (*WT* §3.3) | the same | a plugin for the web view; Kotlin's C interop, **Beta** and opt-in on iOS (*source*, *CCP* §8) | not run, as Flutter |
+| **.NET MAUI** | `HybridWebView`, "hosting arbitrary HTML/JS/CSS content in a web view"; messages whose "parameters and return values are JSON encoded"; .NET's runtime beside our Rust (*source*, *CCP* §3) | the same | .NET 10 for a binary answer to the page's fetch (`WebResourceRequested`), and "Android does not support custom schemes" (*source*, there); our Rust from C# on iOS **not known** (*FT*) | not run, as Flutter |
+
+Read across (*derived*): no shell gives route A a feature the plain shell lacks, and only Tauri adds a link, its
+commands; Capacitor and React Native, the two run, carried the page as the plain shell did, its Android paint's failure
+included. A shell is chosen for what sits beside the page (plugins, screens in one
+language) against the code, the engine or the runtime it adds.
 
 ### B. The page keeps its controls; our core and painter draw under it
 
 * **Works**: the release's controls in a transparent web view (WebKit: "if (!opaque) backgroundColor = … transparentBlack",
   *source*, *WA* c1); under it our Rust core decodes and paints on a native surface; each gesture crosses as one
   message of 16–200 bytes; no frame byte crosses (K-h).
-* **Ours**: all the page but its paint (422 lines); written 166 lines of Swift, 248 of Rust, 7 in `build.rs` for the
-  trial (*counted*, *RC* §2), a second decoder and painter kept in step with the web's.
+* **Ours**: **kept**, the page's controls (viewer, touch, slider, list, pairing, status line); **replaced**, the page's
+  half of the view by a messenger, and the view worker's plan, store, paint, downloader and decoders by our Rust under it;
+  **new**, the Kotlin and Swift carriers of the view's messages, the WebSocket where UDP is blocked, the report and the
+  strip carried back; **doubled** while the browser's viewer ships, the decoders, the painter and the plan, kept equal to
+  the web's for good. Every change below the controls is made in two languages at least, plus the view's message
+  contract. **Large** (*PW* §B, §The standing cost).
 * **Gives**: the frames in the app's own process (memory signals, native decoders); its page needs no WebAssembly,
   WebGL2 or WebTransport, which Lockdown Mode removes (*theory*, not run there). Loses the strip and the telemetry
   until carried.
 * **Cost**: the web view for the controls and the app with its decoder and painter; two copies decode to screen (*source*,
   *WA* c1); the hop of a gesture, not of a frame.
 * **Refuted by**: a gesture's message waiting a reader can feel, or a paint that differs from the web's.
-* **Android**: viable: every check on an Android 36 emulator. **iPhone**: viable, 23 of 24 visits on the iOS 18.6 and
-  26.2 simulators (*measured*, behaviour only, [`under-page-whole.md`](https://github.com/dary-dc/wt-pacs/blob/claude/under-page-whole-fix-2/docs/native/evidence/under-page-whole.md)).
+* **Android**: viable by its documents: every feature as in 0 or our core's, the painter on GL ES `R16UI` or Vulkan
+  `R16_UINT` (*FT* [p19, p20]) (trial: §Results). **iPhone**: viable if the transparent page shows our surface under
+  it: `isOpaque = false` reaches the content view in WebKit's source, while Apple's `opaque` "has no effect in
+  system-provided classes" (*source code*, *FT* [w22]); the painter on Metal `r16Uint` (*FT* [p21]) (trial: §Results).
 
 ### C. No web page
 
 Every C route shares: our Rust core holds the session, the native decoders and the wgpu painter; every screen is
-written again (about 530 lines of Rust plus about 860 of screens a toolkit to equal today's viewer, *estimate*,
-[`features-native-routes.md`](evidence/features-native-routes.md)); `client/native`'s planner differs from the browser's
-in cases a reader meets (about 60 lines) and lacks whole behaviours (a few hundred, *estimate*,
-[`plan-parity.md`](../native/evidence/plan-parity.md)); a second client beside the browser's; no link; the frames in the
-app's process; 0–1 copies to the decoder (*RC* §1). It is refuted for all of them by a reader's gesture or a paint the
+written again: B's pieces replaced and doubled, and every control and screen **replaced** once per toolkit, twice with
+Kotlin and Swift, and **doubled** with the browser's; a change to a control is made in the browser's JavaScript and the
+toolkit (or Kotlin and Swift). **Large**, B's plus every screen; **larger** with Kotlin and Swift (*PW* §C).
+`client/native`'s planner differs from the browser's in cases a reader meets and lacks whole behaviours
+([`plan-parity.md`](../native/evidence/plan-parity.md)); a second client beside the browser's; no link but the toolkit's
+binding, one call a gesture; the frames in the app's process; 0–1 copies to the decoder (*RC* §1). It is refuted for all of them by a reader's gesture or a paint the
 toolkit cannot give exact. Each differs in its screens:
 
-| route | works | ours written | cost beside the shared one | Android | iPhone |
+| route | works | ours, beside the shared pieces | cost beside the shared one | Android | iPhone |
 | --- | --- | --- | --- | --- | --- |
-| **Swift and Kotlin screens** (N-pl) | each platform's own screens over the core | every screen twice: 243 lines of Swift beside 231 of Kotlin a screen (*measured*) | two screen codes | viable (the Compose trial's Android half, [`compose-app.md`](../native/evidence/compose-app.md)) | viable: every check the Compose trial passed, an app of 8.3 MB against 37.9 (*measured*, iOS 18.6, 26.2, 26.5 simulators, [`swift-app.md`](../native/evidence/swift-app.md)) |
-| **Compose** (N-co, Multiplatform on iOS) | Kotlin screens, the core by UniFFI | about 1 200 lines (the trial) | six or seven copies to the screen (*derived*, *WA* 5.9) | viable (*measured*, Android 16 emulator) | viable: Compose Multiplatform "Stable" on iOS (*source*, *WA* O40), run on the iOS 18.6 simulator |
-| **React Native** (N-rn) | JavaScript screens, the browser's planner run as it is, the core by a binding | about 1 000 lines (the trial); keeps the planner's 670 | nine copies socket to screen; the JavaScript thread holds the order (*derived*, *WA* 5.7) | viable (*measured*, emulator, [`react-native-app.md`](../native/evidence/react-native-app.md)) | viable (*measured*, simulator, there) |
-| **Flutter** (N-fl) | Dart screens, `dart:ffi` to the core | about 1 100 lines (the trial) | ten copies to the screen, nine on iOS (*derived*, *WA* 5.8) | viable (*measured*, emulator, [`flutter-app.md`](../native/evidence/flutter-app.md)) | viable (*measured*, simulator, there) |
-| **.NET MAUI** (N-ma) | C# screens, our Rust as a native library (*source*, *WA* O46) | every screen in C#; not run | .NET's runtime beside the Rust's | viable by its source, Android 7 and up for .NET 11 (*source*, *WA* O43); not run | **not known**: C# to a static library by `__Internal` is documented for Xamarin.iOS, its predecessor, only (*source*, *WA* O82) |
-| **all Rust** (N-ru) | the core grown; a Slint window | 462 lines of Rust for the trial; 14 lines of Java of ours for the system's word on Android | one language; fewer toolkit layers | viable if a flick faster than 200 ms is not needed: tap, drag and a 200 ms flick 15 of 15, faster swipes fall short (*measured*, emulator, [`rust-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/rust-app-drag-fix/docs/native/evidence/rust-app.md)) | the same, on a simulator (*measured*, there); no Kotlin or Swift of ours a must (*derived*, [`rust-only-how-far.md`](evidence/rust-only-how-far.md)) |
-| **our JavaScript on the system's engine** (N-js) | the planner in a script engine, no web view; network, decode, paint, screens native | 1 118 lines of `client/` run unchanged, 207 over host globals (*derived*); screens per platform | an engine beside the core; Android's `JavaScriptEngine` is "a connection to an isolated process" (*source*), a link | viable by its sources, in-process with a bundled engine (*derived*, [`engine-without-web-view.md`](evidence/engine-without-web-view.md)); not run | viable by its sources, interpreted only: no ordinary App Store app compiles script to machine code (*source*, there); the planner's time interpreted **not known** |
+| **Swift and Kotlin screens** (N-pl) | each platform's own screens over the core | every screen twice, Swift and Kotlin | two screen codes | viable by its documents: the platform's gestures, the painter on GL ES or Vulkan (*FT* [p17, p19, p20]) (trial: §Results) | viable by its documents: the platform's gestures, the painter on Metal (*FT* [p18, p21]) (trial: §Results) |
+| **Compose** (N-co, Multiplatform on iOS) | Kotlin screens, the core by UniFFI | every screen once, in Kotlin | six or seven copies to the screen (*derived*, *WA* 5.9) | viable if our painter draws in an `AndroidExternalSurface` (*FT* [t2]) (trial: §Results) | viable if our painter draws in a `UIKitView` with a Metal layer (*FT* [t2]); Compose Multiplatform "Stable" on iOS (*source*, *WA* O40) (trial: §Results) |
+| **React Native** (N-rn) | JavaScript screens, the browser's planner run as it is, the core by a binding | every screen once, in JavaScript; the browser's plan **kept**, not doubled (*PW* §C) | nine copies socket to screen; the JavaScript thread holds the order (*derived*, *WA* 5.7) | viable if our painter is a Fabric native component (*FT* [t2]); the memory warning by a native module of ours, `memoryWarning` being documented for iOS only (*FT* [t10], *theory*) (trials: §Results) | viable if, as Android, our painter is a Fabric native component (*FT* [t2]) (trials: §Results) |
+| **Flutter** (N-fl) | Dart screens, `dart:ffi` to the core | every screen once, in Dart | ten copies to the screen, nine on iOS (*derived*, *WA* 5.8) | viable if our painter draws in a `SurfaceProducer`, which "Uses a Surface" (*FT* [t2]) (trial: §Results) | viable if our Rust hands Flutter a `CVPixelBuffer` a frame or a platform view, whose hybrid composition "degrades Flutter FPS" (*FT* [t2]) (trial: §Results) |
+| **.NET MAUI** (N-ma) | C# screens, our Rust as a native library (*source*, *WA* O46) | every screen in C#; not run | .NET's runtime beside the Rust's | viable if a handler's native view hosts our surface (*FT* [t2]); Android 7 and up for .NET 11 (*source*, *WA* O43); not run | **not known**: C# to a static library by `__Internal` is documented for Xamarin.iOS, its predecessor, only (*source*, *WA* O82) |
+| **all Rust** (N-ru) | the core grown; a Slint window | every screen once, in Rust; a little Java of ours for the system's word on Android | one language; fewer toolkit layers | viable if built with Slint's `unstable-wgpu-30`, which "may change in future minor releases", on Android since 1.14 (*FT* [t2]) (trial: §Results; *corrected 2026-12-27*: read "viable if a flick faster than 200 ms is not needed", a limit no trial tried) | **not known**: the wgpu texture on iOS not documented, Slint on iOS a "tech-preview" (*FT* [t2], [t12]); no Kotlin or Swift of ours a must (*derived*, [`rust-only-how-far.md`](evidence/rust-only-how-far.md)) (trial: §Results) |
+| **our JavaScript on the system's engine** (N-js) | the planner in a script engine, no web view; network, decode, paint, screens native | **kept**: the planner and the pure helpers, named by module in [`which-toolkits-run-our-page.md`](evidence/which-toolkits-run-our-page.md) §4; screens per platform (*derived*) | an engine beside the core; Android's `JavaScriptEngine` is "a connection to an isolated process" (*source*), a link | viable by its sources, in-process with a bundled engine (*derived*, [`engine-without-web-view.md`](evidence/engine-without-web-view.md)); not run | viable by its sources, interpreted only: no ordinary App Store app compiles script to machine code (*source*, there); the planner's time interpreted **not known** |
 | **Valdi** | TypeScript compiled to native views; our wgpu view in a `<custom-view>`, a `UIView` or `View` (*source*) | the screens again in TypeScript | a stable 1.0 from Snap | **not known**: a GPU surface in its custom view read, not run ([`routes-wide-search.md`](evidence/routes-wide-search.md) §7) | **not known**, as Android |
+
+No toolkit with its own script engine runs more of our page than the planner: workers, WebAssembly, WebGL2, WebCodecs,
+WebTransport and the private files are replaced natively in each, so each is a C route; the rest only pack the page in
+a web view (*read*, not run, [`which-toolkits-run-our-page.md`](evidence/which-toolkits-run-our-page.md)). WebF, its own
+HTML and CSS on Flutter, is the one exception read: a study and a trial are queued.
+
+### D. No Rust of ours: the rewrite with a QUIC library we choose
+
+* **Works**: the screens, the plan and the session written in each toolkit's language; the QUIC bought. Every toolkit
+  calls C, and C libraries document phone builds: Cloudflare quiche and LSQUIC reach the server over raw QUIC
+  (`wt-pacs/1`, off by default today, which would become a shipped path); `web-transport-ffi` (quinn under UniFFI, a
+  Swift package for iOS 16, a Kotlin package for Android `minSdk` 24) is the one library documented on both phones that
+  speaks WebTransport, so the server stays unchanged; on the iPhone, Apple's Network framework gives raw QUIC at no size
+  (*source*, [`rewrite-with-chosen-quic.md`](evidence/rewrite-with-chosen-quic.md), *RQ*, §The answer).
+* **Ours**: every piece of 0 **replaced**, twice with Swift and Kotlin, and **doubled** with the browser's: the wire,
+  the exactness check and the plan in two more languages. **Largest**: nothing of our client runs in the app (*PW* §D).
+* **Gives**: a QUIC its keeper maintains. **Loses**: our levers on the transport: `web-transport-ffi` exposes no socket
+  choice, no move and no 0-RTT, and "Each session buffers at most 10 MB of stream data you have not read"; Network
+  framework's QUIC options carry no congestion controller, no move and no 0-RTT (*source*, *RQ* §The answer).
+* **Refuted by**: a refused session or a frame not exact in either of the two trials *RQ* §3 names (Swift and Kotlin
+  over `web-transport-ffi`; Network framework beside quiche over `wt-pacs/1`).
+* **Android** and **iPhone**: viable by their sources; not run.
+
+Beside the rewrite over our Rust (*RQ* §4, *PW* §C, §D; *derived*):
+
+| | C, over our Rust | D, with a chosen library |
+| --- | --- | --- |
+| kept of our client | the session (asks, plan, envelope, check) and quinn, the server's QUIC, under every toolkit | none |
+| written again | the screens | the screens, the session and the plan, twice with Swift and Kotlin |
+| the server | raw QUIC (`wt-pacs/1`) shipped, off by default today: `client/native` speaks raw QUIC only (*PW* §B) | unchanged with `web-transport-ffi`; raw QUIC shipped with the others |
+| the transport's levers | ours (the socket's network, quinn's `Endpoint::rebind`) | the library's: none of those with `web-transport-ffi` |
+| one behaviour across phones and the browser | the Rust session on every phone | only if both phones take the same library |
+| size, run | large; trials on emulators and simulators for every C toolkit but MAUI, Valdi and an engine alone | largest; nothing run |
 
 ### Ruled out, each by its source
 
@@ -159,12 +245,17 @@ from an emulator, a simulator or a runner is a phone's; a ratio stands only betw
 
 | claim checked | what ran | what did not run | counts |
 | --- | --- | --- | --- |
-| A, B and every C trial run the release's series exact on both systems | A: the relay library in the app's process (`System.loadLibrary`, Android; linked static, iOS), 56 of 56 exact, 3 of 3 (*measured*, API 36 emulator, iOS 26.2 simulator, [`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-android/docs/app/evidence/page-whole-android.md), [`page-whole-iphone.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-iphone/docs/app/evidence/page-whole-iphone.md)); B and C: our core inside the app | a phone; a network change in A's trials; its review's one blocker (the iPhone shell's older rig dials without the key) is in flight | yes, behaviour |
+| A, B and every C trial run the release's series exact on both systems | A: the relay library in the app's process (`System.loadLibrary`, Android; linked static, iOS), 56 of 56 exact, 3 of 3 (*measured*, API 36 emulator, iOS 26.2 simulator, [`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-android/docs/app/evidence/page-whole-android.md), [`page-whole-iphone.md`](https://github.com/dary-dc/wt-pacs/blob/claude/page-whole-iphone/docs/app/evidence/page-whole-iphone.md)); B: `app-painter` under the page, every check on an Android 36 emulator, 23 of 24 visits on the iOS 18.6 and 26.2 simulators ([`under-page-whole.md`](https://github.com/dary-dc/wt-pacs/blob/claude/under-page-whole-fix-2/docs/native/evidence/under-page-whole.md)); C: Swift and Kotlin ([`swift-app.md`](../native/evidence/swift-app.md) on the iOS 18.6, 26.2 and 26.5 simulators, Kotlin as the Compose trial's Android half), Compose ([`compose-app.md`](../native/evidence/compose-app.md), Android 16 emulator, iOS 18.6 simulator), React Native ([`react-native-app.md`](../native/evidence/react-native-app.md)), Flutter ([`flutter-app.md`](../native/evidence/flutter-app.md)), all Rust (the slider's row below) | a phone; a network change in A's trials; MAUI, Valdi, our JavaScript on the system's engine; its review's one blocker (the iPhone shell's older rig dials without the key) is in flight | yes, behaviour |
+| the page dials for itself inside the app (route 0) | Android: 32 MiB exact from `appassets.androidplatform.net` with `serverCertificateHashes`, **from a stand-in server**, `wt_server.py` (aioquic 1.2.0) on the runner (*measured*, emulator, WebView 133 and 162, [`probe.md`](evidence/features-by-route/probe.md)); iOS: no `WebTransport` on 26.2; on 26.5 our server's 32 frames exact, from the app's scheme only once the server lists its origin, 3 of 3 (*measured*, simulators, *FR* §7) | **our server inside an Android web view**; a phone | with a limit: a stand-in server on Android |
+| the page's decoders inside the app's web view | iOS: a page on the app's scheme never isolated with COOP and COEP sent, so one thread a decoder (*measured*, simulator, *FR* §7); Android: WebCodecs AV1 exact, both layouts, WebView 133 and 162 (*measured*, emulator, *FR* §7) | a phone; AV1 in an iOS shell (not supported on the runner's chip) | yes, behaviour |
+| the page's paint on WebKit | the transferred canvas stalled about 15 s and lost its context on macOS runners; PR 796's bitmap hand-off never stalled there and painted exact, stepped, jumped and played cine in our WKWebView shell on the iOS 18.6 and 26.2 simulators ([`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md) §3, §5); in Lockdown Mode the page had no WebAssembly, WebGL2, `WebTransport` or `VideoDecoder` (iOS 26.5 simulator, *FR* §7) (*measured*) | a real Apple GPU; a device | yes, behaviour |
+| the links inside the app | a loopback WebSocket from the app's loopback or asset origin on Android, and on iOS from the app's scheme only, an https page unable to open `ws://127.0.0.1` (*FR* §4); the scheme streamed piece by piece (simulator); shared memory by the alpha `androidx.webkit` library, WebView 159 and 162 (*WA* 5.4); a WebRTC data channel to our worker past the page's main thread, two peers in the page ([`iphone-memory-doors.md`](evidence/iphone-memory-doors.md)); the page's WebSocket through the app's proxy over our QUIC, and WKWebView's WebTransport round the proxy ([`page-through-our-proxy.md`](evidence/page-through-our-proxy.md)) (*measured*, emulators and simulators) | a phone; the app's own WebRTC peer; a network | yes, behaviour |
+| the all-Rust slider follows a flick | with the flick branch's fix (a `TouchArea` over Slint's slider), 15 of 15 in each visit with the slider kept or three-button navigation, every arm an `input swipe` over 200, 800 or 3 000 ms or an `input motionevent`; the misses only in the visits without the fix, `undone` 12 of 15 and `aside` 14 of 15 (*measured*, API 36 emulator, [`rust-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/rust-app-flick/docs/native/evidence/rust-app.md) l. 258, 377–381); on iOS a drag through Slint's own events only (*measured*, simulator, there) | a swipe under 200 ms; a finger; a flick on iOS; `claude/rust-app-drag-fix`'s "Eight failures … are the swipes of 200 ms" are of an app without the flick's fix, which that branch does not hold: superseded for the slider; the two branches are not merged together | yes, behaviour |
 | ours notices and recovers faster than the page at a change (Android): +0.08–0.09 s at Wi-Fi lost, a tie at its return and at a port change, +0.14–0.19 s with both down, the page giving up owed frames at a silent Wi-Fi (12 of 14 fills not done in 120 s against 5 of 13) | the page in the web view against our `switch-client`, both through the emulator's one NAT, 15 rounds a kind (*measured*, Android 16 emulator, WebView 162, [`reconnect-after-a-loss.md`](https://github.com/dary-dc/wt-pacs/blob/claude/reconnect-move-by-case/docs/native/evidence/reconnect-after-a-loss.md) §9, [`native-gain-android.md`](evidence/native-gain-android.md)) | ours **inside an app**: it ran from `adb shell` as a command-line client; a phone; both silent-Wi-Fi fixes (PRs 979, 976) | with a limit: ours not in an app |
-| ours notices a change on Apple's system | our QUIC client told by the OS at its first send, under 0.1 s; the path monitor silent (*measured*, macos-15 and 26 runners, loopback, [`native-change-on-apple.md`](https://github.com/dary-dc/wt-pacs/blob/claude/native-change-on-apple/docs/transport/evidence/native-change-on-apple.md)) | an iPhone, an app, a real network change | with a limit: a Mac's loopback |
-| our QUIC on a lossy link is at least the page's WebTransport | `lab/native-arms` against headless Chrome 158 through one 20 Mbit/s relay (*measured*, Linux runners, [`native-transport-arms.md`](https://github.com/dary-dc/wt-pacs/blob/claude/native-transport-arms/docs/transport/evidence/native-transport-arms.md)) | any phone or emulator; a change | yes, on Linux |
+| ours notices a change on Apple's system | our QUIC client told by the OS at its first send, about 0.1 s (93–113 ms after the cut began; *corrected 2026-12-26*: said under 0.1 s); the path monitor silent (*measured*, macos-15 and 26 runners, loopback, [`native-change-on-apple.md`](https://github.com/dary-dc/wt-pacs/blob/claude/native-change-on-apple/docs/transport/evidence/native-change-on-apple.md)) | an iPhone, an app, a real network change | with a limit: a Mac's loopback |
+| our QUIC on a lossy link is at least the page's WebTransport | `lab/native-arms` (at `04fd9e7f4`) against headless Chrome 158 through one 20 Mbit/s relay (*measured*, Linux runners, [`native-transport-arms.md`](https://github.com/dary-dc/wt-pacs/blob/claude/native-transport-arms/docs/transport/evidence/native-transport-arms.md)) | any phone or emulator; a change | yes, on Linux |
 | a sender faster than the client drains: our Rust client loses 4.4 × Chromium's packets under `bbr`, sent 1.44 × each byte needed against 1.11 ×; 1.16–1.21 × under the server's loss bound | the carrier inside the app and the web view, the server on the emulator itself (*measured*, android-36 emulator, `rmem_max` 256 KiB, [`rust-client-drain.md`](../native/evidence/rust-client-drain.md), [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md)) | a link slower than the client reads: on loopback the sender outruns the client's socket; on a phone's link that is not expected (*theory*) | yes, on loopback only |
-| a frame asked alone: 21.4 against 21.7 ms decode off, 47.0 against 48.7 on; under `bbr` ~30 ms steps (43.6 against 14.3 ms) | 21.4 ms: `loopback-relay` as its own process on the device; 43.6 and 14.3: the carrier inside the app; server on the device | the 21.4 arm's client inside the app | with a limit: a stand-in process |
+| a frame asked alone: 21.4 against 21.7 ms decode off, 47.0 against 48.7 on; ~30 ms steps under `bbr`, none under `bbr-bound` (43.6 ms under `bbr` against 14.3 under `bbr-bound`, [`asked-frame-steps.md`](../native/evidence/asked-frame-steps.md) §Results; *corrected 2026-12-26*: read as plain `bbr`, no page linked) | 21.4 ms: `loopback-relay` as its own process on the device; 43.6 and 14.3: the carrier inside the app; server on the device | the 21.4 arm's client inside the app | with a limit: a stand-in process |
 | the loopback link costs about the baseline over a session: 0.96 and 1.02 × its processor a GiB decode off, 0.94 and 1.00 on; on the iPhone the scheme 1.07 and 1.03 × the loopback | `wt`: the web view's own QUIC in the app; `ws`: the relay as a separate process on the device, its time counted; server on the device; iOS: both arms through the relay on the Mac (*measured*, two runs, [`link-total-cost.md`](evidence/link-total-cost.md)) | our client in the app's process; a network | with a limit: a stand-in process, one hop more than a built route (the page's own words) |
 | A's memory: the app's peak 286 MiB with the loopback against 234 with the page's WebTransport decode off, 358 against 306 on | the relay as its own process on the device, its PSS added in every arm (*measured*, one run, emulator, [`ring-fewer-notices.md`](../native/evidence/ring-fewer-notices.md)) | our client in the app's process | with a limit: app, web view and a separate relay |
 | the page kept ÷ Compose, memory and processor: 1.90 × at peak and 1.73 × processor (emulator), 1.21 × and 1.82 × (one S23) | the page with a Kotlin WebSocket; **its QUIC in a relay on the runner or the laptop**, Compose and Chrome with their own QUIC; on the S23 the page's frames over USB, the others over Wi-Fi (*read*, `Carrier.kt` at `63d2333c8`, [`client-cost-emulated.md`](evidence/client-cost-emulated.md) §The arms) | our QUIC on the device; one network for all arms | **no: not a cost of route A.** What it shows: the page painted exact inside a web view on one phone, 30 of 30 visits, no kill of any arm |
@@ -174,6 +265,9 @@ from an emulator, a simulator or a runner is a phone's; a ratio stands only betw
 | the main thread: Android's port to our worker carries every frame through a held main thread; on the iPhone every way tried waits +18 to +35 ms p50 | frames made by the app's own Kotlin or Swift, no network (*measured*, emulator; iOS 18.6 to 26.5 simulators, [`port-to-worker.md`](evidence/port-to-worker.md)) | our QUIC; a device | yes, behaviour |
 | the page untouched through our proxy keeps its socket across four Wi-Fi switches | `page-relay` as an `adb shell` process on the emulator (*measured*, [`page-through-our-proxy.md`](evidence/page-through-our-proxy.md)) | the proxy inside an app; any change on iOS | yes, as the page says: no relay inside an app |
 | B ends the idle wait at a change on the system's word, 178–459 ms over 3 rounds | `app-painter` with our core inside the app (*measured*, emulator, [`under-page-whole.md`](https://github.com/dary-dc/wt-pacs/blob/claude/under-page-whole-fix-2/docs/native/evidence/under-page-whole.md)) | a phone; its second fix's blocker (a session dying right after its dial waits for a gesture) | yes, behaviour |
+| A packed in React Native: the plain shell's checks on both systems, the QUIC client in the app's own process | the plain shell's relay, page server and visits compiled into a React Native 0.81.6 app, our own web view component, both apps interleaved, 2 runs (*measured*, API 36 emulator, iOS 18.6 simulator, [`shell-react-native.md`](evidence/shell-react-native.md) §Trial) | a phone; any time; iOS touches by the system; `react-native-webview` | yes, behaviour only; on iOS the page at one of two heights in both shells alike (*corrected 2026-12-26*: was one React Native layout of eight), its cause queued; on Android the paint one level from the decode in both shells alike, a failure of the viewer's check (*corrected 2026-12-27*: was read as passing); its cause, the place pass's filter on the emulator's renderer, is found on a branch not joined here (§What is not in yet) |
+| React Native runs part of our page itself, with no web view | with no web view it ran the page's planner and consumer unchanged on a worker runtime, a frame lent from Rust's memory with no copy and painted equal to the decoded one (*measured*, emulator and simulator, behaviour only, [`react-native-runs-the-page.md`](evidence/react-native-runs-the-page.md) §11); never the page's workers, WebAssembly, WebGL or screens (*derived*, there). React Native 0.89.1, `react-native-worklets` 0.15.0, `react-native-webgpu` 0.30.0, `client/` at `2c2fc1849`; 56 of 56 frames in two launches a system, each of the six checks with a mutant failing in it; the Android 36 `google_apis` x86_64 emulator under SwiftShader's Vulkan, an iPhone 11 simulator on iOS 26.2 (there, §11 and its fixtures) | a phone; any time; the WebAssembly hasher, stood in by a module that throws and never called (there, §11) | yes, behaviour only |
+| A packed in Capacitor: its own server serves the page from the app's files, the plain shell's checks on both systems | the plain shell's relay in a Capacitor 9.2.1 app, `https://localhost` (Android) and `capacitor://localhost` (iOS), against the plain shell, interleaved, 2 rounds, a mutant without the key (*measured*, API 36 emulator WebView 133, iOS 26.2 simulator, [`shell-capacitor.md`](evidence/shell-capacitor.md) §Results) | a phone; any time; Capacitor's JSON bridge as a link | yes, behaviour only; on Android the paint one level from the decode in every arm, the plain shell's included, as React Native's row (*corrected 2026-12-27* there) |
 | the page's re-dial adds 0.2–0.3 s at a Wi-Fi loss since PR 873 | page variants in the web view, no client of ours (*measured*, emulator, WebView 162, [`redial-after-a-drop.md`](../transport/evidence/redial-after-a-drop.md) §5) | a phone | yes, the baseline |
 | the S23: the page in the shell exact and painted (3 of 3, read-backs 0); the local links timed (the message port 3.49 ms a paced frame, a 34 MB fill 57.5 ms; the scheme 10.98 and 299.5) | the shell to a relay on the laptop over USB; the links against an echo server inside the app (*measured*, one S23, WebView 159, the work ledger's rows of 2026-12-25) | QUIC of ours on the phone; a network's time | with a limit: behaviour, and the links apart from a network |
 | the decoders in the web view against Chrome on the S23 | Chrome Beta 161 against WebView 159, six loads paired by temperature: undecided, within 10 % at 2 to 4 decoders (*measured*) | the same version on both sides | with a limit: two versions |
@@ -185,7 +279,8 @@ Not checked here: the server restart's 0.4 s reset under B ([`server-restart.md`
 Named, not filled by a guess; each is open until a source or a run answers it:
 
 1. What does A cost an Android phone beside the baseline and a C app, with our QUIC in the app's own process and every arm on one Wi-Fi?
-2. Does WebKit paint the page on a real Apple GPU without the runners' 15 s stalls (0 and A on the iPhone)?
+2. Does the page's paint by the bitmap hand-off hold on a real iPhone? WebKit's source shows the call that stalled the runners is not made
+   ([`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md) §2); no device has run it.
 3. What memory may WKWebView's web content process hold before iOS ends it? Apple documents no limit.
 4. Does iOS's `requiredInterfaceType` on a second `NWConnection` choose the network as `Network.bindSocket` does? Not read.
 5. Does Network.framework's `.handover` move a QUIC connection? Untried.
@@ -199,6 +294,7 @@ Named, not filled by a guess; each is open until a source or a run answers it:
 13. Can the Apple certificate be made without a Mac? Not sourced.
 14. How does a phone count GPU memory per process (`dumpsys meminfo`)? Not read per process.
 15. Does the relay inside the app keep its listener and its QUIC through a freeze and come back? Run only with the relay on the host.
+16. Does a QUIC library we did not write carry a series exact from our server on both phones (D)? Read, not run.
 
 ## The owner's choices
 
@@ -223,7 +319,16 @@ version re-dials rather than moves, and whether the server's loss bound becomes 
 
 * reviewed, not gathered here: the page kept at a silent Wi-Fi (PR 979) and the switch client's (PR 976); the Android
   trial's key and its return (PR 966) and the iPhone's return after the app was away (PR 974);
-* in flight: the copies on the painted frame's wait, the page keeping its controls' third fix, Valdi's trial, and the
+* left out of this join, each named: the Safari hold with no code of ours
+  ([`safari-hold-whose-fault.md`](https://github.com/dary-dc/wt-pacs/blob/claude/safari-hold-whose-fault/docs/client/evidence/safari-hold-whose-fault.md),
+  PR 1015: "the fault is not ours") and the documented ways to show a worker's picture in Safari
+  ([`safari-paint-documented-ways.md`](https://github.com/dary-dc/wt-pacs/blob/claude/safari-paint-documented-ways/docs/client/evidence/safari-paint-documented-ways.md),
+  PR 1023), both reviewed, ready to merge, the client's pages on `claude/safari-bitmap-handoff`, whose product code is
+  not this page's to bring in; the Android paint's one level
+  ([`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/android-paint-level/docs/app/evidence/page-whole-android.md)
+  §Why the paint is one level off, PR 1059, reviewed, its fix queued), on the plain shell's branch; WebF running the
+  page (PR 1013), its fix still open; the Flutter, Compose and MAUI shells, held: they would re-test the plain shell's web view; Tauri's, read and not run;
+* in flight: the two trials of D (*RQ* §3), the copies on the painted frame's wait, the page keeping its controls' third fix, Valdi's trial, and the
   phone kit with our QUIC inside the app (gap 1);
 * reviews owed: the page's dial at every change (PR 921), Android's gain's fix, the features by route's fix, the 16 KB
   pages, the native client's long read, the server restart's reset, the receive cost on computers, the painter under
@@ -241,11 +346,28 @@ building it is, from the platforms' own documents: what it keeps of our viewer, 
 that a web page cannot (choose the network, hear of a change, move the connection, hear of low memory), what it costs
 by reasoning, what would rule it out, and whether it can work on Android and on the iPhone.
 
-Every way that keeps our page needs the page's drawing to hold up in Apple's web engine on a real iPhone, which nobody
-has seen, and none works for a reader in Lockdown Mode. The ways with no web page all work on emulators and simulators;
-their price is every screen written again and a second viewer to keep beside the browser's.
+Every way that keeps our page draws in Apple's web engine on the iPhone. The freeze seen on test Macs came from one
+way of handing the picture to the screen; the fix waiting for review (PR 796) hands it over another way, which Apple's
+engine's own code shows cannot hit that freeze. Nobody has run it on a real iPhone yet, it needs iOS 17 or later, and
+none of these ways works for a reader in Lockdown Mode. By their documents, of the ways with no web
+page Swift and Kotlin screens and our JavaScript on the system's engine are possible on both systems (on the iPhone that
+JavaScript only interpreted, its speed not known); Compose, React Native and Flutter on both on a condition (where the
+toolkit lets our picture be drawn), MAUI and all Rust on Android on that condition. **Not known**: MAUI and all Rust
+on the iPhone, and Valdi on both. *Corrected 2026-12-27*: this read "possible by their documents, most of them on a
+condition", against the table's four cells not known. Swift and Kotlin, Compose, React Native, Flutter
+and all Rust ran on emulators and simulators, while MAUI, our JavaScript on the system's engine, Valdi and D were only
+read. Their price is every screen written again and a second viewer to keep beside the browser's.
 
-The results come after, each saying what really ran. Checking that found one serious fault: the test that said keeping
+Your page can be packed by any of seven shells; every one shows it in the same system web view, so none changes how
+a frame reaches the page. Capacitor and React Native were built and did what the plain shell does, its one failure
+included: on the Android emulator the picture is one level off the decoded one in every arm, which the viewer's own check
+counts as a failure; its cause is found on a branch not joined here. Tauri is read, not built; Flutter, Compose and
+MAUI would only re-test that web view. Each way is now described by what it keeps, replaces and must keep in step with the browser's
+viewer, not by counts of lines: only route A makes a change to the viewer in one place. A fourth way, D, buys a QUIC
+library and keeps none of our client code; it is read, not run.
+
+What each way can do is now taken from the platforms' documents alone; our tests sit after them as checks, never as
+the reason a way is called possible. The results come after, each saying what really ran. Checking that found one serious fault: the test that said keeping
 our page costs about twice the memory of a Compose app ran our network code on the test computer, not on the phone,
 and on the phone it used a cable for that arm and Wi-Fi for the others. So it measured the page alone, not the app we
 would build, and it is corrected wherever it was quoted. A second, smaller one: the "app away and back" result ran the
