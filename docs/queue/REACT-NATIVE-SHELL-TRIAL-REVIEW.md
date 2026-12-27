@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-27 00:42 UTC
-heartbeat: 2026-12-27 00:42 UTC
+heartbeat: 2026-12-27 00:47 UTC
 by: 9veWHf45
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ End: "ready to merge: branch, commit" or fix rows; findings in docs/queue/REACT-
 
 ## Resume
 
+2026-12-27 00:47 UTC: 01:10 UTC: checked protocol before run, 17 row files byte-equal to artifacts, counts recomputed (scratch recount.py); found: Android read-backs worst |Δ| 1 in every visit both arms (check.mjs:557 calls that a failure) while the page/Result say equal; tip run 52020024786 iOS red (launch race); next: code read, findings, fix rows, done
 2026-12-27 00:42 UTC: claimed. Next: the brief.
 
 ## Result
