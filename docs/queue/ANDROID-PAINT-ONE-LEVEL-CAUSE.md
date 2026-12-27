@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 03:52 UTC
-heartbeat: 2026-12-27 04:07 UTC
+heartbeat: 2026-12-27 04:18 UTC
 by: MnapCujh
 outputs: claude/android-paint-level a52fb5010, no PR yet
 
 ## Resume
 
+2026-12-27 04:18 UTC: rows of 52053596982 committed: every GL pass exact on the emulator (write, place, cells at whole device pixels but pan, viewer module at dpr 1); fill still worst 1 at 1082x2273, dpr 2.625. Next: the viewer check locally at dpr 2.625 (client/viewer/check.mjs, deviceScaleFactor patched), then the viewer's readbacks with differing pixels.
 2026-12-27 04:07 UTC: waiting on run 52053596982 (android-paint-level at eacb232fa); then gh run artifact android-paint-level into lab/page-whole/rows/paint-52053596982/, the cause section.
 2026-12-27 03:57 UTC: eacb232fa: paint visit + workflow android-paint-level.yml pushed; next: read its run (gh api actions/runs?branch=claude/android-paint-level), commit rows to lab/page-whole/rows/paint-<run>/, write the cause section.
 2026-12-27 03:56 UTC: a52fb5010 probe page (lab/paint-level) pushed, local headless Chromium: exact cells 0 differ at dpr 1. Next: a paint visit in the plain shell (Lab.kt, run.sh) and a workflow android-paint-level.yml on this branch, then read its rows.
