@@ -136,6 +136,9 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | CUBIC-QUEUE-CAP-PROTOCOL (appended by CUBIC-ON-A-DEEP-QUEUE, 12-26: its one candidate's trial, pre-registered by a session that builds nothing) | 12-27 00:15 | CUBIC-ON-A-DEEP-QUEUE-FIX-REVIEW done (moved by CUBIC-ON-A-DEEP-QUEUE-REVIEW, 12-27: B1 changes the candidate) | `docs/transport/evidence/cubic-queue-cap.md` §Protocol on `claude/cubic-queue-cap` from the reviewed page's branch, pushed before any build; a draft PR into the branch the review names | 12-29 12:00 |
 | CUBIC-QUEUE-CAP-BUILD | 12-27 00:15 | CUBIC-QUEUE-CAP-PROTOCOL done | the capped controller as a `lab-levers` arm on `claude/cubic-queue-cap`, each test mutated; nothing timed | 12-29 18:00 |
 | CUBIC-QUEUE-CAP-RUN | 12-27 00:15 | CUBIC-QUEUE-CAP-BUILD done | the protocol run as written on the relay (no lab host, no phone), raw rows committed, its review appended | 12-29 23:00 |
+| CUBIC-QUEUE-CAP-RUN-REVIEW (appended by CUBIC-QUEUE-CAP-RUN, 12-27) | 12-27 05:00 | CUBIC-QUEUE-CAP-RUN done | blind, §Reviews: `docs/transport/evidence/cubic-queue-cap.md` §The run on `claude/cubic-queue-cap` against its protocol; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| CUBIC-QUEUE-CAP-REWORK (appended by CUBIC-QUEUE-CAP-RUN, 12-27: P1 and P2 refuted, the candidate retired) | 12-27 05:00 | CUBIC-QUEUE-CAP-RUN-REVIEW done | theory only, on `claude/cubic-queue-cap`: the one rework the outcome table allows, or none and the deep-queue question closed to the owner | 12-29 23:00 |
+| CUBIC-QUEUE-CAP-REWORK-REVIEW (appended by CUBIC-QUEUE-CAP-RUN, 12-27) | 12-27 05:00 | CUBIC-QUEUE-CAP-REWORK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | DEFECT-HUNT-SERVER-2 (the coordinating session, 12-26: what changed in the server, ingest and deploy since the hunt of 12-22) | 12-26 18:30 | — | `docs/queue/DEFECT-HUNT-SERVER-2/page.md` on the ledger; failing tests on `claude/defect-hunt-server-2` from `claude/release-gather-13` | 12-28 12:00 |
 | DEFECT-HUNT-SERVER-2-REVIEW | 12-26 18:30 | DEFECT-HUNT-SERVER-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 23:00 |
 | EXACT-WRITES-BOUNDED (appended by DEFECT-HUNT-SERVER-2-REVIEW, 12-26: S4 with F1) | 12-26 19:30 | — | `claude/exact-writes-bounded` from `claude/defect-hunt-server-2` `98d3f47c7`; a draft PR into `claude/release-gather-13` | 12-28 12:00 |
@@ -2101,6 +2104,38 @@ the sojourn, the drain lines); the STEP-RATE trace's script. Each tested and mut
 link. One departure for RUN's review to read: the alarm is (g + 1) × the least (3 × at g = 2, as the page; 4 × at
 g = 3, where the page's 3 × sits on the cap's own round trip and drained it every few rounds on the relay). The
 gate's product part was not run here (no WASM build tool in the container); CI on PR 1045 is to be read.
+
+*Added by CUBIC-QUEUE-CAP-RUN (2026-12-27):* run on `claude/cubic-queue-cap` (§The run of the protocol's page, raw rows
+in `lab/cubic-queue-cap/`): the candidate retired by P2 (NB500, both arms, every round 11–21 points under `C`'s share);
+P1 refuted too (a let-go in every R1D visit), P3 holds, P4 fails for `Q2` by 0.6 %, P5 fails on K01's fill. Its review
+and one rework row appended below.
+
+### CUBIC-QUEUE-CAP-RUN-REVIEW (appended by CUBIC-QUEUE-CAP-RUN, 2026-12-27)
+
+Blind, §Reviews. *Plan:* read §The run against the protocol at `6e77c52df` and the rows, simplest first: (1) each
+verdict recomputed from the raw rows by a script of the reviewer's own, not the run's summaries; (2) the build's alarm
+departure ((g + 1) × the least) read against the page: does it change P1's or P2's verdict; (3) the range rule (a range
+spanning 1.00) where `Q` is faster in every round or `C` sits at the link's rate: one-sided or as written; (4) the
+"why" bullets checked against the drain lines (theory labelled as such); (5) fixtures, saturation and scope named.
+Ends "ready to merge: branch, commit" or fix rows.
+
+### CUBIC-QUEUE-CAP-REWORK (appended by CUBIC-QUEUE-CAP-RUN, 2026-12-27)
+
+*Found:* the capped `cubic-restart` starves for ~4 s at a fill's start behind a neighbour's deep queue (its first
+rounds' rate is tiny, the cap sits at 4 packets until a let-go) and keeps 36 % of the line against 52 %; its drain
+round, sized from the largest rate of 10 rounds, cannot empty the reader's own queue after W3's rate falls, and lets go
+in every R1D visit (measured, `cubic-queue-cap.md` §The run). *Question, one:* is there one rework, theory only, that
+removes both (a cap that starts only after the first drain round reads the queue as ours; a drain sized from the last
+round's rate, not the filter's), with the page's §1 rule rewritten and its predictions re-derived for the two refuted
+cells; or none, with the reason, and the deep-queue question goes to the owner closed (`cubic-restart` with K1's cost).
+*Plan, simplest first:* (1) the two changes above, each against NB500, R1D and STEP-RTT in the page's round model; (2)
+what each costs the cells that held (CELL-LONG, WIFI-LONG, STEP-RATE); (3) if either still loses a refuted cell in the
+model, none. No build, no run. Ends with the plain-prose explanation for the owner.
+
+### CUBIC-QUEUE-CAP-REWORK-REVIEW (appended by CUBIC-QUEUE-CAP-RUN, 2026-12-27)
+
+Blind, §Reviews: the rework's model rerun by the reviewer, the refuted cells first. Ends "ready to merge: branch,
+commit" or fix rows.
 
 ### DEFECT-HUNT-SERVER-2 (the coordinating session, 2026-12-26)
 
