@@ -4,6 +4,18 @@ heartbeat: 2026-12-27 00:46 UTC
 by: fZhnK7zk
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a blind review of CAPACITOR-SHELL (PR 1022, `claude/capacitor-shell` at 4604f057e), by §Reviews.
+1. Theory before the run: the commit adding the theory (39270ce81) is an ancestor of the counted run's commit (db7667328) and older than the run (`gh api` run created_at).
+2. Rows are what the page says: read `lab/shells/capacitor/rows/run-52001945640/`; recompute pass counts and every frame hash against the server's hashes with `summary.py` and by hand.
+3. QUIC client in the app's process on both systems: the socket-owner row per system, and how `run.sh` gets it (not a stand-in).
+4. The counted run read through `gh api`: conclusion, head sha, artifact; the mutants failed as named.
+5. Each statement on Capacitor opened at its source (Capacitor's docs and source at the pinned 9.2.1).
+6. Code: nothing outside the brief changed; workflow rules (push to own branch, contents: read, pinned actions); the simpler form looked for.
+7. Scratch-merge onto `claude/app-docs-gather`, comment budget and line-doc size there.
+Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
+
 ## Resume
 
 2026-12-27 00:46 UTC: claimed. Next: the brief.
