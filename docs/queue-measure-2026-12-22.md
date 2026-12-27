@@ -74,6 +74,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | LIST-UNDER-CUBIC-FIX-REVIEW (appended by LIST-UNDER-CUBIC-REVIEW, 12-27) | 12-27 00:20 | LIST-UNDER-CUBIC-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC-ON-FIXED-TIP (appended by LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW, 12-27: the list's cells on the fixed rank, owed by LIST-IN-THE-PRODUCT-BRANCH's amendment of 12-27 00:20) | 12-27 00:50 | LIST-UNDER-CUBIC-FIX-REVIEW done | `claude/list-under-cubic`, pulled first; lab code and rows only; PR 1041 updated | 12-29 12:00 |
 | LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW, 12-27) | 12-27 00:50 | LIST-UNDER-CUBIC-ON-FIXED-TIP done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
+| LIST-UNDER-CUBIC-ON-FIXED-TIP-FIX (appended by LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW, 12-27) | 12-27 18:50 | LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW done | `claude/list-under-cubic`, pulled first; the page's §5 and the line doc only; PR 1041 updated | 12-29 12:00 |
+| LIST-UNDER-CUBIC-ON-FIXED-TIP-FIX-REVIEW (appended by LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW, 12-27) | 12-27 18:50 | LIST-UNDER-CUBIC-ON-FIXED-TIP-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 20:00 |
 | DEPLOY-WITH-LIST (the coordinating session, 12-26: the owner wants the list in the deploy if it earns it) | 12-26 18:55 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW done, LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW done, LIST-UNDER-CUBIC-REVIEW done, LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW done, DEPLOY-READY done | `docs/queue/DEPLOY-WITH-LIST/page.md`; images at its commit; then `docs/queue/DEPLOY-READY/notice.md` again | 12-29 12:00 |
 | RELEASE-NEXT-WHOLE (the coordinating session, 12-26: PR 999 holds 972, 975 and 994; the four and the default controller were never run as one) | 12-27 00:15 | DEPLOY-CANDIDATE-AGAIN done | rows on `claude/release-next-whole` from `claude/release-next`; `docs/queue/RELEASE-NEXT-WHOLE/page.md` | 12-28 12:00 |
 | FIRST-PICTURE-UNDER-CUBIC-RESTART (appended by RELEASE-NEXT-WHOLE, 12-27: under PR 959 a fresh visit's first picture is ~136 ms later on the cellular link, 5 of 5 pairs; does not hold the merge) | 12-27 02:00 | — | rows on `claude/first-picture-under-cubic-restart` from `claude/release-next`; `docs/queue/FIRST-PICTURE-UNDER-CUBIC-RESTART/page.md`; no default changed | 12-29 20:00 |
@@ -2106,6 +2108,21 @@ for the owner.
 Blind, §Reviews: the rerun section pushed before the first counted row; the arms built from the commit it names, which holds
 the fixed rank; every test and the verdict recomputed from the raw rows; nothing of the protocol rewritten. Ends "ready to
 merge: branch, commit" or fix rows.
+
+### LIST-UNDER-CUBIC-ON-FIXED-TIP-FIX (appended by LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW, 2026-12-27)
+
+`docs/queue/LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW/findings.md` B1 and m1, on `claude/list-under-cubic`. *Plan, simplest first.*
+Decided: wording of `docs/design/evidence/list-under-cubic.md` §5 only; no row, no test, no verdict changes. **B1**: test 4's
+c725 sentence and the owner's paragraph give c725 in milliseconds, not one percentage range: FLICK 934 against 762 ms, BURST
+319 against 282 (not a test-4 cell), held frames (NORMAL, RUN, TURN-CLOCK) within 1 ms, SMALL's bytes 1.072; RUN's 1.250 is
+scored as §3 predicted it (a tie on held frames failing the 0.90 bar), the prediction refuted at c725 by FLICK only; JUMPS
+stays unclaimed. **m1**: set 2 is 580 visits. The line doc's "Owed" moves to this fix's review. Ruled out: rewriting §3 or
+any test. Checked by: every changed number against the rows (`under_cubic.py`), `check_links.py`, line-doc size.
+
+### LIST-UNDER-CUBIC-ON-FIXED-TIP-FIX-REVIEW (appended by LIST-UNDER-CUBIC-ON-FIXED-TIP-REVIEW, 2026-12-27)
+
+Blind, §Reviews: B1 and m1 closed as the findings ask, each changed number recomputed from the rows, nothing outside §5's
+test 4, its owner paragraph, set 2's count and the line doc changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### CUBIC-ON-A-DEEP-QUEUE (the coordinating session, 2026-12-26)
 
