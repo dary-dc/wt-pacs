@@ -19,11 +19,11 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
 their minors. Its review's fixes landed 12-26.
 **2026-12-27, `claude/app-routes-joined`** (draft PR 1064 into `claude/app-docs-gather`): PRs 1007, 1005, 1024, 1008, 1006,
-1022, 1016, 1010 and 1011 merged at their reviewed commits; [`../app/README.md`](../app/README.md) joined (the shells of A,
+1022, 1016, 1010 and 1011 merged as reviewed; [`../app/README.md`](../app/README.md) joined (the shells of A,
 D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `engine-without-web-view.md` and
 `rewrite-with-chosen-quic.md` corrected in place. Left out, named: PRs 1015 and 1023 (the client's Safari pages, on
 `claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`), PR 1013 (WebF, a fix
-open). Its review next.
+open). Review B1–B5 fixed 12-27; its review next.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
   React Native around our page and with no web view, Capacitor, how an app is stacked, which toolkits run the page. Owed
