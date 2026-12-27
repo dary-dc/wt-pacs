@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-27 03:05 UTC
-heartbeat: 2026-12-27 03:40 UTC
+heartbeat: 2026-12-27 03:41 UTC
 by: nyRgXGz5
-outputs: claude/first-flight-pause-short-queue 31ca6dde4
+outputs: claude/first-flight-pause-short-queue 00c1c3d48
 
 ## Resume
 
+2026-12-27 03:41 UTC: branch tip 00c1c3d48; gate running (scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/FIRST-FLIGHT-PAUSE-AND-SHORT-QUEUE/gate.log); next: draft PR into claude/first-picture-under-cubic-restart, done
 2026-12-27 03:40 UTC: page 20b29fa36 pushed (240 000 loses nowhere); RELAY-BYTES-BALANCE appended; next: README and line doc on the branch, size check, draft PR into claude/first-picture-under-cubic-restart, done
 2026-12-27 03:37 UTC: q32 rows pushed 0d51fa23e; next: the drop-log diagnostic (lab/release-whole/diag.mjs, uncommitted) then page.md
 2026-12-27 03:30 UTC: q10 rows pushed a89eaf935; q32 running (bash /tmp/rnw/runs.sh q32, resumable); next: a drop-log diagnostic of the ~1855 overflowed packets every cubic arm shows at q10 and q50 alike, then page.md
