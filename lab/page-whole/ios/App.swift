@@ -77,6 +77,8 @@ final class Viewer {
     (delegate as? Lab)?.prepare(config)
     config.setURLSchemeHandler(AppScheme(transport: try! JSONSerialization.data(withJSONObject: transport)), forURLScheme: "viewer")
     let view = WKWebView(frame: window.bounds, configuration: config)
+    // The page takes the safe area itself (viewport-fit=cover): docs/app/evidence/page-whole-iphone.md §Two heights.
+    view.scrollView.contentInsetAdjustmentBehavior = .never
     view.navigationDelegate = delegate
     window.rootViewController!.view.addSubview(view)
     view.load(URLRequest(url: URL(string: "viewer://app" + page)!))

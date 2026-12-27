@@ -82,8 +82,20 @@ jobs:
       - run: |
           mkdir -p out
           { xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/device.txt
-      - name: The fill visit 12 times
-        run: VISITS="$(printf 'fill %.0s' $(seq 12))" OUT=out/heights lab/page-whole/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$RUNTIME"
+      - name: "The fixes and their mutants, one fill visit each per round, in an order seeded per round"
+        run: |
+          git fetch -q --depth=1 origin 956fa267db5d90e3aa09c8314339e027c241b6db
+          for round in $(seq 12); do
+            for arm in $(python3 -I -c "import random, sys; print(*random.Random(20261228 + int(sys.argv[1])).sample(['fix', 'page-parent', 'shell-parent'], 3))" "$round"); do
+              case $arm in
+                page-parent) git checkout FETCH_HEAD -- client/viewer/viewer.js ;;
+                shell-parent) sed -i '/contentInsetAdjustmentBehavior = .never/d' lab/page-whole/ios/App.swift
+                  git diff --stat -- lab/page-whole/ios/App.swift | grep -q '1 file changed' || { echo "the shell's mutant did not apply"; exit 1; } ;;
+              esac
+              VISITS=fill OUT="out/$arm-$round" lab/page-whole/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json "$RUNTIME"
+              git checkout HEAD -- client/viewer/viewer.js lab/page-whole/ios/App.swift
+            done
+          done
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
