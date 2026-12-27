@@ -46,6 +46,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | DEPLOY-READY (the coordinating session, 12-26: the verdict, by a session that wrote none of it) | 12-26 18:40 | DEPLOY-CANDIDATE-REVIEW done, DEPLOY-LAB-HOST done, DEPLOY-BY-HAND-PROOF done, DEPLOY-BROWSERS done, DEFECT-HUNT-SERVER-2-REVIEW done, DEFECT-HUNT-PAGE-2-REVIEW done | `docs/queue/DEPLOY-READY/page.md`, then `docs/queue/DEPLOY-READY/notice.md` in a push of its own, last | 12-28 12:00 |
 | LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-REVIEW, 12-26) | 12-26 23:40 | LIST-IN-THE-PRODUCT-BRANCH-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC-REVIEW | 12-26 18:55 | LIST-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
+| LIST-UNDER-CUBIC-FIX (appended by LIST-UNDER-CUBIC-REVIEW, 12-27: B1 the branch does not build on its target's tip; M1 a frame written twice not measured in the product) | 12-27 00:45 | LIST-UNDER-CUBIC-REVIEW done | `claude/list-under-cubic`, pulled first; PR 1041 updated; no new counted run; not merged | 12-28 12:00 |
+| LIST-UNDER-CUBIC-FIX-REVIEW (appended by LIST-UNDER-CUBIC-REVIEW, 12-27) | 12-27 00:45 | LIST-UNDER-CUBIC-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | DEPLOY-WITH-LIST (the coordinating session, 12-26: the owner wants the list in the deploy if it earns it) | 12-26 18:55 | LIST-IN-THE-PRODUCT-BRANCH-REVIEW done, LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW done, LIST-UNDER-CUBIC-REVIEW done, DEPLOY-READY done | `docs/queue/DEPLOY-WITH-LIST/page.md`; images at its commit; then `docs/queue/DEPLOY-READY/notice.md` again | 12-29 12:00 |
 | RELEASE-NEXT-WHOLE (the coordinating session, 12-26: PR 999 holds 972, 975 and 994; the four and the default controller were never run as one) | 12-27 00:15 | DEPLOY-CANDIDATE-AGAIN done | rows on `claude/release-next-whole` from `claude/release-next`; `docs/queue/RELEASE-NEXT-WHOLE/page.md` | 12-28 12:00 |
 | WEBF-RUNS-THE-PAGE-FIX-REVIEW | 12-27 00:00 | WEBF-RUNS-THE-PAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
@@ -1874,6 +1876,24 @@ The verdict is one of three, by those tests and nothing else: **default** (every
 *Found:* every number of the list ran under `bbr-bound`; the bound reads the controller's window, and the release is to start with `cubic-restart` (PR 959, reviewed; the owner's word). `docs/queue/LIST-PROPOSAL/page.md` §5 owes the rerun.
 *Decides:* step 1 (the bound alone, today's messages) and step 3 (the list), each by the stopping tests §6 already writes; they are not rewritten here. *Plan.* With both causes' repairs in: today, the bound alone, the whole list on the server that does not raise a begun frame (the proposed one, never timed with this message); all under `cubic-restart`, interleaved. Cells: the r150 and r40 small-frame jump, BURST, RUN, FLICK, TURN-CLOCK, NORMAL, the opening (60 visits a link); one more link, a cellular queue of 725 ms, since that is where this controller queues most.
 Predictions pushed before the first counted run. If the list passes, append the WebSocket's own trial (§4, loss 7: model only) with its review; if it does not, LIST-IN-THE-PRODUCT-BRANCH's brief is amended to what did pass, or that row is ended with the reason. Each page the result changes is corrected in place. Ends with the plain-prose explanation for the owner.
+
+### LIST-UNDER-CUBIC-FIX (appended by LIST-UNDER-CUBIC-REVIEW, 2026-12-27)
+
+`docs/queue/LIST-UNDER-CUBIC-REVIEW/findings.md` B1, M1, N1 and N2, on `claude/list-under-cubic`. *Plan, simplest first.* **B1**: merge
+`claude/list-in-the-product` in (its tip, the build's fix: `Planner.listed` is now `wants > 0`); restate `Planner::bounded` in the fix's
+shape, simplest: a lab-only flag `listed()` also reads, nothing else of the walk touched; `under_bound_asks_a_fill_on_a_dark_link_stops_its_begins`
+and its mutant (the lever not read) on the merged tree; take the target's `docs/lines/transport.md` and add this branch's line.
+Ruled out: setting `wants` (it moves the list's bands). **M1**: the page quotes set 1's bytes arrived for each byte needed by arm (T 1.075,
+B 1.068, L 1.000, from `telemetry.arrivals`), and names that as test 4's measure of "a frame written twice" before the rerun, the
+product keeping no server tally; `under_cubic.py` prints it, its test against the set-1 rows. N1, N2 as written. Checked by: lib tests
+default and `lab-levers`, comment budget, line-doc size on the merged tree; no counted run, the verdict unchanged. Gate as the container
+allows, CI said if it did not run.
+
+### LIST-UNDER-CUBIC-FIX-REVIEW (appended by LIST-UNDER-CUBIC-REVIEW, 2026-12-27)
+
+Blind, §Reviews: the branch merges into `claude/list-in-the-product`'s tip and builds with `lab-levers`; the lever's test and its mutant
+redone; nothing of the walk changed but the lab flag; the bytes ratios recomputed from the set-1 rows; the page's set-1 numbers and verdict
+otherwise unchanged. Ends "ready to merge: branch, commit" or fix rows.
 
 ### CUBIC-ON-A-DEEP-QUEUE (the coordinating session, 2026-12-26)
 
