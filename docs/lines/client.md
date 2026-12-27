@@ -28,6 +28,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-25: gathers 7, 9, 10 in the release (#854, #892, #912); #839 reverted, open.
 12-26, gather 11: #911 (decoder threads lab-only), #903 (page failures: 7 fixed), #902 (three pages corrected), #919 (schema 7's `where`, held in CI by `jumps.py`).
 12-26, gather 12: #930 (page failures: 2 more, a refusal before the picture and a missing pair), #924 (no type: `online` and a return count as a switch).
+12-27: #1052, a first dial unanswered (a full server) dialled until it opens, the wait on the status line.
 12-26, gather 13: #979 (what is owed never failed by the re-dials, back with its rig fix), #992 (the cache's copy off the picture's wait), #987 (frame buffer reuse: none, the ring closed; theory).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
