@@ -48,7 +48,12 @@ a floor.
 3. **Shared memory, from source.** Android's is real and promised: an `android.os.SharedMemory` mapped by the renderer
    as a JavaScript `SharedArrayBuffer` with no copy, sent once with ports, isolation required, in an androidx **alpha**.
    iOS shares only one way: a named buffer is a virtual-memory share of app memory **only when it lies page-aligned in
-   a read-only region**, otherwise a copy or a copy-on-write snapshot. No other share is offered (a file, WebAssembly
+   a read-only region**, otherwise a copy or a copy-on-write snapshot. *Corrected 2026-12-27, twice:* first to "at the train
+   the iOS 27.2 simulator runs (`WebKit-7625.2.8.10.7`) any span of a read-only region is shared"; now: the rule is a
+   read-only mapping whose start and length are multiples of `vm_page_size`, live at `WebKit-7625.2.8.10.7` (*measured*,
+   run 52155015626) and the only span `wrapMapWithZeroedEdges` shares at the tag read here (*derived*); an unaligned span
+   is live on the 625 train (*measured*, 16 bytes in) and a snapshot from the 626 train by source
+   ([`iphone-memory-doors.md`](iphone-memory-doors.md) §Doors). No other share is offered (a file, WebAssembly
    memory, a GPU surface: §3).
 4. **Pass, from source.** A large `ArrayBuffer` on Android's port **does** travel in shared memory above **64 KiB**
    (`mojo_base::BigBuffer`), but it is copied in and copied out: a carrier, not a share; at or below, its bytes go
@@ -174,7 +179,11 @@ above), so the port is 4 + D there, a floor.
 
 **A live share on iOS?** A page-aligned read-only span is shared, not copied (`MAP_MEM_VM_SHARE`), so writes the app
 makes later through a second, writable mapping of the same memory might show through it (theory, not tried, not
-promised by any page read); an unaligned one is a snapshot. The cheapest check: on a simulator, map one page twice,
+promised by any page read); an unaligned one is a snapshot. *Corrected 2026-12-27, twice:* first to "tried: both show
+the app's later write"; now: on the iOS 27.2 simulator (the 625 train) both the page-aligned span and one 16 bytes in
+show the app's later write, in a fresh string and in one held from before (*measured*, run 52155015626,
+[`iphone-memory-doors.md`](iphone-memory-doors.md)); from the 626 train only a span whose start and length are
+multiples of `vm_page_size` is shared, the unaligned one a snapshot by source (*derived*); no page promises either. The cheapest check: on a simulator, map one page twice,
 read-only and read-write, `addBuffer` the read-only one, write through the other, and read `asUTF16String()` again.
 That is LINK-IPHONE-LEAN's to try, not this page's.
 

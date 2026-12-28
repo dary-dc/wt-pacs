@@ -1,0 +1,15 @@
+18:50:03 build
+18:50:17 iOS-27-2: create, boot, install
+18:50:22 boot: exit 0 after 4 s
+18:53:14 bootstatus: exit 0 after 172 s
+18:55:10 install: exit 0 after 115 s
+18:55:15 container: exit 0 after 5 s
+18:55:15 iOS-27-2 counted: launch, the app's data at /Library/Developer/CoreSimulator/Devices/321B67EC-36D0-4870-8106-01F2D3022414/data/Containers/Data/Application/E1B48BAF-4872-4447-A780-A0CE4C351837/Documents
+18:55:17 launch: exit 0 after 2 s
+18:55:45 iOS-27-2 counted:      118 rows
+18:55:45 iOS-27-2 native: launch, the app's data at /Library/Developer/CoreSimulator/Devices/321B67EC-36D0-4870-8106-01F2D3022414/data/Containers/Data/Application/E1B48BAF-4872-4447-A780-A0CE4C351837/Documents
+18:55:51 launch: exit 0 after 5 s
+18:56:05 iOS-27-2 native:       38 rows
+18:56:05 iOS-27-2 page: launch, the app's data at /Library/Developer/CoreSimulator/Devices/321B67EC-36D0-4870-8106-01F2D3022414/data/Containers/Data/Application/E1B48BAF-4872-4447-A780-A0CE4C351837/Documents
+18:56:16 launch: exit 0 after 10 s
+18:56:30 iOS-27-2 page:       38 rows

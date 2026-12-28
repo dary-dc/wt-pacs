@@ -63,11 +63,12 @@ const sources = {
   page8: () => stringOf(a, 1),
   buffer16: buffers?.heap && (() => buffers.heap.asUTF16String()),
   buffer8: buffers?.heap && (() => buffers.heap.asLatin1String()),
+  bufferLive16: buffers?.live && (() => buffers.live.asUTF16String()),
 };
 post({ door: "page", buffers: typeof buffers, names: ["live", "liveOff", "heap"].filter((n) => buffers?.[n]),
   converters: Object.fromEntries(Object.entries(converters).map(([k, v]) => [k, typeof v === "function" ? "ok" : v])) });
 
-const arms = [{ source: "copy" }];
+const arms = [{ source: "copy" }, { source: "scheme" }];
 for (const [source, get] of Object.entries(sources)) {
   if (!get) continue;
   for (const converter of source.endsWith("8") ? ["latin1"] : sixteen)
@@ -76,8 +77,9 @@ for (const [source, get] of Object.entries(sources)) {
 
 /** One arm over REPS MiB, since the page's clock steps by a millisecond: the times are for REPS MiB, the check the last. */
 const REPS = 16;
-function runArm({ source, converter }) {
+async function runArm({ source, converter }) {
   if (source === "copy") return copyArm();
+  if (source === "scheme") return schemeArm();
   let getMs = 0, convertMs = 0, out;
   for (let k = 0; k < REPS; k++) {
     const t0 = performance.now();
@@ -98,9 +100,17 @@ function copyArm() {
   return { mib: REPS, getMs: 0, convertMs: performance.now() - t0, which: which(out, MIB) };
 }
 
-for (const arm of arms) runArm(arm);
+/** The app's scheme handler, the way bytes reach the page today: each MiB fetched whole into an ArrayBuffer. */
+async function schemeArm() {
+  let out;
+  const t0 = performance.now();
+  for (let k = 0; k < REPS; k++) out = new Uint8Array(await (await fetch("frame.bin")).arrayBuffer());
+  return { mib: REPS, getMs: 0, convertMs: performance.now() - t0, which: which(out, MIB) };
+}
+
+for (const arm of arms) await runArm(arm);
 for (let round = 1; round <= rounds; round++)
-  for (const arm of shuffled(arms, seed + round)) post({ door: "string", round, ...arm, ...runArm(arm) });
+  for (const arm of shuffled(arms, seed + round)) post({ door: "string", round, ...arm, ...(await runArm(arm)) });
 
 const worker = new Worker("doors-worker.js", { type: "module" });
 const fromWorker = (message) => new Promise((resolve) => {
