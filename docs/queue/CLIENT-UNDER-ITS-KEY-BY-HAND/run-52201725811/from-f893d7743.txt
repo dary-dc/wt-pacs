@@ -1,0 +1,44 @@
+2026-12-28T01:23:11.4677070Z + echo 'the host'\''s other site'
+2026-12-28T01:23:11.4721216Z the host's other site
+2026-12-28T01:23:11.5857751Z the host's other site
+2026-12-28T01:23:11.6063433Z + echo 'other site: h1.1'
+2026-12-28T01:23:11.6063842Z other site: h1.1
+2026-12-28T01:23:53.5122326Z #17 [web web 3/8] COPY deploy/nginx/entrypoint.sh deploy/nginx/client-key.sh deploy/nginx/keep-client.sh /usr/local/bin/
+2026-12-28T01:25:11.9827475Z 14900218fa40a133
+2026-12-28T01:27:45.6872908Z + 1798421265.687136 healthy
+2026-12-28T01:27:49.7266992Z + 1798421269.726575 echo healthy
+2026-12-28T01:27:49.7267189Z healthy
+2026-12-28T01:27:52.0858168Z + 1798421272.085716 healthy
+2026-12-28T01:27:56.1263397Z + 1798421276.126171 echo healthy
+2026-12-28T01:27:56.1263584Z healthy
+2026-12-28T01:27:56.5911241Z + 1798421276.590831 docker run --rm --entrypoint keep-client.sh -v /srv/wt-pacs-kept:/srv/wt-pacs/kept ghcr.io/dary-dc/wt-pacs-web:5cc2d7d979363ce378143ef4959ab455fa492742 /srv/wt-pacs
+2026-12-28T01:27:56.5913042Z + 1798421276.590877 command docker run --rm --entrypoint keep-client.sh -v /srv/wt-pacs-kept:/srv/wt-pacs/kept ghcr.io/dary-dc/wt-pacs-web:5cc2d7d979363ce378143ef4959ab455fa492742 /srv/wt-pacs
+2026-12-28T01:27:57.0563639Z + 1798421277.056240 healthy
+2026-12-28T01:28:01.0980708Z + 1798421281.097898 echo healthy
+2026-12-28T01:28:01.0980951Z healthy
+2026-12-28T01:28:03.1715725Z + 1798421283.171484 curl -fsS -o /dev/null https://viewer.test/client/14900218fa40a133/viewer/viewer.js
+2026-12-28T01:28:04.6860463Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 148 ms, first exact on screen 148 ms, readbacks 0:0 1:0 2:0 2:0, page heard 15 messages, 0 with pixels, cache: 0 of 3 read
+2026-12-28T01:28:04.6861713Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T01:28:04.8473694Z + 1798421284.847299 healthy
+2026-12-28T01:28:08.8867012Z + 1798421288.886500 echo healthy
+2026-12-28T01:28:08.8867268Z healthy
+2026-12-28T01:28:11.8286007Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 159 ms, first exact on screen 159 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+2026-12-28T01:28:11.8287055Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T01:28:12.2176356Z + 1798421292.217446 docker run --rm --entrypoint keep-client.sh -v /srv/wt-pacs-kept:/srv/wt-pacs/kept ghcr.io/dary-dc/wt-pacs-web:5cc2d7d979363ce378143ef4959ab455fa492742 /srv/wt-pacs
+2026-12-28T01:28:12.2177992Z + 1798421292.217489 command docker run --rm --entrypoint keep-client.sh -v /srv/wt-pacs-kept:/srv/wt-pacs/kept ghcr.io/dary-dc/wt-pacs-web:5cc2d7d979363ce378143ef4959ab455fa492742 /srv/wt-pacs
+2026-12-28T01:28:12.7746743Z + 1798421292.774504 healthy
+2026-12-28T01:28:16.8141744Z + 1798421296.814011 echo healthy
+2026-12-28T01:28:16.8142123Z healthy
+2026-12-28T01:28:18.8891354Z + 1798421298.889006 curl -fsS -o /dev/null https://viewer.test/client/14900218fa40a133/viewer/viewer.js
+2026-12-28T01:28:19.7994226Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 184 ms, first exact on screen 184 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+2026-12-28T01:28:19.7995161Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T01:28:19.8374116Z update: 4.2 s from docker stop to healthy
+2026-12-28T01:28:19.8374533Z update: 4.4 s from docker stop to healthy
+2026-12-28T01:28:19.8770160Z other site: h1.1; viewer: h1.1
+2026-12-28T01:28:20.7674487Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 151 ms, first exact on screen 167 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+2026-12-28T01:28:20.7675551Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T01:28:21.6404803Z hosted, client ws: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 169 ms, first exact on screen 169 ms, readbacks 0:0 1:0 2:0 2:0, page heard 16 messages, 0 with pixels, cache: 0 of 3 read
+2026-12-28T01:28:21.6405684Z viewer check: every frame complete, exact and drawn (chromium, ws)
+2026-12-28T01:28:27.9611660Z the host is as found
+2026-12-28T01:28:28.0150103Z other site before: h1.1
+2026-12-28T01:28:30.0563621Z other site beside a listen ... http2: h2

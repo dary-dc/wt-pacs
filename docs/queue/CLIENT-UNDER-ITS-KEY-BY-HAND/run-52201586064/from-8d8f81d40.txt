@@ -1,0 +1,40 @@
+2026-12-28T01:21:59.3298566Z + echo 'the host'\''s other site'
+2026-12-28T01:21:59.3360298Z the host's other site
+2026-12-28T01:21:59.4993979Z the host's other site
+2026-12-28T01:21:59.5268011Z + echo 'other site: h1.1'
+2026-12-28T01:21:59.5268505Z other site: h1.1
+2026-12-28T01:22:37.4101584Z #12 [web web 3/8] COPY deploy/nginx/entrypoint.sh deploy/nginx/client-key.sh deploy/nginx/keep-client.sh /usr/local/bin/
+2026-12-28T01:24:42.1057712Z 14900218fa40a133
+2026-12-28T01:26:45.2748776Z + 1798421205.274683 healthy
+2026-12-28T01:26:49.3370341Z + 1798421209.336886 echo healthy
+2026-12-28T01:26:49.3370590Z healthy
+2026-12-28T01:26:51.7541886Z + 1798421211.754023 healthy
+2026-12-28T01:26:55.8150674Z + 1798421215.814941 echo healthy
+2026-12-28T01:26:55.8150924Z healthy
+2026-12-28T01:26:56.9447665Z + 1798421216.944609 healthy
+2026-12-28T01:27:01.0048365Z + 1798421221.004585 echo healthy
+2026-12-28T01:27:01.0049206Z healthy
+2026-12-28T01:32:04.0009606Z FAIL: hosted: no result in 300 s
+2026-12-28T01:32:04.0010895Z viewer check: 1 failing (chromium, ts)
+2026-12-28T01:32:04.0122515Z + 1798421524.011855 echo 'FINDING: update: the viewer did not open'
+2026-12-28T01:32:04.0132666Z FINDING: update: the viewer did not open
+2026-12-28T01:32:04.2491993Z + 1798421524.249014 healthy
+2026-12-28T01:32:08.3138056Z + 1798421528.313670 echo healthy
+2026-12-28T01:32:08.3138300Z healthy
+2026-12-28T01:32:11.7123207Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 213 ms, first exact on screen 231 ms, readbacks 0:0 1:0 2:0 2:0, page heard 15 messages, 0 with pixels, cache: 0 of 3 read
+2026-12-28T01:32:11.7127159Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T01:32:12.9797782Z + 1798421532.979588 healthy
+2026-12-28T01:32:17.0391875Z + 1798421537.039018 echo healthy
+2026-12-28T01:32:17.0392152Z healthy
+2026-12-28T01:37:19.7461355Z FAIL: hosted: no result in 300 s
+2026-12-28T01:37:19.7464198Z viewer check: 1 failing (chromium, ts)
+2026-12-28T01:37:19.7552234Z + 1798421839.755040 echo 'FINDING: update again: the viewer did not open'
+2026-12-28T01:37:19.7562777Z FINDING: update again: the viewer did not open
+2026-12-28T01:37:19.8191044Z update: 4.2 s from docker stop to healthy
+2026-12-28T01:37:19.8191670Z update: 4.5 s from docker stop to healthy
+2026-12-28T01:37:19.8721162Z other site: h1.1; viewer: h1.1
+2026-12-28T01:37:19.8731008Z FINDING: update: the viewer did not open
+2026-12-28T01:37:19.8731681Z FINDING: update again: the viewer did not open
+2026-12-28T01:37:19.8751213Z ##[error]Process completed with exit code 1.
+2026-12-28T01:37:19.9375151Z other site before: h1.1
+2026-12-28T01:37:22.0000228Z other site beside a listen ... http2: h2
