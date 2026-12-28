@@ -53,3 +53,10 @@ exit 0 (4 suites ok, 0 failed)
 exit 0 (0 suites ok, 0 failed)
 rustfmt --check ticks.rs: ok
 not run: the gate's WASM, browser, native and decoder steps (wasm-pack absent); clippy --all-targets fails on report.rs:489, before this change
+
+== by hand 2026-12-28T05:40:41Z at 622aea94f0
+== cargo test -p series-server --quiet: exit 0 (6 suites ok, 0 failed)
+== cargo test -p series-server --features telemetry --quiet: exit 0 (6 suites ok, 0 failed)
+== cargo test -p cc-classify -p server-telemetry --quiet: exit 0 (4 suites ok, 0 failed)
+== cargo clippy -p server-telemetry --quiet -- -D warnings: exit 0 (0 suites ok, 0 failed)
+comment budget: comment budget ok
