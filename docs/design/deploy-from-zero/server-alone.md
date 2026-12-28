@@ -268,7 +268,7 @@ block typed again, whose check must pass; the rest of the cell as `this-page`. c
 leaves the `-o` file untouched, or makes none (*measured* against a local 503, the runners' Ubuntu 24.04 version); the
 cell's stand-in is a shell function in place of curl that answers so once, so the raw host's real 503 is not what runs.
 
-**Results** (*measured*; raw rows `claude/work-ledger`, `docs/queue/BY-HAND-UPDATE-REPEATED/`):
+**Results** (*measured*; raw rows `docs/queue/BY-HAND-UPDATE-REPEATED/` at `claude/work-ledger` `74c716a4d`):
 
 | block | run | the failed pass | the server after it | typed again |
 |---|---|---|---|---|
