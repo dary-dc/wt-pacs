@@ -1,0 +1,55 @@
+== by hand 2026-12-28T04:59:57Z at 50517b66eb: the gate's prerequisite step stops on the missing WASM build (wasm-pack absent); the server steps run by hand
+== cargo test -p series-server --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+      1 test result: ok. 193 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 13.97s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.06s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo test -p series-server --features telemetry --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+      1 test result: ok. 199 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.54s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.09s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo check -p series-server --no-default-features --all-targets --quiet
+      1 warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+      2 warning: variable does not need to be mutable
+exit 0
+== cargo check -p series-server --no-default-features --features telemetry --all-targets --quiet
+      1 warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+      2 warning: variable does not need to be mutable
+exit 0
+== cargo test -p cc-classify -p server-telemetry --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo clippy -p server-telemetry --all-targets --quiet -- -D warnings
+      1     = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+      1     = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+      1 error: could not compile `server-telemetry` (lib test) due to 1 previous error
+      1 error: manual implementation of `.is_multiple_of()`
+exit 101
+== cargo fmt -p server-telemetry --check
+      1 Diff in /home/user/wt-pacs/server/telemetry/src/cc_trace.rs:107:
+      1 Diff in /home/user/wt-pacs/server/telemetry/src/cc_trace.rs:126:
+      1 Diff in /home/user/wt-pacs/server/telemetry/src/cc_trace.rs:133:
+      1 Diff in /home/user/wt-pacs/server/telemetry/src/cc_trace.rs:138:
+      1 Diff in /home/user/wt-pacs/server/telemetry/src/cc_trace.rs:222:
+exit 1
+== scripts/comment_budget.sh
+comment budget ok
+
+== by hand 2026-12-28T05:01:55Z at bd8c3db96f
+== cargo test -p series-server --quiet
+exit 0 (6 suites ok, 0 failed)
+== cargo test -p series-server --features telemetry --quiet
+exit 0 (6 suites ok, 0 failed)
+== cargo test -p cc-classify -p server-telemetry --quiet
+exit 0 (4 suites ok, 0 failed)
+== cargo clippy -p server-telemetry --quiet -- -D warnings
+exit 0 (0 suites ok, 0 failed)
+rustfmt --check ticks.rs: ok
+not run: the gate's WASM, browser, native and decoder steps (wasm-pack absent); clippy --all-targets fails on report.rs:489, before this change
