@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 02:11 UTC
-heartbeat: 2026-12-28 02:13 UTC
+heartbeat: 2026-12-28 02:15 UTC
 by: HDvDuPwy
-outputs: (none yet)
+outputs: claude/iphone-scheme-check-stall, 46fc6ec148, PR 1084
 
 ## Resume
 
@@ -108,3 +108,11 @@ per visit: server sent (sum of last sent_bytes by visit), schemeBytes, sent/seri
 ```
 
 ## Result
+
+Done on `claude/iphone-scheme-check-stall` 46fc6ec148 (PR 1084, draft, into `claude/iphone-named-buffer-link`); no new run.
+B1: `docs/app/evidence/scheme-check-stops-short.md` §Why the bytes slow: results corrected in place (old lines struck, dated). Visit 9's path session 8 read per the protocol (*measured*, run 52200230052): the page got nothing for 3.05 s and redialled; `ask written frame=6` 0.51 s after the ask, for a frame the page already had; 0.28 MB/s for 3.1 s (0.86 MB, under one 1.21 MB frame) while cwnd/RTT was 1.2 to 6.8 MB/s, 0 lost; the server's samples 1.13, 0.59, 1.38 s apart. Outcome S at its edge, P3 not refuted, n = 1. The sample-gap range is now 259 to 525 ms; the verdict reads "one stall to read", still not settled.
+New, *derived*: over all 1 260 asks the write began a median 0.29 s after the ask, 445 over 0.5 s, so W's "control within 0.1 s" premise does not hold in this run. No `ps` sample fell inside the stall (413, 414, then 441). The duplicate going ahead of frame 8 stays *theory*: the order of their bytes on the wire is not logged.
+m1: run 52195231955's artifact committed as `runs/52195231955-01ec13a03-ios27/` and linked. m2: both ratios name their denominator (`schemeBytes` counts a frame passed twice twice: 1.02× to 1.05× against 1.07× to 1.25× over the series).
+Checked: a script in this status file (§Check) recomputes every new number; only the page and `docs/lines/app.md` changed (outside the raw rows); comment budget ok; line docs within 12 288 bytes on the merge with the PR's base; links 3 unresolved, the base's. The gate was not run (docs only); CI not read.
+Fixtures: `dbts_a1`, the iOS 27.2 simulator on one 3-core `xcode-27` runner, the loopback relay. Behaviour only, no iPhone's time.
+In plain words: the rerun did have one stall. The server was slow to send while the network had room, and its own clock ticked late. That is the same pattern as before, seen once, so it points at the server being scheduled late on a busy runner but proves nothing yet. The run in flight on this branch counts these stalls properly.
