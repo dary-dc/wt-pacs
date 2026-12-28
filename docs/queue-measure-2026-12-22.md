@@ -322,6 +322,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | IPHONE-NAMED-BUFFER-LINK-FIX-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-REVIEW, 12-27) | 12-27 22:50 | IPHONE-NAMED-BUFFER-LINK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE (appended by IPHONE-NAMED-BUFFER-LINK-FIX, 12-27) | 12-27 23:55 | — | why the scheme's check fill stops short on the iOS 27.2 simulator; its fix row or why none | 12-29 20:00 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-FIX, 12-27) | 12-27 23:55 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| RELAY-BYTES-AS-THEY-LAND (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE, 12-28) | 12-28 00:30 | — | the loopback relay hands the page each frame's bytes as they land; shown on the scheme's check job | 12-29 18:00 |
+| RELAY-BYTES-AS-THEY-LAND-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE, 12-28) | 12-28 00:30 | RELAY-BYTES-AS-THEY-LAND done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
 | CONTROLLERS-SAME-START-REVIEW | 12-27 19:40 | CONTROLLERS-SAME-START done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
 | CONTROLLERS-SAME-START-FIX (appended by CONTROLLERS-SAME-START-REVIEW, 12-27: B1) | 12-27 23:20 | — | on `claude/controllers-same-start`: B1 and m1–m5 of `docs/queue/CONTROLLERS-SAME-START-REVIEW/findings.md`; CI green; the verdict kept; no rerun | 12-29 23:00 |
@@ -14146,3 +14148,25 @@ Behaviour only; no iPhone's time.
 ### IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-FIX, 2026-12-27)
 
 Blind, §Reviews: the cause read against the stalled visits' logs; a fix shown by a mutant, or the reason none is due.
+
+### RELAY-BYTES-AS-THEY-LAND (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE, 2026-12-28)
+
+*Plan.* Cause (`docs/app/evidence/scheme-check-stops-short.md` §Verdict on `claude/iphone-scheme-check-stall`): on a
+saturated runner the server's bytes slow to about 0.2 MB/s, and `lab/loopback-relay` hands the page a frame only once
+its whole envelope (about 1.2 MB) is read, so the page's 3 s stall rule (`client/transport/downloader.js` `watch`)
+closes sessions whose bytes are moving and starts each frame over. Decided: the relay, which stands in for the app's
+native part, passes each frame's bytes on as they are read, one frame at a time on the socket (the writer finishes one
+frame's messages before the next frame's first, as the whole envelope does now); simplest form, it removes the
+per-frame buffer and no flag. Options ruled out: a longer stall wait on the page (it would hide a dead path; the page is
+right that it heard nothing). Check: a relay test that a frame whose second half is held reaches the page's socket
+before it is whole, mutated by putting the whole-envelope read back; then the row's own branch from
+`claude/iphone-scheme-check-stall`, `ARMS=scheme-repeat` with the fix against without, visits alternated by seed, until
+four stop short or 24 visits, counting short visits and sessions closed with bytes carried. Name in
+`docs/app/evidence/scheme-check-stops-short.md` the rule for the app's native part (bytes as they land), and point
+`docs/app/evidence/iphone-named-buffer-link.md`'s two "stopped short" lines at it (through PR 1080's owner or its
+gathering row). Behaviour only; no iPhone's time.
+
+### RELAY-BYTES-AS-THEY-LAND-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE, 2026-12-28)
+
+Blind, §Reviews: the test fails on the whole-envelope relay; the job's counts recomputed from its rows; frames never
+interleave on the socket.
