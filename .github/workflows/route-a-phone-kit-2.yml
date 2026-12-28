@@ -4,7 +4,7 @@ name: route-a-phone-kit-2
 
 on:
   push:
-    branches: [claude/route-a-phone-kit-2]
+    branches: [claude/route-a-phone-kit-2, claude/route-a-phone-kit-2-fix]
     paths-ignore: ['docs/**']
 
 permissions:
@@ -172,6 +172,16 @@ jobs:
       - name: The sitting, one round, 256 MiB a cost visit
         run: |
           ROUNDS=1 BYTES=268435456 CAPTURE=any OUT=out/links lab/page-whole/phone/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit
+      - name: The browser's DevTools on the kit's socket alone, and a wrong package refused there
+        if: always()
+        run: |
+          adb shell am start -W -a android.intent.action.VIEW -p "$BROWSER" -d about:blank > /dev/null; sleep 5
+          adb shell cat /proc/net/unix 2> /dev/null | grep -o '@[a-z_]*devtools_remote[a-z0-9_]*' | sort -u | tee out/devtools-sockets.txt || true
+          set +e
+          python3 -I lab/page-whole/phone/cdp.py "$PWD" wtpacs_kit_devtools_remote "$BROWSER" package | tee out/cdp-right.txt
+          python3 -I lab/page-whole/phone/cdp.py "$PWD" wtpacs_kit_devtools_remote com.android.chrome view | tee out/cdp-wrong.txt
+          echo "exit ${PIPESTATUS[0]}" | tee -a out/cdp-wrong.txt
+          adb shell am force-stop "$BROWSER"
       - name: Release beside debug, one round
         if: always()
         run: |
@@ -179,6 +189,7 @@ jobs:
       - if: always()
         run: |
           python3 -I lab/page-whole/phone/read_test.py
+          python3 -I lab/page-whole/phone/cdp_test.py
           cp emulator.log out/ 2> /dev/null || true
           timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
           tar -czf out/visits.tar.gz --exclude='*.pftrace' --exclude='*.pcap' -C out links debug 2> /dev/null || true

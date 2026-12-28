@@ -1,5 +1,6 @@
 """read.py's claims, on made-up samples: python3 -I lab/page-whole/phone/read_test.py"""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -23,7 +24,7 @@ def sample(ms, procs, softirq=0):
     return "\n".join(lines)
 
 
-APP, RENDERER = "net.wtpacs.pagewhole", "com.google.android.webview:sandboxed_process0:org.chromium.content.app.Svc0:0"
+APP, RENDERER = "net.wtpacs.pagewhole", "com.google.android.webview:sandboxed_process0:org.chromium.content.app.Svc0:10_0"
 
 
 class Read(unittest.TestCase):
@@ -36,7 +37,7 @@ class Read(unittest.TestCase):
     def test_a_process_that_starts_inside_the_window_counts_from_zero(self):
         """The renderer first seen at 1 s with 30 ticks started after the window's start: all 30 are the window's."""
         ss = read.samples(sample(0, [(10, APP, 0, [])]) + "\n" + sample(1000, [(10, APP, 0, []), (11, RENDERER, 30, [])]))
-        got = read.processor(ss, 0, 1000, read.grouping("journal", APP, "com.chrome.beta"))
+        got = read.processor(ss, 0, 1000, read.grouping("journal", APP, "com.chrome.beta", read.own_renderers(ss, APP)))
         self.assertEqual(got, {"app": 0.0, "renderer": 0.3})
 
     def test_a_process_seen_before_the_window_counts_only_its_rise(self):
@@ -100,6 +101,49 @@ class Read(unittest.TestCase):
                     "idle": {"processor": {"app": idle_s}, "burn": burn_s, "peak_rss_mib": 0}}
         lines = read.table([row("journal", 2.0, 0), row("burn", 3.0, 0.9)])
         self.assertIn("sensitivity, idle s: known 0.900, seen 1.000; largest error 0.100: the smallest difference resolved", lines)
+
+    def test_the_sensitivity_pairs_each_burn_visit_with_journal_in_its_own_round(self):
+        """journal missed in round 1; burn knew 0.5 s then 1.0 s, each seen 1.0 s over journal: round 2 alone, error 0."""
+        def row(round_, arm, idle_s, burn_s):
+            return {"round": round_, "arm": arm, "visit": "whole", "counted": True, "misses": [],
+                    "idle": {"processor": {"app": idle_s}, "burn": burn_s, "peak_rss_mib": 0}}
+        missed = {**row(1, "journal", 2.0, 0), "misses": ["not exact"]}
+        lines = read.table([missed, row(1, "burn", 3.0, 0.5), row(2, "journal", 2.0, 0), row(2, "burn", 3.0, 1.0)])
+        self.assertIn("sensitivity, idle s: known 1.000, seen 1.000; largest error 0.000: the smallest difference resolved", lines)
+
+    def test_the_fill_has_a_delta_a_gib_and_the_first_outcome_needs_it_under_the_port_gap(self):
+        """The burn thread's 1.0 s over 0.25 GiB is 4 s a GiB known; seen 2 s a GiB, δ 2.0 resolves the 2.8 gap; seen 0.5, δ 3.5 does not."""
+        def row(arm, per_gib, burn_s):
+            return {"round": 1, "arm": arm, "visit": "cost", "counted": True, "misses": [], "gib": 0.25,
+                    "fill": {"processor": {}, "processor_per_gib": per_gib, "burn": burn_s, "peak_rss_mib": 0}}
+        lines = read.table([row("journal", 30.0, 0), row("burn", 32.0, 1.0)])
+        self.assertIn("sensitivity, fill s a GiB: known 4.000, seen 2.000; largest error 2.000: the smallest difference resolved", lines)
+        self.assertIn("the decision's first row, port against journal, fill s a GiB: resolved (δ 2.000 against the predicted gap 2.8)", lines)
+        lines = read.table([row("journal", 30.0, 0), row("burn", 30.5, 1.0)])
+        self.assertIn("the decision's first row, port against journal, fill s a GiB: not resolved at this size "
+                      "(δ 3.500 against the predicted gap 2.8)", lines)
+
+    def test_another_apps_web_view_renderer_is_not_the_apps(self):
+        """A renderer hosted by pid 77, not the app's 10, is left out; the app's own (…:10_0) is its renderer."""
+        foreign = "com.google.android.webview:sandboxed_process0:org.chromium.content.app.Svc1:77_0"
+        ss = read.samples(sample(0, [(10, APP, 0, []), (11, RENDERER, 0, []), (78, foreign, 0, [])]) + "\n"
+                          + sample(1000, [(10, APP, 10, []), (11, RENDERER, 20, []), (78, foreign, 40, [])]))
+        got = read.processor(ss, 0, 1000, read.grouping("journal", APP, "com.chrome.beta", read.own_renderers(ss, APP)))
+        self.assertEqual(got, {"app": 0.1, "renderer": 0.2})
+
+    def test_a_browser_visit_with_no_package_answering_is_not_proved(self):
+        """No package.json (no browser answered on the kit's socket): the browser arm is a miss, not proved by default."""
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "1-browser-cost"
+            d.mkdir()
+            (d / "samples.txt").write_text(sample(0, [(10, "com.chrome.beta", 0, [])]) + "\n" + sample(1000, [(10, "com.chrome.beta", 5, [])]))
+            (d / "launch.txt").write_text("T0 0\n")
+            (d / "result.json").write_text('{"startedAt": 0, "endedAt": 1000, "bytes": 1073741824, "exact": {"htj2k": {"true": 1}}}')
+            row = read.visit_row(d, 1, APP, "com.chrome.beta")
+            self.assertFalse(row["proved"])
+            self.assertIn("arm not proved", row["misses"])
+            (d / "package.json").write_text('{"package": "com.chrome.beta"}')
+            self.assertTrue(read.visit_row(d, 1, APP, "com.chrome.beta")["proved"])
 
 
 BROWSER_LAYER = "SurfaceView[org.chromium.chrome/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#144"

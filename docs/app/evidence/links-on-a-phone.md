@@ -22,12 +22,19 @@ as the references a reader would otherwise have.
 
 | outcome (each difference against `journal`, paired by round) | it leads to |
 | --- | --- |
-| no link resolved from `journal` in any part (below the sensitivity's δ, or rounds of both signs) | the port alone is enough on this phone: the journal's three conditions (`page-kept-whole.md` §1) are not paid for; a row to drop shared memory is proposed to the owner |
+| no link resolved from `journal` in any part (below the sensitivity's δ, or rounds of both signs), **and the fill's δ under the smallest predicted gap this row rules on, `port` − `journal`, 2.8 s a GiB** (§Predicted) | the port alone is enough on this phone: the journal's three conditions (`page-kept-whole.md` §1) are not paid for; a row to drop shared memory is proposed to the owner |
+| as above, with the fill's δ at or over 2.8 s a GiB | **not resolved at this size**: nothing is proposed |
 | `port` or `ws` above `journal` by more than δ in the fill or the paint, every round | §1's choice holds, the port as the fallback |
 | `ws`, `port` or `wt` below `journal` by more than δ, every round | §1's choice is reopened with this run's figures beside it |
 | `journal` beside the browser | given as seconds of processor a study and MiB against the phone's free memory; **the owner sets what is significant** (no pass-or-fail ratio: the 1.5 and 2.5 of the earlier run had no derivation) |
 | an arm outside its predicted interval (§Predicted) | a part is not understood: explained before anything is concluded |
 | the sensitivity arm not seen as its known cost (its error over the predicted δ_max below) | the run resolves nothing at that size: no difference under its error is read |
+
+*Amended 2026-12-28, before any counted run, after a blind review*: the first row read "no link resolved from `journal`
+in any part (below the sensitivity's δ, or rounds of both signs) | the port alone is enough on this phone: …; a row to
+drop shared memory is proposed to the owner", and the fill had no δ. δ_max for the fill (a tenth of `journal`'s 28–36,
+about 3.1 s a GiB) is over the 2.8 s a GiB the row rules on, so a run passing δ_max could be blind to that gap; the row
+now needs the fill's δ under the gap, and the second row is new.
 
 ## Arms
 
@@ -67,7 +74,8 @@ bytes, the burn's own clock) are read after, outside the count.
 
 * **Processor by process**, every **0.5 s** (`sample.sh`, on the device: one `cat` a process each tick, the process list every fourth):
   utime + stime of each of the arm's processes and each of their threads. The app arms: the app (its web view's GPU
-  work runs there: `VizWebView`, `Chrome_InProcGp`, `RenderThread`) and the web view's renderer. The browser: its
+  work runs there: `VizWebView`, `Chrome_InProcGp`, `RenderThread`) and its own web view renderer, the one whose name
+  ends `:<the app's pid>_<n>` in the same sample (another app's live web view is left out). The browser: its
   browser process, its GPU process and its renderer. A part's figure is linear between the samples at its bounds.
   The **reader's own cost** is the sum. **The kernel's network time**: a process's own system calls are in it; the
   receive path's softirq is not (it runs on whatever was interrupted, or `ksoftirqd`): the device's whole softirq over
@@ -123,7 +131,9 @@ cost (its `Jit thread pool` took 0.8–1.0 s of 1.6–2.1 s by the first sample)
 * **The same start**: no `pm clear` of any arm (it makes the browser's next start a first run). One uncounted warm visit
   of each arm and each visit first, so every counted visit is a second use; after every visit its page's storage and
   cache are emptied by DevTools (`Storage.clearDataForOrigin`, `Network.clearBrowserCache`) and the browser's tab closed,
-  outside the count. Each visit starts after both apps are stopped and 5 s quiet.
+  outside the count. The browser's DevTools is on the kit's own socket (`--remote-debugging-socket-name`), never
+  `chrome_devtools_remote`, which every Chrome channel opens and the phone's own Chrome may hold; every DevTools call
+  first reads `/json/version` and does nothing unless its `Android-Package` is the arm's (*added 2026-12-28*). Each visit starts after both apps are stopped and 5 s quiet.
 * **The same screen and canvas**: brightness fixed (128, manual), kept on, upright; the web view's height set to the
   browser's page height in device pixels, read in the browser's warm visit (`heightPx`); every visit's viewport and
   canvas are kept (`view.json`).
@@ -137,7 +147,10 @@ The `burn` arm is `journal` with a thread in the app's process (`lab-burn`, `Lab
 each second** for the whole visit and holding **64 MiB** written. Its cost is known by its own clock and by its thread's
 ticks in the samples. Each part's `burn − journal`, paired by round, against the burn thread's ticks in that part: the
 largest error over the rounds is **δ, the smallest difference this run resolves** in that part; it is written by
-`read.py` before the arms' differences. Memory's δ is the error against 64 MiB. *Predicted*: at most a tenth of the part's
+`read.py` beside the arms' differences, each burn visit paired with `journal`'s of its own round. Memory's δ is the
+error against 64 MiB. The fill's is in s a GiB, as its figures are: the burn thread's ticks in the cost visit's fill over
+that visit's GiB, against `burn − journal`'s s a GiB; `read.py` then says whether it is under the 2.8 s a GiB of the
+decision's first row (*added 2026-12-28*, with that row's amendment). *Predicted*: at most a tenth of the part's
 `journal` figure; a δ above it is reported as the outcome's last row.
 
 ## Predicted, each arm, from its parts
@@ -268,3 +281,17 @@ SurfaceFlinger's own frame tracer names each of that layer's presents (§What is
     instant, which is 1.9 to 237 ms earlier (medians 17.0–20.7)
     ([`sources-agree.txt`](links-on-a-phone/dry-run-52210837512/sources-agree.txt)). Measured, the same fixtures.
   * Run 52202897580's web view counts above were read on the app's ready instant; its traces were not re-read.
+* **The fill's δ, recomputed** (*derived*, 2026-12-28, by the amended `read.py` from the committed rows): run 52188828695
+  known 8.53 s a GiB, seen 7.85, δ 0.68; run 52194751341 known 5.38 (1.36 s over 0.253 GiB), seen 2.22, **δ 3.16, over the
+  2.8 s a GiB of the decision's first row**: that run could not have told `port` from `journal` in the fill, and its
+  section above did not say so.
+* **Run 52206690095** (`fbf3f0ac0`, the kit with the browser's DevTools on its own socket; rows in
+  [`dry-run-52206690095/`](links-on-a-phone/dry-run-52206690095/)): 12 of 12 exact and proved on both sides, 4 of 4 in the
+  debug sitting. The only DevTools socket open with the browser started is `@wtpacs_kit_devtools_remote`; on it,
+  `cdp.py` with the browser's package answers `org.chromium.chrome`, and with `com.android.chrome` refuses (exit 3)
+  ([`devtools.txt`](links-on-a-phone/dry-run-52206690095/devtools.txt)). The app arms' DevTools answer as the app's
+  package, so their calls pass the same check. Each app arm's renderer counted is its own (`:<the app's pid>_0`). The
+  fill's δ 1.28 s a GiB (known 5.32, seen 4.04): under 2.8, so read as resolved; with the two runs above, one round
+  each, δ moved 0.68 to 3.16 on this emulator, so a single round decides nothing there. A phone's δ is its own rounds'.
+  Its first attempt, run 52203878176 (`954d33765`), stopped at the first browser cost visit: the package check ran
+  before the just-launched browser listened; `cdp.py` now waits up to 30 s for an answer before it refuses.

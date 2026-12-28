@@ -97,8 +97,18 @@ def softirq_s(ss: list[dict], start: float, end: float) -> float:
     return round((at(sr, end) - at(sr, start)) / CLK_TCK, 3) if sr else None
 
 
-def grouping(arm: str, app: str, browser: str):
-    """The arm's processes by role: the app (its GPU work in it) and the web view's renderer; the browser's main, GPU, renderer."""
+def own_renderers(ss: list[dict], app: str) -> set[str]:
+    """The web view renderers whose name ends `:<host pid>_<n>` with the app's pid in the same sample."""
+    own = set()
+    for s in ss:
+        hosts = {str(pid) for pid, p in s["procs"].items() if p["name"] == app}
+        own |= {p["name"] for p in s["procs"].values()
+                if ":sandboxed_process" in p["name"] and p["name"].rpartition(":")[2].partition("_")[0] in hosts}
+    return own
+
+
+def grouping(arm: str, app: str, browser: str, renderers: set[str] = frozenset()):
+    """The arm's processes by role: the app (its GPU work in it) and its own web view renderer; the browser's main, GPU, renderer."""
     if arm == "browser":
         def g(name):
             if not name.startswith(browser):
@@ -106,7 +116,7 @@ def grouping(arm: str, app: str, browser: str):
             return "gpu" if ":privileged_process" in name else "renderer" if ":sandboxed_process" in name else "browser" if name == browser else "other"
     else:
         def g(name):
-            return "app" if name == app else "renderer" if ":sandboxed_process" in name else "other" if name.startswith(app) else None
+            return "app" if name == app else "renderer" if name in renderers else "other" if name.startswith(app) else None
     return g
 
 
@@ -153,7 +163,7 @@ def boot_to_epoch(ss: list[dict]) -> float:
 def visit_row(d: Path, n: int, app: str, browser: str) -> dict:
     round_, arm, visit = d.name.split("-", 2)
     ss = samples((d / "samples.txt").read_text()) if (d / "samples.txt").exists() else []
-    g = grouping(arm, app, browser)
+    g = grouping(arm, app, browser, own_renderers(ss, app))
     t0 = next((int(line.split()[1]) for line in (d / "launch.txt").read_text().splitlines() if line.startswith("T0 ")), None)
     row = {"round": int(round_), "arm": arm, "visit": visit, "counted": int(round_) > 0, "misses": [], "state": load(d / "state.json", {})}
     if not ss or t0 is None:
@@ -197,7 +207,7 @@ def visit_row(d: Path, n: int, app: str, browser: str) -> dict:
         parts = {"fill": (page.get("startedAt"), page.get("endedAt"))}
         row.update(exact=exact, gib=round(page.get("bytes", 0) / GIB, 3))
     if arm == "browser":
-        answered = (load(d / "package.json", {}) or {}).get("package") or browser
+        answered = (load(d / "package.json", {}) or {}).get("package")
     row["proved"] = proved(arm, carried, relay, page, answered, browser)
     alpn = load(d / "alpn.json")
     if alpn is not None:
@@ -232,6 +242,8 @@ def total(row: dict, part: str, key: str = "processor") -> float | None:
     return p.get("processor_per_gib") if key == "per_gib" else p["peak_rss_mib"] if key == "rss" else round(sum(p["processor"].values()), 3)
 
 
+# s a GiB of processor, `port` − `journal` in the fill: links-on-a-phone.md §Predicted.
+PORT_JOURNAL_GAP = 2.8
 MEASURES = [("start", "processor", "start s"), ("fill", "per_gib", "fill s a GiB"), ("fill", "rss", "fill peak RSS MiB"),
             ("scroll", "processor", "scroll s"), ("cine", "processor", "cine s"), ("idle", "processor", "idle s")]
 
@@ -242,7 +254,7 @@ def table(rows: list[dict]) -> list[str]:
     arms = sorted({r["arm"] for r in counted})
     by = {(r["round"], r["arm"], r["visit"]): r for r in counted}
     lines = ["| measure | " + " | ".join(arms) + " |", "| --- |" + " --- |" * len(arms)]
-    diffs = {}
+    diffs = {}  # (label, arm): {round: arm − journal}
     for part, key, label in MEASURES:
         visit = "cost" if part == "fill" else "whole"
         cells = []
@@ -254,23 +266,31 @@ def table(rows: list[dict]) -> list[str]:
                 if r["arm"] == arm and r["visit"] == visit and (r["round"], "journal", visit) in by and arm != "journal":
                     a, b = total(r, part, key), total(by[(r["round"], "journal", visit)], part, key)
                     if a is not None and b is not None:
-                        diffs.setdefault((label, arm), []).append(a - b)
+                        diffs.setdefault((label, arm), {})[r["round"]] = a - b
         lines.append(f"| {label} | " + " | ".join(cells) + " |")
     lines.append("")
-    for (label, arm), v in sorted(diffs.items()):
+    for (label, arm), by_round in sorted(diffs.items()):
+        v = list(by_round.values())
         lines.append(f"{arm} − journal, {label}: {statistics.median(v):+.3f} ({min(v):+.3f} to {max(v):+.3f}), {len(v)} rounds")
     for part, key, label in MEASURES:
+        burns = [r for r in counted if r["arm"] == "burn" and r["visit"] == ("cost" if part == "fill" else "whole")]
         if key == "rss":
-            known = [64.0 for r in counted if r["arm"] == "burn" and r["visit"] == "cost"]
+            known = {r["round"]: 64.0 for r in burns}
+        elif key == "per_gib":
+            known = {r["round"]: r["fill"]["burn"] / r["gib"] for r in burns if r.get("fill") and r.get("gib")}
         else:
-            known = [(r.get(part) or {}).get("burn", 0) for r in counted if r["arm"] == "burn" and r["visit"] == ("cost" if part == "fill" else "whole")]
-        seen = diffs.get((label, "burn"), [])
-        if key == "per_gib":
+            known = {r["round"]: (r.get(part) or {}).get("burn", 0) for r in burns}
+        seen = diffs.get((label, "burn"), {})
+        rounds = sorted(known.keys() & seen.keys())
+        if not rounds:
             continue
-        errors = [s - k for s, k in zip(seen, known)]
-        if errors:
-            lines.append(f"sensitivity, {label}: known {statistics.median(known):.3f}, seen {statistics.median(seen):.3f}; "
-                         f"largest error {max(abs(e) for e in errors):.3f}: the smallest difference resolved")
+        delta = max(abs(seen[n] - known[n]) for n in rounds)
+        lines.append(f"sensitivity, {label}: known {statistics.median(known[n] for n in rounds):.3f}, "
+                     f"seen {statistics.median(seen[n] for n in rounds):.3f}; "
+                     f"largest error {delta:.3f}: the smallest difference resolved")
+        if key == "per_gib":
+            lines.append(f"the decision's first row, port against journal, {label}: {'resolved' if delta < PORT_JOURNAL_GAP else 'not resolved at this size'} "
+                         f"(δ {delta:.3f} against the predicted gap {PORT_JOURNAL_GAP})")
     return lines
 
 

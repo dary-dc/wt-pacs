@@ -25,6 +25,7 @@ Android app over `app-session.ts`, every arm exact and proved on an emulator, 16
 [`app-links-in-the-whole-app.md`](../app/evidence/app-links-in-the-whole-app.md). Fixed 12-27: non-text dropped, the rubbish reaches the ports (run 52176005281).
 **12-28, `claude/page-redials-on-a-full-memory`** (draft PR 1082): no re-dial on its own hold, counted per gift ([page](../app/evidence/redial-while-the-page-holds-the-memory.md)).
 **12-27/28, `claude/route-a-phone-kit-2`** (PR 1083, on PR 1076): the links' phone sitting, kit, dry runs; reviewed with its fix, PR 1086: [`links-on-a-phone.md`](../app/evidence/links-on-a-phone.md).
+**2026-12-28, `claude/route-a-phone-kit-2-fix`** (draft PR 1086 into it): the browser's DevTools on the kit's own socket, every call refused unless the arm's package answers; the fill's δ a GiB, the decision's first row amended to need it under 2.8; the app's own renderer; dry run 52206690095. Reviewed, no blocker.
 **12-27, `claude/links-leanest-first`** (draft PR 1067 into `claude/app-docs-gather`): §A's links leanest first; `page-kept-whole.md` §1, answer and plain words take `app-session.ts`, the loopback the fallback (its return, leads).
 * **The page's process ends** (12-27): [`route-a-process-gone.md`](../app/evidence/route-a-process-gone.md): both recover; a ring a process, PR 1078.
 
