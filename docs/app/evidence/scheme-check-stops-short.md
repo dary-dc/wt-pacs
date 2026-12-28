@@ -151,13 +151,18 @@ the server's log in `host/server.out` (1 258 `ask written`).
   * the runner's `ps` took no sample inside the window: the last two before it (at 413 and 414) summed 179.4 and
     194.6 %, the next came at 441. The runner's CPU over the stall is not read.
 
-  Against the table (*derived*): not W (0.51 s, under its 1 s); **S at its edge** (writes begun 0.51 s after the ask,
-  against S's 0.5 s; bytes at 0.28 MB/s while cwnd/RTT is over 1 MB/s); not R (the bytes did not rise at over 1 MB/s).
+  Against the table (*derived*): ~~not W (0.51 s, under its 1 s); **S at its edge** (writes begun 0.51 s after the ask,
+  against S's 0.5 s; bytes at 0.28 MB/s while cwnd/RTT is over 1 MB/s)~~ **W** (*corrected 2026-12-28, B1:* frame 6's
+  0.51 s aside, the asks for 7, 8, 9, 15 and 17 were not written in the 2.9 to 3.3 s to the close, over W's 1 s); not R (the bytes did not rise at over 1 MB/s).
   P3's signature is there (the window's samples over 0.5 s apart while the session's first second kept 0.25 to
   0.46 s); P3 is not refuted. **n = 1: not a verdict.** W's premise that the control's writes begin within 0.1 s
-  does not hold in this run: over all 1 260 asks matched to their first `ask written`, a median 0.29 s, 445 over
-  0.5 s, up to 4.4 s (*derived*; the stamp is logged as the server takes the ask up, before its bytes), so the
-  0.51 s is not this session's alone. In the same visit's next session (relay session 10, 48 asks) the median is
+  does not hold in this run: ~~over all 1 260 asks matched to their first `ask written`, a median 0.29 s, 445 over
+  0.5 s, up to 4.4 s~~ *corrected 2026-12-28 (the write-times review's fix row):* of the relay's 1 263 asks, 1 260
+  are matched to the first `ask written` of the same frame within 5 s, a median 0.29 s, 445 over 0.5 s, up to 4.42 s;
+  3 are unmatched in that window: relay session 20's frames 6 and 5, written 5.17 and 5.71 s later, and session 9's
+  frame 7, not until 45.3 s (*derived*; the stamp is logged as the server takes the ask up, before its bytes). The
+  server's log names no session, so the match is by frame across sessions: session 9's 4.1 to 4.4 s are likely
+  another session's writes of the same frames. So the 0.51 s is not this session's alone. In the same visit's next session (relay session 10, 48 asks) the median is
   0.04 s, up to 0.80 s.
 
   *Theory, not shown by the rows:* the frame the server began again was one the page already had, and the server
@@ -180,7 +185,7 @@ the server's log in `host/server.out` (1 258 `ask written`).
 
 **Verdict (scope: as above, 24 visits plus one uncounted run of 24; behaviour, no iPhone's time).** Why the server's
 bytes slowed in 52192452484 is **not settled**: at the same load, ~~24 visits brought no slow session to read~~ 24
-visits brought one stall to read (visit 9, corrected 2026-12-28), outcome S at its edge with P3's late samples, n = 1,
+visits brought one stall to read (visit 9, corrected 2026-12-28), outcome ~~S at its edge~~ W (corrected 2026-12-28, B1) with P3's late samples, n = 1,
 and the uncounted run's slow sessions came without the server's write times. The earlier "the saturation is the runner's
 and has no product fix" is withdrawn; the load alone does not make the bytes slow. The whole-frame hold stands, and
 its fix (the relay hands the page each frame's bytes as they land) is unchanged. The slow bytes are read next by a
@@ -229,26 +234,36 @@ started run 52209186671 at `8e1d6933d`; it was cancelled before its visits and i
 * **Each window, against the table** (*derived*). Path session 1: 0.29 MB/s for 3.3 s, no ask, cwnd/RTT up to
   81 MB/s, one server sample 3.29 s late: **S**. Path 4: 0.03 MB/s for 3.6 s, asks for frames 2 and 3 not written
   before the close 3.2 s later, RTT 0.74 to 2.30 s on the loopback, samples 0.97 and 2.65 s apart: **W** by its
-  threshold, in the same stall. Paths 5 and 6: asks written 0.14 to 0.18 s after the relay passed them, 0.23 and
+  threshold, in the same stall. Paths 5 and 6 (path 6 W, corrected below): asks written 0.14 to 0.18 s after the relay passed them, 0.23 and
   0.22 MB/s, cwnd/RTT 6 to 9 MB/s, samples up to 0.88 and 2.31 s apart: **S**. Never R: the server's bytes were slow
-  wherever the relay's were. In 52200230052's 11 by the same reading: S in 8 (visit 9's at its edge, as above); W by its threshold in 1 (path 17,
+  wherever the relay's were. In 52200230052's 11 by the same reading: ~~S in 8 (visit 9's at its edge, as above); W by its threshold in 1~~ S in 7, W in 2 (path 8, corrected below; path 17,
   frame 53 written 1.03 s after its ask); in 2 (paths 1 and 14) cwnd/RTT was
   under 1 MB/s from an RTT of 0.17 and 1.1 to 2.2 s on the loopback, with no packet lost.
+  *Corrected 2026-12-28 (the write-times review's fix row, B1): the protocol's W (written over 1 s after the ask) was
+  applied to path 4 only.* Path 6 here is **W**, not S: its ask for frame 1 was written **2.66 s** later, before the
+  close. In 52200230052, path 8 (visit 9) is **W**, not S at its edge: its asks for frames 7, 8, 9, 15 and 17 (416.130
+  to 416.473) were not written before the close at 419.403, 2.9 to 3.3 s later. **Over the 15: S in 9 (2 here, 7 in
+  52200230052), W in 4 (paths 4 and 6 here, 8 and 17 there), cwnd/RTT under 1 MB/s in 2** (~~S in 11, W in 2~~).
+  All 4 W windows lie inside a `ps` gap over 8 s (25 s for paths 4 and 6, 27 s for 8, 9 s for 17). Recomputed by
+  `slow_sessions_logs.py` and `slow_sessions_runner.py` on both runs' committed rows.
 * **P3 is borne out, not refuted, in all 15:** each window's longest server sample gap is 0.79 to 13.6 s (outside
   the windows a median 0.26 to 0.87 s). P3's refutation (gaps under 0.4 s) is met by none.
 * **The runner stalls with the server.** The runner's `ps` sampler, a `sleep 1` loop that shares nothing with the
   server, took no sample for over 8 s around 13 of the 15 windows (9 of 11 in 52200230052, 4 of 4 here). Such gaps
   covered 25 % and 34 % of those runs' spans: a window placed at random would meet one with a chance of 0.29 to 0.42,
-  3.3 and 1.7 expected, **P(at least 9 of 11) 0.0005, P(4 of 4) 0.03** (*derived*, each window slid over the run in
-  0.5 s steps). The server's own `ps` share stayed at or under 30 % of a core when sampled.
+  3.3 and 1.7 expected, **P(at least 9 of 11) 0.0005**, ~~P(4 of 4) 0.03~~ (*derived*, each window slid over the run in
+  0.5 s steps). *Corrected 2026-12-28 (M1):* in 52206518625 paths 4, 5 and 6 lie inside one 25 s `ps` gap, so its
+  4 windows are **two stalls**, not four draws: P about 0.14 to 0.17 (*derived*: 0.38² over the time sessions were
+  open, the review's; 0.41 × 0.42 over the run's span), no evidence on its own. 52200230052's 9 windows each meet a
+  different gap, so its P stands. The server's own `ps` share stayed at or under 30 % of a core when sampled.
 
 **Verdict (scope: 2 visits here and 24 in 52200230052 at the same commit's job, one `xcode-27` runner each; behaviour,
 no iPhone's time; provisional, the runner's sampler takes one sample in 3 to 5 s).** The server's bytes slow when the
 runner stops running its processes on time: in slow sessions the server's own 250 ms samples come 0.5 to 13.6 s
 apart, an unrelated sampler on the same runner stalls over the same seconds far more often than chance, and the
-server is short neither of window (cwnd/RTT over 1 MB/s in 13 of 15) nor of its own CPU. Nothing in the server's
-code is shown at fault, so no fix of the server is due on this evidence; the slow writes (W) seen are inside the
-same stalls. Slow sessions are common at this load (11 of 24 visits in 52200230052), not rare. What stays open is
+server is short neither of window (cwnd/RTT over 1 MB/s in 13 of 15: S in 9, W in 4, corrected 2026-12-28) nor of its own CPU. Nothing in the server's
+code is shown at fault, so no fix of the server is due on this evidence; the slow writes (W) seen, 4 of 15, are
+all inside the same stalls. Slow sessions are common at this load (11 of 24 visits in 52200230052), not rare. What stays open is
 the resolution: whether the server is late by exactly the runner's stalls, read by a probe that stamps its own
 lateness every 50 ms beside the server (its own row), which also lets the scheme's check name a visit run on a
 stalled runner instead of reading it as the product's.
