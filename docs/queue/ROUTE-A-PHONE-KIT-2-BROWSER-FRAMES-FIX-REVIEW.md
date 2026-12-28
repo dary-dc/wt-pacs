@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 03:52 UTC
-heartbeat: 2026-12-28 03:59 UTC
+heartbeat: 2026-12-28 04:01 UTC
 by: hGo89pWs
-outputs: (none yet)
+outputs: claude/work-ledger, docs/queue/ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-FIX-REVIEW/findings.md; reviewed claude/route-a-phone-kit-2 892f60640, PR 1083
 
 ## Plan
 
@@ -20,3 +20,13 @@ Review `fa8b98519..892f60640` on `claude/route-a-phone-kit-2` (PR 1083) against 
 2026-12-28 03:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ready to merge: `claude/route-a-phone-kit-2`, `892f60640` (PR 1083). No blocker; not merged. Findings: `docs/queue/ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-FIX-REVIEW/findings.md`.
+* B1 closed: on run 52210837512's 12 traces (API 36 emulator, SwiftShader; behaviour only), each app frame's `shown` equals its display frame's end, recomputed independently; the browser's tracer presents unchanged; no frame joined twice.
+* m1 closed: no dropped or no-display frame on this run; the code and tests name them apart.
+* `sources-agree.txt` recomputed line for line (1053 of 1069 within 1 ms; ready never). `rows-as-run.jsonl`, `rows.jsonl` and `table.txt` reproduced byte for byte; the three one-frame moves confirmed.
+* Mutants: the fix's four Python mutants killed; the B1 SQL line reverted survives all 15 tests (minor m1: guarded only by the by-hand re-read; no fix row, the code is right on the traces).
+* n1 (theory): display frames with token 0 repeat; an app frame with token 0 would be counted several times. None on this run.
+* Lab gate green at `892f60640`; CI's gate did not run on that commit.
+
+For the owner, in plain words: the fix is right and I got the same numbers from the raw traces myself. One gap: no automatic test would notice if the changed query line went back. Ready to merge.
