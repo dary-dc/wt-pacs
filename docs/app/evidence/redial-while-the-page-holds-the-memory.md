@@ -99,15 +99,49 @@ Rows: [`run-52186702654/`](redial-while-the-page-holds-the-memory/run-5218670265
 * **The fix holds**: with each decode 5 s late the page dialled once in one visit and twice in the other, against twelve
   before it and thirteen with its page side removed; the bytes sent for each byte needed fell from 2.6–2.8 to 1.1–1.2.
   The fill and 1 s arms did not move. The one re-dial left, and the 0.1–0.2 above the fill's ratio, are not read from
-  these rows: open.
+  these rows. *Corrected 2026-12-28*: both are gone after the hold's fix below (one dial, 1.03 and 1.04, run
+  52192429911); the 1-dial visit's 1.11 wrote 73 722 108 bytes into the ring for 67 812 891, about 5.9 MB twice on one
+  dial with no session closed mid-visit, so a frame sent again on the same session (*derived*; its cause not read).
 * **The fix** (*derived*): the app's writer, waiting in `take` for a place the page holds, tells the page
   `{"link":"full"}` each time it waits (`lib.rs`); `frame-session.ts` counts the session heard while that holds, until a
-  byte lands or the page gives a place back, from when the quiet counts again. A writer waits only after reading an
+  byte lands or the page gives a place back, from when the quiet counts again. *Corrected 2026-12-28*: the app told
+  `full` also when its memory was full of its own unfinished envelopes, and a landing ended the hold; both changed
+  below. A writer waits only after reading an
   envelope's head, so the link it vouches for is alive. Nothing in the stall watch changed.
 * **Checks**: the carrier's test (`a_reader_waits_for_a_held_place_to_come_back`) fails without the notice; two contract
   clauses on the shared and journal links (`client/contract/fake-app.ts`): a session whose app waits on the page's held
   frame is heard, and one nothing reaches is quiet; mutated three ways (the page ignoring `full`; `stats` reading the
-  last byte; every session heard), each failing a clause. Not covered by a test: a place given back ending the hold.
+  last byte; every session heard), each failing a clause. Not covered by a test: a place given back ending the hold
+  (*corrected 2026-12-28*: covered now, below).
+
+**Run 52192429911** at `a31a59b96`, the hold fixed, 2026-12-28 (*measured*; the same fixture and workflow as written,
+one runner). Rows: [`run-52192429911/`](redial-while-the-page-holds-the-memory/run-52192429911/rows.jsonl), the
+mutant's in `mutants.jsonl`, read by `redials.py`.
+
+| visit | dials | sent for each byte needed | fill |
+| --- | --- | --- | --- |
+| `fill` (×2) | 1, 1 | 1.024, 1.028 | 56 of 56 exact |
+| `slow` 1000 (×2) | 1, 1 | 1.035, 1.025 | 56 of 56 exact |
+| `slow` 5000 (×2) | 1, 1 | 1.025, 1.044 | 44 and 44 of 56 received, all exact, when the protocol ended |
+| `slow` 5000, the page ignoring `full` (the mutant) | 12 | 2.83 | 44 of 56 received, all exact |
+
+* **No re-dial is left on a decode 5 s late**: one dial in both visits, against 2 and 1 at `045645a28` and twelve with
+  the page side removed; the bytes sent for each byte needed 1.03 and 1.04, within 0.02 of this run's fills, and the
+  ring was written 67 812 891 bytes in each, the series once (*measured*, two visits). The ring's `waits` now counts a
+  take that waited once, not each wake: 42 and 43 here, not comparable with the tables above.
+* **The hold, fixed** (*derived*): the app tells `full` only when the oldest place, the one its writer waits for, is
+  told whole, so the page holds it; a place told whole wakes the waiters, so a writer that began waiting behind the
+  app's own unfinished envelope says so once the page holds it (`lib.rs` `Places::waits_on_page`). The page's hold
+  ends only when it gives a place back, a frame no one wanted included (`app-session.ts` `portLink`'s `giveBack`), not
+  on another envelope's landing; the writer, woken by every give-back, tells `full` again while still short. Before,
+  a `full` with the page holding nothing could leave a path that died then unwatched until QUIC's idle timeout
+  (*theory*, not run), and a landing could end the hold while the writer still waited, the likely re-dial above.
+* **Checks**: the carrier's `a_writer_tells_full_only_when_the_page_holds_the_place_it_waits_for` (fails with
+  `waits_on_page` always true, as at `36319b366`, and with the wake on a place told whole removed); four contract
+  clauses on the shared and journal links (78 and 82 pass): a session whose app's memory is full of another dial's
+  unfinished envelope goes quiet, a second envelope's landing keeps the hold, a place given back ends it, an unwanted
+  frame given back ends it. On `36319b366`'s page and fake app the first two fail; the last two pass there (its landing
+  ended the hold first) and fail with `placeGivenBack` doing nothing and with the unwanted frame's give-back not told.
 
 ## Fixtures and limits
 
@@ -115,7 +149,8 @@ Rows: [`run-52186702654/`](redial-while-the-page-holds-the-memory/run-5218670265
 * One series of 56 frames; the decode held by a lab decoder at 1 s and 5 s a frame; where between them a decode starts
   the re-dials is not measured.
 * Bytes are the capture's UDP payloads of the server's port, over the series' 67 815 143 as the earlier page counts them.
-* Two visits an arm a run; the rerun is one run.
+* Two visits an arm a run; each rerun is one run. Run 52191576034 at `e42a1efe8` (the carrier's change alone) ran on the
+  same push trigger and is not counted.
 
 ## In plain words, for the owner
 
@@ -123,4 +158,7 @@ When the page inside the app is slow to decode, it keeps pieces of the shared me
 reading the network. The page saw that pause, thought the connection had died, and dialled again, up to twelve times,
 each time throwing away what the server had just sent: almost three times the bytes. The app now tells the page "I am
 waiting for you", and the page no longer takes its own slowness for a dead connection. On the emulator the re-dials fell
-to one or two and the bytes to about 1.1–1.2 times what was needed.
+to one or two and the bytes to about 1.1–1.2 times what was needed. Two loose ends of that fix are closed: the app said
+"waiting for you" even when it was only waiting for itself, which could have hidden a dead connection, and the page
+stopped believing it too early. With both fixed the slow page dials once and receives about 1.03–1.04 times what it
+needs, as a fast one does, on this emulator and this one series.
