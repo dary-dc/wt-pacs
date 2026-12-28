@@ -619,6 +619,7 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Comma
 mod tests {
     use super::*;
     use crate::transport::planner::Next;
+    use crate::transport::link::written::Note;
     use anyhow::anyhow;
     use crate::transport::wire::write_fod_msg;
     use fod::FodMsg;
@@ -3166,7 +3167,7 @@ mod tests {
         let (port, server) = serving(ServeConfig { tuning, raw_quic: true, ..fx.config() }).await;
         let (relay, light, mut written, relaying) = dimmed(port).await;
         let mut until_written = async |frame: u32, ask: bool| {
-            let seen = async { while written.recv().await.expect("watched") != (frame, ask) {} };
+            let seen = async { while written.recv().await.expect("watched") != Note::Written(frame, ask) {} };
             tokio::time::timeout(Duration::from_secs(10), seen).await.expect("the server never wrote it");
         };
 
@@ -3205,7 +3206,7 @@ mod tests {
     /// count sent on the returned sender. With the relay's address and the frames the server writes.
     async fn dimmed(
         port: u16,
-    ) -> (SocketAddr, tokio::sync::mpsc::UnboundedSender<u32>, tokio::sync::mpsc::UnboundedReceiver<(u32, bool)>, tokio::task::JoinHandle<()>) {
+    ) -> (SocketAddr, tokio::sync::mpsc::UnboundedSender<u32>, tokio::sync::mpsc::UnboundedReceiver<Note>, tokio::task::JoinHandle<()>) {
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
         let relay = front.local_addr().expect("relay addr");
         let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
@@ -3275,8 +3276,8 @@ mod tests {
         let ask = |msg| fod::encode_fod_msg(&msg).unwrap();
         light.send(0).expect("dark");
         control.write_all(&ask(FodMsg::StreamFrames { from: 0, to: frames - 1 })).await.expect("fill");
-        let seen = async { while written.recv().await.expect("watched") != (asked, false) {} };
-        tokio::time::timeout(Duration::from_secs(10), seen).await.expect("the fill never wrote its first frame");
+        let seen = async { while written.recv().await.expect("watched") != Note::Begun(asked + 1) {} };
+        tokio::time::timeout(Duration::from_secs(10), seen).await.expect("the fill never began its second frame");
         control.write_all(&ask(FodMsg::RequestFrame { frame: asked })).await.expect("ask");
         tokio::time::sleep(Duration::from_millis(500)).await;
         assert!(written.try_recv().is_err(), "the server was not held writing frame 1 when the ask came");

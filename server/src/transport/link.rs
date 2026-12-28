@@ -134,6 +134,8 @@ impl Link {
                     let path = connection.quic().stats().path;
                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
                 }
+                #[cfg(test)]
+                written::note(connection.quic().remote_address(), written::Note::Begun(idx));
                 #[cfg(feature = "lab-levers")]
                 if let Some((head, body, whole)) = lab.before_send(connection.quic(), &head, &body) {
                     media.send(connection, idx, head, body, whole, ask).await?;
@@ -142,7 +144,7 @@ impl Link {
                 }
                 let sent = media.send(connection, idx, head, body, true, ask).await;
                 #[cfg(test)]
-                written::note(connection.quic().remote_address(), idx, ask);
+                written::note(connection.quic().remote_address(), written::Note::Written(idx, ask));
                 sent
             }
             Self::WebSocket(ws) => ws.send_frame(head, body).await,
@@ -159,7 +161,7 @@ impl Link {
             return false;
         }
         #[cfg(test)]
-        written::note(_connection.quic().remote_address(), idx, true);
+        written::note(_connection.quic().remote_address(), written::Note::Written(idx, true));
         true
     }
 
@@ -353,18 +355,24 @@ pub(crate) mod written {
     use std::sync::{LazyLock, Mutex};
     use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 
-    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<(u32, bool)>>>> = LazyLock::new(Default::default);
+    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<Note>>>> = LazyLock::new(Default::default);
 
-    /// `(frame, ask)` for each frame written to a session with `peer`, and `(frame, true)` for a fill's frame ranked as an ask.
-    pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<(u32, bool)> {
+    #[derive(Debug, PartialEq)]
+    pub(crate) enum Note {
+        Begun(u32),
+        /// `(frame, ask)`, and `(frame, true)` for a fill's frame ranked as an ask.
+        Written(u32, bool),
+    }
+
+    pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<Note> {
         let (tx, rx) = unbounded_channel();
         WATCHED.lock().unwrap().insert(peer, tx);
         rx
     }
 
-    pub(super) fn note(peer: SocketAddr, frame: u32, ask: bool) {
+    pub(super) fn note(peer: SocketAddr, note: Note) {
         if let Some(tx) = WATCHED.lock().unwrap().get(&peer) {
-            tx.send((frame, ask)).ok();
+            tx.send(note).ok();
         }
     }
 }
