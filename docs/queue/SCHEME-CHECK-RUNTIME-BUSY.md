@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 04:54 UTC
-heartbeat: 2026-12-28 05:32 UTC
+heartbeat: 2026-12-28 05:38 UTC
 by: qwHzigvE
 outputs: claude/iphone-scheme-check-stall bd8c3db96f, PR 1084, setup run 52228379303
 
 ## Resume
 
+2026-12-28 05:38 UTC: Setup run 52228379303 rows pushed: the QoS user-interactive reference not usable (median 163 ms late, 1 % on time, not asleep 81 %; qos 0); next: the fallback by the brief, a reference that spins on the clock with yield_now (stalls >= 2 ms logged), protocol addendum pushed first, then the counted run
 2026-12-28 05:32 UTC: Setup run 52228379303 ios job started 05:23; then download scheme-check-stall-ios27 to docs/app/evidence/scheme-check-stops-short/runs/52228379303-bd8c3db96-ios27-setup/, python3 lab/viewer-shell/ios/busy_windows.py <dir>/host; usable -> push the counted run (no [setup])
 2026-12-28 05:23 UTC: Setup run 52228379303 in progress; then download scheme-check-stall-ios27 to docs/app/evidence/scheme-check-stops-short/runs/52228379303-bd8c3db96-ios27-setup/, python3 lab/viewer-shell/ios/busy_windows.py <dir>/host; usable -> push the counted run (no [setup])
 2026-12-28 05:13 UTC: Waiting: setup run 52228379303 at bd8c3db96f behind 52227936062; then download scheme-check-stall-ios27 to docs/app/evidence/scheme-check-stops-short/runs/52228379303-bd8c3db96-ios27-setup/, python3 lab/viewer-shell/ios/busy_windows.py <dir>/host; usable -> push the counted run (no [setup])
