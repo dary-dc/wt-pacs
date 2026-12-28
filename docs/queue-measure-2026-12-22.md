@@ -329,6 +329,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-FIX, 12-27) | 12-27 23:55 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | RELAY-BYTES-AS-THEY-LAND (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE, 12-28) | 12-28 00:30 | — | the loopback relay hands the page each frame's bytes as they land; shown on the scheme's check job | 12-29 18:00 |
 | RELAY-BYTES-AS-THEY-LAND-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE, 12-28) | 12-28 00:30 | RELAY-BYTES-AS-THEY-LAND done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| IPHONE-STOPS-SHORT-POINTER (appended by RELAY-BYTES-AS-THEY-LAND, 12-28) | 12-28 02:30 | — | `docs/app/evidence/iphone-named-buffer-link.md`'s two "stopped short" lines pointed at `scheme-check-stops-short.md` §The relay's rule, on `claude/iphone-named-buffer-link` (PR 1080); text only | 12-29 21:00 |
+| IPHONE-STOPS-SHORT-POINTER-REVIEW (appended by RELAY-BYTES-AS-THEY-LAND, 12-28) | 12-28 02:30 | IPHONE-STOPS-SHORT-POINTER done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW, 12-28) | 12-28 00:55 | — | B1, B2, m1 to m3 of the review on `claude/iphone-scheme-check-stall`; what slows the server's bytes, read from its write times | 12-29 20:00 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW, 12-28) | 12-28 00:55 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
@@ -14250,3 +14252,19 @@ against the server's write times and the control; nothing else changed.
 ### CLIENT-UNDER-ITS-KEY-BY-HAND-REVIEW (2026-12-28)
 
 Blind, §Reviews: the fault shown on the old commit and gone on the new, by the proof's own cells.
+
+### IPHONE-STOPS-SHORT-POINTER (appended by RELAY-BYTES-AS-THEY-LAND, 2026-12-28)
+
+*Plan.* Decided: `docs/app/evidence/iphone-named-buffer-link.md` (PR 1080, `claude/iphone-named-buffer-link`) says twice
+that the scheme's check "stopped short" (its Q1 line, about line 98; its iOS 27.2 rerun line, about line 179) and gives no
+cause. Each line gains one clause pointing at `docs/app/evidence/scheme-check-stops-short.md` (on
+`claude/iphone-scheme-check-stall`, PR 1085's base) §Verdict and §The relay's rule: on a saturated runner the server's bytes slow, the
+relay's whole-frame hold made slow frames look dead to the page's 3 s rule, and with bytes passed as they land (PR 1085,
+run 52198496693) one visit in 12 still stopped short in each arm, since the server's own bytes fell under 64 KiB per
+3 s; behaviour, no iPhone's time. Simplest form: a clause on each line, no new section; the figures stay in the
+stall page. A commit on PR 1080's branch by this row, the line doc's date. Check: both lines link a section that
+exists on the stall branch, and no figure is copied that the stall page does not hold.
+
+### IPHONE-STOPS-SHORT-POINTER-REVIEW (appended by RELAY-BYTES-AS-THEY-LAND, 2026-12-28)
+
+Blind, §Reviews: each clause says only what `scheme-check-stops-short.md` says; both links resolve.
