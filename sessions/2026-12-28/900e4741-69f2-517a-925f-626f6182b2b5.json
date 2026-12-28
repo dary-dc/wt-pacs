@@ -1,0 +1,28 @@
+{
+ "input": 108,
+ "read": 4929593,
+ "w5m": 0,
+ "w1h": 89779,
+ "out": 25887,
+ "requests": 57,
+ "side_requests": 0,
+ "start_load": 44245,
+ "peak_context": 119190,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.2223,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-28T15:10:47.434Z",
+ "through": "2026-12-28T15:45:26.870Z",
+ "session_id": "900e4741-69f2-517a-925f-626f6182b2b5",
+ "line": "usage: 57 requests (0 subagent), read 4930k, write 0 5m + 90k 1h, input 108, output 26k, start load 44k, peak context 119k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$2.22 at list price, claude-opus-5-5, through 2026-12-28 15:45 UTC",
+ "branch": "claude/iphone-shell-relay-key-review",
+ "remote_session": "cse_01BSzJmyuTiPV1EsQFAYsmkM",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
