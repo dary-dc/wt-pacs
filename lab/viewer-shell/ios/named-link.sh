@@ -107,7 +107,7 @@ fi
 if [[ $ARMS == relay-pair ]]; then
   hash="$("${OPENSSL:-openssl}" x509 -in "$OUT/host/cert.pem" -outform DER | "${OPENSSL:-openssl}" dgst -sha256 | awk '{print $NF}')"
   short=0 n=0
-  for pair in $(seq $(("${VISITS:-24}" / 2))); do
+  for pair in $(seq $((${VISITS:-24} / 2))); do
     order=$(python3 -I -c 'import random, sys; a = ["with", "without"]; random.Random(int(sys.argv[1])).shuffle(a); print(" ".join(a))' "$((20261228 + pair))")
     for arm in $order; do
       n=$((n + 1))
