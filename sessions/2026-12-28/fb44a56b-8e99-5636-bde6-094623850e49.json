@@ -1,0 +1,28 @@
+{
+ "input": 186,
+ "read": 10832619,
+ "w5m": 0,
+ "w1h": 141283,
+ "out": 44202,
+ "requests": 96,
+ "side_requests": 0,
+ "start_load": 44238,
+ "peak_context": 170694,
+ "idle_over_5m": 6,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.1816,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-28T01:12:07.240Z",
+ "through": "2026-12-28T02:24:05.283Z",
+ "session_id": "fb44a56b-8e99-5636-bde6-094623850e49",
+ "line": "usage: 96 requests (0 subagent), read 10833k, write 0 5m + 141k 1h, input 186, output 44k, start load 44k, peak context 171k, 0 misses (0 rewritten), 6 waits over 5 min, 0 compactions, ~$4.18 at list price, claude-opus-5-5, through 2026-12-28 02:24 UTC",
+ "branch": "claude/deploy-browsers-again",
+ "remote_session": "cse_01BSzJmzhGXKjMXSsnt5TsBd",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
