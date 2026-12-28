@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 05:02 UTC
-heartbeat: 2026-12-28 05:02 UTC
+heartbeat: 2026-12-28 05:04 UTC
 by: PRLtGUsz
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Blind review of SCHEME-CHECK-SERVER-TICK-FIX (i7eJTpRu) on `claude/iphone-scheme
 
 ## Resume
 
+2026-12-28 05:04 UTC: Plan pushed; the new share recomputed by a 1 ms bitmap (scratch recheck.py): 95.4, 89.5, 87.3, 77.9, 96.8, 99.0, 92.6 %, run 80.6 %, as the page. Next: page diff (retraction in place, verdict untouched), mutants of busy() and the test, server/ untouched, findings.
 2026-12-28 05:02 UTC: claimed. Next: the brief.
 
 ## Result
