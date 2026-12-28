@@ -247,3 +247,6 @@ SurfaceFlinger's own frame tracer names each of that layer's presents (§What is
     shown 0 and 0 in both rounds ([`rows-browser-layer-out.jsonl`](links-on-a-phone/dry-run-52202897580/rows-browser-layer-out.jsonl)).
   * Fixtures: one round, an API 36 emulator (SwiftShader), the Chromium snapshot's browser; behaviour only, no figure
     is a phone's. The traces are in the run's artifact `route-a-phone-kit-2-dry-run`, not committed.
+* **Run 52210837512** (`af9680cfd`, the reader as it stands, in the workflow): 12 of 12 and 4 of 4 exact. Browser
+  scroll 39 and 38 shown, cine 88 and 91 of 100 asked (98 and 95 painted), all untimed; web view arms scroll 17–20,
+  cine 68–73, from the timeline. Same fixtures as above. Rows: [`rows.jsonl`](links-on-a-phone/dry-run-52210837512/rows.jsonl).
