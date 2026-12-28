@@ -59,8 +59,8 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   WebKit's source, two iOS 26 simulators, behaviour only, workflow `iphone-memory-doors`; `claude/iphone-memory-doors`
   (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. iOS 27: PR 1074. Owed: the app's own data-channel peer.
 * **The named buffer as the iPhone's link** (2026-12-27): [`../app/evidence/iphone-named-buffer-link.md`](../app/evidence/iphone-named-buffer-link.md),
-  iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone. Why it
-  stops: [`scheme-check-stops-short.md`](../app/evidence/scheme-check-stops-short.md) (12-28).
+  iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone. Stops:
+  [`scheme-check-stops-short.md`](../app/evidence/scheme-check-stops-short.md) (slow bytes open).
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),

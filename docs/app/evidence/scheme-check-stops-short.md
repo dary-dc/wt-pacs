@@ -118,3 +118,33 @@ stdout, which `serve.sh` writes to `host/server.out`, so the job now keeps that 
 24 run. Read per slow session: the relay's ask, the server's `ask written`, the path's `sent_bytes` over time, the
 relay's head and whole frame; the same for the control's sessions; the runner's summed CPU over the same seconds.
 
+
+## Why the bytes slow: results (*measured*, run 52200230052 at `524dc72cf`, after the protocol at `e8d1e4ba84`; behaviour only)
+
+Fixtures as §Protocol: `dbts_a1`, iOS 27.2 on one `xcode-27` runner (3 cores), the loopback relay; the page as at
+`3081a97d01`. Rows, logs and stamps: [`runs/52200230052-524dc72cf-ios27/`](scheme-check-stops-short/runs/52200230052-524dc72cf-ios27/),
+the server's log in `host/server.out` (1 258 `ask written`).
+
+* **Outcome E: no visit stopped short in 24.** Every visit answered 56 of 56, none inexact, in 30 to 79 s. The runner
+  was as loaded as in the short visits: the `ps` samples summed 100 to 306 % (median 225 %, 282 samples).
+* **No slow session to read.** The 25 path sessions that carried frames ran at 1.5 to 3.8 MB/s (*derived*, last
+  `sent_bytes` over the span); one more carried a single frame and idled. The server's path samples came a median
+  259 to 336 ms apart, against 0.59 to 1.02 s in 52192452484's slow sessions. P3 is neither borne out nor refuted:
+  it needs a slow session.
+* **Run 52195231955, not counted** (at `01ec13a037`, the page unstamped, the same job before this protocol, no
+  server log kept): 1 visit short in 24 (visit 7, 55 of 56 at its 300 s deadline), and slow sessions in visits 3, 7
+  and 11 (0.01 to 0.15 MB/s), two of those visits whole; the `ps` samples summed 124 to 302 % (median 224 %).
+  So the slow bytes recur on an unstamped page, rarer than the stops counted in 52192452484 (2 of 3).
+* **A second waste, seen on the way: frames sent twice.** In each of the 24 visits the relay passed the page 1 to 12
+  frames (median 8) twice, and the server sent **1.07× to 1.25× (median 1.18×)** the series' 67.81 MB (*derived*, each
+  path session's last `sent_bytes` by its visit). In the relay's log the page asks frames that the fill it opened
+  (`stream_frames 0..55`) already has in flight (frame 2's head at 1798421125.499, the page's ask for it at .683), and
+  the server writes them again (§An ask during a fill in [`WIRE.md`](../../WIRE.md)). Its cause, page or server, is
+  read by a row of its own.
+
+**Verdict (scope: as above, 24 visits plus one uncounted run of 24; behaviour, no iPhone's time).** Why the server's
+bytes slowed in 52192452484 is **not settled**: at the same load, 24 visits brought no slow session to read, and the
+uncounted run's slow sessions came without the server's write times. The earlier "the saturation is the runner's
+and has no product fix" is withdrawn; the load alone does not make the bytes slow. The whole-frame hold stands, and
+its fix (the relay hands the page each frame's bytes as they land) is unchanged. The slow bytes are read next by a
+row that counts slow sessions, not stops, with the server's write times kept.
