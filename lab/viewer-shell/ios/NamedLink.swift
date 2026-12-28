@@ -82,7 +82,7 @@ final class NamedLink: NSObject, WKScriptMessageHandler, URLSessionWebSocketDele
     shut()
     dial = d
     queue.removeAll()
-    let query = url.firstIndex(of: "?").map { String(url[$0...]) } ?? ""
+    let query = url.firstIndex(of: "?").map { "&" + url[url.index(after: $0)...] } ?? ""
     let session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: .main)
     let task = session.webSocketTask(with: URL(string: Carrier.relay + query)!)
     task.maximumMessageSize = 64 << 20

@@ -27,6 +27,8 @@ source "$HERE/../serve.sh"
 DEVICE=
 trap 'kill "${SERVED[@]}" 2>/dev/null || true; [[ -z $DEVICE ]] || limit 60 xcrun simctl delete "$DEVICE" || true' EXIT
 LINK=ws serve "$SBND" "$METADATA" "$OUT/host"
+relay_key() { sed -n 's/^ws_url=.*[?&]key=//p' "$1"; }
+RELAY_KEY=$(relay_key "$OUT/host/relay.out")
 
 say build
 app="$OUT/build/Shell.app"
@@ -68,7 +70,7 @@ visit() {
   since_ms=$(python3 -I -c 'import time; print(time.time_ns() // 1000000)')
   shift 4
   rm -f "$DOCS/$file.json"
-  timed "$name launch" 300 xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE" "$@" >/dev/null || true
+  timed "$name launch" 300 xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE" --relay-key "$RELAY_KEY" "$@" >/dev/null || true
   for _ in $(seq "$seconds"); do
     if [[ -s $DOCS/$file.json ]]; then result=$(cat "$DOCS/$file.json"); break; fi
     sleep 1
@@ -129,6 +131,7 @@ if [[ $ARMS == relay-pair ]]; then
         >"$OUT/host/relay-$n.out" 2>"$OUT/host/relay-$n-$arm.log" &
       SERVED[1]=$!
       until grep -q '^ws_url=' "$OUT/host/relay-$n.out"; do kill -0 "${SERVED[1]}" || exit 1; sleep 0.2; done
+      RELAY_KEY=$(relay_key "$OUT/host/relay-$n.out")
       visit "$n" "check-scheme-$arm" check 420 --page "$CHECK" --visit check --link scheme
       tail -1 "$OUT/rows.jsonl" | python3 -I -c 'import json, sys
 r = json.load(sys.stdin)["result"]
