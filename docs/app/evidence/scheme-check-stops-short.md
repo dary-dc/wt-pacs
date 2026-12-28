@@ -148,3 +148,31 @@ uncounted run's slow sessions came without the server's write times. The earlier
 and has no product fix" is withdrawn; the load alone does not make the bytes slow. The whole-frame hold stands, and
 its fix (the relay hands the page each frame's bytes as they land) is unchanged. The slow bytes are read next by a
 row that counts slow sessions, not stops, with the server's write times kept.
+
+## Slow sessions by the server's write times (protocol, 2026-12-28, pushed before the run)
+
+**Decision.** As §Why the bytes slow: whether the server's slow bytes are in the server (W or S: its fix row and review,
+or why none is due) or after its write (R: the relay's per-read times next). Counted by slow sessions, not stops.
+
+**A slow session** is a path session whose `sent_bytes` rises under 0.3 MB/s (10⁶ bytes) over a window longer than 3 s,
+the window lying between its first rise and its last 16 kB (so an idle tail is not counted).
+[`slow_sessions.py`](../../../lab/viewer-shell/ios/slow_sessions.py) finds them in `host/path.jsonl`.
+
+**Read before this run (*measured*, run 52200230052's committed `path.jsonl`, this rule):** 11 of its 26 path sessions
+are slow, in 11 of its 24 visits (sessions 0, 1, 8, 14 to 18, 20, 21, 24), 0.03 to 0.29 MB/s over 3.1 to 13.6 s windows,
+none with a packet lost. In 10 of the 11 the server's 250 ms samples inside the window come 0.5 to 13.6 s apart; in
+session 24 they come 0.27 to 0.79 s apart with cwnd at 0.03 MB. A whole-span rate (1.5 to 3.8 MB/s) hides them all.
+So slow sessions are common at this load; the run below will likely stop within a few visits (*theory*: 11 in 24).
+
+**Protocol.** The job of §Why the bytes slow at this commit, unchanged but for its stop: visits until **two slow
+sessions** (the rule above, counted after each visit) or `VISITS=48`; visits stopped short are still counted and
+reported. Read per slow session, against the same visit's sessions and the same session's fast stretches: the relay's
+asks and heads, the server's `ask written` (W: over 1 s after the ask), the path's `sent_bytes` and cwnd/RTT (S: under
+0.3 MB/s while cwnd/RTT is over 1 MB/s), the relay's whole frame (R: `sent_bytes` over 1 MB/s while the relay's frame
+lags), the server's sample gaps inside the window and the runner's `ps` samples.
+
+**Predictions (*theory*).** P3 (the server process scheduled late): S, with the window's sample gaps over 0.5 s while
+the same session's fast stretches keep about 0.25 s. Refuted for a session whose window's gaps stay under 0.4 s. P4, an
+alternative to P3: the server's timers fire late though it is not short of CPU (its `ps` share stays at 30 % of a core
+or under in 52200230052's samples while the runner sums a median 225 % of 300 %), as when macOS coalesces a background
+process's timers; told apart from P3 only by a run that changes the server's scheduling class, which this run does not.
