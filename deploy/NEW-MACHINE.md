@@ -219,7 +219,7 @@ NEW=<commit>
 ```sh update
 docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$NEW" && docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$NEW" &&
 curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.next &&
-mv /etc/wt-pacs/seccomp-uring.next /etc/wt-pacs/seccomp-uring.json &&
+mv /etc/wt-pacs/seccomp-uring.next /etc/wt-pacs/seccomp-uring.json
 docker stop wt-pacs-web && docker rename wt-pacs-web wt-pacs-web-previous &&
 docker stop wt-pacs-server && docker rename wt-pacs-server wt-pacs-server-previous &&
 start "$NEW" &&

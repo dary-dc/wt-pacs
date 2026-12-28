@@ -4,7 +4,7 @@ name: new-machine
 
 on:
   push:
-    branches: [claude/new-machine-update-stops-on-failure]
+    branches: [claude/new-machine-update-stops-on-failure-mutant]
 
 permissions:
   contents: read
