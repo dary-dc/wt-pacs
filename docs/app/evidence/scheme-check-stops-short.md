@@ -134,10 +134,10 @@ samples' loopback RTT stands in for the runner's load.
   44 ms (median), never over 0.6 s. Every other visit answered 56 of 56 in 22 to 47 s, none inexact.
 * **The fix does what it is for.** With it, a frame moving slower than 3 s no longer looks dead: 8 frames took 3.1 to
   17.3 s from head to last byte and finished on a live session. Without it, one did (3.5 s, under a doubled wait).
-* **In the episode the server itself went quiet.** In visit 19 (with), 6 of 8 closes came after the server had sent
+* **In the episode the server itself went quiet.** In visit 19 (with), 7 of 8 closes came after the server had sent
   6 to 94 kB in the 3 s before the close (`closes.py`, all sessions' `sent_bytes`). That is about one 64 KiB message,
-  or under one, the grain at which the relay passes bytes on. In visit 20 (without), 4 of 8 closes followed 0 to
-  44 kB. Its other closes followed 0.9 to 2.8 MB, sent while the relay held the frame whole: the hold this fix
+  or under one, the grain at which the relay passes bytes on. In visit 20 (without), 5 of 8 closes followed 0 to
+  44 kB. Its other three followed 0.9 to 2.8 MB, sent while the relay held the frame whole: the hold this fix
   removes.
 * **Not read:** visit 19's first close came after 276 kB in 3 s with one frame in flight, so its bytes stopped
   somewhere between the relay and the page's count (the shell's carrier, or the page's worker run late).
