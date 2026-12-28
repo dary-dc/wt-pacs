@@ -97,6 +97,7 @@ jobs:
           RUST_LOG: series_server::transport::link=debug
           WTPACS_PATH_TELEMETRY: '1'
           WTPACS_PATH_TELEMETRY_MS: '250'
+          VISITS: ${{ contains(github.event.head_commit.message, '[setup]') && '2' || '24' }}
         run: WTPACS_PATH_TELEMETRY_PATH="$PWD/out/host/path.jsonl" WTPACS_TICKS_PATH="$PWD/out/host/ticks.log" ARMS="${{ matrix.arms }}" OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT="$PWD/out" lab/viewer-shell/ios/named-link.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json $RUNTIME
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
