@@ -1,0 +1,8 @@
+candidate:pinned 1
+before:supplied 1
+before:pinned 0
+before:supplied 0
+candidate:pinned 0
+candidate:supplied 1
+before:pinned 1
+candidate:supplied 0
