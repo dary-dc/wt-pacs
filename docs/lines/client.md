@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-27 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-28 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md); the findings: [`evidence/`](../client/evidence/).
 
@@ -57,7 +57,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #808 | cine's paints kept only for a lab; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | demo tip into `claude/core` |
-| #502 | modules revalidated on every open: out of V0 (the owner, 12-15), open |
+| #502 | the build key, redone 12-27 on `claude/client-under-its-key` (PR 1075); 12-28 served on a by-hand host too (`/srv/wt-pacs-kept`); review owed |
 | #382 | unified branch's review record |
 | #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), no blocker (11-15) |
 | #370 | the load report, superseded by the visit's |
@@ -103,8 +103,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   and on demand (MODES-ONE-WINDOW: no, by the measured rows) owes the owner's word on data used, then O1 (the window
   on ranked streams), O2 (memory), O3, O4; §14, D and K as presets (VIEW-DK-DESIGN, fixed, no blocker) owes O1 on
   today's wire and ranked streams under `bbr`, O2, O4, O5, O6 (O3 retired).
-* The view worker's open questions ([the design](../client/design.md) §Open): each deciding run in its evidence
-  file; none queued.
+* The view worker's open questions: [the design](../client/design.md) §Open, none queued.
 
 ## Waits for the owner
 

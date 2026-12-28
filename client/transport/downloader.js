@@ -6,7 +6,7 @@
 import { openCache } from "./cache.js";
 
 /** The transport is a seam: a third implementation plugs in here. docs/CLIENTS.md §The seam */
-const DEFAULT_TRANSPORT = "/client/transport/ts/dist/session.js";
+const DEFAULT_TRANSPORT = new URL("./ts/dist/session.js", import.meta.url).href;
 const carriers = new Map();
 const carrier = async (url) => carriers.get(url) ?? carriers.set(url, (await import(url)).TransportSession).get(url);
 /** Set once this page's dials go to `cfg.fallback`, the WebSocket: docs/transport/evidence/websocket-fallback.md §Built */

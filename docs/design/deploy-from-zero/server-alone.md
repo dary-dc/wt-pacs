@@ -254,3 +254,32 @@ The other site answered the same throughout on each; 4.1 to 4.2 s from `docker s
 step 9: the transport file named no `reports_url`. **Limits:** as above; the images built on the runner, not pulled from
 the registry, so the pull itself is not run for these commits; one day's file, so a day's rollover is not run; reports
 from one address, under the server's rate (at most 3 from one process).
+
+## The client under its build key (2026-12-28)
+
+**Decides:** whether a by-hand host serves the page whose code is named under its build key (`deploy/README.md` §The
+client under its key), and how. **Found** (*read* at `e585a3bea`, then *measured*): the image's pages name
+`/client/<key>/`, which its site serves from `kept/<key>/`; only the web container's start fills `kept/`, and a by-hand
+host copies the page out and starts no web container, so every keyed script answered nothing the viewer could run.
+**Changed** (the least that serves it): `render` points the keyed `alias` at the host folder `/srv/wt-pacs-kept`;
+`page` fills it with the image's own `keep-client.sh` when the page has a `client.key` (this build's and the last); the
+way back touches the build it returns to, so the next update keeps it; step 9's check fetches `viewer.js` under the key;
+step 6's undo removes the folder. A commit with no key adds nothing there. Ruled out: a `kept/` in each page folder (the
+way back would lose the build it leaves); a web container on the host (a second web service).
+**Protocol:** `.github/workflows/by-hand-keyed.yml` on `claude/client-under-its-key-by-hand` (not merged), the cells
+set up at `8d8f81d40` from its page and at `f893d7743` from its own, x86-64, Ubuntu's nginx 1.24.0; `NEW` is the pushed
+commit, its web image built on the runner and the server image `8f4e57e66`'s (the change touches no server code), both
+loaded where the page pulls them; Chromium opens the viewer after the update, the way back and the update again, then
+over WebTransport and the WebSocket. **Results** (*measured*; raw rows `claude/work-ledger`,
+`docs/queue/CLIENT-UNDER-ITS-KEY-BY-HAND/run-*/`):
+
+| run | page | from `8d8f81d40` | from `f893d7743` |
+|---|---|---|---|
+| 52201586064 at `b0f5b55ed` | before the change | viewer: no result in 300 s after the update and after the update again; 3/3 exact after the way back | the same |
+| 52201725811 at `5cc2d7d97` | the change | keyed `viewer.js` 200 at each check; viewer 3/3 exact after each of the three, and over WT and WS; host as found | the same |
+| 52204391318 at `5e0a48749` | the mutant: `render`'s keyed `alias` left on the page folder | red at the update's check: keyed `viewer.js` 404 | the same |
+
+The other site answered the same throughout; 4.2 to 4.4 s from `docker stop` to `healthy` at each update.
+**Limits:** both old commits have no key, so an update from a keyed build to another, the last build kept beside it and
+the way back's touch are *not run* here (the web container's path, `keep-client.sh` itself, is tested by
+`deploy/nginx/client-key.test.mjs`); one runner type and nginx; the images built on the runner, so their pull is not run.

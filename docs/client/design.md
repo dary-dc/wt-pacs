@@ -60,6 +60,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * Every option still under investigation is a setting whose default is the tip's behaviour, until its rule decides it.
 * Lab settings never load in a product module, and the web image refuses them by name.
 * The reader's controls answer from the view's creation, before the dial and the pairing settle: a picture painted early, from the cache, steps at the first key ([`client/viewer/early-key-check.mjs`](../../client/viewer/early-key-check.mjs)).
+* A page runs one build: it names its code under the build's key, and every script names the rest relative to itself.
 * A page left (`beforeunload`, then `pagehide`) closes its sessions, the page to each downloader directly; one restored from the back-forward cache reloads, and a tap while the next page loads does not cancel the leave ([`../transport/evidence/admission.md`](../transport/evidence/admission.md) §2026-12-22). On Chromium 141 the `pagehide` close alone held the place past 1 s in 56 of 64 runs the cache did not keep; with the `beforeunload` close, in 0 of 30, also without the touch reload (**measured**, same page §2026-12-27, ending a left page's sessions; without a reload at the next touch).
 
 ## Decided
@@ -69,6 +70,7 @@ they start with `../`.
 
 | choice | date | evidence |
 | --- | --- | --- |
+| The client named under a key of its bytes, kept for good; the web host keeps the last build too, for a tab open over a deploy (replaces heuristic lifetimes, decided 12-18) | 2026-12-27 | [`stale-client-code.md`](evidence/stale-client-code.md) §2026-12-27 |
 | An unsplit unsigned plane with no offset leaves the decoder by a native copy a row, then its range (the native pack), on WebCodecs and dav1d-WASM; the copy buffer stays fresh a decode (*the rule*: no regression, A/A resolved) | 2026-12-05 | [`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §3.5 |
 | An OPFS cache for both web clients, no re-decoding (*superseded 2026-11-30*: re-decoding from local coded bytes is allowed for the cache, Amendment 1, "Yeah. At this point, we don't know which one is going to win") | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
 | The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15; its pass over the want only on need, §11.17, and no further than the decoders take, §11.18; the rest located, not cut, §11.19 |

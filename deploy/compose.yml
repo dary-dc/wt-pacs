@@ -46,6 +46,7 @@ services:
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"
       - "transport:/srv/wt-pacs/wt:ro,z"
+      - "client-builds:/srv/wt-pacs/kept:z"
       - "${TLS_DIR:-./no-tls}:/tls:ro,z"
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:8765:8765"
@@ -59,6 +60,7 @@ services:
       retries: 15
 volumes:
   transport:
+  client-builds:
   visit-reports:
 secrets:
   build_ca: { file: "${BUILD_CA:-/dev/null}" }

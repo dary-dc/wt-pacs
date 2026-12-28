@@ -24,7 +24,9 @@ Proposed by the study of the open from the list (`claude/work-ledger:docs/queue/
 * **The two static preloads are removed** from `index.html`. `head.js` fetches the page's own two files as its first
   act, as before.
 * **Freshness** is today's: the code carries no `Cache-Control` and is heuristically fresh
-  (`stale-client-code.md`); a stale file revalidates (a 304, one round trip, no body).
+  (`stale-client-code.md`); a stale file revalidates (a 304, one round trip, no body). *Since 2026-12-27* the image's
+  code is under its build key, `max-age` ten years, so it never revalidates; the list's prefetch names it under the same
+  key (`stale-client-code.md` §2026-12-27).
 
 ## 2. Theory (*derived* from the study's §2, before any run)
 

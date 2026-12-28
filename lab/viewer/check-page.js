@@ -32,7 +32,8 @@ export async function run({ q, n, check, errors, report, rendererName, toggleCin
   const cache = await check("cache");
   const out = { n, cache, ...(await check("protocol", { n, onDemand: q.get("preset") === "on-demand" })), errors: [...errors], renderer: rendererName,
     status: document.getElementById("status").textContent,
-    preloaded: performance.getEntriesByType("resource").filter((e) => e.initiatorType === "link").map((e) => new URL(e.name).pathname) };
+    // A hosted image names its code under the build key (deploy/README.md §The client under its key): read without it.
+    preloaded: performance.getEntriesByType("resource").filter((e) => e.initiatorType === "link").map((e) => new URL(e.name).pathname.replace(/^\/client\/[0-9a-f]{16}\//, "/client/")) };
 
   if (q.get("check") === "cine") {
     const shown = new Set();

@@ -1,16 +1,16 @@
 /** The product's page: metadata → fill → exactness → paint, with step, cine and a status line. client/README.md §The viewer */
-import { built } from "/client/decode/wasm-glue.js";
-import { now } from "/client/view/clock.js";
-import { decodedBytes, FIT, memoryWindow, openingWant } from "/client/view/controller.js";
-import { presetOf } from "/client/view/presets.js";
-import { View } from "/client/view/view.js";
-import { fullScreenOn } from "/client/viewer/fullscreen.js";
-import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
-import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "/client/viewer/pair.js";
-import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, refusalMark, rendererOf, telemetryText, noticeOn, unfoldOnTap, withExtras, withheldMark } from "/client/viewer/screen.js";
-import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
-import { touchOn } from "/client/viewer/touch.js";
-import { breaksOf, byAddress, choice, choose, deviceOf, download, fromOf, linkTypeOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
+import { built } from "../decode/wasm-glue.js";
+import { now } from "../view/clock.js";
+import { decodedBytes, FIT, memoryWindow, openingWant } from "../view/controller.js";
+import { presetOf } from "../view/presets.js";
+import { View } from "../view/view.js";
+import { fullScreenOn } from "./fullscreen.js";
+import { cacheOf, checkDial, dialOf } from "./dial-link.js";
+import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "./pair.js";
+import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, refusalMark, rendererOf, telemetryText, noticeOn, unfoldOnTap, withExtras, withheldMark } from "./screen.js";
+import { RANGE_KEYS, sliceSlider } from "./slider.js";
+import { touchOn } from "./touch.js";
+import { breaksOf, byAddress, choice, choose, deviceOf, download, fromOf, linkTypeOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "./telemetry.js";
 
 // The page: its elements and the link's switches; nothing fetched.
 const q = new URLSearchParams(location.search);
@@ -416,7 +416,7 @@ function panelsOn() {
     if (transport.reports_url) sendingEl.hidden = false;
     else sending(false, "address");
   }
-  if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
+  if (q.get("strip") === "1") import("./strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
 }
 
 // What the view tells the page.

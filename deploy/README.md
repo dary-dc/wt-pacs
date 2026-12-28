@@ -227,8 +227,8 @@ digest its metadata carries, so *exact* is a byte check, not a look.
   killed tab, a phone off the network) keeps its place until the server sees the session idle: over WebTransport the
   QUIC idle timeout (`--max-idle-timeout-ms`, [`../docs/defaults.md`](../docs/defaults.md)); over the WebSocket through
   nginx, not measured.
-* **A page that runs the previous build's modules** after an update: heuristic caching, below (*What must be preserved
-  exactly*); a reload after a tenth of the old build's age, or a private window, shows the new one.
+* **A tab left open over two deploys** meets a 404 on code it loads late: the web container keeps this build's client and
+  the last (§The client under its key); a reload opens the current one.
 
 *Run 2026-12-03 in a cloud container* (x86-64, 4 cores, Docker 29.9.3, compose 5.7.1, cgroup v1), from nothing: both
 images built (`REGISTRY=mirror.gcr.io/library`, a TLS-inspecting proxy's CA as `BUILD_CA`), the sequence above with
@@ -363,6 +363,22 @@ browser's dial from `DOMAIN:4433` to `DOMAIN:443`, which on a first visit saves 
 | default-deny, opens HTTP/3 (UDP 443) | no picture | picture |
 | blocks UDP 443 alone, to force TCP (one firewall's default) | picture | no picture |
 | blocks all UDP | no picture | no picture |
+
+### The client under its key
+
+A returning reader runs one build, the one deployed ([`../docs/client/evidence/stale-client-code.md`](../docs/client/evidence/stale-client-code.md) §2026-12-27).
+
+* At the image's build, `nginx/client-key.sh` hashes `client/` into a 16-hex-digit key, rewrites the two pages to name
+  `/client/<key>/` and writes the key to `/srv/wt-pacs/client.key`. The product's scripts name their code relative to
+  themselves, so the key reaches the whole chain (`web-files_test.sh` refuses a script naming `/client/`).
+* At the web container's start, `nginx/keep-client.sh` copies the client to `kept/<key>/` on the `client-builds` volume
+  and keeps the two latest builds: a tab still open on the last build loads what it had not yet loaded from its own.
+  A host set up by hand runs no web container: its `page` runs the same script into `/srv/wt-pacs-kept`
+  ([`BY-HAND.md`](BY-HAND.md) step 6).
+* nginx serves `/client/<key>/` from `kept/` with `expires max` (ten years, nginx's `max`), any other key 404. A build that
+  changes any file is a new key, so a returning browser fetches the whole client once, as a first visit does; one that
+  changes none asks for no code.
+* `/client/` unkeyed answers as before, for `server/dev-server.py`, the lab's hosts and the checks.
 
 ## Run it, on one host
 
@@ -610,8 +626,9 @@ Cross-Origin-Resource-Policy: same-origin
 Cross-origin isolation is what gives the page `SharedArrayBuffer`, which only the lab's arms use; the product runs
 without it, and whether the headers stay is the owner's
 ([`../docs/client/evidence/isolation-need.md`](../docs/client/evidence/isolation-need.md)). Pages and the metadata are revalidated
-(`Cache-Control: no-cache` on `text/html` and `application/json`); modules and WASM keep heuristic caching, so after a deploy a browser may run the previous build's modules for a tenth
-of that build's age ([`../docs/client/evidence/stale-client-code.md`](../docs/client/evidence/stale-client-code.md)). The
+(`Cache-Control: no-cache` on `text/html` and `application/json`); the image's pages name the code under its build key,
+kept for good (§The client under its key); the unkeyed code keeps heuristic caching, which only a host without the key
+serves to a page ([`../docs/client/evidence/stale-client-code.md`](../docs/client/evidence/stale-client-code.md)). The
 `types` block is there because nginx's `mime.types` answers `.js` as `application/javascript` and has no `.mjs`.
 
 **A Content-Security-Policy on every response**, so the workers carry it as well as the page:
