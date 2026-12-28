@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import frames  # noqa: E402
 import read  # noqa: E402
 
 
@@ -99,6 +100,31 @@ class Read(unittest.TestCase):
                     "idle": {"processor": {"app": idle_s}, "burn": burn_s, "peak_rss_mib": 0}}
         lines = read.table([row("journal", 2.0, 0), row("burn", 3.0, 0.9)])
         self.assertIn("sensitivity, idle s: known 0.900, seen 1.000; largest error 0.100: the smallest difference resolved", lines)
+
+
+BROWSER_LAYER = "SurfaceView[org.chromium.chrome/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#144"
+
+
+def timeline(present, name, kind="Late Present", process="system_server"):
+    return {"present": present, "layer_name": name, "present_type": kind, "jank_type": "None", "process": process}
+
+
+class Frames(unittest.TestCase):
+    def test_a_layer_the_timeline_misses_is_counted_from_the_tracers_presents(self):
+        """The browser's page layer with one bufferless timeline frame and three buffer presents: three shown, two untimed."""
+        f = frames.frames([timeline(100_000_000, "TX - " + BROWSER_LAYER)],
+                          [{"present": t, "layer_name": BROWSER_LAYER} for t in (100_300_000, 116_900_000, 133_600_000)])
+        self.assertEqual((f["frames"], f["untimed"], f["late"]), (3, 2, 1))
+        self.assertEqual(f["layers"], {BROWSER_LAYER: 3})
+        self.assertEqual([s[1] for s in f["shown"]], ["Late Present", "Untimed Present", "Untimed Present"])
+
+    def test_a_frame_both_sources_saw_is_counted_once_with_the_timelines_type(self):
+        """An app window frame in the timeline and the tracer 0.2 ms apart is one frame, on time as the timeline says."""
+        window = "net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#341"
+        f = frames.frames([timeline(200_000_000, "TX - " + window, "On-time Present", APP)],
+                          [{"present": 200_200_000, "layer_name": window}])
+        self.assertEqual((f["frames"], f["untimed"], f["late"]), (1, 0, 0))
+        self.assertEqual(f["processes"], [APP])
 
 
 if __name__ == "__main__":

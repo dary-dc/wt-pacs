@@ -248,7 +248,8 @@ done
 for f in "$OUT"/*-whole/frames.pftrace; do
   [[ -f $f ]] || continue
   pkg=$([[ $f == *-browser-whole/* ]] && echo "$BROWSER" || echo "$APP")
-  ${PYTHON:-python3} "$HERE/frames.py" "$f" "$pkg" > "$(dirname "$f")/frames.json" 2> "$(dirname "$f")/frames.log" || true
+  # The trace processor's first start prints its download on stdout: the JSON is the last line.
+  ${PYTHON:-python3} "$HERE/frames.py" "$f" "$pkg" 2> "$(dirname "$f")/frames.log" | tail -n 1 > "$(dirname "$f")/frames.json" || true
 done
 python3 -I "$HERE/read.py" "$OUT" "$METADATA" > "$OUT/rows.jsonl" 2> "$OUT/table.txt" || true
 cat "$OUT/table.txt"
