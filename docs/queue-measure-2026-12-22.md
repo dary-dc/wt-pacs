@@ -278,6 +278,8 @@ Starter woken: 2026-12-28 14:29 UTC (a push that changes this line starts the re
 | APP-ROUTES-JOINED-FIX-2-REVIEW | 12-27 07:55 | APP-ROUTES-JOINED-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | APP-ROUTES-JOINED-2 (the app-routes session, 12-28: the reviewed app branches of 12-27 and 12-28 in one, and the phone kit built from it) | 12-28 14:25 | ROUTE-A-PHONE-KIT-2-FIX-REVIEW done, ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-FIX-REVIEW done, PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-3-REVIEW done, SHARED-RING-PER-PAGE-LIFE-REVIEW done, SCHEME-CHECK-SAMPLER-HANDOFF-REVIEW done | `claude/app-routes-joined-2` from `claude/app-docs-gather`, one draft PR into it; the kit's artifact and its dry run at that tip | 12-29 22:00 |
 | APP-ROUTES-JOINED-2-REVIEW | 12-28 14:25 | APP-ROUTES-JOINED-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| IPHONE-SHELL-RELAY-KEY (appended by APP-ROUTES-JOINED-2, 12-28: the iOS lab shell dials the joined relay without its launch key) | 12-28 17:45 | — | `claude/iphone-shell-relay-key` from `claude/app-routes-joined-2`, a draft PR into it | 12-29 20:00 |
+| IPHONE-SHELL-RELAY-KEY-REVIEW | 12-28 17:45 | IPHONE-SHELL-RELAY-KEY done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 22:00 |
 | FILL-FRAMES-TWICE-ON-RELEASE (the app-routes session, 12-28: PR 1090's server fix brought to the release, and its worth in a browser) | 12-28 14:25 | FILL-FRAMES-ARRIVAL-TEST-HELD-REVIEW done | `claude/fill-frames-twice-release` from `claude/release-v0`, a draft PR into it | 12-29 22:00 |
 | FILL-FRAMES-TWICE-ON-RELEASE-REVIEW | 12-28 14:25 | FILL-FRAMES-TWICE-ON-RELEASE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LINKS-LEANEST-FIRST (the app-routes session, 12-27: the owner prefers memory shared or passed over a socket inside the phone; the pages chose the socket on a figure since overtaken) | 12-27 13:30 | — | `docs/app/README.md` §A and `docs/app/evidence/page-kept-whole.md` §1 corrected in place, on `claude/links-leanest-first` from `claude/app-docs-gather`; a draft PR into it | 12-29 20:00 |
@@ -14655,3 +14657,20 @@ Blind, §Reviews: the cause read from the rows, not from the page.
 ### BY-HAND-RELOAD-HTTP2-REVIEW
 
 Blind, §Reviews: each clause says only what `server-alone.md` §The other site's one miss measured or read; the watch's line read in the matrix run's rows.
+
+### IPHONE-SHELL-RELAY-KEY (appended by APP-ROUTES-JOINED-2, 2026-12-28)
+
+*Found* (**read**, not run): on `claude/app-routes-joined-2` the loopback relay is the library of PR 966 (in through PR 1076):
+`lab/loopback-relay/src/lib.rs` `relay` refuses an upgrade without `key=<the launch's key>` (403), and the host binary
+(`src/main.rs`) makes a random key and prints `ws_url=ws://127.0.0.1:<port>/?key=<key>`. The iOS lab shell still dials
+`Carrier.relay`, `ws://127.0.0.1:47100/` plus the page's query, with no key (`lab/viewer-shell/ios/Shell.swift`), and
+`named-link.sh` waits only for the `ws_url=` line. So every iOS run at the joined tip over the scheme or the `ws` link
+would be refused at its first dial. *Plan.* Simplest first: the scripts pass the printed key to the shell the way they
+pass its other launch values, and `Carrier.relay` and the `ws` transport file carry it; nothing else changes. Ruled
+out: a keyless mode in the relay (the key is the door's point, `page-whole-android.md`). *Checks:* one scheme check visit
+on the macOS runner at the joined tip refused before the fix (the relay's 403 in its log) and 56 of 56 after; a mutant
+that drops the key refused again.
+
+### IPHONE-SHELL-RELAY-KEY-REVIEW
+
+Blind, §Reviews: the refusal shown before the fix, the visit exact after, the mutant refused.
