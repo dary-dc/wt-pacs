@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 15:37 UTC
-heartbeat: 2026-12-28 15:40 UTC
+heartbeat: 2026-12-28 15:42 UTC
 by: n3siv9FT
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-28 15:42 UTC: 16:35 pages traced (1.29 x to run 52184899878 at its page; debug build to build.sh's assembleDebug in the S23 kit 0d1ee9877f); budget ok, links 3 unresolved as base, line doc 12 216 B. Next: gate --quick attempt at the tip, then result + fix row for the stray lib.rs.orig.
 2026-12-28 15:40 UTC: 16:22 merges read: relay port tests 4/4, whole-envelope.patch fails the three; found a stray lab/loopback-relay/src/lib.rs.orig (443 lines) committed by the 1084 merge 29899bbb42. Next: pages traced (README, decision, routes-compared, iphone pages).
 2026-12-28 15:39 UTC: 16:10 check 3: carrier 24/24 rerun; mutant 'reset zeroes used/next but keeps the dead held deque' fails only the crossing test (line 859), 'reset keeps all' fails it and the old reset test. Next: 1082's page-side held count vs the reset, then pages.
 2026-12-28 15:38 UTC: 15:58 check 5 passes: run 52317762382 at 6406546b0 (success), tip differs only in docs, both APK sums recomputed from the artifact match. Next: the crossing test's mutant in a worktree at 4fc5afbd29.
