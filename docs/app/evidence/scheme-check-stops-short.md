@@ -79,3 +79,36 @@ hold is the relay's, and the app's native part, which the relay stands in for, m
 of its own (the relay hands the page each frame's bytes as they land, one frame at a time on the socket). Likely the
 same cause, not read: the ws arm's silences in 52171714477 and the iOS 18.6 fill in `docs/native/evidence/viewer-in-app-shell.md`
 that stopped at 51 of 56, both behind the same relay.
+
+## The relay's rule: bytes as they land (protocol, 2026-12-28, the fix row's worker, pushed before the run)
+
+**The rule for the app's native part** (and the relay that stands in for it): each frame's bytes go to the page as they
+are read from the server, 64 KiB at a time (the grain `docs/WIRE.md` §The WebSocket mapping gives the server's own
+messages), one frame at a time on the page's socket: a frame that begins later waits, whole or not, until the frame
+ahead is finished. A stream that ends inside a frame closes the page's socket, since the page cannot resynchronise a
+byte stream a frame short. Fixed in `lab/loopback-relay/src/main.rs` (`frames`, `write_to_page`), which drops the
+whole-envelope read; a frame queued behind another is still read into memory as before, so its unread bytes do not hold
+the connection's receive window. Tests: a frame whose second half is held reaches the page's socket before it is whole;
+two frames on two streams never interleave; a frame cut short closes the socket. Mutated: the whole-envelope read put
+back fails the first and the third; each 64 KiB queued as its own item fails the second.
+
+**Decision.** Does the relay's rule end the short visits on the saturated runner, so the earlier verdict's cause stands?
+
+| outcome | leads to |
+| --- | --- |
+| F. without the fix visits stop short and with it none or far fewer do, its sessions no longer closed with a frame in flight | the cause stands; the rule above is the native part's; the earlier "stopped short" lines point here |
+| G. both arms stop short alike | the whole-frame hold was not the cause; the verdict is corrected in place and a cause row appended |
+| H. neither arm stops short in 24 | the runner did not saturate; the rule stands on its tests alone, said so |
+
+**Prediction (*theory*).** P3: outcome F: with the fix, no session is closed with a frame in flight while the server's
+bytes still move, so short visits fall to those of a server truly silent 3 s; refuted if the fix's arm has as many
+short visits, or as many sessions closed with a frame in flight, as the other.
+
+**Protocol.** Fixtures as above (the same series, shell, server, runner and simulator), the shell's tree at this
+branch. Two relay builds: *with*, this branch; *without*, `lab/loopback-relay/src/main.rs` at `94f45a5edf` (the
+whole-envelope read). Visits in pairs, one per arm, each pair's order drawn by seed `20261228 + pair`; the relay
+restarted with the visit's build before each visit, its log one file a visit. The scheme's check visit as above,
+`ARMS=relay-pair` in `named-link.sh`; stop after the pair in which the fourth short visit lands, or after 24 visits.
+Counted per arm (`lab/viewer-shell/ios/relay_pair_table.py`): visits, short visits (under 56 of 56), sessions, and
+sessions closed with a frame in flight (the relay logged a frame from the server and not its last byte to the page
+before the session ended). Behaviour only; no iPhone's time.
