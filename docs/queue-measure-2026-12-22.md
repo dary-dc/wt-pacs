@@ -355,6 +355,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SCHEME-CHECK-RUNTIME-BUSY-REVIEW (appended by SCHEME-CHECK-SERVER-TICK, 12-28) | 12-28 04:30 | SCHEME-CHECK-RUNTIME-BUSY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SAMPLER-WRITE (appended by SCHEME-CHECK-RUNTIME-BUSY, 12-28) | 12-28 06:10 | — | the path sampler's `append_row` (open-write-close on a runtime worker, up to 1.05 s, 27 of 269 rows at 100 ms or more): the file opened once per session, then off the worker if a write alone stays slow | 12-29 20:00 |
 | SCHEME-CHECK-SAMPLER-WRITE-REVIEW (appended by SCHEME-CHECK-RUNTIME-BUSY, 12-28) | 12-28 06:10 | SCHEME-CHECK-SAMPLER-WRITE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SCHEME-CHECK-SAMPLER-HANDOFF (appended by SCHEME-CHECK-SAMPLER-WRITE, 12-28) | 12-28 07:15 | SCHEME-CHECK-SAMPLER-WRITE done | the sampler's hand-off to its writer thread at 157 and 123 ms in 2 of 351 rows: the process held (no code change) or the worker's own step (the row serialized on the writer thread) | 12-29 20:00 |
+| SCHEME-CHECK-SAMPLER-HANDOFF-REVIEW (appended by SCHEME-CHECK-SAMPLER-WRITE, 12-28) | 12-28 07:15 | SCHEME-CHECK-SAMPLER-HANDOFF done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SERVER-TICK-FIX (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 12-28) | 12-28 04:45 | — | the tickers' reading counts the thread's time outside its sleep; §The server's own tickers: results corrected in place | 12-29 20:00 |
 | SCHEME-CHECK-SERVER-TICK-FIX-REVIEW (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 12-28) | 12-28 04:45 | SCHEME-CHECK-SERVER-TICK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:40 | — | the slow sessions' S/W counts by the protocol's own 1 s threshold, P(4 of 4) as two stalls, the 1 260 asks sentence; corrected in place | 12-29 20:00 |
@@ -14436,6 +14438,24 @@ iPhone's time; gate on the product parts. A session that wrote neither SCHEME-CH
 
 Blind, §Reviews: the write's ms recomputed from `ticks.log` against run 52233365271's; nothing outside `telemetry`
 changed; the concurrent-append test mutated; the step to (2) taken only by the measured rule.
+
+### SCHEME-CHECK-SAMPLER-HANDOFF (appended by SCHEME-CHECK-SAMPLER-WRITE, 2026-12-28)
+
+*Plan.* `docs/app/evidence/scheme-check-stops-short.md` §The sampler's write: results, on
+`claude/scheme-check-sampler-write` (PR 1092, at `f3e669d03d` or later): the path sampler now hands each row to one
+writer thread; the hand-off left on the runtime worker (`serde_json::to_string`, then an unbounded channel's `send`)
+reached 100 ms in 2 of 351 rows of run 52242810659 (157 ms ending at unix ms 1798441513090, 123 ms at 1798441598510).
+Decided: under `telemetry` only. Simplest first: (1) no run: read both against that run's rows (the reference's
+stalls, the thread and task tickers, each worker's busy reads, `cpu.log`); the thread not given the CPU across both
+(the reference stalled over most of each) means no code change, said in the result. (2) Else the row sent
+unserialized and serialized on the writer thread (removes the serializer from the worker), checked by the same job
+from its branch's workflow (`SLOW=6`, `VISITS=24`), the hand-off's lines against run 52242810659's, and the sessions
+test mutated. Behaviour only, no iPhone's time. A session that wrote neither SCHEME-CHECK-SAMPLER-WRITE nor its review.
+
+### SCHEME-CHECK-SAMPLER-HANDOFF-REVIEW (appended by SCHEME-CHECK-SAMPLER-WRITE, 2026-12-28)
+
+Blind, §Reviews: the two hand-offs re-read from `ticks.log`; the step to (2) taken only by its rule; nothing outside
+`telemetry` changed.
 
 ### SCHEME-CHECK-SERVER-TICK-FIX (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 2026-12-28)
 
