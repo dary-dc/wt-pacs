@@ -353,6 +353,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SCHEME-CHECK-SERVER-TICK-REVIEW (appended by SCHEME-CHECK-RUNNER-STALL-PROBE, 12-28) | 12-28 03:30 | SCHEME-CHECK-SERVER-TICK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-RUNTIME-BUSY (appended by SCHEME-CHECK-SERVER-TICK, 12-28) | 12-28 04:30 | SCHEME-CHECK-SERVER-TICK-REVIEW done | whether the server's late samples are its runtime's workers busy (a long poll, the sampler's blocking write) or the runner, against a reference thread whose timer is not coalesced | 12-29 20:00 |
 | SCHEME-CHECK-RUNTIME-BUSY-REVIEW (appended by SCHEME-CHECK-SERVER-TICK, 12-28) | 12-28 04:30 | SCHEME-CHECK-RUNTIME-BUSY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SCHEME-CHECK-SERVER-TICK-FIX (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 12-28) | 12-28 04:45 | — | the tickers' reading counts the thread's time outside its sleep; §The server's own tickers: results corrected in place | 12-29 20:00 |
+| SCHEME-CHECK-SERVER-TICK-FIX-REVIEW (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 12-28) | 12-28 04:45 | SCHEME-CHECK-SERVER-TICK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:40 | — | the slow sessions' S/W counts by the protocol's own 1 s threshold, P(4 of 4) as two stalls, the 1 260 asks sentence; corrected in place | 12-29 20:00 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:40 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28: 1 to 12 frames a visit sent twice, 1.07–1.25× the series) | 12-28 01:50 | — | which side writes a frame twice when the page asks frames its own fill has in flight; its fix row and review, or why none | 12-29 20:00 |
@@ -14398,11 +14400,39 @@ and review for the runtime, the simplest form first (`append_row` off the worker
 it removes. Behaviour only, no iPhone's time; gate on the product parts. A session that wrote neither
 SCHEME-CHECK-SERVER-TICK (uEdtUqZ7) nor its review.
 
+*Review note (SCHEME-CHECK-SERVER-TICK-REVIEW, 12-28, B1 of `docs/queue/SCHEME-CHECK-SERVER-TICK-REVIEW/findings.md`).* The thread ticker's
+time outside its sleep (its own writes) was 1.5 to 2.2 s of each unsettled gap and is not counted by `tick_windows.py`;
+counted, the thread is 87 to 99 % past due or outside its sleep in all six late windows (81 % of the run), so the
+"runtime, provisionally" above does not hold. The reference thread here writes nothing itself (its lines handed to
+another thread) or logs each write's ms, and the protocol counts its time outside its sleep; a ticker test that a
+late wake logs its lateness (the present test passes with it always 0).
+
 ### SCHEME-CHECK-RUNTIME-BUSY-REVIEW (appended by SCHEME-CHECK-SERVER-TICK, 2026-12-28)
 
 Blind, §Reviews: the reference thread's background read first; each share recomputed from the logs against
 `path.jsonl`'s gaps; the addendum pushed before the run; the change built only with `telemetry`; mutate the reading
 (the reference always on time) and see the verdict move.
+
+### SCHEME-CHECK-SERVER-TICK-FIX (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 2026-12-28)
+
+*Plan.* B1 of `docs/queue/SCHEME-CHECK-SERVER-TICK-REVIEW/findings.md`, on `claude/iphone-scheme-check-stall` (PR 1084, at
+`0f0ac5afe7` or later): `tick_windows.py` counts a wake's [due, wake] only, so the thread's time from its wake to its
+next sleep (its own writes) reads as on time. Decided: the reading and the page, no new run, no `server/` change.
+Simplest form: one function in `tick_windows.py` giving a ticker's share past due or outside its sleep ([previous wake,
+wake − late − 50 ms] with [wake − late, wake]), printed beside today's share, and a test that a thread blocked 1 s
+outside its sleep counts (mutated); the pre-registered reading kept as it was and its verdict kept. §The server's own
+tickers: results corrected in place (`docs/adr/disk-access.md` §2 the model): the derived "runtime late while the
+thread was held no more than usual" and the verdict's "points to the runtime, provisionally" retracted with the
+review's figures (95, 90, 87, 97, 99, 93 % against 81 %, not pre-registered), the task's wakes inside the thread's
+long spans (7 of the 8 longest) and the open question they leave (a stalled write or one thread descheduled), and the
+line doc's line. Checked by: the review's `unaccounted.py` figures reproduced by the new function; the rule
+"A new figure reaches the old choices" (grep `docs/app` for the runtime reading). A session that wrote neither
+SCHEME-CHECK-SERVER-TICK (uEdtUqZ7) nor its review (X8BCh2EX).
+
+### SCHEME-CHECK-SERVER-TICK-FIX-REVIEW (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 2026-12-28)
+
+Blind, §Reviews: the new share recomputed from `ticks.log` against `path.jsonl`'s gaps; the pre-registered verdict
+untouched; the retraction in place, not dropped; the test mutated; nothing in `server/` changed.
 
 ### SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 2026-12-28)
 
