@@ -1,0 +1,14 @@
+12-27 20:37:01.559   649   681 I ActivityManager: Start proc 7473:net.wtpacs.viewershell/u0a216 for next-top-activity {net.wtpacs.viewershell/net.wtpacs.viewershell.MainActivity}
+12-27 20:37:06.129  7473  7473 F libc    : Fatal signal 5 (SIGTRAP), code 128 (SI_KERNEL), fault addr 0x0 in tid 7473 (acs.viewershell), pid 7473 (acs.viewershell)
+12-27 20:37:06.292  7631  7631 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 20:37:06.292  7631  7631 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys'
+12-27 20:37:06.292  7631  7631 F DEBUG   : Revision: '0'
+12-27 20:37:06.292  7631  7631 F DEBUG   : ABI: 'x86_64'
+12-27 20:37:06.292  7631  7631 F DEBUG   : Timestamp: 2026-12-27 20:37:06.161397654+0000
+12-27 20:37:06.292  7631  7631 F DEBUG   : Process uptime: 5s
+12-27 20:37:06.292  7631  7631 F DEBUG   : Cmdline: net.wtpacs.viewershell
+12-27 20:37:06.292  7631  7631 F DEBUG   : pid: 7473, tid: 7473, name: acs.viewershell  >>> net.wtpacs.viewershell <<<
+12-27 20:37:06.292  7631  7631 F DEBUG   : uid: 10216
+12-27 20:37:06.292  7631  7631 F DEBUG   : signal 5 (SIGTRAP), code 128 (SI_KERNEL), fault addr 0x0000000000000000
+12-27 20:37:06.292  7631  7631 F DEBUG   : Abort message: '[FATAL:crashpad_client_linux.cc(745)] Render process (7495)'s crash wasn't handled by all associated  webviews, triggering application crash.'
+12-27 20:37:06.325   649  2180 I ActivityManager: Process net.wtpacs.viewershell (pid 7473) has died: fg  TOP 

@@ -25,6 +25,8 @@ Android app over `app-session.ts`, every arm exact and proved on an emulator, 16
 [`app-links-in-the-whole-app.md`](../app/evidence/app-links-in-the-whole-app.md). Fixed 12-27: non-text dropped, the rubbish reaches the ports (run 52176005281).
 **12-28, `claude/page-redials-on-a-full-memory`** (draft PR 1082): no re-dial on its own hold, counted per gift ([page](../app/evidence/redial-while-the-page-holds-the-memory.md)).
 **12-27, `claude/links-leanest-first`** (draft PR 1067 into `claude/app-docs-gather`): §A's links leanest first; `page-kept-whole.md` §1, answer and plain words take `app-session.ts`, the loopback the fallback (its return, leads).
+* **The page's process ends** (12-27): [`route-a-process-gone.md`](../app/evidence/route-a-process-gone.md): both recover;
+  owed: the ring freed.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
   React Native around our page and with no web view, Capacitor, how an app is stacked, which toolkits run the page. Owed
@@ -119,9 +121,8 @@ Android app over `app-session.ts`, every arm exact and proved on an emulator, 16
   the loopback link; an iPhone for the socket reclaim.
 * **The page untouched, its bytes on our own connection** (12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
   the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
-  `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
- ; its fix's review owed.
-* **Every way to share or pass a frame, against the page's own transports** (12-25):
+  `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place; its fix's review owed.
+* **Every way to share or pass a frame, against the page's own transports** (2026-12-25):
   [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
   WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
   more at or below (4 + D, a floor; corrected 12-25), its shared memory beats it (1 + D); on iOS the scheme ties it and both pass the page's main thread. Owed: the lean ring and the lean iPhone link.
