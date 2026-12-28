@@ -34,7 +34,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 * The wire carries the stored coded frame unchanged; a frame is named by its index, never by its stream.
 * A frame is complete at its envelope's last byte; there is no acknowledgement message.
 * The want's order is the client's; the server serves asks in order and never reorders by a rule of its own.
-* An ask ends a running fill; the asked frame is served next and the client asks again for the rest.
+* An ask ends a running fill; the asked frame is served next and the client asks again for the rest; a frame the fill wrote and the client has not yet acknowledged is ranked up, not sent again ([`evidence/ask-for-a-frame-the-fill-wrote.md`](evidence/ask-for-a-frame-the-fill-wrote.md)).
 * The server bounds every message before allocating it: FoD ≤ 64 KiB, an envelope ≤ 64 MiB.
 * A dial past the admission bound (sessions in all, per client address) is refused before its handshake.
 * Past half of either bound, a dial whose address is not proved is asked to retry before it takes a place.

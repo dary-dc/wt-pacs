@@ -128,7 +128,10 @@ fill; it replaces it. While a fill runs, the planner checks for new messages bet
 any message in hand ends the fill — a `request_frame`, a batch, a new `stream_frames`, an
 `end_stream` (which is then consumed). There is no saved position: the fill does
 not resume. The asked frame is served next, and a client that still wants the rest of the run asks
-for it again; the downloader does so by itself. That re-ask is this shape's cost ([`client/evidence/re-asking-the-fill-after-an-ask.md`](client/evidence/re-asking-the-fill-after-an-ask.md)), which row 229 only
+for it again; the downloader does so by itself. *Since 2026-12-28:* a frame the fill has already written, whose stream
+the client has not yet all acknowledged nor stopped, is not written again: its stream is ranked as the ask's
+([`transport/evidence/ask-for-a-frame-the-fill-wrote.md`](transport/evidence/ask-for-a-frame-the-fill-wrote.md); until
+then the server sent such a frame twice, 1.07× to 1.25× the series on the scheme's check visit). That re-ask is this shape's cost ([`client/evidence/re-asking-the-fill-after-an-ask.md`](client/evidence/re-asking-the-fill-after-an-ask.md)), which row 229 only
 shortens; queue row 249 proposes a server that keeps the fill and moves the asked frame to its front.
 Tests: `a_data_request_during_a_fill_ends_it_and_is_served_next` (`planner.rs`) and `request_frame_during_fill_switches_to_on_demand` (`server.rs`, "fill kept
 reciting after the mode switch").
