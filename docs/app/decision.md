@@ -52,7 +52,7 @@ single-threaded everywhere and today's client no longer refuses such a page, so 
 threaded decoder later would reach Safari and Android but not the iPhone app. Its price: on one Android emulator the
 app with our page used about twice the memory and 1.7 times the processor of an app with no page (unreviewed; the same
 as Chrome itself; *corrected 2026-12-26*: that app's network ran on the test computer, not in the app, so it is the
-page's price without ours, and ours would add to it; *since 2026-12-27*: with ours in the app, on one S23, 1.33 × the memory and 1.83 × the processor of a small Compose trial, about Chrome's own, [`README.md`](README.md) §Results), and on an iPhone nothing is measured at all: not its memory, not its decode time, not whether its
+page's price without ours, and ours would add to it; *since 2026-12-27*: with ours in the app, on one S23, 1.33 × the memory and 1.83 × the processor of a small Compose trial, about Chrome's own, [`README.md`](README.md) §Results; the app a debug build beside the browser's release, so no verdict: *corrected 2026-12-28*, [`links-on-a-phone.md`](evidence/links-on-a-phone.md)), and on an iPhone nothing is measured at all: not its memory, not its decode time, not whether its
 graphics freeze as Safari's did on test Macs; and no iPhone is at hand to measure it. We also take on two apps to
 build, sign, review and update, and a language nobody here has written. Computers get no browser product either: how
 they are served is a question of its own.
