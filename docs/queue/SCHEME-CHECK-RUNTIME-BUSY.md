@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 04:54 UTC
-heartbeat: 2026-12-28 05:23 UTC
+heartbeat: 2026-12-28 05:32 UTC
 by: qwHzigvE
 outputs: claude/iphone-scheme-check-stall bd8c3db96f, PR 1084, setup run 52228379303
 
 ## Resume
 
+2026-12-28 05:32 UTC: Setup run 52228379303 ios job started 05:23; then download scheme-check-stall-ios27 to docs/app/evidence/scheme-check-stops-short/runs/52228379303-bd8c3db96-ios27-setup/, python3 lab/viewer-shell/ios/busy_windows.py <dir>/host; usable -> push the counted run (no [setup])
 2026-12-28 05:23 UTC: Setup run 52228379303 in progress; then download scheme-check-stall-ios27 to docs/app/evidence/scheme-check-stops-short/runs/52228379303-bd8c3db96-ios27-setup/, python3 lab/viewer-shell/ios/busy_windows.py <dir>/host; usable -> push the counted run (no [setup])
 2026-12-28 05:13 UTC: Waiting: setup run 52228379303 at bd8c3db96f behind 52227936062; then download scheme-check-stall-ios27 to docs/app/evidence/scheme-check-stops-short/runs/52228379303-bd8c3db96-ios27-setup/, python3 lab/viewer-shell/ios/busy_windows.py <dir>/host; usable -> push the counted run (no [setup])
 2026-12-28 05:02 UTC: Gate log pushed (server steps by hand, wasm-pack absent); setup run 52228379303 at bd8c3db96f queued behind 52227936062 (the FIX row's push); next: gh api repos/dary-dc/wt-pacs/actions/runs/52228379303, download artifact scheme-check-stall-ios27 to docs/app/evidence/scheme-check-stops-short/runs/52228379303-bd8c3db96-ios27-setup/, python3 lab/viewer-shell/ios/busy_windows.py <dir>/host: usable reference -> push the counted run (no [setup])
