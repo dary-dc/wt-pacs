@@ -14452,6 +14452,10 @@ unserialized and serialized on the writer thread (removes the serializer from th
 from its branch's workflow (`SLOW=6`, `VISITS=24`), the hand-off's lines against run 52242810659's, and the sessions
 test mutated. Behaviour only, no iPhone's time. A session that wrote neither SCHEME-CHECK-SAMPLER-WRITE nor its review.
 
+*Review note (SCHEME-CHECK-SAMPLER-WRITE-REVIEW, 12-28, m1 of `docs/queue/SCHEME-CHECK-SAMPLER-WRITE-REVIEW/findings.md`).* The writer
+thread's own write also stalls in the slow windows: 756.7 ms inside path 0's slowest window of run 52242810659, 99 ms in path 4's;
+read it beside the two hand-offs in (1).
+
 ### SCHEME-CHECK-SAMPLER-HANDOFF-REVIEW (appended by SCHEME-CHECK-SAMPLER-WRITE, 2026-12-28)
 
 Blind, §Reviews: the two hand-offs re-read from `ticks.log`; the step to (2) taken only by its rule; nothing outside
