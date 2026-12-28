@@ -334,6 +334,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | CONTROLLERS-SAME-START-FIX-REVIEW (appended by CONTROLLERS-SAME-START-REVIEW, 12-27) | 12-27 23:20 | CONTROLLERS-SAME-START-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | CLIENT-UNDER-ITS-KEY (the coordinating session, 12-27, the owner's word: a returning reader never runs an old module beside a new page) | 12-27 19:40 | — | `claude/client-under-its-key` from `claude/release-v0`, a draft PR into it; its cost at an open on `docs/client/evidence/stale-client-code.md` | 12-29 18:00 |
 | CLIENT-UNDER-ITS-KEY-REVIEW | 12-27 19:40 | CLIENT-UNDER-ITS-KEY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| CLIENT-UNDER-ITS-KEY-BY-HAND (the coordinating session, 12-28: on a by-hand host the keyed page's code would answer 404) | 12-28 01:00 | — | `claude/client-under-its-key`, PR 1075 updated; `deploy/BY-HAND.md` and its proof | 12-29 18:00 |
+| CLIENT-UNDER-ITS-KEY-BY-HAND-REVIEW | 12-28 01:00 | CLIENT-UNDER-ITS-KEY-BY-HAND done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | IPHONE-NAMED-BUFFER-LIVE (the app-routes session, 12-27: can the iPhone share memory one way, app to page) | 12-27 17:30 | — | `docs/app/evidence/iphone-memory-doors.md` §iOS 27 answered, on `claude/iphone-named-buffer-live`; a draft PR into `claude/app-docs-gather` | 12-29 18:00 |
 | IPHONE-NAMED-BUFFER-LIVE-REVIEW | 12-27 17:30 | IPHONE-NAMED-BUFFER-LIVE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-NAMED-BUFFER-LIVE-FIX (appended by IPHONE-NAMED-BUFFER-LIVE-REVIEW, 12-27) | 12-27 19:35 | — | B1, B2, m1–m3 of `docs/queue/IPHONE-NAMED-BUFFER-LIVE-REVIEW/findings.md` on `claude/iphone-named-buffer-live`, one runner job, PR 1074 updated | 12-29 18:00 |
@@ -14211,3 +14213,13 @@ measured, the control's CPU named beside it. Behaviour only; no iPhone's time. A
 
 Blind, §Reviews: B1's ratios recomputed from the rows; the new run's protocol pushed before it; the slow bytes' cause read
 against the server's write times and the control; nothing else changed.
+
+### CLIENT-UNDER-ITS-KEY-BY-HAND (the coordinating session, 2026-12-28)
+
+*Why.* **Read**, not run, at PR 1075's `e585a3bea5`: the image's pages name `/client/<key>/`, which nginx serves from `kept/<key>/`; only the web container's start fills `kept/` (`keep-client.sh` from `entrypoint.sh`). `deploy/BY-HAND.md` copies the page out of the image with `docker cp` and never starts that container, so its `kept/` is empty and every script would answer 404. PR 1075 is not to be merged for a by-hand host until this is closed.
+
+*Do.* Show the fault first with the by-hand proof's harness (`claude/deploy-by-hand-proof`, PR 1028). Then the least change that serves the keyed code there, the last build kept over an update and present after the way back, whose commit may have no key. The proof's update and way-back cells run from `f893d7743` and `8d8f81d40`, with the viewer opened after each.
+
+### CLIENT-UNDER-ITS-KEY-BY-HAND-REVIEW (2026-12-28)
+
+Blind, §Reviews: the fault shown on the old commit and gone on the new, by the proof's own cells.
