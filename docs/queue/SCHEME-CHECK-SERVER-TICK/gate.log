@@ -23,4 +23,4 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == clippy telemetry
 3
-== clippy: 3 warnings, the same 3 on 798e1efbe3 (none in the tickers)
+== clippy: 3 warnings, all in files this row did not touch (frame-envelope, uring_reader, series_tree); none in the tickers
