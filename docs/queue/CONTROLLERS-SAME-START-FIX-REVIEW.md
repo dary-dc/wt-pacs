@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 00:00 UTC
-heartbeat: 2026-12-28 00:00 UTC
+heartbeat: 2026-12-28 00:01 UTC
 by: 1fJSx7qv
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows; merges nothing.
 
 ## Resume
 
+2026-12-28 00:01 UTC: m1 recomputed (no_verdict.py: 6 cells, same arms as summary; mutant floor 0: 0 marks, B 13), summary.py reproduces the committed summary; next: page diff c4b418846e, m5, CI read on PR 1081
 2026-12-28 00:00 UTC: claimed. Next: the brief.
 
 ## Result
