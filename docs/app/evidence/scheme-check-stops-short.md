@@ -267,6 +267,9 @@ all inside the same stalls. Slow sessions are common at this load (11 of 24 visi
 the resolution: whether the server is late by exactly the runner's stalls, read by a probe that stamps its own
 lateness every 50 ms beside the server (its own row), which also lets the scheme's check name a visit run on a
 stalled runner instead of reading it as the product's.
+*2026-12-28, §The runner's stalls: results:* the probe ran and did not settle this; by its rule the server was later
+than the probe in 8 of 11 windows, while the probe was itself past due over 56 to 98 % of each of the server's gaps.
+The verdict above stays provisional; no fix of the server is shown due.
 
 ## The runner's stalls (protocol, 2026-12-28, pushed before the run)
 
@@ -292,3 +295,40 @@ windows are reported and decide nothing.
 
 **Predictions (*theory*, from the 15 windows above).** Runner in all six, each probe stall 0.8 to 14 s. Refuted by a
 window where the probe stays under 0.1 s late while the server's samples are over 0.5 s apart.
+
+## The runner's stalls: results (*measured*, run 52212068537 at `bdca38b44`, after the protocol at `253844e2ab`; behaviour only)
+
+Fixtures as §Protocol: `dbts_a1`, iOS 27.2 on one `xcode-27` runner (3 cores), the loopback relay, the page as at
+`3081a97d01`, the probe a `python3` loop on the same runner. Rows and logs, `host/probe.log` among them:
+[`runs/52212068537-bdca38b44-ios27/`](scheme-check-stops-short/runs/52212068537-bdca38b44-ios27/). Read by
+`python3 lab/viewer-shell/ios/probe_windows.py <run>/host` (needs its own folder on the path, so not with `-I`).
+
+* **The stop came at visit 5** with 11 slow sessions (6 needed; 1, 3, 0, 0, 7 by visit). Visits 1 and 5 short (49,
+  21 of 56), 2 to 4 whole. `probe_stall_s` 0.78, 0.83, 1.16, 2.06, 6.32 s: every visit ran on a stalled runner.
+* **The probe is late everywhere, not only in the windows.** 1 579 wakes in 437 s, 3.6 a second, not 20; a wake's
+  lateness median 153 ms, p90 280 ms; past due 76 % of the run, and a median 75 % of 3 s spans outside any slow
+  window (*derived*). The server's own samples outside the windows come a median 310 ms apart (p90 676 ms): on this
+  runner the probe is held back more than the server is.
+* **By the rule fixed before the run** (each window's longest single probe lateness): **runner** in 3 (paths 1, 11,
+  14), **server** in 8 (paths 6, 7, 8, 10, 12, 15, 16, 17: the server 1.5 to 8.7 s late, the probe's longest 0.7 to
+  3.4 s), none on time, none unsettled. The probe was over 0.5 s late in every window: it never stayed on time while
+  the server was late, the brief's condition for the server.
+* **Not fixed before the run (*derived*, read after it):** over each window's longest server gap the probe was past
+  due 88 to 98 % of the time in 9 of 11 (77 % in path 12, 56 % in path 14), waking 1 to 9 times in gaps of 1.4 to
+  8.9 s. So the server's longest gaps are mostly several probe stalls in a row with brief wakes between; the rule's
+  single-lateness measure counts only the longest of them. 88 to 98 % against a background median of 75 % is a
+  difference of degree, not a cause.
+* **The server's runtime, read (*source*, at `bdca38b44`).** `server/src/main.rs` runs on `#[tokio::main]`, the
+  multi-thread runtime with a worker per core. The sampler, `sample_until_closed` in `server/telemetry/src/path.rs`,
+  waits `tokio::time::sleep(interval)` after each row, the probe's relative shape, then `append_row` opens, appends
+  and closes `path.jsonl` synchronously on that worker. Nothing in it would make the server late beyond the runner
+  but its share of a held-back runner and that blocking write (*theory*, neither shown).
+
+**Verdict (scope: 5 visits, one `xcode-27` runner, one run; behaviour, no iPhone's time).** Unsettled. By the rule
+fixed before the run the server was later than the probe in 8 of 11 slow windows, which points to the server; but
+the probe, a separate process, is itself held back over three quarters of the run on this runner, and over the
+server's gaps it was mostly held too. A probe in another process cannot tell a server held by the runner from one
+whose runtime is late. What decides it is a ticker inside the server process, on a thread of its own, beside the
+sampler: on time while the sampler is late, the server's runtime (a fix on it); late with it, the runner; that run
+is owed. The rows keep `probe_stall_s`, so a visit on a stalled
+runner is named: here all five were.
