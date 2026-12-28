@@ -85,7 +85,7 @@ Android app over `app-session.ts`, every arm exact and proved on an emulator, 16
   (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. iOS 27.2: the named buffer live, main thread only, page-aligned (PR 1074). Owed: the app's own data-channel peer.
 * **The named buffer as the iPhone's link** (2026-12-27): [`../app/evidence/iphone-named-buffer-link.md`](../app/evidence/iphone-named-buffer-link.md),
   iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone; for
-  [its stops](../app/evidence/scheme-check-stops-short.md) (unsettled; no on-time reference) the sampler's write.
+  [its stops](../app/evidence/scheme-check-stops-short.md) (unsettled; no on-time reference) the sampler's write; relay bytes as they land: PR 1085.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),

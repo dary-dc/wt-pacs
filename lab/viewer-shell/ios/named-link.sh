@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The visits of docs/app/evidence/iphone-named-buffer-link.md on one simulator runtime, rows to OUT/rows.jsonl.
 #   lab/viewer-shell/ios/named-link.sh SERIES.sbnd METADATA.json RUNTIME   macOS with Xcode; as run.sh needs;
-#   ARMS= (buffer buffer-slots scheme ws), ROUNDS= (3); ARMS=auto runs one check visit, the link the system offers
+#   ARMS= (buffer buffer-slots scheme ws), ROUNDS= (3); ARMS=auto runs one check visit, the link the system offers;
+#   ARMS=relay-pair, RELAY_WITHOUT= the relay build to pair against
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -108,6 +109,33 @@ sys.exit(0 if isinstance(r, dict) and (r.get("page") or {}).get("received") == 5
     slow=$((slow + $(python3 -I "$HERE/slow_sessions.py" "$OUT/host/path.jsonl" --since "$since" --count 2>/dev/null || echo 0)))
     say "visit $n: $short short, $slow slow sessions so far"
     (( slow < ${SLOW:-6} )) || break
+  done
+  exit 0
+fi
+# The scheme's check visit in pairs, the relay with its fix and RELAY_WITHOUT's build, until STALLS stop short or VISITS
+# have run: docs/app/evidence/scheme-check-stops-short.md §The relay's rule.
+if [[ $ARMS == relay-pair ]]; then
+  hash="$("${OPENSSL:-openssl}" x509 -in "$OUT/host/cert.pem" -outform DER | "${OPENSSL:-openssl}" dgst -sha256 | awk '{print $NF}')"
+  short=0 n=0
+  for pair in $(seq $((${VISITS:-24} / 2))); do
+    order=$(python3 -I -c 'import random, sys; a = ["with", "without"]; random.Random(int(sys.argv[1])).shuffle(a); print(" ".join(a))' "$((20261228 + pair))")
+    for arm in $order; do
+      n=$((n + 1))
+      kill "${SERVED[1]}" 2>/dev/null || true
+      wait "${SERVED[1]}" 2>/dev/null || true
+      bin="${CARGO_TARGET_DIR:-$ROOT/target}/release/loopback-relay"
+      [[ $arm == with ]] || bin=$RELAY_WITHOUT
+      "$bin" --server "https://127.0.0.1:$SERVER_PORT/" --cert-sha256 "$hash" --listen "127.0.0.1:$RELAY_PORT" \
+        >"$OUT/host/relay-$n.out" 2>"$OUT/host/relay-$n-$arm.log" &
+      SERVED[1]=$!
+      until grep -q '^ws_url=' "$OUT/host/relay-$n.out"; do kill -0 "${SERVED[1]}" || exit 1; sleep 0.2; done
+      visit "$n" "check-scheme-$arm" check 420 --page "$CHECK" --visit check --link scheme
+      tail -1 "$OUT/rows.jsonl" | python3 -I -c 'import json, sys
+r = json.load(sys.stdin)["result"]
+sys.exit(0 if isinstance(r, dict) and (r.get("page") or {}).get("received") == 56 else 1)' || short=$((short + 1))
+      say "visit $n ($arm): $short short so far"
+    done
+    (( short < ${STALLS:-4} )) || break
   done
   exit 0
 fi
