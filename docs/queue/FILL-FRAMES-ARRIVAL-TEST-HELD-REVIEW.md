@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 06:33 UTC
-heartbeat: 2026-12-28 06:42 UTC
+heartbeat: 2026-12-28 06:48 UTC
 by: 2Sp78BJ1
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided: no new run beyond the brief's counts; nothing pushed to the branch unle
 
 ## Resume
 
+2026-12-28 06:48 UTC: 07:00: baseline f5b937970b failed 3 of 192 under load, tip 0 of 198 (interleaved); mutants caught: 7116106679 10/10, no arrival mark 10/10, Begun after the write 6/6 ('never began its second frame'); next: suite with/without telemetry, budget, merge check, findings
 2026-12-28 06:42 UTC: 06:45: counts at 07a29782eb green here (test alone 54/54 six at a time; five an_ask-matching 20/20 alone, 24/24 six at a time, one and four threads); next: baseline f5b937970b 48x six at a time, mutants (7116106679 + tests-on-parent.diff; no arrival mark; note after the write), telemetry suite
 2026-12-28 06:33 UTC: claimed. Next: the brief.
 
