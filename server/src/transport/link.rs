@@ -11,6 +11,7 @@ use anyhow::{Context, Result};
 use bytes::Bytes;
 use fod::FodMsg;
 use frame_envelope::frame_head;
+use std::collections::HashMap;
 use std::time::Duration;
 use tokio::sync::oneshot;
 use tokio::task::JoinSet;
@@ -48,7 +49,10 @@ pub(crate) enum QuicSend {
 /// A uni stream a frame, every ask's ranked above every fill's. `docs/adr/stream-shape.md`.
 #[derive(Default)]
 pub(crate) struct Media {
-    acks: JoinSet<()>,
+    /// A fill stream's task yields its frame once the peer has it all.
+    acks: JoinSet<Option<u32>>,
+    /// Fill streams written whole whose data the peer has not all acknowledged, by frame.
+    unacked_fills: HashMap<u32, QuicSend>,
     fills: u32,
     asks: u32,
     /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
@@ -109,6 +113,19 @@ impl Link {
         }
     }
 
+    /// An ask for a frame a fill has written and the peer has not yet all acknowledged ranks that stream as an ask's
+    /// instead of sending the frame again; true when it did. `docs/WIRE.md` §An ask during a fill.
+    pub(crate) fn ranks_up(&mut self, idx: u32) -> bool {
+        let Self::Quic { media, connection: _connection, .. } = self else { return false };
+        if !media.ranks_up(idx) {
+            return false;
+        }
+        debug!(frame = idx, "ask ranked up on the fill's stream");
+        #[cfg(test)]
+        written::note(_connection.quic().remote_address(), idx, true);
+        true
+    }
+
     pub(crate) async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
         warn!(frame, %reason, "frame refused");
         let msg = FodMsg::FrameError { frame_index: frame, reason };
@@ -148,6 +165,21 @@ impl Media {
         }
     }
 
+    fn ranks_up(&mut self, idx: u32) -> bool {
+        self.forget_acked();
+        let Some(mut uni) = self.unacked_fills.remove(&idx) else { return false };
+        let priority = self.rank(idx, true);
+        uni.quic().set_priority(priority).is_ok()
+    }
+
+    fn forget_acked(&mut self) {
+        while let Some(joined) = self.acks.try_join_next() {
+            if let Ok(Some(idx)) = joined {
+                self.unacked_fills.remove(&idx);
+            }
+        }
+    }
+
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
     async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
         let mut uni = connection.open_uni().await?;
@@ -160,8 +192,9 @@ impl Media {
                     let _ = uni.quic().finish();
                     let _ = uni.quic().stopped().await;
                 }
+                None
             });
-            while self.acks.try_join_next().is_some() {}
+            self.forget_acked();
             return Ok(());
         }
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
@@ -170,16 +203,29 @@ impl Media {
             debug!(%code, "frame's stream stopped by the peer");
             return Ok(());
         }
-        // A dropped stream is finished, so a cut one is held open instead.
-        self.acks.spawn(async move {
-            if whole {
-                let _ = uni.quic().finish();
+        if !whole {
+            // A dropped stream is finished, so a cut one is held open.
+            self.acks.spawn(async move {
+                let _held = uni;
+                std::future::pending::<Option<u32>>().await
+            });
+            return Ok(());
+        }
+        let _ = uni.quic().finish();
+        if ask {
+            self.acks.spawn(async move {
                 let _ = uni.quic().stopped().await;
-            } else {
-                std::future::pending::<()>().await;
-            }
-        });
-        while self.acks.try_join_next().is_some() {}
+                None
+            });
+        } else {
+            let acked = uni.quic().stopped();
+            self.unacked_fills.insert(idx, uni);
+            self.acks.spawn(async move {
+                let _ = acked.await;
+                Some(idx)
+            });
+        }
+        self.forget_acked();
         Ok(())
     }
 }
@@ -274,7 +320,7 @@ pub(crate) mod written {
 
     static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<(u32, bool)>>>> = LazyLock::new(Default::default);
 
-    /// `(frame, ask)` for each frame written to a session with `peer`.
+    /// `(frame, ask)` for each frame written to a session with `peer`, and `(frame, true)` for a fill's frame ranked as an ask.
     pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<(u32, bool)> {
         let (tx, rx) = unbounded_channel();
         WATCHED.lock().unwrap().insert(peer, tx);

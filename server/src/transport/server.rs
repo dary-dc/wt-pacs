@@ -3146,10 +3146,11 @@ mod tests {
         .await;
     }
 
-    /// **An ask is not queued behind the fill.** With the whole fill written and the server's
-    /// datagrams lost while the ask comes, a fresh ask for the fill's last frame arrives whole in the
-    /// server's first datagrams after the loss, which carry under half the fill and not that frame's
-    /// own copy. `docs/adr/stream-shape.md` §Asks first.
+    /// **An ask is not queued behind the fill, and is not sent twice.** With the whole fill written and the
+    /// server's datagrams lost while the ask comes, the ask for the fill's last frame arrives whole in the
+    /// server's first datagrams after the loss, which carry under half the fill; once every datagram passes,
+    /// the session has carried each frame once, the asked one too, on the stream the fill wrote it on.
+    /// `docs/adr/stream-shape.md` §Asks first, `docs/WIRE.md` §An ask during a fill.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
         let (frames, asked) = (64u32, 63u32);
@@ -3222,6 +3223,12 @@ mod tests {
         }
         assert!(whole.contains(&asked), "frame {asked} was not among the frames the first datagrams carried: {whole:?}");
         assert!(whole.len() <= frames as usize / 2, "the first datagrams carried most of the fill: {whole:?}");
+        light.send(u32::MAX).expect("all light");
+        while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
+            whole.push(idx);
+        }
+        let carried = whole.iter().filter(|&&i| i == asked).count();
+        assert_eq!((carried, whole.len()), (1, frames as usize), "frame {asked} carried {carried} times, {} streams in all", whole.len());
         accepting.abort();
         relaying.abort();
         server.abort();
