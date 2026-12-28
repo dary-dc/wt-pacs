@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 04:12 UTC
-heartbeat: 2026-12-28 04:17 UTC
+heartbeat: 2026-12-28 04:18 UTC
 by: X8BCh2EX
-outputs: (none yet)
+outputs: docs/queue/SCHEME-CHECK-SERVER-TICK-REVIEW/findings.md on claude/work-ledger 679bf2c590; reviewed claude/iphone-scheme-check-stall 0f0ac5afe7 (PR 1084), not merged; rows SCHEME-CHECK-SERVER-TICK-FIX and its review
 
 ## Plan
 
@@ -23,3 +23,14 @@ Ends "ready to merge: branch, commit" or fix rows and their reviews. Findings in
 2026-12-28 04:12 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, one blocker, not ready to merge: claude/iphone-scheme-check-stall 0f0ac5afe7 (PR 1084), run 52218094606.
+Holds: protocol 798e1efbe3 pushed alone at 03:36:10, the run's push f34edd7573 at 03:36:26 (the branch's push log); every share, median, p90, wake count and the 250 spans recomputed by an independent script and as the page; the reading's mutants move the verdict (thread on time: runtime 6; both: sampler 6); the pre-run stand-in checks reproduce 11 of 11; the tickers are absent from a default build and present with telemetry; server tests pass with and without telemetry; merges clean onto claude/iphone-named-buffer-link, line doc 12 287 bytes.
+B1: tick_windows.py counts only [due, wake]; the thread's time between a wake and its next sleep (its own writes) reads as on time. That time is 1.5 to 2.2 s of each of the three unsettled gaps. Counted, the thread is 87 to 99 % past due or outside its sleep in all six late windows, against 81 % over the run (derived, not pre-registered). The page's "runtime late while the thread was not held" and "points to the runtime, provisionally" do not hold.
+Task wakes fall inside 7 of the thread's 8 longest such spans, so the process was not wholly frozen: likely the thread's own write stalled (theory).
+Appended: SCHEME-CHECK-SERVER-TICK-FIX (the reading and the page corrected in place, no run) and its review; a note under SCHEME-CHECK-RUNTIME-BUSY (its reference thread must not write, or must time its writes; count its time outside sleep).
+m1: the ticker test passes with lateness always 0.
+Not run here: the whole gate (no wasm-pack); CI's gate does not run on a PR into that branch. Line doc not touched: the branch is not this row's.
+Fixtures: dbts_a1, iOS 27.2 simulator, one xcode-27 runner (3 cores), loopback relay, one run of 9 visits; behaviour only, no iPhone's time.
+Findings and scripts: docs/queue/SCHEME-CHECK-SERVER-TICK-REVIEW/.
+For the owner: the earlier row said our server's main loop looked like the cause in half the slow moments. That came from a counting gap. The server's plain timer thread was also stuck in those moments, while writing its own log. So nothing yet points at our server. The most likely suspect is a stalled disk write on the test machine. The next run should time each write.
