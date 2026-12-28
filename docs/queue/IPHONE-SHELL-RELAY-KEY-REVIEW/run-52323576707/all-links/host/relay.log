@@ -1,0 +1,53 @@
+1798471693.054 session 1 opened, opening ask ask=fill:0-55
+1798471695.527 session 1 no QUIC answer in 1s: network 0 goes over TCP
+1798471696.665 session 2 opened, opening ask ask=fill:0-55
+1798471698.622 session 2 over the server's WebSocket
+1798471698.622 session 1 over the server's WebSocket
+1798471698.623 session 1 ended: the page or the server closed
+1798471744.719 session 2 ended: IO error: Connection reset by peer (os error 54): Connection reset by peer (os error 54)
+1798471745.543 session 4 opened, opening ask none
+1798471745.543 session 3 ended: WebSocket upgrade: WebSocket protocol error: Handshake not finished: Handshake not finished
+1798471748.809 session 4 over the server's WebSocket
+1798471759.946 session 4 ended: IO error: Broken pipe (os error 32): Broken pipe (os error 32)
+1798471762.742 session 5 opened, opening ask none
+1798471767.838 session 6 opened, opening ask none
+1798471772.071 session 5 over the server's WebSocket
+1798471772.072 session 5 ended: IO error: Connection reset by peer (os error 54): Connection reset by peer (os error 54)
+1798471772.888 session 6 over the server's WebSocket
+1798471774.352 session 6 ended: the page or the server closed
+1798471775.602 session 7 opened, opening ask none
+1798471778.317 session 7 over the server's WebSocket
+1798471795.968 session 7 ended: the page or the server closed
+1798471918.382 session 8 opened, opening ask ask=fill:0-55
+1798471918.454 session 8 over the server's WebSocket
+1798471942.318 session 8 ended: the page or the server closed
+1798471954.753 session 9 opened, opening ask ask=fill:0-55
+1798471954.862 session 9 over the server's WebSocket
+1798471989.095 session 9 ended: the page or the server closed
+1798472007.645 session 10 opened, opening ask ask=fill:0-55
+1798472007.778 session 10 over the server's WebSocket
+1798472031.597 session 10 ended: the page or the server closed
+1798472051.475 session 11 opened, opening ask ask=fill:0-55
+1798472051.479 session 11 over the server's WebSocket
+1798472056.159 session 11 ended: the page or the server closed
+1798472056.161 session 12 opened, opening ask ask=fill:55-55
+1798472056.243 session 12 over the server's WebSocket
+1798472080.993 session 12 ended: WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake
+1798472092.431 session 13 opened, opening ask ask=fill:0-55
+1798472092.440 session 13 over the server's WebSocket
+1798472122.859 session 13 ended: WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake
+1798472129.541 session 14 opened, opening ask ask=fill:0-55
+1798472129.547 session 14 over the server's WebSocket
+1798472184.822 session 14 ended: WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake
+1798472210.411 session 15 opened, opening ask ask=fill:0-55
+1798472210.426 session 15 over the server's WebSocket
+1798472240.352 session 15 ended: WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake
+1798472246.232 session 16 opened, opening ask ask=fill:0-55
+1798472246.245 session 16 over the server's WebSocket
+1798472288.159 session 16 ended: the page or the server closed
+1798472300.549 session 17 opened, opening ask ask=fill:0-55
+1798472300.570 session 17 over the server's WebSocket
+1798472300.672 session 17 ended: IO error: Broken pipe (os error 32): Broken pipe (os error 32)
+1798472361.628 session 18 opened, opening ask ask=fill:0-55
+1798472361.636 session 18 over the server's WebSocket
+1798472361.681 session 18 ended: IO error: Broken pipe (os error 32): Broken pipe (os error 32)

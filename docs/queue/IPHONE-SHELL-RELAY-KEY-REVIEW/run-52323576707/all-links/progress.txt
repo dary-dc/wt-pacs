@@ -1,0 +1,27 @@
+15:23:30 build
+15:23:53 iOS-27-2: create, boot, install
+15:23:58 boot: exit 0 after 3 s
+15:26:05 bootstatus: exit 0 after 126 s
+15:26:48 install: exit 0 after 40 s
+15:27:10 container: exit 0 after 20 s
+15:27:15 round 1: scheme buffer buffer-slots ws; load phases idle,slider,wheel
+15:27:30 check-scheme launch: exit 0 after 12 s
+15:31:38 round 1 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":69201277},"createWritable":"function","crossOriginIsolated":true,"events":["1798471651482 load","1798471658273 active","179847168703
+15:31:48 check-buffer launch: exit 0 after 9 s
+15:32:28 round 1 check-buffer: {"native":{"carried":{"buffer":{"counts":{"bytes":74125098,"fullWaits":154,"maxOwed":8,"messages":1230,"overwrites":0,"slotWrites":1230,"texts":1},"freeAt":"answer","pageAligned":true,"slotBytes":1048
+15:32:30 check-buffer-slots launch: exit 0 after 2 s
+15:33:15 round 1 check-buffer-slots: {"native":{"carried":{"buffer":{"counts":{"bytes":74109031,"fullWaits":23,"maxOwed":8,"messages":1230,"overwrites":0,"slotWrites":1230,"texts":1},"freeAt":"answer","pageAligned":true,"slotBytes":10485
+15:33:17 check-ws launch: exit 0 after 2 s
+15:33:55 round 1 check-ws: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":0},"createWritable":"function","crossOriginIsolated":true,"events":["1798471999874 load","1798472000151 active","1798472006704 loade
+15:34:05 load-scheme launch: exit 0 after 10 s
+15:34:41 round 1 load-scheme: {"bufferPage":null,"carried":{"buffer":null,"link":"scheme","schemeBytes":68873761},"native":{"events":["1798472046708 load","1798472046911 active","1798472051256 loaded"],"linkAsked":"scheme","url":"
+15:34:46 load-buffer launch: exit 0 after 5 s
+15:35:23 round 1 load-buffer: {"bufferPage":{"bytes":67812891,"dropped":0,"frames":1125,"passMs":112,"stringMs":918,"texts":1},"carried":{"buffer":{"counts":{"bytes":67812891,"fullWaits":178,"maxOwed":8,"messages":1125,"overwrites
+15:35:24 load-buffer-slots launch: exit 0 after 1 s
+15:36:27 round 1 load-buffer-slots: {"bufferPage":{"bytes":67812891,"dropped":0,"frames":1125,"passMs":109,"stringMs":86,"texts":1},"carried":{"buffer":{"counts":{"bytes":67812891,"fullWaits":28,"maxOwed":8,"messages":1125,"overwrites":
+15:36:46 load-ws launch: exit 0 after 18 s
+15:37:20 round 1 load-ws: {"bufferPage":null,"carried":{"buffer":null,"link":"ws","schemeBytes":0},"native":{"events":["1798472206733 load","1798472206818 active","1798472210063 loaded"],"linkAsked":"ws","url":"viewer:\/\/app\
+15:37:21 check-buffer-slow launch: exit 0 after 1 s
+15:38:13 round 1 check-buffer-slow: {"native":{"carried":{"buffer":{"counts":{"bytes":71587354,"fullWaits":1167,"maxOwed":4,"messages":1188,"overwrites":0,"slotWrites":1188,"texts":1},"freeAt":"answer","pageAligned":true,"slotBytes":104
+15:38:16 check-buffer-slow-mutant launch: exit 0 after 2 s
+15:43:24 round 1 check-buffer-slow-mutant: {"native":{"carried":{"buffer":{"counts":{"bytes":1441808,"fullWaits":0,"maxOwed":4,"messages":24,"overwrites":16,"slotWrites":24,"texts":2},"freeAt":"notice","pageAligned":true,"slotBytes":1048576,"s

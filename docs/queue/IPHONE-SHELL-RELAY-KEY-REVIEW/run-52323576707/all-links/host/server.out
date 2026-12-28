@@ -1,0 +1,41 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=d0c590ea7ce846d22d97dc47cd611ff1512099692d5070340e938ce26a1589c1
+series=demo/dbts_a1.sbnd
+frames=56
+2026-12-28T15:23:29.729125Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=compile-time
+2026-12-28T15:23:29.729208Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-28T15:28:16.828331Z  WARN series_server::transport::server: session ended err=raw QUIC session: aborted by peer: the application or application protocol caused the connection to be closed during the handshake
+2026-12-28T15:28:19.438937Z  INFO series_server::transport::pipeline: session reads hits=0 misses=1 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T15:28:19.439034Z  INFO series_server::transport::websocket: WebSocket session closed by peer err=write frame: WebSocket protocol error: Sending after closing is not allowed: Sending after closing is not allowed
+2026-12-28T15:29:04.961596Z  INFO series_server::transport::pipeline: session reads hits=0 misses=53 miss_rate=1.0 fill_hits=0 fill_misses=3 tile_hits=0 tile_misses=50 named=4 in_flight=4 ring=false fills=1
+2026-12-28T15:29:05.544351Z  WARN series_server::transport::websocket: WebSocket session ended err=write frame: IO error: Connection reset by peer (os error 54): Connection reset by peer (os error 54)
+2026-12-28T15:29:21.844042Z  INFO series_server::transport::pipeline: session reads hits=0 misses=2 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=2 named=4 in_flight=4 ring=false fills=0
+2026-12-28T15:29:21.844994Z  WARN series_server::transport::websocket: WebSocket session ended err=write frame: IO error: Broken pipe (os error 32): Broken pipe (os error 32)
+2026-12-28T15:29:32.807337Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-28T15:29:37.236761Z  INFO series_server::transport::pipeline: session reads hits=0 misses=1 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=1 named=4 in_flight=4 ring=false fills=0
+2026-12-28T15:29:37.738068Z  INFO series_server::transport::websocket: WebSocket session closed by peer err=write frame: WebSocket protocol error: Sending after closing is not allowed: Sending after closing is not allowed
+2026-12-28T15:29:56.463940Z  INFO series_server::transport::pipeline: session reads hits=0 misses=6 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=6 named=4 in_flight=4 ring=false fills=0
+2026-12-28T15:32:22.325560Z  INFO series_server::transport::pipeline: session reads hits=0 misses=61 miss_rate=1.0 fill_hits=0 fill_misses=13 tile_hits=0 tile_misses=48 named=4 in_flight=4 ring=false fills=1
+2026-12-28T15:33:09.095418Z  INFO series_server::transport::pipeline: session reads hits=0 misses=61 miss_rate=1.0 fill_hits=0 fill_misses=7 tile_hits=0 tile_misses=54 named=4 in_flight=4 ring=false fills=1
+2026-12-28T15:33:51.607678Z  INFO series_server::transport::pipeline: session reads hits=0 misses=60 miss_rate=1.0 fill_hits=0 fill_misses=14 tile_hits=0 tile_misses=46 named=4 in_flight=4 ring=false fills=1
+2026-12-28T15:34:16.166413Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T15:34:40.993880Z  INFO series_server::transport::pipeline: session reads hits=0 misses=1 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=0 named=1 in_flight=0 ring=false fills=1
+2026-12-28T15:34:41.259687Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-28T15:35:22.865443Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T15:35:23.066430Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-28T15:36:24.851513Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T15:36:24.852703Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-28T15:37:20.361172Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T15:37:20.361569Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-28T15:38:08.193732Z  INFO series_server::transport::pipeline: session reads hits=0 misses=59 miss_rate=1.0 fill_hits=0 fill_misses=5 tile_hits=0 tile_misses=54 named=3 in_flight=3 ring=false fills=1
+2026-12-28T15:38:20.671947Z  INFO series_server::transport::pipeline: session reads hits=0 misses=2 miss_rate=1.0 fill_hits=0 fill_misses=2 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T15:38:20.672095Z  WARN series_server::transport::websocket: WebSocket session ended err=write frame: IO error: Broken pipe (os error 32): Broken pipe (os error 32)
+2026-12-28T15:39:21.680773Z  INFO series_server::transport::pipeline: session reads hits=0 misses=3 miss_rate=1.0 fill_hits=0 fill_misses=3 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T15:39:21.681120Z  WARN series_server::transport::websocket: WebSocket session ended err=write frame: IO error: Connection reset by peer (os error 54): Connection reset by peer (os error 54)
+2026-12-28T15:43:24.905944Z  INFO series_server: shutdown signal received
