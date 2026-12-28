@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 01:13 UTC
-heartbeat: 2026-12-28 02:22 UTC
+heartbeat: 2026-12-28 02:23 UTC
 by: snt5TsBd
-outputs: claude/deploy-browsers-again b2ada4998
+outputs: claude/deploy-browsers-again abe18f7f8 (workflow at b2ada4998), no PR; docs/queue/DEPLOY-BROWSERS-AGAIN/page.md
 
 ## Resume
 
@@ -17,3 +17,14 @@ outputs: claude/deploy-browsers-again b2ada4998
 2026-12-28 01:13 UTC: claimed. Next: the brief.
 
 ## Result
+
+No new fault: on every engine reached, nothing a reader does fails at `8f4e57e66` (started with `--congestion bbr-bound`) that passes on `f893d7743`; no fix row (`docs/queue/DEPLOY-BROWSERS-AGAIN/page.md`, protocol pushed at `4d3e75697` before the first run).
+Counted run 52200881926 (`claude/deploy-browsers-again` `1f816cf7d`, page and server identical to `8f4e57e66`); run 52205305056 (`b2ada4998`, adds the kept reports' upload) to read one miss. Rows in `docs/queue/DEPLOY-BROWSERS-AGAIN/rows/`.
+Banners: the candidate `congestion=bbr-bound` in every log (macOS, Linux, Android 4 of 4 candidate units); `f893d7743` `congestion=bbr` as deployed.
+Chrome 159 and Firefox 162 on macOS: every step 2/2 each commit, both runs. Safari 27.2: every reader step; its own check loses WebGL2 on both commits. Linux checks: the same on both but `f893d7743`'s client naming.
+A page left and come back to (hide, list and back, the hide after a yes) passes on the candidate in Chrome, Firefox, macOS Safari, iOS Safari and Android Chrome (but right after a commit switch).
+One candidate-only miss, run 1, iOS 26.5: no report kept 20 s after a yes and a hide. Run 2 kept 12 of 12 reports; run 1's log shows six TCP connections left without a request until the 10 s handshake deadline in those minutes, none in run 2; the report code is unchanged since `1a5f52324`, which kept 8 of 8. Theory: the simulated app switch froze Safari. Not new: no fix row.
+Old, met at this update (both commits): visits right after a switch of commit on one Android origin fail, 3 of 4 (run 1), 1 of 4 (run 2): mixed builds from the HTTP cache (stale-client-code.md).
+Limits: CI runners, simulators, an emulator; no GPU, no phone, no time read; Safari before 26.4 only as Linux WebKit; the controller not exercised under loss.
+Outputs: `lab/deploy-browsers/` (with `compose.flags.yml`) and `deploy-browsers.yml` on `claude/deploy-browsers-again`; no PR (the brief names none); the gate not run here (lab and workflow only; the container lacks wasm-pack).
+For the owner, in plain words: the version to deploy, with the new congestion setting, behaves like the deployed one or better in Chrome, Firefox and Safari on a Mac, Safari on simulated iPhones and Chrome on a simulated Android phone; pictures are exact and leaving a page and coming back works. One simulated iPhone run lost a visit report sent just as the app was switched away; a second run lost none, and that code has not changed. The known risk stays: a recent visitor may see a broken page for a while, as their browser keeps old code.
