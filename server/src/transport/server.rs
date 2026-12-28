@@ -5,7 +5,7 @@ use crate::media::frame_store::FrameStore;
 use crate::transport::admission::{Admission, AdmissionLimits, Admitted};
 use crate::media::series_tree::{SeriesRefusal, SeriesName, SeriesTree};
 use crate::media::read_path::ReadMode;
-use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
+use crate::transport::link::{ControlStream, FillStreams, Link, QuicSend, QuicSession};
 use crate::transport::pipeline::{FramePipeline, ProductPipeline};
 use crate::transport::planner::{fill_range, Command, Planner, Step, ASKS_AHEAD};
 use crate::transport::tuning::TransportTuning;
@@ -439,24 +439,25 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions, place: &
 
     let session = || QuicSession::WebTransport(connection.clone());
     let exact_from = exact.as_ref().map(|_| store.frame_count());
-    let link = |control| Link::quic(session(), control, exact_from);
+    let fills = FillStreams::default();
+    let link = |control, fills| Link::quic(session(), control, exact_from, fills);
     let result = async {
         match opening {
             Some(ask) => {
                 let (ctl_tx, ctl_rx) = oneshot::channel();
-                let link = link(ControlStream::Coming(ctl_rx));
+                let link = link(ControlStream::Coming(ctl_rx), fills.clone());
                 let control = connection.clone();
                 let read = |tx| async move {
                     let Ok((send, mut recv)) = control.accept_bi().await else { return };
                     ctl_tx.send(QuicSend::WebTransport(send)).ok();
-                    while read_asks(&mut recv, &tx).await.is_continue() {}
+                    while read_asks(&mut recv, &tx, &fills).await.is_continue() {}
                 };
                 sessions.serve(sessions.pipeline(store, exact, link), Some(ask), read).await
             }
             None => {
                 let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
-                let link = link(ControlStream::Open(QuicSend::WebTransport(send)));
-                let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
+                let link = link(ControlStream::Open(QuicSend::WebTransport(send)), fills.clone());
+                let read = |tx| async move { while read_asks(&mut recv, &tx, &fills).await.is_continue() {} };
                 sessions.serve(sessions.pipeline(store, exact, link), None, read).await
             }
         }
@@ -479,8 +480,9 @@ async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Resul
     let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
-    let link = Link::quic(session, control, None);
-    let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
+    let fills = FillStreams::default();
+    let link = Link::quic(session, control, None, fills.clone());
+    let read = |tx| async move { while read_asks(&mut recv, &tx, &fills).await.is_continue() {} };
     sessions.serve(sessions.pipeline(store, None, link), None, read).await
 }
 
@@ -585,8 +587,13 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
     }
 }
 
-async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &mpsc::Sender<Command>) -> ControlFlow<()> {
-    forward(read_fod_msg(control_recv).await, tx).await
+/// An ask is marked as it arrives, so one the fill's stream answers is known as such however late it is served.
+async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &mpsc::Sender<Command>, fills: &FillStreams) -> ControlFlow<()> {
+    let msg = read_fod_msg(control_recv).await;
+    if let Ok(Some(FodMsg::RequestFrame { frame })) = &msg {
+        fills.ask_arrived(*frame);
+    }
+    forward(msg, tx).await
 }
 
 /// One FoD message as the loop's asks; `Break` once the reader should stop. `None` is the peer's

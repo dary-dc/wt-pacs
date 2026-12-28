@@ -21,8 +21,17 @@ pub(crate) trait FramePipeline: Send {
 
     /// `frame` and `next` come from the planner, which has already refused anything out of range.
     async fn serve(&mut self, frame: u32, next: &Next) -> Result<()> {
+        let ask = matches!(next, Next::Tiles(_));
+        if ask && self.fill_answers(frame) {
+            return Ok(());
+        }
         let body = self.read(frame, next).await?;
-        self.write(frame, body, matches!(next, Next::Tiles(_))).await
+        self.write(frame, body, ask).await
+    }
+
+    /// True when the fill's stream answers the asked frame, so nothing is written. `Link::fill_answers`.
+    fn fill_answers(&mut self, _frame: u32) -> bool {
+        false
     }
 
     /// The frame's bytes, by the reader `next` names, with `next`'s reads started underneath.
@@ -148,6 +157,10 @@ impl FramePipeline for ProductPipeline {
         self.link.send_frame(frame, body, ask).await
     }
 
+    fn fill_answers(&mut self, frame: u32) -> bool {
+        self.link.fill_answers(frame)
+    }
+
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
         self.link.refuse(frame, reason).await
     }
@@ -268,6 +281,10 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
             Err(_) => self.tap.emit_failed(),
         }
         written
+    }
+
+    fn fill_answers(&mut self, frame: u32) -> bool {
+        self.inner.fill_answers(frame)
     }
 
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
