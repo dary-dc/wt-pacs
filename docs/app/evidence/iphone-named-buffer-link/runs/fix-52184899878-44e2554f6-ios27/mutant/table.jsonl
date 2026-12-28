@@ -1,0 +1,1 @@
+{"visit": "check-auto", "round": 1, "link": "buffer", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 67812891, "scheme": 0, "fullWaits": 170, "maxOwed": 8, "overwrites": 0, "slotWrites": 1069, "busyMs": 3335, "spanMs": 31622, "busyMsPerMiB": 51.57, "passMsPerMiB": 24.524}
