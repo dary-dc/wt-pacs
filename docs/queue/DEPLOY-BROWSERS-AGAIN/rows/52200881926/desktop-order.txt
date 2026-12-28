@@ -1,0 +1,12 @@
+before:firefox 1
+before:safari 1
+before:safari 0
+candidate:chrome 0
+before:firefox 0
+before:chrome 1
+candidate:firefox 1
+candidate:safari 0
+candidate:chrome 1
+before:chrome 0
+candidate:safari 1
+candidate:firefox 0
