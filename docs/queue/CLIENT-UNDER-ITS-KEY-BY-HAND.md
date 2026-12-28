@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-28 01:16 UTC
-heartbeat: 2026-12-28 01:52 UTC
+heartbeat: 2026-12-28 02:09 UTC
 by: KNiALRyD
 outputs: claude/client-under-its-key cc2adae14a, PR 1075; proof claude/client-under-its-key-by-hand bf72479b04
 
@@ -23,3 +23,13 @@ Then: deploy/README.md and BY-HAND.md wording, gate, PR 1075 body, line doc.
 2026-12-28 01:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The fault, the fix and a mutant were run on the by-hand proof's update and way-back cells, from 8d8f81d40 and from f893d7743 (x86-64, Ubuntu's nginx 1.24.0). The workflow `by-hand-keyed.yml` on `claude/client-under-its-key-by-hand` is not for merging. NEW's web image was built on the runner, and its server image is 8f4e57e66's.
+Before the fix (run 52201586064): the viewer showed nothing within 300 s after the update and after the second update, in both cells. It worked after the way back to the unkeyed commit (*measured*).
+Fix (claude/client-under-its-key cc2adae14a, PR 1075 updated): `render` points the keyed alias at /srv/wt-pacs-kept. `page` fills that folder with the image's own keep-client.sh when the page has a client.key. The way back marks the build it returns to as newest. Check fetches viewer.js under the key, and undo removes the folder.
+After the fix (run 52201725811): in both cells every check and every viewer passed (3/3 exact after the update, the way back and the second update, over WT and WS), and the host was left as found.
+Mutant, with render's alias left as it was (run 52204391318): both cells failed at the update's check, keyed viewer.js 404.
+Limits: both old commits have no key, so a keyed-to-keyed update on a by-hand host and the way back's touch were not run. One runner type and one nginx; the images were built rather than pulled.
+Gate: this container stops at the prerequisites (no wasm-pack, not installed by rule). CI's gate on PR 1075 at cc2adae14a passed in full.
+Evidence: docs/design/deploy-from-zero/server-alone.md §The client under its build key. Raw rows are in docs/queue/CLIENT-UNDER-ITS-KEY-BY-HAND/run-*/.
+For the owner: a server set up by hand used to show a blank viewer after updating to the keyed page, because the code it names was never copied where the site looks for it. The update now copies it into one folder on the host, so both the updated page and the way back work. CLIENT-UNDER-ITS-KEY-BY-HAND-REVIEW is next.
