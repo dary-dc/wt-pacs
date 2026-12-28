@@ -20,7 +20,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 1076 (holds 966) with 1082 and 1079, 1077 with 1078, 1080 with 1084, 1085, 1092 and 1093, 1083 with 1086, merged `--no-ff` at their
 reviewed tips; left out: 1090 (a server fix, for the release), 1071 (not for merging). The relay's 1084 and 1085 carried into its library;
 a carrier test of a reset ring's `full`; the README, `page-kept-whole.md` §1 and four pages corrected in place (the named
-buffer's six rounds, the S23 cost's debug build). Kit `route-a-phone-kit-2` at this branch: workflow `route-a-phone-kit-2-joined`.
+buffer's six rounds, the S23 cost's debug build). Kit `route-a-phone-kit-2` at this branch: run 52317762382 at `6406546b0`, 12 of 12 and 4 of 4 exact.
 Owed: the iOS lab shell's relay key (queued); the kit's sitting on the S23.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
