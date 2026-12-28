@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-27 (gathers 11 to 15, #915 to #1019); 2026-12-22 to 12-25 (#624 to #869); the rest
+Last verified 12-28; 12-27 (gathers 11–15, #915–#1019); 2026-12-22 to 12-25 (#624–#869); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by
@@ -103,6 +103,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
 | gather 14 | #998 (no RTT sample from a held ACK, [held-ack-rtt](../transport/evidence/held-ack-rtt.md)); the server hunt's fixes #1026, #1029, #1030 | draft |
+| — | a fill's frame asked is not sent twice ([run](../transport/evidence/fill-frame-asked-in-the-page.md)), `claude/fill-frames-twice-release` | PR refused 12-28 |
 
 ## Owed runs
 
@@ -127,7 +128,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
-* Whether to post `apple-network-change.md` §6's question to WebKit or Apple; who wrote forum thread 795547's "No." (§6; a browser only).
 * The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: built and checked on loopback in headless
   Chromium only ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
 
@@ -137,6 +137,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [design/wire](../design/wire.md), [`../WIRE.md`](../WIRE.md), [adr/stream-shape](../adr/stream-shape.md),
 [adr/transport-idle-sessions](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [design/lab-host](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
-`claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10: its card
+`claude/demo-network:scripts/demo-network.py`; the lab host's rows:
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`. The cellular sitting, 2026-12-10: its card
 `claude/work-ledger:docs/phone-rows/run-card-2026-12.md`, its rows `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
