@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 03:48 UTC
-heartbeat: 2026-12-28 04:05 UTC
+heartbeat: 2026-12-28 04:06 UTC
 by: UWT5PSzH
 outputs: claude/fill-frames-sent-twice, PR 1090
 
 ## Resume
 
+2026-12-28 04:06 UTC: Protocol pushed 02d801a651, job base 7116106679 at 758352d816; run 52221653610 in progress (52221507454 at db93d4a3d7, d88c05ddec base, started before the protocol: cancelled, not counted). Next: (5) page corrections, (6) m4 grep, gate, then the run's rows
 2026-12-28 04:05 UTC: (2)(3) pushed db93d4a3d7: FillStreams, the reader marks an ask on arrival; 3 tests (one fails on 7116106679, D fails the stop test), mutants M1-M3 caught. Next: the rerun's protocol, then the CI job fix vs 7116106679
 2026-12-28 03:57 UTC: (1) pushed 51f73030d9: the loop decides between writes, each write waits on quinn's 10 MB send window. Next (2): the fill's stream answers an ask that arrived while it was underway (reader marks at arrival, link.rs FillStreams), tests (3), gate
 2026-12-28 03:52 UTC: Reading (1): the six frames' delays are the loop's in-progress write (0.15-1.2 s, a fill frame's write_all waiting on quinn's send window) plus earlier asks' writes; next: the reader-time rank-up on claude/fill-frames-sent-twice
