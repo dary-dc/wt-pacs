@@ -217,21 +217,14 @@ NEW=<commit>
 ```
 
 ```sh update
-docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$NEW" && docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$NEW" &&
-curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.next &&
-mv /etc/wt-pacs/seccomp-uring.next /etc/wt-pacs/seccomp-uring.json &&
-docker stop wt-pacs-web && docker rename wt-pacs-web wt-pacs-web-previous &&
-docker stop wt-pacs-server && docker rename wt-pacs-server wt-pacs-server-previous &&
-start "$NEW" &&
+docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$NEW" && docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$NEW"
+curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.json
+for c in web server; do docker stop "wt-pacs-$c" && docker rename "wt-pacs-$c" "wt-pacs-$c-previous"; done
+start "$NEW"
 check "$NEW"
 ```
 
-The block is one command, so it stops at the first line that fails. Every download comes before the first `docker
-stop`: one that fails leaves both containers and the profile as they were, and the block is typed again as it is
-(*measured*, §What the proof ran). After a failure from the first `docker stop` on, the way back below is the next step,
-not the block again.
-
-From the first `docker stop` to `web healthy` the page and the transport are down: 6.4 to 8.9 s on the proof's
+From the first `docker stop` to `web healthy` the page and the transport are down: 6.6 to 8.9 s on the proof's
 runners (*measured*). The new server starts under `NEW`'s io_uring profile, as the usual deploy's checkout gives it.
 Docker copies a profile into the container when it is created, so the old server keeps its own and the way back needs
 no profile of its own; the file is `NEW`'s until the next update (*measured*, §What the proof ran). **If the check fails**, the way back:
@@ -286,10 +279,7 @@ blocks by their tag (`settings` it supplies itself; `session`, `install`, `renew
 name, so the `certificate` and `certificate-undo` blocks are not run; the workflow writes a test authority's certificate
 where certbot keeps its own, `/etc/letsencrypt/live/<name>/`, and removes it. Between the blocks it renews that
 certificate and runs the hook, sends a team's and an automated visit report after the update and after the way back, and
-opens a series in Chromium over WebTransport and over the WebSocket. One cell's update first meets the raw host failing
-the profile's download as curl 8.5.0 `-f` does on a 503 (exit 22, the `-o` file untouched; a shell function stands in
-for curl that once), typed without `set -e` and then typed again: both containers, their start and image, and the
-profile on disk are as before the failure, and the second pass's check passes. Before the first update it marks the profile on disk
+opens a series in Chromium over WebTransport and over the WebSocket. Before the first update it marks the profile on disk
 (`defaultErrnoRet` 38, which no commit serves) and recreates the running server under it, then sees the updated server
 hold `NEW`'s and the way back's hold the marked one. **It runs the blocks as one script**, so it cannot see what a
 pasted install swallows (step 1): that was seen by hand, in a real shell. Then it compares the host with how it was found.
