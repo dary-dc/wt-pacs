@@ -80,6 +80,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 
 ## In flight
 
+* **Browsers at `8f4e57e66`, bbr-bound** (12-28): no new fault (`claude/deploy-browsers-again`).
 * **Gather 11** (12-26): `claude/release-gather-11`, draft PR into the release: 905 (build and deploy simplified), 911, 915,
   903, 844, 913, 914, 902, 918, 919, 946, each at its reviewed commit; out: 916, 917, 924 (fix reviews not passed). Its blind review next.
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
