@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 14:32 UTC
-heartbeat: 2026-12-28 14:46 UTC
+heartbeat: 2026-12-28 14:47 UTC
 by: PkecFuAg
-outputs: claude/app-routes-joined-2 9997bf093
+outputs: claude/app-routes-joined-2 9997bf093, PR 1094
 
 ## Resume
 
+2026-12-28 14:47 UTC: 14:47 draft PR 1094 into claude/app-docs-gather at 9997bf093. Waiting on kit run 52317762382 at 6406546b0. Next: read its rows (12/12, 4/4 exact and proved), commit rows under docs/app/evidence/links-on-a-phone/, APK sums in the Result, done.
 2026-12-28 14:46 UTC: 14:46 docs corrected, line doc rewritten (9997bf093); fix row IPHONE-SHELL-RELAY-KEY appended. Waiting on kit run 52317762382 at 6406546b0 (gh api repos/dary-dc/wt-pacs/actions/runs/52317762382). Next: read its rows (12/12, 4/4), commit them, PR into claude/app-docs-gather, done.
 2026-12-28 14:42 UTC: 16:55 kit workflow route-a-phone-kit-2-joined run 52317762382 at 6406546b0 (in progress); gate --quick running. Next: read the run (12/12, 4/4), pages, line doc, fix row for iOS relay key, draft PR into claude/app-docs-gather.
 2026-12-28 14:41 UTC: 16:45 all 19 tips merged on claude/app-routes-joined-2 c9849a9d3 (pushed). Next: checks (gate --quick), pages per brief, line doc rewrite, kit workflow at the tip + dry run, iOS relay-key fix row.
