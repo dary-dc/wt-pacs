@@ -37,15 +37,21 @@ pub fn start() {
     let metrics = tokio::runtime::Handle::current().metrics();
     std::thread::spawn(move || {
         let _ = reference_wakes.send(format!("{} {} qos\n", unix_ms(), interactive()));
-        let mut busy: Vec<Duration> = (0..metrics.num_workers()).map(|w| metrics.worker_total_busy_duration(w)).collect();
-        for n in 1.. {
+        let mut busy: Vec<Duration> = (0..metrics.num_workers())
+            .map(|w| metrics.worker_total_busy_duration(w))
+            .collect();
+        for n in 1u32.. {
             let due = Instant::now() + PERIOD;
             std::thread::sleep(PERIOD);
             let mut out = line("reference", due);
-            if n % BUSY_EVERY == 0 {
+            if n.is_multiple_of(BUSY_EVERY) {
                 for (worker, last) in busy.iter_mut().enumerate() {
                     let now = metrics.worker_total_busy_duration(worker);
-                    out += &format!("{} {:.1} busy{worker}\n", unix_ms(), ms(now.saturating_sub(*last)));
+                    out += &format!(
+                        "{} {:.1} busy{worker}\n",
+                        unix_ms(),
+                        ms(now.saturating_sub(*last))
+                    );
                     *last = now;
                 }
             }
@@ -85,7 +91,9 @@ fn line(ticker: &str, due: Instant) -> String {
 }
 
 fn unix_ms() -> u128 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis())
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis())
 }
 
 fn ms(d: Duration) -> f64 {
