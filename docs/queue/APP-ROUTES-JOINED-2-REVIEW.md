@@ -4,6 +4,17 @@ heartbeat: 2026-12-28 15:37 UTC
 by: n3siv9FT
 outputs: (none yet)
 
+## Plan
+
+Review only; no code written, not merged. Each check against `claude/app-routes-joined-2` at the reviewed tip:
+1. Tips: every PR's head at its review's commit (review status files), each the second parent of a `--no-ff` merge; none moved since.
+2. Absent: no commit of PR 1090 or 1071 is an ancestor of the tip.
+3. The crossing: rerun the carrier's tests; mutate `ringReset` to keep the dead life's places and the held count; the new test must fail.
+4. Pages: each corrected sentence (README A row, §Results, decision, routes-compared, the 1.29 and 1.05 figures) traced to its source page/run.
+5. Kit: run 52317762382's head commit is 6406546b0; `git diff --stat 6406546b0 <tip>` touches only documents; sums read from the run.
+6. Merge resolutions read where 1076/1078/1082 and the relay port meet; simpler form looked for.
+Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
+
 ## Resume
 
 2026-12-28 15:37 UTC: claimed. Next: the brief.
