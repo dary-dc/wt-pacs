@@ -345,6 +345,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-RUNNER-STALL-PROBE (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 12-28) | 12-28 02:30 | — | whether the server is late by exactly the runner's stalls, from a 50 ms lateness probe beside it; the check's rows name a stalled runner | 12-29 20:00 |
 | SCHEME-CHECK-RUNNER-STALL-PROBE-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 12-28) | 12-28 02:30 | SCHEME-CHECK-RUNNER-STALL-PROBE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:50 | — | the slow sessions' S/W counts by the protocol's own 1 s threshold, P(4 of 4) as two stalls, the 1 260 asks sentence; corrected in place | 12-29 20:00 |
+| SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:50 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28: 1 to 12 frames a visit sent twice, 1.07–1.25× the series) | 12-28 01:50 | — | which side writes a frame twice when the page asks frames its own fill has in flight; its fix row and review, or why none | 12-29 20:00 |
 | FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | FILL-FRAMES-SENT-TWICE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 12-28) | 12-28 02:00 | — | B1, m1, m2 of the review on `claude/iphone-scheme-check-stall` (PR 1084): visit 9's stall read per the protocol, the page corrected in place | 12-29 23:45 |
@@ -14333,6 +14335,23 @@ neither SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES (bEQFwp1B) nor its review.
 
 Blind, §Reviews: the probe's lateness recomputed from its log against `path.jsonl`'s gaps; the addendum pushed before
 the run; nothing in `server/` changed unless (b) found it.
+### SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 2026-12-28)
+
+*Plan.* `docs/queue/SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW/findings.md` B1, M1, M2 on `claude/iphone-scheme-check-stall`
+(PR 1084, at `0ff7ceecea` or later), `docs/app/evidence/scheme-check-stops-short.md`, corrected in place (struck and
+dated, as `docs/adr/disk-access.md` §2): (B1) path 8 of 52200230052 (asks 7, 8, 9, 15, 17 unwritten 3.27 s to the
+close) and path 6 of 52206518625 (frame 1 written 2.66 s after its ask) are W by the protocol's 1 s threshold, as path 4
+is: the 15 read S in 9, W in 4, cwnd/RTT under 1 MB/s in 2; the results, the verdict's "13 of 15" and the status file's
+Result follow; (M1) 52206518625's paths 4 to 6 share one 25 s `ps` gap: two stalls, P about 0.14, or no P; (M2) the
+"1 260 asks" sentence names its 5 s window, the 3 unmatched, the 5.17 and 5.71 s waits and that the match is by frame
+across sessions. No new run; no code. Minors m1 to m4 of the findings go to the gathering row. Checked by: each count
+recomputed from the committed rows with `slow_sessions_logs.py`, quoted in the commit.
+
+### SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 2026-12-28)
+
+Blind, §Reviews: B1, M1, M2 closed against the rows, nothing else changed, the verdict's direction kept or its change
+argued.
+
 ### FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 2026-12-28)
 
 *Plan.* Seen in run 52200230052 (`docs/app/evidence/scheme-check-stops-short.md` §Why the bytes slow: results, rows in
