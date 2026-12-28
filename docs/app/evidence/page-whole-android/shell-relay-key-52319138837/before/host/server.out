@@ -1,0 +1,13 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=f42dadf1a087ab324f3190a33ef18440f9d745553b0f4e4b2038c0cef49515e3
+series=demo/dbts_a1.sbnd
+frames=56
+2026-12-28T14:59:16.736275Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=compile-time
+2026-12-28T14:59:16.736417Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-28T15:07:16.998585Z  INFO series_server: shutdown signal received
