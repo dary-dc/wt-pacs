@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 02:17 UTC
-heartbeat: 2026-12-28 02:22 UTC
+heartbeat: 2026-12-28 02:27 UTC
 by: jD1FEyHP
 outputs: claude/by-hand-other-site-miss-cause
 
 ## Resume
 
+2026-12-28 02:27 UTC: 02:44 UTC: 059fd0974e pushed (other-site-reload.yml stand-in on the runner); runs 52208956991, 52209545857 (by-hand x6 each), 52209545945 (stand-in) in progress. Local stand-ins: 0 misses of 8163 (plain reload) and of ~5600 (swap) probes. Next: read runs, raw rows to the ledger, evidence, restore trigger, remove stand-in workflow
 2026-12-28 02:22 UTC: 02:36 UTC: a736e2b851 pushed (by-hand.yml: listen-http2-bbr x6, watch timed + curl exit; trigger on this branch); run 52208956991 in progress; local stand-in (nginx 1.24.0, reload every 0.25 s vs none, seeded interleave) running in scratch. Next: read run, commit raw rows to docs/queue/BY-HAND-OTHER-SITE-MISS-CAUSE/, evidence in server-alone.md, restore trigger+matrix
 2026-12-28 02:19 UTC: 02:30 UTC: branch claude/by-hand-other-site-miss-cause at release-v0 8f4e57e668. Read: the 000 fell ~68.15 s (derived from 0.24 s/probe), the back phase's nginx -s reload at 1798422568.077; not a 2 s timeout (back's 27 probes in 6.45 s). Next: local stand-in (nginx 1.24.0, reload loop + curl loop), then 5+ CI runs of listen-http2-bbr with timestamped probes and exit codes
 2026-12-28 02:17 UTC: claimed. Next: the brief.
