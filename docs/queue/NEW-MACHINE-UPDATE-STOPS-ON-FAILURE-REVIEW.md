@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 02:56 UTC
-heartbeat: 2026-12-28 02:56 UTC
+heartbeat: 2026-12-28 02:59 UTC
 by: HPvwaGJA
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Reviewed: PR 1088, `claude/new-machine-update-stops-on-failure` fd5e9f917, again
 
 ## Resume
 
+2026-12-28 02:59 UTC: Pushed review branches off fd5e9f917, the download-fails cell alone: claude/new-machine-update-stops-on-failure-review-{old,new,mutant,order} (old block; new; curl's && dropped, predicted to survive by mv's missing .next; stops before downloads), runs 52213356654, 52213359655, 52213364244, 52213366806. Stand-in checked locally: curl 8.5.0 -f -o on a 503 exits 22, file untouched/not created. Next: read the runs, copy rows to docs/queue/NEW-MACHINE-UPDATE-STOPS-ON-FAILURE-REVIEW/, recompute the author's figures.
 2026-12-28 02:56 UTC: claimed. Next: the brief.
 
 ## Result
