@@ -46,8 +46,10 @@ iOS 27.2 on `xcode-27` (macOS 27, 3 cores, 7 GB: `host/sysctl.txt`), an iPhone 1
 [`runs/52192452484-f63dc6a3f-ios27/`](scheme-check-stops-short/runs/52192452484-f63dc6a3f-ios27/). Three visits ran: the
 first answered 56 of 56 in 51 s, the second **21 of 56**, the third **18 of 56**, none inexact; two short, so the job
 stopped as registered. The page's `at=` stamp is taken out again after the run (`client/` as at `3081a97d01`); the
-shell's stamps stay, printing `?` for it. `host/server.log` is empty: `series-server`'s own `series_server=info` directive overrides
-`RUST_LOG`, so `ask written` was not logged (a miss of the protocol; the path samples stand in for it).
+shell's stamps stay, printing `?` for it. `host/server.log` is empty, and `ask written` was not kept, for two reasons (both shown on a cloud
+container, 2026-12-28, the server and relay of this branch asked two frames): `series-server`'s own `series_server=info`
+directive overrides `RUST_LOG=series_server=debug`, and the server logs to its stdout, `host/server.out`, which the job
+did not keep (a miss of the protocol; the path samples stand in for it).
 
 * **The asks were on time** (outcome A not seen). All 182 `up` tasks started in the carrier within 4 ms of the page
   making them, and all 17 dials within 8 ms. The app's main thread was late once a visit, at launch (0.4 to 1.4 s), never
@@ -98,8 +100,8 @@ the connection (`client/native/src/transport.rs` `Windows`), five frames.
 
 | outcome | read from | leads to |
 | --- | --- | --- |
-| W. writes late: in slow sessions an ask's `ask written` more than 1 s after the relay passed the ask on, in the control's sessions within 0.1 s | `host/server.log`, `host/relay.log` | the server: its fix row and review, or why none is due |
-| S. writes on time, bytes leave slowly: `ask written` within 0.5 s, the path's `sent_bytes` under 0.3 MB/s while cwnd/RTT is over 1 MB/s | `host/path.jsonl`, `host/server.log` | the server's sending after its write (its QUIC task), read with the server's sample gaps; fix row or why none |
+| W. writes late: in slow sessions an ask's `ask written` more than 1 s after the relay passed the ask on, in the control's sessions within 0.1 s | `host/server.out`, `host/relay.log` | the server: its fix row and review, or why none is due |
+| S. writes on time, bytes leave slowly: `ask written` within 0.5 s, the path's `sent_bytes` under 0.3 MB/s while cwnd/RTT is over 1 MB/s | `host/path.jsonl`, `host/server.out` | the server's sending after its write (its QUIC task), read with the server's sample gaps; fix row or why none |
 | R. writes on time and `sent_bytes` rises at over 1 MB/s, while the relay's head of the frame comes over 1 s after `ask written` or its whole frame later than 1.2 MB at that rate | `host/relay.log` (`head of frame`), `host/path.jsonl` | the relay's reading or the loopback: the relay's per-read times next |
 | E. no visit stops short in 24 | — | unsettled at a rate under 2 in 24; said so |
 
@@ -110,7 +112,8 @@ is seen.
 
 **Protocol.** The job of §Protocol, unchanged but for two stamps: the job's log directive
 `RUST_LOG=series_server::transport::link=debug` (the more specific target wins over the server's own
-`series_server=info`, so `ask written` is logged with its time; the product is not changed), and the relay's
+`series_server=info`, so `ask written` is logged with its time; the product is not changed; the server logs to its
+stdout, which `serve.sh` writes to `host/server.out`, so the job now keeps that file), and the relay's
 `head of frame <n>` when it has read a frame's head (`lab/loopback-relay`, a lab tool). Visits until two stop short or
 24 run. Read per slow session: the relay's ask, the server's `ask written`, the path's `sent_bytes` over time, the
 relay's head and whole frame; the same for the control's sessions; the runner's summed CPU over the same seconds.
