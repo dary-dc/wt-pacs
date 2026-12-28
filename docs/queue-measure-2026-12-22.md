@@ -337,6 +337,10 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | IPHONE-STOPS-SHORT-POINTER-REVIEW (appended by RELAY-BYTES-AS-THEY-LAND, 12-28) | 12-28 02:30 | IPHONE-STOPS-SHORT-POINTER done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW, 12-28) | 12-28 00:55 | — | B1, B2, m1 to m3 of the review on `claude/iphone-scheme-check-stall`; what slows the server's bytes, read from its write times | 12-29 20:00 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW, 12-28) | 12-28 00:55 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | — | why the server's bytes slow in some scheme check sessions, read from its write times; counted by slow sessions, not stops; its fix row or why none | 12-29 20:00 |
+| SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28: 1 to 12 frames a visit sent twice, 1.07–1.25× the series) | 12-28 01:50 | — | which side writes a frame twice when the page asks frames its own fill has in flight; its fix row and review, or why none | 12-29 20:00 |
+| FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | FILL-FRAMES-SENT-TWICE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
 | CONTROLLERS-SAME-START-REVIEW | 12-27 19:40 | CONTROLLERS-SAME-START done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
 | CONTROLLERS-SAME-START-FIX (appended by CONTROLLERS-SAME-START-REVIEW, 12-27: B1) | 12-27 23:20 | — | on `claude/controllers-same-start`: B1 and m1–m5 of `docs/queue/CONTROLLERS-SAME-START-REVIEW/findings.md`; CI green; the verdict kept; no rerun | 12-29 23:00 |
@@ -14270,6 +14274,44 @@ measured, the control's CPU named beside it. Behaviour only; no iPhone's time. A
 Blind, §Reviews: B1's ratios recomputed from the rows; the new run's protocol pushed before it; the slow bytes' cause read
 against the server's write times and the control; nothing else changed.
 
+
+### SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 2026-12-28)
+
+*Plan.* `docs/app/evidence/scheme-check-stops-short.md` §Why the bytes slow on `claude/iphone-scheme-check-stall` (PR 1084):
+the protocol's W/S/R/E table stands; its run 52200230052 at `524dc72cf` brought 24 whole visits and no slow session, while
+the uncounted run 52195231955 had slow sessions (0.01 to 0.15 MB/s) in 3 of 24 visits, two of them whole, at the same load
+(the `ps` sums 124 to 302 %). Decided: count **slow sessions**, not stops: a session that asks frames and carries under
+0.3 MB/s for over 3 s. Simplest first: (a) the same job at `524dc72cf` or later (server's `ask written` kept in
+`host/server.out`, the relay's `head of frame`), `VISITS=48`, the stop rule changed only to two slow sessions; read each
+slow session's ask, `ask written`, `sent_bytes` over time, head and whole frame against the same visit's fast sessions; (b)
+only if (a) leaves S and R apart unread, the relay's per-read times. Outcomes and what each leads to as the page's table.
+Prediction to refute first (*theory*, the page's P3): the server process scheduled late (its 250 ms samples 0.6 to 1 s
+apart). A protocol addendum pushed before the run; behaviour only, no iPhone's time. On RELAY-BYTES-AS-THEY-LAND's
+branch if it has landed in this one by then (its stall rule no longer turns slow bytes into stops), else this branch.
+
+### SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 2026-12-28)
+
+Blind, §Reviews: the slow sessions recounted from `path.jsonl`; each verdict read against `host/server.out` and the relay's
+heads; the addendum pushed before the run.
+
+### FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 2026-12-28)
+
+*Plan.* Seen in run 52200230052 (`docs/app/evidence/scheme-check-stops-short.md` §Why the bytes slow: results, rows in
+`runs/52200230052-524dc72cf-ios27/`): on the scheme's check visit (`check=1&trace=sawtooth`) the page opens
+`stream_frames 0..55`, then asks frames the fill already has in flight (frame 2's head at the relay 1798421125.499, the ask
+at .683), and the server writes them again (`docs/WIRE.md` §An ask during a fill): 1 to 12 frames a visit, the server
+sending 1.07× to 1.25× the series (*derived*). Decided: which side owns it, read from `relay.log` and the source first: (1)
+the page's downloader asks a frame it already owes from its fill (`client/transport/downloader.js`; neighbour: PR 774's
+`owes`, OPENING-RUN-SENT-TWICE-FIX, check whether this branch's base has it), (2) the server serves an asked frame it has
+written and not yet seen stopped (`server/src/transport/planner.rs`), (3) the check's trace alone, no reader's gesture
+(then say so and why nothing for the product). Then the simplest fix on the side found, a test that fails without it
+(mutated), and the count rerun on the same job, fix against without interleaved by seed, 12 each; or why none. Behaviour
+only; bytes quoted as sent for each byte needed.
+
+### FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 2026-12-28)
+
+Blind, §Reviews: the twice-sent frames recounted from `relay.log`; the side named read against the source; the test fails
+on the parent; the counts recomputed.
 ### CLIENT-UNDER-ITS-KEY-BY-HAND (the coordinating session, 2026-12-28)
 
 *Why.* **Read**, not run, at PR 1075's `e585a3bea5`: the image's pages name `/client/<key>/`, which nginx serves from `kept/<key>/`; only the web container's start fills `kept/` (`keep-client.sh` from `entrypoint.sh`). `deploy/BY-HAND.md` copies the page out of the image with `docker cp` and never starts that container, so its `kept/` is empty and every script would answer 404. PR 1075 is not to be merged for a by-hand host until this is closed.
