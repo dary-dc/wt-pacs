@@ -332,3 +332,35 @@ whose runtime is late. What decides it is a ticker inside the server process, on
 sampler: on time while the sampler is late, the server's runtime (a fix on it); late with it, the runner; that run
 is owed. The rows keep `probe_stall_s`, so a visit on a stalled
 runner is named: here all five were.
+
+## The server's own tickers (protocol, 2026-12-28, pushed before the run)
+
+**Decision.** Whether the server's late samples in a slow window come from the runner holding the whole process (no
+server fix; §Slow sessions' verdict stands and loses its provisional mark), from the server's tokio runtime (a fix
+row on it, the simplest form first: `append_row`'s blocking open, write and close off the worker), or from the
+sampler's own write (a fix row on that write).
+
+**Protocol.** The job of §The runner's stalls, unchanged (the probe beside the server kept, six slow sessions or
+`VISITS=24`) but for one thing: the server, built with `telemetry` as the job always builds it, runs two tickers of
+[`ticks.rs`](../../../server/telemetry/src/ticks.rs), started when `WTPACS_TICKS_PATH` names a file (the job's
+`host/ticks.log`): one on a `std::thread` of its own, one a task on the server's runtime, each sleeping 50 ms and
+logging its wake's unix ms, its ms past due and its name. The task hands its line to the thread, which writes both,
+so no ticker writes on a runtime worker. Nothing in the server is built without `telemetry`.
+
+**Reading, fixed before the run** ([`tick_windows.py`](../../../lab/viewer-shell/ios/tick_windows.py)). Per slow
+window, over the server's longest sample gap in it, each ticker's share of the gap spent past due (`stalled` of
+`probe_windows.py`: the sum over wakes of the overlap of [due, wake] with the gap). A window whose server is no more
+than 0.5 s late (gap less 250 ms) is **server on time** and decides nothing. Else: **runner** when the thread is past
+due at least 50 % of the gap; **runtime** when the thread is under 20 % and the task at least 50 %; **sampler** when
+both are under 20 %; else **unsettled**. The run's verdict is the class of at least two thirds of the late windows,
+and at least two of them; else unsettled, each class reported. Checked before the run on run 52212068537's rows with
+the probe's log standing in for both tickers (runner in 11 of 11), for the task only (runtime in 11), and for neither
+(sampler in 11).
+
+**Outcomes.** Runner: no server fix, the verdict of §Slow sessions stands. Runtime: its fix row and review. Sampler:
+its fix row and review. Unsettled: what each window shows, and the next reading named.
+
+**Predictions (*theory*).** The probe was past due 88 to 98 % of 9 of 11 server gaps and 76 % of the whole run, and
+the server's samples outside the windows came a median 310 ms apart for a 250 ms period: the runner holds every
+process, the server included. Predicted: runner, the thread past due over 80 % of each late gap, and the thread no
+less late than the task. Refuted by a late window with the thread under 20 % past due.
