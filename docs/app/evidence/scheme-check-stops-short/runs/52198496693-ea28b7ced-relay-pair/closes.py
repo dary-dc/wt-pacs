@@ -16,11 +16,11 @@ for f in sorted(glob.glob(D+"/host/relay-*-*.log"),key=key):
     n,arm=re.search(r"relay-(\d+)-(\w+)\.log",os.path.basename(f)).groups()
     inflight={}
     for line in open(f):
-        m=re.match(r"^(\S+) session (\d+) (from the server: frame|to the page: frame|ended:)\s*(\d*)",line)
+        m=re.match(r"^(\S+) session (\d+) (head of frame|from the server: frame|to the page: frame|ended:)\s*(\d*)",line)
         if not m: continue
         t,s,w,fr=float(m[1]),m[2],m[3],m[4]
         d=inflight.setdefault(s,{})
-        if w.startswith("from"): d.setdefault(fr,t)
+        if w.startswith(("from", "head")): d.setdefault(fr,t)
         elif w.startswith("to"): d.pop(fr,None)
         elif d:
             h=min(d.values())

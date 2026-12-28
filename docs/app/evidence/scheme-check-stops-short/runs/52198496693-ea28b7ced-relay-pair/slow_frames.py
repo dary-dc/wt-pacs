@@ -5,10 +5,10 @@ for f in glob.glob(D+"/host/relay-*-*.log"):
     n,arm=re.search(r"relay-(\d+)-(\w+)\.log",os.path.basename(f)).groups()
     heads={}
     for line in open(f):
-        m=re.match(r"^(\S+) session (\d+) (from the server: frame|to the page: frame)\s*(\d+)",line)
+        m=re.match(r"^(\S+) session (\d+) (head of frame|from the server: frame|to the page: frame)\s*(\d+)",line)
         if not m: continue
         t,s,w,fr=float(m[1]),m[2],m[3],m[4]
-        if w.startswith("from"): heads.setdefault((s,fr),t)
+        if w.startswith(("from", "head")): heads.setdefault((s,fr),t)
         elif (s,fr) in heads: out[arm].append((t-heads.pop((s,fr)),int(n)))
 for arm,v in sorted(out.items()):
     long=sorted([x for x in v if x[0]>3],reverse=True)

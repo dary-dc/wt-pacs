@@ -242,7 +242,7 @@ where
             return;
         };
         let index = u32::from_be_bytes(head[4..].try_into().unwrap_or_default());
-        note(session, format_args!("from the server: frame {index}"));
+        note(session, format_args!("head of frame {index}"));
         let (tx, messages) = mpsc::unbounded_channel();
         let frame = Outgoing::Frame {
             index,
@@ -262,6 +262,7 @@ where
             left -= chunk.len();
             let _ = tx.send(Message::binary(chunk));
         }
+        note(session, format_args!("from the server: frame {index}"));
     }
 }
 

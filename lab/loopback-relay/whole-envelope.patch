@@ -1,8 +1,6 @@
-diff --git a/lab/loopback-relay/src/main.rs b/lab/loopback-relay/src/main.rs
-index d73b112fa1..e22a0297e3 100644
 --- a/lab/loopback-relay/src/main.rs
 +++ b/lab/loopback-relay/src/main.rs
-@@ -252,7 +252,7 @@ where
+@@ -252,7 +252,7 @@
          if to_page.send(frame).await.is_err() {
              return;
          }
@@ -11,7 +9,7 @@ index d73b112fa1..e22a0297e3 100644
          let mut left = envelope_len - INDEX_LEN;
          while left > 0 {
              let mut chunk = vec![0u8; left.min(MESSAGE_BYTES)];
-@@ -260,7 +260,10 @@ where
+@@ -260,7 +260,10 @@
                  return;
              }
              left -= chunk.len();
@@ -21,5 +19,5 @@ index d73b112fa1..e22a0297e3 100644
 +        for message in whole {
 +            let _ = tx.send(message);
          }
+         note(session, format_args!("from the server: frame {index}"));
      }
- }

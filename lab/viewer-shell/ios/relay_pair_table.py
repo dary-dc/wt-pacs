@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-LINE = re.compile(r"^\S+ session (\d+) (from the server: frame|to the page: frame|ended:)\s*(\d*)")
+LINE = re.compile(r"^\S+ session (\d+) (head of frame|from the server: frame|to the page: frame|ended:)\s*(\d*)")
 
 
 def in_flight_at_end(log):
@@ -20,7 +20,7 @@ def in_flight_at_end(log):
         session, what, frame = m.groups()
         sessions.add(session)
         frames = open_frames.setdefault(session, set())
-        if what.startswith("from"):
+        if what.startswith(("from", "head")):
             frames.add(frame)
         elif what.startswith("to"):
             frames.discard(frame)
