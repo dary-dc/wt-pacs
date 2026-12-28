@@ -70,8 +70,6 @@ page() {
   rmdir "/srv/wt-pacs-pages/$1/wt" && ln -s /srv/wt-pacs-wt "/srv/wt-pacs-pages/$1/wt" &&
   render "$1" > "/etc/wt-pacs/site-$1.conf" &&
   install -d /srv/wt-pacs-kept &&
-  { [ ! -f "/srv/wt-pacs-pages/$1/client.key" ] ||
-    docker run --rm --entrypoint keep-client.sh -v /srv/wt-pacs-kept:/srv/wt-pacs/kept "ghcr.io/dary-dc/wt-pacs-web:$1" /srv/wt-pacs; } &&
   docker rm wt-pacs-page >/dev/null && docker rmi "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null
 }
 
