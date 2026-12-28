@@ -56,6 +56,10 @@ carry no socket: it is the only link that **changes no line of the page**." Both
 * **The page needs no new line for either.** `client/transport/ts/app-session.ts` is in the page already
   (`claude/app-docs-gather` `90916d34f`), driven by the same contract clauses as the WebSocket client
   (`client/contract/fake-app.ts`): the transport file's `client: "app"` picks it (`client/viewer/head.js`).
+* **On the iPhone the scheme stays.** iOS 27's named buffer, each slot its own buffer, is exact but costs the
+  page's main thread more than the scheme: above it in 5 of 6 rounds, geometric mean 1.29 × (*measured*, simulator,
+  run 52184899878, [`iphone-named-buffer-link.md`](iphone-named-buffer-link.md); the old table's iOS row, corrected
+  12-27, had read 0.89 and 0.92 × from run 52171714477's two rounds).
 
 ### On a phone: the S23's links sitting, 2026-12-26 (*measured*)
 

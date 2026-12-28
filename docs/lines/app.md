@@ -82,7 +82,9 @@ Android app over `app-session.ts`, every arm exact and proved on an emulator, 16
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **Every door from the app's memory to our page on iOS** (12-26): [`../app/evidence/iphone-memory-doors.md`](../app/evidence/iphone-memory-doors.md),
   WebKit's source and two iOS 26 simulators, behaviour only, workflow `iphone-memory-doors`; `claude/iphone-memory-doors`
-  (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. iOS 27.2: the named buffer live, main thread only, page-aligned; ties the scheme (PR 1074, review owed); the link's figures added (PR 1080). Owed: the app's own data-channel peer.
+  (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. iOS 27.2: the named buffer live, main thread only, page-aligned (PR 1074). Owed: the app's own data-channel peer.
+* **The named buffer as the iPhone's link** (2026-12-27): [`../app/evidence/iphone-named-buffer-link.md`](../app/evidence/iphone-named-buffer-link.md),
+  iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),

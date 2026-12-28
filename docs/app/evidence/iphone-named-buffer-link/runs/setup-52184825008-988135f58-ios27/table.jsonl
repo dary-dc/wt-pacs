@@ -1,0 +1,18 @@
+{"visit": "check-scheme", "round": 1, "link": "scheme", "exact": false, "n": 56, "received": 22, "exactFrames": 22, "error": null, "ring": 0, "scheme": 40089651, "fullWaits": 0, "maxOwed": 0, "overwrites": 0, "slotWrites": 0, "busyMs": 1238, "spanMs": 68227, "busyMsPerMiB": 32.38}
+{"visit": "check-buffer", "round": 1, "link": "buffer", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 77914298, "scheme": 0, "fullWaits": 216, "maxOwed": 8, "overwrites": 0, "slotWrites": 1229, "busyMs": 3758, "spanMs": 18235, "busyMsPerMiB": 50.58, "passMsPerMiB": 23.848}
+{"visit": "check-buffer-slots", "round": 1, "link": "buffer-slots", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 76633480, "scheme": 0, "fullWaits": 24, "maxOwed": 8, "overwrites": 0, "slotWrites": 1209, "busyMs": 1198, "spanMs": 20949, "busyMsPerMiB": 16.39, "passMsPerMiB": 1.792}
+{"visit": "check-ws", "round": 1, "link": "ws", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 0, "scheme": 0, "fullWaits": 0, "maxOwed": 0, "overwrites": 0, "slotWrites": 0, "busyMs": 1330, "spanMs": 26709, "busyMsPerMiB": 18.2}
+{"visit": "check-buffer-slow", "round": 1, "link": "buffer", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 76633480, "scheme": 0, "fullWaits": 1158, "maxOwed": 4, "overwrites": 0, "slotWrites": 1209, "busyMs": 1898, "spanMs": 51193, "busyMsPerMiB": 25.97, "passMsPerMiB": 4.064}
+{"visit": "check-buffer-slow-mutant", "round": 1, "link": "buffer", "exact": false, "n": null, "received": 0, "exactFrames": null, "error": "no result in 300 s", "ring": 16807745, "scheme": 0, "fullWaits": 0, "maxOwed": 4, "overwrites": 201, "slotWrites": 266, "busyMs": 2999, "spanMs": 300022, "busyMsPerMiB": 187.1, "passMsPerMiB": 5.178}
+{"visit": "load-buffer", "phase": "idle", "rounds": [{"shown": 0, "longGapMs": 438, "frameP50": 17, "frameMax": 42}]}
+{"visit": "load-buffer", "phase": "slider", "rounds": [{"shown": 59, "longGapMs": 933, "frameP50": 17, "frameMax": 47}]}
+{"visit": "load-buffer", "phase": "wheel", "rounds": [{"shown": 60, "longGapMs": 880, "frameP50": 195, "frameMax": 323}]}
+{"visit": "load-buffer-slots", "phase": "idle", "rounds": [{"shown": 0, "longGapMs": 23, "frameP50": 17, "frameMax": 21}]}
+{"visit": "load-buffer-slots", "phase": "slider", "rounds": [{"shown": 57, "longGapMs": 843, "frameP50": 17, "frameMax": 59}]}
+{"visit": "load-buffer-slots", "phase": "wheel", "rounds": [{"shown": 58, "longGapMs": 1021, "frameP50": 17, "frameMax": 89}]}
+{"visit": "load-scheme", "phase": "idle", "rounds": [{"shown": 0, "longGapMs": 0, "frameP50": 17, "frameMax": 31}]}
+{"visit": "load-scheme", "phase": "slider", "rounds": [{"shown": 57, "longGapMs": 822, "frameP50": 17, "frameMax": 234}]}
+{"visit": "load-scheme", "phase": "wheel", "rounds": [{"shown": 58, "longGapMs": 1152, "frameP50": 17, "frameMax": 50}]}
+{"visit": "load-ws", "phase": "idle", "rounds": [{"shown": 0, "longGapMs": 0, "frameP50": 17, "frameMax": 33}]}
+{"visit": "load-ws", "phase": "slider", "rounds": [{"shown": 58, "longGapMs": 955, "frameP50": 17, "frameMax": 65}]}
+{"visit": "load-ws", "phase": "wheel", "rounds": [{"shown": 58, "longGapMs": 477, "frameP50": 19, "frameMax": 115}]}

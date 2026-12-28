@@ -1,0 +1,8 @@
+20:16:50 build
+20:17:02 iOS-26-5: create, boot, install
+20:17:06 boot: exit 0 after 2 s
+20:19:01 bootstatus: exit 0 after 115 s
+20:19:39 install: exit 0 after 36 s
+20:19:59 container: exit 0 after 20 s
+20:20:07 check-auto launch: exit 0 after 7 s
+20:20:36 round 1 check-auto: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":0},"createWritable":"function","crossOriginIsolated":false,"events":["1798402806326 no named buffer on this system","1798402806635 l
