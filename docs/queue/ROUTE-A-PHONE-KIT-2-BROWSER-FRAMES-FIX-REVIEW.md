@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 03:52 UTC
-heartbeat: 2026-12-28 03:52 UTC
+heartbeat: 2026-12-28 03:59 UTC
 by: hGo89pWs
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Review `fa8b98519..892f60640` on `claude/route-a-phone-kit-2` (PR 1083) against 
 
 ## Resume
 
+2026-12-28 03:59 UTC: 2026-12-28 04:10 UTC: reproduced rows, table, sources-agree from run 52210837512's traces; mutants redone (SQL revert survives the tests); lab gate running; next: findings.md, then done
 2026-12-28 03:52 UTC: claimed. Next: the brief.
 
 ## Result
