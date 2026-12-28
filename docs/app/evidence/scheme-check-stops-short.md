@@ -1,7 +1,7 @@
 # Why the scheme's check fill stops short on the iOS 27.2 simulator
 
 Behaviour only, on GitHub's `xcode-27` runner; no time here is an iPhone's. The stalled visits' logs are read in
-`docs/queue/IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE/page.md` on `claude/work-ledger`: in each, the server's frames reached
+the row's page on `claude/work-ledger` (docs/queue/IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE/page.md): in each, the server's frames reached
 the relay seconds apart, and on the scheme the page's asks of a new session also reached the relay up to 12.9 s late; the
 page closes a session after 3 s without a byte (`client/transport/downloader.js` `watch`), so each such wait costs a
 re-dial, and `lab/viewer/hooks.js` judges the check's fill after 60 s.
@@ -53,29 +53,65 @@ shell's stamps stay, printing `?` for it. `host/server.log` is empty: `series-se
   making them, and all 17 dials within 8 ms. The app's main thread was late once a visit, at launch (0.4 to 1.4 s), never
   during a session. The 12.9 s wait of 52171714477's session 16 stays a single observation.
 * **The path lost nothing** (outcome D refuted). In all 17 sessions the server's quinn counted 0 lost packets and 0
-  congestion events, and `netstat` 0 UDP datagrams dropped for full socket buffers; the congestion window stayed 0.06 to
-  2.7 MB.
-* **The runner saturated** (outcome C, P2 holds). Every `ps` sample in the two short visits summed 164 to 281 % of the
-  3 cores' 300 %: the page's WebContent 51 to 148 %, the simulator's `diagnosticd` (two, 40 to 110 % together), `apsd`
+  congestion events, and `netstat` 0 UDP datagrams dropped for full socket buffers; the congestion window in the slow
+  sessions read 0.006 to 2.67 MB (session 13's minimum, session 6's maximum).
+* **The runner was as loaded in the control** (P2's load holds, but it does not tell the visits apart). The `ps`
+  samples summed 175.4 to 281.2 % of the 3 cores' 300 % in the two short visits (21 samples) and **208.9 to 262.5 % in
+  the 56-of-56 control** (12 samples, 1798417311 to 1798417361); in the short visits: the page's WebContent 51 to 148 %, the simulator's `diagnosticd` (two, 40 to 110 % together), `apsd`
   20 to 40 %, widget extensions; the server and relay 5 to 15 % each. The sampler, asked for one line a second, wrote 36
   in 242 s, with gaps of up to 32 s; the server's 250 ms path samples came 0.3 to 2.5 s apart. On loopback the server's
-  smoothed RTT was **100 to 260 ms (median), up to 1.2 s** in the slow sessions against 5 ms in the first visit's fast
-  one: the peers answer late because they are not scheduled.
+  smoothed RTT was **100 to 260 ms (median), up to 1.2 s** in the slow sessions against 5 ms in the control's long one.
+  In the slow sessions (3, 5, 11, 13, 15) the server sent **0.12 to 0.17 MB/s against a cwnd/RTT of 1.9 to 3.5 MB/s**
+  (*derived*: the last `sent_bytes` over the session's span; the median cwnd over the median RTT): neither the window
+  nor a loss held the sender, so something held its writes or its peer's reads. That the peers are not scheduled is a
+  *derivation* the control, as loaded, does not support; the server's `ask written` that would decide it was not logged.
 * **Where the fill stops: the relay's whole frames under the page's 3 s rule.** In the slow sessions the server's bytes
   kept moving, about 0.15 to 0.2 MB/s (path 3: 0.11, 0.25, 0.39, 0.60, 0.71, 0.85 MB at 1.3 to 6.4 s), but the relay
   hands the page a frame only once the whole envelope is read (`lab/loopback-relay/src/main.rs` `read_envelope`), and
-  a frame is about 1.2 MB. So the page heard no byte for 3 s, closed the session with 0.6 to 1.1 MB of its frame
-  carried, and asked the frame again on a new session, from its first byte. Second visit: sessions 4 to 7 carried 3.6 MB
+  a frame is about 1.2 MB. So the page heard no byte for its wait, closed the session with 0.6 to 1.1 MB of its frame
+  carried, and asked the frame again on a new session, from its first byte. The wait is 3 s, doubled on each re-dial
+  that heard nothing and reset once a byte is heard (`watch`'s `quietMs`): the eight sessions that delivered no frame
+  closed 6.0 to 6.5 s after they opened, those that delivered one or two 3.0 to 4.5 s after their last. Second visit: sessions 4 to 7 carried 3.6 MB
   and delivered 2 frames in 33 s; third visit: eight sessions in a row delivered 0 or 1 frame each. Then the check's
-  60 s ran out. Sent for each byte the page kept (*derived*, the path samples' `sent_bytes` over the shell's
-  `schemeBytes`): 1.23× in the second visit (52.4 MB for 42.6), 1.11× in the third (52.8 for 47.5).
+  60 s ran out. Sent for each byte the page kept (*derived*, each path session's last `sent_bytes`, summed by the visit
+  whose launch precedes the session's start, over the shell's `schemeBytes`): **1.14×** in the second visit (48.53 MB
+  for 42.60), **1.19×** in the third (56.68 for 47.47), against **1.04×** in the control (70.27 for 67.81: QUIC's own
+  overhead, the baseline).
 
 **Verdict (scope: the iOS 27.2 simulator on one `xcode-27` runner, 3 visits, the loopback relay in front of the
-server; behaviour, no iPhone's time).** The scheme's check stops short when the runner saturates and the server's bytes
-slow to about 0.2 MB/s: the relay holds each frame until it is whole, so a frame slower than 3 s looks like a dead
+server; behaviour, no iPhone's time).** The scheme's check stops short when the server's bytes slow to about 0.12 to
+0.17 MB/s: the relay holds each frame until it is whole, so a frame slower than 3 s looks like a dead
 session to the page, which drops the bytes already carried and starts the frame over, until the 60 s give-up. The
-scheme's link to the page is not where it waits. The saturation is the runner's and has no product fix; the whole-frame
+scheme's link to the page is not where it waits. Why the bytes slow is not settled by this run (the control ran at the same
+load, 208.9 to 262.5 %, at full speed): §Why the bytes slow reads it from the server's write times. The whole-frame
 hold is the relay's, and the app's native part, which the relay stands in for, must not copy it: it is fixed by a row
 of its own (the relay hands the page each frame's bytes as they land, one frame at a time on the socket). Likely the
 same cause, not read: the ws arm's silences in 52171714477 and the iOS 18.6 fill in `docs/native/evidence/viewer-in-app-shell.md`
 that stopped at 51 of 56, both behind the same relay.
+
+## Why the bytes slow (protocol, 2026-12-28, the review's fix row's worker, pushed before the run)
+
+**Decision.** Whether the second cause, the server's bytes at 0.12 to 0.17 MB/s with cwnd/RTT at 1.9 to 3.5 MB/s, is in
+the server (it gets its fix row and review, or the reason none is due) or between its write and the relay's read (read
+next from the relay's per-read times). Flow control is ruled out by the source: the relay grants 6 MB a stream and 15 MB
+the connection (`client/native/src/transport.rs` `Windows`), five frames.
+
+| outcome | read from | leads to |
+| --- | --- | --- |
+| W. writes late: in slow sessions an ask's `ask written` more than 1 s after the relay passed the ask on, in the control's sessions within 0.1 s | `host/server.log`, `host/relay.log` | the server: its fix row and review, or why none is due |
+| S. writes on time, bytes leave slowly: `ask written` within 0.5 s, the path's `sent_bytes` under 0.3 MB/s while cwnd/RTT is over 1 MB/s | `host/path.jsonl`, `host/server.log` | the server's sending after its write (its QUIC task), read with the server's sample gaps; fix row or why none |
+| R. writes on time and `sent_bytes` rises at over 1 MB/s, while the relay's head of the frame comes over 1 s after `ask written` or its whole frame later than 1.2 MB at that rate | `host/relay.log` (`head of frame`), `host/path.jsonl` | the relay's reading or the loopback: the relay's per-read times next |
+| E. no visit stops short in 24 | — | unsettled at a rate under 2 in 24; said so |
+
+**Predictions (*theory*).** P3: outcome S, the server process scheduled late on a loaded runner: its 250 ms path
+samples came 0.3 to 2.5 s apart in the slow sessions (median 0.59 to 1.02 s) against 0.28 s in the control's long one
+(*derived*, run 52192452484). Refuted if the slow sessions' samples come within 0.4 s as the control's do, or if W or R
+is seen.
+
+**Protocol.** The job of §Protocol, unchanged but for two stamps: the job's log directive
+`RUST_LOG=series_server::transport::link=debug` (the more specific target wins over the server's own
+`series_server=info`, so `ask written` is logged with its time; the product is not changed), and the relay's
+`head of frame <n>` when it has read a frame's head (`lab/loopback-relay`, a lab tool). Visits until two stop short or
+24 run. Read per slow session: the relay's ask, the server's `ask written`, the path's `sent_bytes` over time, the
+relay's head and whole frame; the same for the control's sessions; the runner's summed CPU over the same seconds.
+
