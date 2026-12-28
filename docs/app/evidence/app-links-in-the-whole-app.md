@@ -156,7 +156,10 @@ GitHub's `ubuntu-24.04` runner, the API 36 x86_64 emulator (`google_apis`, build
   session, dials again and asks the owed frames anew, and the server sends the new session up to its connection's
   receive window (15 MiB, `client/native/src/transport.rs` `Windows`) before flow control stops it; each closed
   session's window, sent and never read, is lost with it (3 × 15 MiB ≈ 0.7 of the series). Here the silence is the
-  lab lever's; whether the product's page makes one on a live link is queued on the work ledger.
+  lab lever's. *Corrected 2026-12-27*: the product's page makes the same silence itself when its decode holds the
+  oldest place 3 s or more (twelve dials a visit with each decode 5 s late, none at 1 s), and the app now tells the page
+  when its writer waits on it, so the watch no longer counts that silence:
+  [`redial-while-the-page-holds-the-memory.md`](redial-while-the-page-holds-the-memory.md).
 * **Rubbish**: in all six visits the app's process was the same at start and end and the crash buffer held no line for
   it. *Corrected 2026-12-27*: this line and the table said every malformed message on the port was noted and dropped;
   none reached the app (no `port:` note in any of the six), as they were posted on a port the page had already handed
@@ -204,7 +207,8 @@ it). One death in 54 visits of the app is unexplained. **Behaviour only**: no ti
 
 * One emulator image on a runner; stock WebView 133 (no shared memory) and the Chromium snapshot's 162; no phone.
 * One series of 56 frames; a fill and three on-demand asks; three runs and the rerun, one visit of each kind a run.
-* The full memory is made by a lab lever (the ring 2 MiB, the first wake held), not by a reader slow by itself.
+* The full memory is made by a lab lever (the ring 2 MiB, the first wake held), not by a reader slow by itself; a
+  reader slow by itself makes it too (*corrected 2026-12-27*, `redial-while-the-page-holds-the-memory.md`).
 * The proof's bytes are the capture's UDP payloads of the server's port on the runner, QUIC's overhead included.
 * The 16 KB check reads the libraries and the APK; Android's dialog on a 16 KB image is not seen.
 
