@@ -1,0 +1,4 @@
+@wtpacs_kit_devtools_remote
+{"package": "org.chromium.chrome", "browser": "Chrome/162.0.8232.0"}
+{"refused": "com.android.chrome", "answered": "org.chromium.chrome"}
+exit 3

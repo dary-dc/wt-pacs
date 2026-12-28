@@ -235,3 +235,17 @@ events in the same trace), the layer's buffer statistics in `dumpsys SurfaceFlin
   build signed with a key made for it, so the APKs' sums differ from run to run): 12 of 12 exact and proved on both
   sides, 4 of 4 in the debug sitting. The sensitivity's errors moved from run 3's: start 0.18 s, idle 0.12 s, memory
   10 MiB. One round each, so the run-to-run spread is that size on the emulator; a phone's δ comes from its own rounds.
+* **The fill's δ, recomputed** (*derived*, 2026-12-28, by the amended `read.py` from the committed rows): run 52188828695
+  known 8.53 s a GiB, seen 7.85, δ 0.68; run 52194751341 known 5.38 (1.36 s over 0.253 GiB), seen 2.22, **δ 3.16, over the
+  2.8 s a GiB of the decision's first row**: that run could not have told `port` from `journal` in the fill, and its
+  section above did not say so.
+* **Run 52206690095** (`fbf3f0ac0`, the kit with the browser's DevTools on its own socket; rows in
+  [`dry-run-52206690095/`](links-on-a-phone/dry-run-52206690095/)): 12 of 12 exact and proved on both sides, 4 of 4 in the
+  debug sitting. The only DevTools socket open with the browser started is `@wtpacs_kit_devtools_remote`; on it,
+  `cdp.py` with the browser's package answers `org.chromium.chrome`, and with `com.android.chrome` refuses (exit 3)
+  ([`devtools.txt`](links-on-a-phone/dry-run-52206690095/devtools.txt)). The app arms' DevTools answer as the app's
+  package, so their calls pass the same check. Each app arm's renderer counted is its own (`:<the app's pid>_0`). The
+  fill's δ 1.28 s a GiB (known 5.32, seen 4.04): under 2.8, so read as resolved; with the two runs above, one round
+  each, δ moved 0.68 to 3.16 on this emulator, so a single round decides nothing there. A phone's δ is its own rounds'.
+  Its first attempt, run 52203878176 (`954d33765`), stopped at the first browser cost visit: the package check ran
+  before the just-launched browser listened; `cdp.py` now waits up to 30 s for an answer before it refuses.

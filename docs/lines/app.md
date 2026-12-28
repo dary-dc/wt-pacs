@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27. **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-28. **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -24,6 +24,7 @@ D beside C); three pages corrected in place. Left out, named: PRs 1015 and 1023 
 Android app over `app-session.ts`, every arm exact and proved on an emulator, 16 KB pages, one death unexplained:
 [`app-links-in-the-whole-app.md`](../app/evidence/app-links-in-the-whole-app.md).
 **2026-12-27, `claude/route-a-phone-kit-2`** (PR 1083, on PR 1076): the links' phone sitting, protocol and kit, dry run: [`links-on-a-phone.md`](../app/evidence/links-on-a-phone.md).
+**2026-12-28, `claude/route-a-phone-kit-2-fix`** (draft PR 1086 into it): the browser's DevTools on the kit's own socket, every call refused unless the arm's package answers; the fill's δ a GiB, the decision's first row amended to need it under 2.8; the app's own renderer; dry run 52206690095. Its review is owed.
 **2026-12-27, `claude/links-leanest-first`** (draft PR 1067 into `claude/app-docs-gather`): §A's links leanest first; `page-kept-whole.md` §1 takes `app-session.ts`, the loopback the fallback.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
