@@ -1,4 +1,4 @@
-# The scheme's check visit on the server before and after an ask ranks up a fill's unacknowledged stream, in seeded pairs,
+# The scheme's check visit on the server before and after the fill's stream answers an ask that arrived while it was on its way, in seeded pairs,
 # on the iOS 27.2 simulator. Behaviour only; no time from it is a phone's.
 # docs/transport/evidence/ask-for-a-frame-the-fill-wrote.md
 name: fill-frames-sent-twice
@@ -89,7 +89,7 @@ jobs:
           python3 lab/safari-session/macos_build.py
           cargo build -q --release --no-default-features --features telemetry -p series-server
           cp target/release/series-server target/release/series-server-fix
-          git fetch -q --depth=1 origin d88c05ddecbe3868a5ccfb11a751da0a7ed5085c
+          git fetch -q --depth=1 origin 7116106679d613b940592fce667ee0bad9979693
           git checkout FETCH_HEAD -- server
           python3 lab/safari-session/macos_build.py
           cargo build -q --release --no-default-features --features telemetry -p series-server
