@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 01:26 UTC
-heartbeat: 2026-12-28 03:27 UTC
+heartbeat: 2026-12-28 03:30 UTC
 by: u8y7uJqL
-outputs: claude/route-a-phone-kit-2, af9680cfd, PR 1083
+outputs: claude/route-a-phone-kit-2, fa8b98519, PR 1083
 
 ## Resume
 
@@ -22,3 +22,14 @@ outputs: claude/route-a-phone-kit-2, af9680cfd, PR 1083
 2026-12-28 01:26 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: the browser arm's page frames are now counted as shown. They are read the way the app arms' frames are, from SurfaceFlinger, in the same trace. Commits `8445c3c0c`, `af9680cfd` and the evidence through `fa8b98519` on `claude/route-a-phone-kit-2` (PR 1083). Not merged.
+* Why the timeline missed them (sourced): SurfaceFlinger traces no frame-timeline frame that has no vsync id (`FrameTimeline.cpp`). Chrome turns its SurfaceControl path off when the EGL is "swiftshader" or "emulation" (`gpu_finch_features.cc`), so on the emulator its page reaches its SurfaceView with no vsync id. On a phone, Chrome sets the vsync id on its own layers (theory, not seen on a phone).
+* The fix: a second source in the same trace, `android.surfaceflinger.frame` (each buffer's present fence, by layer). Each layer is read from whichever source saw more of its frames, the timeline on a tie. A frame read from the tracer is "untimed": it is not called late or on time.
+* Measured, run 52202897580, re-read with the final reader: browser scroll 37 and 41 frames shown, cine 85 and 88 of the 100 frames the page asked for. The web view arms, still read from the timeline: scroll 15–20, cine 66–72. Where both sources see the app window, they differ by 0 to 3 frames a visit.
+* The workflow's own read, run 52210837512 (`af9680cfd`): browser scroll 39 and 38, cine 88 and 91. Web view arms: scroll 17–20, cine 68–73. 12 of 12 and 4 of 4 visits exact.
+* Mutant (the browser's SurfaceView layers filtered out, the same traces): the browser shows 0 in scroll and cine. 5 unit mutants each fail their test.
+* Corrected in place: the reader as first pushed merged the two sources by a present within 1 ms. The two sources' presents of one frame are 2–237 ms apart on this emulator, so it counted each web view frame twice. Its rows are kept as `rows-as-run.jsonl`.
+* Also fixed: the first trace of a run had the trace processor's download line written into its JSON, which left one visit's frames unreadable.
+* Fixtures: one round, an API 36 emulator (SwiftShader), the Chromium snapshot's browser. Behaviour only: no figure is a phone's. The gate cannot run in this container (no WASM build); CI's gate is not attached to this workflow.
+* In plain words: the kit can now say how many of the browser's frames reached the screen, as it already did for the app. On the phone it will most likely read the browser from the same source as the app, but no phone run has confirmed that.
