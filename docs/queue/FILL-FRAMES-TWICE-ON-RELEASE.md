@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-28 14:34 UTC
-heartbeat: 2026-12-28 14:58 UTC
+heartbeat: 2026-12-28 15:10 UTC
 by: KnRS2r6g
-outputs: claude/fill-frames-twice-release 8e601caec6
+outputs: claude/fill-frames-twice-release a30476f96d, no PR (refused)
 
 ## Plan
 
@@ -19,6 +19,7 @@ Decided by the brief: first show the fault on `claude/release-v0`'s server with 
 
 ## Resume
 
+2026-12-28 15:10 UTC: Run done and written (ee46156fe3; 6 frames twice/visit on base, 0 on fix). Draft PR creation via gh api refused by the session's permission classifier. Next: gate on the branch, then done as blocked on the PR.
 2026-12-28 14:58 UTC: Counted run in progress (rows to docs/transport/evidence/fill-frame-asked-in-the-page/rows.jsonl, unpushed until it ends; log in session scratch). Next: summary.py, results into the page, WIRE.md, design.md, gate, PR.
 2026-12-28 14:53 UTC: Protocol pushed at 8e601caec6 (docs/transport/evidence/fill-frame-asked-in-the-page.md). Next: counted run, 12 pairs: BASE_BIN/FIX_BIN telemetry builds of 8f4e57e668 and tip, series from lab/ask-during-fill-page/series.sh, node lab/ask-during-fill-page/run.mjs OUT=docs/transport/evidence/fill-frame-asked-in-the-page/rows.jsonl
 2026-12-28 14:40 UTC: Fix ported b25e36b93e (tests pass, 4 mutants each killed: docs/queue/FILL-FRAMES-TWICE-ON-RELEASE/mutants.txt). Next: repeated-ask cases from client source, then the browser protocol page (pushed before runs), runs, evidence, gate, PR.
