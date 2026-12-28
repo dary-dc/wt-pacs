@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-28 01:42 UTC
-heartbeat: 2026-12-28 01:45 UTC
+heartbeat: 2026-12-28 01:57 UTC
 by: vVkJCTEB
-outputs: claude/by-hand-update-repeated 98a243702
+outputs: claude/by-hand-update-repeated cf9b04a63
 
 ## Plan
 
@@ -23,6 +23,7 @@ The workflow's trigger is pointed at this branch for the runs and restored in th
 
 ## Resume
 
+2026-12-28 01:57 UTC: 98a243702 run 52204511224 showed both faults (raw rows 39e92dc8d on the ledger); cf9b04a63 pushed: the new block; next: read its by-hand run (all cells), then the mutants
 2026-12-28 01:45 UTC: 98a243702 pushed: the download-fails cell on the old block (to show both faults); next: read its by-hand run, then the new block in deploy/BY-HAND.md
 2026-12-28 01:42 UTC: claimed. Next: the brief.
 
