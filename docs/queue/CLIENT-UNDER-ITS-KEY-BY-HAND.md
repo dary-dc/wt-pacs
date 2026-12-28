@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 01:16 UTC
-heartbeat: 2026-12-28 01:21 UTC
+heartbeat: 2026-12-28 01:22 UTC
 by: KNiALRyD
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Then: deploy/README.md and BY-HAND.md wording, gate, PR 1075 body, line doc.
 
 ## Resume
 
+2026-12-28 01:22 UTC: Fix pushed: claude/client-under-its-key 9d6c32d8ea; proof branch 5cc2d7d979 (run 2) and b0f5b55ed3 (run 1, fault) running by-hand-keyed. Next: gate on claude/client-under-its-key, read both runs (gh api actions/runs?head_sha=...), evidence in docs/design/deploy-from-zero/server-alone.md
 2026-12-28 01:21 UTC: Run 1 (fault, unfixed page) pushed: claude/client-under-its-key-by-hand b0f5b55ed3 runs .github/workflows/by-hand-keyed.yml. Next: the fix on claude/client-under-its-key (render's keyed alias to /srv/wt-pacs-kept, page fills it with keep-client.sh, back touches the live key, check fetches a keyed module), merged into the proof branch for run 2
 2026-12-28 01:18 UTC: release-v0 merged into claude/client-under-its-key at ca31055f5b (viewer.js imports relative, design.md both lines). Next: plan pushed; proof branch claude/client-under-its-key-by-hand with by-hand.yml running NEW=this branch's web image built in the job, viewer after update and back
 2026-12-28 01:16 UTC: claimed. Next: the brief.
