@@ -93,3 +93,36 @@ The server's second write of a frame its fill had queued was the waste; ranking 
 writing it again takes the median visit from 7 frames twice to 0 and the server's bytes from 1.157× to 1.042× of the
 series, with no visit short. The rest, 1 to 4 frames in 5 visits, is an ask the page sends after the relay already
 holds the fill's copy.
+
+## Why an ask is served late (*read*, run 52209410254's rows and the source at `7116106679`, 2026-12-28)
+
+The six frames the review found asked before the fill's copy was whole at the relay and written again after it
+(visit, frame): the times are the relay's `from the page` line, the relay's `from the server` line for the fill's copy,
+and the server's first `ask written` or `ask ranked up` line after the ask (`server-N.out`; one host clock). The
+server logs a frame's `ask written` after its read, before its write (`link.rs` `send_frame`).
+
+| visit, frame | ask at the relay | fill's copy whole | the server's next step | its own serve | the wait: the write under way, asks ahead |
+|---|---|---|---|---|---|
+| 3, 7 | 57.171 | 57.329 | 57.560 | 58.782 | 0.389 s, then asks 5 and 6 (0.913, 0.308 s) |
+| 14, 3 | 50.476 | 50.691 | 51.027 | 51.027 | 0.551 s, none |
+| 16, 5 | 32.483 | 32.561 | 32.636 | 32.636 | 0.153 s, none |
+| 16, 6 | 32.483 | 32.637 | 32.636 | 32.652 | 0.153 s, then ask 5 (0.016 s) |
+| 17, 6 | 19.392 | 19.544 | 19.665 | 19.665 | 0.273 s, none |
+| 22, 11 | 22.989 | 23.692 | 23.943 | 25.562 | 0.954 s (1.206 s from ask 9), then asks 9 and 10 (0.139, 1.480 s) |
+
+* **The loop decides an ask only between two writes** (*read*). `server.rs` `steps` awaits each `serve` whole; the
+  planner takes asks from the reader's channel only between steps (`planner.rs` `next`). The ask reader reads and
+  forwards each message at once; what waits is the loop.
+* **A write waits for room in quinn's send window** (*read*). `write_all_chunks` returns once quinn holds the frame's
+  bytes, and quinn holds at most `send_window` unacknowledged bytes (quinn-proto 0.11.19 `write_limit`; the default
+  `8 × 1 250 000` = 10 000 000 B; the server sets none). `dbts_a1`'s frames average 1 210 937 B (*derived*,
+  67 812 443 B over 56), so once the fill is about 8 frames ahead every write, the fill's or an ask's, waits for the
+  peer to acknowledge about one frame. In 4 of the 6 the ask was first in line and its whole wait, 0.15 to 0.95 s, was
+  the write under way (a fill frame's: the fill was still running); in the other 2 one or two asks ahead each took
+  their own frame's worth of acknowledgements, up to 1.48 s. `ASKS_AHEAD` and the tile reads did not delay them: the
+  planner held at most 4 asks here, and an `ask written` line follows the step before it by under 20 ms where no
+  write waited (visit 16, frames 5 and 6).
+* **So the fix decides at the ask's serve, by when the fill's copy is acknowledged** and forgotten (`Media::ranks_up`
+  at `7116106679`), and the frame is written again. The ask's arrival is the moment that tells: a copy still under way
+  when the ask arrives answers it (`frame-session.ts` `deliver` settles an ask's waiter by frame, whatever stream
+  brings it).
