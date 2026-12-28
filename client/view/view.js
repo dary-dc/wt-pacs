@@ -28,7 +28,7 @@ export class View {
   }
 
   /**
-   * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}`, ended `{cause, code}` and failed `{scope: frame | series | cache | worker, reason}`.
+   * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}`, step `{i, held, filling}` at each show, restored (the painter's context back), ended `{cause, code}` and failed `{scope: frame | series | cache | worker, reason}`.
    * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
    */
   constructor(booted, canvas, { meta, decode, keepMs, size, emit, lab = {} }) {
@@ -180,6 +180,7 @@ export class View {
   }
 
   close() {
+    if (this.#triggers.signal.aborted) return;
     this.#triggers.abort();
     for (const d of this.#downloaders) d.postMessage({ kind: "close" });
     // Past the consumer's own close deadline, the page ends the downloaders it started.

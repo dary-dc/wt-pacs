@@ -1,0 +1,141 @@
+2026-12-26T15:56:12.131635Z TRACE quinn_proto::connection: PTO fired in_flight=201828 count=0 space=Data
+2026-12-26T15:56:12.345076Z TRACE quinn_proto::connection: PTO fired in_flight=204228 count=1 space=Data
+2026-12-26T15:56:12.770835Z TRACE quinn_proto::connection: PTO fired in_flight=206628 count=2 space=Data
+2026-12-26T15:56:13.620974Z TRACE quinn_proto::connection: PTO fired in_flight=209028 count=3 space=Data
+2026-12-26T15:56:15.321000Z TRACE quinn_proto::connection: PTO fired in_flight=211428 count=4 space=Data
+2026-12-26T15:56:18.720189Z TRACE quinn_proto::connection: PTO fired in_flight=213828 count=5 space=Data
+2026-12-26T15:56:25.515981Z TRACE quinn_proto::connection: PTO fired in_flight=216228 count=6 space=Data
+2026-12-26T15:56:37.416354Z TRACE quinn_proto::connection: PTO fired in_flight=1338 count=0 space=Initial
+2026-12-26T15:56:39.107438Z TRACE quinn_proto::connection: PTO fired in_flight=218628 count=7 space=Data
+2026-12-26T15:56:39.414979Z TRACE quinn_proto::connection: PTO fired in_flight=3738 count=1 space=Initial
+2026-12-26T15:56:42.024823Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T15:56:44.755398Z TRACE quinn_proto::connection: PTO fired in_flight=84216 count=0 space=Data
+2026-12-26T15:56:44.885783Z TRACE quinn_proto::connection: PTO fired in_flight=86616 count=1 space=Data
+2026-12-26T15:56:45.146330Z TRACE quinn_proto::connection: PTO fired in_flight=89016 count=2 space=Data
+2026-12-26T15:56:45.664924Z TRACE quinn_proto::connection: PTO fired in_flight=91416 count=3 space=Data
+2026-12-26T15:56:46.701201Z TRACE quinn_proto::connection: PTO fired in_flight=93816 count=4 space=Data
+2026-12-26T15:56:48.773555Z TRACE quinn_proto::connection: PTO fired in_flight=96216 count=5 space=Data
+2026-12-26T15:56:52.915755Z TRACE quinn_proto::connection: PTO fired in_flight=98616 count=6 space=Data
+2026-12-26T15:57:01.198915Z TRACE quinn_proto::connection: PTO fired in_flight=101016 count=7 space=Data
+2026-12-26T15:57:06.417354Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T15:57:06.418480Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T15:57:14.691071Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T16:00:06.300512Z TRACE quinn_proto::connection: PTO fired in_flight=172788 count=0 space=Data
+2026-12-26T16:00:06.497966Z TRACE quinn_proto::connection: PTO fired in_flight=175188 count=1 space=Data
+2026-12-26T16:00:06.892415Z TRACE quinn_proto::connection: PTO fired in_flight=177588 count=2 space=Data
+2026-12-26T16:00:07.679332Z TRACE quinn_proto::connection: PTO fired in_flight=179988 count=3 space=Data
+2026-12-26T16:00:09.251189Z TRACE quinn_proto::connection: PTO fired in_flight=182388 count=4 space=Data
+2026-12-26T16:00:12.393623Z TRACE quinn_proto::connection: PTO fired in_flight=184788 count=5 space=Data
+2026-12-26T16:00:18.677337Z TRACE quinn_proto::connection: PTO fired in_flight=187188 count=6 space=Data
+2026-12-26T16:00:31.242912Z TRACE quinn_proto::connection: PTO fired in_flight=189588 count=7 space=Data
+2026-12-26T16:00:36.201817Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T16:00:46.239778Z TRACE quinn_proto::connection: PTO fired in_flight=18876 count=0 space=Data
+2026-12-26T16:00:46.311120Z TRACE quinn_proto::connection: PTO fired in_flight=21276 count=1 space=Data
+2026-12-26T16:00:46.453535Z TRACE quinn_proto::connection: PTO fired in_flight=23676 count=2 space=Data
+2026-12-26T16:00:46.736095Z TRACE quinn_proto::connection: PTO fired in_flight=26076 count=3 space=Data
+2026-12-26T16:00:47.298946Z TRACE quinn_proto::connection: PTO fired in_flight=28476 count=4 space=Data
+2026-12-26T16:00:48.423683Z TRACE quinn_proto::connection: PTO fired in_flight=30876 count=5 space=Data
+2026-12-26T16:00:50.673292Z TRACE quinn_proto::connection: PTO fired in_flight=33276 count=6 space=Data
+2026-12-26T16:00:55.170704Z TRACE quinn_proto::connection: PTO fired in_flight=35676 count=7 space=Data
+2026-12-26T16:00:59.097579Z TRACE recv{space=Data pn=2188}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=12.886096s
+2026-12-26T16:00:59.097589Z TRACE recv{space=Data pn=2188}: quinn_proto::connection: migration initiated remote=127.0.0.1:38031
+2026-12-26T16:01:08.017841Z TRACE recv{space=Data pn=5995}: quinn_proto::connection: migration initiated remote=127.0.0.1:40231
+2026-12-26T16:01:08.390282Z TRACE quinn_proto::connection: PTO fired in_flight=18876 count=0 space=Data
+2026-12-26T16:01:11.413732Z TRACE quinn_proto::connection: PTO fired in_flight=806 count=0 space=Data
+2026-12-26T16:01:11.475015Z TRACE quinn_proto::connection: PTO fired in_flight=870 count=1 space=Data
+2026-12-26T16:01:11.596387Z TRACE quinn_proto::connection: PTO fired in_flight=934 count=2 space=Data
+2026-12-26T16:01:11.836866Z TRACE quinn_proto::connection: PTO fired in_flight=1000 count=3 space=Data
+2026-12-26T16:01:12.317561Z TRACE quinn_proto::connection: PTO fired in_flight=1066 count=4 space=Data
+2026-12-26T16:01:13.277532Z TRACE quinn_proto::connection: PTO fired in_flight=1132 count=5 space=Data
+2026-12-26T16:01:15.194693Z TRACE quinn_proto::connection: PTO fired in_flight=1198 count=6 space=Data
+2026-12-26T16:01:19.029374Z TRACE quinn_proto::connection: PTO fired in_flight=1264 count=7 space=Data
+2026-12-26T16:01:26.697577Z TRACE quinn_proto::connection: PTO fired in_flight=1330 count=8 space=Data
+2026-12-26T16:01:41.415264Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T16:03:55.484670Z TRACE quinn_proto::connection: PTO fired in_flight=24684 count=0 space=Data
+2026-12-26T16:03:55.560988Z TRACE quinn_proto::connection: PTO fired in_flight=27084 count=1 space=Data
+2026-12-26T16:03:55.714427Z TRACE quinn_proto::connection: PTO fired in_flight=29484 count=2 space=Data
+2026-12-26T16:03:56.018962Z TRACE quinn_proto::connection: PTO fired in_flight=31884 count=3 space=Data
+2026-12-26T16:03:56.625890Z TRACE quinn_proto::connection: PTO fired in_flight=34284 count=4 space=Data
+2026-12-26T16:03:57.840436Z TRACE quinn_proto::connection: PTO fired in_flight=36684 count=5 space=Data
+2026-12-26T16:04:00.267317Z TRACE quinn_proto::connection: PTO fired in_flight=39084 count=6 space=Data
+2026-12-26T16:04:05.119456Z TRACE quinn_proto::connection: PTO fired in_flight=41484 count=7 space=Data
+2026-12-26T16:04:14.822218Z TRACE quinn_proto::connection: PTO fired in_flight=43884 count=8 space=Data
+2026-12-26T16:04:25.447392Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T16:06:00.753302Z TRACE quinn_proto::connection: PTO fired in_flight=104544 count=0 space=Data
+2026-12-26T16:06:00.904728Z TRACE quinn_proto::connection: PTO fired in_flight=106944 count=1 space=Data
+2026-12-26T16:06:01.206301Z TRACE quinn_proto::connection: PTO fired in_flight=109344 count=2 space=Data
+2026-12-26T16:06:01.809207Z TRACE quinn_proto::connection: PTO fired in_flight=111744 count=3 space=Data
+2026-12-26T16:06:03.012743Z TRACE quinn_proto::connection: PTO fired in_flight=114144 count=4 space=Data
+2026-12-26T16:06:05.420481Z TRACE quinn_proto::connection: PTO fired in_flight=116544 count=5 space=Data
+2026-12-26T16:06:10.234429Z TRACE quinn_proto::connection: PTO fired in_flight=118944 count=6 space=Data
+2026-12-26T16:06:19.859661Z TRACE quinn_proto::connection: PTO fired in_flight=121344 count=7 space=Data
+2026-12-26T16:06:21.364542Z TRACE quinn_proto::connection: PTO fired in_flight=14520 count=0 space=Data
+2026-12-26T16:06:25.332449Z TRACE quinn_proto::connection: PTO fired in_flight=974 count=0 space=Data
+2026-12-26T16:06:25.499846Z TRACE quinn_proto::connection: PTO fired in_flight=1038 count=1 space=Data
+2026-12-26T16:06:25.834299Z TRACE quinn_proto::connection: PTO fired in_flight=1104 count=2 space=Data
+2026-12-26T16:06:26.501213Z TRACE quinn_proto::connection: PTO fired in_flight=1170 count=3 space=Data
+2026-12-26T16:06:27.833850Z TRACE quinn_proto::connection: PTO fired in_flight=1236 count=4 space=Data
+2026-12-26T16:06:30.497780Z TRACE quinn_proto::connection: PTO fired in_flight=1302 count=5 space=Data
+2026-12-26T16:06:30.672241Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T16:06:33.792018Z TRACE quinn_proto::connection: PTO fired in_flight=107448 count=0 space=Data
+2026-12-26T16:06:33.934428Z TRACE quinn_proto::connection: PTO fired in_flight=109848 count=1 space=Data
+2026-12-26T16:06:34.217992Z TRACE quinn_proto::connection: PTO fired in_flight=112248 count=2 space=Data
+2026-12-26T16:06:34.783573Z TRACE quinn_proto::connection: PTO fired in_flight=114648 count=3 space=Data
+2026-12-26T16:06:35.823841Z TRACE quinn_proto::connection: PTO fired in_flight=1368 count=6 space=Data
+2026-12-26T16:06:35.913211Z TRACE quinn_proto::connection: PTO fired in_flight=117048 count=4 space=Data
+2026-12-26T16:06:38.170812Z TRACE quinn_proto::connection: PTO fired in_flight=119448 count=5 space=Data
+2026-12-26T16:06:42.685227Z TRACE quinn_proto::connection: PTO fired in_flight=121848 count=6 space=Data
+2026-12-26T16:06:46.476282Z TRACE quinn_proto::connection: PTO fired in_flight=1434 count=7 space=Data
+2026-12-26T16:06:51.714234Z TRACE quinn_proto::connection: PTO fired in_flight=124248 count=7 space=Data
+2026-12-26T16:06:55.333279Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T16:07:03.722635Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T16:08:39.008895Z TRACE quinn_proto::connection: PTO fired in_flight=100188 count=0 space=Data
+2026-12-26T16:08:39.144286Z TRACE quinn_proto::connection: PTO fired in_flight=102588 count=1 space=Data
+2026-12-26T16:08:39.413597Z TRACE quinn_proto::connection: PTO fired in_flight=104988 count=2 space=Data
+2026-12-26T16:08:39.951281Z TRACE quinn_proto::connection: PTO fired in_flight=107388 count=3 space=Data
+2026-12-26T16:08:41.025217Z TRACE quinn_proto::connection: PTO fired in_flight=109788 count=4 space=Data
+2026-12-26T16:08:43.171642Z TRACE quinn_proto::connection: PTO fired in_flight=112188 count=5 space=Data
+2026-12-26T16:08:47.461732Z TRACE quinn_proto::connection: PTO fired in_flight=114588 count=6 space=Data
+2026-12-26T16:08:50.902691Z TRACE recv{space=Data pn=2114}:frame{ty=ACK}: quinn_proto::connection: ACK held past a PTO: no RTT sample reported_delay=11.954664s
+2026-12-26T16:08:50.902702Z TRACE recv{space=Data pn=2114}: quinn_proto::connection: migration initiated remote=127.0.0.1:36416
+2026-12-26T16:09:02.972929Z TRACE recv{space=Data pn=7277}: quinn_proto::connection: migration initiated remote=127.0.0.1:58104
+2026-12-26T16:09:03.145566Z TRACE quinn_proto::connection: PTO fired in_flight=18876 count=0 space=Data
+2026-12-26T16:11:53.903404Z TRACE quinn_proto::connection: PTO fired in_flight=90024 count=0 space=Data
+2026-12-26T16:11:54.036776Z TRACE quinn_proto::connection: PTO fired in_flight=92424 count=1 space=Data
+2026-12-26T16:11:54.302278Z TRACE quinn_proto::connection: PTO fired in_flight=94824 count=2 space=Data
+2026-12-26T16:11:54.832089Z TRACE quinn_proto::connection: PTO fired in_flight=97224 count=3 space=Data
+2026-12-26T16:11:55.891373Z TRACE quinn_proto::connection: PTO fired in_flight=99624 count=4 space=Data
+2026-12-26T16:11:58.007812Z TRACE quinn_proto::connection: PTO fired in_flight=102024 count=5 space=Data
+2026-12-26T16:12:02.241012Z TRACE quinn_proto::connection: PTO fired in_flight=104424 count=6 space=Data
+2026-12-26T16:12:10.704321Z TRACE quinn_proto::connection: PTO fired in_flight=106824 count=7 space=Data
+2026-12-26T16:12:15.314958Z TRACE quinn_proto::connection: PTO fired in_flight=10164 count=0 space=Data
+2026-12-26T16:12:23.837322Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T16:12:27.802693Z TRACE quinn_proto::connection: PTO fired in_flight=20328 count=0 space=Data
+2026-12-26T16:12:27.872012Z TRACE quinn_proto::connection: PTO fired in_flight=22728 count=1 space=Data
+2026-12-26T16:12:28.008780Z TRACE quinn_proto::connection: PTO fired in_flight=25128 count=2 space=Data
+2026-12-26T16:12:28.282286Z TRACE quinn_proto::connection: PTO fired in_flight=27528 count=3 space=Data
+2026-12-26T16:12:28.828088Z TRACE quinn_proto::connection: PTO fired in_flight=29928 count=4 space=Data
+2026-12-26T16:12:29.919300Z TRACE quinn_proto::connection: PTO fired in_flight=32328 count=5 space=Data
+2026-12-26T16:12:32.100746Z TRACE quinn_proto::connection: PTO fired in_flight=34728 count=6 space=Data
+2026-12-26T16:12:36.463393Z TRACE quinn_proto::connection: PTO fired in_flight=37128 count=7 space=Data
+2026-12-26T16:12:45.187954Z TRACE quinn_proto::connection: PTO fired in_flight=39528 count=8 space=Data
+2026-12-26T16:12:57.768873Z TRACE quinn_proto::connection: timeout timer=Idle
+2026-12-26T16:18:26.072563Z TRACE quinn_proto::connection: PTO fired in_flight=34848 count=0 space=Data
+2026-12-26T16:18:26.155909Z TRACE quinn_proto::connection: PTO fired in_flight=37248 count=1 space=Data
+2026-12-26T16:18:26.322346Z TRACE quinn_proto::connection: PTO fired in_flight=39648 count=2 space=Data
+2026-12-26T16:18:26.652953Z TRACE quinn_proto::connection: PTO fired in_flight=42048 count=3 space=Data
+2026-12-26T16:18:27.313853Z TRACE quinn_proto::connection: PTO fired in_flight=44448 count=4 space=Data
+2026-12-26T16:18:28.634451Z TRACE quinn_proto::connection: PTO fired in_flight=46848 count=5 space=Data
+2026-12-26T16:18:31.274342Z TRACE quinn_proto::connection: PTO fired in_flight=49248 count=6 space=Data
+2026-12-26T16:18:36.553451Z TRACE quinn_proto::connection: PTO fired in_flight=51648 count=7 space=Data
+2026-12-26T16:18:47.109656Z TRACE quinn_proto::connection: PTO fired in_flight=54048 count=8 space=Data
+2026-12-26T16:19:07.673600Z TRACE quinn_proto::connection: PTO fired in_flight=20328 count=0 space=Data
+2026-12-26T16:19:07.746932Z TRACE quinn_proto::connection: PTO fired in_flight=22728 count=1 space=Data
+2026-12-26T16:19:07.893316Z TRACE quinn_proto::connection: PTO fired in_flight=25128 count=2 space=Data
+2026-12-26T16:19:08.183883Z TRACE quinn_proto::connection: PTO fired in_flight=27528 count=3 space=Data
+2026-12-26T16:19:08.764725Z TRACE quinn_proto::connection: PTO fired in_flight=29928 count=4 space=Data
+2026-12-26T16:19:09.926197Z TRACE quinn_proto::connection: PTO fired in_flight=32328 count=5 space=Data
+2026-12-26T16:19:12.246773Z TRACE quinn_proto::connection: PTO fired in_flight=34728 count=6 space=Data
+2026-12-26T16:19:16.887715Z TRACE quinn_proto::connection: PTO fired in_flight=37128 count=7 space=Data
+2026-12-26T16:19:26.169292Z TRACE quinn_proto::connection: PTO fired in_flight=39528 count=8 space=Data
+2026-12-26T16:19:37.635711Z TRACE quinn_proto::connection: timeout timer=Idle

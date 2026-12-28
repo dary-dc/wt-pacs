@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# H1: what a production certificate chain costs a cold open, and what RFC 8879 compression
-# gives back. Builds throwaway WebPKI-shaped chains from a private CA made here, reads each
+# H1: what a production certificate chain costs a cold open. Builds throwaway WebPKI-shaped chains from a private CA made here, reads each
 # server first flight off the wire, and refits cold_open's first-byte slope with the variants
 # interleaved in a Williams order (lab/scripts/order.py). Numbers and what they mean: docs/ARCHITECTURE.md §What production adds.
 #
@@ -14,7 +13,7 @@ cd "$ROOT"
 
 ROUNDS="${1:-7}"
 DELAYS=(20 40 80)
-VARIANTS=(dev ec rsa ec-z rsa-z)
+VARIANTS=(dev ec rsa)
 
 T="$(mktemp -d)"
 PIDS=()
@@ -31,8 +30,8 @@ port_of() {  # variant kind -> port
     tap) echo $((BASE + i * 4 + 2)) ;;
   esac
 }
-cert_of() { case "$1" in dev) echo "$T/dev";; ec|ec-z) echo "$T/ec-leaf";; rsa|rsa-z) echo "$T/rsa-leaf";; esac; }
-bin_of()  { case "$1" in *-z) echo "$T/bin-on";; *) echo "$T/bin-off";; esac; }
+cert_of() { case "$1" in dev) echo "$T/dev";; ec) echo "$T/ec-leaf";; rsa) echo "$T/rsa-leaf";; esac; }
+bin_of()  { echo "$T/bin"; }
 
 echo "== throwaway chains"
 # One SCT-sized blob pair: an RFC 6962 SCT with a P-256 signature is ~119 B on the wire, and a
@@ -107,18 +106,14 @@ printf '  %-4s leaf %d B  intermediate -       shipped %d B\n' dev \
 echo
 echo "== builds"
 cargo build -q -p series-server -p pack-series && (cd lab && cargo build -q -p window-harness)
-mkdir -p "$T/bin-off" "$T/bin-on"
+mkdir -p "$T/bin"
 D="${CARGO_TARGET_DIR:-target}/debug"
-cp "$D/series-server" "$D/cold_open" "$D/pack-series" "$T/bin-off/"
-cargo build -q -p series-server --features cert-compression
-(cd lab && cargo build -q -p window-harness --features cert-compression)
-cp "$D/series-server" "$D/cold_open" "$T/bin-on/"
-echo "  off $(stat -c%s "$T/bin-off/series-server") B   on $(stat -c%s "$T/bin-on/series-server") B  (debug)"
+cp "$D/series-server" "$D/cold_open" "$D/pack-series" "$T/bin/"
 
 mkdir -p "$T/frames"
 for i in $(seq 0 9); do head -c 256000 /dev/urandom > "$T/frames/$(printf '%03d' "$i").htj2k"; done
 echo '{"frameCount": 10}' > "$T/metadata.json"
-"$T/bin-off/pack-series" --metadata "$T/metadata.json" --frames "$T/frames" --output "$T/series.sbnd" > /dev/null
+"$T/bin/pack-series" --metadata "$T/metadata.json" --frames "$T/frames" --output "$T/series.sbnd" > /dev/null
 
 start_servers() {
   for variant in "${VARIANTS[@]}"; do

@@ -1,0 +1,23 @@
+{"try": 0, "round": 0, "arm": "reconnect", "cycle": "fill", "void": null, "loss_fill": 321, "usual": 44, "seen": 315, "ready": 317, "redials": 1, "moves": 0}
+{"try": 1, "round": 0, "arm": "native", "cycle": "fill", "void": null, "loss_fill": 249, "usual": 47, "seen": 338, "ready": 339, "redials": 1, "moves": 0}
+{"try": 2, "round": 0, "arm": "page", "cycle": "read", "void": null, "loss_read": 320, "usual": 1007, "seen": 319, "ready": 334, "back": 1, "jump": 101, "late": 0, "late_ms": 0, "loss_after_ask": 908, "redials": 1, "moves": null}
+{"try": 3, "round": 0, "arm": "reconnect", "cycle": "read", "void": null, "loss_read": 156, "usual": 1006, "seen": 265, "ready": 267, "back": 175, "jump": 71, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 4, "round": 0, "arm": "native", "cycle": "read", "void": null, "loss_read": 148, "usual": 1002, "seen": 258, "ready": 259, "back": 199, "jump": 27, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 2, "moves": 0}
+{"try": 5, "round": 0, "arm": "migrate", "cycle": "read", "void": null, "loss_read": 151, "usual": 1001, "seen": 274, "ready": 275, "back": 57, "jump": 6, "late": 0, "late_ms": 0, "loss_after_ask": 900, "redials": 0, "moves": 2}
+{"try": 6, "round": 0, "arm": "migrate", "cycle": "fill", "void": null, "loss_fill": 205, "usual": 34, "seen": 288, "ready": 289, "redials": 0, "moves": 1}
+{"try": 7, "round": 0, "arm": "page", "cycle": "fill", "void": null, "loss_fill": 343, "usual": 48, "seen": 357, "ready": 375, "redials": 1, "moves": null}
+{"arm": "native", "moment": "loss_read", "n": 1, "median_diff": -172, "diffs": [-172], "arm_range": [148, 148], "page_range": [320, 320], "verdict": "native shorter"}
+{"arm": "native", "moment": "jump", "n": 1, "median_diff": -74, "diffs": [-74], "arm_range": [27, 27], "page_range": [101, 101], "verdict": "tie"}
+{"arm": "native", "moment": "back", "n": 1, "median_diff": 198, "diffs": [198], "arm_range": [199, 199], "page_range": [1, 1], "verdict": "page shorter"}
+{"arm": "native", "moment": "late_ms", "n": 1, "median_diff": 0, "diffs": [0], "arm_range": [0, 0], "page_range": [0, 0], "verdict": "tie"}
+{"arm": "native", "moment": "loss_fill", "n": 1, "median_diff": -94, "diffs": [-94], "arm_range": [249, 249], "page_range": [343, 343], "verdict": "tie"}
+{"arm": "reconnect", "moment": "loss_read", "n": 1, "median_diff": -164, "diffs": [-164], "arm_range": [156, 156], "page_range": [320, 320], "verdict": "native shorter"}
+{"arm": "reconnect", "moment": "jump", "n": 1, "median_diff": -30, "diffs": [-30], "arm_range": [71, 71], "page_range": [101, 101], "verdict": "tie"}
+{"arm": "reconnect", "moment": "back", "n": 1, "median_diff": 174, "diffs": [174], "arm_range": [175, 175], "page_range": [1, 1], "verdict": "page shorter"}
+{"arm": "reconnect", "moment": "late_ms", "n": 1, "median_diff": 0, "diffs": [0], "arm_range": [0, 0], "page_range": [0, 0], "verdict": "tie"}
+{"arm": "reconnect", "moment": "loss_fill", "n": 1, "median_diff": -22, "diffs": [-22], "arm_range": [321, 321], "page_range": [343, 343], "verdict": "tie"}
+{"arm": "migrate", "moment": "loss_read", "n": 1, "median_diff": -169, "diffs": [-169], "arm_range": [151, 151], "page_range": [320, 320], "verdict": "native shorter"}
+{"arm": "migrate", "moment": "jump", "n": 1, "median_diff": -95, "diffs": [-95], "arm_range": [6, 6], "page_range": [101, 101], "verdict": "tie"}
+{"arm": "migrate", "moment": "back", "n": 1, "median_diff": 56, "diffs": [56], "arm_range": [57, 57], "page_range": [1, 1], "verdict": "tie"}
+{"arm": "migrate", "moment": "late_ms", "n": 1, "median_diff": 0, "diffs": [0], "arm_range": [0, 0], "page_range": [0, 0], "verdict": "tie"}
+{"arm": "migrate", "moment": "loss_fill", "n": 1, "median_diff": -138, "diffs": [-138], "arm_range": [205, 205], "page_range": [343, 343], "verdict": "native shorter"}

@@ -4,7 +4,7 @@
 //
 //   NODE_PATH=$(npm root -g) node lab/viewer/frame-copy.mjs DIR ROUNDS CINE_S SERIES[,SERIES...] NAME[@OPTS_JSON] ... >> rows.jsonl
 //     run from the tree it serves; DIR as scripts/demo-series.sh wrote it; OPTS the page's lab `opts`; CINE_S 0 times the fill alone
-//   CDP=http://127.0.0.1:9222 drives a phone's Chrome instead (adb forward tcp:9222 localabstract:chrome_devtools_remote; adb reverse
+//   CDP=http://127.0.0.1:9222 drives a phone's Chrome instead (python3 lab/phone/devtools.py --adb adb --package PKG forward; adb reverse
 //     tcp:8765 tcp:8765; adb reverse tcp:8790 tcp:8790; DIAL=the laptop's Wi-Fi address): no PSS there, the dumps alone
 import { createServer } from "node:http";
 import { readdirSync, readFileSync } from "node:fs";

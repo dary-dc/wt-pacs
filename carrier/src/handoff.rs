@@ -1,6 +1,6 @@
 //! The files the carrier and the receiver share under one root, and nothing else between them:
 //! docs/ingest/link.md §12.2. One writer per file: the carrier writes `incoming/` and `uploads/`,
-//! the receiver writes `status/` and moves a package out of `incoming/` once it has judged it.
+//! the receiver moves a package out of `incoming/` once it has judged it; its verdicts are not wired to `status/` yet (README).
 use std::fmt;
 use std::fs;
 use std::io::{self, Write};

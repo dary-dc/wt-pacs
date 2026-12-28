@@ -5,15 +5,18 @@
 #   KEPT_ROOT: claude/app-trial-no-socket, its series-server, loopback-relay and page transports built; COMPOSE_ROOT:
 #   claude/app-trial-compose, its series-server built; GRADLE= the gradle command; adb on PATH
 #   KEPT_APK= the page kept's APK built already (else built here); ADDR= where the device reaches this host's UDP (the
-#   emulator's 10.0.2.2, a phone's laptop on its Wi-Fi); CHROME= the browser's package, cleared every visit:
-#   docs/app/evidence/client-cost-emulated.md §On a phone
+#   emulator's 10.0.2.2, a phone's laptop on its Wi-Fi); KEPT_RELAY= the relay the page kept dials (adb reverse's
+#   127.0.0.1 unless set; empty: its built-in one); CHROME= the browser's package, cleared every visit, needed on a
+#   phone: docs/app/evidence/client-cost-emulated.md §On a phone
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 KEPT_ROOT="$(cd "$1" && pwd)" COMPOSE_ROOT="$(cd "$2" && pwd)" SBND="$(realpath "$3")" METADATA="$(realpath "$4")"
 COMPOSE_APK="$(realpath "$5")"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-7}"
-KEPT=net.wtpacs.viewershell COMPOSE=net.wtpacs.composeapp CHROME=${CHROME:-com.android.chrome} ADDR=${ADDR:-10.0.2.2}
+DEVTOOLS_PY=(python3 -I "$HERE/../phone/devtools.py" --adb adb --port 9222)
+KEPT=net.wtpacs.viewershell COMPOSE=net.wtpacs.composeapp ADDR=${ADDR:-10.0.2.2}
+CHROME=$("${DEVTOOLS_PY[@]}" ${CHROME:+--package "$CHROME"} package)
 LINGER=15 DEADLINE=420 PAGE_PORT=8765 BROWSER_WT_PORT=4434 COMPOSE_PORT=4435
 PAGE="/client/viewer/index.html?check=1&deadline=300"
 
@@ -37,6 +40,7 @@ source "$KEPT_ROOT/lab/viewer-shell/serve.sh"
 LINK=port serve "$SBND" "$METADATA" "$OUT/host-kept"
 PIDS+=("${SERVED[@]}")
 adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT"
+KEPT_RELAY=${KEPT_RELAY-ws://127.0.0.1:$RELAY_PORT/}
 mkdir -p "$OUT/drive" && cp "$KEPT_ROOT/lab/viewer-shell/drive.js" "$OUT/drive/"
 if [[ -z ${KEPT_APK:-} ]]; then
   (cd "$KEPT_ROOT/lab/viewer-shell/android" && SITE="$SITE" DRIVE="$OUT/drive" $GRADLE assembleDebug)
@@ -86,7 +90,7 @@ app_file() {
 
 launch() {
   case $1 in
-    kept) adb shell "am start -W -n $KEPT/.MainActivity --es page '$PAGE' --es visit check --es link messages" >/dev/null ;;
+    kept) adb shell "am start -W -n $KEPT/.MainActivity --es page '$PAGE' --es visit check --es link messages${KEPT_RELAY:+ --es relay $KEPT_RELAY}" >/dev/null ;;
     compose) adb shell "am start -W -n $COMPOSE/.MainActivity --es visit plain" >/dev/null ;;
     browser) adb shell "am start -W -a android.intent.action.VIEW -d 'http://localhost:$PAGE_PORT$PAGE' -n $CHROME/com.google.android.apps.chrome.Main" >/dev/null ;;
   esac
@@ -96,7 +100,7 @@ result() {
   case $1 in
     kept) app_file "$KEPT" check.json "$DEADLINE" ;;
     compose) app_file "$COMPOSE" done-plain.json "$DEADLINE" >/dev/null; app_file "$COMPOSE" plain.json 1 ;;
-    browser) adb forward tcp:9222 localabstract:chrome_devtools_remote >/dev/null; python3 -I "$HERE/browser.py" "$KEPT_ROOT" "$DEADLINE" ;;
+    browser) "${DEVTOOLS_PY[@]}" --package "$CHROME" forward; python3 -I "$HERE/browser.py" "$KEPT_ROOT" "$DEADLINE" ;;
   esac
 }
 
@@ -138,7 +142,10 @@ visit() {
   local done_s
   done_s=$(date +%s.%N)
   sleep "$LINGER"
-  if [[ $arm == kept ]]; then got=$(app_file "$KEPT" check.json 1); fi
+  if [[ $arm == kept ]]; then
+    got=$(app_file "$KEPT" check.json 1)
+    grep -q ' session ' "$OUT/host-kept/relay.log" || { echo "the page kept never reached its relay at ${KEPT_RELAY:-its built-in address}; nothing counted" >&2; exit 1; }
+  fi
   touch "$dir/stop" && wait "$sampler" || true
   # The system's kills and the processes' deaths before the arm is stopped: costs.py `kills`.
   adb logcat -d -b events -v epoch -T "$since.000" >"$dir/events.txt" 2>&1 || true

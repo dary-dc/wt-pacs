@@ -31,6 +31,17 @@ pub struct LabLevers {
     /// Lab only: the RTT assumed before the first sample, which sets the first probe timeout; quinn's own is 333 ms.
     #[arg(long, value_name = "MS")]
     pub initial_rtt_ms: Option<u64>,
+    /// Lab only: packets acknowledged past one before it is declared lost; quinn's own is 3.
+    /// docs/transport/evidence/reordering-on-quinn.md
+    #[arg(long, value_name = "PACKETS")]
+    pub packet_threshold: Option<u32>,
+    /// Lab only: the age, in round trips, past which an unacknowledged packet is declared lost; quinn's own is 1.125.
+    #[arg(long, value_name = "RTTS")]
+    pub time_threshold: Option<f32>,
+    /// Lab only: ask a peer that supports ACK frequency (quinn; not Chromium) for one ACK per this many packets.
+    /// docs/native/evidence/computer-receive-cost.md
+    #[arg(long, value_name = "PACKETS", value_parser = clap::value_parser!(u64).range(1..))]
+    pub peer_ack_every: Option<u64>,
 }
 
 impl Default for LabLevers {
@@ -43,6 +54,9 @@ impl Default for LabLevers {
             advise_tile_names: false,
             send_window_bytes: None,
             initial_rtt_ms: None,
+            packet_threshold: None,
+            time_threshold: None,
+            peer_ack_every: None,
         }
     }
 }
@@ -123,8 +137,20 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     if let Some(ms) = lab.initial_rtt_ms {
         warn!(ms, "--initial-rtt-ms: a lab flag, not a deployment one");
     }
+    if let Some(packets) = lab.packet_threshold {
+        warn!(packets, "--packet-threshold: a lab flag, not a deployment one");
+    }
+    if let Some(rtts) = lab.time_threshold {
+        warn!(rtts, "--time-threshold: a lab flag, not a deployment one");
+    }
+    config.tuning.packet_threshold = lab.packet_threshold;
+    config.tuning.time_threshold = lab.time_threshold;
+    if let Some(packets) = lab.peer_ack_every {
+        warn!(packets, "--peer-ack-every: a lab flag, not a deployment one");
+    }
     config.tuning.send_window = config.tuning.send_window.or(lab.send_window_bytes);
     config.tuning.initial_rtt_ms = config.tuning.initial_rtt_ms.or(lab.initial_rtt_ms);
+    config.tuning.peer_ack_every = lab.peer_ack_every;
     config.tuning.segmentation_offload = lab.segmentation_offload;
     config
 }

@@ -17,7 +17,7 @@ type Downloader = {
   want(indices: number[]): void;
   close(): void;
   stats(): { exact?: Record<string, Record<string, number>> };
-  telemetry(): Promise<{ resumedAt: number[]; recycledAt: number[] }>;
+  telemetry(): Promise<{ resumedAt: number[] }>;
 };
 type DownloaderCtor = {
   connect(url: string, certHash: string, opts: Record<string, unknown>): Promise<Downloader>;
@@ -763,10 +763,10 @@ async function aFrameSaysWhetherItIsExact(DownloaderClient: DownloaderCtor, chec
 
   const vendor = decoders.find(([name]) => name === "the package")?.[1];
   if (!vendor) return;
-  const first = await run("/client/contract/flip-glue.js?first", [GREY16_XXH3], [grey], vendor);
+  const first = await run("/client/contract/flip-glue-first.js", [GREY16_XXH3], [grey], vendor);
   check(first.info(0)?.exact === true && first.info(0)?.mismatchOn === "htj2k",
     `exact: a sample flipped in the first decode alone is caught and the second decode is taken (${first.info(0)?.exact} ${first.info(0)?.mismatchOn})`);
-  const all = await run("/client/contract/flip-glue.js?all", [GREY16_XXH3], [grey], vendor);
+  const all = await run("/client/contract/flip-glue-all.js", [GREY16_XXH3], [grey], vendor);
   check(all.info(0)?.exact === false && /; htj2k gave [0-9a-f]{16}$/.test(all.info(0)?.reason ?? ""),
     `exact: a sample flipped in every decode is false after a second decode (${all.info(0)?.exact} ${all.info(0)?.reason})`);
 }
@@ -1594,35 +1594,44 @@ async function anOwedAskIsReaskedAfterAResume(DownloaderClient: DownloaderCtor, 
   c.close();
 }
 
-/** Once the re-dials run out, every frame the fill still owed is named, each once, and the frames that did
- *  arrive are not among them. */
-async function whenTheRedialsRunOutWhatWasOwedIsNamed(DownloaderClient: DownloaderCtor, check: Check) {
+/** The shortest gap between the re-dials after the first dial, on the worker's clock. */
+async function closestRedials(fake: WorkerFake) {
+  const at = (await fake.dialledAt()).slice(1);
+  return Math.round(Math.min(...at.slice(1).map((t, k) => t - at[k])));
+}
+
+/** What a fill owes outlasts failing dials: they go on past `tries`, `redialMs` apart, nothing is named, and
+ *  every owed frame arrives once a dial opens. docs/ARCHITECTURE.md §Re-dial and re-issue */
+async function whatAFillOwesOutlastsFailingDials(DownloaderClient: DownloaderCtor, check: Check) {
+  const failing = QUICK.tries + 2;
   const { c, fake, got, failures } = await stalledFill(DownloaderClient, { survival: { ...QUICK, stallMs: 30_000 } });
-  await fake.failDials(QUICK.tries);
+  await fake.failDials(failing);
   await fake.serverClose(0, "the server went away");
-
-  const named = await until(() => failures.length >= 4, 5000);
-  const owed = [...new Set(failures.map((f) => f.frameIndex))].sort((a, b) => a - b).join();
-  check(named && owed === "2,3,4,5", `survival: every frame the fill still owed is named once the re-dials run out (${owed || "none"})`);
-  check(failures.length === 4, `survival: each of them once (${failures.map((f) => f.frameIndex).join() || "none"})`);
-  check(got.length === 2, `survival: the frames that did arrive are not among them (${got.length} delivered)`);
+  const opened = await until(async () => (await fake.dials()) >= 2 + failing, 5000);
+  const closest = await closestRedials(fake);
+  check(opened && failures.length === 0, `survival: a fill's owed frames are dialled for past ${QUICK.tries} failing dials (${await fake.dials()} dials; failed ${failures.map((f) => f.frameIndex).join() || "none"})`);
+  check(closest >= QUICK.redialMs * 0.9, `survival: those dials start redialMs apart (closest ${closest} ms, redialMs ${QUICK.redialMs})`);
+  if (opened) for (const i of [2, 3, 4, 5]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
+  await until(() => got.length >= 6 || failures.length > 0);
+  const each = got.map((f) => f.frameIndex).sort((a, b) => a - b).join();
+  check(each === "0,1,2,3,4,5" && failures.length === 0, `survival: and every owed frame arrives, once, on the dial that opens (${each})`);
   c.close();
 }
 
-/** A server that accepts every dial and never sends spends the re-dials too: `tries` counts them since
- *  a frame last arrived, across resumptions, and then what was owed is named rather than re-dialled for ever. */
-async function aSessionThatNeverDeliversSpendsTheRedials(DownloaderClient: DownloaderCtor, check: Check) {
-  const { c, fake, failures } = await stalledFill(DownloaderClient);
-  const named = await until(() => failures.length >= 4, 4000);
-  const dials = await fake.dials();
-  check(named, `survival: sessions that never deliver end in the owed frames named (${failures.length} named, ${dials} dials)`);
-  check(dials === 1 + QUICK.tries, `survival: after ${QUICK.tries} re-dials since the last frame (${dials} dials)`);
+/** Sessions that open and never send are re-dialled past `tries` with nothing named, and the fill finishes on
+ *  the one that delivers. */
+async function aSessionThatNeverDeliversIsRedialledUntilOneDoes(DownloaderClient: DownloaderCtor, check: Check) {
+  const { c, fake, got, failures } = await stalledFill(DownloaderClient);
+  const past = await until(async () => (await fake.dials()) >= 2 + QUICK.tries, 5000);
+  check(past && failures.length === 0, `survival: sessions that never deliver are re-dialled past ${QUICK.tries} (${await fake.dials()} dials; failed ${failures.map((f) => f.frameIndex).join() || "none"})`);
+  if (past) for (const i of [2, 3, 4, 5]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
+  await until(() => got.length >= 6 || failures.length > 0);
+  check(got.length === 6 && failures.length === 0, `survival: and the fill finishes on the one that delivers (${got.length}/6)`);
   c.close();
 }
 
-/** A frame that arrives gives the re-dials back: a session that dies more than `tries` times, delivering
- *  between deaths, is resumed every time. */
-async function aFrameBetweenDeathsGivesTheRedialsBack(DownloaderClient: DownloaderCtor, check: Check) {
+/** A session that dies more than `tries` times, delivering between deaths, is resumed every time. */
+async function aSessionDyingBetweenFramesIsResumedEachTime(DownloaderClient: DownloaderCtor, check: Check) {
   const { c, fake, got, failures } = await stalledFill(DownloaderClient, { survival: { ...QUICK, stallMs: 30_000 } });
   const deaths = QUICK.tries + 1;
   for (let k = 0; k < deaths; k++) {
@@ -1866,30 +1875,20 @@ async function aSilentSessionOwingAnAskIsRedialled(DownloaderClient: DownloaderC
   c.close();
 }
 
-/** Once the re-dials run out an outstanding ask is named too, rejecting the promise the page holds. */
-async function whenTheRedialsRunOutAnOwedAskIsNamed(DownloaderClient: DownloaderCtor, check: Check) {
+/** An owed ask outlasts failing dials too: its promise stays pending past `tries` and resolves on the dial that opens. */
+async function anOwedAskOutlastsFailingDials(DownloaderClient: DownloaderCtor, check: Check) {
+  const failing = QUICK.tries + 2;
   const { c, fake } = await open(DownloaderClient, { decode: false, survival: { ...QUICK, stallMs: 30_000 } });
-  const asked = c.requestFrame(50).then(() => "delivered", (e: Error) => e.message);
+  let outcome = "pending";
+  const asked = c.requestFrame(50).then(() => (outcome = "delivered"), (e: Error) => (outcome = e.message));
   await onTheWire(fake, "request_frame 50");
-  await fake.failDials(QUICK.tries);
+  await fake.failDials(failing);
   await fake.serverClose(0, "the server went away");
-  const reason = await Promise.race([asked, settle(3000).then(() => "still pending at 3 s")]);
-  check(/could not be re-dialled/.test(reason), `survival: the ask is named once the re-dials run out (${reason})`);
-  c.close();
-}
-
-/** Spent re-dials are given back once they run out: a session dialled after that is resumed again when it dies. */
-async function theRedialsAreGivenBackOnceSpent(DownloaderClient: DownloaderCtor, check: Check) {
-  const { c, fake, failures } = await stalledFill(DownloaderClient, { survival: { ...QUICK, stallMs: 30_000 } });
-  await fake.failDials(QUICK.tries);
-  await fake.serverClose(0, "the server went away");
-  await until(() => failures.length >= 4, 5000);
-  const before = await fake.dials();
-  c.want([10, 11]);
-  await onTheWire(fake, "stream_frames 10-11");
-  await fake.serverClose(0, "the server went away again");
-  const resumed = await until(async () => (await fake.dials()) >= before + 2, 2000);
-  check(resumed, `survival: a session dialled after the re-dials ran out is resumed when it dies (${before} → ${await fake.dials()} dials)`);
+  const opened = await until(async () => (await fake.dials()) >= 2 + failing, 5000);
+  check(opened && outcome === "pending", `survival: an owed ask is dialled for past ${QUICK.tries} failing dials (${await fake.dials()} dials, ${outcome})`);
+  if (opened) await fake.pushFrame(50, enc.encode("ask-50"));
+  await Promise.race([asked, settle(3000)]);
+  check(outcome === "delivered", `survival: and it resolves on the dial that opens (${outcome})`);
   c.close();
 }
 
@@ -2055,17 +2054,16 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     aDeadSessionIsResumedNotReported,
     aRedialAfterTheHashChangedConnects,
     anOwedAskIsReaskedAfterAResume,
-    whenTheRedialsRunOutWhatWasOwedIsNamed,
-    aSessionThatNeverDeliversSpendsTheRedials,
-    aFrameBetweenDeathsGivesTheRedialsBack,
+    whatAFillOwesOutlastsFailingDials,
+    aSessionThatNeverDeliversIsRedialledUntilOneDoes,
+    aSessionDyingBetweenFramesIsResumedEachTime,
     aDialThatNeverSettlesIsDialledAgain,
     aDialThatNeverSettlesAtAllIsNamed,
     aFailedRedialNamesWhatItWasAskedFor,
     aCloseDuringARedialAdoptsNoSession,
     anAskAloneOnAClosedSessionIsReasked,
     aSilentSessionOwingAnAskIsRedialled,
-    whenTheRedialsRunOutAnOwedAskIsNamed,
-    theRedialsAreGivenBackOnceSpent,
+    anOwedAskOutlastsFailingDials,
     anUndefinedOptionKeepsItsDefault,
     aFailedFirstDialIsTriedAsARedialIs,
     aClosedClientTriesNoFurtherFirstDial,

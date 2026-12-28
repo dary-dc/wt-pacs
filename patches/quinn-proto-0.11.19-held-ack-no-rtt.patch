@@ -1,0 +1,24 @@
+--- a/src/connection/mod.rs
++++ b/src/connection/mod.rs
+@@ -1535,14 +1535,16 @@ impl Connection {
+             self.spaces[space].largest_acked_packet,
+         );
+ 
+-        if new_largest && ack_eliciting_acked {
++        let reported_delay = Duration::from_micros(ack.delay << self.peer_params.ack_delay_exponent.0);
++        // An ACK the peer held past a PTO, as across an outage, measures the hold and not the path.
++        let held = space == SpaceId::Data && reported_delay > self.pto(space);
++        if new_largest && ack_eliciting_acked && held {
++            trace!(?reported_delay, "ACK held past a PTO: no RTT sample");
++        } else if new_largest && ack_eliciting_acked {
+             let ack_delay = if space != SpaceId::Data {
+                 Duration::from_micros(0)
+             } else {
+-                cmp::min(
+-                    self.ack_frequency.peer_max_ack_delay,
+-                    Duration::from_micros(ack.delay << self.peer_params.ack_delay_exponent.0),
+-                )
++                cmp::min(self.ack_frequency.peer_max_ack_delay, reported_delay)
+             };
+             let rtt = now.saturating_duration_since(self.spaces[space].largest_acked_packet_sent);
+             self.path.rtt.update(ack_delay, rtt);

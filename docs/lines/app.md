@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27 (a redial asks only what is owed); 2026-12-26 (how the relay names its series, a proposal, #969 in gather 12); 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -27,7 +27,12 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 * **The page inside an app, on a phone: the kit and the commands** (2026-12-24): job `app-shell-phone-cell.yml`, the
   commands for [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone, `client-cost-emulated.md`
   §On a phone and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md), each run once on an emulator,
-  the fallback form (`LINK=fallback`) among them; PR 844; nothing on a phone.
+  the fallback form (`LINK=fallback`) among them, its server and the page kept's relay told at launch; PR 844 (reviewed at
+  `273c00677`, in gather 11); nothing on a phone.
+* **The browser under test by its package** (2026-12-25): every lab script that drives a browser over adb attaches only to
+  the DevTools socket answering as the package named, none taken by default on a phone, and `bench_read.py` prints
+  *undecided* where the page's table says neither tie nor gap ([`../../lab/phone/README.md`](../../lab/phone/README.md)
+  §Which browser DevTools reaches); `claude/phone-chrome-by-package`; tests with a fake `adb`; no emulator run; PRs 913, 914 (the emulator scripts too), in gather 11.
 * **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md);
   theory; three defects of the run to their fix row; PR 832.
 * **The page's needs against every way** (2026-12-24): [`../app/evidence/features-by-route.md`](../app/evidence/features-by-route.md),
@@ -51,6 +56,12 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
+* **How the app's relay names its series** (2026-12-26): [`../design/raw-quic-series.md`](../design/raw-quic-series.md);
+  read, a proposal for the owner: the relay dials WebTransport, no server change owed; reviewed, its link and the tie's scope fixed (per frame: theory), the fix reviewed; #969 in gather 12.
+* **A redial asks only what is owed** (2026-12-27): `client/native::view::sessions` gives a new session the want less
+  what it delivered; [`idle-session-redial.md`](../native/evidence/idle-session-redial.md) §A redial asks only what is owed;
+  `claude/native-redial-owed`, reviewed, in gather 15 (`claude/release-gather-15`). The React Native trial core's own
+  stand-in (PR 1011's branch) is removed there once this lands.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 

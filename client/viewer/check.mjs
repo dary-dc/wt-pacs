@@ -3,7 +3,7 @@
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
 //     [--engine chromium|firefox] [--cine] [--preset on-demand|nearby|wider|whole-series] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones] [--leave]
-//   --leave: one place for the address; a page left, by another page or by closing its tab, gives it back within 1 s
+//   --leave: one place for the address; a page left, by another page, by closing its tab or sent the back-forward cache's events, gives it back within 1 s
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
@@ -71,7 +71,7 @@ async function host(sbnd, name, perAddress = 64) {
   const port = await freeUdpPort();
   // Every page dials from one address, and a closed page's session can stay counted: docs/transport/evidence/admission.md §2026-12-16.
   const server = spawn(path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/series-server"), ["--port", String(port), "--bind", "127.0.0.1", "--series", sbnd,
-    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", String(perAddress), ...(reports ? ["--websocket", "--reports", T] : [])],
+    "--cert-pem", cert, "--key-pem", key, "--max-sessions", String(2 * perAddress), "--max-sessions-per-address", String(perAddress), ...(reports ? ["--websocket", "--reports", T] : [])],
     { stdio: ["ignore", "pipe", "inherit"] });
   children.push(server);
   await started(server, /transport=/);
@@ -492,7 +492,9 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
 /**
  * With one place for the address, a page left by either way gives it back within 1 s: the next page fills. The pages
  * are a reader's, without `?check=1`, whose end closes the view; each in a profile of its own, its frames off the wire;
- * each way on a server of its own.
+ * each way on a server of its own. A page sent the events of a stay in the back-forward cache, a `pagehide` and a
+ * `pageshow` both `persisted`, gives its place back within 1 s of the first, and after the second is a new page that fills.
+ * A page left for a next page that answers 1.5 s later, tapped and keyed while it waits, reaches that next page.
  */
 async function onLeaving(name, sbnd) {
   const { browser } = await chromium();
@@ -513,6 +515,29 @@ async function onLeaving(name, sbnd) {
       await new Promise((r) => setTimeout(r, 1000));
       await filled(`${name}, 1 s after a page ${way}`, url);
     }
+    const slow = `${name}, a page left for a slow next page and tapped while it waits`;
+    const waiting = await filled(`${slow}, before it is left`, (await host(sbnd, "leave-slow", 1)).url);
+    await waiting.route("**/next-page", (r) => setTimeout(() => r.fulfill({ contentType: "text/html", body: "<p>next</p>" }), 1500));
+    await waiting.evaluate(() => { location.href = "/next-page"; });
+    await new Promise((r) => setTimeout(r, 300));
+    await waiting.mouse.click(300, 300).catch(() => {});
+    await waiting.keyboard.press("ArrowDown").catch(() => {});
+    await new Promise((r) => setTimeout(r, 2500));
+    say(slow, waiting.url().endsWith("/next-page"), `it is at ${waiting.url()}, not the next page`);
+    await waiting.close();
+    // The events alone: the real cache restores this page on CI's Chromium only now and then. docs/transport/evidence/admission.md §2026-12-27
+    const at = `${name}, a page sent the back-forward cache's events`;
+    const { url } = await host(sbnd, "leave-cached", 1);
+    const left = await filled(`${at}, before its pagehide`, url);
+    const send = (type) => left.evaluate((t) => { window.left = true; dispatchEvent(new PageTransitionEvent(t, { persisted: true })); }, type);
+    await send("pagehide");
+    await new Promise((r) => setTimeout(r, 1000));
+    await (await filled(`${at}, 1 s after its pagehide`, url)).close();
+    await new Promise((r) => setTimeout(r, 1000));
+    await send("pageshow").catch(() => {});
+    const refilled = /received (\d+).*fill \d+ ms/.source;
+    await left.waitForFunction((re) => !window.left && new RegExp(re).test(document.getElementById("status").textContent), refilled, { timeout: 15000 })
+      .catch(async () => fail(`${at}: no new page filled 15 s after its pageshow (the old one still shown: ${await left.evaluate(() => window.left === true).catch(() => "unknown")})`));
   } finally {
     await browser.close();
   }

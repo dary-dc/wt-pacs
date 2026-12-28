@@ -1,0 +1,12 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=1b720612ddc4d7738a0568c3aeeef1e7f00a74c9e2927fe8eaa5fbd45372dbf0
+series=demo/dbts_a1.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-25T15:43:45.371885Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-25T15:45:05.258658Z  INFO series_server: shutdown signal received

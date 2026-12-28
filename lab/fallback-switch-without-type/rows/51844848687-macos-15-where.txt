@@ -1,0 +1,6 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Safari 27.2 (20625.2.8.18.4)
+arm64
+branch 47e1186a025d2392c5f325fddc3a25455e1d8148, release f238db91127b6114815881c1b19d0dd34ed977b0

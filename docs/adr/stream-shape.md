@@ -426,7 +426,8 @@ order, each whole before the next stream opens, and finishes every stream it wro
 (DECODE-FAIL-RANKED-REVIEW B1, DECODE-FAIL-RANKED-FIX)*: that held only once the re-dials ran out. A session resumed or
 recycled re-asks only owed asks, and the kept record was a fill frame, neither owed nor wanted, so its group was neither
 shown nor failed and held its decoder. The kept record is now owed as an ask: a resumed or recycled session asks it
-again, the stall watch counts it, and re-dials that run out fail it as lost. The price (*theory*, not measured): while
+again, the stall watch counts it, and ~~re-dials that run out fail it as lost~~ it is dialled for until it comes
+(*changed 2026-12-26*, [`ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue). The price (*theory*, not measured): while
 it is on the wire it counts against the ask depth and defers the next run, for the time one frame already written takes
 to land. Tests: `aFrameKeptForItsSuccessorIsAskedAfterAResume` (the review's probe; one and three decoders),
 `anEndedFrameNothingWaitsOnIsAskedAgain` (the forgetting branch). Nothing changes on one stream: there no later frame is

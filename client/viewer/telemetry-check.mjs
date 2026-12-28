@@ -89,6 +89,7 @@ if (a.who) {
   say(ats.every((at, k) => k === 0 || at - ats[k - 1] >= 240) && ats[3] - ats[2] >= 1240, "each step's time from the opening, the stop between them");
   say(scrolled.steps.slice(0, -1).every(([, , wait]) => Number.isInteger(wait) && wait >= 0 && wait < 250), "each step's picture painted, its wait in ms");
   say(scrolled.steps.at(-1)[2] === null, `the step left for cine keeps no wait, cine's paint of its frame not its picture: ${JSON.stringify(scrolled.steps.at(-1))}`);
+  say(scrolled.steps.every(([, , , where]) => [0, 1, 2].includes(where)), `each step told where its frame was, held or not: ${JSON.stringify(scrolled.steps)}`);
   say(scrolled.from === "team" && scrolled.stepsLeftOut === 0, "from the team, no step left out");
   say(await leave(tab, scrolled.visit) && keptReport(scrolled.visit)?.from === "team", `and kept, marked the team's: visit ${scrolled.visit}`);
 } else {

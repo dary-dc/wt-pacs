@@ -132,11 +132,11 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   build fetches binaryen for the builder's architecture, so the same `build` runs there. *Shown* 2026-12-16 (image run
   49826930906 at `6df8db262`): `.github/workflows/image.yml` builds both images on GitHub's hosted `ubuntu-24.04-arm`
   runner beside `ubuntu-24.04`, natively, not under emulation (the earlier emulated build of the web image was started and
-  not run to its end); the prod web image's lab-module check passed on both; `<commit>`, `<commit>-dev` and
-  `<commit>-stats` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
+  not run to its end); the prod web image's lab-module check passed on both; `<commit>` and
+  `<commit>-dev` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
   a host pulls its own platform under the same tag; `cargo test -p series-server` passed on the ARM64 runner, 180 of 180.
   Not shown: the images run on an ARM64 host other than the runner. A server compiled off the host:
-  §A server compiled outside the image, and `build-arm64.sh`.
+  §A server compiled outside the image.
 
 ## Deploying from a session
 
@@ -221,9 +221,9 @@ digest its metadata carries, so *exact* is a byte check, not a look.
   under another name than `WT_URL`'s host (an address for the name, or the reverse). Open it under `WT_URL`'s host;
   the rule is [`../docs/WIRE.md`](../docs/WIRE.md) §Which pages may dial.
 * **A page refused while others read**, `$D logs server` showing `session refused: the admission bound is reached`:
-  the server admits 16 sessions from one client address and 256 in all (`--max-sessions-per-address`, `--max-sessions`;
-  [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits), a session a series open. The 16 is shared
-  by everyone behind one public address (a household's or an office's NAT, a carrier's), and a tab closed abruptly (a
+  the server admits 256 sessions in all and, once 128 are open, 16 from one client address (`--max-sessions`,
+  `--max-sessions-per-address`; [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits), a session a
+  series open. Once 128 are open, the 16 is shared by everyone behind one public address (a household's or an office's NAT, a carrier's), and a tab closed abruptly (a
   killed tab, a phone off the network) keeps its place until the server sees the session idle: over WebTransport the
   QUIC idle timeout (`--max-idle-timeout-ms`, [`../docs/defaults.md`](../docs/defaults.md)); over the WebSocket through
   nginx, not measured.
@@ -310,7 +310,7 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   It reaches every connection on 443, the page's too: one probe and its acknowledgement after each 20 s idle until
   nginx's `keepalive_timeout` (75 s) closes them, *theory*, not measured.
 * **Each reader counted by its own address.** The tunnel dials the server itself, so the server would count every
-  WebSocket by nginx's one address and the per-address bound (16, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions
+  WebSocket by nginx's one address and the per-address bound (16 once half of the places are taken, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions
   a server admits) would be every reader's together ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md)
   §2026-12-24). So nginx sends the reader's address, `X-Real-IP $remote_addr`, and `server` starts with
   `--websocket-behind-proxy`: it takes a WebSocket's place at the upgrade request by that address, answering 400 to a
@@ -437,11 +437,11 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `TLS_PORT` | `443` | the host port published for web's 443 |
 | `RESTART_AFTER` | `9d` | with no `TLS_DIR`, the server exits after this and is restarted with a new certificate; a supplied certificate runs with no timer |
 | `CLIENT` | `ts` | the client the page loads, `ts` or `wasm`, named in the transport file; a restart switches it ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client) |
-| `SERVER_FEATURES`, `WEB_SET`, `VIEWS` | prod's | build arguments: §Dev and prod images |
+| `SERVER_FEATURES`, `WEB_SET` | prod's | build arguments: §Dev and prod images |
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
 | `NOFILE` | `65535` | the server's open-file limit, soft and hard; a ring holds one (two until row 250) |
-| `SERVER_CPUS` | `2` | the cores the server container may use, a CPU quota (§Container settings, *A CPU limit*) |
+| `SERVER_CPUS` | `2` | the cores the server container may use, a CPU quota; raise it per host where many readers fill at once (§Container settings, *A CPU limit*) |
 | `BUILD_CA` | `/dev/null` (none) | the CA of a TLS-inspecting proxy the build must go through, a build secret |
 
 ### With podman, rootless
@@ -462,8 +462,8 @@ cd deploy && MEMLOCK=8388608 TLS_PORT=8443 STUDIES=/path/to/studies SERIES=ct po
   `podman-compose --verbose` shows the error.
 * **A user's limits.** `MEMLOCK` cannot pass the user's hard limit (`ulimit -Hl`; 8 MiB on Fedora, ~1 000 rings,
   §Container settings), and ports below 1024 need root, so `TLS_PORT` moves.
-* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (16) becomes the
-  server's: add `-f compose.host.yml`, or give the server `--max-sessions-per-address` equal to `--max-sessions`
+* **Every reader is one address.** rootlessport rewrites a UDP client's source, so the per-address bound (16, once half of the places are taken)
+  becomes the server's: add `-f compose.host.yml`, or give the server `--max-sessions-per-address` equal to `--max-sessions`
   ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md) §2026-12-08; not run).
 
 Checked 2026-11-09 on Fedora 45 (SELinux enforcing), podman 6.1.3, podman-compose 1.6.0: the decoder build matched
@@ -489,35 +489,31 @@ docker build -f deploy/Containerfile.prebuilt -t wt-pacs-server "$STAGE"   # the
 
 A flag on `Containerfile` to skip its compile stage would not do: only BuildKit skips an unused stage, and a daemon on
 the legacy builder would compile anyway, unpinned. The binary links glibc, so it must come from that bookworm image.
-A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-classify lab-frame-cache"`;
-`build-arm64.sh` passes `SERVER_FEATURES` to its `cargo build`.
+A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-frame-cache"`.
 
 ## Dev and prod images
 
-One `Containerfile`, three build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
+One `Containerfile`, two build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
 to `claude/release-v0` and pushes prod at `<commit>` and dev at `<commit>-dev`; `lab/host/deploy.sh <commit> … stats`
 runs the dev pair. They are built once, for the release commit: when `main` moves, `.github/workflows/main-images.yml`
-runs `deploy/name-main-images.sh`, which finds the `claude/release-v0` commit with `main`'s tree whose five images
+runs `deploy/name-main-images.sh`, which finds the `claude/release-v0` commit with `main`'s tree whose four images
 exist and names them again under `main`'s commit, rebuilding nothing; no such commit, it fails, names what is missing,
 and names nothing (merge `main` into the release first). A merge into `main` before the release commit's own image run
 has ended fails so too; run the job again once it has.
 
 | argument | prod (the default) | dev |
 | --- | --- | --- |
-| `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-classify lab-frame-cache`, each off at run time until its variable or flag |
+| `SERVER_FEATURES` | empty: `uring` alone | `telemetry lab-levers lab-frame-cache`, each off at run time until its variable or flag |
 | `WEB_SET` | `product`: `deploy/web-files.sh`'s page files | `dev`: the same files, plus the seven `lab/` modules `client/viewer/head.js`'s lab gate imports, served at `/lab/` |
-| `VIEWS` | `view` | `view` |
 
-`VIEWS` names the view candidates an image carries, by their directory under `client/` (today one, `client/view/`, the
-worker decoders); `web-files.sh` refuses a name it has no file list for. Both images carry every transport client
+Both images carry the one view, `client/view/` (the worker decoders), and every transport client
 (`ts`, `ws`, `wasm`): the WASM client is a product path, switched to by `CLIENT=wasm` and a restart, no new image
 ([`../docs/CLIENTS.md`](../docs/CLIENTS.md)).
 
 A prod page asked for a lab parameter refuses it by name, as before: `/lab/` answers 404 there. A dev page honours
 `?opts`, `?busy`, `?cine`, `?check`, `?deadline`, `?mutate`, `?trace`, and `?wt`, `?hash`, `?metadata`, `?post` only within
 the page's `connect-src` (its own origin and `WT_ORIGINS`). The dev server's lab code, compiled in and switched off, has
-**not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did. The dev
-server is also pushed as `<commit>-stats`, the name a `deploy.sh` before `-dev` pulls.
+**not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did.
 
 The registry at times refuses a push with `unknown blob` and takes the same image later: of `image.yml`'s 53 runs from
 2026-12-16 02:55 to 12-22 17:19 UTC, 8 ended failed, every one at a push so (measured, from the Actions API and the runs'
@@ -844,15 +840,18 @@ the owner's call and said `compose.yml` does not load it; it does since row 231.
       nofile: "${NOFILE:-65535}"        # ≥ sessions that miss + sockets
 ```
 
-**A CPU limit.** `cpus: "${SERVER_CPUS:-2}"` on `server` and `exact` caps each at that share of the host's cores, a
-CFS quota (`docker run --cpus`). The 2 is a **guess**, set per host by its deploy: nothing here measured how many cores a
-host's load needs. The server sizes nothing to the core count but tokio's worker threads, and tokio takes that count
+**A CPU limit.** `cpus: "${SERVER_CPUS:-2}"` on `server` caps it at that share of the host's cores, a CFS quota
+(`docker run --cpus`), kept at the owner's ask (2026-12-15). **Keep 2, raise it per host where more readers fill at
+once** ([`../docs/deploy/evidence/cpu-quota.md`](../docs/deploy/evidence/cpu-quota.md), theory on measured costs, no
+run under the quota): it changes nothing below 2 cores of demand; 2 cores hold about 7–10 fills at once at a 103 Mbit/s
+link on the default transport, 3–5 at 218 (*derived*); past them the server runs as a 2-core machine, with at most one
+pause of every session at a 100 ms period's end, under 50 ms on a 4-core host. The server sizes nothing to the core count but tokio's worker threads, and tokio takes that count
 from `std::thread::available_parallelism` (tokio 1.53.3 `src/loom/std/mod.rs`, unless `TOKIO_WORKER_THREADS` is set),
 which reads the quota: "Returns cgroup CPU quota in core-equivalents, rounded down" (Rust 1.97.0
 `library/std/src/sys/thread/unix.rs`). *Measured 2026-12-16* (a probe built on tokio 1.53.3, Docker 29.9.3, cgroup v1,
 a 4-core cloud container, interleaved): 4 workers with no limit, 2 under `--cpus 2`, 1 under `--cpus 1.5` and `--cpus 1`.
 So the threads match the quota, rounded down, and no setting needs changing. Not run: the server's own image under
-`compose up`, and any load against the limit.
+`compose up`, and any load against the limit; a deploy's `cpu.stat` (`nr_throttled`) is the check.
 
 A daemon that cannot raise a limit refuses the container at start (`error setting rlimit type 8: operation not
 permitted`): set `MEMLOCK` and `NOFILE` to what it allows, and the banner's `read_ring=` still says whether a ring is

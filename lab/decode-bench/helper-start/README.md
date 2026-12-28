@@ -9,6 +9,8 @@ run as `levers-protocol.md` §L1 (on `claude/av1`) fixes it; the reading is in
 `builds.mjs`, a byte-identical copy as `ref` for the relay). `cb2` is row HTJ2KMT's pool, one helper.
 `cb2late` is the same source and `.wasm` linked with `-sPTHREAD_POOL_DELAY_LOAD=1`: the glue posts the helper its
 module and answers ready without waiting for it; the patch's claim loop lets the caller take every block meanwhile.
+`cb2` and `cb2late` reach the decoder through `lab/decode-threads/loader.js`: the loopback's `ready` includes its module
+fetch and import for them and not for `built` (*theory*, not measured), so a `ready` gap between them carries it.
 
 ```bash
 client/decode/wasm/build/build.sh                      # the delivered build; needs a docker daemon

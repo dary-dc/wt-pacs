@@ -21,7 +21,7 @@ and an ARM64 runner beside an nginx serving another site (§What the proof ran).
 * `/var/lib/wt-pacs-reports`, the visit reports users chose to send, kept by the server as one file a day,
   `visits-<UTC date>.log`, one JSON line each (the server's user only, `0700`);
 * with certbot, its deploy hook `/etc/letsencrypt/renewal-hooks/deploy/wt-pacs` (step 4);
-* `/tmp/wt-pacs-default.before`, step 1's note of the default server, until step 1's undo.
+* `/etc/wt-pacs/default.before`, step 2's note of the default server.
 
 Nothing else: no clone, no compose, no compiler, no script left on the host. Docker and nginx are the host's.
 
@@ -41,6 +41,7 @@ FROM=<folder>          # where <id>.sbnd and <id>.metadata.json are now
 SERIES=<id>            # the series the page opens on
 CORES="--cpus 2"       # or --cpuset-cpus 2,3: §Cores
 VISIT_REPORTS=1        # 0: the page offers no visit reports and the server keeps none; nothing else
+SERVER_FLAGS=""        # more of the server's flags, such as --congestion bbr; empty for its defaults
 ```
 
 ```sh session
@@ -52,16 +53,20 @@ echo "nginx $v; HTTP/2 for this site: ${H2:-no}"
 
 empty() { local out; out=$(eval "$1") || true; [ -z "$out" ] || { printf '%s\n^ should have been empty\n' "$out"; return 1; }; }
 
+render() {
+  docker run --rm --entrypoint sh -e SERIES="$SERIES" -e HTTP_LISTEN="$LISTEN ssl" \
+    -e TLS_LISTEN="$H2 ssl_certificate $CHAIN; ssl_certificate_key $KEY;" -e WT_ORIGINS="https://$NAME:4433 wss://$NAME:4433" -e WEBSOCKET= \
+    "ghcr.io/dary-dc/wt-pacs-web:$1" -c 'envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
+    sed -e "s/server_name  _;/server_name $NAME;/" -e "s#alias /studies/#alias /srv/wt-pacs-studies/#"
+}
+
 page() {
   docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$1" &&
   docker create --name wt-pacs-page "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null &&
   install -d "/srv/wt-pacs-pages/$1" &&
   docker cp wt-pacs-page:/srv/wt-pacs/. "/srv/wt-pacs-pages/$1/" &&
   rmdir "/srv/wt-pacs-pages/$1/wt" && ln -s /srv/wt-pacs-wt "/srv/wt-pacs-pages/$1/wt" &&
-  docker run --rm --entrypoint sh -e SERIES="$SERIES" -e HTTP_LISTEN="$LISTEN ssl" \
-    -e TLS_LISTEN="$H2 ssl_certificate $CHAIN; ssl_certificate_key $KEY;" -e WT_ORIGINS="https://$NAME:4433 wss://$NAME:4433" -e WEBSOCKET= \
-    "ghcr.io/dary-dc/wt-pacs-web:$1" -c 'envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
-    sed -e "s/server_name  _;/server_name $NAME;/" -e "s#alias /studies/#alias /srv/wt-pacs-studies/#" > "/etc/wt-pacs/site-$1.conf" &&
+  render "$1" > "/etc/wt-pacs/site-$1.conf" &&
   docker rm wt-pacs-page >/dev/null && docker rmi "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null
 }
 
@@ -71,7 +76,7 @@ start() {
     -e EVERY_SERIES=1 -e SERIES="$SERIES" -e WT_URL="https://$NAME:4433/" -e VISIT_REPORTS="$VISIT_REPORTS" \
     -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro -v /var/lib/wt-pacs-reports:/reports \
     --health-cmd "series-probe --addr $ADDR:4433 --cert-pem /certs/serving.pem" --health-interval 2s --health-timeout 2s --health-retries 15 \
-    "ghcr.io/dary-dc/wt-pacs-server:$1" --bind "$ADDR" --websocket
+    "ghcr.io/dary-dc/wt-pacs-server:$1" --bind "$ADDR" --websocket $SERVER_FLAGS
 }
 
 healthy() {
@@ -94,7 +99,7 @@ check() {
   curl -fsS "https://$NAME/series/metadata" | cmp - "/srv/wt-pacs-studies/$SERIES.metadata.json" &&
   reports_url=$(sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p' <<< "$transport") &&
   if [ "$VISIT_REPORTS" = 1 ]; then
-    curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"automated"}' "$reports_url" | grep -x 204
+    curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"automated","visit":"check"}' "${reports_url:-https://$NAME/visit-report}" | grep -x 204
   else
     [ -z "$reports_url" ] && echo "no reports_url"
   fi
@@ -105,34 +110,37 @@ check() {
 "This directive appeared in version 1.25.1.", nginx.org, `ngx_http_v2_module`). Before it the page is served over
 HTTP/1.1: the older `listen … http2` parameter belongs to the address and port, not to one site, so it would turn HTTP/2
 on for the host's other sites on that port (*measured* on 1.24.0 and 1.31.11:
-[`server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand).
+[`server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand). `LISTEN` may carry it, as
+`LISTEN="443 http2"`, only where every other site on that address and port already has `http2` in its `listen`, or
+where there is no other site: then the page is served over HTTP/2 and the other sites answer as before (*measured* on
+1.24.0, §What the proof ran).
 
 ## 1. Read only
 
-Nothing changes. Each `empty` must print nothing; the rest is for reading.
+Nothing changes: no file is written, no request reaches nginx, no service is signalled (*measured*, §What the proof ran).
+Each `empty` must print nothing; the rest is for reading.
 
 ```sh install
-uname -m; docker version -f 'docker {{.Server.Version}}'; nproc; free -m | sed -n 2p
-nginx -V 2>&1 | head -n1; nginx -V 2>&1 | grep -o -- --with-http_v2_module || echo "no HTTP/2 module"
-nginx -T 2>/dev/null | grep -E '^\s*include |listen[^;]*\b443\b'
+uname -m; nproc; uptime; free -m | sed -n 2p
+docker version -f 'docker {{.Server.Version}}'; docker info -f 'log driver {{.LoggingDriver}}'
+nginx -V 2>&1 | head -n1; nginx -V 2>&1 | grep -o -- --with-http_ssl_module || echo "no TLS module"
+nginx -V 2>&1 | grep -oE -- '--without-http_(map|rewrite|gzip|autoindex|charset)_module' || echo "map, rewrite, gzip, autoindex and charset built in"
+nginx -T 2>/dev/null | grep -E '^\s*(user|include) |listen[^;]*\b443\b'
+test -r /etc/nginx/mime.types && echo "mime.types readable"
+command -v ufw >/dev/null && ufw status | head -n1
 empty 'ss -Hlntu | grep -E ":4433\s"'
 empty 'docker ps -a --format "{{.Names}}" | grep -E "^wt-pacs-"'
 empty 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs 2>/dev/null'
 empty 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|hsts)\b"'
 openssl x509 -in "$CHAIN" -noout -subject -ext subjectAltName -enddate
-test -r "$KEY"
+test -r "$KEY" && echo "key readable"
 ls -l "$FROM/$SERIES.sbnd" "$FROM/$SERIES.metadata.json"
-curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' > /tmp/wt-pacs-default.before; cat /tmp/wt-pacs-default.before
 ```
 
 **Worked if:** the ports 4433 (UDP for the transport, TCP for its WebSocket and the visit reports) are free, no name of these
 steps exists, the site's names (its two `map`s and `server_name`) are not the host's, the certificate
-names `NAME` and has time left, and the free cores and memory are what `CORES` assumes. The last line notes what a
-request for a name the host does not serve gets now (its default server), to compare at step 8. **Undo:**
-
-```sh undo
-rm -f /tmp/wt-pacs-default.before
-```
+names `NAME` and has time left, the free cores and memory are what `CORES` assumes, and nginx has what the site needs
+(§What the site needs of nginx). Nothing to undo.
 
 ## 2. Folders
 
@@ -140,13 +148,15 @@ rm -f /tmp/wt-pacs-default.before
 install -d -m 0755 /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages
 install -d -o 10001 -m 0755 /srv/wt-pacs-wt
 install -d -o 10001 -m 0700 /etc/wt-pacs/tls /var/lib/wt-pacs-reports
+curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' > /etc/wt-pacs/default.before; cat /etc/wt-pacs/default.before
 ```
 
 The server runs as uid 10001; the series stay outside the page's root, so no `location` added there later serves them.
 The server writes the visit reports, one file a day (`deploy/README.md` §Visit reports); nothing rotates them, and a day's
 file no longer written can be moved or removed at any time. The folder outlives every update and the way back.
 **Worked if:** `ls -ld /etc/wt-pacs /etc/wt-pacs/tls /srv/wt-pacs-* /var/lib/wt-pacs-reports` shows them, the last owned
-by 10001. **Undo:**
+by 10001. The last line notes what a request for a name the host does not serve gets now (its default server), to
+compare at step 8. **Undo:**
 
 ```sh undo
 rm -rf /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages /srv/wt-pacs-wt
@@ -257,18 +267,22 @@ docker rmi "ghcr.io/dary-dc/wt-pacs-server:$COMMIT"
 
 ```sh install
 start "$COMMIT" && healthy
-docker logs wt-pacs-server 2>&1 | grep -E '^(root|bind)='
+docker logs wt-pacs-server 2>&1 | grep -E '^(root|bind|transport)='
 docker inspect -f '{{.HostConfig.SecurityOpt}}' wt-pacs-server
 docker inspect -f 'quota={{.HostConfig.NanoCpus}} pin={{.HostConfig.CpusetCpus}}' wt-pacs-server
 grep Cpus_allowed_list "/proc/$(docker inspect -f '{{.State.Pid}}' wt-pacs-server)/status"
 ```
 
 **Worked if:** `healthy` (a QUIC handshake to `ADDR:4433` trusting only the copied leaf, `README.md` §Health), the
-banner's `root=` and `bind=` lines (a `VISIT_REPORTS` neither 0 nor 1 stops the container, naming it), the profile in the security options, and the cores what `CORES` asked (§Cores). **Undo:**
+banner's `root=`, `bind=` and `transport=` lines (`transport=` names the controller, `congestion=bbr` under `SERVER_FLAGS="--congestion bbr"`) (a `VISIT_REPORTS` neither 0 nor 1 stops the container, naming it), the profile in the security options, and the cores what `CORES` asked (§Cores). **Undo:**
 
 ```sh undo
 docker rm -f wt-pacs-server
 ```
+
+The server logs to Docker's default driver, which step 1 printed: `json-file` keeps everything unless the host's
+`/etc/docker/daemon.json` sets `log-opts`. About 3.7 kB after a start and two visits, so under 1 MB a day at 1 000
+visits (*derived* from the proof's logs); `docker logs wt-pacs-server` reads it.
 
 The firewall, if the host has one, lets UDP and TCP 4433 reach `ADDR`. Its tool is the host's; with ufw it is
 `ufw allow 4433` and undone by `ufw delete allow 4433` (not run by the proof: a runner's firewall is off).
@@ -278,7 +292,7 @@ The firewall, if the host has one, lets UDP and TCP 4433 reach `ADDR`. Its tool 
 ```sh install
 site "$COMMIT"
 nginx -T 2>/dev/null | grep -E '^# configuration file .*zz-wt-pacs.conf'
-curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' | diff /tmp/wt-pacs-default.before -
+curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' | diff /etc/wt-pacs/default.before -
 ```
 
 The file's name sorts it after the host's own sites, so a request for a name no site has still reaches the host's
@@ -303,7 +317,9 @@ check "$COMMIT"
 `https://NAME:4433/id/…` with an empty `cert_sha256` (the certificate is the host's, trusted by the browser), the
 page is cross-origin isolated, `/series/metadata` is `SERIES`' (the viewer opened with no `?series=` reads it),
 and the transport file names a `reports_url` that answers a report 204 (the server's, `https://NAME:4433/visit-report`;
-the report sent is marked automated, so it is not kept), or with `VISIT_REPORTS=0` names none.
+the report sent is marked automated, so it is not kept), or with `VISIT_REPORTS=0` names none. A commit whose
+nginx site kept the reports (before the server did, §A host set up when nginx kept the reports) names none either: its
+`https://NAME/visit-report` answers instead.
 Then a browser opens `https://NAME/` and shows the series.
 **Which version runs:** `docker inspect -f '{{.Config.Image}}' wt-pacs-server`.
 
@@ -349,6 +365,21 @@ COMMIT=$NEW
 
 `COMMIT=$NEW` holds in this shell only: write the new commit into step 0's `COMMIT` before a new shell runs it.
 
+### A host set up when nginx kept the reports
+
+A host set up from this page before the server kept the visit reports (its step 0 had `INNER`, or its `COMMIT` was
+`f893d7743` or `8d8f81d40`) has the reports' folder owned by nginx's worker user, where the server cannot write: there
+the server answers each report 204 and keeps none (*measured*, §What the proof ran). Once, before its first update:
+
+```sh earlier
+chown 10001 /var/lib/wt-pacs-reports
+rm -f /tmp/wt-pacs-default.before
+```
+
+nginx's `visits.log` stays in the folder with every report it kept. nginx no longer writes it once the new site is
+served, and writes it again after a way back, since its master opens the log as root. Copy it off and remove it
+once the way back is not wanted. The `rm` is the earlier page's note of step 1, no longer needed.
+
 ## Undo everything
 
 Each step's **Undo**, from step 9 back to step 1; during an update, the way back first (not run by the proof).
@@ -365,20 +396,54 @@ The host is then as step 1 found it, but for what Docker caches of the web image
 
 What each was measured to do: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Its cores.
 
+## What the site needs of nginx
+
+The rendered site uses the modules `ssl` (`--with-http_ssl_module` in `nginx -V`), `map`, `rewrite` (its `if` and
+`rewrite`), `gzip`, `autoindex` and `charset`, which nginx builds in unless `nginx -V` names them
+`--without-http_<name>_module`, and the core's `listen`, `server_name`, `root`, `alias`, `try_files`, `location`,
+`types`, `default_type`, `add_header`, `server_tokens` and `include /etc/nginx/mime.types`; `http2 on;` only where `H2` is
+set. Step 1 prints what of this the host's nginx lacks.
+
 ## A host whose nginx another program manages
 
-Its files are changed through that program (a control panel, a configuration manager): step 8 becomes that program's
-way of adding a site with the rendered `/etc/wt-pacs/site-<commit>.conf` as its content, and its undo that program's
-way of removing it. Everything else is as above.
+There no file under nginx's folder is edited and no signal is sent to nginx but by that program (a control panel, a
+configuration manager). Render the site first, on any machine with Docker: step 0's settings, `render` from step 0's
+second block, and `H2` set by hand, `H2="http2 on;"` only where the host's `nginx -V` is 1.25.1 or later and names
+`--with-http_v2_module`:
+
+```sh handover
+docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$COMMIT" && render "$COMMIT" > "site-$COMMIT.conf"
+docker rmi "ghcr.io/dary-dc/wt-pacs-web:$COMMIT" >/dev/null
+grep -nE '^\s*(listen|server_name|ssl_certificate|ssl_certificate_key|http2|include) ' "site-$COMMIT.conf"
+```
+
+Hand `site-<commit>.conf` to whoever runs the program, with §What the site needs of nginx to compare with the host's
+`nginx -V`, before anything changes on the host. Then, on the host, in step 0's shell, replace `site` so the page waits
+for the program instead of writing and reloading:
+
+```sh
+site() { echo "now have the program serve /etc/wt-pacs/site-$1.conf as this site, then press Enter"; read -r _; }
+```
+
+Step 8 and every update or way back then wait at `site`; step 6 renders the same file on the host (`cmp` it with the one
+handed over), and step 8's undo is the program's way of removing the site. Every other step writes only under
+`/etc/wt-pacs`, `/srv`, `/var/lib/wt-pacs-reports` and certbot's hook folder.
 
 ## What the proof ran
 
-`.github/workflows/by-hand.yml` extracts this page's blocks by their tag (`settings` it supplies itself; `session`,
-`install`, `certbot`, `update`, `back`, `keep`, then every `undo` from last to first) and runs them as root on a fresh
-runner whose nginx already serves another site, checking that site answers the same before, during and after, and that
-the host is left as it was found. Before the first update it marks the profile on disk (`defaultErrnoRet` 38, which
-no commit serves) and recreates the running server under it, then sees the updated server hold `NEW`'s and the way
-back's hold the marked one. Between them it renews the certificate and runs the hook as certbot would, sends a
-team's and an automated visit report to the server after the update and after the way back, and opens a series in
-Chromium over WebTransport and over the WebSocket. Its images are built on the runner from `OLD` and `NEW` and loaded
-where the page pulls them, since the image workflow builds them only on the release branch. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
+`.github/workflows/by-hand.yml` extracts this page's blocks by their tag (`settings` it supplies itself) and runs them
+as root on fresh runners whose nginx already serves another site, checking that site answers the same before, during
+and after, and that the host is left as it was found. Each cell first runs step 1 between two snapshots of every file
+under `/etc`, `/srv`, `/opt`, `/var/lib`, `/root`, `/tmp` and `/usr/local` (but the runner's own services'), of
+Docker, the sockets and nginx's processes, and finds them equal. Most cells then set the host up at `8d8f81d40` from
+the page as it was then (nginx keeping the reports), one at `f893d7743` from its own, and two at a later commit from
+this page; each renews the certificate and runs the hook as certbot would, runs §A host set up when nginx kept the
+reports where it applies, `update`, `back`, `update` again, `keep`, then every `undo` from last to first, and counts
+the reports kept by nginx and by the server after each. The two from this page first mark the profile on disk
+(`defaultErrnoRet` 38) and see the updated server hold `NEW`'s and the way back's the marked one.
+The cells: x86-64 with the distribution's nginx 1.24.0, ARM64 with nginx.org's, nginx 1.28.0 (x86-64) and 1.28.2
+(ARM64) built without the HTTP/2 module, `VISIT_REPORTS=0`, `LISTEN="443 http2"` beside a site already so with
+`SERVER_FLAGS="--congestion bbr"`, the server pinned to one core that a loop half fills, and an nginx whose files only
+a stand-in for another program may change (the site rendered beforehand by `handover` without root or nginx, the page's
+`site` given to that program and any signal to nginx refused). Series open in Chromium over WebTransport and the
+WebSocket. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.

@@ -63,7 +63,7 @@ async function startPainter(canvas) {
   if (settling) await settling;
   try {
     const lost = (why) => emit("failed", { scope: "worker", reason: `painter: ${why}` });
-    const restored = () => ((lastPainted = null), controller.repaint());
+    const restored = (renderer) => ((lastPainted = null), controller.repaint(), emit("renderer", { renderer }), emit("restored", {}));
     emit("renderer", { renderer: painter.start(canvas, lost, restored) });
   } catch (e) {
     emit("renderer", { error: e.message });
@@ -114,7 +114,7 @@ const INTENTS = {
   start,
   play,
   pause,
-  show: ({ i }) => controller.show(i),
+  show: ({ i }) => (emit("step", controller.whereOf(i)), controller.show(i)),
   exact: () => controller.showExact(),
   display: ({ display }) => controller.setDisplay(display),
   size: ({ size }) => controller.resize(size),

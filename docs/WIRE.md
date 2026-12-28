@@ -363,17 +363,26 @@ showed 4001, 4002 and 4003 with their reasons.
 
 ## How many sessions a server admits
 
-The admission bound: `--max-sessions` (256) open at once over both carriers, and `--max-sessions-per-address` (16)
-from one client address, an IPv6 one counted by its /64. Both numbers are **guesses**, not measured: the owner's quarter
+The admission bound: `--max-sessions` (256) open at once over both carriers, and, once half of that is open,
+`--max-sessions-per-address` (16) from one client address, an IPv6 one counted by its /64. Both numbers are **guesses**, not measured: the owner's quarter
 (2026-12-15) of the first guesses, 1024 for the thousand stalled sessions `transport/transport-conclusions.md` §9 item 9
 asks to fit and 64 to leave a household or an office behind one NAT room for many pages, each a session a series
-(*corrected 2026-12-16*: 1024 and 64 until then). The address is the one the socket sees:
+(*corrected 2026-12-16*: 1024 and 64 until then). **The per-address bound applies only once half of the bound in all is
+established**, a place counting there once its peer has answered: a QUIC session's handshake, or a WebTransport one's
+CONNECT, has arrived, or a WebSocket's TCP connection is accepted (*corrected 2026-12-25*: until then it applied always,
+so an uncrowded server refused the 17th page from readers who share one public address, a hospital's or an office's,
+one page holding one session a series; *corrected 2026-12-26*: until then every place taken counted, so Initials from
+forged addresses that never answer, about 4 a second at the defaults, brought the per-address bound back, *derived*). It is kept, not
+removed: the retry below proves an address, it does not count one, so without it one host whose address is proved could
+take every place left once the server is crowded; with it, one address holds at most half of the places while the
+server is uncrowded (128 by default) and none past its own 16 once it is crowded (*derived* from `admission.rs`). The
+address is the one the socket sees:
 a port forward that rewrites it (rootless podman's, for UDP) makes every client one
 ([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08). Under `--websocket-behind-proxy` a WebSocket's address is the
 one its proxy names in `X-Real-IP`, and its place is taken at its upgrade request, after TLS
 ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443).
 
-A dial past either is refused before the server spends a handshake on it. Over QUIC the accept loop calls quinn's
+A dial past the bound that applies is refused before the server spends a handshake on it. Over QUIC the accept loop calls quinn's
 `Incoming::refuse`, documented as "Reject this incoming connection attempt" and built as an Initial
 `CONNECTION_CLOSE` with `CONNECTION_REFUSED` (quinn-proto 0.11.18 `endpoint.rs`, read 2026-12-06); `Incoming::ignore`,
 "Ignore this incoming connection attempt, not sending any packet in response", would leave a page waiting for its
@@ -389,7 +398,8 @@ retried Initial carries the token, is validated, and only then takes a place. qu
 such a dial: "If `self.remote_address_validated()` is false, `self.may_retry()` is guaranteed to be true." The token's
 key is random per server (`ServerConfig::with_crypto`, "Uses a randomized handshake token key"), so nothing is
 configured. An uncrowded server keeps one round trip to a session; a crowded one costs a new dial one more; Initials
-from unproved addresses hold at most half the places. A WebSocket needs none of this: its TCP handshake has proved the
+from unproved addresses hold at most half the places. **Crowded counts every place, established or not**: counted by
+established places alone, Initials that never answer would never be retried and could take every place. A WebSocket needs none of this: its TCP handshake has proved the
 address before it is counted.
 
 **What no in-all bound prevents.** A client that holds many addresses reaches the bound in all from under the bound

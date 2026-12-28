@@ -1,0 +1,22 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=e62e5d67953da81ee38d1ab45a4ea37c09fbe43a927b382567696c5f6dbffc96
+series=demo/dbts_a1.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-25T15:37:42.852278Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-25T15:37:52.310502Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T15:38:01.764689Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T15:38:27.258424Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T15:38:37.141617Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T15:39:02.806302Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T15:39:12.395843Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T15:39:38.492229Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T15:39:48.309191Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T15:40:13.443789Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: received fatal alert: CertificateUnknown
+2026-12-25T15:40:23.284828Z  INFO series_server::transport::pipeline: session reads hits=56 misses=0 miss_rate=0.0 fill_hits=56 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-25T15:40:38.787461Z  INFO series_server: shutdown signal received

@@ -364,6 +364,17 @@ fn a_package_missing_what_its_kind_needs_is_refused() {
     refused(&site.receive(&other_series), "outside the unit");
 }
 
+/// A series package with a second exam group is refused, nothing placed: the patient's identity cannot be
+/// whichever of the two groups is recorded last.
+#[test]
+fn a_package_with_two_exam_groups_is_refused() {
+    let site = Site::new("two-exams");
+    let mut two_exams = first();
+    two_exams.group("--".into(), exam_group("ROE^JOHN"));
+    refused(&site.receive(&two_exams), "one exam and one series group");
+    assert!(!site.bundle_path(SERIES).exists(), "a refused package's bundle was placed");
+}
+
 /// Step 6b: the bundle's frames must be the instance groups' frames, and it must open as v1.
 #[test]
 fn a_bundle_not_matching_its_instances_or_not_v1_is_refused() {
@@ -733,4 +744,108 @@ fn a_resend_after_another_series_replaced_the_exam_group_is_stored() {
     let rows = site.rows();
     assert_eq!(site.receive(&first()), Outcome::Stored);
     assert_eq!(site.rows(), rows);
+}
+
+fn instance(n: u32) -> String {
+    format!("{SERIES}.{n}")
+}
+
+/// A series package whose bundle holds fewer frame digests than frames is refused at the
+/// read-back: stored, it would have every later addition to its series refused by the merge.
+#[test]
+fn a_bundle_with_a_frame_digest_missing_is_refused() {
+    let site = Site::new("digest-missing");
+    let mut series = Package::series(SERIES, 1, "DOE^JANE", &[(&instance(1), 2)], 10);
+    let metadata = serde_json::json!({
+        "frameCount": 2, "codec": "htj2k", "min": 10, "max": 12,
+        "digests": { "algorithm": "xxh3-64", "frames": ["0000000000000000"] },
+    });
+    series.members.last_mut().unwrap().1 = bundle_with(2, 10, &metadata.to_string());
+    let outcome = site.receive(&series);
+    let addition = site.receive(&Package::addition(SERIES, 2, &[(&instance(2), 1)], 40));
+    assert!(
+        matches!(outcome, Outcome::Refused(_)),
+        "a bundle with 1 digest for 2 frames was {outcome:?}; the next addition: {addition:?}"
+    );
+}
+
+/// Revisions 9 and 10 of one series waiting together are both stored: 9 is taken before 10,
+/// though "10" sorts before "9" by name.
+#[test]
+fn revisions_waiting_together_are_taken_in_revision_order() {
+    let site = Site::new("revision-order");
+    let series = Package::series(SERIES, 1, "DOE^JANE", &[(&instance(1), 1)], 10);
+    assert_eq!(site.receive(&series), Outcome::Stored);
+    for n in 2..=8 {
+        let addition = Package::addition(SERIES, n, &[(&instance(n), 1)], 10 * n as u8);
+        assert_eq!(site.receive(&addition), Outcome::Stored);
+    }
+    let ninth = site.arrive(&Package::addition(SERIES, 9, &[(&instance(9), 1)], 90));
+    let tenth = site.arrive(&Package::addition(SERIES, 10, &[(&instance(10), 1)], 100));
+    let ran = site.receiver().run().unwrap();
+    assert_eq!(
+        ran,
+        [(ninth, Outcome::Stored), (tenth, Outcome::Stored)],
+        "revisions 9 and 10, waiting together"
+    );
+}
+
+/// One writer per PACS root: a second receiver on the same root, through another `incoming/`,
+/// is refused while the first holds it.
+#[test]
+fn a_second_receiver_on_one_root_is_refused() {
+    let site = Site::new("root-lock");
+    let _first = site.receiver();
+    let other = site.root.parent().unwrap().join("incoming-2");
+    fs::create_dir_all(&other).unwrap();
+    let second = Receiver::open(&site.root, &other);
+    assert!(
+        second.is_err(),
+        "a second receiver opened {} beside the first",
+        site.root.display()
+    );
+}
+
+/// A refusal whose undo also fails still names its cause: here the study DB that would not
+/// open, not the undo's own error.
+#[test]
+fn a_refusal_whose_undo_fails_names_its_cause() {
+    let site = Site::new("undo-fails");
+    let series = Package::series(SERIES, 1, "DOE^JANE", &[(&instance(1), 1)], 10);
+    assert_eq!(site.receive(&series), Outcome::Stored);
+    let addition = Package::addition(SERIES, 2, &[(&instance(2), 1)], 40);
+    let name = site.arrive(&addition);
+    let db = site.study().join(study_db::FILE_NAME);
+    let previous = site.incoming.join(format!("{name}.work/previous.sbnd"));
+    let outcome = site.receiver().receive_at(&name, &mut |s| {
+        if s == Step::Placed {
+            fs::rename(&db, db.with_extension("aside")).unwrap();
+            fs::create_dir(&db).unwrap();
+            fs::remove_file(&previous).unwrap();
+        }
+    });
+    match outcome.unwrap() {
+        Outcome::Refused(why) => assert!(
+            why.contains(study_db::FILE_NAME),
+            "refused for {why:?}, which does not name the study DB"
+        ),
+        other => panic!("{other:?}"),
+    }
+}
+
+/// On the read-back path too, a refusal whose undo fails still names its cause: the study DB
+/// that read back wrong, not the bundle that could not be put back.
+#[test]
+fn a_read_back_refusal_whose_undo_fails_names_its_cause() {
+    let site = Site::new("undo-fails-read-back");
+    assert_eq!(site.receive(&first()), Outcome::Stored);
+    let name = site.arrive(&Package::addition(SERIES, 2, &[(I3, 1)], 50));
+    let previous = site.incoming.join(format!("{name}.work/previous.sbnd"));
+    let outcome = site.receiver().receive_at(&name, &mut |s| {
+        if s == Step::Recorded {
+            corrupt_row(&site, I3.as_bytes());
+            fs::remove_file(&previous).unwrap();
+        }
+    });
+    refused(&outcome.unwrap(), "reads back as");
 }
