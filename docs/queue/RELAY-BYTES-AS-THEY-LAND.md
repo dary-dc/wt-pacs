@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 00:32 UTC
-heartbeat: 2026-12-28 01:16 UTC
+heartbeat: 2026-12-28 01:28 UTC
 by: 3g8Jwaib
 outputs: claude/relay-bytes-as-they-land ea28b7ced0, PR 1085
 
 ## Resume
 
+2026-12-28 01:28 UTC: rows of run 52198496693 committed; 1 short of 12 each arm (v19 with, v20 without, one saturation episode); fix keeps 8 slow frames vs 1; next: results+verdict in evidence, earlier verdict corrected, line doc, pointer row
 2026-12-28 01:16 UTC: run 52198496693 still in its visits; waiting; next: download relay-pair-ios27
 2026-12-28 01:06 UTC: run 52198496693 at ea28b7ced0 running the visits; waiting; next: download relay-pair-ios27 into docs/app/evidence/scheme-check-stops-short/runs/52198496693-ea28b7ced-relay-pair/
 2026-12-28 00:56 UTC: run 52196300834 a setup miss (bash 3.2 arithmetic, no visit); fixed ea28b7ced0, run 52198496693 running; next: wait, download relay-pair-ios27 into docs/app/evidence/scheme-check-stops-short/runs/52198496693-ea28b7ced-relay-pair/
