@@ -21,7 +21,7 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
 reviewed tips; left out: 1090 (a server fix, for the release), 1071 (not for merging). The relay's 1084 and 1085 carried into its library;
 a carrier test of a reset ring's `full`; the README, `page-kept-whole.md` §1 and four pages corrected in place (the named
 buffer's six rounds, the S23 cost's debug build). Kit `route-a-phone-kit-2` at this branch: workflow `route-a-phone-kit-2-joined`.
-Owed: the kit's sitting on the S23. In flight: the iOS lab shell's relay key, PR 1095 into this branch (its review queued).
+Owed: the kit's sitting on the S23. In flight: the iOS lab shell's relay key, PR 1095 into this branch, reviewed blind 12-28 to no blocker, ready to merge at `e27b70968e`.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
   React Native around our page and with no web view, Capacitor, how an app is stacked, which toolkits run the page. Owed
