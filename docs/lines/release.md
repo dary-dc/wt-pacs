@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-28 (1088); 2026-12-27 (§In flight, gathers 7 to 15; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
+Last verified 2026-12-28 (1088), 12-27 (§In flight, gathers 7 to 15; longer: `7d564d6a4`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -95,7 +95,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
-  each run on x86-64 and ARM64; both fetch `NEW`'s io_uring profile, its review owed; NEW-MACHINE.md's update one command: 1088, review owed.
+  each run on x86-64 and ARM64; both fetch `NEW`'s io_uring profile; NEW-MACHINE's update one command (1088); reviews owed.
 
 * **SELinux's absent hunks**: other hunks of B2's merge's rule, listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
