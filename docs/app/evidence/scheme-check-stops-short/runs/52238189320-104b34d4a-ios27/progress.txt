@@ -1,0 +1,18 @@
+06:26:25 build
+06:26:51 iOS-27-2: create, boot, install
+06:26:59 boot: exit 0 after 6 s
+06:30:43 bootstatus: exit 0 after 221 s
+06:33:17 install: exit 0 after 152 s
+06:33:46 container: exit 0 after 29 s
+06:34:02 check-scheme launch: exit 0 after 10 s
+06:35:25 round 1 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":59052880},"createWritable":"function","crossOriginIsolated":true,"events":["1798439643867 load","1798439644198 active","179843964804
+06:35:25 visit 1: 1 short, 2 slow sessions so far
+06:35:41 check-scheme launch: exit 0 after 16 s
+06:37:01 round 2 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":63680561},"createWritable":"function","crossOriginIsolated":true,"events":["1798439742373 load","1798439742479 active","179843974594
+06:37:01 visit 2: 2 short, 5 slow sessions so far
+06:37:03 check-scheme launch: exit 0 after 1 s
+06:37:46 round 3 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":77901086},"createWritable":"function","crossOriginIsolated":true,"events":["1798439824831 load","1798439824984 active","179843982897
+06:37:46 visit 3: 2 short, 5 slow sessions so far
+06:37:47 check-scheme launch: exit 0 after 1 s
+06:38:36 round 4 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":76638521},"createWritable":"function","crossOriginIsolated":true,"events":["1798439869014 load","1798439869148 active","179843987255
+06:38:36 visit 4: 2 short, 6 slow sessions so far

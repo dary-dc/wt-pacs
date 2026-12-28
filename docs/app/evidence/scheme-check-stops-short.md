@@ -579,3 +579,72 @@ was neither busy nor writing while every ticker was late, which leans to the run
 next reading named: a reference under macOS's real-time thread policy (`THREAD_TIME_CONSTRAINT_POLICY`, *theory*: the
 one class the scheduler runs on time while the runner gives the process a core), or the runner's own scheduler
 trace.
+
+## The sampler's write, its file opened once (protocol, 2026-12-28, pushed before the run)
+
+**Decision.** Whether the path sampler's row write still blocks a runtime worker once its file is opened once per
+session. No: the fix is the file kept open and nothing more. Yes: the next form, each row handed to one writer thread,
+which removes the blocking call from the worker.
+
+**The change** (`server/telemetry/src/path.rs`, under `telemetry` only). `sample_until_closed` opens the path log once,
+in append mode, and `append_row` writes each row through that handle in one `write`; a failed open counts every row of
+the session as dropped. `ticks::note("append_row", …)` now times the `write` alone, where it timed the open, the write
+and the close. Its test: eight sessions, each through its own handle, land every row whole and in its order; it fails
+with no append mode, with the row split in two writes, and with a truncating open.
+
+**Protocol.** The same job as §The runtime's busy time (`SLOW=6`, `VISITS=24`, the probe, the tickers and the spinning
+reference kept), from its own workflow on the fix's branch. Read: the `append_row` lines of `host/ticks.log` against
+run 52233365271's (27 of 269 at 100 ms or more, median 0.8 ms, longest 1 050 ms), and `busy_windows.py`'s longest
+write per slow window.
+
+**Reading, fixed before the run.** One `append_row` line at 100 ms or more: the next form is built (a writer thread).
+None: the file kept open is the fix. Whether the sampler's late samples shrink is reported for this one run, not
+claimed.
+
+**Predictions (*theory*).** An append to an open file is a copy into the page cache: well under 1 ms unless the
+process is not given a core. If the long times came from the open and close (the file's metadata, the filesystem's
+locks), none reaches 100 ms; if they came from the process being held mid-call, a write alone still can, and the step
+to a writer thread is taken.
+
+**The writer thread, fixed before its run.** Taken by the rule above if run 52238189320's `append_row` lines reach
+100 ms (its results follow). The sampler hands each row to one writer thread over a channel; that thread opens each
+path once and writes each row in one `write`, so no runtime worker blocks on the file. `append_row` in the ticks log
+then times the hand-off on the worker; a new `row_write` line times the write on the writer thread. Its test: eight
+sessions' rows land whole and in each session's order; it fails with a thread per row in place of the one writer, and
+with the row not handed. Read in the same job: `append_row` at 100 ms or more in no row means the worker no longer
+blocks on the log; any such row is a hand-off that blocks, named in the result with a fix row. `row_write` is
+reported beside run 52238189320's write times, not claimed past one run.
+
+## The sampler's write: results (*measured*, runs 52238189320 at `104b34d4a` and 52242810659 at `8c7103b40`; behaviour only)
+
+Fixtures as §The runtime's busy time: `dbts_a1`, iOS 27.2 on one `xcode-27` runner (3 cores) per run, the loopback
+relay, the server built with `telemetry`, the probe, the tickers and the spinning reference beside it; one run per
+form, not interleaved with the old form, so only the write's own times are compared, never the runner's. Rows:
+[`runs/52238189320-104b34d4a-ios27/`](scheme-check-stops-short/runs/52238189320-104b34d4a-ios27/),
+[`runs/52242810659-8c7103b40-ios27/`](scheme-check-stops-short/runs/52242810659-8c7103b40-ios27/). The writer thread's
+reading (`13c30a83d5`) went out in the same push as its code, its commit first; the run started after that push.
+
+| form (run) | stop | rows | `append_row` median | longest | at 100 ms or more |
+| --- | --- | --- | --- | --- | --- |
+| open, write, close per row (52233365271) | visit 3 | 269 | 0.8 ms | 1 050 ms | 27 |
+| file opened once, the write alone (52238189320) | visit 4 | 466 | 0.1 ms | 234 ms | 4 |
+| one writer thread, the hand-off (52242810659) | visit 3 | 351 | 0.0 ms | 157 ms | 2 |
+
+* **The file opened once (*measured*).** The write alone still reached 100 ms in 4 of 466 rows (151, 117, 110, 234
+  ms), none in a slow window's longest gap. By the reading fixed before the run, the writer thread was built.
+* **The writer thread (*measured*).** On the writer thread, `row_write` reached 100 ms in 9 of 351 rows, longest
+  757 ms, now off every runtime worker. The hand-off left on the worker (the row serialized, then sent on an unbounded
+  channel) reached 100 ms in 2 of 351 rows (157 and 123 ms). By the reading fixed before the run, that is named with a
+  fix row. *Theory*: neither step waits on the file, so a 157 ms hand-off is a thread not given the CPU; the 123 ms one
+  lies inside a 118 ms stall of the reference, the 157 ms one beside a thread ticker 142 ms late and a task ticker on
+  time (*derived*, not decided).
+* **Late samples (*measured*, not claimed past one run each).** Gaps between the sampler's periodic rows at 500 ms or
+  more: 25.6 % of 250, 17.4 % of 442, 14.3 % of 335; longest 3.5, 2.9, 3.1 s. Each slow window's longest gap held a
+  write of 300 and 1 050 ms in two of six windows before the fix, none over 25 ms after either form. The reference
+  stayed stalled 96 and 97 %, so neither run decides the runner question.
+
+**Verdict (scope: one `xcode-27` runner, one run per form, 3 to 4 visits; behaviour, no iPhone's time).** The
+sampler's blocking file calls are off the runtime workers: the slow windows no longer hold a long write, and the
+worker's own step falls from 27 rows at 100 ms or more to 2. The write itself still takes up to 757 ms on the writer
+thread, which the file kept open did not remove. Whether the two slow hand-offs are the process held or our code is
+the fix row's question.
