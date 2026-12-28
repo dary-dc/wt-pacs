@@ -1,0 +1,28 @@
+{
+ "input": 165,
+ "read": 9258777,
+ "w5m": 0,
+ "w1h": 118215,
+ "out": 39775,
+ "requests": 86,
+ "side_requests": 0,
+ "start_load": 44237,
+ "peak_context": 147626,
+ "idle_over_5m": 7,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 3.5936,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-28T01:35:37.685Z",
+ "through": "2026-12-28T02:53:02.967Z",
+ "session_id": "b03ad264-c353-5039-859d-4dca78676ef0",
+ "line": "usage: 86 requests (0 subagent), read 9259k, write 0 5m + 118k 1h, input 165, output 40k, start load 44k, peak context 148k, 0 misses (0 rewritten), 7 waits over 5 min, 0 compactions, ~$3.59 at list price, claude-opus-5-5, through 2026-12-28 02:53 UTC",
+ "branch": "claude/route-a-phone-kit-2-fix",
+ "remote_session": "cse_01BSzJmyVngTGAMkaQPzQua4",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
