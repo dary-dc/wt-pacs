@@ -298,6 +298,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW | 12-27 22:30 | PAGE-REDIALS-ON-A-FULL-MEMORY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 12-27: B1, M1, M2) | 12-27 23:50 | PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW done | the app tells `full` only when the page holds the place it waits for, the hold ends only on a give-back, each tested and mutated; the slow 5000 visit rerun; on `claude/page-redials-on-a-full-memory`, PR 1082 | 12-30 20:00 |
 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 12-27) | 12-27 23:50 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:45 |
+| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2 (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW, 12-28: B1) | 12-28 01:00 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW done | a `full` sets the page's hold only while the page holds a place, the last give-back ends it, tested and mutated; the page's sentence corrected; on `claude/page-redials-on-a-full-memory`, PR 1082 | 12-30 20:00 |
+| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2-REVIEW (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW, 12-28) | 12-28 01:00 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:45 |
 | ROUTE-A-PHONE-KIT-2 (the app-routes session, 12-27: a phone run able to tell the links apart in the whole app) | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the protocol and a phone kit, on `claude/route-a-phone-kit-2`; a draft PR into `claude/app-docs-gather`; no phone run | 12-29 20:00 |
 | ROUTE-A-PHONE-KIT-2-REVIEW | 12-27 17:30 | ROUTE-A-PHONE-KIT-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES (appended by ROUTE-A-PHONE-KIT-2, 12-28: the browser's page frames are seen neither by the frame timeline nor by SurfaceFlinger's latency) | 12-28 00:45 | ROUTE-A-PHONE-KIT-2-REVIEW done | on `claude/route-a-phone-kit-2`, a commit on PR 1083; the emulator's dry run | 12-29 20:00 |
@@ -13930,6 +13932,24 @@ left on a slow decode (*derived*).
 
 Blind, §Reviews: B1, M1, M2 closed, each new test failing on `36319b366`, the mutants redone, the rerun's dials and
 bytes recounted from its rows, nothing else changed.
+
+### PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2 (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW, 2026-12-28)
+
+*Plan.* From `docs/queue/PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW/findings.md` B1. Decided: the hold is the page's
+only while the page holds a place. Simplest first, on `claude/page-redials-on-a-full-memory` (PR 1082): `portLink`
+counts the places it delivered and has not given back; `full` sets the hold only while that count is above zero, and
+the give-back that brings it to zero ends it (any give-back still refreshes the quiet as now); the same in
+`client/contract/fake-app.ts` if it models it. Removes: a hold with nothing held. Ruled out if the page cannot tell its
+places from an ended session's (`journalOf`'s give-backs): then say what and stop. Checked by: a contract clause on both
+links, `full` told after an unwanted frame's `at` (the carrier's order), the session goes quiet; failing on `dfb9f72c3`
+and on its mutant (the count ignored); the four clauses and the carrier's tests still pass; the dated section's
+"Before, a `full` with the page holding nothing…" sentence corrected in place. No rerun owed unless the change touches a
+counted path's bytes (*derived*: it changes only when the watch may fire). What it gives a reader: a path that dies
+just after a frame no one wanted is seen in 3 s, not at QUIC's idle timeout (*derived*).
+
+### PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2-REVIEW
+
+Blind, §Reviews: B1 closed, the new clause failing on `dfb9f72c3`, the mutant redone, nothing else changed.
 
 ### ROUTE-A-PHONE-KIT-2 (the app-routes session, 2026-12-27)
 
