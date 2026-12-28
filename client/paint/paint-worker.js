@@ -209,7 +209,7 @@ function prepare() {
   largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
 }
 
-/** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return. */
+/** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return with the renderer's name. */
 export function start(offscreen, onLost, onRestored = () => {}) {
   canvas = offscreen;
   canvas.addEventListener("webglcontextlost", (e) => {
@@ -220,7 +220,7 @@ export function start(offscreen, onLost, onRestored = () => {}) {
   canvas.addEventListener("webglcontextrestored", () => {
     lost = null;
     prepare();
-    onRestored();
+    onRestored(rendererName());
   });
   gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
   if (!gl) {
@@ -232,6 +232,10 @@ export function start(offscreen, onLost, onRestored = () => {}) {
     throw new Error(lost);
   }
   prepare();
+  return rendererName();
+}
+
+function rendererName() {
   const dbg = gl.getExtension("WEBGL_debug_renderer_info");
   return dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
 }

@@ -1,0 +1,10 @@
+{"round": 0, "unpatched": {"reconnect": 5025, "move": 5395}, "patched": {"reconnect": 5070, "move": 4993}}
+{"round": 1, "unpatched": {"reconnect": 5034, "move": 5789}, "patched": {"reconnect": 5077, "move": 4994}}
+{"round": 2, "unpatched": {"move": 6095, "reconnect": 5107}, "patched": {"move": 5006, "reconnect": 5053}}
+{"round": 3, "unpatched": {"reconnect": 5055, "move": 5359}, "patched": {"reconnect": 5044, "move": 5000}}
+{"round": 4, "unpatched": {"reconnect": 5060, "move": 5432}, "patched": {"reconnect": 5042, "move": 5007}}
+{"round": 5, "unpatched": {"move": 5373, "reconnect": 5051}, "patched": {"move": 5004, "reconnect": 5063}}
+{"server": "unpatched", "move_less_reconnect": {"n": 6, "median": 370, "range": [304, 988], "diffs": [370, 755, 988, 304, 372, 322]}}
+{"server": "patched", "move_less_reconnect": {"n": 6, "median": -59, "range": [-83, -35], "diffs": [-77, -83, -47, -44, -35, -59]}}
+{"arm": "reconnect", "patched_less_unpatched": {"n": 6, "median": -11, "range": [-54, 45], "diffs": [45, 43, -54, -11, -18, 12]}}
+{"arm": "move", "patched_less_unpatched": {"n": 6, "median": -425, "range": [-1089, -359], "diffs": [-402, -795, -1089, -359, -425, -369]}}

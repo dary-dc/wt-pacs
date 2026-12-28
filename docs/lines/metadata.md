@@ -1,6 +1,6 @@
 # PACS receive and metadata
 
-Last verified 2026-12-22 (open defects); 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23). The design state, its open
+Last verified 2026-12-26 (the second hunt's ingest defects fixed); 2026-12-22 (open defects); 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23). The design state, its open
 conflicts and the owner's decisions on it: [`../ingest/README.md`](../ingest/README.md) §4a; the ingest's decisions
 table: §4 there.
 
@@ -24,6 +24,13 @@ No row runs on this line (2026-11-20).
   a read abandoned by a seek or a recycled tile slot no longer fails the frame asked next; the loss bound's growth
   saturates; a run ending by failure wakes the cache's writes; a lost level frame is named by its slice. The list:
   `claude/work-ledger:docs/queue/DEFECT-HUNT/page.md`.
+
+* **Second hunt, ingest side, fixed** (2026-12-26, `claude/ingest-defects-2-fix`, draft PR 1030 into
+  `claude/release-gather-13`): the receiver refuses a bundle short of frame digests, holds `root/.lock` beside
+  `incoming/.lock`, takes waiting revisions by (unit, revision), and keeps a refusal's cause when its undo fails (store
+  and read-back paths); `deploy/visit_devices.py` counts a report of odd field types as unread. Tests in
+  `test/receive.rs` and `deploy/visit_devices_test.py`, none ignored. The carrier and the receiver's status words still
+  differ (`carrier/README.md`): not wired.
 
 * **Unused code out** (2026-12-22, `claude/unused-code-out`, draft PR into `claude/release-v0`): the receiver refuses
   `kind update`, a `series` past revision 1 and plain metadata by name, its `Downstream` hook and the study DB's WAL are

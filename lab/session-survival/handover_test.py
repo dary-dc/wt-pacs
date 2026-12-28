@@ -596,5 +596,19 @@ class ArmOrders(unittest.TestCase):
         self.assertEqual(handover.arm_orders(["a", "b"], 3, None), [["a", "b"], ["b", "a"], ["a", "b"]])
 
 
+class RunByPackage(unittest.TestCase):
+    def test_the_forward_goes_to_the_named_package_only(self):
+        """The person's own Chrome holds the plain DevTools socket: `run` attaches to the named channel's, never to it."""
+        import argparse
+        import tempfile
+        import devtools_test as dt
+        d = dt.Device(self, {"chrome_devtools_remote": dt.STABLE, "chrome_devtools_remote_222": dt.BETA},
+                      {dt.STABLE: "111", dt.BETA: "222"})
+        with tempfile.NamedTemporaryFile() as out:
+            handover.run(argparse.Namespace(adb=d.adb, port=d.port, package=dt.BETA, out=out.name, arms="built", rounds=0, seed=1))
+        self.assertEqual(handover.devtools.answering_package(d.port), dt.BETA)
+        self.assertFalse([c for c in d.calls() if dt.STABLE in " ".join(c)])
+
+
 if __name__ == "__main__":
     unittest.main()

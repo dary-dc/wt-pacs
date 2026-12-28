@@ -241,7 +241,8 @@ end; one message straight from the page to each downloader does. The server's lo
 1 s, and a reader's wait on reopening (the close runs on the page left, not on the new page's dial).
 
 **The back-forward cache** (*source*, not measured: headless playwright restored no page from the cache here, a plain
-JSON page included, so neither browser's behaviour could be read). Chromium's own test,
+JSON page included, so neither browser's behaviour could be read; *corrected 2026-12-27*: Playwright launches Chromium
+with `--disable-back-forward-cache`, and without it the full Chromium binary restores pages, §2026-12-27). Chromium's own test,
 `content/browser/back_forward_cache_features_browsertest.cc` (main, read 2026-12-22), quoted:
 
 > `// Pages with inactive WebTransport should be cached.` … `window.onpagehide = event => { transport.close(); };` …
@@ -306,3 +307,88 @@ connects to our server on the reader's behalf. Our server only saw the web serve
 fallback readers were one person and let only 16 sessions in at once, across everyone; the gate showed a second reader
 turned away while a first held 16. The web server now passes on each reader's address, and our server counts by that,
 only on the listener where the web server is the one caller. Each reader again gets 16, with 256 in all.
+
+## 2026-12-25: one address bounded only once half of the bound in all is taken
+
+**Change** (by the server line, 2026-12-25; the reason in [`../../WIRE.md`](../../WIRE.md) §How many sessions a server
+admits): the per-address bound applies only once half of `--max-sessions` is open, so an uncrowded server admits any
+number of sessions from one address. **Checked** by server tests only (*not measured*): loopback, one address, the
+`wtransport` and `tungstenite` test clients; 17 sessions from one address admitted at the defaults and the 17th refused
+with 32 places in all, on each carrier; both fail on the parent. A probe or check that wants one address refused now
+also bounds the sessions in all: `probe.cjs` passes `--max-sessions 2`, the viewer check twice its per-address bound,
+so their earlier runs above keep their meaning; neither rerun.
+
+**For the owner, in plain words.** Readers who share one public address, a hospital's or an office's, could open only
+16 pages at once even on an idle server. Now they open as many as they need while the server is under half full; once
+it is half full, each address is held to 16 again, so one site cannot crowd out the rest.
+
+## 2026-12-26: an address bounded only once half of the places are established
+
+**Change** (a fix of the 2026-12-26 server defect hunt's admission finding; the reason in
+[`../../WIRE.md`](../../WIRE.md) §How many sessions a server admits): a place counts toward the half that applies the
+per-address bound only once its peer has answered (`Admitted::established`: after the QUIC handshake on the raw
+session, after the WebTransport CONNECT, at a WebSocket's admission). The Retry trigger (`Admission::crowded`) and
+the bound in all still count every place. **Checked** by server tests only (*not measured*): loopback, the
+`wtransport` and quinn test clients, relays from 127.0.0.x standing in for forged sources. 32 dials whose answers are
+dropped, from four addresses, under 64 places: one address still opens a 17th session (failed on the parent). Four
+Initials forwarded from four addresses and nothing after, under four places: the first two are answered with an
+Initial, the last two with a Retry, and two honest sessions open beside them. Mutants, each seen failing: `crowded`
+counting established places (the Retry test, the lock-out test, two unit tests); `admit`'s trigger on every place
+(the 17th-reader test, a unit test); no mark after the CONNECT, or at either WebSocket admission (the per-address
+tests on that carrier). Added 2026-12-27 after the change's review, each seen failing under its mutant:
+`an_established_place_is_given_back_however_its_session_ends` (eight places, two an address: two sessions refused for
+their origin and two closed by the reader, then three from one address all admitted; fails when `Drop` keeps the
+established count), `a_place_marked_established_twice_is_counted_once` (a unit test; fails with the once-only guard
+removed) and `raw_quic_sessions_count_as_established` (32 places: 16 raw QUIC sessions from one address, the 17th
+refused; fails with no mark after the raw handshake).
+
+**For the owner, in plain words.** Dials that never finish their handshake, which anyone can send from made-up
+addresses, could make the server look half full and so cut readers behind one address back to 16 pages. Now only
+sessions that have answered count toward that. Made-up dials still count toward the challenge the server sends once
+it is half full and toward the 256 in all, so they still cannot fill the server.
+
+## 2026-12-27: the page's leave and return under the back-forward cache, in the gate
+
+The question: `viewer.js`'s `pagehide` close and `persisted` `pageshow` reload (§2026-12-22) could each be removed with
+the gate green. Can the gate's `--leave` check (`client/viewer/check.mjs`) see a page left into the cache and restored?
+
+**Why no page was restored here before** (*source*, playwright-core 1.63.0 `lib/coreBundle.js`, `chromiumSwitches`,
+read 2026-12-27), quoted:
+
+> `"--disable-back-forward-cache",` `// Avoids surprises like main request not being intercepted during page.goBack().`
+
+**Measured, a plain page** (this 4-core container, playwright 1.63.0, Chromium 159.0.8154.112, 1 run each): with that
+switch dropped, a page left for `about:blank` or another origin and gone back to fires a `persisted` `pageshow` on the
+full Chromium binary (the one `CHROME_PATH` names in the gate), not on Playwright's headless shell; with the switch, on
+neither. A restored page fires no `load`, so `goBack()` must wait for `commit` alone.
+
+**Measured, the viewer under the real cache** (the gate's 3-frame `grey-16` series, the TS client, `--max-sessions-per-address 1`;
+a filled reader's page left for `about:blank`, a fresh page filled 1 s later and closed, then `goBack()`; the page must
+be restored and then filled as a new page within 15 s):
+
+| browser | unmutated | `pageshow` reload removed | `pagehide` close removed |
+| --- | --- | --- | --- |
+| Chromium 159, here, 24 runs interleaved (seed 20261227) | green 8/8 | red 8/8, the old page left as it was | green 8/8 |
+| Chromium 141, CI's gate, 1 run per push | green 1 of 2; red 1: not restored | red 1: the place not back 1 s after the leave, not restored | not run |
+
+On 159 the browser itself ends the left page's sessions, so the cache cannot show the `pagehide` close. On 141 the page
+was restored in 1 of 3 runs, and in one it held its place past 1 s (*theory*, not shown: the sessions not yet ended
+when the browser chooses whether to keep the page, an open WebTransport keeping it out, §2026-12-22's source). Three runs
+are too few to say how often.
+
+**The check, so** (in the gate since 2026-12-27): the cache's events stand in for it. A page is sent a `persisted`
+`pagehide`; 1 s later a fresh page must fill; then it is sent a `persisted` `pageshow` and must become a new page that
+fills within 15 s. What the stand-in lacks: the browser's own choice to keep or restore the page, and its freezing of
+the page's workers. Chromium 159 here, 18 runs interleaved: unmutated green 6/6, `pageshow` reload removed red 6/6 (no
+new page), `pagehide` close removed red 6/6 (the fresh page refused); the two other ways stay green without the close.
+CI's gate, Chromium 141, 1 run per push on `claude/viewer-page-cache-test`: unmutated `f19bdf0092` green; `pageshow`
+reload removed `64dca31961` red, no new page; `pagehide` close removed `678e6021f4` red at all three ways, the next page
+refused. So on 141 the two older ways already caught a missing close, on 159 only the stand-in does. Raw rows: the
+runs' job logs (gate, product) and, on `claude/work-ledger`, this check's row directory under `docs/queue/`.
+
+**Owed:** how often 141 under the real cache holds a place past 1 s (queued in the work ledger).
+
+**For the owner, in plain words.** The page's two lines that handle a reader going back to it (hang up on leaving,
+reload on coming back) had no test. Now the gate checks both, by sending the page the two signals a browser sends. The
+real browser cache could not be used for the gate: on the gate's older Chrome it kept the page only some of the time.
+

@@ -212,13 +212,13 @@ pub async fn redialling(
 
 /// The downloader on one session at a time, each dial, end and network change told to `events`. On `network`'s word a
 /// new session is dialled first and the old one's downloader then dropped (make-before-break); a session that ends is
-/// dialled again only once the want, which names frames not held, is not empty: an idle viewer holds no session.
-/// Frames owed are asked again on the new session from the current want. Ends when the view drops `want`.
+/// dialled again only once the want less what it delivered is not empty. A new session asks the view's last want less
+/// the frames delivered under it. Ends when the view drops `want`.
 #[allow(clippy::too_many_arguments)]
 pub async fn sessions(
     url: String,
     hash: [u8; 32],
-    mut want: watch::Receiver<Vec<u32>>,
+    mut view: watch::Receiver<Vec<u32>>,
     jobs: mpsc::Sender<Sent<Job>>,
     mut done: mpsc::UnboundedReceiver<Sent<Done>>,
     mut network: mpsc::UnboundedReceiver<()>,
@@ -228,10 +228,30 @@ pub async fn sessions(
     let at = || started.elapsed().as_secs_f64() * 1e3;
     let current: Arc<std::sync::Mutex<Option<mpsc::UnboundedSender<Sent<Done>>>>> = Arc::default();
     let relay = current.clone();
+    let (owed, mut want) = watch::channel(view.borrow_and_update().clone());
     tokio::spawn(async move {
-        while let Some(d) = done.recv().await {
-            if let Some(tx) = relay.lock().unwrap().as_ref() {
-                let _ = tx.send(d);
+        let mut owed = Some(owed);
+        loop {
+            tokio::select! {
+                d = done.recv() => {
+                    let Some(d) = d else { return };
+                    if let (Some(owed), false) = (&owed, d.refetch) {
+                        // Unannounced: the running session's asks stand; the next session's want is read without it.
+                        owed.send_if_modified(|w| {
+                            w.retain(|&i| i != d.index);
+                            false
+                        });
+                    }
+                    if let Some(tx) = relay.lock().unwrap().as_ref() {
+                        let _ = tx.send(d);
+                    }
+                }
+                changed = view.changed(), if owed.is_some() => match (changed, &owed) {
+                    (Ok(()), Some(owed)) => {
+                        owed.send_replace(view.borrow_and_update().clone());
+                    }
+                    _ => owed = None,
+                },
             }
         }
     });
@@ -653,6 +673,44 @@ mod tests {
         arrives(1).await;
         let asked: Vec<serde_json::Value> = told.try_iter().collect();
         assert_eq!(dialled(&asked), 1, "not one dial for the ask: {asked:?}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// **A session dialled again asks only what was not delivered, and a new want all it names.** With the
+    /// server's idle timeout at 300 ms and a want of frames 0 and 1, frame 0 is delivered and frame 1 held at a
+    /// decoder: the session ends idle, the next one asks frame 1 and not frame 0, and once both are delivered none is
+    /// dialled. A want of frame 0 then brings it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_redial_asks_none_of_the_frames_delivered() {
+        let (metadata, coded) = series(4);
+        let dir = temp_dir("view-redial");
+        let bundle = dir.join("series.sbnd");
+        let frames: Vec<&[u8]> = coded.iter().map(|c| &c[..]).collect();
+        series_bundle::write_bundle(&bundle, metadata.as_bytes(), &frames).unwrap();
+        let (url, hash) = serve_with(&dir, &bundle, &["--max-idle-timeout-ms", "300"]).await;
+        let windows = Windows::default();
+        until_up(|| dial(&url, hash, &windows)).await.close();
+        let (want, wanted) = watch::channel(vec![0, 1]);
+        let (jobs, mut queued) = mpsc::channel(4);
+        let (done, finished) = mpsc::unbounded_channel();
+        let (_network, changes) = mpsc::unbounded_channel();
+        let (events, told) = std::sync::mpsc::channel();
+        tokio::spawn(sessions(url, hash, wanted, jobs, finished, changes, events, Instant::now()));
+        let mut next = async |ms: u64| {
+            let job = tokio::time::timeout(Duration::from_millis(ms), queued.recv()).await.ok().flatten();
+            job.map(|j| j.received("job").index)
+        };
+        let mut first = [next(10_000).await, next(10_000).await];
+        first.sort();
+        assert_eq!(first, [Some(0), Some(1)]);
+        done.send(Sent::now(Done { index: 0, refetch: false })).unwrap();
+        assert_eq!(next(10_000).await, Some(1), "the next session asked a frame delivered");
+        done.send(Sent::now(Done { index: 1, refetch: false })).unwrap();
+        assert_eq!(next(3 * 300 + 600).await, None, "a frame delivered came again");
+        let dialled = told.try_iter().filter(|e| e["ok"] == true).count();
+        assert_eq!(dialled, 2, "not one dial for frame 1 and none once all was delivered");
+        want.send_replace(vec![0]);
+        assert_eq!(next(10_000).await, Some(0), "a new want's frame was not asked");
         std::fs::remove_dir_all(&dir).ok();
     }
 

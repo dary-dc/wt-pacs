@@ -1,0 +1,3 @@
+{"kind": "silent", "seed": 20261231, "plan": [["move:fill", "reconnect:fill"]]}
+{"try": 0, "round": 0, "kind": "silent", "arm": "move", "cycle": "fill", "began": 1798301744766.6763, "start": {"default": "WIFI", "network": 113, "cellular": 101, "wifi": 113, "waited_s": 0.0}, "exit": 1, "stderr": "Error: timed out after 120 s\n", "rows": "000-fill-move.tsv", "cuts": "000-fill-move.cuts", "ended": 1798301864896.1233}
+{"try": 1, "round": 0, "kind": "silent", "arm": "reconnect", "cycle": "fill", "began": 1798301869987.7268, "start": {"default": "WIFI", "network": 113, "cellular": 101, "wifi": 113, "waited_s": 0.0}, "exit": 0, "stderr": "", "rows": "001-fill-reconnect.tsv", "cuts": "001-fill-reconnect.cuts", "ended": 1798301897655.923}

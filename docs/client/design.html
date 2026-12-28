@@ -220,8 +220,8 @@ the owner); <a href="design.md#open">the view worker's open table</a> (the cine 
 <p><b>Does:</b> decides where a frame comes from: memory, then the downloader (which reads its cache before the wire);
 acks a frame once held; alone sends the view's downloader a want.</p>
 <p><b>Holds:</b> the frames held in memory; a frame leaves memory only over the byte budget (256 MiB of decoded frames by default),
-farthest from the current frame first; the fill stops at the window. A slice shown exact holds its exact frame in its place. A frame is (series, index, metadata version). The ring of slots is behind a
-lab setting (<a href="evidence/frame-memory-ownership.md">frame memory ownership</a>).</p>
+farthest from the current frame first; the fill stops at the window. A slice shown exact holds its exact frame in its place. A frame is (series, index, metadata version). The ring of slots is closed: no
+reuse of a let-go frame's buffer is built (<a href="evidence/frame-memory-ownership.md">frame memory ownership</a>).</p>
 <table><tr><th>cost</th><th>condition</th><th>source</th></tr>
 <tr><td>a decoded <code>dbts_b1</code> frame ~17 MB</td><td>2560 × 3328</td><td><a href="evidence/cache-options.md">cache options</a></td></tr>
 <tr><td><code>pixels: "transfer"</code> misses the memory bar</td><td>cloud, both engines</td><td><a href="evidence/transferred-buffer-per-frame.md">transferred buffers</a></td></tr>

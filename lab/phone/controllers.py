@@ -82,7 +82,7 @@ def verdict(ratios):
 
 
 def read(rows, paths, offset_s=0.0):
-    opens = [r for r in rows if r.get("kind") == "open" and r.get("cell") == "C"]
+    opens = [r for r in rows if r.get("kind") == "open" and r.get("cell") == "C" and r["arm"] == "jump"]
     measured, orphans = {}, {}
     for name, lines in paths.items():
         mine = [r for r in rows if r.get("kind") == "open" and r["origin"] == name]

@@ -122,12 +122,12 @@ impl Reports {
     }
 }
 
-/// The report as sent, when it is one to keep: a JSON object of schema 1 to 6, from no automated visit.
+/// The report as sent, when it is one to keep: a JSON object of schema 1 to 7, from no automated visit.
 fn wanted(body: &[u8]) -> Option<&str> {
     let text = std::str::from_utf8(body).ok()?;
     let value: serde_json::Value = serde_json::from_str(text).ok()?;
     let head = Head::deserialize(&value).ok()?;
-    let kept = value.is_object() && (1..=6).contains(&head.schema) && !matches!(head.from, Some(From::Automated));
+    let kept = value.is_object() && (1..=7).contains(&head.schema) && !matches!(head.from, Some(From::Automated));
     kept.then_some(text)
 }
 
@@ -226,19 +226,19 @@ mod tests {
         assert_eq!(lines.len(), 2, "a report's newline split its line");
     }
 
-    /// **Only a JSON object of schema 1 to 6, from no automated visit, is kept**; anything else is answered as
+    /// **Only a JSON object of schema 1 to 7, from no automated visit, is kept**; anything else is answered as
     /// taken and written nowhere, as the page reads no answer.
     #[test]
-    fn only_an_object_of_schema_1_to_6_from_no_automated_visit_is_kept() {
+    fn only_an_object_of_schema_1_to_7_from_no_automated_visit_is_kept() {
         let (reports, _dir) = reports();
-        for body in [r#"{"schema":1}"#, r#"{"schema":4,"from":"team"}"#, r#"{"from":"user","schema":3}"#, r#"{"schema":5,"from":"user"}"#, r#"{"schema":6,"from":"team"}"#] {
+        for body in [r#"{"schema":1}"#, r#"{"schema":4,"from":"team"}"#, r#"{"from":"user","schema":3}"#, r#"{"schema":5,"from":"user"}"#, r#"{"schema":6,"from":"team"}"#, r#"{"schema":7,"from":"user"}"#] {
             assert_eq!(reports.take(body.as_bytes(), at(0)), Answer::Kept, "{body}");
         }
         let refused: [&[u8]; 11] = [
             br#"{"schema":4,"from":"automated"}"#,
             br#"{"schema":5,"from":"automated"}"#,
             br#"{"schema":1,"from":"automated"}"#,
-            br#"{"schema":7}"#,
+            br#"{"schema":8}"#,
             br#"{"schema":6,"from":"automated"}"#,
             br#"{"schema":0}"#,
             br#"{"from":"user"}"#,
@@ -274,6 +274,17 @@ mod tests {
         file.set_len(DAY_CAP - 40).expect("fill the day");
         assert_eq!(reports.take(br#"{"schema":4}"#, at(0)), Answer::Full);
         assert_eq!(reports.take(br#"{"schema":4}"#, at(86_400)), Answer::Kept);
+    }
+
+    /// **What this server keeps counts toward the day's cap**, not only what the file held at its start: a day
+    /// with room for one report keeps one and answers the next `Full`.
+    #[test]
+    fn the_reports_kept_count_toward_the_days_cap() {
+        let (reports, dir) = reports();
+        let file = File::create(day_file(&dir.0, "1970-01-01")).expect("create");
+        file.set_len(DAY_CAP - 80).expect("fill the day");
+        assert_eq!(reports.take(br#"{"schema":4}"#, at(0)), Answer::Kept);
+        assert_eq!(reports.take(br#"{"schema":4}"#, at(1)), Answer::Full);
     }
 
     /// **One address sends `BURST` reports at once, then one each `EACH`**; an IPv6 address counts as its /64,

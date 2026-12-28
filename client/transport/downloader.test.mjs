@@ -5,7 +5,7 @@ import { decodedCount, wantOrder } from "../view/controller.js";
 globalThis.onmessage ??= null;
 globalThis.addEventListener ??= () => {};
 const posted = [];
-// Every world posts here, its timers outliving its test; no test waits out the default 10 s decode deadline.
+// Every world posts here, its timers outliving its test: a test ends what its decoders owe (`answerAll`), or the 10 s decode deadline fails it here.
 const leaked = (m) => m.kind === "failed" && /answered nothing in 10000 ms/.test(m.reason);
 const record = (m) => (leaked(m) ? check(false, `a world left a decoder owing a frame: ${m.reason}`) : posted.push(m));
 globalThis.postMessage = record;
@@ -122,60 +122,38 @@ async function aCutAtTheSessionsEndIsAskedAgain() {
 }
 await aCutAtTheSessionsEndIsAskedAgain();
 
-/** An ask whose session is lost and whose re-dials all fail is failed as lost, so the view asks it again while it wants it. */
-async function aRedialThatFailsIsLost() {
+/** Frames owed when the network goes quiet stay owed until a dial opens, however many fail first: an ask and a fill whose
+ *  dials fail for 15 times `redialMs`, past the six tries, all arrive once, none failed. Mutant: the owed failed once the tries are spent. */
+async function framesOwedThroughFailingDialsAllArrive() {
+  const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
+  const fill = (from, to, onFrame) => { for (let i = from; i <= to; i++) onFrame(frame(i)); };
   let dials = 0;
+  let darkUntil = Infinity;
   globalThis.fakeTransport = {
-    connect: async () => {
-      if (++dials > 1) throw new Error("no route");
-      return {
-        requestFrame: (i) => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })),
-        stats: () => ({ closed: null, lastByteAt: performance.now() }),
-        fillFrames() {},
-        endStream: async () => {},
-        close() {},
-      };
+    connect: async (_url, _hash, options) => {
+      const dial = ++dials;
+      if (dial === 1) return { requestFrame: () => new Promise(() => {}), stats: () => ({ closed: null, lastByteAt: 0 }), fillFrames() {}, endStream: async () => {}, close() {} };
+      if (performance.now() < darkUntil) throw new Error("Opening handshake failed");
+      if (options.fill) setTimeout(() => fill(options.fill.from, options.fill.to, options.fill.onFrame));
+      return { requestFrame: async (i) => frame(i), stats: () => ({ closed: null, lastByteAt: performance.now() }), fillFrames: fill, endStream: async () => {}, close() {} };
     },
   };
-  // Its own URL: a data: module is cached by URL, and the one above binds the transport that answers.
-  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // redial-fails`;
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // owed-through-failing-dials`;
   posted.length = 0;
-  await import("./downloader.js?redial-fails");
-  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1, tries: 2 } } } });
+  await import("./downloader.js?owed-through-failing-dials");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 20, redialMs: 10, tries: 6 } } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-  await onmessage({ data: { kind: "ask", index: 0 } });
-  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
-  const f = posted.find((m) => m.kind === "failed" && m.index === 0);
-  check(f?.lost === true, `a frame failed by re-dials run out is marked lost (${JSON.stringify(f)})`);
+  darkUntil = performance.now() + 150;
+  void onmessage({ data: { kind: "ask", index: 0 } });
+  void onmessage({ data: { kind: "want", indices: [1, 2, 3] } });
+  const arrived = () => new Set(posted.filter((m) => m.kind === "frame").map((m) => m.index));
+  for (let n = 0; n < 100 && arrived().size < 4; n++) await new Promise((r) => setTimeout(r, 10));
+  const failed = posted.filter((m) => m.kind === "failed");
+  check(failed.length === 0, `no owed frame is failed while dials fail (${JSON.stringify(failed)})`);
+  check([0, 1, 2, 3].every((i) => arrived().has(i)) && posted.filter((m) => m.kind === "frame").length === 4, `every owed frame arrives once, after ${dials} dials (${[...arrived()]})`);
+  check(dials > 2 + 6, `the dials go on past the six tries (${dials} dials)`);
 }
-await aRedialThatFailsIsLost();
-
-/** Wanted frames still owed when the re-dials run out are failed as lost, as an owed ask is. */
-async function aWantOwedWhenRedialsRunOutIsLost() {
-  let dials = 0;
-  globalThis.fakeTransport = {
-    connect: async () => {
-      if (++dials > 1) throw new Error("no route");
-      return {
-        requestFrame: () => new Promise(() => {}),
-        stats: () => ({ closed: null, lastByteAt: 0 }),
-        fillFrames() {},
-        endStream: async () => {},
-        close() {},
-      };
-    },
-  };
-  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // fill-redial-fails`;
-  posted.length = 0;
-  await import("./downloader.js?fill-redial-fails");
-  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 20, redialMs: 1, tries: 2 } } } });
-  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-  await onmessage({ data: { kind: "want", indices: [1, 2] } });
-  for (let n = 0; n < 100 && posted.filter((m) => m.kind === "failed").length < 2; n++) await new Promise((r) => setTimeout(r, 10));
-  const fs = [1, 2].map((i) => posted.find((m) => m.kind === "failed" && m.index === i));
-  check(fs.every((f) => f?.lost === true), `wanted frames failed by re-dials run out are marked lost (${JSON.stringify(fs)})`);
-}
-await aWantOwedWhenRedialsRunOutIsLost();
+await framesOwedThroughFailingDialsAllArrive();
 
 /** An ask and a want sent after the session closed re-dial; a dial that fails fails their frames as lost, not refused. */
 async function aCommandsOwnRedialThatFailsIsLost() {
@@ -398,6 +376,12 @@ function handDecoders() {
 }
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
+
+/** Ends a world's decodes: every frame its live decoders hold is finished, so no decode deadline outlives the test. */
+async function answerAll(made) {
+  for (let d; (d = made.find((x) => !x.terminated && x.decoding.length)); await settle()) d.finish();
+}
+
 const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
 
 /** The pool starts `decoders` decoders, never retires one, and dispatches asks first, at most `perDecoder` a decoder. */
@@ -575,6 +559,7 @@ async function aGroupLostWithItsDecoderIsDecodedAgain() {
   await settle();
   check(indicesOf(made[1]) === "0,1", `the new decoder takes the group from its keyframe (${indicesOf(made[1])})`);
   check(failed().length === 0, `frame 1 is not withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  await answerAll(made);
 }
 await aGroupLostWithItsDecoderIsDecodedAgain();
 
@@ -596,6 +581,7 @@ async function aLateAckKeepsTheGroupsReference() {
   await settle();
   check(made[1]?.decoding.map((m) => m.index).join() === "2", `frame 2 reaches the new decoder after 0 and 1 (${made[1]?.decoding.map((m) => m.index)})`);
   check(failed().length === 0, `nothing is withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  await answerAll(made);
 }
 await aLateAckKeepsTheGroupsReference();
 
@@ -835,7 +821,8 @@ function servedInOrder() {
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
       fillFrames: (from, to, onFrame, onError) => (w.fills.push([from, to]), (w.onFill = onFrame), (w.onFillError = onError)),
       endStream: async () => {},
-      releaseWireBuffer() {},
+      // As the ring does: the next frame read into a buffer handed back overwrites it.
+      releaseWireBuffer: (buffer) => new Uint8Array(buffer).fill(0),
       close() {},
     }),
   };
@@ -959,6 +946,7 @@ async function anExactEntryIsAskedBesideTheFill() {
   await asked;
   check(exact.decoding.map((m) => m.index).join() === "13" && !view.decoding.some((m) => m.index === 13), `entry 13 decodes on the exact decoder alone (${exact.decoding.map((m) => m.index)})`);
   check(w.fills.length === 1 && w.ends.length === 0 && w.asks.length === 1, `nothing of the fill is asked again (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
+  for (const m of exact.decoding.splice(0)) exact.onmessage({ data: { kind: "done", index: m.index } });
 }
 await anExactEntryIsAskedBesideTheFill();
 
@@ -1064,14 +1052,8 @@ await aLateFrameOfAnEndedRunIsStillWanted();
  * the consumer once, whichever lands first.
  */
 async function aHeadThatCrossesTwiceIsDecodedOnce() {
-  const dispatched = [];
-  globalThis.Worker = class {
-    postMessage(m) {
-      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
-      if (m.kind === "decode") dispatched.push(m.index);
-    }
-    terminate() {}
-  };
+  const made = keepingDecoders();
+  const dispatched = () => made.flatMap((d) => d.decoding.map((m) => m.index));
   const w = await wantWorld("head-twice", { decoders: 2, perDecoder: 8, decoderWorker: "x" });
   await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
   const run = w.onFill;
@@ -1080,8 +1062,9 @@ async function aHeadThatCrossesTwiceIsDecodedOnce() {
   for (let i = 0; i <= 7; i++) run(frame(i));
   await settle();
   await w.serveOne();
-  const sevens = dispatched.filter((i) => i === 7).length;
-  check(sevens === 1, `frame 7 is dispatched to a decoder once, not ${sevens} times (${dispatched})`);
+  const sevens = dispatched().filter((i) => i === 7).length;
+  check(sevens === 1, `frame 7 is dispatched to a decoder once, not ${sevens} times (${dispatched()})`);
+  await answerAll(made);
 }
 await aHeadThatCrossesTwiceIsDecodedOnce();
 
@@ -1091,14 +1074,8 @@ await aHeadThatCrossesTwiceIsDecodedOnce();
  * Mutants: a frame stamped with `mediaReads` as it lands; the start's stamps carried on the first frame.
  */
 async function theLabsStampsRideTheTelemetry() {
-  const decoding = [];
-  globalThis.Worker = class {
-    postMessage(m) {
-      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
-      if (m.kind === "decode") decoding.push(m);
-    }
-    terminate() {}
-  };
+  const made = keepingDecoders();
+  const decoding = () => made.flatMap((d) => d.decoding);
   let readsAsked = 0;
   const w = servedInOrder();
   const connect = globalThis.fakeTransport.connect;
@@ -1114,8 +1091,8 @@ async function theLabsStampsRideTheTelemetry() {
   await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
   for (const i of [0, 1, 2]) w.onFill(frame(i));
   await settle();
-  const stamped = decoding.filter((m) => "boot" in m.stamps || "mediaReads" in m.stamps).length;
-  check(decoding.length === 2 && stamped === 0 && readsAsked === 0, `no frame carries the lab's stamps, no read counted per frame (${decoding.length} dispatched, ${stamped} stamped, ${readsAsked} reads asked)`);
+  const stamped = decoding().filter((m) => "boot" in m.stamps || "mediaReads" in m.stamps).length;
+  check(decoding().length === 2 && stamped === 0 && readsAsked === 0, `no frame carries the lab's stamps, no read counted per frame (${decoding().length} dispatched, ${stamped} stamped, ${readsAsked} reads asked)`);
   await onmessage({ data: { kind: "telemetry" } });
   const t = posted.find((m) => m.kind === "telemetry");
   const b = t?.boot ?? {};
@@ -1123,6 +1100,7 @@ async function theLabsStampsRideTheTelemetry() {
   const inOrder = order.every((k, j) => typeof b[k] === "number" && (j === 0 || b[order[j - 1]] <= b[k]));
   check(t?.mediaReads === 5 && readsAsked === 1, `the telemetry reads the session's media reads once (${t?.mediaReads}, ${readsAsked} asked)`);
   check(inOrder && b.decodersReady >= b.downloaderStart, `the telemetry's start stamps, in order (${JSON.stringify(b)})`);
+  await answerAll(made);
 }
 await theLabsStampsRideTheTelemetry();
 
@@ -1249,14 +1227,8 @@ await aJumpMidGroupDecodesFromItsKeyframe();
  * land: the frame is dispatched to a decoder once, not twice.
  */
 async function aFrameAskedDuringAFillIsDecodedOnce() {
-  const dispatched = [];
-  globalThis.Worker = class {
-    postMessage(m) {
-      if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
-      if (m.kind === "decode") dispatched.push(m.index);
-    }
-    terminate() {}
-  };
+  const made = keepingDecoders();
+  const dispatched = () => made.flatMap((d) => d.decoding.map((m) => m.index));
   const w = await wantWorld("ask-in-fill", { decoders: 2, perDecoder: 8, decoderWorker: "x" });
   await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
   const run = w.onFill;
@@ -1266,8 +1238,9 @@ async function aFrameAskedDuringAFillIsDecodedOnce() {
   for (const i of [3, 4, 5]) run(frame(i));
   await settle();
   await w.serveOne();
-  const fives = dispatched.filter((i) => i === 5).length;
-  check(fives === 1, `frame 5 is dispatched to a decoder once, not ${fives} times (${dispatched})`);
+  const fives = dispatched().filter((i) => i === 5).length;
+  check(fives === 1, `frame 5 is dispatched to a decoder once, not ${fives} times (${dispatched()})`);
+  await answerAll(made);
 }
 await aFrameAskedDuringAFillIsDecodedOnce();
 
@@ -1458,17 +1431,19 @@ function keepingDecoders() {
     }
     finish(exact = true) {
       const m = this.decoding.shift();
-      this.onmessage({ data: { kind: "done", index: m.index, exact } });
+      this.onmessage({ data: { kind: "done", index: m.index, exact, bytes: m.bytes } });
       return m;
     }
     fail() {
       const m = this.decoding.shift();
-      this.onmessage({ data: { kind: "failed", index: m.index, reason: "the stand-in's decode failed" } });
+      this.onmessage({ data: { kind: "failed", index: m.index, reason: "the stand-in's decode failed", bytes: m.bytes } });
     }
     crash() {
       this.onerror({ message: "the stand-in crashed", preventDefault() {} });
     }
-    terminate() {}
+    terminate() {
+      this.terminated = true;
+    }
   };
   return made;
 }
@@ -1509,6 +1484,7 @@ async function aKeptFrameWantedAgainIsNotAsked() {
   await tick();
   check(made[0].decoding[0]?.index === 0, `the kept head is dispatched before the queued fill frames 11, 12 (${made[0].decoding.map((m) => m.index)})`);
   check(!w.asks.includes(0) && !w.fills.some(([a, b]) => a <= 0 && 0 <= b), `frame 0 is not asked (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
+  await answerAll(made);
 }
 if (built) await aKeptFrameWantedAgainIsNotAsked();
 
@@ -1517,12 +1493,13 @@ if (built) await aKeptFrameWantedAgainIsNotAsked();
  * the keyframe reaches the decoder first. Mutant: `serveWant` ignores the cache.
  */
 async function aKeptKeyframeIsNotAskedAgain() {
-  const { w, dispatched } = await cacheWorld("keyframe", await storeHolding([8]), { groupLength: 8, frameCount: 16, perDecoder: 8 });
+  const { w, made, dispatched } = await cacheWorld("keyframe", await storeHolding([8]), { groupLength: 8, frameCount: 16, perDecoder: 8 });
   await onmessage({ data: { kind: "want", indices: [9] } });
   await tick();
   const wire = [...w.asks, ...w.fills.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => a + k))].sort((a, b) => a - b);
   check(wire.join() === "9,10,11,12,13,14,15", `the wire carries 9-15 alone (${wire})`);
   check(dispatched()[0] === 8, `the kept keyframe is dispatched first (${dispatched()})`);
+  await answerAll(made);
 }
 if (built) await aKeptKeyframeIsNotAskedAgain();
 
@@ -1575,6 +1552,8 @@ async function aLeftFrameWaitsForTheWant() {
   await onmessage({ data: { kind: "ask", index: 9 } });
   await tick();
   check(asked.dispatched().includes(9), `frame 9, asked, does not wait (${asked.dispatched()})`);
+  await answerAll(made);
+  await answerAll(asked.made);
 }
 if (built) await aLeftFrameWaitsForTheWant();
 
@@ -1601,15 +1580,43 @@ async function aGroupRestartedReadsItsKeptFrames() {
   await tick();
   check(JSON.stringify(w.fills) === "[[0,7],[3,7]]", `the run after the loss asks 3-7 alone (runs ${JSON.stringify(w.fills)})`);
   check(made[1].decoding.map((m) => m.index).join() === "0,1,2", `0-2 read from the cache and dispatched (${made[1].decoding.map((m) => m.index)})`);
+  await answerAll(made);
 }
 if (built) await aGroupRestartedReadsItsKeptFrames();
 
 /**
- * Test 3: a decoder lost holding a frame re-dispatches its copy with no ask; at G = 8, a mid-group frame whose
- * predecessor was acknowledged is re-dispatched after its keyframe, both from the cache, still with no ask; a keyframe lost with
- * it is taken from its copy, not asked. Mutants: `again()` always asks; the keyframe re-recorded over its record.
+ * A frame goes to its decoder with no copy taken; the cache's copy is taken from the bytes the decoder hands back, the
+ * frame's own length out of a ring buffer larger than it. Mutants: `dispatch` copies again; the copy taken of the
+ * whole buffer; the buffer back to the ring before the copy.
  */
-async function aLostDecoderRedispatchesItsCopy() {
+async function theCopyIsTakenOnceDecoded() {
+  const root = standInRoot();
+  const { w, made, ack } = await cacheWorld("copy-once-decoded", root, { perDecoder: 2, askDepth: 1 });
+  await onmessage({ data: { kind: "want", indices: [0, 1] } });
+  const f = { frameIndex: 0, bytes: new Uint8Array(new ArrayBuffer(64), 0, 4).fill(7), timing: {} };
+  let copies = 0;
+  const slice = f.bytes.slice.bind(f.bytes);
+  f.bytes.slice = (...a) => (copies++, slice(...a));
+  w.onFill(f);
+  w.onFill(frame(1));
+  await tick();
+  check(made[0].decoding[0]?.bytes === f.bytes && copies === 0, `the wire's bytes posted, no copy taken (${copies})`);
+  await ack(made[0].finish());
+  await ack(made[0].finish());
+  for (let k = 0; k < 4; k++) await tick();
+  check(copies === 1, `one copy once decoded (${copies})`);
+  const kept = await frameFile(root, series.key, 0).catch(() => null);
+  check(kept?.bytes.length === 4 + 8 && kept.bytes.subarray(0, 4).every((b) => b === 7), `the frame's 4 bytes kept, not the buffer's 64 (${kept?.bytes.length})`);
+}
+if (built) await theCopyIsTakenOnceDecoded();
+
+/**
+ * Test 3: a decoder lost holding frames asks them of the wire again, one ask each, as with no cache: their bytes went
+ * with it and no copy was taken; at G = 8, a mid-group frame whose predecessor was acknowledged is re-dispatched after
+ * its keyframe, the keyframe from the cache, only the lost frame asked. Mutants: `again()` never asks; the keyframe
+ * re-recorded over its record.
+ */
+async function aLostDecoderAsksItsFramesAgain() {
   const one = await cacheWorld("lost", standInRoot(), { perDecoder: 2, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0, 1] } });
   one.w.onFill(frame(0));
@@ -1617,7 +1624,10 @@ async function aLostDecoderRedispatchesItsCopy() {
   await tick();
   one.made[0].crash();
   await tick();
-  check(one.w.asks.length === 0 && one.made[1]?.decoding.map((m) => m.index).join() === "0,1", `both frames re-dispatched from their copies (asks ${one.w.asks}, ${one.made[1]?.decoding.map((m) => m.index)})`);
+  check(one.w.asks.join() === "0,1", `both frames asked again, once each (asks ${one.w.asks})`);
+  await one.w.serveOne();
+  await one.w.serveOne();
+  check(one.made[1]?.decoding.map((m) => m.index).join() === "0,1", `both dispatched to the new decoder (${one.made[1]?.decoding.map((m) => m.index)})`);
   const both = await cacheWorld("lost-group", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0, 1] } });
   both.w.onFill(frame(0));
@@ -1625,7 +1635,7 @@ async function aLostDecoderRedispatchesItsCopy() {
   await tick();
   both.made[0].crash();
   await tick();
-  check(both.w.asks.length === 0 && both.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: a keyframe lost with its group is taken from its copy once (asks ${both.w.asks}, ${both.made[1]?.decoding.map((m) => m.index)})`);
+  check(both.w.asks.join() === "0,1", `G = 8: a keyframe lost with its group is asked once (asks ${both.w.asks})`);
   const g = await cacheWorld("lost-mid", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0] } });
   g.w.onFill(frame(0));
@@ -1634,9 +1644,12 @@ async function aLostDecoderRedispatchesItsCopy() {
   await g.ack(g.made[0].finish());
   g.made[0].crash();
   await tick();
-  check(g.failed().length === 0 && g.w.asks.length === 0 && g.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: frame 1 re-dispatched after its keyframe, not asked (asks ${g.w.asks}, ${g.made[1]?.decoding.map((m) => m.index)}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  check(g.w.asks.join() === "1" && g.made[1]?.decoding.map((m) => m.index).join() === "0", `G = 8: the keyframe read from the cache, frame 1 asked (asks ${g.w.asks}, ${g.made[1]?.decoding.map((m) => m.index)})`);
+  await g.w.serveOne();
+  check(g.failed().length === 0 && g.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: frame 1 re-dispatched after its keyframe (${g.made[1]?.decoding.map((m) => m.index)}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  for (const world of [one, both, g]) await answerAll(world.made);
 }
-if (built) await aLostDecoderRedispatchesItsCopy();
+if (built) await aLostDecoderAsksItsFramesAgain();
 
 /**
  * Test 4: a decode `true` or `unchecked` is kept; `false` and a failed decode are not; an `unchecked` frame whose stored
@@ -1710,6 +1723,7 @@ async function aSecondAskOfAKeptFrameAsksNothing() {
     await onmessage({ data: { kind: "ask", index: 5 } });
     await tick();
     check(w.asks.join() === "5" && made[0].decoding[0]?.index === 5, `exact ${exact}: the second ask reads frame 5 (asks ${w.asks}, decoding ${made[0].decoding.map((m) => m.index)})`);
+    await answerAll(made);
   }
 }
 if (built) await aSecondAskOfAKeptFrameAsksNothing();
@@ -1724,7 +1738,7 @@ async function aReadInFlightIsOwned() {
   const gate = Promise.withResolvers();
   const getFile = file.getFile.bind(file);
   file.getFile = async () => (await gate.promise, getFile());
-  const { w, dispatched } = await cacheWorld("in-flight", root);
+  const { w, made, dispatched } = await cacheWorld("in-flight", root);
   await onmessage({ data: { kind: "want", indices: [0] } });
   await onmessage({ data: { kind: "want", indices: [0] } });
   await tick();
@@ -1732,6 +1746,7 @@ async function aReadInFlightIsOwned() {
   gate.resolve();
   await tick();
   check(dispatched().join() === "0", `the read, resolved, is dispatched once (${dispatched()})`);
+  await answerAll(made);
 }
 if (built) await aReadInFlightIsOwned();
 
@@ -1751,8 +1766,33 @@ async function anExactFrameIsKeptAndReadAgain() {
   void onmessage({ data: { kind: "ask", index: 10 } });
   await tick(20);
   check(w.asks.join() === "10" && exact.decoding.length === 1 && exact.decoding[0].index === 10, `asked again it is read, not asked (asks ${w.asks}, decoding ${exact.decoding.map((m) => m.index)})`);
+  await answerAll(made);
 }
 if (built) await anExactFrameIsKeptAndReadAgain();
+
+/** A kept exact frame whose decode fails leaves the cache: asked again it is asked of the wire, not read from the bad copy. Mutant: no drop. */
+async function aKeptExactFrameThatFailsIsNotReadAgain() {
+  const { w, made, failed } = await cacheWorld("exact-failed-kept", standInRoot());
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16)] } });
+  await tick();
+  const exact = made.at(-1);
+  const asked = onmessage({ data: { kind: "ask", index: 10 } });
+  await tick();
+  await w.serveOne();
+  await asked;
+  exact.finish(true);
+  await tick(20);
+  void onmessage({ data: { kind: "ask", index: 10 } });
+  await tick(20);
+  exact.fail();
+  await tick(20);
+  check(failed().filter((m) => m.index === 10).length === 1, `the kept copy's failed decode is failed to the consumer (${JSON.stringify(failed())})`);
+  void onmessage({ data: { kind: "ask", index: 10 } });
+  await tick(20);
+  check(w.asks.join() === "10,10", `asked a third time it is asked of the wire (asks ${w.asks}, decoding ${exact.decoding.map((m) => m.index)})`);
+  await onmessage({ data: { kind: "close" } });
+}
+if (built) await aKeptExactFrameThatFailsIsNotReadAgain();
 
 /**
  * Test 12 and C1: a reopen whose wanted frames are all kept dials with no opening run, and an empty store's first dial
@@ -1763,6 +1803,7 @@ async function theOpeningRunAsksNothingKept() {
   check(reopen.w.opening === null && reopen.w.asks.length === 0, `a reopen dials with no run (${reopen.w.opening}, asks ${reopen.w.asks})`);
   const empty = await cacheWorld("first", standInRoot(), { want: [0, 1, 2, 3] });
   check(empty.w.opening?.join() === "0,3", `an empty store's first dial carries the run 0-3 (${empty.w.opening})`);
+  for (const world of [reopen, empty]) await answerAll(world.made);
 }
 if (built) await theOpeningRunAsksNothingKept();
 
@@ -1790,6 +1831,26 @@ async function theConsumerHearsWhatIsKept() {
 }
 if (built) await theConsumerHearsWhatIsKept();
 
+/**
+ * A cache that cannot open (its hasher's fetch refused) leaves the series to the wire: nothing kept, the wanted frame
+ * decoded, nothing failed. Mutant: the open's `.catch` removed from `start`.
+ */
+async function aCacheThatCannotOpenLeavesTheWire() {
+  const served = globalThis.fetch;
+  globalThis.fetch = async () => { throw new TypeError("the stand-in refused the fetch"); };
+  const { w, made, ack, dispatched, atOpen, failed } = await cacheWorld("unopened", standInRoot()).finally(() => (globalThis.fetch = served));
+  await onmessage({ data: { kind: "want", indices: [0] } });
+  check(w.asks.join() === "0" && atOpen.length === 0, `frame 0 asked of the wire, nothing kept (asks ${w.asks}, kept ${atOpen.length})`);
+  if (!w.owed.length) return;
+  await w.serveOne();
+  await tick();
+  check(dispatched().join() === "0", `frame 0 decoded (${dispatched()})`);
+  ack(made[0].finish());
+  await tick();
+  check(failed().length === 0 && !posted.some((m) => m.kind === "cached"), `nothing failed, nothing cached (${JSON.stringify(posted.map((m) => m.kind))})`);
+}
+if (built) await aCacheThatCannotOpenLeavesTheWire();
+
 // Keep-ahead, `?preset=wider`: docs/client/evidence/ask-model.md §12.1. The clock is the test's, so a run's goodput is known.
 const realNow = performance.now.bind(performance);
 let clock = 0;
@@ -1815,7 +1876,7 @@ async function keepAheadWorld(name, root = standInRoot(), { decodeFirst = 10, ..
  * Mutants: kept frames decoded; no wait for the run on the wire; no G·T bound.
  */
 async function theKeepPartIsKeptAGroupARun() {
-  const { w, dispatched } = await keepAheadWorld("keep-runs");
+  const { w, made, dispatched } = await keepAheadWorld("keep-runs");
   check(ranges(w.fills) === "0-9,10", `the opening run, then one run of frame 10 (${ranges(w.fills)})`);
   for (let i = 10; i < 15; i++) {
     clock += 100;
@@ -1826,12 +1887,13 @@ async function theKeepPartIsKeptAGroupARun() {
   check(dispatched().every((i) => i < 10), `no kept frame dispatched (${dispatched()})`);
   check(cachedAhead().join() === "10,11,12,13,14", `frames 10-14 kept (${cachedAhead()})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await theKeepPartIsKeptAGroupARun();
 
 /** Test K7: under `keepMs` Infinity, the whole series preset, the keep part runs past G·T to the series' end, still one frame a run and kept. Mutant: the G·T bound kept. */
 async function theWholeSeriesKeepsToTheEnd() {
-  const { w, dispatched } = await keepAheadWorld("keep-whole", standInRoot(), { keepMs: Infinity });
+  const { w, made, dispatched } = await keepAheadWorld("keep-whole", standInRoot(), { keepMs: Infinity });
   for (let i = 10; i < 40; i++) {
     clock += 100;
     w.onFill(frame(i));
@@ -1841,12 +1903,13 @@ async function theWholeSeriesKeepsToTheEnd() {
   check(dispatched().every((i) => i < 10), `no kept frame dispatched (${dispatched()})`);
   check(cachedAhead().length === 30, `frames 10-39 kept (${cachedAhead()})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await theWholeSeriesKeepsToTheEnd();
 
 /** Test K6: in groups of 4, the keep part asks a whole group a run, the next only once its last frame is here. Mutant: no wait for the run on the wire. */
 async function theKeepPartAsksAWholeGroupARun() {
-  const { w } = await keepAheadWorld("keep-groups", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
+  const { w, made } = await keepAheadWorld("keep-groups", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
   for (let i = 8; i < 12; i++) {
     clock += 100;
     w.onFill(frame(i));
@@ -1854,6 +1917,7 @@ async function theKeepPartAsksAWholeGroupARun() {
   }
   check(ranges(w.fills) === "0-7,8-11,12-15", `one group a run (${ranges(w.fills)})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await theKeepPartAsksAWholeGroupARun();
 
@@ -1873,6 +1937,7 @@ async function aKeptFrameTheReaderReachesIsReadNotAsked() {
   check(cachedAhead().join() === "10", `only frame 10 kept ahead (${cachedAhead()})`);
   check(!w.asks.includes(10) && w.fills.filter(([a, b]) => a <= 10 && 10 <= b).length === 1, `frame 10 not asked again (asks ${w.asks}, runs ${ranges(w.fills)})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await aKeptFrameTheReaderReachesIsReadNotAsked();
 
@@ -1917,12 +1982,13 @@ if (built) await aKeptFrameThatFailsItsDecodeIsAskedOnce();
 
 /** Test K5: a keep-part run the wire refuses fails nothing the view sees, and is not asked by the keep part again. Mutant: a keep frame fails as any frame. */
 async function aRefusedKeepRunIsDropped() {
-  const { w, failed } = await keepAheadWorld("keep-refused");
+  const { w, made, failed } = await keepAheadWorld("keep-refused");
   w.onFillError(10, "refused");
   await tick();
   check(failed().length === 0, `nothing failed to the view (${failed().map((m) => m.index)})`);
   check(ranges(w.fills) === "0-9,10,11", `frame 10 not asked again, 11 next (${ranges(w.fills)})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await aRefusedKeepRunIsDropped();
 
@@ -1934,7 +2000,7 @@ async function aFrameTheCacheCannotKeepStopsTheKeepPart() {
   const MiB = 2 ** 20;
   const sized = (i) => ({ frameIndex: i, bytes: new Uint8Array(i === 21 ? 40 * MiB : 20 * MiB), timing: {} });
   const refused = { getDirectoryHandle: async () => { throw new DOMException("refused", "SecurityError"); } };
-  const { w } = await cacheWorld("keep-full", refused, { keepMs: 10_000, perDecoder: 10 });
+  const { w, made } = await cacheWorld("keep-full", refused, { keepMs: 10_000, perDecoder: 10 });
   performance.now = () => clock;
   await onmessage({ data: { kind: "want", indices: Array.from({ length: 40 }, (_, i) => i), decodeFirst: 10 } });
   for (let i = 0; i < 22; i++) {
@@ -1946,6 +2012,7 @@ async function aFrameTheCacheCannotKeepStopsTheKeepPart() {
   const told = posted.filter((m) => m.kind === "cached" && m.index >= 20).map((m) => `${m.index}:${m.kept}`);
   check(told.join() === "20:true,21:false", `the consumer told 20 kept and 21 not (${told})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await aFrameTheCacheCannotKeepStopsTheKeepPart();
 
@@ -1990,6 +2057,7 @@ async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
   const nine = failed().find((m) => m.index === 9);
   check(!w.asks.includes(9) && nine?.reason === "the stand-in's decode failed", `9 not asked, failed by its decode (asks ${w.asks}, ${nine?.reason})`);
   performance.now = realNow;
+  await answerAll(made);
 }
 if (built) await aKeptFrameInAGroupThatFailsItsDecodeFails();
 
@@ -2042,6 +2110,7 @@ async function aPrefixFromTheCacheJoinsItsRest() {
     await tick();
     const sent = made[0].decoding.map((m) => `${m.index}:${[...m.bytes]}`).join(" ");
     check(sent === "0:10,11 1:10,11,12,13" && !w.asks.includes(0), `rest ${restFirst ? "first" : "after"}: the cached prefix, then the rest joined to it (${sent}; asks ${w.asks})`);
+    await answerAll(made);
   }
 }
 if (built) await aPrefixFromTheCacheJoinsItsRest();
@@ -2241,10 +2310,11 @@ if (built) await aFrameFromTheWireIsKept();
  * not count against the read bound. Want 0-19, 10-19 kept, the wire silent. Mutant: wire frames counted (review B1).
  */
 async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
-  const { dispatched } = await cacheWorld("scroll-half", await storeHolding(range(10, 20)), { decoders: 3, perDecoder: 2 });
+  const { made, dispatched } = await cacheWorld("scroll-half", await storeHolding(range(10, 20)), { decoders: 3, perDecoder: 2 });
   await onmessage({ data: { kind: "want", indices: range(0, 20) } });
   await tick();
   check(dispatched().sort((a, b) => a - b).join() === range(10, 16).join(), `kept 10-15 with the decoders while 0-9 are owed (${dispatched()})`);
+  await answerAll(made);
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
@@ -2440,15 +2510,17 @@ async function aLostDecodeWhoseRedialFailsIsLost() {
 await aLostDecodeWhoseRedialFailsIsLost();
 
 
-/** A downloader on a fake transport whose dials `answer(n)` makes, with a network that fires `change`, and a worker scope `online` and `offline`, on demand. */
+/** A downloader on a fake transport whose dials `answer(n)` makes, with a network that fires `change` (to a new type if given), and a worker scope `online` and `offline`, on demand. */
 async function changeWorld(name, config, answer, type, firstUrl = "https://x.invalid/") {
   const network = Object.assign(new EventTarget(), { type });
   const scope = new EventTarget();
   Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
-  const w = { dials: [], wsUrls: [], closedAt: [] };
+  const w = { dials: [], dialledAt: [], wsUrls: [], closedAt: [], deadlines: [] };
   globalThis.fakeTransport = {
     connect: async (url, _certHash, options) => {
       w.wsUrls.push(options.wsUrl);
+      w.deadlines.push(options.dialMs);
+      w.dialledAt.push(performance.now());
       const n = w.dials.push(url);
       const s = await answer(n, url);
       return { ...s, close: () => w.closedAt.push([n, w.dials.length]) };
@@ -2462,7 +2534,10 @@ async function changeWorld(name, config, answer, type, firstUrl = "https://x.inv
   globalThis.addEventListener = quietScope;
   await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1 }, ...config } } });
   await onmessage({ data: { kind: "dial", url: firstUrl, certHash: "ab" } });
-  w.change = () => network.dispatchEvent(new Event("change"));
+  w.change = (to = network.type) => {
+    network.type = to;
+    network.dispatchEvent(new Event("change"));
+  };
   w.fire = (type) => scope.dispatchEvent(new Event(type));
   return w;
 }
@@ -2474,27 +2549,34 @@ const alive = (frames) => ({
   endStream: async () => {},
 });
 
-/** With `networkChange: "redial"`, a change re-dials at once and the owed ask is asked on the new session, long before the stall. Mutant: the redial branch dropped. */
-async function aChangeRedialsAtOnce() {
-  const w = await changeWorld("change-redial", { networkChange: "redial" }, async (n) => alive(n > 1));
+/** A session the web view keeps open after its network went: at a `change` to cellular the page dials within 50 ms, and the
+ *  owed ask lands on the new session, long before the stall. Mutants: the dial on a new type dropped; a dial only once the session closed. */
+async function aChangeToANetworkDialsWhileTheSessionIsOpen() {
+  const w = await changeWorld("change-redial", {}, async (n) => alive(n > 1), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
-  w.change();
-  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame"); n++) await new Promise((r) => setTimeout(r, 10));
-  check(w.dials.length === 2 && posted.some((m) => m.kind === "frame" && m.index === 0), `a change re-dials and the ask lands (${w.dials.length} dials)`);
+  const changedAt = performance.now();
+  w.change("cellular");
+  for (let n = 0; n < 50 && w.dials.length < 2; n++) await waitMs(5);
+  const after = w.dialledAt[1] - changedAt;
+  check(w.dials.length === 2 && after < 50, `the change to cellular dials ${after.toFixed(0)} ms after it, under 50 (${w.dials.length} dials)`);
+  await landed(0);
+  check(posted.some((m) => m.kind === "frame" && m.index === 0) && w.closedAt.join() === "1,1", `the owed ask lands on the new session, the kept one closed (${JSON.stringify(w.closedAt)})`);
 }
-await aChangeRedialsAtOnce();
 
 const landed = async (index) => {
   for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame" && m.index === index); n++) await new Promise((r) => setTimeout(r, 10));
 };
 
-/** With `networkChange: "redial"`, a change while nothing is owed (between paced asks) still re-dials at once, and the next ask rides the new session without a dial of its own, on WebTransport. Mutants: resume returns when nothing is owed; the `!idle` guard on the move to the WebSocket dropped. */
-async function aChangeRedialsWhenNothingIsOwed() {
+const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
+await aChangeToANetworkDialsWhileTheSessionIsOpen();
+
+/** A change while nothing is owed (between paced asks) still dials at once, and the next ask rides the new session without a dial of its own, on WebTransport. Mutants: resume returns when nothing is owed; the `!idle` guard on the move to the WebSocket dropped. */
+async function aChangeDialsWhenNothingIsOwed() {
   const fallback = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // change-redial-idle's WebSocket";
-  const w = await changeWorld("change-redial-idle", { networkChange: "redial", fallback }, async () => alive(true));
+  const w = await changeWorld("change-redial-idle", { fallback }, async () => alive(true), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
   await landed(0);
-  w.change();
+  w.change("cellular");
   for (let n = 0; n < 50 && w.dials.length < 2; n++) await new Promise((r) => setTimeout(r, 10));
   check(w.dials.length === 2 && w.closedAt.join() === "1,1", `an idle change closes the session and dials at once (${w.dials.length} dials, closed ${JSON.stringify(w.closedAt)})`);
   await onmessage({ data: { kind: "ask", index: 1 } });
@@ -2503,18 +2585,16 @@ async function aChangeRedialsWhenNothingIsOwed() {
   check(!posted.some((m) => m.kind === "carrier" && m.overWebSocket), "an idle change keeps the page off the WebSocket");
   check(!posted.some((m) => m.kind === "ended"), "a re-dial the page's own change asked for is no end the page hears: it heard the change");
 }
-await aChangeRedialsWhenNothingIsOwed();
+await aChangeDialsWhenNothingIsOwed();
 
-const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/** With `networkChange: "redial"`, each of seven changes with no frame between dials once: a successful idle dial gives the re-dial budget back. Mutant: the budget left spent (the sixth change closes the session and dials nothing). */
+/** Each of seven changes of network with no frame between dials once: a successful idle dial gives the re-dial budget back. Mutant: the budget left spent (the sixth change closes the session and dials nothing). */
 async function everyIdleChangeDials() {
-  const w = await changeWorld("change-redial-every", { networkChange: "redial" }, async () => alive(true));
+  const w = await changeWorld("change-redial-every", {}, async () => alive(true), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
   await landed(0);
   const seen = [];
   for (let k = 0; k < 7; k++) {
-    w.change();
+    w.change(k % 2 ? "wifi" : "cellular");
     await waitMs(60);
     seen.push(w.dials.length);
   }
@@ -2525,145 +2605,98 @@ async function everyIdleChangeDials() {
 }
 await everyIdleChangeDials();
 
-/** With `networkChange: "redial"`, an idle change on a network that refuses every dial stops after the budget's tries, and a later change dials nothing. Mutant: a failed idle dial gives the budget back too. */
+/** An idle change on a network that refuses every dial stops after the budget's tries, and a later change dials nothing. Mutant: a failed idle dial gives the budget back too. */
 async function aRunOfFailedIdleDialsEnds() {
-  const w = await changeWorld("change-redial-dead", { networkChange: "redial" }, async (n) => {
+  const w = await changeWorld("change-redial-dead", {}, async (n) => {
     if (n > 1) throw new Error("refused");
     return alive(true);
-  });
+  }, "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
   await landed(0);
-  w.change();
+  w.change("cellular");
   await waitMs(200);
   const tried = w.dials.length;
-  w.change();
+  w.change("wifi");
   await waitMs(100);
   check(tried === 7 && w.dials.length === 7, `one session and six refused re-dials, then nothing (${tried}, then ${w.dials.length} dials)`);
 }
 await aRunOfFailedIdleDialsEnds();
 
-/** With `networkChange: "redial"`, a re-dial that opens but whose session dies before a frame still spends the budget, so the ask fails as lost. Mutant: every successful re-dial gives the budget back, idle or not. */
-async function sessionsDyingBeforeAFrameStillSpendTheBudget() {
+/** Sessions that open and die before a frame are dialled again `redialMs` apart, not in a
+ *  loop, and the ask stays owed. Mutant: the wait only after a dial that failed. */
+async function sessionsDyingBeforeAFrameAreDialledApart() {
   const timedOut = (i) => waitMs(5).then(() => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })));
-  const w = await changeWorld("redial-dying", { networkChange: "redial" }, async () => ({ ...alive(false), requestFrame: timedOut }));
+  const w = await changeWorld("redial-dying", { survival: { stallMs: 60_000, redialMs: 40 } }, async () => ({ ...alive(false), requestFrame: timedOut }), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
-  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "failed"); n++) await waitMs(10);
+  await waitMs(400);
   const failure = posted.find((m) => m.kind === "failed" && m.index === 0);
-  check(failure?.lost === true && w.dials.length === 7, `the ask fails as lost after six re-dials (${w.dials.length} dials, ${failure?.reason})`);
+  check(!failure && w.dials.length >= 5 && w.dials.length <= 12, `400 ms of sessions dying, dials 40 ms apart, the ask not failed (${w.dials.length} dials, ${failure?.reason})`);
+  await onmessage({ data: { kind: "close" } });
 }
-await sessionsDyingBeforeAFrameStillSpendTheBudget();
+await sessionsDyingBeforeAFrameAreDialledApart();
 
-/** `online` runs the change options as `change` does; `offline` only watches. Mutants: `online` back to watch; `offline` given the options. */
-async function onlineRunsTheOptionsAndOfflineDoesNot() {
-  const w = await changeWorld("online-offline", { networkChange: "redial" }, async () => alive(true));
+/** A frame arriving ends the spacing: a session that delivered and then died is dialled again at once. Mutant: the spacing kept across a frame. */
+async function aFrameEndsTheSpacing() {
+  const timedOut = (i) => waitMs(5).then(() => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })));
+  const at = [];
+  const w = await changeWorld("redial-after-a-frame", { survival: { stallMs: 60_000, redialMs: 300 } }, async (n) => {
+    at.push(performance.now());
+    return { ...alive(true), requestFrame: (i) => (n === 2 && i === 0 ? Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }) : timedOut(i)) };
+  });
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  await landed(0);
+  await onmessage({ data: { kind: "ask", index: 1 } });
+  await waitMs(100);
+  check(w.dials.length >= 3 && at[2] - at[1] < 100, `after a frame, the re-dial is at once, not 300 ms after the last (${w.dials.length} dials, ${(at[2] - at[1]).toFixed(0)} ms)`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aFrameEndsTheSpacing();
+
+/** `online` on a new type dials as `change` does; `offline` only watches. Mutants: `online` back to watch; `offline` given the dial. */
+async function onlineDialsAndOfflineDoesNot() {
+  const w = await changeWorld("online-offline", {}, async () => alive(true), "wifi");
   await onmessage({ data: { kind: "ask", index: 0 } });
   await landed(0);
   w.fire("offline");
   await new Promise((r) => setTimeout(r, 50));
   check(w.dials.length === 1, `offline dials nothing (${w.dials.length} dials)`);
+  navigator.connection.type = "cellular";
   w.fire("online");
   for (let n = 0; n < 50 && w.dials.length < 2; n++) await new Promise((r) => setTimeout(r, 10));
   check(w.dials.length === 2, `online re-dials as a change does (${w.dials.length} dials)`);
 }
-await onlineRunsTheOptionsAndOfflineDoesNot();
+await onlineDialsAndOfflineDoesNot();
 
-/** With `networkChange: "recycle"`, the old session is closed only once the new one is open: make before break. Mutant: the recycle branch dropped. */
-async function aChangeRecyclesBeforeClosing() {
-  const w = await changeWorld("change-recycle", { networkChange: "recycle" }, async () => alive(true));
-  w.change();
-  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await new Promise((r) => setTimeout(r, 10));
-  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2", `the first session closed after the second was dialled (${JSON.stringify(w.closedAt)})`);
-  const { recycledAt } = await telemetryReply();
-  check(recycledAt?.length === 1, `the telemetry reply stamps the recycle (${recycledAt})`);
-}
-await aChangeRecyclesBeforeClosing();
-
-/** With `networkChange: "recycle"`, `online` recycles as a change does: make before break. Mutant: `online` runs the redial option only. */
-async function onlineRecycles() {
-  const w = await changeWorld("online-recycle", { networkChange: "recycle" }, async () => alive(true));
-  w.fire("online");
-  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await waitMs(10);
-  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2" && (await telemetryReply()).recycledAt?.length === 1, `online recycled the session (${JSON.stringify(w.closedAt)})`);
-}
-await onlineRecycles();
-
-/**
- * With `networkChange: "recycle"`, the new session is asked for what is still owed — the ask and the fill's remainder — and
- * for nothing that arrived, ask or fill; with no ask owed, for the remainder alone. Mutants: `reaskOwed` dropped from
- * `recycle`; `issueFill` dropped from it.
- */
-async function aRecycleAsksOnlyWhatIsOwed() {
-  for (const asks of [[40, 50], []]) {
-    const on = [{ fills: [], asks: [] }, { fills: [], asks: [] }];
-    const w = await changeWorld(`recycle-owed-${asks.length}`, { networkChange: "recycle" }, async (n) => ({
-      ...alive(false),
-      requestFrame: (i) => (on[n - 1].asks.push(i), n > 1 || i === 40 ? Promise.resolve(frame(i)) : new Promise(() => {})),
-      fillFrames: (from, to, onFrame) => on[n - 1].fills.push({ from, to, onFrame }),
-    }));
-    await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
-    await settle();
-    for (const i of [0, 1]) on[0].fills[0].onFrame(frame(i));
-    for (const index of asks) await onmessage({ data: { kind: "ask", index } });
-    await settle();
-    w.change();
-    for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await waitMs(10);
-    await settle();
-    const fills = on[1].fills.map((f) => `${f.from}-${f.to}`).join();
-    const reasked = asks.filter((i) => i !== 40).join();
-    check(on[1].asks.join() === reasked && fills === "2-3", `asks ${asks}: the new session is asked for ${reasked || "no frame"} and the fill's 2-3, nothing that arrived (asks ${on[1].asks}, fills ${fills})`);
-    for (const i of [2, 3]) on[1].fills[0]?.onFrame(frame(i));
-    await settle();
-    const seen = posted.filter((m) => m.kind === "frame").map((m) => m.index).sort((a, b) => a - b).join();
-    check(seen === [0, 1, 2, 3, ...asks].join(), `asks ${asks}: each frame lands once across the two sessions (${seen})`);
-  }
-}
-await aRecycleAsksOnlyWhatIsOwed();
-
-/** Without `networkChange`, a change dials nothing: the product's answer is the stall's. */
-async function aChangeAloneDialsNothing() {
+/** Where the type is unknown (desktop Chromium), a `change` is mostly a new estimate: it dials nothing, and the stall stays the answer. Mutant: an unknown type counted as a new network. */
+async function anUnknownTypesChangeDialsNothing() {
   const w = await changeWorld("change-off", {}, async () => alive(false));
   await onmessage({ data: { kind: "ask", index: 0 } });
   w.change();
+  w.fire("online");
   await new Promise((r) => setTimeout(r, 50));
-  check(w.dials.length === 1 && w.closedAt.length === 0, `no dial on a change unless asked (${w.dials.length} dials)`);
+  check(w.dials.length === 1 && w.closedAt.length === 0, `no dial on an unknown type's change or online (${w.dials.length} dials)`);
 }
-await aChangeAloneDialsNothing();
+await anUnknownTypesChangeDialsNothing();
 
 const pause = () => new Promise((r) => setTimeout(r, 30));
 
-/** A change option acts only when the connection's type moves to a network: not on a new estimate (the same type), not on `none`, not on an `online` that brings no new type. Mutants: every event acts; `none` counted as a network. */
+/** Only a move of the connection's type to a network dials: not a new estimate (the same type), not `none`, not an `online` that brings no new type. Mutants: every event acts; `none` counted as a network. */
 async function onlyANewNetworkRedials() {
-  const w = await changeWorld("change-type", { networkChange: "redial" }, async () => alive(true), "wifi");
-  const network = navigator.connection;
+  const w = await changeWorld("change-type", {}, async () => alive(true), "wifi");
   w.change();
   await pause();
   check(w.dials.length === 1, `a change that keeps the type dials nothing (${w.dials.length} dials)`);
-  network.type = "none";
-  w.change();
+  w.change("none");
   w.fire("online");
   await pause();
   check(w.dials.length === 1, `a change to none, and online with it, dial nothing (${w.dials.length} dials)`);
-  network.type = "cellular";
-  w.change();
+  w.change("cellular");
   await pause();
   w.fire("online");
   await pause();
   check(w.dials.length === 2, `the change to a new network dials once, its online nothing more (${w.dials.length} dials)`);
 }
 await onlyANewNetworkRedials();
-
-/** `recycle` has the same gate: a change that keeps the type recycles nothing, a new type recycles. Mutant: the gate on the redial branch only. */
-async function onlyANewNetworkRecycles() {
-  const w = await changeWorld("recycle-type", { networkChange: "recycle" }, async () => alive(true), "cellular");
-  w.change();
-  await pause();
-  check(w.dials.length === 1, `a change that keeps the type recycles nothing (${w.dials.length} dials)`);
-  navigator.connection.type = "wifi";
-  w.change();
-  for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await pause();
-  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2", `the change to Wi-Fi recycles (${JSON.stringify(w.closedAt)})`);
-}
-await onlyANewNetworkRecycles();
 
 /** After a refused dial, first or re-dial, a `change` that reaches a network ends the wait: the next dial follows it, not
  *  `redialMs` after the refusal; a `change` to `none` wakes nothing. Mutants: the wake dropped; `none` counted as a network. */
@@ -2720,7 +2753,8 @@ async function transportFileWorld(name, config, answer, read = async () => new R
 async function theTransportFileIsReadAfterAFailedDial() {
   const ok = await transportFileWorld("file-in-hand", { transportFileOnFailure: true }, async () => alive(true));
   check(ok.reads() === 0 && ok.dials[1] === "https://x.invalid/", `a re-dial that works reads nothing (${ok.reads()} reads, ${ok.dials})`);
-  const refused = await transportFileWorld("file-refused", { transportFileOnFailure: true }, async (n) => {
+  // The read lands inside the wait before the next dial, a turn that a 1 ms `redialMs` gives a loaded machine none of.
+  const refused = await transportFileWorld("file-refused", { transportFileOnFailure: true, survival: { stallMs: 60_000, redialMs: 100 } }, async (n) => {
     if (n === 2) throw new Error("refused");
     return alive(true);
   });
@@ -2760,7 +2794,7 @@ globalThis.indexedDB = {
 };
 
 /** A page with a WebTransport carrier and the WebSocket one, each answering its nth dial with `quic(n)` and `tcp(n)`; asks frame 0. */
-async function carriersWorld(name, quic, tcp, survival = { stallMs: 60_000, redialMs: 1, tries: 2 }) {
+async function carriersWorld(name, quic, tcp, survival = { stallMs: 60_000, redialMs: 1, tries: 2 }, config = {}) {
   const w = { dials: [] };
   // A session that serves nothing also sends nothing: the stall watch finds it silent.
   const session = (frames) => typeof frames === "object" ? frames : { ...alive(frames), close() {}, ...(!frames && { stats: () => ({ closed: null, lastByteAt: 0 }) }) };
@@ -2769,10 +2803,10 @@ async function carriersWorld(name, quic, tcp, survival = { stallMs: 60_000, redi
   const of = (g) => `data:text/javascript,export const TransportSession = globalThis.${g}; // ${name}`;
   posted.length = 0;
   await import(`./downloader.js?${name}`);
-  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport: of("fakeQuic"), fallback: of("fakeTcp"), survival } } });
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport: of("fakeQuic"), fallback: of("fakeTcp"), survival, ...config } } });
   await onmessage({ data: { kind: "dial", url: "https://pacs.invalid:4433/", certHash: "ab" } });
   await onmessage({ data: { kind: "ask", index: 0 } });
-  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
+  for (let n = 0; n < 500 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
   await new Promise((r) => setTimeout(r, 20));
   return w;
 }
@@ -2798,6 +2832,25 @@ async function aBlipAtOpenIsNotRemembered() {
   check(posted.findLast((m) => m.kind === "carrier")?.overWebSocket === true, "the page stays on the WebSocket");
 }
 await aBlipAtOpenIsNotRemembered();
+
+/**
+ * IndexedDB refused, as a private window may: no host is remembered, so the page dials WebTransport first, and an
+ * unreached dial still reaches the WebSocket, which serves. Mutant: `requested`'s `onerror` removed.
+ */
+async function aRefusedIndexedDbDialsWebTransportFirst() {
+  const kept = globalThis.indexedDB;
+  const refused = () => {
+    const r = {};
+    setTimeout(() => ((r.error = new DOMException("the stand-in refused", "InvalidStateError")), r.onerror?.()));
+    return r;
+  };
+  globalThis.indexedDB = { open: refused };
+  const hung = new Promise((r) => setTimeout(() => r({ dials: ["none: the dial waits on the refused read"] }), 3000).unref());
+  const w = await Promise.race([carriersWorld("idb-refused", unreached, async () => true), hung]);
+  globalThis.indexedDB = kept;
+  check(w.dials[0] === "quic" && w.dials[1] === "tcp" && posted.some((m) => m.kind === "frame" && m.index === 0), `WebTransport first, then the WebSocket, which serves (${w.dials})`);
+}
+await aRefusedIndexedDbDialsWebTransportFirst();
 
 /** A series refused behind WebTransport's `ready` is not a failed dial: no WebSocket, nothing remembered. Mutant: any WebTransport error falls back. */
 async function aRefusalIsNoFailedDial() {
@@ -2900,6 +2953,24 @@ async function aSwitchsSilenceKeepsWebTransport() {
 }
 await aSwitchsSilenceKeepsWebTransport();
 
+/** Where the browser has no connection API (Safari, every iPhone), `online` and the page back from away (the consumer's `check`) count as a switch: that silence re-dials WebTransport, a later one the WebSocket; with no event the silence moves the page at once. Mutants: `online` not recorded; `check` only watching. */
+async function aSwitchWithoutATypeKeepsWebTransport() {
+  for (const event of ["online", "check", "none"]) {
+    idb.clear();
+    const scope = new EventTarget();
+    Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2 }, configurable: true });
+    const quietScope = globalThis.addEventListener;
+    globalThis.addEventListener = scope.addEventListener.bind(scope);
+    const fire = () => (event === "check" ? onmessage({ data: { kind: "check" } }) : event === "online" && scope.dispatchEvent(new Event("online")));
+    const w = await carriersWorld(`no-type-${event}`, async (n) => (n === 1 && setTimeout(fire, 5), false), async () => true, { stallMs: 20, redialMs: 1, tries: 3 });
+    await dialledTcp(w);
+    globalThis.addEventListener = quietScope;
+    const expected = event === "none" ? "quic,tcp" : "quic,quic,tcp";
+    check(w.dials.join() === expected && posted.some((m) => m.kind === "frame"), `no connection type, ${event} during the session: ${w.dials}, expected ${expected}`);
+  }
+}
+await aSwitchWithoutATypeKeepsWebTransport();
+
 /** A `change` that keeps the connection's type — a new estimate, every `change` of desktop Chromium, which has no type — leaves the silence rule as it was: the page moves to the WebSocket. Mutant: every `change` counted as a switch. */
 async function anEstimateLeavesTheSilenceRule() {
   for (const type of ["wifi", undefined]) {
@@ -2938,5 +3009,346 @@ async function aLostExactAskIsAskedAgain() {
 }
 await aLostExactAskIsAskedAgain();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, asking only what is owed, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok");
+/** Every session the page dialled but does not use is closed: a `change` to a new network while a command's own dial (its
+ *  session found closed) is still under way dials beside it, and the older dial's session is closed when it lands, not
+ *  adopted. Mutants: the epoch check before `adopt` dropped; `resume` joining the dial under way (one dial at a time). */
+async function aChangeDuringACommandsDialLeavesOneSession() {
+  let free = () => {};
+  const closing = { closed: null };
+  const w = await changeWorld("change-during-dial", {}, async (n) => {
+    if (n === 2) await new Promise((r) => { free = r; });
+    return n === 1 ? { ...alive(true), stats: () => ({ closed: closing.closed, lastByteAt: 0 }) } : alive(true);
+  }, "wifi");
+  closing.closed = "the server went (code 0)";
+  void onmessage({ data: { kind: "ask", index: 0 } });
+  await waitMs(10);
+  w.change("cellular");
+  await waitMs(20);
+  free();
+  await landed(0);
+  await waitMs(20);
+  const unclosed = w.dials.map((_, i) => i + 1).filter((n) => !w.closedAt.some(([c]) => c === n));
+  check(w.dials.length === 3 && unclosed.join() === "3", `every session but the one in use is closed: ${w.dials.length} dials, sessions ${unclosed} are open`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aChangeDuringACommandsDialLeavesOneSession();
+
+/** A first dial refused, then a command's own dial opens a session during the wait before the next try: that try dials
+ *  nothing more, so the page holds one session and no other is left open. */
+async function aCommandsSessionDuringTheFirstDialsWaitIsTheOne() {
+  const w = { dials: 0, closed: [] };
+  globalThis.fakeTransport = {
+    connect: async () => {
+      const n = ++w.dials;
+      if (n === 1) throw new Error("refused");
+      return { ...alive(true), close: () => w.closed.push(n) };
+    },
+  };
+  const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // first-dial-wait";
+  posted.length = 0;
+  await import("./downloader.js?first-dial-wait");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 100 } } } });
+  const dialled = onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await waitMs(10);
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  await landed(0);
+  await dialled;
+  const open = [2, 3].slice(0, w.dials - 1).filter((n) => !w.closed.includes(n));
+  check(w.dials === 2 && open.length === 1, `the command's session is the one: ${w.dials} dials, sessions ${open} left open`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aCommandsSessionDuringTheFirstDialsWaitIsTheOne();
+
+/** A `change` while a command's dial hangs on the old network dials the new one within `redialMs` and serves the ask on it,
+ *  not after the hanging dial settles; that dial's session, when it lands, is closed. Mutant: the change joins the dial under way. */
+async function aChangeDuringAHangingDialDialsTheNewNetwork() {
+  const redialMs = 50;
+  let free = () => {};
+  const closing = { closed: null };
+  const w = await changeWorld("change-during-hanging-dial", { survival: { stallMs: 60_000, redialMs } }, async (n) => {
+    if (n === 2) await new Promise((r) => { free = r; });
+    return n === 1 ? { ...alive(true), stats: () => ({ closed: closing.closed, lastByteAt: 0 }) } : alive(true);
+  }, "wifi");
+  closing.closed = "the server went (code 0)";
+  void onmessage({ data: { kind: "ask", index: 0 } });
+  await waitMs(10);
+  const changedAt = performance.now();
+  w.change("cellular");
+  await landed(0);
+  const servedWhileHanging = posted.some((m) => m.kind === "frame" && m.index === 0);
+  check(w.dials.length === 3 && w.dialledAt[2] - changedAt < redialMs, `the new network dialled within redialMs (${w.dials.length} dials, ${(w.dialledAt[2] - changedAt).toFixed(0)} ms)`);
+  check(servedWhileHanging, "the ask was served while the old network's dial still hung");
+  free();
+  await waitMs(20);
+  const unclosed = w.dials.map((_, i) => i + 1).filter((n) => !w.closedAt.some(([c]) => c === n));
+  check(unclosed.join() === "3", `the hanging dial's session closed when it landed: sessions ${unclosed} are open`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aChangeDuringAHangingDialDialsTheNewNetwork();
+
+/** A `change` while a resume's own dial hangs on the old network (a silent session's, so the page holds none) dials the new
+ *  one within `redialMs` and serves the ask on it; the hanging dial's session, when it lands, is closed. Mutant: the
+ *  change does not overtake the resume's dial. */
+async function aChangeDuringAResumesHangingDialDialsTheNewNetwork() {
+  const redialMs = 50;
+  let free = () => {};
+  const w = await changeWorld("change-during-resume-dial", { survival: { stallMs: 50, redialMs } }, async (n) => {
+    if (n === 2) await new Promise((r) => { free = r; });
+    return n === 1 ? { ...alive(false), stats: () => ({ closed: null, lastByteAt: 0 }) } : alive(true);
+  }, "wifi");
+  void onmessage({ data: { kind: "ask", index: 0 } });
+  for (let n = 0; n < 50 && w.dials.length < 2; n++) await waitMs(10);
+  const changedAt = performance.now();
+  w.change("cellular");
+  await landed(0);
+  const served = posted.some((m) => m.kind === "frame" && m.index === 0);
+  check(w.dials.length === 3 && w.dialledAt[2] - changedAt < redialMs, `the new network dialled within redialMs of the change during the resume's dial (${w.dials.length} dials, ${(w.dialledAt[2] - changedAt).toFixed(0)} ms)`);
+  check(served, "the ask was served while the resume's dial on the old network still hung");
+  free();
+  await waitMs(20);
+  const unclosed = w.dials.map((_, i) => i + 1).filter((n) => !w.closedAt.some(([c]) => c === n));
+  check(unclosed.join() === "3", `the resume's hanging dial's session closed when it landed: sessions ${unclosed} are open`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aChangeDuringAResumesHangingDialDialsTheNewNetwork();
+
+/** A resume's WebTransport dial overtaken by a change and then failing unreached changes nothing the current session
+ *  reads: no WebSocket dial, the consumer told nothing but WebTransport, and the next change dials WebTransport. Mutant:
+ *  `dialEither`'s epoch test dropped. */
+async function anOvertakenUnreachedDialLeavesTheCarrier() {
+  idb.clear();
+  const network = Object.assign(new EventTarget(), { type: "wifi" });
+  const scope = new EventTarget();
+  Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
+  const quietScope = globalThis.addEventListener;
+  globalThis.addEventListener = scope.addEventListener.bind(scope);
+  let fail = () => {};
+  const w = await carriersWorld("overtaken-unreached", async (n) => {
+    if (n === 2) { await new Promise((r) => { fail = r; }); return unreached(); }
+    return true;
+  }, async () => true, { stallMs: 60_000, redialMs: 1, tries: 3 });
+  globalThis.addEventListener = quietScope;
+  const change = (to) => { network.type = to; network.dispatchEvent(new Event("change")); };
+  change("cellular");
+  await waitMs(20);
+  change("wifi");
+  await waitMs(20);
+  fail();
+  await waitMs(30);
+  const last = posted.findLast((m) => m.kind === "carrier");
+  check(w.dials.join() === "quic,quic,quic", `no WebSocket dial after the overtaken dial failed unreached (${w.dials})`);
+  check(last?.overWebSocket === false, `the consumer is last told WebTransport (${JSON.stringify(last)})`);
+  change("cellular");
+  await waitMs(30);
+  check(w.dials[3] === "quic", `the next change dials WebTransport first (${w.dials})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await anOvertakenUnreachedDialLeavesTheCarrier();
+
+/** A resume's dial overtaken by a change and then ended by its deadline leaves the next dial's deadline as it was.
+ *  Mutant: `openSession`'s epoch test dropped. */
+async function anOvertakenTimedOutDialLeavesTheDeadline() {
+  let end = () => {};
+  const w = await changeWorld("overtaken-timed-out", { survival: { stallMs: 60_000, redialMs: 1, dialMs: 5000 } }, async (n) => {
+    if (n === 2) await new Promise((_, reject) => { end = () => reject(Object.assign(new Error("held"), { name: "DialTimeoutError" })); });
+    return alive(true);
+  }, "wifi");
+  w.change("cellular");
+  await waitMs(20);
+  w.change("wifi");
+  await waitMs(20);
+  end();
+  await waitMs(20);
+  w.change("cellular");
+  await waitMs(20);
+  check(w.dials.length === 4 && w.deadlines[3] === 5000, `the dial after an overtaken timed-out one keeps its 5000 ms deadline (${w.deadlines})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await anOvertakenTimedOutDialLeavesTheDeadline();
+
+/** A change while a resume's dial still reads the transport file overtakes it: when the read lands and its WebTransport
+ *  dial fails unreached, it dials no WebSocket. Mutant: the epoch read where the dial starts, not where the resume did. */
+async function aDialOvertakenDuringItsReadLeavesTheCarrier() {
+  idb.clear();
+  const network = Object.assign(new EventTarget(), { type: "wifi" });
+  const scope = new EventTarget();
+  Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
+  const quietScope = globalThis.addEventListener;
+  globalThis.addEventListener = scope.addEventListener.bind(scope);
+  const file = () => new Response(JSON.stringify({ wt_url: "https://pacs.invalid:4433/", cert_sha256: "ab" }));
+  let land = () => {};
+  let reads = 0;
+  globalThis.fetch = () => (++reads === 1 ? new Promise((r) => { land = () => r(file()); }) : Promise.resolve(file()));
+  const w = await carriersWorld("overtaken-reading", async (n) => (n === 3 ? unreached() : true), async () => true,
+    { stallMs: 60_000, redialMs: 1, tries: 3 }, { transportFile: "https://pacs.invalid/wt/dev-transport.json" });
+  globalThis.addEventListener = quietScope;
+  const change = (to) => { network.type = to; network.dispatchEvent(new Event("change")); };
+  change("cellular");
+  await waitMs(20);
+  change("wifi");
+  await waitMs(20);
+  land();
+  await waitMs(30);
+  const last = posted.findLast((m) => m.kind === "carrier");
+  check(reads === 2 && !w.dials.includes("tcp") && last?.overWebSocket === false, `no WebSocket dial after a dial overtaken during its read failed unreached (${reads} reads, dials ${w.dials}, last ${JSON.stringify(last)})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aDialOvertakenDuringItsReadLeavesTheCarrier();
+
+/** An exact frame its decoder fails is failed to the consumer by name, whatever the view's group length, and the exact
+ *  decoder goes on taking exact frames: the view's groups are not the exact frames', each a keyframe of its own. */
+async function aFailedExactFrameIsFailedNotStranded() {
+  const made = handDecoders();
+  await changeWorld("defect-exact-failed", { decoders: 1, groupLength: 4, frameCount: 10 }, async () => alive(true));
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16), "1".repeat(16)] } });
+  const exact = made.at(-1);
+  await onmessage({ data: { kind: "ask", index: 11 } });
+  for (let n = 0; n < 50 && !exact.decoding.length; n++) await waitMs(5);
+  exact.fail();
+  await settle();
+  const failure = posted.find((m) => m.kind === "failed" && m.index === 11);
+  check(failure && !exact.terminated, `the failed exact frame 11 is failed to the consumer (${JSON.stringify(failure)}), its decoder kept (terminated: ${exact.terminated})`);
+  await onmessage({ data: { kind: "ask", index: 10 } });
+  for (let n = 0; n < 20 && !exact.decoding.length; n++) await waitMs(5);
+  const next = made.find((d) => d !== exact && d.decoding.some((m) => m.index === 10)) ?? exact;
+  check(!next.terminated && next.decoding[0]?.index === 10, `the next exact frame reaches a live decoder (decoding ${next.decoding.map((m) => m.index)}, terminated: ${next.terminated})`);
+  for (const m of exact.decoding.splice(0)) exact.onmessage({ data: { kind: "done", index: m.index } });
+  await onmessage({ data: { kind: "close" } });
+}
+await aFailedExactFrameIsFailedNotStranded();
+
+/** An exact decoder that crashes is replaced as a view decoder is: the exact frame it held is answered (failed by name),
+ *  and the next exact frame decodes on a live decoder rather than being posted to the terminated one. */
+async function aCrashedExactDecoderIsReplaced() {
+  const made = handDecoders();
+  await changeWorld("defect-exact-crash", { decoders: 1 }, async () => alive(true));
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16), "1".repeat(16)] } });
+  const exact = made.at(-1);
+  await onmessage({ data: { kind: "ask", index: 10 } });
+  for (let n = 0; n < 50 && !exact.decoding.length; n++) await waitMs(5);
+  exact.crash();
+  await settle();
+  check(posted.some((m) => m.kind === "failed" && m.index === 10), `the exact frame the crash took is answered (${JSON.stringify(posted.filter((m) => m.kind === "failed"))})`);
+  await onmessage({ data: { kind: "ask", index: 11 } });
+  await settle();
+  const live = made.filter((d) => !d.terminated && d.decoding.some((m) => m.index === 11));
+  check(live.length === 1, `the next exact frame reaches a live decoder (${made.map((d) => `${d.terminated ? "dead" : "live"}:${d.decoding.map((m) => m.index)}`)})`);
+  for (const d of live) for (const m of d.decoding.splice(0)) d.onmessage({ data: { kind: "done", index: m.index } });
+  await onmessage({ data: { kind: "close" } });
+}
+await aCrashedExactDecoderIsReplaced();
+
+/** An exact frame failed by its decoder, then a crash of that decoder, is failed once: the crash fails only what it took. Mutant: `held` emptied on `done` only. */
+async function anExactFrameFailedThenACrashIsFailedOnce() {
+  const made = handDecoders();
+  await changeWorld("exact-failed-then-crash", { decoders: 1 }, async () => alive(true));
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16), "1".repeat(16)] } });
+  const exact = made.at(-1);
+  await onmessage({ data: { kind: "ask", index: 10 } });
+  await onmessage({ data: { kind: "ask", index: 11 } });
+  for (let n = 0; n < 50 && exact.decoding.length < 2; n++) await waitMs(5);
+  exact.fail();
+  await settle();
+  exact.crash();
+  await settle();
+  const failures = posted.filter((m) => m.kind === "failed").map((m) => m.index);
+  check(failures.sort().join() === "10,11", `each frame is failed once, 10 by its decode and 11 by the crash (${failures})`);
+  for (const d of made) for (const m of d.terminated ? [] : d.decoding.splice(0)) d.onmessage({ data: { kind: "done", index: m.index } });
+  await onmessage({ data: { kind: "close" } });
+}
+await anExactFrameFailedThenACrashIsFailedOnce();
+
+/** An exact frame on the wire when its decoder crashes is posted to the respawned decoder, not the terminated one. Mutant: `askExact` reads the decoder before its wire wait. */
+async function anExactFrameOnTheWireWhenItsDecoderCrashesReachesTheNewOne() {
+  const made = handDecoders();
+  const held = [];
+  await changeWorld("exact-crash-during-wire", { decoders: 1 }, async () => ({ ...alive(true), requestFrame: (i) => new Promise((r) => held.push(() => r({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }))) }));
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16)] } });
+  const exact = made.at(-1);
+  void onmessage({ data: { kind: "ask", index: 10 } });
+  for (let n = 0; n < 50 && !held.length; n++) await waitMs(5);
+  exact.crash();
+  await settle();
+  held.shift()?.();
+  for (let n = 0; n < 50 && !made.some((d) => d !== exact && d.decoding.length); n++) await waitMs(5);
+  const live = made.filter((d) => !d.terminated && d.decoding.some((m) => m.index === 10));
+  check(held.length === 0 && live.length === 1, `the frame reaches a live decoder (${made.map((d) => `${d.terminated ? "dead" : "live"}:${d.decoding.map((m) => m.index)}`)})`);
+  for (const d of live) for (const m of d.decoding.splice(0)) d.onmessage({ data: { kind: "done", index: m.index } });
+  await onmessage({ data: { kind: "close" } });
+}
+await anExactFrameOnTheWireWhenItsDecoderCrashesReachesTheNewOne();
+
+/** An exact decoder that answers nothing for `decodeMs` is replaced and its frame answered. Mutant: `askExact` does not arm the deadline. */
+async function aHungExactDecoderIsReplaced() {
+  const made = handDecoders();
+  await changeWorld("exact-hang", { decoders: 1, survival: { stallMs: 60_000, redialMs: 1, decodeMs: 50 } }, async () => alive(true));
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16)] } });
+  const exact = made.at(-1);
+  await onmessage({ data: { kind: "ask", index: 10 } });
+  for (let n = 0; n < 50 && !exact.decoding.length; n++) await waitMs(5);
+  await waitMs(400);
+  check(posted.some((m) => m.kind === "failed" && m.index === 10) || exact.terminated, `a hung exact decoder is answered (terminated ${exact.terminated}, made ${made.length})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aHungExactDecoderIsReplaced();
+
+/** An exact frame asked of an exact decoder that crashed before it came up is failed by name, not posted to it. Mutant: no `d.lost` check after `await d.up`. */
+async function anExactDecoderThatNeverCameUpFailsItsFrames() {
+  const made = handDecoders();
+  await changeWorld("exact-never-up", { decoders: 1, survival: { stallMs: 60_000, redialMs: 1, decodeMs: 50 } }, async () => alive(true));
+  const sent = onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16)] } });
+  const exact = made.at(-1);
+  const heard = exact.onmessage;
+  exact.onmessage = (e) => e.data.kind !== "ready" && heard(e);
+  exact.crash();
+  await sent;
+  await onmessage({ data: { kind: "ask", index: 10 } });
+  await waitMs(400);
+  check(posted.some((m) => m.kind === "failed" && m.index === 10), `an exact decoder that never came up: frame 10 answered (made ${made.length})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await anExactDecoderThatNeverCameUpFailsItsFrames();
+
+/** A resume's WebSocket fallback dial overtaken by a change and then landing leaves the carrier on WebTransport: the consumer is last told so and the next change dials WebTransport first. */
+async function anOvertakenFallbackDialLeavesTheCarrier() {
+  idb.clear();
+  const network = Object.assign(new EventTarget(), { type: "wifi" });
+  const scope = new EventTarget();
+  Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
+  const quietScope = globalThis.addEventListener;
+  globalThis.addEventListener = scope.addEventListener.bind(scope);
+  let land = () => {};
+  const w = await carriersWorld("overtaken-fallback", async (n) => (n === 2 ? unreached() : true),
+    async () => { await new Promise((r) => { land = r; }); return true; }, { stallMs: 60_000, redialMs: 1, tries: 3 });
+  globalThis.addEventListener = quietScope;
+  const change = (to) => { network.type = to; network.dispatchEvent(new Event("change")); };
+  change("cellular");
+  await waitMs(20);
+  change("wifi");
+  await waitMs(20);
+  land();
+  await waitMs(30);
+  const last = posted.findLast((m) => m.kind === "carrier");
+  check(last?.overWebSocket === false, `an overtaken fallback dial: the consumer is last told WebTransport (${JSON.stringify(last)})`);
+  change("cellular");
+  await waitMs(30);
+  check(w.dials[4] === "quic", `an overtaken fallback dial: the next change dials WebTransport first (${w.dials})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await anOvertakenFallbackDialLeavesTheCarrier();
+
+/** An exact ask whose session is gone and whose re-dials all fail is failed to the consumer as lost, not refused, saying so: its wait ends and it may be asked again. */
+async function anExactAskWithNoSessionIsFailed() {
+  handDecoders();
+  const gone = { ...alive(false), stats: () => ({ closed: "Connection lost.", lastByteAt: performance.now() }) };
+  await changeWorld("exact-no-session", { decoders: 1 }, async (n) => (n === 1 ? gone : Promise.reject(new Error("unreachable"))));
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests: ["0".repeat(16)] } });
+  await onmessage({ data: { kind: "ask", index: 10 } });
+  const said = () => posted.find((m) => m.kind === "failed" && m.index === 10);
+  for (let n = 0; n < 300 && !said(); n++) await new Promise((r) => setTimeout(r, 10));
+  check(/no session/.test(said()?.reason) && said().lost === true, `the exact ask with no session was failed as such (${JSON.stringify(said())})`);
+}
+await anExactAskWithNoSessionIsFailed();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, frames owed through failing dials all arriving, a frame ending the re-dials' spacing, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, the copy taken once decoded, a lost decoder's frames asked again, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame dialled apart, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, without a connection type on online and a return, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once, one session left open after a change during a dial, a refused first dial or a dial hanging at a change, an exact frame failed or crashed answered once and its kept copy dropped, a frame on the wire when its decoder crashes reaching the new one, a hung exact decoder replaced, one that never came up failing its frames, a resume's included, an overtaken dial's fallback and deadline, during its read too, an overtaken fallback dial leaving the carrier, an exact ask with no session failed: ok");
 process.exit(failed ? 1 : 0);

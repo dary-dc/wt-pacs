@@ -213,3 +213,29 @@ fn an_addition_omitting_a_key_is_refused() {
         read_bundle(&site.bundle_path(SERIES)).1["codec"]
     );
 }
+
+/// An addition's bundle carrying a frame attribute the served one lacks is refused, the series untouched: an
+/// addition saying `codec` AV1 is not merged into a series the receiver reads as HTJ2K for want of the key.
+#[test]
+fn an_addition_adding_a_key_is_refused() {
+    let site = Site::new("addition-adds");
+    let with = |n: u32, fill: u8, codec: &str| {
+        let metadata = serde_json::json!({
+            "frameCount": n, "min": fill, "max": fill as u32 + n,
+            "digests": { "algorithm": "xxh3-64", "frames": digests(&frames(n, fill)) },
+        });
+        let mut metadata = metadata.as_object().unwrap().clone();
+        if !codec.is_empty() {
+            metadata.insert("codec".into(), codec.into());
+        }
+        bundle_with(n, fill, &serde_json::Value::Object(metadata).to_string())
+    };
+    let mut first = Package::series(SERIES, 1, "DOE^JANE", &[(I1, 2), (I3, 1)], 10);
+    first.members.last_mut().unwrap().1 = with(3, 10, "");
+    assert_eq!(site.receive(&first), Outcome::Stored);
+    let served = fs::read(site.bundle_path(SERIES)).unwrap();
+    let mut addition = Package::addition(SERIES, 2, &[(I2, 1)], 50);
+    addition.members.last_mut().unwrap().1 = with(1, 50, "av1");
+    refused(&site.receive(&addition), "the addition's codec");
+    assert_eq!(fs::read(site.bundle_path(SERIES)).unwrap(), served);
+}

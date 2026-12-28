@@ -51,7 +51,8 @@ their reviewed commits, none merged yet.
 | a native client speaks raw QUIC with its own ALPN, `wt-pacs/1`, beside WebTransport for the browser | 2026-10-26, the owner | [`quic.md`](quic.md) §5 item 2, [`README.md`](README.md) §8 |
 | the native path is paused; the web's mobile options are explored first | 2026-11-15, the owner | [`../lines/native.md`](../lines/native.md) |
 | the server offers `wt-pacs/1` only under `--raw-quic` | 2026-12-05, the release | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping |
-| a session that ends is dialled again only when the want is not empty, no keep-alive: an idle viewer holds no session (the trial cores' `sessions`, the window's `redialling`) | 2026-12-24, the pre-registered rule (a tie goes to the simpler), in review | [`evidence/idle-session-redial.md`](evidence/idle-session-redial.md) |
+| a session that ends is dialled again only when the want less what was delivered is not empty, no keep-alive: an idle viewer holds no session (the trial cores' `sessions`, the window's `redialling`); the cores' new session asks only that (the window's once PR 1058 lands) | 2026-12-24, the pre-registered rule (a tie goes to the simpler), in review | [`evidence/idle-session-redial.md`](evidence/idle-session-redial.md) |
+| the client pings every 15 s (`KEEP_ALIVE` in `transport.rs`), so a read past the 30 s idle timeout keeps its session on the server's defaults; this replaces the row above's "no keep-alive", whose redial stays for a session that ends otherwise | 2026-12-25, the brief from a review's blocker, in review | [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md) §The native client |
 
 The owner's other open decisions (app shape, the cache's policy, intended use, distribution, the QUIC stack per
 platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md) §5.
@@ -114,3 +115,17 @@ frames waiting for credits outweigh the store on the largest series, *derived*),
 shed decoders and credits before going under eight frames, and refuse to open rather than be killed (*theory*). *Decides it*:
 a phone filled by other apps ([`evidence/memory-that-follows-the-device.md`](evidence/memory-that-follows-the-device.md) §5).
 *Evidence so far*: the systems' signals, sourced; nothing run.
+
+**7. A native part on a computer** (the owner, 2026-12-25: a computer seldom changes network; does QUIC of our own still pay?).
+*Options*: the browser's QUIC (today), or a native receive path where Chrome reads one datagram a call.
+*Theory from sources* ([`evidence/native-quic-on-wifi.md`](evidence/native-quic-on-wifi.md)): QUIC against TCP turns on
+the server's controller, not the client; Chromium 158's 6 MiB window binds only past ~630 Mbit/s at 40 ms; a laptop's
+address changes are rare and the page re-dials. One mechanism passes the bar on paper: Chromium reads one datagram a
+call on Windows and macOS, so a native client gains only where Chrome's receive path is under the link
+([`evidence/computer-receive-cost.md`](evidence/computer-receive-cost.md) §1); a published study's one Ubuntu 18.04
+desktop put 2023's Chrome ×1.5–1.95 below native QUIC clients at 1 Gbit/s (*derived*; its 45.2 % is QUIC against
+HTTP/2), which sizes neither today's Chrome nor that path. quinn-udp's URO on Windows is off by
+default (an open issue) and must be turned on; a native part at its best sets its window to the BDP and takes the
+server's `ACK_FREQUENCY` (at its defaults it ACKs five times as often as Chromium). *Decides it*: that page's rule, then the app's link. *Evidence so far* (12-25, loopback on
+cloud runners): none on Windows or Linux (Chrome above 1 Gbit/s). On macOS the rule holds (12-26 rerun, the server at
+its default: Chrome 0.79 Gbit/s, quinn 1.44–1.54×, 6–7 of 7 rounds; the server binds, so a floor); sized next by the app's link.

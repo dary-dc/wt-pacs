@@ -1,0 +1,8 @@
+arm=a ROW deliveries=168 sent=456330 needed=152110 ratio=3.000 dials=3
+arm=b ROW deliveries=56 sent=152110 needed=152110 ratio=1.000 dials=1
+arm=b ROW deliveries=56 sent=152110 needed=152110 ratio=1.000 dials=1
+arm=a ROW deliveries=168 sent=456330 needed=152110 ratio=3.000 dials=3
+arm=b ROW deliveries=56 sent=152110 needed=152110 ratio=1.000 dials=1
+arm=a ROW deliveries=168 sent=456330 needed=152110 ratio=3.000 dials=3
+arm=a ROW deliveries=168 sent=456330 needed=152110 ratio=3.000 dials=3
+arm=b ROW deliveries=56 sent=152110 needed=152110 ratio=1.000 dials=1

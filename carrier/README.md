@@ -35,8 +35,10 @@ CARRIER=https://pacs.example:443 CERT=pcs.pem KEY=pcs.key CACERT=carrier.pem \
   carrier/pcs/send-package.sh U1.1.0123456789abcdef.tar
 ```
 
-`--root` must be on the receiver's filesystem; the receiver reads `incoming/` and writes `status/` through
-`carrier::handoff`.
+`--root` must be on the receiver's filesystem; the carrier writes `<root>/incoming/` and reads `<root>/status/` through
+`carrier::handoff`. The two are not wired together yet: the carrier reads `committed` or `refused retry|final`, while the
+receiver (`ingest/receiver`) writes `stored`, `refused` or `quarantined` to `incoming/status/`, so a status of the
+receiver's would reach the carrier as an error, not a verdict.
 
 ## Test it
 

@@ -36,15 +36,15 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 | stream receive windows | quinn's default (not set in `server/`) | — | `docs/adr/transport-quic-stream-receive-window-defaults.md`: "**Ship and measure with quinn / wtransport stack defaults for stream flow control.**" | measured |
 | `--max-idle-timeout-ms` | quinn's default (30 s by the ADR; quinn's source not read) | `tuning.rs:63–64` | `docs/adr/transport-idle-sessions.md` (proposed): "The current default is the library's 30 s, which is below the browser's own and leaves no margin." It proposes 60 s, not accepted | none |
 | `--keep-alive-interval-ms` | off | `tuning.rs:67–68` | the same ADR: "Keep-alive is built and **off by default**; nothing changes until this ADR is accepted." | none |
-| `--initial-window-bytes` | quinn's 12 000 | `tuning.rs:73–74` | `docs/transport/link-conditions.md`: "*proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's 12 000." 38 400 measured better; the owner kept 12 000, again on 2026-12-01 for this release, the link work later (Amendment 2) | owner |
-| `--max-sessions` | 256 open at once, both carriers | `server/src/transport/admission.rs:8` | `docs/WIRE.md` §How many sessions a server admits; **guess**: the owner's quarter (2026-12-15) of the first guess, 1024, the thousand stalled sessions `transport-conclusions.md` §9 item 9 asks a host to hold; neither measured on one (*corrected 2026-12-16*: 1024 until then) | none |
-| `--max-sessions-per-address` | 16 from one address, an IPv6 one by its /64 | `admission.rs:9` | the same; **guess**: the owner's quarter (2026-12-15) of 64, room for the pages of many readers behind one NAT; one page holds one session a series; not measured (*corrected 2026-12-16*: 64 until then) | none |
+| `--initial-window-bytes` | each controller's own: 240 000 under `bbr`, the default, and 12 000 under Cubic (*source*, quinn-proto 0.11.19: `congestion/bbr/mod.rs:534`, `:648`; `congestion/cubic.rs:266`; `congestion.rs:105`) | `tuning.rs:64–66` | *Was, scoped to Cubic (corrected 2026-12-25):* `docs/transport/link-conditions.md`: "*proposed, opt-in* since row 191 (the owner, 2026-10-13): the default is quinn's 12 000." 38 400 measured better than Cubic's 12 000, and the owner kept 12 000 on 2026-12-01 for this release. Under `bbr` the proposed 38 400 would cut the start to 0.16 of today's (*derived*); no run sets it under `bbr` | owner |
+| `--max-sessions` | 256 open at once, both carriers; half of it starts the per-address bound and the retry | `server/src/transport/admission.rs:8` | `docs/WIRE.md` §How many sessions a server admits; **guess**: the owner's quarter (2026-12-15) of the first guess, 1024, the thousand stalled sessions `transport-conclusions.md` §9 item 9 asks a host to hold; neither measured on one (*corrected 2026-12-16*: 1024 until then) | none |
+| `--max-sessions-per-address` | 16 from one address, an IPv6 one by its /64, once half of `--max-sessions` is open; under that, any number | `admission.rs:9` | the same; **guess**: the owner's quarter (2026-12-15) of 64, room for the pages of many readers behind one NAT; one page holds one session a series; not measured (*corrected 2026-12-16*: 64 until then; *corrected 2026-12-25*: applied at any load until then) | none |
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--segmentation-offload`, `--send-window-follows-cwnd`,
-`--advise-tile-names`, `--send-window-bytes`, `--initial-rtt-ms` (`--stall-after-bytes` and
+`--advise-tile-names`, `--send-window-bytes`, `--initial-rtt-ms`, `--packet-threshold`, `--time-threshold`, `--peer-ack-every` (`--stall-after-bytes` and
 `--fill-resumes-after-asks` removed 2026-12-25);
-`--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`). A deployment runs quinn's send
+`LAB_FRAME_CACHE_*` (`lab-frame-cache`). A deployment runs quinn's send
 window, as `transport-conclusions.md` §3 *Flow-control windows* chose ("Windows stay at quinn's defaults.", measured),
 and quinn's 333 ms initial RTT, which §3 *The first timeout, at 1 % loss* left "**Not changed**: the right number is the
 target's round trip, which this rig cannot stand in for" (*corrected 2026-12-22*: both were default-build flags until then).
@@ -55,7 +55,6 @@ target's round trip, which this rig cannot stand in for" (*corrected 2026-12-22*
 | --- | --- | --- | --- | --- |
 | `WTPACS_READ_PATH` | `auto` (`pool` the kill switch) | `server/src/media/read_path.rs:34–35`, `:42` | `docs/adr/disk-access.md` §5: the ring-on-miss reader "beats every pool variant **RESOLVED on wall *and* CPU** at 16 KiB cold" | measured |
 | `uring` feature | on | `server/Cargo.toml:16` | `deploy/README.md`: "**The owner took it on 2026-10-14**" (row 208) | measured |
-| `cert-compression` feature | off | `server/Cargo.toml:30` | `ARCHITECTURE.md`: "**It stays off by default**: five crates and +1.29 MiB on the binary, for what ECDSA gets with none." | measured |
 | log filter | `series_server=info` added to `RUST_LOG` | `server/src/main.rs:15` | chosen by no measurement; **harmless**: the server's own start and session lines at `info`, its dependencies at whatever `RUST_LOG` says; its cost is not measured | none |
 | `TILE_SLOTS` (reads at once, ring depth) | 4 | `read_path.rs:26` | `disk-access.md`: "Depth 2 → 4 was +37 % on the sandbox host"; 4 → 8 not swept, and "unmeasured on a throttled link" | measured (2 against 4 only) |
 | `FILL_WINDOW` | 4 MiB of `WILLNEED` past the named frame | `read_path.rs:28` | `disk-access.md` §9 *the fill window stays 4 MiB*: "**Verdict: not adopted.**" (the 2 × frame arm) | measured |
@@ -94,7 +93,7 @@ is 56 B"), `MAX_FRAME_LEN` 64 MiB (`common/frame-envelope/src/lib.rs:8–9`, "Th
 | `TLS_PORT`, `TLS_DIR` | 443, `./no-tls` (HTTP on 8765 only) | `compose.yml:70`, `:23` | **harmless**: the page is served over TLS only when the operator supplies a certificate, then on HTTPS's usual port | none |
 | `MEMLOCK` | 64 MiB | `compose.yml:12`, `:40` | `deploy/README.md`: "64 MiB: ~7 500 rings at 8.7 KiB, for this uid"; raising it "Not measured here" | theory |
 | `NOFILE` | 65535 | `compose.yml:13`, `:41` | `deploy/README.md`: "≥ sessions that miss + sockets" | theory |
-| `SERVER_CPUS` | 2 cores for each server container | `compose.yml:29`, `:58` | `deploy/README.md` §Container settings; **guess**: the owner asked for a CPU limit (2026-12-15), the number set per host by its deploy; not measured under load | none |
+| `SERVER_CPUS` | 2 cores for the server's container | `compose.yml:31` | `deploy/README.md` §Container settings; the owner asked for a CPU limit (2026-12-15); 2 kept, raised per host where more readers fill at once: theory on measured costs, not run under the quota ([`deploy/evidence/cpu-quota.md`](deploy/evidence/cpu-quota.md)) | theory |
 | seccomp profile | `seccomp-uring.json` | `compose.yml:10`, `:38` | `deploy/README.md`: "**The owner took it on 2026-10-14**" | measured |
 | healthchecks | 2 s interval, 2 s timeout, 15 retries | `compose.yml:27–31`, `:73–77` | **derived**: the web service waits for the server's (`depends_on: service_healthy`), so 2 s × 15 lets the server about 30 s to write its transport file; **untested** against a slow start | none |
 | image user | uid 10001, non-root | `deploy/Containerfile:54` | `deploy/README.md`: "The server needs no capability (non-root, port 4433)." | theory (a rule) |

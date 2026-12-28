@@ -125,10 +125,11 @@ pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Ses
         let admitted = if sessions.websocket_behind_proxy {
             None
         } else {
-            let Some(admitted) = sessions.admission.admit(peer.ip()) else {
+            let Some(mut admitted) = sessions.admission.admit(peer.ip()) else {
                 info!(%peer, "WebSocket session refused: the admission bound is reached");
                 continue;
             };
+            admitted.established();
             Some(admitted)
         };
         let (tls, sessions) = (tls.clone(), sessions.clone());
@@ -218,9 +219,10 @@ fn named_reader(named: Option<&str>) -> Option<IpAddr> {
 }
 
 fn admit(reader: IpAddr, admission: &Admission) -> Option<Admitted> {
-    let place = admission.admit(reader);
-    if place.is_none() {
-        info!(%reader, "WebSocket session refused: the admission bound is reached");
+    let mut place = admission.admit(reader);
+    match &mut place {
+        Some(place) => place.established(),
+        None => info!(%reader, "WebSocket session refused: the admission bound is reached"),
     }
     place
 }

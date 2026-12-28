@@ -1,0 +1,157 @@
+# docs/transport/evidence/held-ack-rtt.md §3: the unpatched and the patched server interleaved by round on the
+# emulator, reconnect and move in a fill, after both networks down and after Wi-Fi silent. No phone time.
+name: held-ack-rtt
+
+on:
+  push:
+    branches: [claude/stale-ack-rtt]
+    paths: [.github/workflows/held-ack-rtt.yml]  # a run is asked by changing this file
+
+permissions:
+  contents: read
+
+concurrency:
+  group: held-ack-rtt-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  IMAGE: system-images;android-36;google_apis;x86_64
+  APP: net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity
+  CELL_COMMIT: 87936ec45a6c3cc2b6b02b7a06db76c498e91e02
+  HARNESS_COMMIT: ee26d475a447c83015e1c98e380e337eefbfef1a
+  RELEASE: 2c2fc1849e913fd43cccd9d917689e9c0d8fa766
+  SEED: '20261226'
+  H: harness/lab/reconnect-by-case
+  ROUNDS: '6'
+
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [both, silent]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.CELL_COMMIT }}
+          path: cell
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.HARNESS_COMMIT }}
+          path: harness
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.RELEASE }}
+          path: release
+      - name: KVM for the emulator
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator, image and AVD, booting
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n switch -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd switch -no-window -no-snapshot -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -partition-size 8192 -memory 4096 -camera-back none > emulator.log 2>&1 &
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target x86_64-linux-android
+          rustup default "$RUST_VERSION"
+      - name: The switch client and the cutter, the harness's, for the emulator
+        working-directory: harness/lab
+        run: |
+          ndk=$(ls -d "$ANDROID_HOME"/ndk/27.* | sort -V | tail -1)
+          bin=$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin
+          CC_x86_64_linux_android=$bin/x86_64-linux-android24-clang AR_x86_64_linux_android=$bin/llvm-ar \
+          CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER=$bin/x86_64-linux-android24-clang \
+            cargo build -q --locked --release -p switch-client --target x86_64-linux-android
+          cd "$GITHUB_WORKSPACE"
+          cp harness/lab/target/x86_64-linux-android/release/switch-client . 2> /dev/null \
+            || cp harness/target/x86_64-linux-android/release/switch-client .
+          $bin/x86_64-linux-android24-clang -O2 -Wall -o cut "$H/cut.c"
+          sha256sum switch-client cut | tee binaries.sha256 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The two servers, unpatched (the release's) and patched (this branch's), and their series
+        run: |
+          (cd release && cargo build -q --release -p series-server)
+          cargo build -q --release -p series-server
+          cargo build -q -p pack-series
+          O="$GITHUB_WORKSPACE/out" && S="$GITHUB_WORKSPACE/srv" && mkdir -p "$O" "$S/frames"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$S/key.pem" -out "$S/cert.pem" -days 2 -nodes \
+            -subj '/CN=localhost' 2>/dev/null
+          openssl x509 -in "$S/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $2}' > "$S/cert.sha256"
+          for i in $(seq 0 59); do head -c 607232 /dev/urandom > "$S/frames/$(printf '%03d' "$i").htj2k"; done
+          echo '{"frameCount": 60}' > "$S/m.json"
+          target/debug/pack-series --metadata "$S/m.json" --frames "$S/frames" --output "$S/cell.sbnd" > /dev/null
+          sha256sum "$S/cell.sbnd" release/target/release/series-server target/release/series-server | tee "$O/binaries.sha256"
+          for s in unpatched:release/target/release/series-server:4434 patched:target/release/series-server:4435; do
+            IFS=: read -r name binary port <<< "$s"
+            RUST_LOG=quinn_proto::connection=trace nohup "$binary" --port "$port" --bind 127.0.0.1 --raw-quic --allow-origin http://localhost:8792 \
+              --series "$S/cell.sbnd" --cert-pem "$S/cert.pem" --key-pem "$S/key.pem" > "$O/server-$name.log" 2>&1 &
+          done
+          sleep 5 && tail -2 "$O"/server-*.log && pgrep -fa series-server
+          git log -1 --format='patched at %H; unpatched at '"$RELEASE" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Boot, root, the networks as the phone's with mobile data kept
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          adb root && sleep 3 && timeout 120 adb wait-for-device
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+          adb shell svc power stayon true && adb shell input keyevent 82
+          adb shell getprop ro.build.fingerprint | tee out/emulator.txt
+          adb shell settings put global mobile_data_always_on 1
+          adb push switch-client /data/local/tmp/switch-client && adb push cut /data/local/tmp/cut
+          adb shell chmod 755 /data/local/tmp/switch-client /data/local/tmp/cut
+          python3 cell/lab/session-survival/emulator_networks.py networks | tee out/networks.json
+      - name: The tries, both servers interleaved by round, reconnect and move in a fill
+        run: |
+          sudo bash "$H/shape.sh"
+          sudo tc filter add dev lo parent 1: protocol ip prio 1 u32 match ip sport 4435 0xffff flowid 1:20
+          tc filter show dev lo | tee out/shaping.txt
+          nohup python3 cell/lab/session-survival/emulator_networks.py watch > out/watch.jsonl 2>&1 &
+          python3 lab/held-ack-rtt/rounds.py run --by-case "$H/by_case.py" --rounds "$ROUNDS" --seed "$SEED" \
+            --out "out/${{ matrix.kind }}" -- --kind "${{ matrix.kind }}" --cell cell --app "$APP" \
+            --base http://localhost:8792 --cert-sha256 "$(cat srv/cert.sha256)" --arms reconnect,move --cycles fill
+          sudo bash "$H/shape.sh" off
+      - name: Read
+        if: always()
+        run: |
+          pkill -f series-server || true
+          K="out/${{ matrix.kind }}"
+          python3 lab/held-ack-rtt/rounds.py read --by-case "$H/by_case.py" "$K" | tee "$K/read.jsonl" | tail -4 >> "$GITHUB_STEP_SUMMARY" || true
+          for s in unpatched patched; do
+            echo "$s: $(grep -c 'ACK held past a PTO' "out/server-$s.log") held ACKs, $(grep -c 'migration initiated' "out/server-$s.log") migrations" | tee -a "$GITHUB_STEP_SUMMARY"
+            for r in "$K/$s"/r*; do
+              python3 "$H/trace_read.py" emulator "out/server-$s.log" "$r/tries.jsonl" > "$r/trace-read.jsonl" || true
+            done
+            grep -h 'ACK held past a PTO\|migration initiated' "out/server-$s.log" | cut -c1-300 > "out/server-$s-events.txt" || true
+            gzip "out/server-$s.log"
+          done
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          cp emulator.log binaries.sha256 out/ 2>/dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: held-ack-rtt-${{ matrix.kind }}
+          path: out/
