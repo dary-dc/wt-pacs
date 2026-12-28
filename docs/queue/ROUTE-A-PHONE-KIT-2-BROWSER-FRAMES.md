@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 01:26 UTC
-heartbeat: 2026-12-28 01:52 UTC
+heartbeat: 2026-12-28 02:02 UTC
 by: u8y7uJqL
 outputs: claude/route-a-phone-kit-2, 8445c3c0c, PR 1083
 
 ## Resume
 
+2026-12-28 02:02 UTC: 2026-12-28 03:02 UTC: still waiting on run 52202897580; next as above.
 2026-12-28 01:52 UTC: 2026-12-28 02:52 UTC: still waiting on run 52202897580; next as above.
 2026-12-28 01:43 UTC: 2026-12-28 02:42 UTC: still waiting on run 52202897580; next as above.
 2026-12-28 01:33 UTC: 2026-12-28 02:30 UTC: waiting on run 52202897580 (route-a-phone-kit-2 on 8445c3c0c). Then: gh api .../actions/runs/52202897580/artifacts, download route-a-phone-kit-2-dry-run, read */*-whole/frames.json, mutant = frames.py with the browser's SurfaceView layer filtered out on the uploaded traces; evidence page §What is read and the run's section.
