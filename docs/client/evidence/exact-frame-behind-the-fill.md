@@ -117,6 +117,13 @@ nearby DEEP18 and 2.3 MB on wider DEEP18 (frames the ended run still had in flig
 P with R also +0.70 MB on wider LTE; every other arm and form ties the release (0, but LTE's
 release itself 0.46-0.93 MB).
 
+*Note 2026-12-28* (*read*, `downloader.js` `serveWant`; *theory* for the bytes): P's frames sent twice are
+`request_frame` asks for frames the ended run still had in flight ("the head is asked at once"). Since
+[`../../transport/evidence/fill-frame-asked-in-the-page.md`](../../transport/evidence/fill-frame-asked-in-the-page.md) the
+server answers such an ask with the fill's stream still on its way, ranked up, so P's 1.6 and 2.3 MB would not be sent
+again, nor LTE's release 0.46-0.93 MB if they are the same asks (*not read*); *not measured*. P with R's 4.2-4.6 MB are
+streams the page stopped, which an ask after the stop is still owed, so they stand.
+
 **Under wider**: at 1 s, P is faster on CLEAN −293 [−451, −170] and DEEP18 −146 [−284, −19]; at XK, once the keep part runs,
 P is faster on CLEAN −80, LOSS −635 [−1 115, −434] and LTE −380 [−645, −168]. **P′ against P**: the press ties in every wider
 cell (`summary-1222-vs-P.txt`).

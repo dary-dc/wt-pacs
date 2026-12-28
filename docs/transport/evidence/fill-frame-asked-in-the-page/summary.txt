@@ -1,0 +1,7 @@
+pairs 12, whole 12, voided visits none
+frames written twice: base 6.000 [6..6], fix 0.000 [0..0]; fix - base median -6.000 [-6.000, -6.000]
+link bytes / series: base 1.150 [1.144..1.151], fix 1.023 [1.021..1.023]; fix - base median -0.127 [-0.128, -0.127]
+server sent_bytes / series: base 2.866 [2.483..3.277], fix 2.531 [2.207..3.227]; fix - base median -0.280 [-0.501, 0.045]
+frame 16's wait, ms: base 5440.500 [4685..6192], fix 3051.500 [2625..3642]; fix - base median -2394.000 [-2821.000, -2036.500]
+asks ranked up: base 0.000 [0..0], fix 6.000 [6..6]; fix - base median 6.000 [6.000, 6.000]
+asks answered after delivery: base 0.000 [0..0], fix 0.000 [0..0]; fix - base median 0.000 [0.000, 0.000]

@@ -83,6 +83,41 @@ fall but the asked frame waits longer: the fix goes in only after the wait is un
 * **Pilot, not counted.** One pair (900) run before this page was pushed, to check the harness: `base` 6 frames twice,
   `fix` 0 with 6 ranked up; rows in `fill-frame-asked-in-the-page/pilot.jsonl`.
 
-## Results
+## Results (*measured* 2026-12-28, protocol at `8e601caec6`, run at that commit; rows [`fill-frame-asked-in-the-page/rows.jsonl`](fill-frame-asked-in-the-page/rows.jsonl), [`summary.txt`](fill-frame-asked-in-the-page/summary.txt) by [`../../../lab/ask-during-fill-page/summary.py`](../../../lab/ask-during-fill-page/summary.py))
 
-*Not yet run.*
+Fixtures: one cloud container (4 vCPU, Xeon 2.1 GHz, no GPU), headless Chromium 159.0.8154.112 of Playwright 1.63.0
+(SwiftShader), the link and series above; `base` at `8f4e57e668`, `fix` at `b25e36b93e` (the server's code at the run's
+commit). 12 pairs, 24 visits, none void: every visit reached "received 48, exact 48", the link's p99 lateness 0.32 to
+0.49 ms. The seeded order put `fix` first in 9 of the 12 pairs; the three `base`-first pairs' wait differences (−2.19,
+−3.19, −1.89 s) lie inside the others' (−1.12 to −3.21 s).
+
+| per visit | `base` median [range] | `fix` median [range] | `fix` − `base`, median of 12 pairs [95 % bootstrap] |
+| --- | ---: | ---: | ---: |
+| frames the server wrote twice | 6 [6..6] | **0** [0..0] | −6 [−6, −6] |
+| bytes the link passed to the page, for each byte needed | 1.150 [1.144..1.151] | **1.023** [1.021..1.023] | −0.127 [−0.128, −0.127] |
+| the server's `sent_bytes`, for each byte needed | 2.87 [2.48..3.28] | 2.53 [2.21..3.23] | −0.28 [−0.50, +0.05] |
+| frame 16's wait, key to shown | 5.44 s [4.69..6.19] | **3.05 s** [2.63..3.64] | **−2.39 s** [−2.82, −2.04] |
+| asks the fill's stream answered (`ranked up`) | 0 | 6 [6..6] | +6 |
+| asks answered after delivery | 0 | 0 | 0 |
+
+* **The fault is the page's on every visit.** Passing frames 1 to 16 during the fill, the page asked six frames the
+  fill had written and the page had not yet whole; `base` wrote each again (54 frames written, 46 asks), `fix` ranked
+  those six streams up and wrote nothing more (48 and 40). The six saved frames are 9.8 MB of 78.7 MB (*derived*).
+* **The bytes.** On the link, 1.150 bytes for each byte needed against 1.023: the 0.127 saved is the six frames. The
+  server's own `sent_bytes` is 2.2× to 3.3× on both arms and its difference holds 0: quinn's `bbr` overflowing the 92 ms
+  tail-drop queue (the link's `overflowed` counts exceed what it passed), the open question of
+  [`../design.md`](../design.md) §Open, *quinn's `bbr` sends about twice*, not this fix's.
+* **The asked frame's wait** falls by 2.4 s: frame 16 waits behind the six twice-sent frames' 9.8 MB, 3.9 s at
+  20 Mbit/s (*derived*), less what of them had already crossed.
+* **What the gap would show.** No visit lost a frame or ran out a hold: no ask went unanswered (the §Every case gap).
+
+**Verdict: (A), the prediction held** for this cell: no frame twice on `fix`, 0.127 fewer bytes for each byte needed
+on the link, the asked frame 2.4 s sooner. Scope: one emulated 20 Mbit/s 92 ms cell, one engine, one gesture, a
+synthetic series of 1.64 MB frames, a cloud container; a phone, Safari, Firefox and a lossy link are not covered, and
+the 2.4 s is this container's between interleaved arms, not a phone's.
+
+**In plain words, for the owner.** When a reader scrolls while the series is still loading, the page asks for frames the
+server has already started sending. The release's server sent those frames a second time. With the fix it notices the
+first copy is still on its way, moves it to the front instead, and sends nothing extra. In the browser test, that was six
+frames (about 10 MB of 79 MB) not sent twice on every visit, and the frame the reader stopped on appeared about 2.4 s
+sooner. A frame the page has already received, lost or stopped is still sent again when asked.
