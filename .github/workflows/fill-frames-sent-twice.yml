@@ -91,6 +91,7 @@ jobs:
           cp target/release/series-server target/release/series-server-fix
           git fetch -q --depth=1 origin d88c05ddecbe3868a5ccfb11a751da0a7ed5085c
           git checkout FETCH_HEAD -- server
+          python3 lab/safari-session/macos_build.py
           cargo build -q --release --no-default-features --features telemetry -p series-server
           cp target/release/series-server target/release/series-server-base
           git checkout HEAD -- server
