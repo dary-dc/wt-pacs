@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 06:19 UTC
-heartbeat: 2026-12-28 06:19 UTC
+heartbeat: 2026-12-28 06:21 UTC
 by: WxrpjcU1
 outputs: (none yet)
 
@@ -21,6 +21,7 @@ Findings in `docs/queue/SCHEME-CHECK-RUNTIME-BUSY-REVIEW/findings.md`; blockers 
 
 ## Resume
 
+2026-12-28 06:21 UTC: Order passes (protocol 04:59:03 before code 04:59:17; fallback 05:40:01 before 05:40:10, GitHub activity API); recount.py pushed: setup and counted figures reproduce, the mutant moves the verdict to runtime 6/6; next: sources for yield on macOS, the telemetry-only build, tests and mutants, findings.md, done
 2026-12-28 06:19 UTC: claimed. Next: the brief.
 
 ## Result
