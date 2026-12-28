@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 00:32 UTC
-heartbeat: 2026-12-28 00:41 UTC
+heartbeat: 2026-12-28 00:43 UTC
 by: 3g8Jwaib
 outputs: claude/relay-bytes-as-they-land a584f48890, PR 1085
 
 ## Resume
 
+2026-12-28 00:43 UTC: gate --quick --no-browser --parts lab OK (log ea86c7d56b; full gate needs wasm-pack, absent in this container); run 52196300834 running; next: download artifact relay-pair-ios27 when done
 2026-12-28 00:41 UTC: draft PR 1085 into claude/iphone-scheme-check-stall; run 52196300834 running; next: wait (gh api actions/runs/52196300834), download artifact relay-pair-ios27, commit rows, results
 2026-12-28 00:38 UTC: protocol pushed at 2739a57a5e; paired job run 52196300834 at a584f48890 running (relay-bytes-as-they-land.yml); next: wait, then download artifact relay-pair-ios27 into docs/app/evidence/scheme-check-stops-short/runs/52196300834-a584f4889-relay-pair/, table, results, verdict
 2026-12-28 00:35 UTC: relay fix + 3 tests pushed (mutants: whole-envelope read fails 3/4, per-chunk outbox fails interleave); next: the scheme-repeat job with fix vs without, visits alternated by seed
