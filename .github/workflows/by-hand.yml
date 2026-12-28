@@ -4,7 +4,7 @@ name: by-hand
 
 on:
   push:
-    branches: [claude/deploy-by-hand-proof]
+    branches: [claude/deploy-by-hand-again]
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NEW: 1a5f523243b4f87f1013ac2853f1e0a3dcb445a9
+  NEW: 8f4e57e668ca0df49b94e4e713a934fa57bd5bd0
   PLAYWRIGHT_VERSION: 1.56.1
   RUST_VERSION: 1.97.0
 
@@ -34,7 +34,7 @@ jobs:
           - { cell: no-reports, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, this_page: true, old: 2c2fc1849e913fd43cccd9d917689e9c0d8fa766 }
           - { cell: no-http2-1.28.2-arm64, runner: ubuntu-24.04-arm, nginx: no-http2, source: "1.28.2 20e5e0f2c917acfb51120eec2fba9a4ba4e1e10fd28465067cc87a7d81a829a3", cores: "--cpuset-cpus 2,3", visit_reports: 1 }
           - { cell: from-f893d7743, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, old: f893d77432e439190d79b935c7c9e20d022d752a, old_page: 6cd68d1ae7674e984fc62af84174ced9a58d272d }
-          - { cell: listen-http2-bbr, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true, listen: "127.0.0.1:443 http2", flags: "--congestion bbr" }
+          - { cell: listen-http2, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true, listen: "127.0.0.1:443 http2" }
           - { cell: one-core-loaded, runner: ubuntu-24.04, nginx: distro, cores: "--cpuset-cpus 0", visit_reports: 1, browser: true, load: true }
           - { cell: managed, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, managed: true }
     runs-on: ${{ matrix.runner }}
@@ -47,7 +47,7 @@ jobs:
       OLD: ${{ matrix.old || '8d8f81d40729279b67418e8ee5c2dc67db143591' }}
       OLD_PAGE: ${{ (!matrix.this_page && (matrix.old_page || '58a49f94445bec1d4cded1449d6148f2e1f1d24b')) || '' }}
       LISTEN: ${{ matrix.listen || '127.0.0.1:443' }}
-      SERVER_FLAGS: ${{ matrix.flags }}
+      SERVER_FLAGS: --congestion bbr-bound
       MANAGED: ${{ matrix.managed && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -227,6 +227,8 @@ jobs:
             if [ "$1" = stale ]; then grep -Eq '"defaultErrnoRet": ?38' <<< "$held"
             else ! grep -Eq '"defaultErrnoRet": ?38' <<< "$held" && grep -q io_uring_setup <<< "$held"; fi
           }
+          # Every start's transport= line so far, one per start, of each server container.
+          banner() { for c in wt-pacs-server wt-pacs-server-previous; do { docker logs "$c" 2>&1 || :; } | { grep -E '^transport=' || :; } | sed "s/^/BANNER $c /"; done; }
           # A team's report and an automated one, to $1, each answered $2.
           send() {
             for from in team automated; do
@@ -272,21 +274,21 @@ jobs:
             if [ -n "$OLD_PAGE" ]; then
               session /tmp/by-hand-old-page.md
               phase install; blocks /tmp/by-hand-old-page.md install
-              phase certbot; blocks /tmp/by-hand-old-page.md certbot; echo renew
+              phase certbot; blocks /tmp/by-hand-old-page.md certbot; echo renew; echo banner
               echo 'send "https://$NAME/visit-report" 204'; echo "kept 0 1 $(finding 'OLD: nginx kept no report')"
               session deploy/BY-HAND.md
               phase earlier; blocks deploy/BY-HAND.md earlier
-              phase update; blocks deploy/BY-HAND.md update
+              phase update; blocks deploy/BY-HAND.md update; echo banner
               echo 'send "https://$NAME:4433/visit-report" 204'; echo "kept 1 1 $(finding 'update: not one report in the day file and visits.log as it was')"
-              phase back; blocks deploy/BY-HAND.md back
+              phase back; blocks deploy/BY-HAND.md back; echo banner
               echo 'send "https://$NAME/visit-report" 204'; echo "kept 1 2 $(finding 'back: nginx did not keep the report')"
             else
               phase install; blocks deploy/BY-HAND.md install rest
-              phase certbot; blocks deploy/BY-HAND.md certbot; echo renew
-              phase update; echo stale_profile; blocks deploy/BY-HAND.md update; echo 'profile new'; echo 'reports 1'
-              phase back; blocks deploy/BY-HAND.md back; echo 'profile stale'; echo 'reports 2'
+              phase certbot; blocks deploy/BY-HAND.md certbot; echo renew; echo banner
+              phase update; echo stale_profile; echo banner; blocks deploy/BY-HAND.md update; echo banner; echo 'profile new'; echo 'reports 1'
+              phase back; blocks deploy/BY-HAND.md back; echo banner; echo 'profile stale'; echo 'reports 2'
             fi
-            phase update-again; blocks deploy/BY-HAND.md update
+            phase update-again; blocks deploy/BY-HAND.md update; echo banner
             phase keep; blocks deploy/BY-HAND.md keep
           } > /tmp/by-hand.sh
           {
@@ -312,7 +314,8 @@ jobs:
             cmp /tmp/handed/site-$NEW.conf "/etc/wt-pacs/site-$NEW.conf" && echo "the handed-over site is the one the host renders"
             cat /tmp/program.log
           fi
-          if [ -n "$SERVER_FLAGS" ]; then sudo docker logs wt-pacs-server 2>&1 | grep -E '^transport='; fi
+          grep -E '^BANNER ' /tmp/by-hand.log | sort | uniq -c
+          if grep -E '^BANNER ' /tmp/by-hand.log | grep -v 'congestion=bbr-bound'; then echo "a start without the flag (above)"; fi
           echo "other site: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/); viewer: $(curl -s -o /dev/null -w 'h%{http_version}' https://viewer.test/)"
           if [ -s /tmp/findings.txt ]; then cat /tmp/findings.txt; exit 1; fi
 
@@ -345,7 +348,7 @@ jobs:
             [ "$arm" = A ] && CORES="--cpuset-cpus 0" || CORES="--cpuset-cpus 0,1"
             docker rm -f wt-pacs-server >/dev/null && start "$COMMIT" >/dev/null && healthy >/dev/null
             r=$(sudo -u runner NODE_PATH="$NODE_PATH" HOME="$HOME_DIR" taskset -c 2,3 node client/viewer/check.mjs --url "https://viewer.test/?series=grey300" --decoder htj2k 2>&1 | grep -E 'fill [0-9]+ ms|FAIL|not every|did not' | head -n3)
-            echo "$arm $CORES | $r"
+            echo "$arm $CORES | $r | $(docker logs wt-pacs-server 2>&1 | grep -E '^transport=')"
           done
           EOF
           sudo NODE_PATH="$(npm root -g)" HOME_DIR="$HOME" bash /tmp/cores.sh 2>&1 | tee /tmp/cores.log

@@ -1,0 +1,304 @@
+# deploy/BY-HAND.md's update from f893d7743 and its way back, each followed by a reboot, in a QEMU/KVM machine behind ufw.
+# Results: docs/queue/DEPLOY-REHEARSAL-IN-A-VM/page.md on claude/work-ledger.
+name: deploy-rehearsal-vm
+
+on:
+  push:
+    branches: [claude/deploy-by-hand-again]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-rehearsal-vm-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  OLD: f893d77432e439190d79b935c7c9e20d022d752a
+  OLD_PAGE: 6cd68d1ae7674e984fc62af84174ced9a58d272d
+  NEW: 8f4e57e668ca0df49b94e4e713a934fa57bd5bd0
+  IMAGE: https://cloud-images.ubuntu.com/releases/noble/release-20261213/ubuntu-24.04-server-cloudimg-amd64.img
+  IMAGE_SHA256: ce8aacfc51dca2628edf87901336f21d0443bb9961d8523e727f33d76c2c77e2
+  PLAYWRIGHT_VERSION: 1.56.1
+  RUST_VERSION: 1.97.0
+  R: /root/r
+  OUT: /tmp/out
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: KVM on this runner
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$OUT"
+          ls -l /dev/kvm 2>&1 | tee "$OUT/kvm.txt"
+          [ -e /dev/kvm ] || { echo "KVM is not offered on this runner"; exit 1; }
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q qemu-system-x86 qemu-utils cloud-image-utils >/dev/null
+          qemu-system-x86_64 --version | head -n1 | tee -a "$OUT/kvm.txt"
+
+      - name: The machine booted from the pinned image
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/vm && cd /tmp/vm
+          curl -fsSL --retry 5 -o base.img "$IMAGE"
+          echo "$IMAGE_SHA256  base.img" | sha256sum -c
+          qemu-img create -q -f qcow2 -F qcow2 -b base.img disk.qcow2 24G
+          ssh-keygen -q -t ed25519 -N '' -f key
+          printf '#cloud-config\nusers:\n  - name: ubuntu\n    sudo: "ALL=(ALL) NOPASSWD:ALL"\n    shell: /bin/bash\n    ssh_authorized_keys: ["%s"]\npackage_update: true\npackages: [nginx, docker.io]\n' "$(cat key.pub)" > user-data
+          cloud-localds seed.img user-data
+          sudo ss -Hltnu | grep -E ':(443|4433|2222|8080)\s' && { echo "a forwarded port is taken on the runner"; exit 1; } || true
+          sudo qemu-system-x86_64 -enable-kvm -cpu host -smp 3 -m 6144 -display none -daemonize -pidfile /tmp/vm/qemu.pid \
+            -serial file:/tmp/vm/serial.log -drive file=disk.qcow2,if=virtio -drive file=seed.img,if=virtio,format=raw \
+            -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2222-:22,hostfwd=tcp:127.0.0.1:443-:443,hostfwd=tcp:127.0.0.1:4433-:4433,hostfwd=udp:127.0.0.1:4433-:4433,hostfwd=tcp:127.0.0.1:8080-:80 \
+            -device virtio-net-pci,netdev=n0
+          mkdir -p ~/.ssh
+          printf 'Host vm\n  HostName 127.0.0.1\n  Port 2222\n  User ubuntu\n  IdentityFile /tmp/vm/key\n  StrictHostKeyChecking no\n  UserKnownHostsFile /dev/null\n  LogLevel ERROR\n  ConnectTimeout 5\n  ServerAliveInterval 5\n  ServerAliveCountMax 3\n' > ~/.ssh/config
+          for _ in $(seq 90); do ssh vm true 2>/dev/null && break; sleep 5; done
+          ssh vm 'cloud-init status --wait >/dev/null; cloud-init status; uname -r; nproc; free -m | sed -n 2p; nginx -v; docker --version' | tee "$OUT/machine.txt"
+
+      - name: Certificates, series and the runner's names
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/r/ca /tmp/r/series && cd /tmp/r/ca
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 -subj /CN=rehearsal-ca -keyout ca.key -out ca.pem 2>/dev/null
+          for n in viewer.test other.test; do
+            openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj "/CN=$n" -keyout "$n.key" -out "$n.csr" 2>/dev/null
+            printf 'subjectAltName=DNS:%s\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n' "$n" > "ext.${n%.test}"
+            openssl x509 -req -in "$n.csr" -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile "ext.${n%.test}" -out "$n.crt" 2>/dev/null
+            cat "$n.crt" ca.pem > "$n.chain"
+          done
+          sudo cp ca.pem /usr/local/share/ca-certificates/rehearsal-ca.crt && sudo update-ca-certificates >/dev/null
+          echo '127.0.0.1 viewer.test other.test' | sudo tee -a /etc/hosts
+          cp -L "$GITHUB_WORKSPACE"/fixtures/us_cine_smoke/us_cine_smoke.* /tmp/r/series/
+          rustup toolchain install "$RUST_VERSION" --profile minimal >/dev/null && rustup default "$RUST_VERSION"
+          cd "$GITHUB_WORKSPACE" && cargo build -q --release -p pack-series
+          d="$(cat client/contract/frames/grey-16.xxh3)"
+          for n in 3 300; do
+            id=grey; [ "$n" = 3 ] || id="grey$n"
+            S="/tmp/$id" && mkdir -p "$S/frames"
+            for i in $(seq -f %03g 0 $((n - 1))); do cp client/contract/frames/grey-16.j2c "$S/frames/$i.htj2k"; done
+            digests=$(for _ in $(seq "$n"); do printf '"%s",' "$d"; done)
+            printf '{"frameCount": %s, "codec": "htj2k", "photometric": "MONOCHROME2", "modality": "OT", "window": {"center": [30000], "width": [60000], "function": "LINEAR"}, "digests": {"algorithm": "xxh3-64", "frames": [%s]}}\n' "$n" "${digests%,}" > "$S/$id.metadata.json"
+            target/release/pack-series --metadata "$S/$id.metadata.json" --frames "$S/frames" --output "$S/$id.sbnd"
+            cp "$S/$id.sbnd" "$S/$id.metadata.json" /tmp/r/series/
+          done
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+
+      - name: Chromium trusting the run's CA
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo apt-get install -y -q libnss3-tools >/dev/null
+          mkdir -p ~/.pki/nssdb && certutil -d sql:"$HOME/.pki/nssdb" -N --empty-password
+          certutil -d sql:"$HOME/.pki/nssdb" -A -t C,, -n rehearsal-ca -i /tmp/r/ca/ca.pem
+          npm i -g "playwright@$PLAYWRIGHT_VERSION" >/dev/null
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium >/dev/null
+
+      - name: The scripts, from the pages' own blocks
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 -o /tmp/r/old-page.md "https://raw.githubusercontent.com/dary-dc/wt-pacs/$OLD_PAGE/deploy/BY-HAND.md"
+          cp deploy/BY-HAND.md /tmp/r/page.md
+          ADDR=$(ssh vm "ip -4 -o addr show scope global | awk '{print \$4}' | cut -d/ -f1 | head -n1")
+          echo "ADDR=$ADDR" | tee -a "$GITHUB_ENV"
+          # $1 the page, $2 a tag; $3 first: its first block only, reversed: last to first.
+          blocks() { python3 -I - "$@" <<'PY'
+          import re, sys
+          found = [body for tag, body in re.findall(r"^```sh (\w+)\n(.*?)^```$", open(sys.argv[1]).read(), re.M | re.S) if tag == sys.argv[2]]
+          how = sys.argv[3] if len(sys.argv) > 3 else ""
+          print("".join({"first": found[:1], "reversed": found[::-1]}.get(how, found)))
+          PY
+          }
+          settings() {
+            echo 'set -euxo pipefail'
+            echo 'PS4='"'"'+ ${EPOCHREALTIME} '"'"
+            printf 'COMMIT=%s NAME=viewer.test ADDR=%s LISTEN=443 SITES=/etc/nginx/sites-enabled FROM=%s/series SERIES=us_cine_smoke NEW=%s INNER=8765\n' "$1" "$ADDR" "$R" "$NEW"
+            printf 'CHAIN=/etc/ssl/host/viewer.test.chain KEY=/etc/ssl/host/viewer.test.key CORES="--cpus 2" VISIT_REPORTS=1 SERVER_FLAGS="--congestion bbr-bound" R=%s\n' "$R"
+          }
+          session() { blocks "$1" session; cat /tmp/r/proof.sh; }
+          cat > /tmp/r/proof.sh <<'EOF'
+          # A renewal as certbot makes one: a new leaf where CHAIN and KEY are, then the hook for CHAIN's lineage.
+          renew() {
+            (cd "$R/ca" &&
+              openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=viewer.test -keyout renewed.key -out renewed.csr 2>/dev/null &&
+              openssl x509 -req -in renewed.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext.viewer -out renewed.crt 2>/dev/null &&
+              cat renewed.crt ca.pem > "$CHAIN" && install -m 0600 renewed.key "$KEY")
+            RENEWED_LINEAGE="$(dirname "$CHAIN")" /etc/letsencrypt/renewal-hooks/deploy/wt-pacs && healthy
+          }
+          # A team's report and an automated one, to $1, each answered $2.
+          send() {
+            for from in team automated; do
+              curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data "{\"schema\":4,\"from\":\"$from\",\"visit\":\"rehearsal\"}" "$1" | grep -x "$2"
+            done
+          }
+          # The reports kept: $1 lines in the server's day files, $2 in the visits.log nginx kept before the server did; none automated.
+          kept() {
+            local day log
+            for _ in $(seq 10); do
+              day=$({ cat /var/lib/wt-pacs-reports/visits-*.log 2>/dev/null || :; } | wc -l); log=$({ cat /var/lib/wt-pacs-reports/visits.log 2>/dev/null || :; } | wc -l)
+              [ "$day $log" = "$1 $2" ] && break; sleep 0.5
+            done
+            ls -ln /var/lib/wt-pacs-reports; stat -c '%u %a' /var/lib/wt-pacs-reports
+            [ "$day $log" = "$1 $2" ] || { echo "FINDING kept: day files $day, visits.log $log; wanted $1, $2"; return 1; }
+            if grep -q automated /var/lib/wt-pacs-reports/visits*.log 2>/dev/null; then echo "FINDING an automated visit kept"; return 1; fi
+          }
+          # Every start's transport= line so far, one per start, of each server container.
+          banner() { for c in wt-pacs-server wt-pacs-server-previous; do { docker logs "$c" 2>&1 || :; } | { grep -E '^transport=' || :; } | sed "s/^/BANNER $c /"; done; }
+          # What is running after a boot, before any command touches it.
+          came_back() {
+            cat /proc/sys/kernel/random/boot_id; uptime -s
+            for u in nginx docker ufw; do echo "$u $(systemctl is-enabled $u) $(systemctl is-active $u)"; done
+            ufw status | head -n1
+            docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}'
+            docker inspect -f '{{.Name}} restarts={{.RestartCount}} started={{.State.StartedAt}}' wt-pacs-server
+            ls -l /srv/wt-pacs /srv/wt-pacs-wt
+          }
+          EOF
+          cat > /tmp/r/snapshot.sh <<'EOF'
+          find /etc/nginx /etc/wt-pacs /srv /var/lib/wt-pacs-reports /etc/letsencrypt /etc/ufw -printf '%p %y %m %U %s %l\n' 2>/dev/null | grep -v '^/etc/ufw/.*\.rules\.[0-9_]*' | sort
+          docker ps -a --format '{{.Names}} {{.Image}}' | sort
+          docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | sort
+          ss -Hlntu | awk '{print $1, $5}' | grep -E ':(80|443|4433|87[0-9][0-9])$' | sort
+          ufw status verbose
+          nginx -T 2>/dev/null | sha256sum
+          EOF
+          P=/tmp/r/page.md
+          { settings "$OLD"; session /tmp/r/old-page.md
+            blocks /tmp/r/old-page.md install; blocks /tmp/r/old-page.md certbot; echo renew
+            echo 'ufw allow 4433'
+            echo 'send "https://$NAME/visit-report" 204'; echo 'kept 0 1'; echo banner
+          } > /tmp/r/old.sh
+          { settings "$OLD"; session "$P"; blocks "$P" earlier; blocks "$P" update
+            echo 'send "https://$NAME:4433/visit-report" 204'; echo 'kept 1 1'; echo banner; } > /tmp/r/update.sh
+          { settings "$OLD"; session "$P"; blocks "$P" back
+            echo 'send "https://$NAME/visit-report" 204'; echo 'kept 1 2'; echo banner; } > /tmp/r/back.sh
+          { settings "$OLD"; session "$P"; blocks "$P" update; blocks "$P" keep
+            echo 'send "https://$NAME:4433/visit-report" 204'; echo 'kept 2 2'; echo 'check "$COMMIT"'; echo banner; } > /tmp/r/forward.sh
+          for c in "$OLD" "$NEW"; do { settings "$c"; session "$P"; echo 'came_back'; echo 'healthy && check "$COMMIT"'; echo banner; } > "/tmp/r/boot-$c.sh"; done
+          { settings "$NEW"; session "$P"; blocks "$P" undo reversed; echo 'ufw delete allow 4433'; echo 'sleep 3'; } > /tmp/r/undo.sh
+          { settings "$NEW"; session "$P"; blocks "$P" install; blocks "$P" certbot; echo renew; echo 'kept 0 0'; echo banner; } > /tmp/r/nothing.sh
+          grep -c . /tmp/r/*.sh
+          scp -q -F ~/.ssh/config -r /tmp/r vm:/tmp/r && ssh vm "sudo rm -rf $R && sudo mv /tmp/r $R"
+
+      - name: The machine as found, nginx serving another site behind ufw
+        shell: bash
+        run: |
+          set -euxo pipefail
+          ssh vm sudo bash -euxs <<EOF
+          install -d -m 0755 /etc/ssl/host
+          install -m 0644 $R/ca/viewer.test.chain $R/ca/other.test.chain /etc/ssl/host/
+          install -m 0600 $R/ca/viewer.test.key $R/ca/other.test.key /etc/ssl/host/
+          cp $R/ca/ca.pem /usr/local/share/ca-certificates/rehearsal-ca.crt && update-ca-certificates >/dev/null
+          echo "$ADDR viewer.test other.test" >> /etc/hosts
+          install -d /srv/other && echo "the host's other site" > /srv/other/index.html
+          printf 'server {\n  listen 443 ssl;\n  server_name other.test;\n  ssl_certificate /etc/ssl/host/other.test.chain;\n  ssl_certificate_key /etc/ssl/host/other.test.key;\n  root /srv/other;\n}\n' > /etc/nginx/sites-enabled/other.test.conf
+          install -d -m 0755 /etc/letsencrypt/renewal-hooks/deploy
+          nginx -t && systemctl reload nginx
+          ufw default deny incoming && ufw allow 22/tcp && ufw allow 443/tcp && ufw --force enable && ufw status verbose
+          EOF
+          ssh vm "sudo bash $R/snapshot.sh" > "$OUT/found.txt"; wc -l "$OUT/found.txt"
+          curl -fsS https://other.test/
+          echo "80 from outside: $(curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/ || true)" | tee "$OUT/ports-found.txt"
+
+      - name: The old commit as a host of 12-23 has it, then the update, the way back and forward again, each way rebooted
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo found > /tmp/phase
+          # Every 0.2 s from the runner: the page through nginx (443) and the server's own TCP 4433, 000 for no answer.
+          nohup bash -c 'while :; do p=$(curl -s -m 1 -o /dev/null -w "%{http_code}" https://viewer.test/); s=$(curl -s -m 1 -o /dev/null -w "%{http_code}" https://viewer.test:4433/); echo "${EPOCHREALTIME} $(cat /tmp/phase) $p $s"; sleep 0.2; done' > "$OUT/watch.log" 2>/dev/null &
+          run() { echo "$1" > /tmp/phase; echo "== $1"; ssh vm "sudo bash $R/$1.sh" 2>&1 | tee "$OUT/$1.log"; }
+          fill() {
+            echo "$1-fill" > /tmp/phase
+            for c in wt ws; do
+              q=""; a=""; [ $c = wt ] || { q="&client=ws"; a="--client ws"; }
+              NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey300$q" --decoder htj2k $a 2>&1 | tee -a "$OUT/$1-fill.log"
+            done
+          }
+          reboot_vm() {
+            echo "$1-reboot" > /tmp/phase
+            local before after; before=$(ssh vm cat /proc/sys/kernel/random/boot_id)
+            ssh vm 'sudo systemctl reboot' || true
+            for _ in $(seq 120); do
+              after=$(ssh vm cat /proc/sys/kernel/random/boot_id 2>/dev/null || true)
+              [ -n "$after" ] && [ "$after" != "$before" ] && break; sleep 2
+            done
+            echo "boot id $before -> $after" | tee "$OUT/$1-reboot.txt"
+            [ -n "$after" ] && [ "$after" != "$before" ]
+            run "boot-$2" | tee -a "$OUT/$1-reboot.txt" >/dev/null
+          }
+          run old
+          fill old
+          run update
+          reboot_vm update "$NEW"
+          fill update
+          run back
+          reboot_vm back "$OLD"
+          fill back
+          run forward
+          fill forward
+          echo end > /tmp/phase; sleep 2; pkill -f 'while :; do p=' || true
+
+      - name: Every undo, then the machine as found
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh vm "sudo bash $R/undo.sh" 2>&1 | tee "$OUT/undo.log"
+          ssh vm "sudo bash $R/snapshot.sh" > "$OUT/after-undo.txt"
+          diff "$OUT/found.txt" "$OUT/after-undo.txt" && echo "the machine is as found"
+
+      - name: From nothing, steps 1 to 9, then the firewall opened by the page's words
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh vm "sudo bash $R/nothing.sh" 2>&1 | tee "$OUT/nothing.log"
+          probe() { echo "$1: 443 $(curl -s -m 3 -o /dev/null -w '%{http_code}' https://viewer.test/ || true), tcp 4433 $(curl -s -m 3 -o /dev/null -w '%{http_code}' https://viewer.test:4433/ || true), 80 $(curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/ || true)"; }
+          probe "before ufw allow 4433" | tee "$OUT/firewall.txt"
+          ssh vm 'sudo ufw allow 4433 && sudo ufw status numbered' | tee -a "$OUT/firewall.txt"
+          probe "after ufw allow 4433" | tee -a "$OUT/firewall.txt"
+          for c in wt ws; do
+            q=""; a=""; [ $c = wt ] || { q="&client=ws"; a="--client ws"; }
+            NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey300$q" --decoder htj2k $a 2>&1 | tee -a "$OUT/nothing-fill.log"
+          done
+
+      - name: The seconds without the page and without the server, seen from the runner
+        if: always()
+        shell: bash
+        run: |
+          python3 -I - "$OUT/watch.log" <<'PY' | tee "$OUT/gaps.txt"
+          import sys
+          rows = [l.split() for l in open(sys.argv[1]) if len(l.split()) == 4]
+          for col, what in ((2, "page 443"), (3, "server tcp 4433")):
+              start = None
+              for t, phase, *codes in rows:
+                  down = codes[col - 2] == "000"
+                  if down and start is None: start, at = float(t), phase
+                  if not down and start is not None:
+                      print(f"{what}: no answer {float(t) - start:.1f} s from phase {at} to {phase}"); start = None
+              if start is not None: print(f"{what}: no answer from phase {at} to the end")
+          PY
+
+      - name: The machine's serial console
+        if: always()
+        run: sudo tail -n 60 /tmp/vm/serial.log > "$OUT/serial-tail.log" || true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: deploy-rehearsal-vm
+          path: |
+            /tmp/out/
+            /tmp/r/*.sh
