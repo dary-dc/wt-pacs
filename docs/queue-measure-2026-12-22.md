@@ -14300,10 +14300,17 @@ branch if it has landed in this one by then (its stall rule no longer turns slow
 relay session 9, path session 8: 0.28 MB/s for 3.1 s, the page closed it after 3.05 s silent, `ask written` kept); read
 it first (`docs/queue/IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW/findings.md` B1).
 
+*Note, 2026-12-28, IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2-REVIEW:* while editing §Why the bytes slow: results, correct in
+place "over all 1 260 asks matched to their first `ask written` … up to 4.4 s": it is 1 260 of 1 263 within a 5 s window,
+and two asks in relay session 20 waited 5.17 and 5.71 s (`docs/queue/IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2-REVIEW/findings.md` m1).
+
 ### SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 2026-12-28)
 
 Blind, §Reviews: the slow sessions recounted from `path.jsonl`; each verdict read against `host/server.out` and the relay's
 heads; the addendum pushed before the run.
+
+*Note, 2026-12-28, IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2-REVIEW:* also check that the "1 260 asks … up to 4.4 s"
+sentence has been corrected (that row's findings m1).
 
 
 ### SCHEME-CHECK-RUNNER-STALL-PROBE (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 2026-12-28)
