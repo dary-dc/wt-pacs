@@ -1,0 +1,12 @@
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471657 total 202.7; 52.5 ReportCrashService;27.2 diagnosticd;20.0 apsd;18.6 diagnosticd;18.3 iconservicesagent;13.1 FitnessWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471660 total 213.4; 58.9 ReportCrashService; 36.2 (AppIntentsLiveEn);  5.8 (BatteriesAvocado);  4.9 (BatteriesWidgetE);  4.8 (SleepWidgetExten);4.6 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471690 total 203.3; 41.6 diagnosticd;28.8 apsd;18.8 linkd;14.5 simctl;11.1 AdaptiveMusicWidget;9.4 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471693 total 197.7; 40.8 diagnosticd; 23.3 (simctl);22.5 diagnosticd;21.1 apsd;11.7 SpringBoard;9.9 InputUI;

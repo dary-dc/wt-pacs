@@ -1,0 +1,21 @@
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471681 total 179.6; 27.8 simctl;22.8 diagnosticd;17.2 BatteriesWidgetExtension;16.2 GeneralMapsWidget;13.8 diagnosticd;13.8 HearingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471683 total 184.9; 29.1 MTLCompilerService;24.8 Shell;20.0 SpringBoard;14.6 diagnosticd;11.1 splashboardd;9.5 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471687 total 220; 62.4 com.apple.Safari.SafeBrowsing.Service;21.8 BatteriesWidgetExtension;20.2 com.apple.WebKit.GPU;18.4 diagnosticd;18.0 MTLCompilerService;11.7 HearingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471689 total 247.1; 72.5 com.apple.WebKit.WebContent;30.0 HealthMedicationsWidgetExtension;29.6 diagnosticd;22.1 BatteriesAvocadoWidgetExtension;20.7 diagnosticd;18.2 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471691 total 257.5; 72.2 com.apple.WebKit.WebContent;36.3 diagnosticd;26.9 HealthMedicationsWidgetExtension;24.7 diagnosticd;19.0 BatteriesAvocadoWidgetExtension;16.5 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471692 total 208.3; 70.8 com.apple.WebKit.WebContent;30.1 WidgetRenderer_Default;24.9 diagnosticd;19.8 diagnosticd;13.0 apsd;4.7 provjobd4232867811;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471694 total 233.4; 37.3 PeopleWidget_iOSExtension;30.9 HealthMedicationsWidgetExtension;30.2 diagnosticd;24.3 simctl;16.9 GeneralMapsWidget;16.2 diagnosticd;

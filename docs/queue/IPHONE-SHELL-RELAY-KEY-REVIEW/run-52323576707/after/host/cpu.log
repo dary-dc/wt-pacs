@@ -1,0 +1,39 @@
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471852 total 203.3; 51.2 diagnosticd;33.0 apsd;30.6 diagnosticd;  8.1 (diskutil);7.8 HearingWidgetExtension;7.5 HealthMedicationsWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471864 total 235.1; 75.2 com.apple.WebKit.WebContent;29.1 diagnosticd;21.3 apsd;19.9 diagnosticd; 19.5 (diskutil);5.5 provjobd3393872019;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471891 total 221.3; 90.7 com.apple.WebKit.WebContent;19.8 diagnosticd;13.5 diagnosticd;12.7 HealthBalanceWidgetExtension;12.0 apsd;11.3 HearingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471895 total 209.1; 88.6 com.apple.WebKit.WebContent;18.5 diagnosticd;14.5 HearingWidgetExtension;13.4 diagnosticd;12.9 HealthBalanceWidgetExtension;12.6 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471898 total 252; 80.2 com.apple.WebKit.WebContent; 30.8 launchd_sim;16.2 HealthBalanceWidgetExtension;15.5 diagnosticd;10.9 HearingWidgetExtension;10.1 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471903 total 226.2; 112.8 com.apple.WebKit.WebContent;20.8 diagnosticd;13.9 diagnosticd;13.2 apsd;12.5 series-server;9.3 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471910 total 238.4; 78.1 com.apple.WebKit.WebContent;48.0 diagnosticd;30.4 diagnosticd;30.1 apsd;5.2 dasd;4.8 AdaptiveMusicWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471917 total 241.8; 75.1 com.apple.WebKit.WebContent;56.5 diagnosticd;30.8 apsd;29.8 diagnosticd;7.4 PassbookWidgetsExtension-iPhone;4.4 SleepWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471931 total 245.8; 76.3 com.apple.WebKit.WebContent;31.8 SimMetalHost;16.9 diagnosticd;14.6 SleepWidgetExtension;14.2 PeopleWidget_iOSExtension;13.9 RemindersWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471933 total 250.1; 168.4 com.apple.WebKit.WebContent;22.3 diagnosticd;15.4 diagnosticd;12.0 apsd;4.2 PeopleWidget_iOSExtension;3.2 RemindersWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471935 total 254.7;  75.3 (managedappdistri);22.9 SleepWidgetExtension;22.9 AdaptiveMusicWidget;21.9 PassbookWidgetsExtension-iPhone;19.6 PassbookLockedWidgetsExtension;17.5 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471936 total 260.7; 40.0 SleepWidgetExtension;39.3 SafariWidgetExtension;37.8 PassbookLockedWidgetsExtension;26.2 simctl;22.7 AdaptiveMusicWidget;19.5 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471937 total 206.6; 54.5 SpringBoard;36.9 diagnosticd;22.3 diagnosticd;13.1 backboardd; 10.8 (Python);10.1 SafariWidgetExtension;

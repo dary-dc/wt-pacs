@@ -1,0 +1,18 @@
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471850 total 216.1; 61.3 ReportCrashService;25.6 PassbookWidgetsExtension-iPhone;23.9 SafariWidgetExtension;20.2 AdaptiveMusicWidget;19.5 HearingWidgetExtension;13.5 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471852 total 219; 89.4 com.apple.WebKit.GPU;22.3 Shell;16.7 ReportCrashService;9.1 diagnosticd;8.5 SpringBoard;7.1 com.apple.WebKit.WebContent;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471873 total 213.9;  30.0 (diskutil);18.3 diagnosticd;13.9 coresymbolicationd;12.8 apsd;11.8 HearingWidgetExtension;11.4 AdaptiveMusicWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471878 total 167.9; 17.3 ReportCrashService; 16.1 (ReportCrashServi);14.7 diagnosticd;10.6 FitnessWidget;8.6 apsd;8.4 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471884 total 182.1; 20.2 FitnessWidget;19.3 simctl;12.3 triald;11.0 diagnosticd;10.1 SafariWidgetExtension;8.5 diskimagesiod;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798471885 total 214.6; 37.9 SpringBoard;33.7 diagnosticd;20.4 diagnosticd;12.9 apsd;11.4 backboardd;10.4 Python;
