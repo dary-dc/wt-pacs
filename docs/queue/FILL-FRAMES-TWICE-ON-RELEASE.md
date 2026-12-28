@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-28 14:34 UTC
-heartbeat: 2026-12-28 14:34 UTC
+heartbeat: 2026-12-28 14:36 UTC
 by: KnRS2r6g
-outputs: (none yet)
+outputs: claude/fill-frames-twice-release
 
 ## Plan
 
@@ -19,6 +19,7 @@ Decided by the brief: first show the fault on `claude/release-v0`'s server with 
 
 ## Resume
 
+2026-12-28 14:36 UTC: Fault shown on the release (d900429e62: two tests fail, frame carried twice; docs/queue/FILL-FRAMES-TWICE-ON-RELEASE/fault-on-release.txt). Next: port the fix to link.rs/pipeline.rs/server.rs read_asks, mutate, then the protocol page.
 2026-12-28 14:34 UTC: claimed. Next: the brief.
 
 ## Result
