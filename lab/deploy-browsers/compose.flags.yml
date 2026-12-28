@@ -1,0 +1,4 @@
+# The candidate's server as it is deployed: deploy/compose.yml's command and the flag DEPLOY-READY names.
+services:
+  server:
+    command: ["--websocket", "--websocket-behind-proxy", "--congestion", "bbr-bound"]
