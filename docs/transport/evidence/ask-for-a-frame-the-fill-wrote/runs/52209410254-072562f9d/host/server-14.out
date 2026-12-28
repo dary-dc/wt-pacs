@@ -1,0 +1,68 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=58563339a7ab0e8a99597af6b51ff7325e9742eaea23915827771acf241887ea
+series=demo/dbts_a1.sbnd
+frames=56
+2026-12-28T02:49:43.272342Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=compile-time
+2026-12-28T02:49:43.273322Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-28T02:49:51.027832Z DEBUG series_server::transport::link: ask written frame=3 cwnd=284781 rtt_us=128482
+2026-12-28T02:49:52.711430Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=4
+2026-12-28T02:49:52.711520Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=5
+2026-12-28T02:49:52.711536Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=6
+2026-12-28T02:49:52.914214Z DEBUG series_server::transport::link: ask written frame=11 cwnd=249994 rtt_us=3084
+2026-12-28T02:49:53.276611Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=7
+2026-12-28T02:49:54.428658Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=10
+2026-12-28T02:49:54.429883Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=8
+2026-12-28T02:49:55.528194Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=9
+2026-12-28T02:49:56.312708Z DEBUG series_server::transport::link: ask written frame=12 cwnd=315118 rtt_us=87535
+2026-12-28T02:49:56.733495Z DEBUG series_server::transport::link: ask written frame=13 cwnd=305448 rtt_us=53610
+2026-12-28T02:49:57.275955Z DEBUG series_server::transport::link: ask written frame=14 cwnd=399559 rtt_us=139978
+2026-12-28T02:49:57.618669Z DEBUG series_server::transport::link: ask written frame=15 cwnd=399559 rtt_us=24502
+2026-12-28T02:49:59.076163Z DEBUG series_server::transport::link: ask written frame=16 cwnd=264514 rtt_us=274086
+2026-12-28T02:50:02.296640Z DEBUG series_server::transport::link: ask written frame=17 cwnd=392578 rtt_us=3653
+2026-12-28T02:50:02.296911Z DEBUG series_server::transport::link: ask written frame=18 cwnd=392578 rtt_us=3653
+2026-12-28T02:50:02.392538Z DEBUG series_server::transport::link: ask written frame=19 cwnd=392578 rtt_us=43489
+2026-12-28T02:50:02.966747Z DEBUG series_server::transport::link: ask written frame=20 cwnd=367278 rtt_us=78910
+2026-12-28T02:50:03.338983Z DEBUG series_server::transport::link: ask written frame=21 cwnd=359573 rtt_us=48302
+2026-12-28T02:50:03.339721Z DEBUG series_server::transport::link: ask written frame=22 cwnd=359573 rtt_us=48302
+2026-12-28T02:50:03.574925Z DEBUG series_server::transport::link: ask written frame=23 cwnd=332879 rtt_us=21876
+2026-12-28T02:50:04.070063Z DEBUG series_server::transport::link: ask written frame=24 cwnd=336974 rtt_us=29068
+2026-12-28T02:50:06.261546Z DEBUG series_server::transport::link: ask written frame=25 cwnd=384810 rtt_us=207975
+2026-12-28T02:50:08.013550Z DEBUG series_server::transport::link: ask written frame=26 cwnd=276561 rtt_us=146849
+2026-12-28T02:50:10.341999Z DEBUG series_server::transport::link: ask written frame=27 cwnd=304244 rtt_us=152238
+2026-12-28T02:50:11.081548Z DEBUG series_server::transport::link: ask written frame=28 cwnd=384108 rtt_us=11361
+2026-12-28T02:50:12.635706Z DEBUG series_server::transport::link: ask written frame=29 cwnd=286370 rtt_us=70608
+2026-12-28T02:50:13.029000Z DEBUG series_server::transport::link: ask written frame=30 cwnd=262814 rtt_us=13399
+2026-12-28T02:50:13.572361Z DEBUG series_server::transport::link: ask written frame=31 cwnd=392892 rtt_us=107796
+2026-12-28T02:50:14.089882Z DEBUG series_server::transport::link: ask written frame=32 cwnd=275496 rtt_us=23846
+2026-12-28T02:50:14.893786Z DEBUG series_server::transport::link: ask written frame=33 cwnd=268636 rtt_us=24713
+2026-12-28T02:50:15.163367Z DEBUG series_server::transport::link: ask written frame=34 cwnd=337060 rtt_us=22189
+2026-12-28T02:50:15.456935Z DEBUG series_server::transport::link: ask written frame=35 cwnd=301524 rtt_us=44286
+2026-12-28T02:50:15.826858Z DEBUG series_server::transport::link: ask written frame=36 cwnd=423025 rtt_us=28521
+2026-12-28T02:50:16.385079Z DEBUG series_server::transport::link: ask written frame=37 cwnd=302482 rtt_us=41321
+2026-12-28T02:50:16.941421Z DEBUG series_server::transport::link: ask written frame=38 cwnd=315797 rtt_us=42517
+2026-12-28T02:50:17.626180Z DEBUG series_server::transport::link: ask written frame=39 cwnd=333760 rtt_us=76758
+2026-12-28T02:50:18.105372Z DEBUG series_server::transport::link: ask written frame=40 cwnd=268699 rtt_us=11228
+2026-12-28T02:50:18.642069Z DEBUG series_server::transport::link: ask written frame=41 cwnd=310946 rtt_us=18148
+2026-12-28T02:50:19.103311Z DEBUG series_server::transport::link: ask written frame=42 cwnd=326455 rtt_us=12171
+2026-12-28T02:50:20.172121Z DEBUG series_server::transport::link: ask written frame=43 cwnd=292394 rtt_us=67488
+2026-12-28T02:50:20.172211Z DEBUG series_server::transport::link: ask written frame=44 cwnd=292394 rtt_us=67488
+2026-12-28T02:50:20.570677Z DEBUG series_server::transport::link: ask written frame=45 cwnd=439275 rtt_us=38973
+2026-12-28T02:50:21.597603Z DEBUG series_server::transport::link: ask written frame=46 cwnd=316058 rtt_us=10901
+2026-12-28T02:50:21.597697Z DEBUG series_server::transport::link: ask written frame=47 cwnd=316058 rtt_us=10901
+2026-12-28T02:50:21.743165Z DEBUG series_server::transport::link: ask written frame=48 cwnd=423276 rtt_us=30481
+2026-12-28T02:50:22.015947Z DEBUG series_server::transport::link: ask written frame=49 cwnd=292272 rtt_us=42210
+2026-12-28T02:50:22.377039Z DEBUG series_server::transport::link: ask written frame=50 cwnd=442953 rtt_us=24510
+2026-12-28T02:50:22.633136Z DEBUG series_server::transport::link: ask written frame=51 cwnd=497922 rtt_us=17070
+2026-12-28T02:50:23.062866Z DEBUG series_server::transport::link: ask written frame=52 cwnd=261115 rtt_us=31099
+2026-12-28T02:50:23.357358Z DEBUG series_server::transport::link: ask written frame=53 cwnd=334380 rtt_us=14334
+2026-12-28T02:50:23.543110Z DEBUG series_server::transport::link: ask written frame=54 cwnd=305246 rtt_us=95445
+2026-12-28T02:50:24.046943Z DEBUG series_server::transport::link: ask written frame=55 cwnd=312596 rtt_us=113636
+2026-12-28T02:50:39.902801Z  INFO series_server::transport::pipeline: session reads hits=0 misses=57 miss_rate=1.0 fill_hits=0 fill_misses=11 tile_hits=0 tile_misses=46 named=4 in_flight=4 ring=false fills=1
+2026-12-28T02:50:39.904467Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=8286 cwnd=372672 sent=48721 lost=0 congestion_events=0 datagrams_tx=48721 sendmsg=48721
+2026-12-28T02:50:39.904534Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-28T02:50:44.104120Z  INFO series_server: shutdown signal received

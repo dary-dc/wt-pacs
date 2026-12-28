@@ -99,7 +99,20 @@ if [[ $ARMS == scheme-repeat ]]; then
   for n in $(seq "${VISITS:-24}"); do
     since=$(date +%s)
     netstat -s -p udp >"$OUT/host/udp-$n-before.txt" 2>&1 || true
-    visit "$n" check-scheme check 420 --page "$CHECK" --visit check --link scheme
+    # SERVERS="a b": the visits go in pairs, one on target/release/series-server-a, one on -b, the order seeded by the
+    # pair; each visit's line in visits.txt: docs/transport/evidence/ask-for-a-frame-the-fill-wrote.md
+    if [[ -n ${SERVERS:-} ]]; then
+      pair=$(((n + 1) / 2))
+      arm=$(python3 -I -c 'import random, sys; a = sys.argv[3:]; random.Random(int(sys.argv[1])).shuffle(a); print(a[int(sys.argv[2]) % 2])' \
+        "$((SEED + pair))" "$((n + 1))" $SERVERS)
+      kill "${SERVED[0]}" && wait "${SERVED[0]}" 2>/dev/null || true
+      start_server "${CARGO_TARGET_DIR:-$ROOT/target}/release/series-server-$arm" "$SBND" "$OUT/host" "server-$n"
+      first=$(($(grep -c ' opened' "$OUT/host/relay.log" || true) + 1))
+      visit "$n" "check-scheme-$arm" check 420 --page "$CHECK" --visit check --link scheme
+      echo "$n $arm $first $(grep -c ' opened' "$OUT/host/relay.log" || true) $(grep -c 'ask ranked up' "$OUT/host/server-$n.out" || true)" >>"$OUT/visits.txt"
+    else
+      visit "$n" check-scheme check 420 --page "$CHECK" --visit check --link scheme
+    fi
     netstat -s -p udp >"$OUT/host/udp-$n-after.txt" 2>&1 || true
     cp "$DOCS/carrier.log" "$OUT/carrier/$n.log" 2>/dev/null || true
     tail -1 "$OUT/rows.jsonl" | python3 -I -c 'import json, sys

@@ -1,0 +1,96 @@
+1798431770.331 launch check
+1798431773.396 main late 2.964
+1798431799.787 carrier 1 start, page at ?, carriers open 1
+1798431804.806 carrier 1 stop
+1798431804.815 carrier 1 end 1006
+1798431805.816 carrier 2 start, page at ?, carriers open 1
+1798431806.371 carrier 2 open
+1798431809.398 carrier 2 stop
+1798431809.400 carrier 3 start, page at ?, carriers open 2
+1798431809.402 carrier 2 end 1000
+1798431809.809 carrier 3 open
+1798431815.824 carrier 3 stop
+1798431815.830 carrier 4 start, page at ?, carriers open 2
+1798431815.834 carrier 3 end 1000
+1798431816.680 carrier 4 open
+1798431828.694 carrier 4 stop
+1798431828.703 carrier 5 start, page at ?, carriers open 2
+1798431828.720 carrier 4 end 1000
+1798431829.777 carrier 5 open
+1798431853.799 carrier 5 stop
+1798431853.806 carrier 6 start, page at ?, carriers open 2
+1798431853.834 carrier 5 end 1000
+1798431854.939 carrier 6 open
+1798431866.534 carrier 6 up, page at ?, sending {"op":"request_frame","frame":28}
+1798431866.541 carrier 6 sent ok {"op":"request_frame","frame":28}
+1798431881.540 carrier 6 stop
+1798431881.546 carrier 7 start, page at ?, carriers open 2
+1798431881.551 carrier 6 end 1000
+1798431883.413 carrier 7 open
+1798431883.425 carrier 7 up, page at ?, sending {"op":"request_frame","frame":28}
+1798431883.461 carrier 7 sent ok {"op":"request_frame","frame":28}
+1798431898.464 carrier 7 stop
+1798431898.483 carrier 8 start, page at ?, carriers open 2
+1798431898.559 carrier 7 end 1000
+1798431901.492 carrier 8 open
+1798431901.511 carrier 8 up, page at ?, sending {"op":"request_frame","frame":28}
+1798431901.620 carrier 8 sent ok {"op":"request_frame","frame":28}
+1798431916.522 carrier 8 stop
+1798431916.589 carrier 8 end 1000
+1798431916.752 carrier 9 start, page at ?, carriers open 1
+1798431920.269 carrier 9 open
+1798431920.271 carrier 9 up, page at ?, sending {"op":"request_frame","frame":55}
+1798431920.271 carrier 9 up, page at ?, sending {"op":"request_frame","frame":18}
+1798431920.273 carrier 9 up, page at ?, sending {"op":"request_frame","frame":19}
+1798431920.273 carrier 9 up, page at ?, sending {"op":"request_frame","frame":17}
+1798431920.307 carrier 9 sent ok {"op":"request_frame","frame":55}
+1798431920.307 carrier 9 sent ok {"op":"request_frame","frame":18}
+1798431920.307 carrier 9 sent ok {"op":"request_frame","frame":19}
+1798431920.308 carrier 9 sent ok {"op":"request_frame","frame":17}
+1798431935.349 carrier 9 stop
+1798431935.381 carrier 10 start, page at ?, carriers open 2
+1798431935.905 carrier 9 end 1000
+1798431940.388 carrier 10 stop
+1798431940.396 carrier 11 start, page at ?, carriers open 2
+1798431940.475 carrier 10 end 1006
+1798431943.250 carrier 11 open
+1798431943.257 carrier 11 up, page at ?, sending {"op":"request_frame","frame":55}
+1798431943.258 carrier 11 up, page at ?, sending {"op":"request_frame","frame":18}
+1798431943.258 carrier 11 up, page at ?, sending {"op":"request_frame","frame":19}
+1798431943.258 carrier 11 up, page at ?, sending {"op":"request_frame","frame":17}
+1798431943.296 carrier 11 sent ok {"op":"request_frame","frame":55}
+1798431943.296 carrier 11 sent ok {"op":"request_frame","frame":18}
+1798431943.296 carrier 11 sent ok {"op":"request_frame","frame":19}
+1798431943.296 carrier 11 sent ok {"op":"request_frame","frame":17}
+1798431958.267 carrier 11 stop
+1798431958.305 carrier 12 start, page at ?, carriers open 2
+1798431958.418 carrier 11 end 1000
+1798431963.313 carrier 12 stop
+1798431963.320 carrier 13 start, page at ?, carriers open 2
+1798431963.321 carrier 12 end 1006
+1798431963.812 carrier 13 open
+1798431963.814 carrier 13 up, page at ?, sending {"op":"request_frame","frame":55}
+1798431963.814 carrier 13 up, page at ?, sending {"op":"request_frame","frame":18}
+1798431963.814 carrier 13 up, page at ?, sending {"op":"request_frame","frame":19}
+1798431963.814 carrier 13 up, page at ?, sending {"op":"request_frame","frame":17}
+1798431963.817 carrier 13 sent ok {"op":"request_frame","frame":55}
+1798431963.817 carrier 13 sent ok {"op":"request_frame","frame":18}
+1798431963.818 carrier 13 sent ok {"op":"request_frame","frame":19}
+1798431963.818 carrier 13 sent ok {"op":"request_frame","frame":17}
+1798431979.174 carrier 13 stop
+1798431979.307 carrier 14 start, page at ?, carriers open 2
+1798431979.574 carrier 13 end 1000
+1798431984.316 carrier 14 stop
+1798431984.319 carrier 14 end 1006
+1798431984.320 carrier 15 start, page at ?, carriers open 1
+1798431987.027 carrier 15 open
+1798431987.043 carrier 15 up, page at ?, sending {"op":"request_frame","frame":55}
+1798431987.044 carrier 15 sent ok {"op":"request_frame","frame":55}
+1798431987.046 carrier 15 up, page at ?, sending {"op":"request_frame","frame":18}
+1798431987.047 carrier 15 up, page at ?, sending {"op":"request_frame","frame":19}
+1798431987.047 carrier 15 up, page at ?, sending {"op":"request_frame","frame":17}
+1798431987.048 carrier 15 sent ok {"op":"request_frame","frame":18}
+1798431987.048 carrier 15 sent ok {"op":"request_frame","frame":19}
+1798431987.048 carrier 15 sent ok {"op":"request_frame","frame":17}
+1798432002.359 carrier 15 stop
+1798432002.636 carrier 15 end 1000

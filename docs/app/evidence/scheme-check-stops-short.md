@@ -180,8 +180,8 @@ the server's log in `host/server.out` (1 258 `ask written`).
   path session's last `sent_bytes` by its visit); over the shell's `schemeBytes` (68.87 to 82.96 MB, a frame passed
   twice counted twice) the same bytes read 1.02× to 1.05×, which hides the duplicates. In the relay's log the page asks frames that the fill it opened
   (`stream_frames 0..55`) already has in flight (frame 2's head at 1798421125.499, the page's ask for it at .683), and
-  the server writes them again (§An ask during a fill in [`WIRE.md`](../../WIRE.md)). Its cause, page or server, is
-  read by a row of its own.
+  the server writes them again (§An ask during a fill in [`WIRE.md`](../../WIRE.md)). Its cause is the server's: it
+  wrote again a frame its fill had already queued ([`../../transport/evidence/ask-for-a-frame-the-fill-wrote.md`](../../transport/evidence/ask-for-a-frame-the-fill-wrote.md)).
 
 **Verdict (scope: as above, 24 visits plus one uncounted run of 24; behaviour, no iPhone's time).** Why the server's
 bytes slowed in 52192452484 is **not settled**: at the same load, ~~24 visits brought no slow session to read~~ 24

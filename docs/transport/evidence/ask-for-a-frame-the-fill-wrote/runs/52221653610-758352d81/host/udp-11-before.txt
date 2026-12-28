@@ -1,0 +1,22 @@
+udp:
+	553781 datagrams received
+		0 with incomplete header
+		0 with bad data length field
+		0 with bad checksum
+		0 with no checksum
+		1120 checksummed in software
+			1120 datagrams (495690 bytes) over IPv4
+			0 datagram (0 byte) over IPv6
+		743 dropped due to no socket
+		0 broadcast/multicast datagram undelivered
+		0 IPv6 multicast datagram undelivered
+		0 time multicast source filter matched
+		377 dropped due to full socket buffers
+		0 not for hashed pcb
+		552661 delivered
+	553136 datagrams output
+		748 checksummed in software
+			571 datagrams (64038 bytes) over IPv4
+			177 datagrams (47599 bytes) over IPv6
+	377 duplicate IMCP packets for port unreachable suppressed
+	366 ICMP packets for port unreachable not suppressed

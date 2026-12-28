@@ -1,6 +1,6 @@
-# The host's side of every visit, sourced by ios/run.sh and android/run.sh: the series' server under --raw-quic, the
-# loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
+# Every visit's host side (ios/, android/): the server under --raw-quic, the relay on RELAY_PORT, SITE the shell's tree.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
+#   start_server BIN SERIES.sbnd OUT NAME   (re)starts BIN as SERVED[0], logs OUT/NAME.out and .log
 #   site METADATA.json OUT                  the page's tree alone (dev-server.py's), SITE=OUT; the caller writes wt/
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
 # docs/native/evidence/viewer-without-socket.md), or fallback (the `ts` client to the server: viewer-in-app-shell.md
@@ -23,10 +23,8 @@ serve() {
       -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
   fi
   hash="$("${OPENSSL:-openssl}" x509 -in "$out/cert.pem" -outform DER | "${OPENSSL:-openssl}" dgst -sha256 | awk '{print $NF}')"
-  NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" ${fallback[@]+"${fallback[@]}"} \
-    >"$out/server.out" 2>"$out/server.log" &
-  SERVED=($!)
-  until grep -q '^cert_sha256=' "$out/server.out"; do kill -0 "${SERVED[0]}" || { cat "$out/server.log"; return 1; }; sleep 0.2; done
+  SERVED=(0)
+  start_server "$bin/series-server" "$sbnd" "$out" server ${fallback[@]+"${fallback[@]}"}
   "$bin/loopback-relay" --server "https://127.0.0.1:$SERVER_PORT/" --cert-sha256 "$hash" --listen "127.0.0.1:$RELAY_PORT" \
     >"$out/relay.out" 2>"$out/relay.log" &
   SERVED+=($!)
@@ -41,6 +39,15 @@ serve() {
   esac
   printf '{"wt_url": "https://%s:%s/", "cert_sha256": "%s", "client": "%s", "ws_url": "%s"}\n' \
     "$wt_host" "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
+}
+
+start_server() {
+  local bin=$1 sbnd=$2 out=$3 name=$4
+  shift 4
+  NO_COLOR=1 "$bin" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" "$@" \
+    >"$out/$name.out" 2>"$out/$name.log" &
+  SERVED[0]=$!
+  until grep -q '^cert_sha256=' "$out/$name.out"; do kill -0 "${SERVED[0]}" || { cat "$out/$name.log"; return 1; }; sleep 0.2; done
 }
 
 site() {
