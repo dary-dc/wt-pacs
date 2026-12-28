@@ -96,7 +96,9 @@ and 0.86. The bytes differ between visits of one arm (67.8 to 89.3 MB) by the fr
 arm's figure is divided by its own.
 
 * **Q1 holds** but for the scheme's round 2, a fill that stopped short, not a wrong frame (a miss, reported; its cause
-  not read). Each arm's bytes are on its own carrier only.
+  read in [`scheme-check-stops-short.md`](scheme-check-stops-short.md) §Results, its verdict: on a saturated runner the
+  server's bytes slowed, and the relay's whole-frame hold made a frame slower than 3 s look dead to the page; behaviour,
+  no iPhone's time). Each arm's bytes are on its own carrier only.
 * **Q2 holds.** The slow page on 4 slots: exact, 1093 waits for a free slot, at most 4 owed, 0 writes over an owed slot.
 * **Q3 holds, in another form than predicted.** The mutant wrote over an owed slot 18 times in its first 26 writes; the
   page then received no frame at all ("no result in 300 s"): the overwritten bytes broke the stream's framing before
@@ -178,7 +180,9 @@ The main thread by the meter, ms a MiB, each arm by its own bytes (ws by the med
   [`…-ios26/`](iphone-named-buffer-link/runs/setup-52184825008-988135f58-ios26/)). iOS 26.5: `auto` took the scheme,
   56 of 56 exact (Q6 again, at the fix). iOS 27.2: the scheme's check stopped short again, 22 of 56 received, none
   inexact, as in the counted run's round 2: two such misses in 12 scheme check visits across these runs. Its cause is
-  owed, and is read next.
+  read in [`scheme-check-stops-short.md`](scheme-check-stops-short.md) §The relay's rule: with the relay passing bytes as
+  they land, one visit in 12 still stopped short in each arm, since the server's own bytes fell under about 64 KiB per
+  3 s (why they slow: its §Slow sessions by the server's write times, provisional); behaviour, no iPhone's time.
 
 ## Verdict (scope: iOS 27.2 and 26.5 simulators; the counted run's three rounds and the rerun's six of 12-27; behaviour and ratios, no iPhone's time)
 
