@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 14:32 UTC
-heartbeat: 2026-12-28 15:06 UTC
+heartbeat: 2026-12-28 15:17 UTC
 by: PkecFuAg
 outputs: claude/app-routes-joined-2 9997bf093, PR 1094
 
 ## Resume
 
+2026-12-28 15:17 UTC: 15:17 kit run 52317762382 sitting still running; waiting.
 2026-12-28 15:06 UTC: 15:06 PR 1094; kit run 52317762382 built, sitting in progress. Next: its rows into docs/app/evidence/links-on-a-phone/dry-run-52317762382/, APK sums, done.
 2026-12-28 14:47 UTC: 14:47 draft PR 1094 into claude/app-docs-gather at 9997bf093. Waiting on kit run 52317762382 at 6406546b0. Next: read its rows (12/12, 4/4 exact and proved), commit rows under docs/app/evidence/links-on-a-phone/, APK sums in the Result, done.
 2026-12-28 14:46 UTC: 14:46 docs corrected, line doc rewritten (9997bf093); fix row IPHONE-SHELL-RELAY-KEY appended. Waiting on kit run 52317762382 at 6406546b0 (gh api repos/dary-dc/wt-pacs/actions/runs/52317762382). Next: read its rows (12/12, 4/4), commit them, PR into claude/app-docs-gather, done.
