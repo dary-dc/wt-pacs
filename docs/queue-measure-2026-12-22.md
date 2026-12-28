@@ -347,6 +347,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-RUNNER-STALL-PROBE (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 12-28) | 12-28 02:30 | — | whether the server is late by exactly the runner's stalls, from a 50 ms lateness probe beside it; the check's rows name a stalled runner | 12-29 20:00 |
 | SCHEME-CHECK-RUNNER-STALL-PROBE-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 12-28) | 12-28 02:30 | SCHEME-CHECK-RUNNER-STALL-PROBE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SCHEME-CHECK-SERVER-TICK (appended by SCHEME-CHECK-RUNNER-STALL-PROBE, 12-28) | 12-28 03:30 | — | whether the server is held by the runner or late in its own runtime, from two 50 ms tickers inside the server (a thread, a runtime task) beside its sampler | 12-29 20:00 |
+| SCHEME-CHECK-SERVER-TICK-REVIEW (appended by SCHEME-CHECK-RUNNER-STALL-PROBE, 12-28) | 12-28 03:30 | SCHEME-CHECK-SERVER-TICK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:40 | — | the slow sessions' S/W counts by the protocol's own 1 s threshold, P(4 of 4) as two stalls, the 1 260 asks sentence; corrected in place | 12-29 20:00 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:40 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28: 1 to 12 frames a visit sent twice, 1.07–1.25× the series) | 12-28 01:50 | — | which side writes a frame twice when the page asks frames its own fill has in flight; its fix row and review, or why none | 12-29 20:00 |
@@ -14339,6 +14341,31 @@ neither SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES (bEQFwp1B) nor its review.
 
 Blind, §Reviews: the probe's lateness recomputed from its log against `path.jsonl`'s gaps; the addendum pushed before
 the run; nothing in `server/` changed unless (b) found it.
+### SCHEME-CHECK-SERVER-TICK (appended by SCHEME-CHECK-RUNNER-STALL-PROBE, 2026-12-28)
+
+*Plan.* `docs/app/evidence/scheme-check-stops-short.md` §The runner's stalls: results, on `claude/iphone-scheme-check-stall`
+(PR 1084, at `2b001fe80b` or later): unsettled. By its pre-registered rule the server was later than a separate 50 ms
+probe in 8 of 11 slow windows, but the probe was itself past due 76 % of run 52212068537 (3.6 wakes a second, not 20)
+and 56 to 98 % of each server gap, so a probe in another process cannot tell a held server from a late runtime.
+Decided: read it inside the server. Simplest first: under the `telemetry` feature only (no product path), two tickers
+in the server process beside `sample_until_closed`, each sleeping 50 ms and logging its wake's unix ms and ms past
+due to one file named by an environment variable: (1) a `std::thread` of its own, (2) a task on the server's tokio
+runtime. Same job, `SLOW=6`, `VISITS=24`; per slow window, over the server's longest sample gap, each ticker's share
+of time past due (the reading `probe_windows.py`'s `stalled` gives, fixed in the protocol before the run).
+Outcomes: the thread past due over most of the gap (threshold pre-registered) → the runner holds the process: no
+server fix, the verdict of §Slow sessions stands and its provisional mark goes; the thread on time and the runtime
+task late with the sampler → the server's runtime: its fix row (the simplest form first, e.g. `append_row`'s
+blocking open-write-close moved off the worker), with what it removes; both on time while the sampler is late → the
+sampler's own write: its fix row. Protocol addendum pushed before the run; behaviour only, no iPhone's time; the
+change behind `telemetry`, gate on the product parts too. A session that wrote neither SCHEME-CHECK-RUNNER-STALL-PROBE
+(KpFuZkcL) nor its review.
+
+### SCHEME-CHECK-SERVER-TICK-REVIEW (appended by SCHEME-CHECK-RUNNER-STALL-PROBE, 2026-12-28)
+
+Blind, §Reviews: each ticker's past-due share recomputed from its log against `path.jsonl`'s gaps; the addendum
+pushed before the run; the tickers built only with `telemetry`; mutate the reading (a ticker always on time) and see
+the verdict move.
+
 ### SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 2026-12-28)
 
 *Plan.* `docs/queue/SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW/findings.md` B1, M1, M2 on `claude/iphone-scheme-check-stall`
