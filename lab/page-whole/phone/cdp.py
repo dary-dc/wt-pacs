@@ -39,9 +39,21 @@ def read(expr: str, seconds: float) -> dict:
     return {"timeout": seconds}
 
 
+def answering(seconds: float = 30) -> dict:
+    """/json/version once the socket answers, waited for as a browser just started needs; {} if it never does."""
+    end = time.monotonic() + seconds
+    while True:
+        try:
+            return json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=10))
+        except (OSError, ValueError):
+            if time.monotonic() > end:
+                return {}
+            time.sleep(1)
+
+
 def main(socket: str, package: str, what: str, *args: str) -> dict:
     subprocess.run(["adb", "forward", f"tcp:{PORT}", f"localabstract:{socket}"], check=True, capture_output=True)
-    version = json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=10))
+    version = answering()
     if version.get("Android-Package") != package:
         print(json.dumps({"refused": package, "answered": version.get("Android-Package")}))
         raise SystemExit(3)
