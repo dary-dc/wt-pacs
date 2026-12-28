@@ -132,16 +132,24 @@ mutant's in `mutants.jsonl`, read by `redials.py`.
 * **The hold, fixed** (*derived*): the app tells `full` only when the oldest place, the one its writer waits for, is
   told whole, so the page holds it; a place told whole wakes the waiters, so a writer that began waiting behind the
   app's own unfinished envelope says so once the page holds it (`lib.rs` `Places::waits_on_page`). The page's hold
-  ends only when it gives a place back, a frame no one wanted included (`app-session.ts` `portLink`'s `giveBack`), not
-  on another envelope's landing; the writer, woken by every give-back, tells `full` again while still short. Before,
-  a `full` with the page holding nothing could leave a path that died then unwatched until QUIC's idle timeout
-  (*theory*, not run), and a landing could end the hold while the writer still waited, the likely re-dial above.
+  is on the places it was given and has not given back (`app-session.ts` `portLink`'s `held`): a `full` sets it only
+  while that count is above zero, and the give-back that brings it to zero ends it; not another envelope's landing. The
+  writer, woken by every give-back, tells `full` again while still short. Before, a `full` with the page holding
+  nothing could leave a path that died then unwatched until QUIC's idle timeout (*theory*, not run), and a landing
+  could end the hold while the writer still waited, the likely re-dial above.
+  *Corrected 2026-12-28:* at `dfb9f72c3` that "before" still held by a narrower door, and this bullet said any
+  give-back, an unwanted frame's included, ended the hold. The carrier tells `at` after waking the writer, so a writer
+  woken by a frame no one wanted could tell `full` after the page had given that frame back: the hold was set with
+  nothing held (*derived*; shown by a contract clause, not on the emulator). The count closes it; the rerun above is
+  unaffected, since only when the stall watch may fire changed (*derived*).
 * **Checks**: the carrier's `a_writer_tells_full_only_when_the_page_holds_the_place_it_waits_for` (fails with
-  `waits_on_page` always true, as at `36319b366`, and with the wake on a place told whole removed); four contract
-  clauses on the shared and journal links (78 and 82 pass): a session whose app's memory is full of another dial's
-  unfinished envelope goes quiet, a second envelope's landing keeps the hold, a place given back ends it, an unwanted
-  frame given back ends it. On `36319b366`'s page and fake app the first two fail; the last two pass there (its landing
-  ended the hold first) and fail with `placeGivenBack` doing nothing and with the unwanted frame's give-back not told.
+  `waits_on_page` always true, as at `36319b366`, and with the wake on a place told whole removed); seven contract
+  clauses on the shared and journal links (81 and 85 pass): a session whose app's memory is full of another dial's
+  unfinished envelope goes quiet; a second envelope's landing keeps the hold; a place given back ends it; a `full`
+  with the page holding nothing sets none, before an unwanted frame or after one given back (the carrier's order);
+  one of two held places given back keeps it; the last ends it. On `36319b366`'s page and fake app the first two fail.
+  On `dfb9f72c3`'s page the `full` after an unwanted frame and the one-of-two clause fail; with `full` taken whatever
+  the count, both `full` clauses fail; with any give-back ending the hold, the one-of-two clause fails.
 
 ## Fixtures and limits
 
