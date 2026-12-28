@@ -341,6 +341,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28: 1 to 12 frames a visit sent twice, 1.07–1.25× the series) | 12-28 01:50 | — | which side writes a frame twice when the page asks frames its own fill has in flight; its fix row and review, or why none | 12-29 20:00 |
 | FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | FILL-FRAMES-SENT-TWICE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 12-28) | 12-28 02:00 | — | B1, m1, m2 of the review on `claude/iphone-scheme-check-stall` (PR 1084): visit 9's stall read per the protocol, the page corrected in place | 12-29 23:45 |
+| IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 12-28) | 12-28 02:00 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
 | CONTROLLERS-SAME-START-REVIEW | 12-27 19:40 | CONTROLLERS-SAME-START done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
 | CONTROLLERS-SAME-START-FIX (appended by CONTROLLERS-SAME-START-REVIEW, 12-27: B1) | 12-27 23:20 | — | on `claude/controllers-same-start`: B1 and m1–m5 of `docs/queue/CONTROLLERS-SAME-START-REVIEW/findings.md`; CI green; the verdict kept; no rerun | 12-29 23:00 |
@@ -14288,6 +14290,9 @@ only if (a) leaves S and R apart unread, the relay's per-read times. Outcomes an
 Prediction to refute first (*theory*, the page's P3): the server process scheduled late (its 250 ms samples 0.6 to 1 s
 apart). A protocol addendum pushed before the run; behaviour only, no iPhone's time. On RELAY-BYTES-AS-THEY-LAND's
 branch if it has landed in this one by then (its stall rule no longer turns slow bytes into stops), else this branch.
+*Note, 2026-12-28, IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW:* run 52200230052 did bring one slow session (visit 9,
+relay session 9, path session 8: 0.28 MB/s for 3.1 s, the page closed it after 3.05 s silent, `ask written` kept); read
+it first (`docs/queue/IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW/findings.md` B1).
 
 ### SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 2026-12-28)
 
@@ -14312,6 +14317,24 @@ only; bytes quoted as sent for each byte needed.
 
 Blind, §Reviews: the twice-sent frames recounted from `relay.log`; the side named read against the source; the test fails
 on the parent; the counts recomputed.
+
+### IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 2026-12-28)
+
+*Plan.* From `docs/queue/IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW/findings.md`, on `claude/iphone-scheme-check-stall`
+(pulled first; PR 1084). Decided: no new run; the rows of 52200230052 already hold what is owed. In order: B1, in
+`docs/app/evidence/scheme-check-stops-short.md` §Why the bytes slow: results, corrected in place (dated, the old line kept
+struck through or marked): visit 9's session read per the protocol (the relay's asks, `ask written`, `sent_bytes` over
+time, the relay's heads, the sample gaps, the runner's CPU), its outcome against the W/S/R table given with n = 1, the
+sample-gap range and "no slow session" corrected, the verdict's scope to match; the duplicate-ask reading labelled
+*theory* unless the rows show the order on the wire. m1: run 52195231955's artifact (18011947406) committed as
+`runs/52195231955-01ec13a03-ios27/` and linked. m2: the denominator named wherever bytes-per-byte ratios are quoted.
+Checked by: every new number recomputed from the committed rows by a script in the status file; nothing else changed;
+line-doc size and comment budget. Behaviour only; no iPhone's time. A session that wrote none of x5iwTYyT, bEzXuQmE,
+yVmajEii, x4W5ztLX.
+
+### IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 2026-12-28)
+
+Blind, §Reviews: visit 9's figures recomputed from the rows; m1's rows are the artifact's; nothing else changed.
 ### CLIENT-UNDER-ITS-KEY-BY-HAND (the coordinating session, 2026-12-28)
 
 *Why.* **Read**, not run, at PR 1075's `e585a3bea5`: the image's pages name `/client/<key>/`, which nginx serves from `kept/<key>/`; only the web container's start fills `kept/` (`keep-client.sh` from `entrypoint.sh`). `deploy/BY-HAND.md` copies the page out of the image with `docker cp` and never starts that container, so its `kept/` is empty and every script would answer 404. PR 1075 is not to be merged for a by-hand host until this is closed.
