@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 04:54 UTC
-heartbeat: 2026-12-28 06:11 UTC
+heartbeat: 2026-12-28 06:13 UTC
 by: qwHzigvE
-outputs: claude/iphone-scheme-check-stall 622aea94f0, PR 1084, setup run 52228379303, run 52233365271
+outputs: claude/iphone-scheme-check-stall 21e8f00af6, PR 1084, setup run 52228379303, run 52233365271; rows SCHEME-CHECK-SAMPLER-WRITE and its review
 
 ## Resume
 
@@ -19,3 +19,13 @@ outputs: claude/iphone-scheme-check-stall 622aea94f0, PR 1084, setup run 5222837
 2026-12-28 04:54 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Decides nothing by the rule fixed before the run: no reference on this runner ran on time. claude/iphone-scheme-check-stall 21e8f00af6 (PR 1084); setup run 52228379303, counted run 52233365271.
+Protocol 40c5f73fcf (and its fallback 312601201e, after the setup run) pushed before each run's code (bd8c3db96f, 622aea94f0). Under telemetry only: a reference thread that writes nothing, each runtime worker's busy ms every 250 ms (tokio 1.53.3's stable worker_total_busy_duration), append_row's own ms; read by lab/viewer-shell/ios/busy_windows.py, checked before each run on run 52218094606 with stand-ins (runtime 6/6, runner 6/6, not usable, long write, busy worker as built).
+Setup (measured): a user-interactive sleeping reference (qos 0) was as late as the default thread, median 163 ms, on time 1 %: timer coalescing alone refuted; the earlier theory bullet corrected in place.
+Counted (measured): the fallback reference spinning with yield_now stalled 97 % of the run (5 284 of 10 973 stalls 10-15 ms: theory, macOS's yield gives a scheduler quantum away): not usable. append_row: median 0.8 ms, 100 ms or more in 27 of 269 rows, longest 1 050 ms, on a runtime worker.
+Derived, not pre-registered: every ticker late together in every late window; workers busy ~10 % of the run, the busiest 20-43 % in three gaps with no write over 3 ms: leans to the runner, not decided. Limit: tokio's busy time lands when a worker parks.
+Tests: ticker tests pass and fail on six mutants (lateness 0, busy dropped, note dropped, stall never/always/0 ms); series-server tests with and without telemetry, server-telemetry tests, clippy on the crate pass; the gate's prerequisite step needs wasm-pack, absent here, so server steps by hand (docs/queue/SCHEME-CHECK-RUNTIME-BUSY/gate.log); CI's gate did not run (the PR is into claude/iphone-named-buffer-link). Merges clean onto it, line docs within 12 288 bytes.
+Appended: SCHEME-CHECK-SAMPLER-WRITE (the sampler's file opened once per session, then off the worker if still slow) and its review. Next reading named, not queued: a real-time (time-constraint policy) reference, or the runner's scheduler trace.
+Fixtures: dbts_a1, iOS 27.2 simulator, one xcode-27 runner (3 cores), loopback relay; setup 2 visits, counted 3 visits; behaviour only, no iPhone's time.
+For the owner: we tried two "trusted clocks" inside the server to tell whether the test machine or our server causes the slow moments; on this machine neither clock could keep time, so the question stays open, though most hints point to the machine. Along the way we found our own measuring code sometimes blocks for up to a second while writing its log, which can distort the readings; a small fix for that is queued.
