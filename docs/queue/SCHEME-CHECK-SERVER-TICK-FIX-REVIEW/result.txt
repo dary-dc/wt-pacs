@@ -1,0 +1,11 @@
+Done, no blocker. Ready to merge: claude/iphone-scheme-check-stall, 3213a078b5 (PR 1084; the fix's four commits); not merged.
+Holds: the new share recomputed by an independent 1 ms bitmap from ticks.log against path.jsonl's gaps: thread 95.4, 89.5, 87.3, 77.9, 96.8, 99.0, 92.6 %, run 80.6 %, as the page.
+The pre-registered rule, thresholds and verdict (unsettled: runner 3, unsettled 3) untouched; the protocol section not edited.
+Both retracted claims struck and dated in place, not dropped; the spans' figures (61 over 100 ms, 2 248 ms longest, the task inside 7 of the 8 longest, up to 1.4 s late) hold.
+tick_windows_test.py: seven mutants of busy() each fail it. No server/ change in the fix's commits (the branch's server/ changes are SCHEME-CHECK-RUNTIME-BUSY's).
+Merges clean onto claude/iphone-named-buffer-link; line docs within size (app.md 12 276 B); comment budget ok. gate.sh --quick stops at its WASM prerequisite here; CI's gate does not run on a PR into that branch.
+m1: the unsettled gaps' outside-sleep ms quoted as 1 840, 2 249, 1 540 count spans by their ending wake; inside the gaps 1 840, 3 284, 1 614.
+m2: the new share is time not asleep, independent of lateness, background median 80 % (all 250 outside spans over 50 %): the rule's thresholds do not discriminate on it. Both for the gathering row.
+Fixtures: run 52218094606, dbts_a1, iOS 27.2 simulator, one xcode-27 runner (3 cores), loopback relay, 9 visits; behaviour only, no iPhone's time.
+Findings and scripts: docs/queue/SCHEME-CHECK-SERVER-TICK-FIX-REVIEW/.
+For the owner: the correction to the server-timer reading is right. Recounted my own way, the server's plain timer thread was stuck in every slow stretch, so the earlier hint at the server's async runtime is properly withdrawn, crossed out where it stood. Two small wording points remain, neither changes the conclusion.
