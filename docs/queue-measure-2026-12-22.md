@@ -351,6 +351,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SCHEME-CHECK-RUNNER-STALL-PROBE-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 12-28) | 12-28 02:30 | SCHEME-CHECK-RUNNER-STALL-PROBE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SERVER-TICK (appended by SCHEME-CHECK-RUNNER-STALL-PROBE, 12-28) | 12-28 03:30 | — | whether the server is held by the runner or late in its own runtime, from two 50 ms tickers inside the server (a thread, a runtime task) beside its sampler | 12-29 20:00 |
 | SCHEME-CHECK-SERVER-TICK-REVIEW (appended by SCHEME-CHECK-RUNNER-STALL-PROBE, 12-28) | 12-28 03:30 | SCHEME-CHECK-SERVER-TICK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SCHEME-CHECK-RUNTIME-BUSY (appended by SCHEME-CHECK-SERVER-TICK, 12-28) | 12-28 04:30 | SCHEME-CHECK-SERVER-TICK-REVIEW done | whether the server's late samples are its runtime's workers busy (a long poll, the sampler's blocking write) or the runner, against a reference thread whose timer is not coalesced | 12-29 20:00 |
+| SCHEME-CHECK-RUNTIME-BUSY-REVIEW (appended by SCHEME-CHECK-SERVER-TICK, 12-28) | 12-28 04:30 | SCHEME-CHECK-RUNTIME-BUSY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:40 | — | the slow sessions' S/W counts by the protocol's own 1 s threshold, P(4 of 4) as two stalls, the 1 260 asks sentence; corrected in place | 12-29 20:00 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:40 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28: 1 to 12 frames a visit sent twice, 1.07–1.25× the series) | 12-28 01:50 | — | which side writes a frame twice when the page asks frames its own fill has in flight; its fix row and review, or why none | 12-29 20:00 |
@@ -14375,6 +14377,32 @@ change behind `telemetry`, gate on the product parts too. A session that wrote n
 Blind, §Reviews: each ticker's past-due share recomputed from its log against `path.jsonl`'s gaps; the addendum
 pushed before the run; the tickers built only with `telemetry`; mutate the reading (a ticker always on time) and see
 the verdict move.
+
+### SCHEME-CHECK-RUNTIME-BUSY (appended by SCHEME-CHECK-SERVER-TICK, 2026-12-28)
+
+*Plan.* `docs/app/evidence/scheme-check-stops-short.md` §The server's own tickers: results, on
+`claude/iphone-scheme-check-stall` (PR 1084, at `0f0ac5afe7` or later): unsettled by its rule (runner 3, unsettled 3
+of six late windows); the thread ticker was itself late 77 % of the run (median 152 ms, as the Python probe), the
+runtime's task late with the sampler in every late window and, in three, while the thread was held no more than its
+background: the runtime, provisionally. Decided: a reference that does not sleep on a coalesced timer, and the
+runtime's own busy time. Simplest first, under `telemetry` only, in `ticks.rs`: (1) the thread ticker at QoS
+user-interactive (`pthread_set_qos_class_self_np` on macOS; theory: exempt from timer coalescing), checked first
+on the same job for its background (on time in most wakes, else say so and fall back to a thread that reads the
+clock every 1 ms with `thread::yield_now` between, its cost on 3 cores named); (2) `append_row`'s own time, each
+row's open-write-close in ms, logged beside the ticks; (3) if tokio's stable `RuntimeMetrics` give each worker's
+busy time on this toolchain, sampled every 250 ms, else skipped and said so. Same job, `SLOW=6`, `VISITS=24`, the
+probe and both tickers kept. Reading fixed in a protocol addendum before the run: per late window, the reference
+thread's share past due against its own background; the runner when it is late over most of the gap; the runtime
+when it is on time while the task is late, with (2) and (3) naming whether a long write or a busy worker; fix row
+and review for the runtime, the simplest form first (`append_row` off the worker, or the file kept open), with what
+it removes. Behaviour only, no iPhone's time; gate on the product parts. A session that wrote neither
+SCHEME-CHECK-SERVER-TICK (uEdtUqZ7) nor its review.
+
+### SCHEME-CHECK-RUNTIME-BUSY-REVIEW (appended by SCHEME-CHECK-SERVER-TICK, 2026-12-28)
+
+Blind, §Reviews: the reference thread's background read first; each share recomputed from the logs against
+`path.jsonl`'s gaps; the addendum pushed before the run; the change built only with `telemetry`; mutate the reading
+(the reference always on time) and see the verdict move.
 
 ### SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 2026-12-28)
 
