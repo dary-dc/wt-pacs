@@ -75,8 +75,10 @@ POST="http://$ADDR:$COLLECT_PORT"
 adb install -r "$KIT/page-whole.apk" > /dev/null
 adb shell mkdir -p "$DEV"
 adb push "$HERE/sample.sh" "$DEV/" > /dev/null
-# The browser as a second use finds it: no first-run screens, the page's origin a secure one, never cleared.
-adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run --unsafely-treat-insecure-origin-as-secure=http://$ADDR:$PAGE_PORT' > /data/local/tmp/chrome-command-line"
+# The browser as a second use finds it: no first-run screens, the page's origin a secure one, never cleared; its DevTools
+# on the kit's own socket, never the `chrome_devtools_remote` every Chrome channel opens.
+BROWSER_SOCKET=wtpacs_kit_devtools_remote
+adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run --remote-debugging-socket-name=$BROWSER_SOCKET --unsafely-treat-insecure-origin-as-secure=http://$ADDR:$PAGE_PORT' > /data/local/tmp/chrome-command-line"
 adb shell am set-debug-app --persistent "$BROWSER"
 adb shell pm grant "$BROWSER" android.permission.POST_NOTIFICATIONS 2> /dev/null || true
 # One screen for every arm: brightness fixed, kept on, upright.
@@ -132,7 +134,7 @@ wait_posted() {
 
 socket_of() {
   case $1 in
-    browser) echo chrome_devtools_remote ;;
+    browser) echo "$BROWSER_SOCKET" ;;
     *) echo "webview_devtools_remote_$(d pidof "$APP")" ;;
   esac
 }
@@ -197,15 +199,15 @@ sys.exit(0 if t["status"] in ("0", "") and float(t["battery_c"] or 0) < 380 else
       sleep "$IDLE" ;;
     cost)
       if [[ $arm == browser ]]; then
-        python3 -I "$HERE/cdp.py" "$ROOT" "$socket" read "globalThis.__linkCost ? JSON.stringify(__linkCost) : null" "$DEADLINE" > "$dir/result.json"
+        python3 -I "$HERE/cdp.py" "$ROOT" "$socket" "$pkg" read "globalThis.__linkCost ? JSON.stringify(__linkCost) : null" "$DEADLINE" > "$dir/result.json"
       else
         wait_app_file cost.json "$DEADLINE" > "$dir/result.json"
       fi ;;
   esac
-  [[ $arm == browser ]] && { python3 -I "$HERE/cdp.py" "$ROOT" "$socket" package > "$dir/package.json" 2> /dev/null || true; }
+  [[ $arm == browser ]] && { python3 -I "$HERE/cdp.py" "$ROOT" "$socket" "$pkg" package > "$dir/package.json" 2> /dev/null || true; }
   adb shell "touch $DEV/stop"; touch "$dir/pss-stop"
   wait "$sampler" "$pss" || true
-  python3 -I "$HERE/cdp.py" "$ROOT" "$socket" view > "$dir/view.json" 2> /dev/null || echo '{}' > "$dir/view.json"
+  python3 -I "$HERE/cdp.py" "$ROOT" "$socket" "$pkg" view > "$dir/view.json" 2> /dev/null || echo '{}' > "$dir/view.json"
   if [[ $arm != browser ]]; then
     adb shell "am start -n $APP/.MainActivity --es step carried" > /dev/null
     wait_app_file step-carried.json 20 > "$dir/carried.json"
@@ -221,7 +223,7 @@ sys.exit(0 if t["status"] in ("0", "") and float(t["battery_c"] or 0) < 380 else
       python3 -I -c 'import json, sys; print(json.dumps({l.split()[1]: int(l.split()[0]) for l in sys.stdin if len(l.split()) > 1}))' > "$dir/alpn.json" || true
   fi
   # The page's storage and cache emptied for the next visit, outside this one's count: §Fairness.
-  python3 -I "$HERE/cdp.py" "$ROOT" "$socket" clear "$([[ $arm == browser ]] && echo "http://$ADDR:$PAGE_PORT" || echo "$APP_ORIGIN")" \
+  python3 -I "$HERE/cdp.py" "$ROOT" "$socket" "$pkg" clear "$([[ $arm == browser ]] && echo "http://$ADDR:$PAGE_PORT" || echo "$APP_ORIGIN")" \
     > "$dir/cleared.json" 2>&1 || true
   adb shell am force-stop "$pkg"
   echo "{\"after\": $(thermal), \"captured\": \"$tshark\"}" > "$dir/state-after.json"
