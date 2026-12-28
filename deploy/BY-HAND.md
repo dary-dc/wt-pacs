@@ -456,3 +456,5 @@ The cells: x86-64 with the distribution's nginx 1.24.0, ARM64 with nginx.org's, 
 a stand-in for another program may change (the site rendered beforehand by `handover` without root or nginx, the page's
 `site` given to that program and any signal to nginx refused). Series open in Chromium over WebTransport and the
 WebSocket. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
+The page's code under its build key: the same cells from `8d8f81d40` and `f893d7743`, the viewer opened after each
+phase, same page §The client under its build key.

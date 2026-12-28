@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-27 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-28 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md); the findings: [`evidence/`](../client/evidence/).
 
@@ -57,7 +57,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #808 | cine's paints kept only for a lab; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | demo tip into `claude/core` |
-| #502 | the build key, redone 12-27 on `claude/client-under-its-key`; review owed |
+| #502 | the build key, redone 12-27 on `claude/client-under-its-key` (PR 1075); 12-28 served on a by-hand host too (`/srv/wt-pacs-kept`); review owed |
 | #382 | unified branch's review record |
 | #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), no blocker (11-15) |
 | #370 | the load report, superseded by the visit's |
