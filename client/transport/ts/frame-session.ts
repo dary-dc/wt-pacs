@@ -96,6 +96,8 @@ export abstract class FrameSession {
   private fill: Fill | null = null;
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   private lastByteAt = 0;
+  /** The link's writer waits for a place the page holds, so the quiet is the page's, not the path's. */
+  private pageHolds = false;
   private reads = 0;
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   private closedReason: string | null = null;
@@ -138,7 +140,7 @@ export abstract class FrameSession {
       const armedAt = performance.now();
       // Late when the session goes quiet, not when the ask is old: a long burst still owes its tail.
       const expire = () => {
-        const quiet = performance.now() - Math.max(armedAt, this.lastByteAt);
+        const quiet = performance.now() - Math.max(armedAt, this.heardAt());
         if (quiet < FRAME_TIMEOUT_MS) return void (w.timer = setTimeout(expire, FRAME_TIMEOUT_MS - quiet));
         this.waiters.delete(frameIndex);
         const late = new Error(`timeout waiting for frame ${frameIndex}: no byte for ${FRAME_TIMEOUT_MS} ms`);
@@ -172,6 +174,22 @@ export abstract class FrameSession {
     this.lastByteAt = performance.now();
     this.reads += 1;
     if (first) this.headRead(index);
+  }
+
+  /** The link says its writer waits on a place the page holds, until the last goes back: docs/app/evidence/redial-while-the-page-holds-the-memory.md */
+  protected writerWaits() {
+    this.pageHolds = true;
+  }
+
+  /** The page holds no place now: the quiet counts from here. */
+  protected placeGivenBack() {
+    if (!this.pageHolds) return;
+    this.pageHolds = false;
+    this.lastByteAt = performance.now();
+  }
+
+  private heardAt() {
+    return this.pageHolds ? performance.now() : this.lastByteAt;
   }
 
   /** A whole frame read in place; false when no one wants it. */
@@ -301,7 +319,7 @@ export abstract class FrameSession {
     return {
       closed: this.closedReason,
       inFlight: this.waiters.size,
-      lastByteAt: this.lastByteAt,
+      lastByteAt: this.heardAt(),
       mediaReads: this.reads,
     };
   }

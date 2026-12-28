@@ -16,7 +16,7 @@ import java.io.FileOutputStream
 
 /**
  * The lab's visits, none of them the app's (lab/page-whole/android/run.sh). Started with `visit` (fill, on-demand, first,
- * return, hold, rubbish or probe-session), it picks the page and writes files/<visit>.json once the page answers, with what carried the
+ * return, hold, slow, rubbish or probe-session), it picks the page and writes files/<visit>.json once the page answers, with what carried the
  * frames; a later start with `step` (a slice, 1-based, or `after`) asks it and writes files/step-<step>.json. The relay's
  * stderr goes to files/relay.log, and what the page and the web view said to files/events.json.
  */
@@ -28,6 +28,11 @@ object Lab {
     private const val JUNK = "for (const j of ['', 'x', '{}', '[1]', '{\"link\":\"read\"}', '{\"link\":\"read\",\"at\":\"x\"}'," +
         " '{\"link\":\"read\",\"at\":-1}', '{\"link\":\"read\",\"at\":1e12}', '{\"link\":\"read\",\"at\":0}'," +
         " '{\"link\":\"dial\"}', '{\"link\":\"dial\",\"url\":7}']) port.postMessage(j); port.postMessage(new Uint8Array(16).buffer);"
+
+    /** The downloader's decoders made `slow-decoder.js`, each decode `ms` late: the page's own hold on its shared memory. */
+    private fun slow(ms: Int) = "{ const post = Worker.prototype.postMessage; Worker.prototype.postMessage = function (m, ...rest) {" +
+        " if (m?.kind === 'start') m = { ...m, config: { ...m.config, decoderWorker: new URL('/lab/page-whole/android/slow-decoder.js?ms=$ms', location).href } };" +
+        " return post.call(this, m, ...rest); }; }"
 
     /** The junk, then once frames arrive, for `s` seconds, random words over both shared memories, as any page could. */
     private fun rubbish(s: Int) = "viewerApp.then(({ port, ring, journal }) => { $JUNK let end = 0;" +
@@ -62,7 +67,7 @@ object Lab {
         note("visit $visit")
         sample()
         return when (visit) {
-            "fill", "hold" -> CHECK
+            "fill", "hold", "slow" -> CHECK
             "rubbish", "probe-session" -> "/client/viewer/index.html?check=1&deadline=90"
             "on-demand" -> "$CHECK&preset=on-demand"
             else -> "/client/viewer/index.html?preset=on-demand"
@@ -78,10 +83,11 @@ object Lab {
         note("loaded $url")
         when (visit) {
             "hold" -> Carrier.holdFirstWakeMs = app.intent.getIntExtra("holdS", 20) * 1000L
+            "slow" -> webView.evaluateJavascript(slow(app.intent.getIntExtra("decodeMs", 5000)), null)
             "rubbish" -> webView.evaluateJavascript(rubbish(app.intent.getIntExtra("rubbishS", 10)), null)
             "probe-session" -> webView.evaluateJavascript(PROBE_SESSION, null)
         }
-        if (visit in listOf("fill", "on-demand", "hold", "rubbish", "probe-session")) return poll(webView, RESULT) { write(visit, it) }
+        if (visit in listOf("fill", "on-demand", "hold", "slow", "rubbish", "probe-session")) return poll(webView, RESULT) { write(visit, it) }
         webView.evaluateJavascript(app.assets.open("drive.js").bufferedReader().readText(), null)
         run(webView, if (visit == "return") "before()" else "first()") { write(visit, it) }
     }

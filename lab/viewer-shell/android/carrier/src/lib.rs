@@ -90,6 +90,11 @@ impl Places {
         }
     }
 
+    /// Space comes back oldest first, so a writer short of it waits on the page only while the page holds the oldest.
+    pub fn waits_on_page(&self) -> bool {
+        self.held.front().is_some_and(|p| p.whole)
+    }
+
     fn free(&mut self, at: usize, may: impl Fn(&Place) -> bool) -> bool {
         let Some(place) = self.held.iter_mut().find(|p| p.at == at && !p.back && may(p)) else {
             return false;
@@ -110,6 +115,8 @@ const READ: usize = 1;
 const ASLEEP: usize = 2;
 const RECORDS: usize = 4;
 const WAKE: &str = r#"{"link":"wake"}"#;
+/// Told each time a writer finds the page holding the place it waits for: the page's silence, not the link's.
+const FULL: &str = r#"{"link":"full"}"#;
 
 /// The page's second shared memory: each `at` notice a record there, and a `wake` posted only when the reader has
 /// said it sleeps.
@@ -222,13 +229,23 @@ impl Ring {
         Ok(())
     }
 
-    async fn take(&self, n: usize) -> usize {
+    async fn take(&self, n: usize, to_page: &mpsc::Sender<ToPage>) -> Result<usize> {
+        let mut waited = false;
         loop {
             let freed = self.freed.notified();
-            if let Some(at) = self.places.lock().unwrap().take(n) {
-                return at;
+            let on_page = {
+                let mut places = self.places.lock().unwrap();
+                if let Some(at) = places.take(n) {
+                    return Ok(at);
+                }
+                places.waits_on_page()
+            };
+            if !std::mem::replace(&mut waited, true) {
+                self.waits.fetch_add(1, SeqCst);
             }
-            self.waits.fetch_add(1, SeqCst);
+            if on_page {
+                to_page.send(ToPage::Text(FULL.into())).await?;
+            }
             freed.await;
         }
     }
@@ -244,9 +261,11 @@ impl Ring {
         self.freed.notify_waiters();
     }
 
+    /// Wakes the waiters too: the place they wait for may now be the page's.
     fn told_whole(&self, at: usize, n: usize) {
         self.places.lock().unwrap().told_whole(at);
         self.written.fetch_add(n as u64, SeqCst);
+        self.freed.notify_waiters();
     }
 
     fn start_of(&self, at: usize) -> *mut u8 {
@@ -257,7 +276,7 @@ impl Ring {
 /// What the shell posts to the page's port, in order.
 #[derive(Debug, PartialEq)]
 pub enum ToPage {
-    /// A FoD message from the server, or the link's own (`open`, `at`, `close`).
+    /// A FoD message from the server, or the link's own (`open`, `at`, `full`, `close`).
     Text(String),
     /// Media stream bytes: every envelope on the messages link, one too large for the shared memory on the other.
     Bytes(Vec<u8>),
@@ -445,7 +464,7 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
     };
     let mut held = Held {
         ring,
-        at: ring.take(whole).await,
+        at: ring.take(whole, to_page).await?,
         told_whole: false,
     };
     let at = held.at;
@@ -684,7 +703,7 @@ mod tests {
         assert_eq!(ring.places.lock().unwrap().used, 0);
     }
 
-    /// A reader waits for space rather than write over a held place, and goes on once it is given back.
+    /// A reader waits for space rather than write over a held place, tells the page it waits, and goes on once it is given back.
     #[tokio::test]
     async fn a_reader_waits_for_a_held_place_to_come_back() {
         let (memory, ring) = ring(100);
@@ -705,6 +724,11 @@ mod tests {
             "the second envelope was written while the first was held"
         );
         assert_eq!(&memory[..60], &first[..]);
+        assert_eq!(
+            told(&mut rx),
+            [FULL],
+            "the page is told the writer waits on it"
+        );
         assert!(ring.give_back(0));
         late.await.unwrap().unwrap();
         assert_eq!(
@@ -712,6 +736,45 @@ mod tests {
             r#"{"link":"at","at":0,"n":60}"#
         );
         assert_eq!(&memory[..60], &envelope(2, &[2u8; 52])[..]);
+    }
+
+    /// A writer short of space behind the app's own unfinished envelope tells the page nothing: the page holds none
+    /// of it. Once that envelope is told whole the page holds the place, and the waiting writer says so.
+    #[tokio::test]
+    async fn a_writer_tells_full_only_when_the_page_holds_the_place_it_waits_for() {
+        let (_memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        let (tx, mut rx) = mpsc::channel(64);
+        let unfinished = envelope(1, &[1u8; 52]);
+        let (mut server, mut client) = tokio::io::duplex(1024);
+        tokio::io::AsyncWriteExt::write_all(&mut server, &unfinished[..20])
+            .await
+            .unwrap();
+        let (r, t) = (ring.clone(), tx.clone());
+        let first = tokio::spawn(async move { read_envelope(&mut client, Some(&r), 0, &t).await });
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        let second = envelope(2, &[2u8; 52]);
+        let (r, t) = (ring.clone(), tx.clone());
+        let late =
+            tokio::spawn(async move { read_envelope(&mut &second[..], Some(&r), 0, &t).await });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(
+            !told(&mut rx).contains(&FULL.to_string()),
+            "the page was told it holds a place the app is still writing"
+        );
+        tokio::io::AsyncWriteExt::write_all(&mut server, &unfinished[20..])
+            .await
+            .unwrap();
+        first.await.unwrap().unwrap();
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(!late.is_finished());
+        assert_eq!(
+            told(&mut rx),
+            [r#"{"link":"at","at":0,"n":60}"#, FULL],
+            "the page, now holding the place, is told the writer waits on it"
+        );
+        assert!(ring.give_back(0));
+        late.await.unwrap().unwrap();
     }
 
     /// A reader stopped inside an envelope, as a session's close stops it, gives its place back.
