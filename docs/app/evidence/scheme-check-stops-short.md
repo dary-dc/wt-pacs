@@ -453,3 +453,18 @@ write in path 0's gap (**long write** there), and with one worker busy 249 of ea
 the CPU is not given to it. If the runner held the process, the reference is late in the windows with the rest
 (runner); if the runtime's workers are busy or blocked, the reference is on time while the task is late (runtime),
 and the busy time or the write names which. Refuted for the runner by a late window with the reference under 20 %.
+
+**Setup (*measured*, run 52228379303 at `bd8c3db96`, two visits; behaviour only).** The reference set itself to
+user-interactive (`qos` 0) and was **not usable**: 2 039 wakes, median 163 ms late, on time in 1 %, not asleep 81 % of
+the run, as the default-priority thread beside it (164 ms, 1 %, 82 %); the task 31 ms, 26 %, 60 %. The theory that
+coalescing alone makes a sleeping thread late is refuted for a user-interactive one on this runner. Rows:
+[`runs/52228379303-bd8c3db96-ios27-setup/`](scheme-check-stops-short/runs/52228379303-bd8c3db96-ios27-setup/).
+
+**The fallback reference, fixed before the counted run.** As the protocol names: the reference no longer sleeps. It
+stays user-interactive, reads the clock in a loop with `thread::yield_now` between, and logs each gap of at least
+2 ms between two reads as a `stall` with its ms (and the workers' busy ms every 250 ms, as before); it writes nothing
+itself. Its cost (*theory*): up to one of the runner's 3 cores, spent yielding; the server's share in `cpu.log` shows
+it. Its share of an interval is the share covered by its stalls; it is **usable** when stalled under 20 % of the span
+of its busy reads. Every other line of the reading stands. Checked before the run on run 52218094606's rows with
+stand-in stalls: none (**runtime: neither named** in 6 of 6 late windows); the thread's wakes as stalls (**not
+usable**, 77 %); one stall over each late gap (**runner** in 6 of 6).
