@@ -79,9 +79,9 @@ bytes, the burn's own clock) are read after, outside the count.
   **shown** is SurfaceFlinger's present of that layer's frame, from Perfetto's frame timeline (`frames.pbtxt`, read by
   `frames.py`): "Was the frame early, on time or late" (perfetto.dev, *FrameTimeline*), which "requires Android 12(S) or
   higher". A frame shown is **late** unless "On-time Present", **dropped** when the timeline drops it; the scroll's and
-  the cine's frames are counted apart. Beside it, for both arms, SurfaceFlinger's presents of the page's layer (its
-  `SurfaceView`, else its window) every second (`presents.sh`, `dumpsys SurfaceFlinger --latency`), and the refreshes
-  missed between them; its clock is monotonic, taken as boot time (the screen kept on, the device never suspended); and the processor of the painting threads by name. **Read from the drawing
+  the cine's frames are counted apart. **The browser's page is not seen by it** on the emulator (its frames come from
+  its GPU process's `SurfaceView`), nor by `dumpsys SurfaceFlinger --latency`, which gives that layer's refresh alone
+  (run 52188828695): until its fix row lands, the browser's frames are asked and painted only, not shown; and the processor of the painting threads by name. **Read from the drawing
   buffer only**: nothing. Exactness is each frame's digest where the frame is held (`lab/viewer/levers.js`), not the
   screen; no screenshot is compared.
 * **Each part's processor, paint threads, peak RSS and softirq**, first picture ms, the cost visit's s a GiB; then by
@@ -190,10 +190,31 @@ the runner, one round, `BYTES` 256 MiB, rows in [`links-on-a-phone/`](links-on-a
   * **The canvas is the browser's**: 1079 × 1914 in the web view, 1079 × 1916 in the browser.
   * **Painting**: cine asked 100 frames in each arm; the web view painted 100 (1 to 3 late), the browser 88 (51 late).
     The frame timeline saw the web view's frames (65–71 in the cine, every one late on this emulator) and none of the
-    browser's page, whose frames are drawn by its GPU process: hence `presents.sh` (fixed in run 3, the newer layer
-    list's names).
+    browser's page, whose frames are drawn by its GPU process. SurfaceFlinger's `--latency` on that layer, tried in run 3,
+    gives its refresh period and no frame (a buffer-queue layer, `(BLAST)`): removed, and the browser's shown frames
+    left to a fix row.
   * **The sampler**: 4.2–6.6 s of its children's processor a visit at 0.5 s and the process list every fourth tick.
     It is the same in every arm, outside every arm's figures, and given in each row (`sampler_s`).
 * **Release beside debug** (`SITTING=debug`, same run): 4 of 4 exact and proved; the debug build's start 4.39 s against
   the release's 3.45 (+0.94, one round), its fill's peak RSS +36 MiB; the earlier run's debug build was 0.8–1.0 s by
   its first sample. One round on an emulator: *a direction, not a figure*.
+* **Run 52188828695** (`86cb8ecf2`), the kit as it stands but the frame reader removed after it: **12 of 12 counted
+  visits exact and proved on both sides**, the server's capture `wt-pacs/1` for every app link and `h3` alone for `wt`
+  and the browser; 4 of 4 in the debug sitting. Its table ([`table.txt`](links-on-a-phone/dry-run-52188828695/table.txt)),
+  one round, an emulator: what the kit reads, never a ranking.
+  * Sensitivity: idle 3.14 s seen against 3.04 known (error 0.10), start 0.36 against 0.48 (0.12), the fill's peak RSS
+    60 MiB against 64 (3.8); scroll 0.10 against 0.43 and cine 0.23 against 0.99, where this emulator's processors are
+    saturated. *On the emulator* the parts it can resolve are start and idle at about 0.1 s and memory at about 4 MiB;
+    scroll and cine resolve nothing under their errors. A phone's δ is its own run's.
+  * Painting: cine asked 100 frames; the web view arms painted 100 (0 or 1 late), the browser 98 (56 late); the frame
+    timeline saw 70–75 of each web view arm's frames shown (every one late on this emulator) and none of the browser's.
+  * The debug build's start +1.06 s over the release's (one round; run 2's +0.94).
+  * The sampler's children 4.4–6.6 s a visit.
+
+**What the dry run leaves to the phone**: every figure; whether the S23's processors saturate in the cine as the
+emulator's do (if they do, the cine's δ will say so); the browser's shown frames (the fix row below).
+
+**Owed**: a reader of the browser's shown frames (ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES, appended to the queue with its
+review): its options, simplest first, are Chrome's own Perfetto producer for system tracing (its compositor's frame
+events in the same trace), the layer's buffer statistics in `dumpsys SurfaceFlinger`, or the page's own
+`requestAnimationFrame` presentation times; what decides is which one names each frame's present on Android 16.

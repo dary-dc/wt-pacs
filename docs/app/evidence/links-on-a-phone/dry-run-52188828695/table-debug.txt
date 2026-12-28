@@ -1,0 +1,17 @@
+| measure | debug | journal |
+| --- | --- | --- |
+| start s | 4.185 (4.185–4.185) | 3.128 (3.128–3.128) |
+| fill s a GiB | 43.395 (43.395–43.395) | 42.755 (42.755–42.755) |
+| fill peak RSS MiB | 566.800 (566.800–566.800) | 549.500 (549.500–549.500) |
+| scroll s | 3.638 (3.638–3.638) | 3.656 (3.656–3.656) |
+| cine s | 8.556 (8.556–8.556) | 8.528 (8.528–8.528) |
+| idle s | 0.131 (0.131–0.131) | 0.181 (0.181–0.181) |
+
+debug − journal, cine s: +0.028 (+0.028 to +0.028), 1 rounds
+debug − journal, fill peak RSS MiB: +17.300 (+17.300 to +17.300), 1 rounds
+debug − journal, fill s a GiB: +0.640 (+0.640 to +0.640), 1 rounds
+debug − journal, idle s: -0.050 (-0.050 to -0.050), 1 rounds
+debug − journal, scroll s: -0.018 (-0.018 to -0.018), 1 rounds
+debug − journal, start s: +1.057 (+1.057 to +1.057), 1 rounds
+
+4 of 4 counted visits whole; misses: []

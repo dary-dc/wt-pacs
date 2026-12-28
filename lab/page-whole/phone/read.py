@@ -128,25 +128,6 @@ def proved(arm: str, carried: dict, relay: list[str], page: dict, answered: str 
     return False
 
 
-def presents(text: str) -> tuple[float | None, list[int]]:
-    """presents.sh's output: the refresh period in ns and each distinct actual present (monotonic ns), in order."""
-    period, seen = None, set()
-    for line in text.splitlines():
-        f = line.split()
-        if len(f) == 1 and f[0].isdigit():
-            period = int(f[0])
-        elif len(f) == 3 and all(x.isdigit() for x in f) and 0 < int(f[1]) < 2 ** 62:
-            seen.add(int(f[1]))
-    return period, sorted(seen)
-
-
-def shown_in(times_ms: list[float], period_ms: float, a: float, b: float) -> dict:
-    """Presents inside [a, b] and the refreshes missed between them: a gap of k periods misses k − 1."""
-    inside = [t for t in times_ms if a <= t <= b]
-    missed = sum(max(0, round((y - x) / period_ms) - 1) for x, y in zip(inside, inside[1:]))
-    return {"frames": len(inside), "missed_refreshes": missed}
-
-
 def all_exact(checked: dict | None, at_least: int) -> bool:
     """The client's exact counts by codec ({"htj2k": {"true": 56, "false": 0, "unchecked": 0}}): none false or unchecked."""
     counts = [c for c in (checked or {}).values() if isinstance(c, dict)]
@@ -204,13 +185,6 @@ def visit_row(d: Path, n: int, app: str, browser: str) -> dict:
                 row[f"{part}_shown"] = {"frames": len(inside), "late": sum(1 for f in inside if f[1] not in ("On-time Present", "Dropped Frame")),
                                         "dropped": sum(1 for f in inside if f[1] == "Dropped Frame")}
             row["layers"] = shown.get("layers")
-        if (d / "presents.txt").exists() and ss:
-            period, times = presents((d / "presents.txt").read_text())
-            off = boot_to_epoch(ss)
-            for part in ("scroll", "cine"):
-                a, b = parts[part]
-                if period and a is not None and b is not None:
-                    row[f"{part}_presents"] = shown_in([t / 1e6 + off for t in times], period / 1e6, a, b)
         page = body
     else:
         page = load(d / "result.json", {}) or {}

@@ -74,7 +74,7 @@ POST="http://$ADDR:$COLLECT_PORT"
 
 adb install -r "$KIT/page-whole.apk" > /dev/null
 adb shell mkdir -p "$DEV"
-adb push "$HERE/sample.sh" "$HERE/presents.sh" "$DEV/" > /dev/null
+adb push "$HERE/sample.sh" "$DEV/" > /dev/null
 # The browser as a second use finds it: no first-run screens, the page's origin a secure one, never cleared.
 adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run --unsafely-treat-insecure-origin-as-secure=http://$ADDR:$PAGE_PORT' > /data/local/tmp/chrome-command-line"
 adb shell am set-debug-app --persistent "$BROWSER"
@@ -185,8 +185,6 @@ sys.exit(0 if t["status"] in ("0", "") and float(t["battery_c"] or 0) < 380 else
   fi
   adb shell "sh $DEV/sample.sh $DEV/stop $PERIOD '$(pattern "$arm")'" > "$dir/samples.txt" &
   local sampler=$!
-  local presents=
-  if [[ $visit == whole ]]; then adb shell "sh $DEV/presents.sh $DEV/stop $pkg" > "$dir/presents.txt" & presents=$!; fi
   # shellcheck disable=SC2046
   python3 -I "$ROOT/lab/app-client-cost/sample.py" "$dir/pss.jsonl" "$dir/pss-stop" $(pattern "$arm" | tr '|' ' ' | tr -d '\\') &
   local pss=$!
@@ -206,7 +204,7 @@ sys.exit(0 if t["status"] in ("0", "") and float(t["battery_c"] or 0) < 380 else
   esac
   [[ $arm == browser ]] && { python3 -I "$HERE/cdp.py" "$ROOT" "$socket" package > "$dir/package.json" 2> /dev/null || true; }
   adb shell "touch $DEV/stop"; touch "$dir/pss-stop"
-  wait "$sampler" "$pss" $presents || true
+  wait "$sampler" "$pss" || true
   python3 -I "$HERE/cdp.py" "$ROOT" "$socket" view > "$dir/view.json" 2> /dev/null || echo '{}' > "$dir/view.json"
   if [[ $arm != browser ]]; then
     adb shell "am start -n $APP/.MainActivity --es step carried" > /dev/null

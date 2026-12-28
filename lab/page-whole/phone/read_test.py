@@ -92,13 +92,6 @@ class Read(unittest.TestCase):
         self.assertFalse(read.all_exact({"htj2k": {"true": 50, "false": 0, "unchecked": 0}}, 56))
         self.assertFalse(read.all_exact(None, 1))
 
-    def test_presents_are_read_once_each_and_missed_refreshes_counted(self):
-        """Two dumps overlap; a gap of three periods between presents misses two refreshes."""
-        dump = "L SurfaceView[x]\n16666666\n0 1000000000 0\n0 1016666666 0\nL SurfaceView[x]\n16666666\n0 1016666666 0\n0 1066666666 0\n0 9223372036854775807 0"
-        period, times = read.presents(dump)
-        self.assertEqual((period, times), (16666666, [1000000000, 1016666666, 1066666666]))
-        self.assertEqual(read.shown_in([t / 1e6 for t in times], period / 1e6, 0, 2000), {"frames": 3, "missed_refreshes": 2})
-
     def test_the_sensitivity_line_compares_the_burn_arms_excess_with_the_burn_thread(self):
         """burn − journal is 1.0 s in the idle part while the burn thread spent 0.9 s: the largest error is 0.1."""
         def row(arm, idle_s, burn_s):
