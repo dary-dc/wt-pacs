@@ -818,6 +818,56 @@ mod tests {
         assert_eq!(&memory[..], &whole[..]);
     }
 
+    /// After a page's death the writer's `full` counts only the new life's holds: a place the dead page held, dropped by
+    /// the reset, no longer makes the writer tell the next page it holds the memory full.
+    #[tokio::test]
+    async fn a_reset_ring_tells_full_only_for_the_new_lifes_places() {
+        let (_memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        let (tx, mut rx) = mpsc::channel(64);
+        read_envelope(&mut &envelope(1, &[1u8; 52])[..], Some(&ring), 0, &tx)
+            .await
+            .unwrap();
+        let (r, t) = (ring.clone(), tx.clone());
+        let behind_the_dead = tokio::spawn(async move {
+            read_envelope(&mut &envelope(2, &[2u8; 52])[..], Some(&r), 0, &t).await
+        });
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        assert_eq!(told(&mut rx).last().map(String::as_str), Some(FULL));
+        behind_the_dead.abort();
+        let _ = behind_the_dead.await;
+        assert_eq!(ring.reset(), Some(60));
+
+        let unfinished = envelope(3, &[3u8; 52]);
+        let (mut server, mut client) = tokio::io::duplex(1024);
+        tokio::io::AsyncWriteExt::write_all(&mut server, &unfinished[..20])
+            .await
+            .unwrap();
+        let (r, t) = (ring.clone(), tx.clone());
+        let first = tokio::spawn(async move { read_envelope(&mut client, Some(&r), 0, &t).await });
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        let (r, t) = (ring.clone(), tx.clone());
+        let late = tokio::spawn(async move {
+            read_envelope(&mut &envelope(4, &[4u8; 52])[..], Some(&r), 0, &t).await
+        });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(
+            !told(&mut rx).contains(&FULL.to_string()),
+            "the new page was told it holds the dead page's place"
+        );
+        tokio::io::AsyncWriteExt::write_all(&mut server, &unfinished[20..])
+            .await
+            .unwrap();
+        first.await.unwrap().unwrap();
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(
+            told(&mut rx).contains(&FULL.to_string()),
+            "the new page, holding its own place, is told the writer waits on it"
+        );
+        assert!(ring.give_back(0));
+        late.await.unwrap().unwrap();
+    }
+
     /// A ring a session still holds is not reset: its readers may still write the places it would hand out.
     #[test]
     fn a_ring_a_session_holds_is_not_reset() {
