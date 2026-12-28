@@ -4,7 +4,7 @@ name: by-hand-keyed
 
 on:
   push:
-    branches: [claude/client-under-its-key-by-hand]
+    branches: [claude/client-under-its-key-by-hand-review]
 
 permissions:
   contents: read
