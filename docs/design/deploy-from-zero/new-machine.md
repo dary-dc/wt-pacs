@@ -89,8 +89,8 @@ page's proof (§Run) plus one cell, x86-64, ufw off, reports 1: after the marked
 host failing the profile's download as curl 8.5.0 `-f` does on a 503 (exit 22, the `-o` file untouched; a shell function
 stands in for curl that once), the block typed under `set +e` (a subshell running it line by line), then typed again;
 both containers' id, start, state and image and the profile's SHA-256 are compared with before the failure, and no
-`-previous` container may exist. Every other step as before. Raw rows `claude/work-ledger`,
-`docs/queue/NEW-MACHINE-UPDATE-STOPS-ON-FAILURE/` (each run's job log of the new cell beside its artifacts; in the first three runs the new cell's artifact shared the
+`-previous` container may exist. Every other step as before. Raw rows
+`claude/work-ledger:docs/queue/NEW-MACHINE-UPDATE-STOPS-ON-FAILURE/` (each run's job log of the new cell beside its artifacts; in the first three runs the new cell's artifact shared the
 first cell's name, so its log is the record).
 
 | run, commit | the block | after the failed download | typed again | the other three cells |
