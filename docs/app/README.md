@@ -108,7 +108,7 @@ and its source.
   Wi-Fi (not run: §Results); on the iPhone, painted ≠ decoded, a decode over 500 ms on one thread, or a web-content
   peak over 1.50 × Safari's ([`iphone-cell.md`](https://github.com/dary-dc/wt-pacs/blob/claude/iphone-cell-kit/docs/app/evidence/iphone-cell.md)).
 * **Android**: viable by its documents: every feature of the viewer as in 0, and a loopback WebSocket is "considered
-  to be from secure origins, just like HTTPS origins" (*FT* [w21]) (trial: §Results); its cost on a phone **not known**.
+  to be from secure origins, just like HTTPS origins" (*FT* [w21]) (trial: §Results); its cost on one S23 with the loopback link: about Chrome's memory and processor (§Results, A's cost on an Android phone: one S23, 2026-12-27, the loopback link) (*corrected 2026-12-27*: it read "its cost on a phone **not known**").
 * **iPhone**: viable if the page paints by the bitmap hand-off (PR 796, reviewed, not merged), the phone runs iOS 17 or
   later (*FT* [w4]), and the reader is not in Lockdown Mode or excludes the app (*FT* [w25]) ([`page-paint-on-iphone.md`](evidence/page-paint-on-iphone.md); *corrected 2026-12-26*: it read "if
   WebKit paints the page on a real Apple GPU", whose cause the hand-off removes from the paint's path). The link: the app's scheme, each `didReceive` waiting for
@@ -156,7 +156,7 @@ link it adds, and what the app carries. *CCP* is [`channels-cross-platform.md`](
 | shell | adds | takes away | needs | trial (§Results) |
 | --- | --- | --- | --- | --- |
 | **plain Kotlin and Swift** | nothing: the form the others are weighed against | — | Gradle and Xcode; on Android a page server of ours on `127.0.0.1` with a cookie ([`shell-capacitor.md`](evidence/shell-capacitor.md) §5); on iOS the app's scheme (*PW* §A) | every check on both systems but one: on Android the paint is one level from the decode in every arm, which the viewer's own check fails (*measured*, emulator and simulator, behaviour only; *corrected 2026-12-27*: read "viable on both, every check") |
-| **Tauri 2** | its commands as a link: JSON text on Android ("Android does not have support to reading the request body"), binary over `ipc://` on iOS (*read*, *CCP* §6) | nothing of the plain shell's links | its toolchain; "no C ABI or plugin class between our Rust and the bridge" (*read*, there) | not run; viable by its sources (*WT* §3.3) |
+| **Tauri 2** | its commands as a link: JSON text on Android ("Android does not have support to reading the request body"), binary over `ipc://` on iOS (*read*, *CCP* §6) | nothing of the plain shell's links | its toolchain; "no C ABI or plugin class between our Rust and the bridge" (*read*, there) | run: level with the plain shell on behaviour on both systems, Android with its page server replaced (*measured*, emulator and simulator, behaviour only, iOS run 51683813039, 12-24; Android run 51718621527, 12-25, [`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)); not covered: the viewer's paint check passing on Android (one level off, as every shell), our link, a phone (*corrected 2026-12-27*: read "not run; viable by its sources (*WT* §3.3)") |
 | **Capacitor** | its Java and Swift, its server serving the page from the app's files, its JSON bridge injected into every page of the app's origin, its plugins (files, sharing, sign-in) | Android's page server and its cookie: no socket of ours for the page | Node and its tooling; the shell answers the paths with no extension, which Capacitor routes to `index.html`; our CSP and isolation headers added by the shell or absent ([`shell-capacitor.md`](evidence/shell-capacitor.md) §5) | every check equal to the plain shell's, so on Android the paint one level from the decode in every arm, a failure of the viewer's check (*measured*, API 36 emulator, iOS 26.2 simulator, behaviour only, there §Verdict; *corrected 2026-12-27*: read "viable on both, every check the plain shell's") |
 | **React Native** | a second JavaScript engine beside the page's, React's libraries for screens beside the page, a minor release every two months to follow | nothing on a frame's way: React Native is on no step of it (*theory*, there) | Node, Metro and Codegen; on iOS a web view component of our own for the scheme link (the community web view takes our proxy unchanged, the WebSocket only) ([`shell-react-native.md`](evidence/shell-react-native.md) §2, §5) | with our own component, every check equal to the plain shell's, the Android paint's failure included (*measured*, API 36 emulator, iOS 18.6 simulator, behaviour only, there §Trial; *corrected 2026-12-27*, as Capacitor's) |
 | **Flutter** | the system's web view by a plugin; platform channels that serialise and hop (*CCP* §2) | nothing of the plain shell's links | a plugin for the web view | not run: it would re-test the plain shell's web view (*WT* §3.3) |
@@ -164,8 +164,8 @@ link it adds, and what the app carries. *CCP* is [`channels-cross-platform.md`](
 | **.NET MAUI** | `HybridWebView`, "hosting arbitrary HTML/JS/CSS content in a web view"; messages whose "parameters and return values are JSON encoded"; .NET's runtime beside our Rust (*source*, *CCP* §3) | the same | .NET 10 for a binary answer to the page's fetch (`WebResourceRequested`), and "Android does not support custom schemes" (*source*, there); our Rust from C# on iOS **not known** (*FT*) | not run, as Flutter |
 
 Read across (*derived*): no shell gives route A a feature the plain shell lacks, and only Tauri adds a link, its
-commands; Capacitor and React Native, the two run, carried the page as the plain shell did, its Android paint's failure
-included. A shell is chosen for what sits beside the page (plugins, screens in one
+commands; Capacitor, React Native and Tauri, the three run, carried the page as the plain shell did, its Android paint's failure
+included (Tauri: iOS run 51683813039, 12-24; Android run 51718621527, 12-25, Android with its page server replaced; *corrected 2026-12-27*: read "Capacitor and React Native, the two run"). A shell is chosen for what sits beside the page (plugins, screens in one
 language) against the code, the engine or the runtime it adds.
 
 ### B. The page keeps its controls; our core and painter draw under it
@@ -303,6 +303,26 @@ from an emulator, a simulator or a runner is a phone's; a ratio stands only betw
 
 Not checked here: the server restart's 0.4 s reset under B ([`server-restart.md`](https://github.com/dary-dc/wt-pacs/blob/claude/under-page-whole-restart-unheard/docs/transport/evidence/server-restart.md)), its review owed.
 
+## Each choice and the runs under it
+
+Kept current by the rule that a new figure reaches the old choices (2026-12-27): a choice names beside it the run each
+figure comes from. **Phone** is one S23 unless named; an emulator or a simulator orders arms only, its times no phone's.
+
+| choice | the figures it rests on | run, date | from |
+| --- | --- | --- | --- |
+| route A first, the page kept whole over our transport | the owner's word, 12-25; on Android about Chrome's memory and processor (0.90 ×, 1.05 × at the fill's end), 1.33 × and 1.83 × the Compose trial, with the loopback link (§Results) | `PHONE-ROUTE-A-COST-2026-12-27` on `claude/work-ledger`, 12-27 | phone |
+| on Android, shared memory with its journal first, the port, the scheme, the loopback last | the owner's word, 12-27; processor a GiB, decode off then on: journal 6.2 and 30.9 s, port 8.4 and 33.7, loopback 16.5 and 43.3 (`page-kept-whole.md` §1; the web view's own reference stalled in 3 of 4 visits); the scheme's place is the owner's rule only, no Android figure for it (on Android it stops at nested workers) | the links sitting, kit of run 51923069213, 12-26 | phone, two rounds, both ends on it |
+| the same | journal 0.45 and 0.79 × the loopback's ([`ring-fewer-notices.md`](../native/evidence/ring-fewer-notices.md) §Rerun 3) | run 51896160970, 12-26 | emulator |
+| *withdrawn*: the loopback first, shared memory "1.30 × in total" | the ring with a notice a write ([`link-total-cost.md`](evidence/link-total-cost.md)), and §6's held tail | run 51845614987, 12-25; `local-link-cost.md` | emulator; theory |
+| on the iPhone, the app's scheme | leads, the loopback level; no way skips the page's main thread ([`leanest-link-on-the-iphone.md`](evidence/leanest-link-on-the-iphone.md)) | run 51834414809, 12-25 | simulators |
+| no link binds the network's speed | the scheme 10.98 ms a paced frame, the port 3.52, against 53–65 ms on the network ([`local-link-cost.md`](../native/evidence/local-link-cost.md) §6) | the probe's rows `2026-12-22/phone-sitting-1`, 12-22; the network's from `sitting-cellular`, LTE, 12-10 | phone |
+| the relay gives up QUIC at 1 s when UDP gets no answer | first picture 2 529 ms against 1 268 (Android), 2 593 against 2 175 (iPhone) (§Results) | the trials of §Results | emulator, simulator |
+| the Rust client behind the server's loss bound, not `bbr` | asked frame 10.2 ms against the loopback's 14.2 under the bound (`ring-fewer-notices.md` §Rerun 3) | run 51896160970, 12-26 | emulator |
+| Android's own gain is small, built mostly to try the Rust part | the page's dial at a Wi-Fi loss 0.2–0.3 s since PR 873 ([`decision.md`](decision.md) §1) | `redial-after-a-drop.md` (§Results) | emulator |
+| the plain system web views as A's shell | level with Tauri on behaviour, its code counted, not timed (`page-kept-whole.md` §5) | [`viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md): iOS run 51683813039, 12-24; Android run 51718621527, 12-25 | emulator, simulator; read |
+| where A fails on the iPhone, C before B (the 12-25 order) | behaviour only (B and C exact on the iOS 26.2 simulator); nothing ranks them: the rule ranks the route with no link first ([`routes-by-channel.md`](evidence/routes-by-channel.md)) | — | **theory alone** |
+| iOS undecided until an iPhone is at hand | no iPhone run: its memory, decode and paint not measured ([`decision.md`](decision.md) §4) | — | **theory alone** |
+
 ## The gaps, as questions
 
 Named, not filled by a guess; each is open until a source or a run answers it:
@@ -322,7 +342,7 @@ Named, not filled by a guess; each is open until a source or a run answers it:
 9. Does a Metal or a Surface view work inside Valdi's `<custom-view>`? Read, not run.
 10. How long does the planner take interpreted on an iPhone (our JavaScript on the system's engine)? Not timed.
 11. Does a WebRTC data channel from the app's own peer reach our worker past the page's main thread? The app's peer is not built.
-12. Does any link cost less than the loopback on a phone, the server on its loss bound? Run on emulators only.
+12. Does any link cost less than the loopback on a phone, the server on its loss bound? *Measured 2026-12-26 on one S23*, both ends on the phone over loopback, two rounds: the journal 6.2 s a GiB of processor against the loopback's 16.5 decode off, 30.9 against 43.3 on; the port 8.4 and 33.7 (*measured*, [page-kept-whole.md](evidence/page-kept-whole.md) §1). Still open: over a network, more rounds, why the web view's own reference stalled. (*Corrected 2026-12-27*: it read "Run on emulators only.")
 13. Can the Apple certificate be made without a Mac? Not sourced.
 14. How does a phone count GPU memory per process (`dumpsys meminfo`)? Not read per process.
 15. Does the relay inside the app keep its listener and its QUIC through a freeze and come back? Run only with the relay on the host.
@@ -336,7 +356,7 @@ Named, not filled by a guess; each is open until a source or a run answers it:
 2. **How the iPhone is reached.** A borrowed phone and Mac are closed; of the let services none meets every need
    ([`iphone-by-the-minute.md`](evidence/iphone-by-the-minute.md)): a free cloud trial (rows 1, 2, 4, 5 of the cell, never
    6–8), a used iPhone 11 at about $170, or no iPhone yet.
-3. **An alpha platform API.** Android's shared memory saves copies but loses on the total today. May a product way rest
+3. **An alpha platform API.** Android's shared memory saves copies and, with its journal, costs the least processor of the links on one emulator and one S23 (gap 12; *corrected 2026-12-27*: it read "saves copies but loses on the total today", the ring before its journal, one emulator, 2026-12-25). May a product way rest
    on an alpha library, or is it a trial only?
 4. **The page's dial at Wi-Fi's return** (PR 921): the dial at every change, one rule at 18–229 ms on the emulator, or at
    a loss only. A phone run that times the return decides it.
@@ -359,7 +379,7 @@ version re-dials rather than moves, and whether the server's loss bound becomes 
   PR 1023), both reviewed, ready to merge, the client's pages on `claude/safari-bitmap-handoff`, whose product code is
   not this page's to bring in; the Android paint's one level
   ([`page-whole-android.md`](https://github.com/dary-dc/wt-pacs/blob/claude/android-paint-level/docs/app/evidence/page-whole-android.md)
-  §Why the paint is one level off, PR 1059, reviewed, its fix queued), on the plain shell's branch; the Flutter, Compose and MAUI shells, held: they would re-test the plain shell's web view; Tauri's, read and not run;
+  §Why the paint is one level off, PR 1059, reviewed, its fix queued), on the plain shell's branch; the Flutter, Compose and MAUI shells, held: they would re-test the plain shell's web view; Tauri's, run on an emulator and a simulator (iOS run 51683813039, 12-24; Android run 51718621527, 12-25, behaviour only; not the paint check passing, our link or a phone; *corrected 2026-12-27*: read "read and not run");
 * in flight: the copies on the painted frame's wait, the page keeping its controls' third fix and Valdi's trial;
 * reviewed, linked from §Results and not gathered: the phone kit and its protocol (`page-whole-phone-cost.md`, `claude/page-whole-phone-results`, no PR);
 * reviews owed: the page's dial at every change (PR 921), Android's gain's fix, the features by route's fix, the 16 KB
@@ -393,7 +413,7 @@ read, and of D only the connection ran. Their price is every screen written agai
 Your page can be packed by any of seven shells; every one shows it in the same system web view, so none changes how
 a frame reaches the page. Capacitor and React Native were built and did what the plain shell does, its one failure
 included: on the Android emulator the picture is one level off the decoded one in every arm, which the viewer's own check
-counts as a failure; its cause is found on a branch not joined here. Tauri is read, not built; Flutter, Compose and
+counts as a failure; its cause is found on a branch not joined here. Tauri was built and run too, on an emulator and a simulator: level with the plain shell once its Android page server is replaced, though not on a phone or with our link (*corrected 2026-12-27*: read "Tauri is read, not built"); Flutter, Compose and
 MAUI would only re-test that web view. Each way is now described by what it keeps, replaces and must keep in step with the browser's
 viewer, not by counts of lines: only route A makes a change to the viewer in one place. A fourth way, D, buys a QUIC
 library and keeps none of our client code; its connection was tried on an emulator and a simulator, its viewer is not built.
