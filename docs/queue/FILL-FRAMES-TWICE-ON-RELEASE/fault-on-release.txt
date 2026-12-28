@@ -1,0 +1,10 @@
+# On claude/fill-frames-twice-release at d900429e62 (tests only, the release's server code unchanged), 2026-12-28; cargo test -p series-server --lib an_ask_
+test transport::server::tests::an_ask_after_the_fill_delivered_its_frame_is_written_again ... ok
+test transport::server::tests::an_ask_that_arrives_while_the_fill_carries_its_frame_is_not_written_again ... FAILED
+test transport::server::tests::an_ask_after_the_fill_stream_is_stopped_is_written_again ... ok
+test transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it ... FAILED
+thread 'transport::server::tests::an_ask_that_arrives_while_the_fill_carries_its_frame_is_not_written_again' (22156) panicked at server/src/transport/server.rs:3796:9:
+assertion `left == right` failed: frame 0 carried 2 times
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (22155) panicked at server/src/transport/server.rs:3703:9:
+assertion `left == right` failed: frame 63 carried 2 times, 65 streams in all
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 217 filtered out; finished in 6.67s
