@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (the named buffer's rerun). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-28 (the scheme check's stops). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -54,14 +54,13 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   **Held out as a product change:** the app's origin listed (`857e5ee20`, `f49d66796`, reviewed), on
   `claude/app-features-by-route` for a release merge: PR 838 stays open for it. Owner: accept the reversed slider or floor 124.
 * **A port to our worker** (2026-12-25): [`../app/evidence/port-to-worker.md`](../app/evidence/port-to-worker.md), the
-  emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
+  emulator, two simulators, behaviour only, workflow `port-to-worker`; PR 870.
 * **Every door from the app's memory to our page on iOS** (2026-12-26): [`../app/evidence/iphone-memory-doors.md`](../app/evidence/iphone-memory-doors.md),
-  WebKit's source and two iOS 26 simulators, behaviour only, workflow `iphone-memory-doors`; `claude/iphone-memory-doors`
+  WebKit's source, two iOS 26 simulators, behaviour only, workflow `iphone-memory-doors`; `claude/iphone-memory-doors`
   (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. iOS 27: PR 1074. Owed: the app's own data-channel peer.
 * **The named buffer as the iPhone's link** (2026-12-27): [`../app/evidence/iphone-named-buffer-link.md`](../app/evidence/iphone-named-buffer-link.md),
-  iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone.
-* **Why the scheme's check stops short** (2026-12-28): [`../app/evidence/scheme-check-stops-short.md`](../app/evidence/scheme-check-stops-short.md),
-  `claude/iphone-scheme-check-stall`: the runner saturates and the relay holds whole frames past the page's 3 s rule; its fix row is queued.
+  iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone. Why it
+  stops: [`scheme-check-stops-short.md`](../app/evidence/scheme-check-stops-short.md) (12-28).
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),
@@ -91,7 +90,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
 * **The links' S23 sitting** (2026-12-26): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md)
   §The S23 sitting, pre-registered at `27529b50e`: the bar (`ws` against `wt`), the total, a 25-minute budget, one
   resumable command and `table.py`; kit `links-phone-kit` and its dry run on an emulator, workflow `links-phone-kit`; on
-  `claude/links-phone-kit`, draft PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (the server on `bbr-bound` for every arm, the leader judged by the same bar, review B1); dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20 counted, `ws` on the bar. Gathered. Owed: the sitting on the S23, from that run's kit.
+  `claude/links-phone-kit`, PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (review B1); dry run 51923069213 at `f2edd63f3` green, 20 of 20 counted, `ws` on the bar. Gathered. Owed: the sitting on the S23, from that run's kit.
 * **Not gathered:** `claude/paint-under-page-android`, `claude/webview-fetch-fill-cell` (own client and server code, an old base).
 
 * **The routes with no link inside the app; every way the page and a native part talk** (2026-12-25):
