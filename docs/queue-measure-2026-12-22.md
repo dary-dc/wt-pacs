@@ -343,6 +343,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW, 12-28) | 12-28 00:55 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | — | why the server's bytes slow in some scheme check sessions, read from its write times; counted by slow sessions, not stops; its fix row or why none | 12-29 20:00 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SCHEME-CHECK-RUNNER-STALL-PROBE (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 12-28) | 12-28 02:30 | — | whether the server is late by exactly the runner's stalls, from a 50 ms lateness probe beside it; the check's rows name a stalled runner | 12-29 20:00 |
+| SCHEME-CHECK-RUNNER-STALL-PROBE-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 12-28) | 12-28 02:30 | SCHEME-CHECK-RUNNER-STALL-PROBE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28: 1 to 12 frames a visit sent twice, 1.07–1.25× the series) | 12-28 01:50 | — | which side writes a frame twice when the page asks frames its own fill has in flight; its fix row and review, or why none | 12-29 20:00 |
 | FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | FILL-FRAMES-SENT-TWICE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 12-28) | 12-28 02:00 | — | B1, m1, m2 of the review on `claude/iphone-scheme-check-stall` (PR 1084): visit 9's stall read per the protocol, the page corrected in place | 12-29 23:45 |
@@ -14303,6 +14305,27 @@ it first (`docs/queue/IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW/findings.
 Blind, §Reviews: the slow sessions recounted from `path.jsonl`; each verdict read against `host/server.out` and the relay's
 heads; the addendum pushed before the run.
 
+
+### SCHEME-CHECK-RUNNER-STALL-PROBE (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 2026-12-28)
+
+*Plan.* `docs/app/evidence/scheme-check-stops-short.md` §Slow sessions by the server's write times: results on
+`claude/iphone-scheme-check-stall` (PR 1084, at `0ff7ceece` or later): 15 slow sessions in two runs, S in 11, each with
+the server's samples 0.79 to 13.6 s late, and the runner's `ps` sampler stalled over 8 s around 13 of 15 windows
+(P(at least 9 of 11) 0.0005 by chance, *derived*); provisional, the sampler takes one sample in 3 to 5 s. Decided: the
+lateness read at 50 ms. Simplest first: (a) a lab probe beside the server in the same job, a loop that sleeps 50 ms and
+logs each wake's lateness (no product change), visits until 6 slow sessions or 24 (`slow_sessions.py`, the stop's
+`SLOW=6`); per slow window, the probe's longest lateness against the server's longest sample gap; (b) only if the probe
+stays on time while the server is late, the server's runtime read in the source (`server/src/main.rs`, its workers),
+then its fix row. Outcomes: the probe late over 0.5 s in every slow window and the server no later than it: the
+runner's stall, no server fix, and the check's rows carry each visit's probe stall seconds so a stop on a stalled
+runner is named (the simplest form, one field; no flag); the probe on time while the server's samples are late in
+any: the server, (b). Protocol addendum pushed before the run; behaviour only, no iPhone's time. A session that wrote
+neither SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES (bEQFwp1B) nor its review.
+
+### SCHEME-CHECK-RUNNER-STALL-PROBE-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES, 2026-12-28)
+
+Blind, §Reviews: the probe's lateness recomputed from its log against `path.jsonl`'s gaps; the addendum pushed before
+the run; nothing in `server/` changed unless (b) found it.
 ### FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 2026-12-28)
 
 *Plan.* Seen in run 52200230052 (`docs/app/evidence/scheme-check-stops-short.md` §Why the bytes slow: results, rows in
