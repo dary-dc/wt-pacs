@@ -774,7 +774,8 @@ the brief's per-way questions, every row): **cp** a frame's copies across the wa
 rule that bears on it. A way already run points to its §5 frame. What holds for every (a) way is said once here and
 marked **=**:
 
-* **mem =**: the page runs in WebKit's web content process, whose memory limit no page read publishes (**not known**;
+* **mem =**: the page runs in WebKit's web content process, whose memory limit no page read publishes (**not known**; *corrected 2026-12-27*: WebKit's code ends it at 2 GB
+  on an iPhone, [`route-a-downsides.md`](route-a-downsides.md) §1, *read*;
   the check: a simulator page that grows a buffer until `webViewWebContentProcessDidTerminate:` fires, "Invoked when
   the web view's web content process is terminated.", O129; a simulator's limit is not a phone's).
 * **away =**: iOS gives a leaving app "five seconds to perform any tasks and return" and then suspends it (O77, §5.0);

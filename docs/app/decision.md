@@ -272,7 +272,8 @@ The ways, their links and their trials: *WA* §5, [`routes-compared.md`](evidenc
   on the runner did its QUIC, `client-cost-emulated.md` §The arms), so these are the page's cost, not this column's;
   with our QUIC in the app they would be at or above them (*theory*). On an iPhone **nothing is measured**; what is known is
   against it: iOS reports the app's own memory limit, not the web content process's, which Apple does not document
-  (*source*, memory-that-follows-the-device §1); Safari 27.2 on macOS runners received every frame exact, yet 31 of 72 reader points waited
+  (*source*, memory-that-follows-the-device §1) and WebKit's code ends at 2 GB on an iPhone (*read*, `route-a-downsides.md` §1,
+  *corrected 2026-12-27*); Safari 27.2 on macOS runners received every frame exact, yet 31 of 72 reader points waited
   13.1–16.9 s and its check stopped at "the WebGL2 context was lost" (*measured*, virtual GPUs,
   [`safari-draws-the-release.md`](https://github.com/dary-dc/wt-pacs/blob/claude/safari-draws-release/docs/client/evidence/safari-draws-the-release.md), PR 787). Both are WebKit's, so they
   bind the page kept on iOS whatever carries its bytes (*theory*); the second is mended by PR 796's bitmap hand-off,
