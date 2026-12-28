@@ -539,3 +539,37 @@ sessions' rows land whole and in each session's order; it fails with a thread pe
 with the row not handed. Read in the same job: `append_row` at 100 ms or more in no row means the worker no longer
 blocks on the log; any such row is a hand-off that blocks, named in the result with a fix row. `row_write` is
 reported beside run 52238189320's write times, not claimed past one run.
+
+## The sampler's write: results (*measured*, runs 52238189320 at `104b34d4a` and 52242810659 at `8c7103b40`; behaviour only)
+
+Fixtures as §The runtime's busy time: `dbts_a1`, iOS 27.2 on one `xcode-27` runner (3 cores) per run, the loopback
+relay, the server built with `telemetry`, the probe, the tickers and the spinning reference beside it; one run per
+form, not interleaved with the old form, so only the write's own times are compared, never the runner's. Rows:
+[`runs/52238189320-104b34d4a-ios27/`](scheme-check-stops-short/runs/52238189320-104b34d4a-ios27/),
+[`runs/52242810659-8c7103b40-ios27/`](scheme-check-stops-short/runs/52242810659-8c7103b40-ios27/). The writer thread's
+reading (`13c30a83d5`) went out in the same push as its code, its commit first; the run started after that push.
+
+| form (run) | stop | rows | `append_row` median | longest | at 100 ms or more |
+| --- | --- | --- | --- | --- | --- |
+| open, write, close per row (52233365271) | visit 3 | 269 | 0.8 ms | 1 050 ms | 27 |
+| file opened once, the write alone (52238189320) | visit 4 | 466 | 0.1 ms | 234 ms | 4 |
+| one writer thread, the hand-off (52242810659) | visit 3 | 351 | 0.0 ms | 157 ms | 2 |
+
+* **The file opened once (*measured*).** The write alone still reached 100 ms in 4 of 466 rows (151, 117, 110, 234
+  ms), none in a slow window's longest gap. By the reading fixed before the run, the writer thread was built.
+* **The writer thread (*measured*).** On the writer thread, `row_write` reached 100 ms in 9 of 351 rows, longest
+  757 ms, now off every runtime worker. The hand-off left on the worker (the row serialized, then sent on an unbounded
+  channel) reached 100 ms in 2 of 351 rows (157 and 123 ms). By the reading fixed before the run, that is named with a
+  fix row. *Theory*: neither step waits on the file, so a 157 ms hand-off is a thread not given the CPU; the 123 ms one
+  lies inside a 118 ms stall of the reference, the 157 ms one beside a thread ticker 142 ms late and a task ticker on
+  time (*derived*, not decided).
+* **Late samples (*measured*, not claimed past one run each).** Gaps between the sampler's periodic rows at 500 ms or
+  more: 25.6 % of 250, 17.4 % of 442, 14.3 % of 335; longest 3.5, 2.9, 3.1 s. Each slow window's longest gap held a
+  write of 300 and 1 050 ms in two of six windows before the fix, none over 25 ms after either form. The reference
+  stayed stalled 96 and 97 %, so neither run decides the runner question.
+
+**Verdict (scope: one `xcode-27` runner, one run per form, 3 to 4 visits; behaviour, no iPhone's time).** The
+sampler's blocking file calls are off the runtime workers: the slow windows no longer hold a long write, and the
+worker's own step falls from 27 rows at 100 ms or more to 2. The write itself still takes up to 757 ms on the writer
+thread, which the file kept open did not remove. Whether the two slow hand-offs are the process held or our code is
+the fix row's question.
