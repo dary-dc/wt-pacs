@@ -1,0 +1,16 @@
+# Mutants on claude/fill-frames-twice-release (the fix in the tree), 2026-12-28; cargo test -p series-server --lib an_ask_
+## A: fill_answers never answers (the release's behaviour)
+assertion `left == right` failed: frame 0 carried 2 times
+assertion `left == right` failed: frame 63 carried 2 times, 65 streams in all
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 217 filtered out; finished in 6.74s
+## B: the ask not marked as it arrives (only a copy still on its way when served answers)
+assertion `left == right` failed: frame 0 carried 2 times
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 217 filtered out; finished in 6.68s
+## C: a fill stream delivered before the ask answers it
+frame 1 was not written again: [2, 3]
+assertion `left == right` failed: frame 2 was not written again
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 217 filtered out; finished in 6.67s
+## D: a stopped or delivered stream counted as on its way
+assertion `left == right` failed: frame 0 carried 2 times
+frame 1 was not written again: [2, 3]
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 217 filtered out; finished in 6.68s
