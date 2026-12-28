@@ -1,0 +1,29 @@
+{
+ "input": 39,
+ "read": 1406038,
+ "w5m": 81506,
+ "w1h": 87686,
+ "out": 28109,
+ "requests": 19,
+ "side_requests": 6,
+ "start_load": 78133,
+ "peak_context": 144376,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.9361,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-haiku-5-5",
+  "claude-opus-5-6"
+ ],
+ "first": "2026-12-28T21:51:23.901Z",
+ "through": "2026-12-28T21:54:30.713Z",
+ "session_id": "4e014ef5-2474-5449-9903-232eeb63a72c",
+ "line": "usage: 19 requests (6 subagent), read 1406k, write 82k 5m + 88k 1h, input 39, output 28k, start load 78k, peak context 144k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.94 at list price, claude-haiku-5-5+claude-opus-5-6, through 2026-12-28 21:54 UTC",
+ "branch": "claude/work-ledger",
+ "remote_session": "cse_01SC7zGV2KDvqLGw5LgKZSWR",
+ "account": "pro",
+ "allowance": null,
+ "prompt_cache": null
+}
