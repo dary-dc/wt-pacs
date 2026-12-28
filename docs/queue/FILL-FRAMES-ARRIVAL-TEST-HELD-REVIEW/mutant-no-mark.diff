@@ -1,0 +1,13 @@
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 24b64d8946..557bf28d34 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -592,7 +592,7 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
+ async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &mpsc::Sender<Command>, fills: &FillStreams) -> ControlFlow<()> {
+     let msg = read_fod_msg(control_recv).await;
+     if let Ok(Some(FodMsg::RequestFrame { frame })) = &msg {
+-        fills.ask_arrived(*frame);
++        let _ = (fills, frame);
+     }
+     forward(msg, tx).await
+ }

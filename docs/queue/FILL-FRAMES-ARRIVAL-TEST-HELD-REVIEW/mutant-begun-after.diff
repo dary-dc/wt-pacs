@@ -1,0 +1,22 @@
+diff --git a/server/src/transport/link.rs b/server/src/transport/link.rs
+index 061a3b047d..a6c005442f 100644
+--- a/server/src/transport/link.rs
++++ b/server/src/transport/link.rs
+@@ -134,8 +134,6 @@ impl Link {
+                     let path = connection.quic().stats().path;
+                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
+                 }
+-                #[cfg(test)]
+-                written::note(connection.quic().remote_address(), written::Note::Begun(idx));
+                 #[cfg(feature = "lab-levers")]
+                 if let Some((head, body, whole)) = lab.before_send(connection.quic(), &head, &body) {
+                     media.send(connection, idx, head, body, whole, ask).await?;
+@@ -144,6 +142,8 @@ impl Link {
+                 }
+                 let sent = media.send(connection, idx, head, body, true, ask).await;
+                 #[cfg(test)]
++                written::note(connection.quic().remote_address(), written::Note::Begun(idx));
++                #[cfg(test)]
+                 written::note(connection.quic().remote_address(), written::Note::Written(idx, ask));
+                 sent
+             }
