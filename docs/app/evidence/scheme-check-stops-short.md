@@ -399,3 +399,38 @@ the sole cause (the runtime's task was late with the sampler in every late windo
 half the windows the runtime was late while a thread beside it was not held beyond its background, which points to
 the runtime, provisionally. A reference that does not sleep on a coalesced timer decides it: the next row reads a
 thread on a timer that is not coalesced beside each runtime worker's own busy time, and times `append_row`.
+
+## The runtime's busy time (protocol, 2026-12-28, pushed before the run)
+
+**Decision.** As §The server's own tickers: whether the server's late samples come from the runner holding the
+process (no server fix), the server's runtime (a fix row, the simplest form first: `append_row` off the worker, or
+its file kept open, with what it removes), or the sampler alone (a fix row on it). That section's thread ticker
+cannot decide it: it was not asleep 81 % of the run (its review's count, past due or outside its sleep).
+
+**Protocol.** The same job (`SLOW=6`, `VISITS=24`, the probe, the thread and task tickers kept), with three more
+lines in `host/ticks.log` from [`ticks.rs`](../../../server/telemetry/src/ticks.rs), all under `telemetry`:
+(1) a **reference** thread that sets itself to QoS user-interactive (`pthread_set_qos_class_self_np`; its answer
+logged as `qos`, 0 when set), sleeps 50 ms and logs its lateness, its lines handed to the writing thread so it writes
+nothing itself; (2) each `append_row`'s open-write-close in ms; (3) every 250 ms, read by the reference, each runtime
+worker's busy ms since the last read (tokio's stable `worker_total_busy_duration`, tokio 1.53.3). A setup run
+(`[setup]`, two visits) reads the reference's background first.
+
+**Reading, fixed before the run** ([`busy_windows.py`](../../../lab/viewer-shell/ios/busy_windows.py)). A ticker's
+share of an interval is the share it was **not asleep** (past due or outside its sleep: all but each wake's 50 ms
+before its due). The reference is **usable** when it is not asleep under 20 % of the run and on time (under 5 ms
+late) in at least half its wakes; else the run decides nothing and the next build is a reference that reads the
+clock every 1 ms with `thread::yield_now` between (its cost on 3 cores named). Per slow window, over the server's
+longest sample gap: no more than 0.5 s late is **server on time**; else **runner** when the reference is not asleep
+at least 50 % of the gap; **runtime** when the reference is under 20 % and the task at least 50 %; **sampler** when
+both are under 20 %; else **unsettled**. A runtime or sampler window names its cause: **long write** when one
+`append_row` covers at least 250 ms of the gap, else **busy worker** when one worker was busy at least 80 % of it,
+else **neither named**. The run's verdict is the class of at least two thirds of the late windows and at least two;
+else unsettled. Checked before the run on run 52218094606's rows with stand-ins for the reference: the thread ticker
+and the task (both **not usable**: 81 % and 56 % not asleep); a ticker on time at every wake (**runtime: neither
+named** in 6 of 6 late windows, the thread 95, 90, 87, 97, 99, 93 % as its review counted); that one with a 400 ms
+write in path 0's gap (**long write** there), and with one worker busy 249 of each 250 ms over it (**busy worker**).
+
+**Predictions (*theory*).** A user-interactive thread is exempt from timer coalescing, so it wakes on time unless
+the CPU is not given to it. If the runner held the process, the reference is late in the windows with the rest
+(runner); if the runtime's workers are busy or blocked, the reference is on time while the task is late (runtime),
+and the busy time or the write names which. Refuted for the runner by a late window with the reference under 20 %.
