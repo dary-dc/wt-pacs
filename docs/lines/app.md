@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-28 (slow bytes; their S/W counts corrected in place). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-28 (slow bytes). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
