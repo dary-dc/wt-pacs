@@ -18,6 +18,8 @@ async fn main() -> anyhow::Result<()> {
     rustls::crypto::ring::default_provider()
         .install_default()
         .map_err(|_| anyhow::anyhow!("rustls crypto provider already installed"))?;
+    #[cfg(feature = "telemetry")]
+    series_server::record::ticks::start();
 
     let stop = async {
         shutdown_signal().await;

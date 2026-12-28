@@ -11,5 +11,7 @@ pub mod path;
 
 pub mod cc_trace;
 
+pub mod ticks;
+
 pub use sink::flush_on_exit;
 pub use tap::{set_run_meta, RunMeta};
