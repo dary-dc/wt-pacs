@@ -20,7 +20,7 @@ it has; "stopped short" is a fill not done in 60 s, not a halt. The page closes 
 | visit | received | sessions | what the relay saw |
 | --- | --- | --- | --- |
 | 52171714477 round 2, check-scheme | 28 of 56 | 6 | s15 fill: 16 frames in 11 s, then silent 3.5 s, closed. **s16: the page's four asks reached the relay 12.86 s after the session opened, in the same millisecond as its close**; s17 opened at 26.6 s while s16 was still open, its asks came 3.0 s late and the server sent nothing in 9.1 s; s18 one frame each 1.5 to 2.5 s; s19's asks 5.2 s late |
-| 52184825008 round 1, check-scheme | 22 of 56 | 9 | the fill sent frame 0 and then nothing for 3.2 s; every later session got its asks within 0.5 s, and the server's longest silence in each was 2.6 to 6.0 s; six of the nine closed on it |
+| 52184825008 round 1, check-scheme | 22 of 56 | 9 | the fill sent frame 0 and then nothing for 3.2 s; every later session got its asks within 0.5 s, and the server's longest silence in each was 2.6 to 6.0 s; eight of the nine closed on it (the ninth was open at the 60 s) |
 | 52178820880, check-buffer-slow (one buffer) | 18 of 56 | 7 | the server's silences 3.4 to 11.5 s, asks within 2.2 s |
 
 The relay forwarded what it got at once: frame from the server to "to the page" took a median 6 to 8 ms in all three runs;
