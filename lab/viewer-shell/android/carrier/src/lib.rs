@@ -127,7 +127,7 @@ pub struct Journal {
 }
 
 // SAFETY: every word is reached through an `AtomicU32`, records are written under `writing`, and the Java side holds
-// the mapping for the process's life (MainActivity.mappings).
+// the mapping for the process's life (MainActivity.Link).
 unsafe impl Send for Journal {}
 unsafe impl Sync for Journal {}
 
@@ -163,6 +163,12 @@ impl Journal {
         Some(self.word(ASLEEP).swap(0, SeqCst) == 1)
     }
 
+    fn reset(&self) {
+        for i in [WRITTEN, READ, ASLEEP] {
+            self.word(i).store(0, SeqCst);
+        }
+    }
+
     async fn tell(&self, dial: u32, at: u32, n: u32) -> bool {
         loop {
             if let Some(wake) = self.try_tell(dial, at, n) {
@@ -173,7 +179,7 @@ impl Journal {
     }
 }
 
-/// The page's shared memory, for the page's life: its sessions come and go, the places it holds stay.
+/// The shared memory, for the process's life: each page life's sessions come and go, and its places stay until `reset`.
 pub struct Ring {
     base: *mut u8,
     size: usize,
@@ -186,7 +192,7 @@ pub struct Ring {
 }
 
 // SAFETY: `base` is written only inside places `Places` hands out, each to one envelope's reader at a time; a Ring is
-// never freed, and the Java side holds its mapping for the process's life (MainActivity.mappings).
+// never freed, and the Java side holds its mapping for the process's life (MainActivity.Link).
 unsafe impl Send for Ring {}
 unsafe impl Sync for Ring {}
 
@@ -248,6 +254,21 @@ impl Ring {
             }
             freed.await;
         }
+    }
+
+    /// For a new page life: every place dropped and the journal emptied, the bytes dropped returned; `None` while a
+    /// session still holds the ring, for its readers may still write. Called where no dial can clone it meanwhile.
+    pub fn reset(self: &Arc<Self>) -> Option<usize> {
+        if Arc::strong_count(self) > 1 {
+            return None;
+        }
+        let dropped =
+            std::mem::replace(&mut *self.places.lock().unwrap(), Places::new(self.size)).used;
+        if let Some(journal) = &self.journal {
+            journal.reset();
+        }
+        self.freed.notify_waiters();
+        Some(dropped)
     }
 
     pub fn give_back(&self, at: usize) -> bool {
@@ -775,6 +796,55 @@ mod tests {
         );
         assert!(ring.give_back(0));
         late.await.unwrap().unwrap();
+    }
+
+    /// A reset ring takes its whole size again: the places a dead page held unread are not held for the next life.
+    #[tokio::test]
+    async fn a_reset_ring_takes_its_whole_size_again() {
+        let (memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        let (tx, mut rx) = mpsc::channel(64);
+        read_envelope(&mut &envelope(1, &[1u8; 52])[..], Some(&ring), 0, &tx)
+            .await
+            .unwrap();
+        told(&mut rx);
+        assert_eq!(ring.reset(), Some(60));
+        let whole = envelope(2, &[2u8; 92]);
+        let wait = std::time::Duration::from_secs(1);
+        tokio::time::timeout(wait, read_envelope(&mut &whole[..], Some(&ring), 0, &tx))
+            .await
+            .expect("the dead life's place was still held")
+            .unwrap();
+        assert_eq!(&memory[..], &whole[..]);
+    }
+
+    /// A ring a session still holds is not reset: its readers may still write the places it would hand out.
+    #[test]
+    fn a_ring_a_session_holds_is_not_reset() {
+        let (_memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        assert_eq!(ring.places.lock().unwrap().take(10), Some(0));
+        let session = ring.clone();
+        assert_eq!(ring.reset(), None);
+        drop(session);
+        assert_eq!(ring.reset(), Some(10));
+    }
+
+    /// A reset empties the journal's header, so the next page, which starts reading at 0, reads from its first record.
+    #[tokio::test]
+    async fn a_reset_empties_the_journal() {
+        let (_memory, ring) = ring(100);
+        let (_words, j) = journal(8);
+        let ring = Arc::new(ring.with_journal(j));
+        let journal = ring.journal.as_ref().unwrap();
+        journal.word(ASLEEP).store(1, SeqCst);
+        assert!(journal.tell(1, 0, 8).await);
+        journal.word(READ).store(1, SeqCst);
+        journal.word(ASLEEP).store(1, SeqCst);
+        ring.reset().unwrap();
+        for i in [WRITTEN, READ, ASLEEP] {
+            assert_eq!(journal.word(i).load(SeqCst), 0, "word {i}");
+        }
     }
 
     /// A reader stopped inside an envelope, as a session's close stops it, gives its place back.

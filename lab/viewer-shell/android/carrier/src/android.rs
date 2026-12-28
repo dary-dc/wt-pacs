@@ -57,8 +57,8 @@ fn mapped(env: &Env, memory: &JByteBuffer) -> Result<(*mut u8, usize), Failed> {
     Ok((base, size))
 }
 
-/// The page's shared memory, `memory` the direct buffer androidx.webkit maps it to, and `journal` the second one or
-/// null; the Java side keeps both referenced for as long as the ring is used.
+/// The process's shared memory, `memory` the direct buffer androidx.webkit maps it to, and `journal` the second one or
+/// null; the Java side keeps both referenced for the process's life.
 #[no_mangle]
 pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringOpen<'a>(
     env: EnvUnowned<'a>,
@@ -68,7 +68,7 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringOpen<'a>(
 ) -> jlong {
     call(env, |env| {
         let (base, size) = mapped(env, &memory)?;
-        // SAFETY: the mapping is held for the process (MainActivity.mappings), the ring never freed, and only its places written.
+        // SAFETY: the mapping is held for the process (MainActivity.Link), the ring never freed, and only its places written.
         let mut ring = unsafe { Ring::new(base, size) };
         if !journal.is_null() {
             let (base, size) = mapped(env, &journal)?;
@@ -76,6 +76,21 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringOpen<'a>(
             ring = ring.with_journal(unsafe { Journal::new(base, size) });
         }
         Ok(Arc::into_raw(Arc::new(ring)) as jlong)
+    })
+}
+
+/// The bytes a new page life's reset dropped, or -1 while a session still holds the ring.
+#[no_mangle]
+pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringReset<'a>(
+    env: EnvUnowned<'a>,
+    _: JClass<'a>,
+    ring: jlong,
+) -> jint {
+    // SAFETY: `ring` is ringOpen's, never freed.
+    call(env, |_| {
+        Ok(unsafe { borrowed::<Ring>(ring) }
+            .reset()
+            .map_or(-1, |n| n as jint))
     })
 }
 

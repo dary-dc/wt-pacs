@@ -71,7 +71,8 @@ shared memory (`LINK=shared`), whose session is the app's Rust. iOS: `LINK=ws`, 
 * memory: no death on either (the emulator's and the Mac's memory are large); the page answering after.
 * app: back on both, from the stored slice; the relay's old session ended by the process's end.
 * shared memory: the ring is never freed (`Native.kt` `ringOpen`, "the ring is never freed", *read*), so each death
-  holds one more 16 MiB ring for the process's life.
+  holds one more 16 MiB ring for the process's life (so at this build; one ring per process since:
+  [ring-per-process.md](ring-per-process.md)).
 
 ## 6. Fixtures and limits
 
@@ -115,7 +116,7 @@ low-memory killer is not driven either: its kill is forced with `kill -9`.
 | app: back | 3 of 3, slice 18 from the stored file | 3 of 3, slice 18 | 3 of 3, slice 18 |
 | frames sent again, a round (relay) | 31, 33, 18 of 56: every frame the dead page had taken, all after the fill's death; 0 after rest and app | 8, 4, 26 of 56, all after the fill's death; 0 after rest and app | not read (no relay on this link) |
 | the app's session for the dead page | — (the page's own socket; the relay saw it reset) | — (the same) | closed at each death: `carrier {"link":"close","code":1000,"reason":"closed"}`, then freed |
-| shared rings opened (held: *read*) | — | — | one more each page life: `ringsNeverFreed` 2 after the first death, 3 after the second, 1 in a new process |
+| shared rings opened (held: *read*) | — | — | one more each page life: `ringsNeverFreed` 2 after the first death, 3 after the second, 1 in a new process; one per process since, its mappings measured: [ring-per-process.md](ring-per-process.md) |
 | **mutant**, the handler removed | blank, killed at 20 of 56 sent: the screenshot black, `shown` null 15 s on (one round) | the app ended: "Render process (7495)'s crash wasn't handled by all associated  webviews, triggering application crash." (crash log), the home screen shown (one round) | not run |
 
 * **In a fill.** Corrected 2026-12-27 from run 52161237666's words, "On iOS round 1 the relay had sent 1 frame when the
@@ -144,14 +145,12 @@ On iOS every frame a page dead in its fill had taken was sent again. A low-memor
 page and the iOS view stayed blank. Two costs remain in what was built: frames the dead page held but had not yet
 written are asked again, and on the shared-memory link each page life leaves one 16 MiB ring the process never frees
 (*read* in `Native.kt` and the shell's `mappings`; the count measured is of rings opened, and the process's mappings
-were not measured). **Not shown:** a real phone's memory limits (no jetsam limit and no
+were not measured; one per process since, its mappings measured: [ring-per-process.md](ring-per-process.md)). **Not shown:** a real phone's memory limits (no jetsam limit and no
 low-memory killer drove a death here; both were forced), how often any of this happens, the iOS scheme link's sessions
 (this run's iOS page used the loopback socket), and the slice kept by the page itself (the shell kept it).
 
 ## Open
 
-* The ring freed with its session, or one ring reused across page lives: either is a change to `lab/viewer-shell/android/carrier/src/android.rs`
-  and `Native.kt`; theory predicts no leak, a run decides it.
 * Where the slice lives: the shell's poll (built here, up to a second stale) or the page's own address
   (`history.replaceState`, a product change); theory: the page's is exact and needs no poll.
 * A real iPhone's limit for its web content process (*RAD* §1), on a device.
