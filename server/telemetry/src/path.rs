@@ -1,10 +1,11 @@
 //! Path sampling: congestive or exogenous loss? Counters only — see docs/transport/transport-conclusions.md §1.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+use std::fs::File;
 use std::io::Write;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{mpsc, Arc, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
@@ -150,14 +151,14 @@ pub async fn sample_until_closed(
     interval: Duration,
     path: &str,
 ) {
-    let mut log = open_log(path);
+    let path: Arc<str> = path.into();
     loop {
         // A periodic row after close would report a frozen path as a quiet one, biasing toward exogenous.
         let closed = tokio::select! {
             _ = tokio::time::sleep(interval) => connection.close_reason().is_some(),
             _ = connection.closed() => true,
         };
-        append_row(log.as_mut(), &sampler.sample(&connection.stats(), connection.remote_address(), closed));
+        append_row(&path, &sampler.sample(&connection.stats(), connection.remote_address(), closed));
         if closed {
             return;
         }
@@ -168,27 +169,51 @@ pub async fn sample_until_closed(
 /// Drained into the next row's `dropped_since_last`.
 static DROPPED: AtomicU64 = AtomicU64::new(0);
 
-/// Opened once per session, in append mode: every session's rows land at the file's end whatever their handle.
-fn open_log(path: &str) -> Option<std::fs::File> {
+/// Opened once per path, in append mode: rows land at the file's end whatever else appends to it.
+fn open_log(path: &str) -> Option<File> {
     std::fs::OpenOptions::new().create(true).append(true).open(path).ok()
 }
 
-/// Append one JSON line in ONE `write`: the newline must ride in the same buffer, because
-/// `writeln!` issues two writes and concurrent appenders interleave between them.
-fn append_row(log: Option<&mut std::fs::File>, row: &PathSample) {
-    let written = match (log, serde_json::to_string(row)) {
-        (Some(log), Ok(mut line)) => {
-            line.push('\n');
-            let start = Instant::now();
-            let n = log.write(line.as_bytes());
-            super::ticks::note("append_row", start.elapsed());
-            matches!(n, Ok(n) if n == line.len())
-        }
-        _ => false,
-    };
-    if !written {
+static WRITER: OnceLock<mpsc::Sender<(Arc<str>, String)>> = OnceLock::new();
+
+/// Hands the row to the one writer thread, so no runtime worker blocks on the file.
+fn append_row(path: &Arc<str>, row: &PathSample) {
+    let start = Instant::now();
+    let handed = serde_json::to_string(row).is_ok_and(|line| writer().send((path.clone(), line)).is_ok());
+    super::ticks::note("append_row", start.elapsed());
+    if !handed {
         DROPPED.fetch_add(1, Ordering::Relaxed);
     }
+}
+
+fn writer() -> &'static mpsc::Sender<(Arc<str>, String)> {
+    WRITER.get_or_init(|| {
+        let (rows, received) = mpsc::channel::<(Arc<str>, String)>();
+        std::thread::spawn(move || {
+            let mut logs: HashMap<Arc<str>, File> = HashMap::new();
+            for (path, line) in received {
+                if !logs.contains_key(&path) {
+                    if let Some(log) = open_log(&path) {
+                        logs.insert(path.clone(), log);
+                    }
+                }
+                let start = Instant::now();
+                let written = logs.get_mut(&path).is_some_and(|log| write_line(log, line));
+                super::ticks::note("row_write", start.elapsed());
+                if !written {
+                    DROPPED.fetch_add(1, Ordering::Relaxed);
+                }
+            }
+        });
+        rows
+    })
+}
+
+/// One JSON line in ONE `write`: the newline must ride in the same buffer, because
+/// `writeln!` issues two writes and concurrent appenders interleave between them.
+fn write_line(log: &mut File, mut line: String) -> bool {
+    line.push('\n');
+    matches!(log.write(line.as_bytes()), Ok(n) if n == line.len())
 }
 
 #[cfg(test)]
@@ -249,27 +274,27 @@ mod append_row_tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Each session appends through the handle it opened once: every session's rows land whole and in its order.
+    /// Sessions hand their rows to the one writer: every session's rows land whole and in its order.
     #[test]
-    fn sessions_rows_through_one_handle_each_land_whole_and_in_order() {
+    fn sessions_rows_land_whole_and_in_order() {
         let dir = std::env::temp_dir().join(format!("wtpacs-path-sessions-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("tmpdir");
         let path = dir.join("rows.jsonl");
         let _ = std::fs::remove_file(&path);
+        let shared: std::sync::Arc<str> = path.to_string_lossy().into();
 
         let sessions = 8u64;
         let rows = 200u64;
         let stats = wtransport::quinn::ConnectionStats::default();
         let handles: Vec<_> = (0..sessions)
             .map(|session| {
-                let path = path.to_string_lossy().to_string();
+                let path = shared.clone();
                 std::thread::spawn(move || {
-                    let mut log = super::open_log(&path);
                     let mut sampler = super::PathSampler::new(session);
                     for seq in 0..rows {
                         let mut row = sampler.sample(&stats, "192.0.2.1:5000".parse().unwrap(), false);
                         row.sent_packets = seq;
-                        super::append_row(log.as_mut(), &row);
+                        super::append_row(&path, &row);
                     }
                 })
             })
@@ -278,7 +303,16 @@ mod append_row_tests {
             h.join().expect("thread");
         }
 
-        let data = std::fs::read_to_string(&path).expect("read");
+        let expected = (sessions * rows) as usize;
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let mut data = String::new();
+        while std::time::Instant::now() < deadline {
+            data = std::fs::read_to_string(&path).unwrap_or_default();
+            if data.lines().count() >= expected {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
         let mut next = vec![0u64; sessions as usize];
         for line in data.lines() {
             let row: serde_json::Value = serde_json::from_str(line).expect("a whole row per line");
