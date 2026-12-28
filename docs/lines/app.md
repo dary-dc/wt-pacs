@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (the routes' pages joined on `claude/app-routes-joined`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-28 (`claude/app-routes-joined-2`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -14,15 +14,14 @@ iPhone can show named so, tried once a direction is chosen.
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
 `claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.
-**2026-12-26, `claude/app-studies-gather`** (draft PR 990 into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
-971, 944 and 982 merged at their reviewed commits, their reviews' minors closed or answered (the PR's body); PRs 966 and
-974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
-their minors. Its review's fixes landed 12-26.
-**2026-12-27, `claude/app-routes-joined`** (draft PR 1064 into `claude/app-docs-gather`): PRs 1007, 1005, 1024, 1008, 1006,
-1022, 1016, 1010 and 1011 merged as reviewed; [`../app/README.md`](../app/README.md) joined (the shells of A,
-D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `engine-without-web-view.md` and
-`rewrite-with-chosen-quic.md` corrected in place. Left out, named: PRs 1015 and 1023 (the client's Safari pages, on
-`claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`). Then PRs 1014, 1018 and 1013 merged.
+**12-26, `claude/app-studies-gather`** (PR 990): PRs 940, 954, 926, 933, 970, 967, 971, 944, 982 merged as reviewed; 966 and 974 left out then.
+**12-27, `claude/app-routes-joined`** (PR 1064): PRs 1007, 1005, 1024, 1008, 1006, 1022, 1016, 1010, 1011, then 1014, 1018, 1013; left out: 1015, 1023, 1059.
+**12-28, `claude/app-routes-joined-2`** (draft PR into `claude/app-docs-gather`): PRs 1067, 1068, 1070 (holds 1069), 1072, 1073, 1074,
+1076 (holds 966) with 1082 and 1079, 1077 with 1078, 1080 with 1084, 1085, 1092 and 1093, 1083 with 1086, merged `--no-ff` at their
+reviewed tips; left out: 1090 (a server fix, for the release), 1071 (not for merging). The relay's 1084 and 1085 carried into its library;
+a carrier test of a reset ring's `full`; the README, `page-kept-whole.md` §1 and four pages corrected in place (the named
+buffer's six rounds, the S23 cost's debug build). Kit `route-a-phone-kit-2` at this branch: run 52317762382 at `6406546b0`, 12 of 12 and 4 of 4 exact.
+Owed: the iOS lab shell's relay key (queued); the kit's sitting on the S23.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
   React Native around our page and with no web view, Capacitor, how an app is stacked, which toolkits run the page. Owed

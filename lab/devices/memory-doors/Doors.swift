@@ -32,6 +32,8 @@ func pattern(_ count: Int, k: Int) -> Data {
   return data
 }
 
+let frame = pattern(MIB, k: 0)
+
 func writeRow(_ row: [String: Any]) {
   var all = row
   all["runtime"] = runtime
@@ -39,11 +41,10 @@ func writeRow(_ row: [String: Any]) {
   writeLine(String(data: try! JSONSerialization.data(withJSONObject: all, options: [.sortedKeys]), encoding: .utf8)!)
 }
 
-/// Where the app's start got to, before any web view: a row, and a line on the launch's stdout.
+/// Where the app's start got to, before any web view: a row, and a line in the simulator's log.
 func reached(_ stage: String) {
+  NSLog("doors: %@", stage)
   writeRow(["door": "launch", "stage": stage])
-  print("doors: \(stage)")
-  fflush(stdout)
 }
 
 func writeLine(_ line: String) {
@@ -129,7 +130,7 @@ final class Doors: NSObject, WKScriptMessageHandler, WKScriptMessageHandlerWithR
   var live: LiveMapping?
 
   func start(in window: UIWindow) {
-    try! pattern(MIB, k: 0).write(to: frameFile)
+    try! frame.write(to: frameFile)
     javaScriptCoreDoor()
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(self, forURLScheme: "doors")
@@ -166,7 +167,7 @@ final class Doors: NSObject, WKScriptMessageHandler, WKScriptMessageHandlerWithR
     replyHandler: @escaping (Any?, String?) -> Void
   ) {
     switch message.body as! String {
-    case "write-live": live?.writeB()
+    case "write-live": if mutant != "stale" { live?.writeB() }
     case "open-panel":
       return webView.evaluateJavaScript("document.getElementById('pick').click()") { _, error in
         writeRow(["door": "file", "step": "click", "error": error.map { String(describing: $0) } ?? "none"])
@@ -198,7 +199,7 @@ final class Doors: NSObject, WKScriptMessageHandler, WKScriptMessageHandlerWithR
   func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
     let url = task.request.url!
     let body = url.lastPathComponent == "frame.bin"
-      ? pattern(MIB, k: 0) : try? Data(contentsOf: pageDir.appendingPathComponent(url.path))
+      ? frame : try? Data(contentsOf: pageDir.appendingPathComponent(url.path))
     guard let body else {
       task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: [:])!)
       return task.didFinish()

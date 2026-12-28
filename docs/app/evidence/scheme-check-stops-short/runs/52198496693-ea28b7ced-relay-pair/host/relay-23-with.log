@@ -1,0 +1,182 @@
+1798421007.586 session 1 opened, opening ask {"op":"stream_frames","from":0,"to":55}
+1798421007.704 session 1 from the server: frame 0
+1798421007.911 session 1 from the server: frame 1
+1798421007.911 session 1 to the page: frame 0
+1798421008.289 session 1 to the page: frame 1
+1798421008.289 session 1 from the server: frame 2
+1798421008.313 session 1 to the page: frame 2
+1798421008.313 session 1 from the server: frame 3
+1798421008.332 session 1 to the page: frame 3
+1798421008.332 session 1 from the server: frame 4
+1798421008.665 session 1 from the page: {"op":"request_frame","frame":4}
+1798421008.668 session 1 from the page: {"op":"request_frame","frame":5}
+1798421008.728 session 1 from the page: {"op":"request_frame","frame":6}
+1798421008.729 session 1 from the page: {"op":"request_frame","frame":7}
+1798421008.742 session 1 to the page: frame 4
+1798421008.743 session 1 from the server: frame 5
+1798421008.800 session 1 from the page: {"op":"request_frame","frame":15}
+1798421008.887 session 1 from the server: frame 4
+1798421009.058 session 1 from the server: frame 5
+1798421009.179 session 1 from the server: frame 6
+1798421009.367 session 1 from the server: frame 7
+1798421009.906 session 1 from the server: frame 15
+1798421009.948 session 1 from the server: frame 6
+1798421010.033 session 1 to the page: frame 5
+1798421010.049 session 1 to the page: frame 4
+1798421010.074 session 1 to the page: frame 5
+1798421010.091 session 1 to the page: frame 6
+1798421010.125 session 1 from the page: {"op":"request_frame","frame":9}
+1798421010.139 session 1 to the page: frame 7
+1798421010.143 session 1 from the page: {"op":"request_frame","frame":12}
+1798421010.165 session 1 from the page: {"op":"request_frame","frame":13}
+1798421010.241 session 1 to the page: frame 15
+1798421010.266 session 1 from the server: frame 9
+1798421010.266 session 1 from the page: {"op":"request_frame","frame":16}
+1798421010.349 session 1 from the server: frame 12
+1798421010.478 session 1 from the server: frame 13
+1798421010.613 session 1 from the server: frame 16
+1798421011.147 session 1 from the server: frame 7
+1798421011.391 session 1 to the page: frame 6
+1798421011.410 session 1 to the page: frame 9
+1798421011.587 session 1 to the page: frame 12
+1798421012.309 session 1 to the page: frame 13
+1798421013.112 session 1 to the page: frame 16
+1798421013.314 session 1 from the page: {"op":"request_frame","frame":10}
+1798421013.425 session 1 from the page: {"op":"request_frame","frame":14}
+1798421013.425 session 1 from the page: {"op":"request_frame","frame":8}
+1798421013.425 session 1 from the page: {"op":"request_frame","frame":11}
+1798421013.617 session 1 from the server: frame 8
+1798421013.624 session 1 to the page: frame 7
+1798421013.694 session 1 from the server: frame 10
+1798421013.783 session 1 from the server: frame 14
+1798421013.892 session 1 from the server: frame 8
+1798421014.051 session 1 from the server: frame 11
+1798421014.212 session 1 from the server: frame 9
+1798421014.213 session 1 to the page: frame 8
+1798421014.289 session 1 to the page: frame 10
+1798421014.378 session 1 to the page: frame 14
+1798421014.446 session 1 to the page: frame 8
+1798421014.451 session 1 to the page: frame 11
+1798421014.455 session 1 from the page: {"op":"request_frame","frame":17}
+1798421014.478 session 1 from the page: {"op":"request_frame","frame":18}
+1798421014.478 session 1 from the page: {"op":"request_frame","frame":19}
+1798421014.478 session 1 from the page: {"op":"request_frame","frame":20}
+1798421014.556 session 1 from the server: frame 17
+1798421014.710 session 1 from the server: frame 18
+1798421014.818 session 1 from the server: frame 19
+1798421014.921 session 1 from the server: frame 20
+1798421015.156 session 1 from the server: frame 10
+1798421015.157 session 1 to the page: frame 9
+1798421015.172 session 1 to the page: frame 17
+1798421015.249 session 1 to the page: frame 18
+1798421015.306 session 1 to the page: frame 19
+1798421015.349 session 1 to the page: frame 20
+1798421015.381 session 1 from the page: {"op":"request_frame","frame":21}
+1798421015.385 session 1 from the page: {"op":"request_frame","frame":22}
+1798421015.385 session 1 from the page: {"op":"request_frame","frame":23}
+1798421015.385 session 1 from the page: {"op":"request_frame","frame":24}
+1798421015.635 session 1 from the server: frame 21
+1798421015.735 session 1 from the server: frame 22
+1798421015.862 session 1 from the server: frame 23
+1798421016.016 session 1 from the server: frame 24
+1798421016.107 session 1 from the server: frame 11
+1798421016.107 session 1 to the page: frame 10
+1798421016.146 session 1 to the page: frame 21
+1798421016.172 session 1 to the page: frame 22
+1798421016.228 session 1 to the page: frame 23
+1798421016.371 session 1 to the page: frame 24
+1798421016.372 session 1 from the page: {"op":"request_frame","frame":25}
+1798421016.372 session 1 from the page: {"op":"request_frame","frame":26}
+1798421016.372 session 1 from the page: {"op":"request_frame","frame":27}
+1798421016.372 session 1 from the page: {"op":"request_frame","frame":28}
+1798421016.453 session 1 from the server: frame 25
+1798421016.556 session 1 from the server: frame 26
+1798421016.637 session 1 from the server: frame 27
+1798421016.763 session 1 from the server: frame 28
+1798421016.826 session 1 to the page: frame 11
+1798421016.864 session 1 to the page: frame 25
+1798421016.927 session 1 to the page: frame 26
+1798421016.947 session 1 to the page: frame 27
+1798421017.005 session 1 to the page: frame 28
+1798421017.092 session 1 from the page: {"op":"request_frame","frame":29}
+1798421017.092 session 1 from the page: {"op":"request_frame","frame":30}
+1798421017.092 session 1 from the page: {"op":"request_frame","frame":31}
+1798421017.092 session 1 from the page: {"op":"request_frame","frame":32}
+1798421017.179 session 1 from the server: frame 29
+1798421017.290 session 1 to the page: frame 29
+1798421017.345 session 1 from the server: frame 30
+1798421017.344 session 1 from the page: {"op":"request_frame","frame":33}
+1798421017.435 session 1 from the server: frame 31
+1798421017.435 session 1 to the page: frame 30
+1798421017.486 session 1 from the page: {"op":"request_frame","frame":34}
+1798421017.564 session 1 to the page: frame 31
+1798421017.645 session 1 from the page: {"op":"request_frame","frame":35}
+1798421017.645 session 1 from the server: frame 32
+1798421017.793 session 1 to the page: frame 32
+1798421017.794 session 1 from the server: frame 33
+1798421017.853 session 1 from the page: {"op":"request_frame","frame":36}
+1798421017.938 session 1 to the page: frame 33
+1798421017.943 session 1 from the server: frame 34
+1798421018.010 session 1 from the page: {"op":"request_frame","frame":37}
+1798421018.143 session 1 to the page: frame 34
+1798421018.149 session 1 from the server: frame 35
+1798421018.167 session 1 from the page: {"op":"request_frame","frame":38}
+1798421018.357 session 1 to the page: frame 35
+1798421018.359 session 1 from the server: frame 36
+1798421018.376 session 1 from the page: {"op":"request_frame","frame":39}
+1798421018.615 session 1 to the page: frame 36
+1798421018.638 session 1 from the server: frame 37
+1798421018.639 session 1 from the page: {"op":"request_frame","frame":40}
+1798421018.788 session 1 to the page: frame 37
+1798421018.788 session 1 from the server: frame 38
+1798421018.804 session 1 from the page: {"op":"request_frame","frame":41}
+1798421018.930 session 1 to the page: frame 38
+1798421018.936 session 1 from the server: frame 39
+1798421018.953 session 1 from the page: {"op":"request_frame","frame":42}
+1798421019.075 session 1 to the page: frame 39
+1798421019.105 session 1 from the page: {"op":"request_frame","frame":43}
+1798421019.108 session 1 from the server: frame 40
+1798421019.255 session 1 to the page: frame 40
+1798421019.308 session 1 from the page: {"op":"request_frame","frame":44}
+1798421019.308 session 1 from the server: frame 41
+1798421019.402 session 1 to the page: frame 41
+1798421019.405 session 1 from the page: {"op":"request_frame","frame":45}
+1798421019.492 session 1 from the server: frame 42
+1798421019.617 session 1 from the server: frame 43
+1798421019.619 session 1 to the page: frame 42
+1798421019.627 session 1 from the page: {"op":"request_frame","frame":46}
+1798421019.980 session 1 from the server: frame 44
+1798421020.042 session 1 to the page: frame 43
+1798421020.173 session 1 from the page: {"op":"request_frame","frame":47}
+1798421020.400 session 1 to the page: frame 44
+1798421020.406 session 1 from the server: frame 45
+1798421020.433 session 1 from the page: {"op":"request_frame","frame":48}
+1798421020.672 session 1 to the page: frame 45
+1798421020.672 session 1 from the server: frame 46
+1798421020.707 session 1 from the page: {"op":"request_frame","frame":49}
+1798421020.930 session 1 to the page: frame 46
+1798421020.957 session 1 from the server: frame 47
+1798421020.958 session 1 from the page: {"op":"request_frame","frame":50}
+1798421021.160 session 1 to the page: frame 47
+1798421021.182 session 1 from the page: {"op":"request_frame","frame":51}
+1798421021.183 session 1 from the server: frame 48
+1798421021.248 session 1 to the page: frame 48
+1798421021.248 session 1 from the server: frame 49
+1798421021.270 session 1 from the page: {"op":"request_frame","frame":52}
+1798421021.391 session 1 to the page: frame 49
+1798421021.391 session 1 from the server: frame 50
+1798421021.488 session 1 from the page: {"op":"request_frame","frame":53}
+1798421021.692 session 1 to the page: frame 50
+1798421021.695 session 1 from the server: frame 51
+1798421021.696 session 1 from the page: {"op":"request_frame","frame":54}
+1798421021.908 session 1 to the page: frame 51
+1798421021.974 session 1 from the server: frame 52
+1798421021.977 session 1 from the page: {"op":"request_frame","frame":55}
+1798421022.158 session 1 to the page: frame 52
+1798421022.158 session 1 from the server: frame 53
+1798421022.315 session 1 from the server: frame 54
+1798421022.316 session 1 to the page: frame 53
+1798421022.539 session 1 to the page: frame 54
+1798421022.557 session 1 from the server: frame 55
+1798421022.702 session 1 to the page: frame 55
+1798421034.828 session 1 ended: the page closed

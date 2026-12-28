@@ -9,7 +9,7 @@ use anyhow::{bail, Context, Result};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
 use native_client::transport::{cert_hash, Windows, ALPN};
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicU32, Ordering::SeqCst};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::SeqCst};
 use std::sync::{Arc, Mutex, OnceLock};
 use tokio::sync::{mpsc, Notify};
 use tokio::task::JoinSet;
@@ -25,9 +25,17 @@ const TOLD_EVERY: usize = 64 * 1024;
 #[derive(Debug)]
 pub struct Places {
     size: usize,
-    held: VecDeque<(usize, usize, bool)>,
+    held: VecDeque<Place>,
     used: usize,
     next: usize,
+}
+
+#[derive(Debug)]
+struct Place {
+    at: usize,
+    n: usize,
+    whole: bool,
+    back: bool,
 }
 
 impl Places {
@@ -54,19 +62,45 @@ impl Places {
             return None;
         }
         let at = if skip > 0 { 0 } else { self.next };
-        self.held.push_back((at, skip + n, false));
+        self.held.push_back(Place {
+            at,
+            n: skip + n,
+            whole: false,
+            back: false,
+        });
         self.used += skip + n;
         self.next = (at + n) % self.size;
         Some(at)
     }
 
-    /// False for a place not held: given back twice, or never taken.
+    /// The page's: false for a place not held, given back twice, never taken, or not yet told whole, which the
+    /// app may still be writing (the page's word is untrusted input).
     pub fn give_back(&mut self, at: usize) -> bool {
-        let Some(place) = self.held.iter_mut().find(|(a, _, back)| *a == at && !back) else {
+        self.free(at, |p| p.whole)
+    }
+
+    /// The app's, for an envelope it cut before telling it whole.
+    pub fn take_back(&mut self, at: usize) -> bool {
+        self.free(at, |_| true)
+    }
+
+    pub fn told_whole(&mut self, at: usize) {
+        if let Some(p) = self.held.iter_mut().find(|p| p.at == at && !p.back) {
+            p.whole = true;
+        }
+    }
+
+    /// Space comes back oldest first, so a writer short of it waits on the page only while the page holds the oldest.
+    pub fn waits_on_page(&self) -> bool {
+        self.held.front().is_some_and(|p| p.whole)
+    }
+
+    fn free(&mut self, at: usize, may: impl Fn(&Place) -> bool) -> bool {
+        let Some(place) = self.held.iter_mut().find(|p| p.at == at && !p.back && may(p)) else {
             return false;
         };
-        place.2 = true;
-        while let Some(&(_, n, true)) = self.held.front() {
+        place.back = true;
+        while let Some(&Place { n, back: true, .. }) = self.held.front() {
             self.used -= n;
             self.held.pop_front();
         }
@@ -81,6 +115,8 @@ const READ: usize = 1;
 const ASLEEP: usize = 2;
 const RECORDS: usize = 4;
 const WAKE: &str = r#"{"link":"wake"}"#;
+/// Told each time a writer finds the page holding the place it waits for: the page's silence, not the link's.
+const FULL: &str = r#"{"link":"full"}"#;
 
 /// The page's second shared memory: each `at` notice a record there, and a `wake` posted only when the reader has
 /// said it sleeps.
@@ -91,7 +127,7 @@ pub struct Journal {
 }
 
 // SAFETY: every word is reached through an `AtomicU32`, records are written under `writing`, and the Java side holds
-// the mapping for the process's life (MainActivity.mappings).
+// the mapping for the process's life (MainActivity.Link).
 unsafe impl Send for Journal {}
 unsafe impl Sync for Journal {}
 
@@ -127,6 +163,12 @@ impl Journal {
         Some(self.word(ASLEEP).swap(0, SeqCst) == 1)
     }
 
+    fn reset(&self) {
+        for i in [WRITTEN, READ, ASLEEP] {
+            self.word(i).store(0, SeqCst);
+        }
+    }
+
     async fn tell(&self, dial: u32, at: u32, n: u32) -> bool {
         loop {
             if let Some(wake) = self.try_tell(dial, at, n) {
@@ -137,17 +179,20 @@ impl Journal {
     }
 }
 
-/// The page's shared memory, for the page's life: its sessions come and go, the places it holds stay.
+/// The shared memory, for the process's life: each page life's sessions come and go, and its places stay until `reset`.
 pub struct Ring {
     base: *mut u8,
     size: usize,
     places: Mutex<Places>,
     freed: Notify,
     journal: Option<Journal>,
+    /// Bytes of envelopes told whole, and takes that waited for space: the lab's proof of what carried the frames.
+    pub written: AtomicU64,
+    pub waits: AtomicU64,
 }
 
 // SAFETY: `base` is written only inside places `Places` hands out, each to one envelope's reader at a time; a Ring is
-// never freed, and the Java side holds its mapping for the process's life (MainActivity.mappings).
+// never freed, and the Java side holds its mapping for the process's life (MainActivity.Link).
 unsafe impl Send for Ring {}
 unsafe impl Sync for Ring {}
 
@@ -161,6 +206,8 @@ impl Ring {
             places: Mutex::new(Places::new(size)),
             freed: Notify::new(),
             journal: None,
+            written: AtomicU64::new(0),
+            waits: AtomicU64::new(0),
         }
     }
 
@@ -188,20 +235,58 @@ impl Ring {
         Ok(())
     }
 
-    async fn take(&self, n: usize) -> usize {
+    async fn take(&self, n: usize, to_page: &mpsc::Sender<ToPage>) -> Result<usize> {
+        let mut waited = false;
         loop {
             let freed = self.freed.notified();
-            if let Some(at) = self.places.lock().unwrap().take(n) {
-                return at;
+            let on_page = {
+                let mut places = self.places.lock().unwrap();
+                if let Some(at) = places.take(n) {
+                    return Ok(at);
+                }
+                places.waits_on_page()
+            };
+            if !std::mem::replace(&mut waited, true) {
+                self.waits.fetch_add(1, SeqCst);
+            }
+            if on_page {
+                to_page.send(ToPage::Text(FULL.into())).await?;
             }
             freed.await;
         }
+    }
+
+    /// For a new page life: every place dropped and the journal emptied, the bytes dropped returned; `None` while a
+    /// session still holds the ring, for its readers may still write. Called where no dial can clone it meanwhile.
+    pub fn reset(self: &Arc<Self>) -> Option<usize> {
+        if Arc::strong_count(self) > 1 {
+            return None;
+        }
+        let dropped =
+            std::mem::replace(&mut *self.places.lock().unwrap(), Places::new(self.size)).used;
+        if let Some(journal) = &self.journal {
+            journal.reset();
+        }
+        self.freed.notify_waiters();
+        Some(dropped)
     }
 
     pub fn give_back(&self, at: usize) -> bool {
         let back = self.places.lock().unwrap().give_back(at);
         self.freed.notify_waiters();
         back
+    }
+
+    fn take_back(&self, at: usize) {
+        self.places.lock().unwrap().take_back(at);
+        self.freed.notify_waiters();
+    }
+
+    /// Wakes the waiters too: the place they wait for may now be the page's.
+    fn told_whole(&self, at: usize, n: usize) {
+        self.places.lock().unwrap().told_whole(at);
+        self.written.fetch_add(n as u64, SeqCst);
+        self.freed.notify_waiters();
     }
 
     fn start_of(&self, at: usize) -> *mut u8 {
@@ -212,7 +297,7 @@ impl Ring {
 /// What the shell posts to the page's port, in order.
 #[derive(Debug, PartialEq)]
 pub enum ToPage {
-    /// A FoD message from the server, or the link's own (`open`, `at`, `close`).
+    /// A FoD message from the server, or the link's own (`open`, `at`, `full`, `close`).
     Text(String),
     /// Media stream bytes: every envelope on the messages link, one too large for the shared memory on the other.
     Bytes(Vec<u8>),
@@ -400,7 +485,7 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
     };
     let mut held = Held {
         ring,
-        at: ring.take(whole).await,
+        at: ring.take(whole, to_page).await?,
         told_whole: false,
     };
     let at = held.at;
@@ -421,6 +506,7 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
         }
     }
     stamps::put(stamps::WHOLE);
+    ring.told_whole(at, whole);
     ring.tell(dial, at, whole, to_page).await?;
     held.told_whole = true;
     Ok(())
@@ -436,7 +522,7 @@ struct Held<'r> {
 impl Drop for Held<'_> {
     fn drop(&mut self) {
         if !self.told_whole {
-            self.ring.give_back(self.at);
+            self.ring.take_back(self.at);
         }
     }
 }
@@ -493,22 +579,22 @@ mod tests {
     #[test]
     fn a_place_is_never_written_while_an_older_one_is_held() {
         let mut p = Places::new(100);
-        assert_eq!(p.take(40), Some(0));
-        assert_eq!(p.take(40), Some(40));
+        assert_eq!(took(&mut p, 40), Some(0));
+        assert_eq!(took(&mut p, 40), Some(40));
         assert_eq!(
-            p.take(30),
+            took(&mut p, 30),
             None,
             "30 more would cross the end into the place at 0"
         );
         assert!(p.give_back(40));
         assert_eq!(
-            p.take(30),
+            took(&mut p, 30),
             None,
             "the place at 0 is still held, so nothing is free past it"
         );
         assert!(p.give_back(0));
         assert_eq!(
-            p.take(30),
+            took(&mut p, 30),
             Some(0),
             "all back: the next starts at the memory's start"
         );
@@ -518,38 +604,58 @@ mod tests {
     #[test]
     fn a_place_given_back_twice_frees_nothing() {
         let mut p = Places::new(100);
-        assert_eq!(p.take(60), Some(0));
+        assert_eq!(took(&mut p, 60), Some(0));
         assert!(p.give_back(0));
         assert!(!p.give_back(0));
         assert!(!p.give_back(7));
-        assert_eq!(p.take(60), Some(0));
-        assert_eq!(p.take(50), None, "60 held: 50 more do not fit");
+        assert_eq!(took(&mut p, 60), Some(0));
+        assert_eq!(took(&mut p, 50), None, "60 held: 50 more do not fit");
     }
 
     /// A lap: a place that would cross the end starts at 0, the bytes it skipped before the end counted as held.
     #[test]
     fn a_place_that_would_cross_the_end_starts_the_next_lap() {
         let mut p = Places::new(100);
-        assert_eq!(p.take(30), Some(0));
-        assert_eq!(p.take(50), Some(30));
+        assert_eq!(took(&mut p, 30), Some(0));
+        assert_eq!(took(&mut p, 50), Some(30));
         assert!(p.give_back(0));
-        assert_eq!(p.take(30), Some(0), "20 left before the end: the next lap");
-        assert_eq!(p.take(1), None, "the skipped 20 are held with it");
+        assert_eq!(took(&mut p, 30), Some(0), "20 left before the end: the next lap");
+        assert_eq!(took(&mut p, 1), None, "the skipped 20 are held with it");
         assert!(p.give_back(30));
-        assert_eq!(p.take(50), Some(30));
-        assert_eq!(p.take(1), None);
+        assert_eq!(took(&mut p, 50), Some(30));
+        assert_eq!(took(&mut p, 1), None);
         assert!(p.give_back(0) && p.give_back(30));
-        assert_eq!(p.take(100), Some(0));
+        assert_eq!(took(&mut p, 100), Some(0));
     }
 
     /// The bytes a lap skips count against the free space: a place that fits only without them waits.
     #[test]
     fn a_lap_waits_when_the_skipped_bytes_leave_too_little() {
         let mut p = Places::new(100);
-        assert_eq!(p.take(10), Some(0));
-        assert_eq!(p.take(70), Some(10));
+        assert_eq!(took(&mut p, 10), Some(0));
+        assert_eq!(took(&mut p, 70), Some(10));
         assert!(p.give_back(0));
-        assert_eq!(p.take(25), None, "0..25 would cross the place held at 10");
+        assert_eq!(took(&mut p, 25), None, "0..25 would cross the place held at 10");
+    }
+
+    /// A place taken and told whole, so the page may give it back.
+    fn took(p: &mut Places, n: usize) -> Option<usize> {
+        let at = p.take(n)?;
+        p.told_whole(at);
+        Some(at)
+    }
+
+    /// The page's word is untrusted: a place it gives back before it is told whole, which the app may still be
+    /// writing, is refused and stays held; the app's own taking back frees it.
+    #[test]
+    fn a_place_not_yet_told_whole_is_not_the_pages_to_give_back() {
+        let mut p = Places::new(100);
+        assert_eq!(p.take(60), Some(0));
+        assert!(!p.give_back(0), "refused while the app writes it");
+        assert_eq!(p.take(60), None, "still held: nothing written over it");
+        assert!(p.take_back(0));
+        assert_eq!(took(&mut p, 60), Some(0));
+        assert!(p.give_back(0));
     }
 
     fn ring(size: usize) -> (Vec<u8>, Ring) {
@@ -618,7 +724,7 @@ mod tests {
         assert_eq!(ring.places.lock().unwrap().used, 0);
     }
 
-    /// A reader waits for space rather than write over a held place, and goes on once it is given back.
+    /// A reader waits for space rather than write over a held place, tells the page it waits, and goes on once it is given back.
     #[tokio::test]
     async fn a_reader_waits_for_a_held_place_to_come_back() {
         let (memory, ring) = ring(100);
@@ -639,6 +745,11 @@ mod tests {
             "the second envelope was written while the first was held"
         );
         assert_eq!(&memory[..60], &first[..]);
+        assert_eq!(
+            told(&mut rx),
+            [FULL],
+            "the page is told the writer waits on it"
+        );
         assert!(ring.give_back(0));
         late.await.unwrap().unwrap();
         assert_eq!(
@@ -646,6 +757,144 @@ mod tests {
             r#"{"link":"at","at":0,"n":60}"#
         );
         assert_eq!(&memory[..60], &envelope(2, &[2u8; 52])[..]);
+    }
+
+    /// A writer short of space behind the app's own unfinished envelope tells the page nothing: the page holds none
+    /// of it. Once that envelope is told whole the page holds the place, and the waiting writer says so.
+    #[tokio::test]
+    async fn a_writer_tells_full_only_when_the_page_holds_the_place_it_waits_for() {
+        let (_memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        let (tx, mut rx) = mpsc::channel(64);
+        let unfinished = envelope(1, &[1u8; 52]);
+        let (mut server, mut client) = tokio::io::duplex(1024);
+        tokio::io::AsyncWriteExt::write_all(&mut server, &unfinished[..20])
+            .await
+            .unwrap();
+        let (r, t) = (ring.clone(), tx.clone());
+        let first = tokio::spawn(async move { read_envelope(&mut client, Some(&r), 0, &t).await });
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        let second = envelope(2, &[2u8; 52]);
+        let (r, t) = (ring.clone(), tx.clone());
+        let late =
+            tokio::spawn(async move { read_envelope(&mut &second[..], Some(&r), 0, &t).await });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(
+            !told(&mut rx).contains(&FULL.to_string()),
+            "the page was told it holds a place the app is still writing"
+        );
+        tokio::io::AsyncWriteExt::write_all(&mut server, &unfinished[20..])
+            .await
+            .unwrap();
+        first.await.unwrap().unwrap();
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(!late.is_finished());
+        assert_eq!(
+            told(&mut rx),
+            [r#"{"link":"at","at":0,"n":60}"#, FULL],
+            "the page, now holding the place, is told the writer waits on it"
+        );
+        assert!(ring.give_back(0));
+        late.await.unwrap().unwrap();
+    }
+
+    /// A reset ring takes its whole size again: the places a dead page held unread are not held for the next life.
+    #[tokio::test]
+    async fn a_reset_ring_takes_its_whole_size_again() {
+        let (memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        let (tx, mut rx) = mpsc::channel(64);
+        read_envelope(&mut &envelope(1, &[1u8; 52])[..], Some(&ring), 0, &tx)
+            .await
+            .unwrap();
+        told(&mut rx);
+        assert_eq!(ring.reset(), Some(60));
+        let whole = envelope(2, &[2u8; 92]);
+        let wait = std::time::Duration::from_secs(1);
+        tokio::time::timeout(wait, read_envelope(&mut &whole[..], Some(&ring), 0, &tx))
+            .await
+            .expect("the dead life's place was still held")
+            .unwrap();
+        assert_eq!(&memory[..], &whole[..]);
+    }
+
+    /// After a page's death the writer's `full` counts only the new life's holds: a place the dead page held, dropped by
+    /// the reset, no longer makes the writer tell the next page it holds the memory full.
+    #[tokio::test]
+    async fn a_reset_ring_tells_full_only_for_the_new_lifes_places() {
+        let (_memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        let (tx, mut rx) = mpsc::channel(64);
+        read_envelope(&mut &envelope(1, &[1u8; 52])[..], Some(&ring), 0, &tx)
+            .await
+            .unwrap();
+        let (r, t) = (ring.clone(), tx.clone());
+        let behind_the_dead = tokio::spawn(async move {
+            read_envelope(&mut &envelope(2, &[2u8; 52])[..], Some(&r), 0, &t).await
+        });
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        assert_eq!(told(&mut rx).last().map(String::as_str), Some(FULL));
+        behind_the_dead.abort();
+        let _ = behind_the_dead.await;
+        assert_eq!(ring.reset(), Some(60));
+
+        let unfinished = envelope(3, &[3u8; 52]);
+        let (mut server, mut client) = tokio::io::duplex(1024);
+        tokio::io::AsyncWriteExt::write_all(&mut server, &unfinished[..20])
+            .await
+            .unwrap();
+        let (r, t) = (ring.clone(), tx.clone());
+        let first = tokio::spawn(async move { read_envelope(&mut client, Some(&r), 0, &t).await });
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        let (r, t) = (ring.clone(), tx.clone());
+        let late = tokio::spawn(async move {
+            read_envelope(&mut &envelope(4, &[4u8; 52])[..], Some(&r), 0, &t).await
+        });
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(
+            !told(&mut rx).contains(&FULL.to_string()),
+            "the new page was told it holds the dead page's place"
+        );
+        tokio::io::AsyncWriteExt::write_all(&mut server, &unfinished[20..])
+            .await
+            .unwrap();
+        first.await.unwrap().unwrap();
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(
+            told(&mut rx).contains(&FULL.to_string()),
+            "the new page, holding its own place, is told the writer waits on it"
+        );
+        assert!(ring.give_back(0));
+        late.await.unwrap().unwrap();
+    }
+
+    /// A ring a session still holds is not reset: its readers may still write the places it would hand out.
+    #[test]
+    fn a_ring_a_session_holds_is_not_reset() {
+        let (_memory, ring) = ring(100);
+        let ring = Arc::new(ring);
+        assert_eq!(ring.places.lock().unwrap().take(10), Some(0));
+        let session = ring.clone();
+        assert_eq!(ring.reset(), None);
+        drop(session);
+        assert_eq!(ring.reset(), Some(10));
+    }
+
+    /// A reset empties the journal's header, so the next page, which starts reading at 0, reads from its first record.
+    #[tokio::test]
+    async fn a_reset_empties_the_journal() {
+        let (_memory, ring) = ring(100);
+        let (_words, j) = journal(8);
+        let ring = Arc::new(ring.with_journal(j));
+        let journal = ring.journal.as_ref().unwrap();
+        journal.word(ASLEEP).store(1, SeqCst);
+        assert!(journal.tell(1, 0, 8).await);
+        journal.word(READ).store(1, SeqCst);
+        journal.word(ASLEEP).store(1, SeqCst);
+        ring.reset().unwrap();
+        for i in [WRITTEN, READ, ASLEEP] {
+            assert_eq!(journal.word(i).load(SeqCst), 0, "word {i}");
+        }
     }
 
     /// A reader stopped inside an envelope, as a session's close stops it, gives its place back.

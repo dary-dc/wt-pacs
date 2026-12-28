@@ -4,7 +4,7 @@ use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::{JByteBuffer, JClass, JObject, JString};
 use jni::sys::{jboolean, jint, jlong};
 use jni::{Env, EnvUnowned};
-use std::sync::Arc;
+use std::sync::{atomic::Ordering::SeqCst, Arc};
 use std::time::Duration;
 
 fn arg(env: &Env, s: &JString) -> String {
@@ -57,8 +57,8 @@ fn mapped(env: &Env, memory: &JByteBuffer) -> Result<(*mut u8, usize), Failed> {
     Ok((base, size))
 }
 
-/// The page's shared memory, `memory` the direct buffer androidx.webkit maps it to, and `journal` the second one or
-/// null; the Java side keeps both referenced for as long as the ring is used.
+/// The process's shared memory, `memory` the direct buffer androidx.webkit maps it to, and `journal` the second one or
+/// null; the Java side keeps both referenced for the process's life.
 #[no_mangle]
 pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringOpen<'a>(
     env: EnvUnowned<'a>,
@@ -68,7 +68,7 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringOpen<'a>(
 ) -> jlong {
     call(env, |env| {
         let (base, size) = mapped(env, &memory)?;
-        // SAFETY: the mapping is held for the process (MainActivity.mappings), the ring never freed, and only its places written.
+        // SAFETY: the mapping is held for the process (MainActivity.Link), the ring never freed, and only its places written.
         let mut ring = unsafe { Ring::new(base, size) };
         if !journal.is_null() {
             let (base, size) = mapped(env, &journal)?;
@@ -79,6 +79,21 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringOpen<'a>(
     })
 }
 
+/// The bytes a new page life's reset dropped, or -1 while a session still holds the ring.
+#[no_mangle]
+pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringReset<'a>(
+    env: EnvUnowned<'a>,
+    _: JClass<'a>,
+    ring: jlong,
+) -> jint {
+    // SAFETY: `ring` is ringOpen's, never freed.
+    call(env, |_| {
+        Ok(unsafe { borrowed::<Ring>(ring) }
+            .reset()
+            .map_or(-1, |n| n as jint))
+    })
+}
+
 #[no_mangle]
 pub extern "system" fn Java_net_wtpacs_viewershell_Native_giveBack<'a>(
     env: EnvUnowned<'a>,
@@ -86,9 +101,27 @@ pub extern "system" fn Java_net_wtpacs_viewershell_Native_giveBack<'a>(
     ring: jlong,
     at: jint,
 ) -> jboolean {
-    // SAFETY: `ring` is ringOpen's, never freed.
+    // SAFETY: `ring` is ringOpen's, never freed; 0, the messages link's, holds no place to give back.
     call(env, |_| {
-        Ok(unsafe { borrowed::<Ring>(ring) }.give_back(at as usize))
+        Ok(ring != 0 && at >= 0 && unsafe { borrowed::<Ring>(ring) }.give_back(at as usize))
+    })
+}
+
+/// `{"written": bytes told whole, "waits": takes that waited for space}`, JSON.
+#[no_mangle]
+pub extern "system" fn Java_net_wtpacs_viewershell_Native_ringCounts<'a>(
+    env: EnvUnowned<'a>,
+    _: JClass<'a>,
+    ring: jlong,
+) -> JString<'a> {
+    call(env, |env| {
+        if ring == 0 {
+            return Ok(JString::from_str(env, "null")?);
+        }
+        // SAFETY: `ring` is ringOpen's, never freed.
+        let ring = unsafe { borrowed::<Ring>(ring) };
+        let (w, n) = (ring.written.load(SeqCst), ring.waits.load(SeqCst));
+        Ok(JString::from_str(env, format!(r#"{{"written":{w},"waits":{n}}}"#))?)
     })
 }
 

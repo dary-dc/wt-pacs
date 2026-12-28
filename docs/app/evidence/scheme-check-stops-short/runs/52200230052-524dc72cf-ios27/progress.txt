@@ -1,0 +1,78 @@
+01:20:27 build
+01:20:47 iOS-27-2: create, boot, install
+01:20:52 boot: exit 0 after 3 s
+01:22:57 bootstatus: exit 0 after 121 s
+01:24:29 install: exit 0 after 91 s
+01:25:13 container: exit 0 after 44 s
+01:25:19 check-scheme launch: exit 0 after 6 s
+01:25:56 round 1 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":79158392},"createWritable":"function","crossOriginIsolated":true,"events":["1798421118111 load","1798421118337 active","179842112114
+01:25:56 visit 1: 0 short so far
+01:25:57 check-scheme launch: exit 0 after 1 s
+01:26:35 round 2 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":74121364},"createWritable":"function","crossOriginIsolated":true,"events":["1798421158797 load","1798421158909 active","179842116199
+01:26:36 visit 2: 0 short so far
+01:26:37 check-scheme launch: exit 0 after 1 s
+01:27:07 round 3 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":77901086},"createWritable":"function","crossOriginIsolated":true,"events":["1798421197957 load","1798421198057 active","179842120099
+01:27:07 visit 3: 0 short so far
+01:27:08 check-scheme launch: exit 0 after 1 s
+01:27:38 round 4 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":79158392},"createWritable":"function","crossOriginIsolated":true,"events":["1798421229321 load","1798421229418 active","179842123239
+01:27:38 visit 4: 0 short so far
+01:27:38 check-scheme launch: exit 0 after 0 s
+01:28:18 round 5 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":77908972},"createWritable":"function","crossOriginIsolated":true,"events":["1798421259926 load","1798421260014 active","179842126287
+01:28:18 visit 5: 0 short so far
+01:28:20 check-scheme launch: exit 0 after 2 s
+01:28:55 round 6 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":79180811},"createWritable":"function","crossOriginIsolated":true,"events":["1798421300847 load","1798421300951 active","179842130436
+01:28:55 visit 6: 0 short so far
+01:28:56 check-scheme launch: exit 0 after 1 s
+01:29:39 round 7 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":76633480},"createWritable":"function","crossOriginIsolated":true,"events":["1798421337366 load","1798421337440 active","179842134714
+01:29:39 visit 7: 0 short so far
+01:29:40 check-scheme launch: exit 0 after 1 s
+01:30:09 round 8 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":81699253},"createWritable":"function","crossOriginIsolated":true,"events":["1798421381893 load","1798421381987 active","179842138523
+01:30:10 visit 8: 0 short so far
+01:30:10 check-scheme launch: exit 0 after 0 s
+01:30:52 round 9 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":68873761},"createWritable":"function","crossOriginIsolated":true,"events":["1798421411710 load","1798421411777 active","179842141479
+01:30:52 visit 9: 0 short so far
+01:30:53 check-scheme launch: exit 0 after 1 s
+01:31:24 round 10 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":77901086},"createWritable":"function","crossOriginIsolated":true,"events":["1798421454735 load","1798421454825 active","179842145826
+01:31:24 visit 10: 0 short so far
+01:31:25 check-scheme launch: exit 0 after 1 s
+01:31:55 round 11 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":77906150},"createWritable":"function","crossOriginIsolated":true,"events":["1798421486294 load","1798421486386 active","179842148964
+01:31:55 visit 11: 0 short so far
+01:31:56 check-scheme launch: exit 0 after 1 s
+01:32:28 round 12 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":79158392},"createWritable":"function","crossOriginIsolated":true,"events":["1798421517588 load","1798421517746 active","179842152128
+01:32:28 visit 12: 0 short so far
+01:32:29 check-scheme launch: exit 0 after 1 s
+01:33:47 round 13 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":71590595},"createWritable":"function","crossOriginIsolated":true,"events":["1798421550900 load","1798421550998 active","179842155390
+01:33:48 visit 13: 0 short so far
+01:33:49 check-scheme launch: exit 0 after 1 s
+01:34:50 round 14 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":76633480},"createWritable":"function","crossOriginIsolated":true,"events":["1798421630245 load","1798421630353 active","179842163316
+01:34:51 visit 14: 0 short so far
+01:34:54 check-scheme launch: exit 0 after 3 s
+01:35:39 round 15 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":80426129},"createWritable":"function","crossOriginIsolated":true,"events":["1798421695403 load","1798421695493 active","179842169837
+01:35:39 visit 15: 0 short so far
+01:35:42 check-scheme launch: exit 0 after 3 s
+01:36:35 round 16 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":75371228},"createWritable":"function","crossOriginIsolated":true,"events":["1798421743328 load","1798421743446 active","179842174639
+01:36:35 visit 16: 0 short so far
+01:36:38 check-scheme launch: exit 0 after 2 s
+01:37:27 round 17 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":76633480},"createWritable":"function","crossOriginIsolated":true,"events":["1798421799192 load","1798421799326 active","179842180269
+01:37:27 visit 17: 0 short so far
+01:37:31 check-scheme launch: exit 0 after 4 s
+01:38:24 round 18 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":77895827},"createWritable":"function","crossOriginIsolated":true,"events":["1798421852827 load","1798421853015 active","179842185668
+01:38:24 visit 18: 0 short so far
+01:38:25 check-scheme launch: exit 0 after 1 s
+01:39:10 round 19 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":76648425},"createWritable":"function","crossOriginIsolated":true,"events":["1798421906929 load","1798421907084 active","179842191069
+01:39:10 visit 19: 0 short so far
+01:39:11 check-scheme launch: exit 0 after 1 s
+01:39:46 round 20 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":82962478},"createWritable":"function","crossOriginIsolated":true,"events":["1798421953521 load","1798421953640 active","179842195695
+01:39:46 visit 20: 0 short so far
+01:39:47 check-scheme launch: exit 0 after 1 s
+01:40:19 round 21 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":77895827},"createWritable":"function","crossOriginIsolated":true,"events":["1798421988252 load","1798421988344 active","179842199167
+01:40:19 visit 21: 0 short so far
+01:40:20 check-scheme launch: exit 0 after 1 s
+01:40:53 round 22 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":76638521},"createWritable":"function","crossOriginIsolated":true,"events":["1798422021557 load","1798422021656 active","179842202457
+01:40:54 visit 22: 0 short so far
+01:40:54 check-scheme launch: exit 0 after 0 s
+01:41:26 round 23 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":77908972},"createWritable":"function","crossOriginIsolated":true,"events":["1798422055861 load","1798422055936 active","179842205934
+01:41:26 visit 23: 0 short so far
+01:41:27 check-scheme launch: exit 0 after 1 s
+01:42:14 round 24 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":76633480},"createWritable":"function","crossOriginIsolated":true,"events":["1798422089240 load","1798422089370 active","179842209352
+01:42:15 visit 24: 0 short so far

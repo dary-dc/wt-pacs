@@ -37,6 +37,11 @@ and on iOS, against the network's own time — could it ever be the bottleneck?
 * **Verdict, per platform (theory, scope §Fixtures):** the loopback WebSocket first on both (the client unchanged,
   cost inside the band); the scheme second (a new carrier, one response a frame); the message channel last on iOS
   (base64, main thread) and an option on Android only for its shared-memory form, still in preview.
+  *Corrected 2026-12-27:* this ranking is withdrawn. It rested partly on the held tail §6 refuted
+  (`../../app/evidence/ways-into-an-app.md` §5.13), and on Android a later run puts the loopback last by processor:
+  on one S23 shared memory with its journal took 6.2 s a GiB against the loopback's 16.5, the port 8.4 (2026-12-26, two
+  rounds, `../../app/evidence/page-kept-whole.md` §1). The order there now is shared memory, the port, the scheme, the
+  loopback as the fallback (`../../app/README.md` §A); on iOS the scheme leads on simulators (`../../app/evidence/leanest-link-on-the-iphone.md`).
 
 ## 1. What a link must carry, and the network's own time (measured)
 

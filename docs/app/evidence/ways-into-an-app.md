@@ -774,7 +774,8 @@ the brief's per-way questions, every row): **cp** a frame's copies across the wa
 rule that bears on it. A way already run points to its §5 frame. What holds for every (a) way is said once here and
 marked **=**:
 
-* **mem =**: the page runs in WebKit's web content process, whose memory limit no page read publishes (**not known**;
+* **mem =**: the page runs in WebKit's web content process, whose memory limit no page read publishes (**not known**; *corrected 2026-12-27*: WebKit's code ends it at 2 GB
+  on an iPhone, [`route-a-downsides.md`](route-a-downsides.md) §1, *read*;
   the check: a simulator page that grows a buffer until `webViewWebContentProcessDidTerminate:` fires, "Invoked when
   the web view's web content process is terminated.", O129; a simulator's limit is not a phone's).
 * **away =**: iOS gives a leaving app "five seconds to perform any tasks and return" and then suspends it (O77, §5.0);
@@ -894,7 +895,7 @@ Its message port passes bytes, so fewer ways are needed; each is §2.1's or §5'
 ### 9.4 The finalists, their advocates, and the way the list lacked
 
 **Finalists** (the ways with no socket between page and app and no lossy picture, on the iPhone): **a1–a3** the
-scheme (run, §5.2), **a13** the named buffer (iOS 27, not run), **c1** the native paint under the page's controls (not
+scheme (run, §5.2), **a13** the named buffer (iOS 27; *corrected 2026-12-27*, "not run": the doors app ran it on the iOS 27.2 simulator, live, main thread only, run 52155015626 on the iOS 27.2 simulator, [`iphone-memory-doors.md`](iphone-memory-doors.md) §Results), **c1** the native paint under the page's controls (not
 run), **b1** JavaScriptCore (not run), and, with a socket to the network but none inside the phone, **a24** the page's own
 WebTransport (queued). Each was given to **its own advocate** (corrected after review: one helper first argued all
 five), a helper that wrote none of §9 and none of the other advocacies, asked to make its best case from the sources

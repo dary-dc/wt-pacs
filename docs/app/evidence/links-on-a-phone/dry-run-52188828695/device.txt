@@ -1,0 +1,11 @@
+emulator=1 model=sdk_gphone64_x86_64 sdk=36
+abi=x86_64 clk_tck=100 page_size=4096
+MemTotal: 4014272 kB MemAvailable: 2293080 kB SwapTotal: 3010700 kB 
+lmk: [init.svc.lmkd]: [running] [persist.sys.lmk.reportkills]: [true] 
+refresh: renderFrameRate 60.000004 
+screen: Physical size: 1080x2400 Physical density: 420
+webview=com.android.webview 162.0.8232.0
+browser=org.chromium.chrome versionName=162.0.8232.0
+sitting=links rounds=1 bytes=268435456 period_s=0.5 idle_s=30 burn_ms_per_s=100 burn_mib=64
+kit: 1f6916b761db543d154e836c6d8c922ac1f22f333706ded24e8e1802b768bb4b  page-whole.apk 8221b6f2b85181725f8ccce015989a26fd056d3e3fb9cba6b129535d551237c7  page-whole-debug.apk 
+height_px=1914

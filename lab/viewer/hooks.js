@@ -51,7 +51,7 @@ export function pageHooks(q, lab) {
       });
       // From frame 0 on screen, one step every `everyMs`, each on time however the last went: lab/viewer/trace.js.
       const traced = lab.trace && (async () => {
-        await until(() => shown()?.i === 0 || errors.length);
+        await until(() => (lab.trace.filled ? progress().have >= progress().total : shown()?.i === 0) || errors.length);
         const t0 = performance.now();
         for (const [k, i] of lab.trace.steps(n).entries()) {
           await new Promise((r) => setTimeout(r, t0 + (k + 1) * lab.trace.everyMs - performance.now()));

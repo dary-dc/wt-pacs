@@ -18,6 +18,8 @@ android {
     androidResources { noCompress += listOf("wasm") }
     // The native part, lab/viewer-shell/android/carrier, built for the ABI by the workflow.
     sourceSets["main"].jniLibs.srcDirs("jniLibs")
+    // The native part's Kotlin face, beside its Rust and shared with lab/page-whole/android.
+    sourceSets["main"].java.srcDirs("../carrier/kotlin")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -52,7 +52,7 @@ single-threaded everywhere and today's client no longer refuses such a page, so 
 threaded decoder later would reach Safari and Android but not the iPhone app. Its price: on one Android emulator the
 app with our page used about twice the memory and 1.7 times the processor of an app with no page (unreviewed; the same
 as Chrome itself; *corrected 2026-12-26*: that app's network ran on the test computer, not in the app, so it is the
-page's price without ours, and ours would add to it), and on an iPhone nothing is measured at all: not its memory, not its decode time, not whether its
+page's price without ours, and ours would add to it; *since 2026-12-27*: with ours in the app, on one S23, 1.33 × the memory and 1.83 × the processor of a small Compose trial, about Chrome's own, [`README.md`](README.md) §Results; the app a debug build beside the browser's release, so no verdict: *corrected 2026-12-28*, [`links-on-a-phone.md`](evidence/links-on-a-phone.md)), and on an iPhone nothing is measured at all: not its memory, not its decode time, not whether its
 graphics freeze as Safari's did on test Macs; and no iPhone is at hand to measure it. We also take on two apps to
 build, sign, review and update, and a language nobody here has written. Computers get no browser product either: how
 they are served is a question of its own.
@@ -268,11 +268,12 @@ The ways, their links and their trials: *WA* §5, [`routes-compared.md`](evidenc
 
 * **The page's cost in memory and processor** (*measured*, **unreviewed**, `claude/app-client-cost`, run 51510052099,
   one Android 16 emulator, software paint, one 56-frame series): the page kept ÷ Compose 1.98 × peak memory, 1.56 ×
-  after, 1.73 × processor; Chrome ÷ the page kept 1.01–1.05 ×. *Corrected 2026-12-26*: that arm held no QUIC client (a relay
+  after (1.90 × and 1.49 × recomputed 2026-12-25 with other apps' processes out, [`client-cost-emulated.md`](evidence/client-cost-emulated.md) §Recomputed), 1.73 × processor; Chrome ÷ the page kept 1.01–1.05 ×. *Corrected 2026-12-26*: that arm held no QUIC client (a relay
   on the runner did its QUIC, `client-cost-emulated.md` §The arms), so these are the page's cost, not this column's;
-  with our QUIC in the app they would be at or above them (*theory*). On an iPhone **nothing is measured**; what is known is
+  with our QUIC in the app they would be at or above them (*theory*). *Since 2026-12-27*, with it in the app on one S23: 1.33 × Compose's peak memory and 1.83 × its processor, Chrome's 1.11 × and 0.95 × the app's at the fill's end (*measured*, one S23, WebView 159, [`README.md`](README.md) §Results, A's cost on an Android phone). On an iPhone **nothing is measured**; what is known is
   against it: iOS reports the app's own memory limit, not the web content process's, which Apple does not document
-  (*source*, memory-that-follows-the-device §1); Safari 27.2 on macOS runners received every frame exact, yet 31 of 72 reader points waited
+  (*source*, memory-that-follows-the-device §1) and WebKit's code ends at 2 GB on an iPhone (*read*, `route-a-downsides.md` §1,
+  *corrected 2026-12-27*); Safari 27.2 on macOS runners received every frame exact, yet 31 of 72 reader points waited
   13.1–16.9 s and its check stopped at "the WebGL2 context was lost" (*measured*, virtual GPUs,
   [`safari-draws-the-release.md`](https://github.com/dary-dc/wt-pacs/blob/claude/safari-draws-release/docs/client/evidence/safari-draws-the-release.md), PR 787). Both are WebKit's, so they
   bind the page kept on iOS whatever carries its bytes (*theory*); the second is mended by PR 796's bitmap hand-off,
@@ -290,7 +291,7 @@ The ways, their links and their trials: *WA* §5, [`routes-compared.md`](evidenc
 * **Pros** of the network only: one client; the smallest native code (the part, a link, a shell per system).
 * **Cons:** the page's memory and processor (above); web views updated outside our release (routes-compared §7).
 * **Refuted if** an iPhone kills or freezes the page kept at a study's peak, decodes too slowly on one thread for a
-  reading pace, or the phone's memory ratio is far above the emulator's; then iOS goes to no page, or waits for WebKit.
+  reading pace, or the phone's memory ratio is far above the emulator's (on one S23 it is below it: 1.33 × against 1.90 ×, *measured*, above); then iOS goes to no page, or waits for WebKit.
 
 ## 5. What we lose
 
@@ -406,12 +407,12 @@ forward, and frames held ahead may hide the whole switch with no app (candidate-
 not run). The browser can already re-dial on `change` in Chromium and could add a liveness ask for Safari
 ([`migrating-client.md`](../native/evidence/migrating-client.md) §D, *theory*). An app costs two stores, two languages,
 a second release clock and, on one emulator, twice the memory (the page's alone: that arm's QUIC ran off the device,
-*corrected 2026-12-26*), for a gain no phone has shown. **Answer:** this is the
+*corrected 2026-12-26*; on one S23 with ours in the app, 1.33 ×, *since 2026-12-27*, §4), for a gain no phone has shown. **Answer:** this is the
 strongest case, and it is why the recommendation is provisional: the phone sitting must run the browser with frames
 held ahead as an arm. If it hides the switch at a reading pace, the app's case shrinks to jumps and the open.
 
 **For a complete native app.** If we pay for two apps anyway, pay once: no web view means no WebKit memory limit to
-guess, no WebGL2 freeze, half the memory and less processor (unreviewed, above), TLS and decoders in our process,
+guess, no WebGL2 freeze, half the memory and less processor (unreviewed, above; on one S23, 0.75 × the memory and 0.55 × the processor of the app with our page and our QUIC, *since 2026-12-27*, §4), TLS and decoders in our process,
 `client/native`'s Rust already holding a session, the plan, the decoders and the painter. **Answer:** every screen is
 written again and a second client is kept beside the page, which is still the way back to the browser; the way back
 becomes a rewrite. It is the right answer on iOS if the iPhone sitting refutes §4.

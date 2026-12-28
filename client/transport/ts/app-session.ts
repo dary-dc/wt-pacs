@@ -76,6 +76,10 @@ export class Journal {
 
 const journals = new WeakMap<AppGift, Journal>();
 
+/** The places are the app's, one set for every dial of a gift: its writer waits on the page only while one is held. */
+type Hold = { held: number; open: Set<Sink> };
+const holds = new WeakMap<AppGift, Hold>();
+
 type Sink = {
   text(message: string): void;
   bytes(chunk: Uint8Array): void;
@@ -84,6 +88,10 @@ type Sink = {
   /** A whole frame in shared memory; false when the session wanted it no more. */
   placed(index: number, codestream: Uint8Array): boolean;
   cut(index: number, reason: string): void;
+  /** The app's writer waits for a place the page holds. */
+  full(): void;
+  /** The last place the page held went back. */
+  givenBack(): void;
   closed(code: number, reason: string): void;
 };
 
@@ -111,6 +119,8 @@ export class TransportSession extends FrameSession {
       landing: (index, first) => session.landing(index, first),
       placed: (index, codestream) => session.deliverPlaced(index, codestream),
       cut: (index, reason) => session.failWaiter(index, reason),
+      full: () => session.writerWaits(),
+      givenBack: () => session.placeGivenBack(),
       closed: (code, reason) => {
         closed = closedReasonOf({ closeCode: code > 4000 && code < 5000 ? code - 4000 : code, reason });
         // One link carries the session, so a frame its end cuts short is the session's loss.
@@ -142,7 +152,7 @@ export class TransportSession extends FrameSession {
   }
 
   releaseWireBuffer(buffer: ArrayBufferLike, at?: number) {
-    if (!(at !== undefined && this.carrier.release?.(buffer, at))) super.releaseWireBuffer(buffer);
+    if (at === undefined || !this.carrier.release?.(buffer, at)) super.releaseWireBuffer(buffer);
   }
 }
 
@@ -241,9 +251,9 @@ function journalOf(app: AppGift, shared: Uint8Array): Journal {
 
 /**
  * Text on a dial's port is a FoD message, or the link's own when it carries `link`: `open`, `close`, `at` (a frame's
- * whole envelope, `n` bytes at `at` in the shared memory, read in place until given back by `read`) and `wake` (the
- * journal has records). An `ArrayBuffer` message is media stream bytes: the messages link, or an envelope too large for
- * the shared memory. docs/native/evidence/shared-memory-one-copy.md
+ * whole envelope, `n` bytes at `at` in the shared memory, read in place until given back by `read`), `wake` (the
+ * journal has records) and `full` (the app's writer waits for a place). An `ArrayBuffer` message is media stream bytes:
+ * the messages link, or an envelope too large for the shared memory. docs/native/evidence/shared-memory-one-copy.md
  */
 function portLink(app: AppGift, target: string, sink: Sink): Link {
   // Each dial gets its own channel, so a re-dial's session never reads the last one's messages.
@@ -256,6 +266,7 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
   const end = (code: number, reason: string) => {
     if (ended) return;
     ended = true;
+    hold.open.delete(sink);
     if (journal) journal.end(dial);
     opened.reject(new Error(`the app's link closed (${code} ${reason})`));
     sink.closed(code, reason);
@@ -263,6 +274,14 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
   };
   // The app's part outlives this session's port, so frames read after a re-dial still go back: viewer-shell's Ring.
   const giveBack = (at: number) => app.port.postMessage(JSON.stringify({ link: "read", at }));
+  const hold = holds.get(app) ?? { held: 0, open: new Set<Sink>() };
+  holds.set(app, hold);
+  hold.open.add(sink);
+  // The downloader gives every frame back through its newest session, whichever delivered it.
+  const giveBackHeld = (at: number) => {
+    giveBack(at);
+    if (--hold.held === 0) for (const s of hold.open) s.givenBack();
+  };
   /** Envelopes told of but not yet whole, by where they start: each frame's index. */
   const landing = new Map<number, number>();
   const placed = (at: number, n: number) => {
@@ -274,7 +293,8 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     sink.landing(index, !landing.has(at));
     if (n < whole) return void landing.set(at, index);
     landing.delete(at);
-    if (!sink.placed(index, shared!.subarray(at + 8, at + whole))) giveBack(at);
+    if (sink.placed(index, shared!.subarray(at + 8, at + whole))) hold.held += 1;
+    else giveBack(at);
   };
   const cutShort = () => {
     for (const index of landing.values()) sink.cut(index, `truncated: the link ended inside frame ${index}`);
@@ -291,6 +311,7 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     const m = JSON.parse(data) as { link: string; at?: number; n?: number; code?: number; reason?: string };
     if (m.link === "open") opened.resolve();
     else if (m.link === "at" && shared) placed(m.at!, m.n!);
+    else if (m.link === "full" && hold.held > 0) sink.full();
     else if (m.link === "close") end(m.code ?? 1006, m.reason ?? "");
   };
   port.onmessageerror = () => end(1011, "the app's message could not be read here");
@@ -304,6 +325,6 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
       end(1000, "closed by the page");
     },
     // Any shared memory is this one: a decoder's worker hands back its own object for it, not `app.ring`.
-    release: (buffer, at) => shared !== null && buffer instanceof SharedArrayBuffer && (giveBack(at - 8), true),
+    release: (buffer, at) => shared !== null && buffer instanceof SharedArrayBuffer && (giveBackHeld(at - 8), true),
   };
 }

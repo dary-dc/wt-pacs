@@ -38,7 +38,7 @@ agree; otherwise it is reported as unsettled, with each round's answer.
 | need | Android WebView, A-app and A-net | iOS, I-app and I-net | controls |
 | --- | --- | --- | --- |
 | n6 | both layouts supported (`prefer-software` too) and exact, both WebViews (Chromium's dav1d) | not supported: AV1 only where hardware exists, and the runner's chip has none (*theory*); a "supported" refutes it | Chrome as Android; Safari as iOS |
-| n12 | ready with hashes, 32 MiB exact, both WebViews | iOS ≥ 26.4: ready (MDN 26.4) and exact; whether hashes are taken **not known**; I-app as I-net (**not known**); below 26.4: no `WebTransport` | Chrome as Android; Safari as I-net |
+| n12 | ready with hashes, 32 MiB exact, both WebViews | iOS ≥ 26.4: ready (MDN 26.4, MDN's mirror of Safari's version, not Apple's word on WKWebView) and exact; whether hashes are taken **not known**; I-app as I-net (**not known**); below 26.4: no `WebTransport` | Chrome as Android; Safari as I-net |
 | n14 | `getStats` absent at 133, present at the snapshot (MDN 160) | present from 26.4 | as their engines |
 | n9 | `estimate` gives a quota above 0; `persist` a boolean | `estimate` above 0 at I-net; I-app **not known** | as their engines |
 | n20, n31, n8 after relaunch | every store kept, both routes | I-net every store kept; I-app **not known** (a cookie on a custom scheme expected not kept, *theory*, weak) | Chrome every store; Safari every store |

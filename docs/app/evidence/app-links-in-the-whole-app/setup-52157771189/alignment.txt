@@ -1,0 +1,6 @@
+libloopback_relay.so LOAD 0x4000 
+libviewer_shell_carrier.so LOAD 0x4000 
+carrier-4k.so LOAD 0x1000 
+ 1277952 lib/x86_64/libloopback_relay.so (OK)
+ 5013504 lib/x86_64/libviewer_shell_carrier.so (OK)
+Verification succesful

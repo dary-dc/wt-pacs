@@ -1,0 +1,194 @@
+{"door":"launch","mutant":"","runtime":"iOS-27-2","stage":"delegate"}
+{"door":"launch","mutant":"","runtime":"iOS-27-2","stage":"scene"}
+{"afterNativeWrite":"B","before":"A","door":"javascriptcore","makeException":"none","mutant":"","nativeSeesScriptWrite":true,"offered":{"kinds":{"Atomics":"object","createImageBitmap":"undefined","crypto":"undefined","document":"undefined","fetch":"undefined","OffscreenCanvas":"undefined","queueMicrotask":"undefined","setTimeout":"undefined","SharedArrayBuffer":"undefined","TextDecoder":"undefined","TextEncoder":"undefined","VideoDecoder":"undefined","WebAssembly":"object","Worker":"undefined"},"wasm":"exact"},"runtime":"iOS-27-2"}
+{"door":"named-buffer","mutant":"","offered":true,"readOnlyPageAligned":true,"runtime":"iOS-27-2"}
+{"runtime":"iOS-27-2","mutant":"","door":"page","buffers":"object","names":["live","liveOff","heap"],"converters":{"loop16":"ok","encodeInto":"ok","wasmBuiltin":"ok","wasmImport":"ok","latin1":"ok"}}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"page8","converter":"latin1","mib":16,"getMs":54,"convertMs":23,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"bufferLive16","converter":"encodeInto","mib":16,"getMs":9,"convertMs":106,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"page16","converter":"encodeInto","mib":16,"getMs":25,"convertMs":129,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"page16","converter":"wasmImport","mib":16,"getMs":28,"convertMs":51,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"buffer16","converter":"loop16","mib":16,"getMs":11,"convertMs":11,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"bufferLive16","converter":"loop16","mib":16,"getMs":8,"convertMs":10,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"scheme","mib":16,"getMs":0,"convertMs":48,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"copy","mib":16,"getMs":0,"convertMs":3,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"bufferLive16","converter":"wasmImport","mib":16,"getMs":0,"convertMs":48,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"buffer8","converter":"latin1","mib":16,"getMs":2,"convertMs":33,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"buffer16","converter":"wasmBuiltin","mib":16,"getMs":4,"convertMs":42,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"page16","converter":"wasmBuiltin","mib":16,"getMs":16,"convertMs":52,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"buffer16","converter":"wasmImport","mib":16,"getMs":4,"convertMs":52,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"page16","converter":"loop16","mib":16,"getMs":18,"convertMs":19,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"bufferLive16","converter":"wasmBuiltin","mib":16,"getMs":3,"convertMs":42,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":1,"source":"buffer16","converter":"encodeInto","mib":16,"getMs":7,"convertMs":120,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"buffer16","converter":"wasmImport","mib":16,"getMs":2,"convertMs":43,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"page16","converter":"encodeInto","mib":16,"getMs":22,"convertMs":119,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"bufferLive16","converter":"loop16","mib":16,"getMs":5,"convertMs":13,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"buffer16","converter":"loop16","mib":16,"getMs":8,"convertMs":8,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"scheme","mib":16,"getMs":0,"convertMs":44,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"bufferLive16","converter":"wasmBuiltin","mib":16,"getMs":8,"convertMs":42,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"page8","converter":"latin1","mib":16,"getMs":46,"convertMs":24,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"bufferLive16","converter":"encodeInto","mib":16,"getMs":12,"convertMs":108,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"buffer8","converter":"latin1","mib":16,"getMs":6,"convertMs":15,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"bufferLive16","converter":"wasmImport","mib":16,"getMs":3,"convertMs":44,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"page16","converter":"wasmImport","mib":16,"getMs":29,"convertMs":55,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"page16","converter":"wasmBuiltin","mib":16,"getMs":17,"convertMs":38,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"buffer16","converter":"wasmBuiltin","mib":16,"getMs":3,"convertMs":45,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"copy","mib":16,"getMs":0,"convertMs":3,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"page16","converter":"loop16","mib":16,"getMs":31,"convertMs":9,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":2,"source":"buffer16","converter":"encodeInto","mib":16,"getMs":21,"convertMs":107,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"scheme","mib":16,"getMs":0,"convertMs":41,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"page8","converter":"latin1","mib":16,"getMs":54,"convertMs":30,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"bufferLive16","converter":"wasmBuiltin","mib":16,"getMs":7,"convertMs":43,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"page16","converter":"wasmImport","mib":16,"getMs":25,"convertMs":62,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"page16","converter":"encodeInto","mib":16,"getMs":28,"convertMs":112,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"buffer16","converter":"wasmBuiltin","mib":16,"getMs":2,"convertMs":48,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"bufferLive16","converter":"wasmImport","mib":16,"getMs":5,"convertMs":45,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"buffer8","converter":"latin1","mib":16,"getMs":7,"convertMs":18,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"buffer16","converter":"loop16","mib":16,"getMs":6,"convertMs":16,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"buffer16","converter":"encodeInto","mib":16,"getMs":5,"convertMs":113,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"page16","converter":"loop16","mib":16,"getMs":21,"convertMs":20,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"copy","mib":16,"getMs":0,"convertMs":3,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"buffer16","converter":"wasmImport","mib":16,"getMs":8,"convertMs":47,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"bufferLive16","converter":"loop16","mib":16,"getMs":4,"convertMs":19,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"bufferLive16","converter":"encodeInto","mib":16,"getMs":3,"convertMs":115,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":3,"source":"page16","converter":"wasmBuiltin","mib":16,"getMs":25,"convertMs":52,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"page16","converter":"wasmImport","mib":16,"getMs":22,"convertMs":52,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"bufferLive16","converter":"encodeInto","mib":16,"getMs":1,"convertMs":115,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"page16","converter":"encodeInto","mib":16,"getMs":31,"convertMs":113,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"buffer16","converter":"loop16","mib":16,"getMs":4,"convertMs":9,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"scheme","mib":16,"getMs":0,"convertMs":48,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"bufferLive16","converter":"wasmBuiltin","mib":16,"getMs":2,"convertMs":53,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"page16","converter":"wasmBuiltin","mib":16,"getMs":27,"convertMs":51,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"buffer8","converter":"latin1","mib":16,"getMs":1,"convertMs":26,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"buffer16","converter":"wasmImport","mib":16,"getMs":0,"convertMs":46,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"page8","converter":"latin1","mib":16,"getMs":41,"convertMs":28,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"bufferLive16","converter":"wasmImport","mib":16,"getMs":1,"convertMs":46,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"buffer16","converter":"encodeInto","mib":16,"getMs":2,"convertMs":124,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"page16","converter":"loop16","mib":16,"getMs":16,"convertMs":26,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"bufferLive16","converter":"loop16","mib":16,"getMs":7,"convertMs":18,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"buffer16","converter":"wasmBuiltin","mib":16,"getMs":4,"convertMs":39,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":4,"source":"copy","mib":16,"getMs":0,"convertMs":0,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"page16","converter":"wasmBuiltin","mib":16,"getMs":20,"convertMs":43,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"bufferLive16","converter":"wasmBuiltin","mib":16,"getMs":4,"convertMs":38,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"page8","converter":"latin1","mib":16,"getMs":41,"convertMs":22,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"bufferLive16","converter":"encodeInto","mib":16,"getMs":9,"convertMs":107,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"scheme","mib":16,"getMs":0,"convertMs":50,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"buffer16","converter":"wasmBuiltin","mib":16,"getMs":6,"convertMs":46,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"page16","converter":"encodeInto","mib":16,"getMs":21,"convertMs":106,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"bufferLive16","converter":"wasmImport","mib":16,"getMs":0,"convertMs":36,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"page16","converter":"loop16","mib":16,"getMs":26,"convertMs":21,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"bufferLive16","converter":"loop16","mib":16,"getMs":8,"convertMs":11,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"buffer16","converter":"loop16","mib":16,"getMs":11,"convertMs":8,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"buffer16","converter":"encodeInto","mib":16,"getMs":4,"convertMs":122,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"buffer8","converter":"latin1","mib":16,"getMs":0,"convertMs":25,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"buffer16","converter":"wasmImport","mib":16,"getMs":0,"convertMs":67,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"page16","converter":"wasmImport","mib":16,"getMs":19,"convertMs":57,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"string","round":5,"source":"copy","mib":16,"getMs":0,"convertMs":7,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"worker","webkit":"undefined","buffers":"undefined","fileReaderSync":"function","doneAt":1798397728084}
+{"runtime":"iOS-27-2","mutant":"","door":"string-to-worker","units":524288,"which":"A","doneAt":1798397728097}
+{"runtime":"iOS-27-2","mutant":"","door":"named-buffer","buffer":"live","units":524288,"before":"A","heldAfter":"B","freshAfter":"B"}
+{"runtime":"iOS-27-2","mutant":"","door":"named-buffer","buffer":"liveOff","units":524288,"before":"A","heldAfter":"B","freshAfter":"B"}
+{"door":"file","multiple":false,"mutant":"","runtime":"iOS-27-2","step":"open-panel-asked"}
+{"door":"file","error":"none","mutant":"","runtime":"iOS-27-2","step":"click"}
+{"runtime":"iOS-27-2","mutant":"","door":"file","step":"panel","got":{"name":"frame.bin","size":1048576,"type":"application/macbinary"}}
+{"runtime":"iOS-27-2","mutant":"","door":"file","step":"main-read","which":"A","ms":43}
+{"runtime":"iOS-27-2","mutant":"","door":"file","step":"worker-read","which":"A","asyncWhich":"A","doneAt":1798397733111}
+{"runtime":"iOS-27-2","mutant":"","door":"rtc","step":"ready","send":true,"receive":true,"doneAt":1798397734013,"ice":"connected"}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":1,"cmd":"fetch","which":"A","doneBeforeHoldEndMs":-35}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":1,"cmd":"rtc-send","which":"A","doneBeforeHoldEndMs":282}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":1,"cmd":"read-file","which":"A","asyncWhich":"A","doneBeforeHoldEndMs":-30}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":1,"cmd":"ping","doneBeforeHoldEndMs":499}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":2,"cmd":"fetch","which":"A","doneBeforeHoldEndMs":-37}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":2,"cmd":"rtc-send","which":"A","doneBeforeHoldEndMs":54}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":2,"cmd":"read-file","which":"A","asyncWhich":"A","doneBeforeHoldEndMs":-19}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":2,"cmd":"ping","doneBeforeHoldEndMs":500}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":3,"cmd":"read-file","which":"A","asyncWhich":"A","doneBeforeHoldEndMs":-43}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":3,"cmd":"rtc-send","which":"A","doneBeforeHoldEndMs":376}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":3,"cmd":"fetch","which":"A","doneBeforeHoldEndMs":-33}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":3,"cmd":"ping","doneBeforeHoldEndMs":499}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":4,"cmd":"fetch","which":"A","doneBeforeHoldEndMs":-36}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":4,"cmd":"read-file","which":"A","asyncWhich":"A","doneBeforeHoldEndMs":-38}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":4,"cmd":"rtc-send","which":"A","doneBeforeHoldEndMs":388}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":4,"cmd":"ping","doneBeforeHoldEndMs":499}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":5,"cmd":"fetch","which":"A","doneBeforeHoldEndMs":-35}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":5,"cmd":"rtc-send","which":"A","doneBeforeHoldEndMs":411}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":5,"cmd":"read-file","which":"A","asyncWhich":"A","doneBeforeHoldEndMs":-41}
+{"runtime":"iOS-27-2","mutant":"","door":"off-main","round":5,"cmd":"ping","doneBeforeHoldEndMs":500}
+{"runtime":"iOS-27-2","mutant":"","door":"file","step":"after-rewrite","which":"A","worker":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"file","step":"after-grow","which":"A"}
+{"runtime":"iOS-27-2","mutant":"","door":"done"}
+{"door":"launch","mutant":"native","runtime":"iOS-27-2","stage":"delegate"}
+{"door":"launch","mutant":"native","runtime":"iOS-27-2","stage":"scene"}
+{"afterNativeWrite":"neither at 1000","before":"neither at 1000","door":"javascriptcore","makeException":"none","mutant":"native","nativeSeesScriptWrite":true,"offered":{"kinds":{"Atomics":"object","createImageBitmap":"undefined","crypto":"undefined","document":"undefined","fetch":"undefined","OffscreenCanvas":"undefined","queueMicrotask":"undefined","setTimeout":"undefined","SharedArrayBuffer":"undefined","TextDecoder":"undefined","TextEncoder":"undefined","VideoDecoder":"undefined","WebAssembly":"object","Worker":"undefined"},"wasm":"exact"},"runtime":"iOS-27-2"}
+{"door":"named-buffer","mutant":"native","offered":true,"readOnlyPageAligned":true,"runtime":"iOS-27-2"}
+{"runtime":"iOS-27-2","mutant":"native","door":"page","buffers":"object","names":["live","liveOff","heap"],"converters":{"loop16":"ok","encodeInto":"ok","wasmBuiltin":"ok","wasmImport":"ok","latin1":"ok"}}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"page8","converter":"latin1","mib":16,"getMs":46,"convertMs":24,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"bufferLive16","converter":"encodeInto","mib":16,"getMs":4,"convertMs":99,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"page16","converter":"encodeInto","mib":16,"getMs":39,"convertMs":118,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"page16","converter":"wasmImport","mib":16,"getMs":27,"convertMs":63,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"buffer16","converter":"loop16","mib":16,"getMs":7,"convertMs":13,"which":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"bufferLive16","converter":"loop16","mib":16,"getMs":5,"convertMs":8,"which":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"scheme","mib":16,"getMs":0,"convertMs":50,"which":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"copy","mib":16,"getMs":0,"convertMs":11,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"bufferLive16","converter":"wasmImport","mib":16,"getMs":2,"convertMs":51,"which":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"buffer8","converter":"latin1","mib":16,"getMs":0,"convertMs":19,"which":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"buffer16","converter":"wasmBuiltin","mib":16,"getMs":6,"convertMs":51,"which":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"page16","converter":"wasmBuiltin","mib":16,"getMs":15,"convertMs":59,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"buffer16","converter":"wasmImport","mib":16,"getMs":3,"convertMs":54,"which":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"page16","converter":"loop16","mib":16,"getMs":29,"convertMs":12,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"bufferLive16","converter":"wasmBuiltin","mib":16,"getMs":8,"convertMs":49,"which":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"string","round":1,"source":"buffer16","converter":"encodeInto","mib":16,"getMs":6,"convertMs":114,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"native","door":"worker","webkit":"undefined","buffers":"undefined","fileReaderSync":"function","doneAt":1798397757276}
+{"runtime":"iOS-27-2","mutant":"native","door":"string-to-worker","units":524288,"which":"A","doneAt":1798397757288}
+{"runtime":"iOS-27-2","mutant":"native","door":"named-buffer","buffer":"live","units":524288,"before":"neither at 1000","heldAfter":"neither at 1000","freshAfter":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"named-buffer","buffer":"liveOff","units":524288,"before":"neither at 984","heldAfter":"neither at 984","freshAfter":"neither at 984"}
+{"door":"file","multiple":false,"mutant":"native","runtime":"iOS-27-2","step":"open-panel-asked"}
+{"door":"file","error":"none","mutant":"native","runtime":"iOS-27-2","step":"click"}
+{"runtime":"iOS-27-2","mutant":"native","door":"file","step":"panel","got":{"name":"frame.bin","size":1048576,"type":"application/macbinary"}}
+{"runtime":"iOS-27-2","mutant":"native","door":"file","step":"main-read","which":"neither at 1000","ms":16}
+{"runtime":"iOS-27-2","mutant":"native","door":"file","step":"worker-read","which":"neither at 1000","asyncWhich":"neither at 1000","doneAt":1798397761675}
+{"runtime":"iOS-27-2","mutant":"native","door":"rtc","step":"ready","send":true,"receive":true,"doneAt":1798397761904,"ice":"connected"}
+{"runtime":"iOS-27-2","mutant":"native","door":"off-main","round":1,"cmd":"fetch","which":"neither at 1000","doneBeforeHoldEndMs":-33}
+{"runtime":"iOS-27-2","mutant":"native","door":"off-main","round":1,"cmd":"rtc-send","which":"A","doneBeforeHoldEndMs":129}
+{"runtime":"iOS-27-2","mutant":"native","door":"off-main","round":1,"cmd":"read-file","which":"neither at 1000","asyncWhich":"neither at 1000","doneBeforeHoldEndMs":-36}
+{"runtime":"iOS-27-2","mutant":"native","door":"off-main","round":1,"cmd":"ping","doneBeforeHoldEndMs":501}
+{"runtime":"iOS-27-2","mutant":"native","door":"file","step":"after-rewrite","which":"neither at 1000","worker":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"file","step":"after-grow","which":"neither at 1000"}
+{"runtime":"iOS-27-2","mutant":"native","door":"done"}
+{"door":"launch","mutant":"page","runtime":"iOS-27-2","stage":"delegate"}
+{"door":"launch","mutant":"page","runtime":"iOS-27-2","stage":"scene"}
+{"afterNativeWrite":"B","before":"A","door":"javascriptcore","makeException":"none","mutant":"page","nativeSeesScriptWrite":true,"offered":{"kinds":{"Atomics":"object","createImageBitmap":"undefined","crypto":"undefined","document":"undefined","fetch":"undefined","OffscreenCanvas":"undefined","queueMicrotask":"undefined","setTimeout":"undefined","SharedArrayBuffer":"undefined","TextDecoder":"undefined","TextEncoder":"undefined","VideoDecoder":"undefined","WebAssembly":"object","Worker":"undefined"},"wasm":"exact"},"runtime":"iOS-27-2"}
+{"door":"named-buffer","mutant":"page","offered":true,"readOnlyPageAligned":true,"runtime":"iOS-27-2"}
+{"runtime":"iOS-27-2","mutant":"page","door":"page","buffers":"object","names":["live","liveOff","heap"],"converters":{"loop16":"ok","encodeInto":"ok","wasmBuiltin":"ok","wasmImport":"ok","latin1":"ok"}}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"page8","converter":"latin1","mib":16,"getMs":73,"convertMs":23,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"bufferLive16","converter":"encodeInto","mib":16,"getMs":10,"convertMs":132,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"page16","converter":"encodeInto","mib":16,"getMs":29,"convertMs":126,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"page16","converter":"wasmImport","mib":16,"getMs":39,"convertMs":72,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"buffer16","converter":"loop16","mib":16,"getMs":6,"convertMs":14,"which":"neither at 0"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"bufferLive16","converter":"loop16","mib":16,"getMs":12,"convertMs":14,"which":"neither at 0"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"scheme","mib":16,"getMs":0,"convertMs":61,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"copy","mib":16,"getMs":0,"convertMs":7,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"bufferLive16","converter":"wasmImport","mib":16,"getMs":0,"convertMs":65,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"buffer8","converter":"latin1","mib":16,"getMs":4,"convertMs":22,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"buffer16","converter":"wasmBuiltin","mib":16,"getMs":3,"convertMs":53,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"page16","converter":"wasmBuiltin","mib":16,"getMs":20,"convertMs":52,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"buffer16","converter":"wasmImport","mib":16,"getMs":3,"convertMs":60,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"page16","converter":"loop16","mib":16,"getMs":27,"convertMs":22,"which":"neither at 0"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"bufferLive16","converter":"wasmBuiltin","mib":16,"getMs":2,"convertMs":51,"which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"string","round":1,"source":"buffer16","converter":"encodeInto","mib":16,"getMs":1,"convertMs":116,"which":"length 1556480"}
+{"runtime":"iOS-27-2","mutant":"page","door":"worker","webkit":"undefined","buffers":"undefined","fileReaderSync":"function","doneAt":1798397784375}
+{"runtime":"iOS-27-2","mutant":"page","door":"string-to-worker","units":524288,"which":"A","doneAt":1798397784392}
+{"runtime":"iOS-27-2","mutant":"page","door":"named-buffer","buffer":"live","units":524288,"before":"A","heldAfter":"B","freshAfter":"B"}
+{"runtime":"iOS-27-2","mutant":"page","door":"named-buffer","buffer":"liveOff","units":524288,"before":"A","heldAfter":"B","freshAfter":"B"}
+{"door":"file","multiple":false,"mutant":"page","runtime":"iOS-27-2","step":"open-panel-asked"}
+{"door":"file","error":"none","mutant":"page","runtime":"iOS-27-2","step":"click"}
+{"runtime":"iOS-27-2","mutant":"page","door":"file","step":"panel","got":{"name":"frame.bin","size":1048576,"type":"application/macbinary"}}
+{"runtime":"iOS-27-2","mutant":"page","door":"file","step":"main-read","which":"A","ms":16}
+{"runtime":"iOS-27-2","mutant":"page","door":"file","step":"worker-read","which":"A","asyncWhich":"A","doneAt":1798397788229}
+{"runtime":"iOS-27-2","mutant":"page","door":"rtc","step":"ready","send":true,"receive":true,"doneAt":1798397788479,"ice":"connected"}
+{"runtime":"iOS-27-2","mutant":"page","door":"off-main","round":1,"cmd":"fetch","which":"A","doneBeforeHoldEndMs":-39}
+{"runtime":"iOS-27-2","mutant":"page","door":"off-main","round":1,"cmd":"rtc-send","which":"neither at 1000","doneBeforeHoldEndMs":337}
+{"runtime":"iOS-27-2","mutant":"page","door":"off-main","round":1,"cmd":"read-file","which":"A","asyncWhich":"A","doneBeforeHoldEndMs":-40}
+{"runtime":"iOS-27-2","mutant":"page","door":"off-main","round":1,"cmd":"ping","doneBeforeHoldEndMs":495}
+{"runtime":"iOS-27-2","mutant":"page","door":"file","step":"after-rewrite","which":"A","worker":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"file","step":"after-grow","which":"A"}
+{"runtime":"iOS-27-2","mutant":"page","door":"done"}

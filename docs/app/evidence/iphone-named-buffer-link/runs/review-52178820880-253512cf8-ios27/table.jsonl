@@ -1,0 +1,20 @@
+{"visit": "check-scheme", "round": 1, "link": "scheme", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 0, "scheme": 69075143, "fullWaits": 0, "maxOwed": 0, "overwrites": 0, "slotWrites": 0, "busyMs": 1631, "spanMs": 69646, "busyMsPerMiB": 24.76}
+{"visit": "check-buffer", "round": 1, "link": "buffer", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 67812891, "scheme": 0, "fullWaits": 138, "maxOwed": 8, "overwrites": 0, "slotWrites": 1069, "busyMs": 4389, "spanMs": 72231, "busyMsPerMiB": 67.87, "passMsPerMiB": 23.395}
+{"visit": "check-buffer-slots", "round": 1, "link": "buffer-slots", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 85479635, "scheme": 0, "fullWaits": 23, "maxOwed": 8, "overwrites": 0, "slotWrites": 1349, "busyMs": 2665, "spanMs": 27632, "busyMsPerMiB": 32.69, "passMsPerMiB": 2.392}
+{"visit": "check-ws", "round": 1, "link": "ws", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 0, "scheme": 0, "fullWaits": 0, "maxOwed": 0, "overwrites": 0, "slotWrites": 0, "busyMs": 1150, "spanMs": 31931, "busyMsPerMiB": 16.41}
+{"visit": "check-buffer-slow", "round": 1, "link": "buffer", "exact": false, "n": 56, "received": 18, "exactFrames": 18, "error": null, "ring": 52698879, "scheme": 0, "fullWaits": 748, "maxOwed": 4, "overwrites": 0, "slotWrites": 835, "busyMs": 2330, "spanMs": 85143, "busyMsPerMiB": 46.36, "passMsPerMiB": 4.019}
+{"visit": "check-buffer-slow-mutant", "round": 1, "link": "buffer", "exact": false, "n": null, "received": 0, "exactFrames": null, "error": "no result in 300 s", "ring": 1904506, "scheme": 0, "fullWaits": 0, "maxOwed": 4, "overwrites": 22, "slotWrites": 30, "busyMs": 2319, "spanMs": 300051, "busyMsPerMiB": 1276.79, "passMsPerMiB": 7.157}
+{"visit": "check-buffer-slots-slow", "round": 1, "link": "buffer-slots", "exact": true, "n": 56, "received": 56, "exactFrames": 56, "error": null, "ring": 77895827, "scheme": 0, "fullWaits": 1173, "maxOwed": 4, "overwrites": 0, "slotWrites": 1229, "busyMs": 1642, "spanMs": 43600, "busyMsPerMiB": 22.1, "passMsPerMiB": 1.023}
+{"visit": "check-buffer-slots-slow-mutant", "round": 1, "link": "buffer-slots", "exact": false, "n": null, "received": 0, "exactFrames": null, "error": "no result in 300 s", "ring": 1310720, "scheme": 0, "fullWaits": 0, "maxOwed": 4, "overwrites": 12, "slotWrites": 20, "busyMs": 6224, "spanMs": 300055, "busyMsPerMiB": 4979.2, "passMsPerMiB": 4.8}
+{"visit": "load-buffer", "phase": "idle", "rounds": [{"shown": 0, "longGapMs": 189, "frameP50": 17, "frameMax": 32}]}
+{"visit": "load-buffer", "phase": "slider", "rounds": [{"shown": 59, "longGapMs": 367, "frameP50": 17, "frameMax": 169}]}
+{"visit": "load-buffer", "phase": "wheel", "rounds": [{"shown": 58, "longGapMs": 334, "frameP50": 17, "frameMax": 74}]}
+{"visit": "load-buffer-slots", "phase": "idle", "rounds": [{"shown": 0, "longGapMs": 10, "frameP50": 17, "frameMax": 33}]}
+{"visit": "load-buffer-slots", "phase": "slider", "rounds": [{"shown": 58, "longGapMs": 153, "frameP50": 17, "frameMax": 150}]}
+{"visit": "load-buffer-slots", "phase": "wheel", "rounds": [{"shown": 58, "longGapMs": 271, "frameP50": 17, "frameMax": 52}]}
+{"visit": "load-scheme", "phase": "idle", "rounds": [{"shown": 0, "longGapMs": 28, "frameP50": 17, "frameMax": 33}]}
+{"visit": "load-scheme", "phase": "slider", "rounds": [{"shown": 60, "longGapMs": 349, "frameP50": 21, "frameMax": 310}]}
+{"visit": "load-scheme", "phase": "wheel", "rounds": [{"shown": 58, "longGapMs": 335, "frameP50": 17, "frameMax": 83}]}
+{"visit": "load-ws", "phase": "idle", "rounds": [{"shown": 0, "longGapMs": 0, "frameP50": 17, "frameMax": 18}]}
+{"visit": "load-ws", "phase": "slider", "rounds": [{"shown": 57, "longGapMs": 330, "frameP50": 17, "frameMax": 130}]}
+{"visit": "load-ws", "phase": "wheel", "rounds": [{"shown": 57, "longGapMs": 398, "frameP50": 17, "frameMax": 167}]}

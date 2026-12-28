@@ -53,7 +53,7 @@ No new count; no decode was timed on a phone, in a web view or natively.
 | K-b2 | | one answer a frame, the ask in the body | a2, a3 | as K-b1 (5.2) |
 | K-b3 | | Android's interception (`shouldInterceptRequest`) | 5.2 | 4–5; "a thread other than the UI thread" (*source*, 5.2 L2). Decode: as K-a |
 | K-c1 | the page kept, binary messages | Android's message port or channel (WebView 116+) | 4.1 c, 5.3 | 3–4; the port's thread or the UI thread (*theory*, 5.3). Decode: as K-a |
-| K-c2 | | iOS 27's named buffer, app to page | a13, 5.3 | Swift 3–4, Objective-C 2–3, read-only memory 1–2; read on the page's main thread, transferred to the worker (*derived*, 5.3). Decode: as K-a |
+| K-c2 | | iOS 27's named buffer, app to page | a13, 5.3 | Swift 3–4, Objective-C 2–3, read-only memory 1–2; read on the page's main thread, transferred to the worker (*derived*, 5.3; *measured* 2026-12-27 on the iOS 27.2 simulator: live, no `webkit` in the worker, 1.19 ms a MiB into bytes against the scheme's 1.12, a tie, run 52163219143 with the app's frame built once; *corrected 2026-12-27*, it read "against the scheme's 3.00, run 52155015626", the app's fill inside that figure; [`iphone-memory-doors.md`](iphone-memory-doors.md); *Beside it, 2026-12-27:* built as a link, the figure is not the link's (*measured*, run 52171714477 on the iOS 27.2 simulator, one job, ratios within it): a slot's string and pass with its transfer 2.5 to 3.1 ms a MiB by the bridge's clock, and the page's main thread, by a meter while the whole viewer runs, 0.89 and 0.92 × the scheme's with each slot its own buffer (*corrected 2026-12-28*: in two rounds; the six-round rerun, run 52184899878, has it above the scheme's in 5 of 6, geometric mean 1.29 ×, so the scheme stays), 1.6 to 1.9 × with one buffer for the ring ([`iphone-named-buffer-link.md`](iphone-named-buffer-link.md))). Decode: as K-a |
 | K-d | the page kept, shared memory | Android only, alpha | 4.1 d, 5.4 | one into the buffer, none after (*theory*, 5.4). Decode: as K-a |
 | K-e | the page kept, the web view's own HTTP/3 `fetch` | Android's WebView; WKWebView (re-dials) | 4.1 e, 5.5 | as the browser's, not counted; the web view's network thread (5.5). Decode: as K-a |
 | K-f1 | the page kept, its own WebTransport | in the web view | 4.1 f, 5.6, a24 | as the browser's (*theory*, owed, 5.6). Decode: as K-a |
@@ -135,9 +135,9 @@ neither is the server's alone (there). Memory and bytes are the main grid's medi
 | HTTP/3 `fetch` through a door | K-e; Cronet or HttpEngine as a part | **not measured** | **not measured** | **not measured** | **not measured** |
 | Network.framework QUIC as a part | K-a to K-d on iOS | **not measured** | **not measured** | **not measured** | **not measured** |
 
-**The phone's cost** is **not measured** for any way on a phone. On one emulator (2026-12-24, *measured*, ratios only,
+**The phone's cost** is measured for one way on one phone: K-a, the page kept over our QUIC in the app with the loopback link, on one S23, 1.33 × Compose's peak memory and 1.83 × its processor, about Chrome's, the app a debug build beside the browser's release, so no verdict (*measured*, 2026-12-27; the build *corrected 2026-12-28*, [`links-on-a-phone.md`](links-on-a-phone.md); [`../README.md`](../README.md) §Results; *corrected 2026-12-27*: it read "is **not measured** for any way on a phone"). On one emulator (2026-12-24, *measured*, ratios only,
 [`client-cost-emulated.md`](client-cost-emulated.md)) the page kept took 1.98 × Compose's memory at peak, 1.56 × after
-the visit and 1.73 × its processor, its web view's renderer most of it, and Chrome as much as the page kept (*corrected
+the visit (1.90 × and 1.49 × recomputed 2026-12-25 with other apps' processes out, there §Recomputed) and 1.73 × its processor, its web view's renderer most of it, and Chrome as much as the page kept (*corrected
 2026-12-26*: its QUIC ran in a relay on the runner, not in the app, so these are the page's ratios, not K-a's;
 `client-cost-emulated.md` §The arms). What is known bounds it from the side: on one S23 no link between page and app bound a
 fill, the scheme 10.98 ms a paced frame against 53–65 ms on the network (*measured*, `local-link-cost.md` §6, cited by
@@ -290,7 +290,7 @@ A blind review found three faults and six minors; each is corrected in place abo
 ## For the owner, in plain words
 
 Every way of putting the viewer in a phone app has been looked at from the platforms' own documents, and most have been
-tried on emulators, but none has been timed on a phone or tested on an iPhone network change, and none has had the
+tried on emulators, but none but the page kept with the loopback link has been measured on a phone (*since 2026-12-27*: one S23, its cost about Chrome's from a debug build of the app, no verdict), none timed on a phone or tested on an iPhone network change, and none has had the
 phone's memory or battery measured, so "most efficient" can be answered only for our server today. There, the plain
 WebSocket is cheapest. Any QUIC connection, the browser's or an app's, costs the server's own process 5 to 26 times
 the WebSocket's processor time; counting the kernel's work the WebSocket does outside it, 1.1 to 9 times, so more in

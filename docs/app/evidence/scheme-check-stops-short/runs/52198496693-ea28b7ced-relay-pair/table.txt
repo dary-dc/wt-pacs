@@ -1,0 +1,42 @@
+{
+ "without": {
+  "visits": 12,
+  "short": 1,
+  "sessions": 22,
+  "closed_in_flight": 10,
+  "received": [
+   56,
+   56,
+   56,
+   56,
+   56,
+   56,
+   56,
+   56,
+   56,
+   41,
+   56,
+   56
+  ]
+ },
+ "with": {
+  "visits": 12,
+  "short": 1,
+  "sessions": 24,
+  "closed_in_flight": 12,
+  "received": [
+   56,
+   56,
+   56,
+   56,
+   56,
+   56,
+   56,
+   56,
+   56,
+   3,
+   56,
+   56
+  ]
+ }
+}
