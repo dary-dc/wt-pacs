@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 06:15 UTC
-heartbeat: 2026-12-28 06:18 UTC
+heartbeat: 2026-12-28 06:29 UTC
 by: kZPxi5mx
-outputs: claude/scheme-check-sampler-write 104b34d4a7, run 52238189320
+outputs: claude/scheme-check-sampler-write 104b34d4a7, PR 1092, run 52238189320
 
 ## Resume
 
+2026-12-28 06:29 UTC: Gate log pushed (server steps by hand); draft PR 1092; run 52238189320 in progress; next: download scheme-check-stall-ios27 to docs/app/evidence/scheme-check-stops-short/runs/52238189320-104b34d4a-ios27/, count append_row >=100 ms, busy_windows.py, results
 2026-12-28 06:18 UTC: Protocol 5a9234798b pushed before the run; run 52238189320 at 104b34d4a7 in progress; next: download scheme-check-stall-ios27 to docs/app/evidence/scheme-check-stops-short/runs/52238189320-104b34d4a-ios27/, count append_row >=100 ms in host/ticks.log, python3 lab/viewer-shell/ios/busy_windows.py <dir>/host, results section; gate; draft PR into claude/iphone-scheme-check-stall
 2026-12-28 06:16 UTC: Code 7e6bab3d69 on claude/scheme-check-sampler-write (open once, write timed alone, test mutated x3); next: the same CI job with SLOW=6 VISITS=24 on this branch, then compare append_row lines to run 52233365271
 2026-12-28 06:15 UTC: claimed. Next: the brief.
