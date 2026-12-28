@@ -1,6 +1,6 @@
-# The host's side of every visit, sourced by ios/run.sh and android/run.sh: the series' server under --raw-quic, the
-# loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
+# Every visit's host side (ios/, android/): the server under --raw-quic, the relay on RELAY_PORT, SITE the shell's tree.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
+#   start_server BIN SERIES.sbnd OUT NAME   (re)starts BIN as SERVED[0], logs OUT/NAME.out and .log
 #   site METADATA.json OUT                  the page's tree alone (dev-server.py's), SITE=OUT; the caller writes wt/
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
 # docs/native/evidence/viewer-without-socket.md), or fallback (the `ts` client to the server: viewer-in-app-shell.md
@@ -41,7 +41,6 @@ serve() {
     "$wt_host" "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
 }
 
-# start_server BIN SERIES.sbnd OUT NAME [ARG...]: BIN on SERVER_PORT, logs OUT/NAME.out and .log, SERVED[0] once ready.
 start_server() {
   local bin=$1 sbnd=$2 out=$3 name=$4
   shift 4
