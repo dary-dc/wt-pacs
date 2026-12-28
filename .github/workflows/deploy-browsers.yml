@@ -201,6 +201,7 @@ jobs:
             out/*.log
             out/*/server.log
             out/*/page-*.log
+            out/*/reports/*
 
   android:
     needs: pair
