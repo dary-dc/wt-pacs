@@ -5,6 +5,7 @@ name: by-hand
 on:
   push:
     branches: [claude/by-hand-other-site-miss-cause]
+    paths: [.github/workflows/by-hand.yml]
 
 permissions:
   contents: read

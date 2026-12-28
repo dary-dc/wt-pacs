@@ -1,10 +1,11 @@
 # Stand-in for the by-hand cell listen-http2-bbr: does nginx -s reload, swapping the page's site as the page does, drop a fresh
-# connection to another site on the same listen? Arms swap and none, interleaved in a seeded order. For BY-HAND-OTHER-SITE-MISS-CAUSE's runs only.
+# connection to another site on the same listen? Arms swap, same (reload, config unchanged) and none, interleaved in a seeded order. For BY-HAND-OTHER-SITE-MISS-CAUSE's runs only.
 name: other-site-reload
 
 on:
   push:
     branches: [claude/by-hand-other-site-miss-cause]
+    paths: [.github/workflows/other-site-reload.yml]
 
 permissions:
   contents: read
@@ -34,21 +35,23 @@ jobs:
           cp A.conf live.conf && sudo nginx -c $D/live.conf && sleep 1
           curl -sk --resolve other.test:443:127.0.0.1 https://other.test/
 
-      - name: Probes, swap and none interleaved
+      - name: Probes, swap, same and none interleaved
         shell: bash
         run: |
+          set +e
           D=/tmp/ng; out=/tmp/rows.txt; secs=20
-          order=$(python3 -I -c "import random; r=random.Random(20261228+${{ matrix.n }}); a=['swap','none']*6; r.shuffle(a); print(' '.join(a))")
+          order=$(python3 -I -c "import random; r=random.Random(20261228+${{ matrix.n }}); a=['swap','same','none']*4; r.shuffle(a); print(' '.join(a))")
           echo "# order: $order" > $out; b=0
           for arm in $order; do
             b=$((b+1))
-            if [ $arm = swap ]; then
-              ( end=$((SECONDS+secs)); i=0
+            if [ $arm != none ]; then
+              ( end=$((SECONDS+secs)); i=0; prev=A
                 while [ $SECONDS -lt $end ]; do
-                  c=$(echo A B C B C B | cut -d' ' -f$((i%6+1))); i=$((i+1))
-                  cp $D/$c.conf $D/live.conf; sudo nginx -c $D/live.conf -s reload 2>/dev/null; echo "$EPOCHREALTIME $b $c" >> /tmp/reloads.txt; sleep 0.25
+                  c=A; [ $arm = swap ] && c=$(echo B C B A B C | cut -d' ' -f$((i%6+1))); i=$((i+1))
+                  cp $D/$c.conf $D/live.conf; echo "$EPOCHREALTIME $b $arm $prev-$c sent" >> /tmp/reloads.txt
+                  sudo nginx -c $D/live.conf -s reload 2>/dev/null; echo "$EPOCHREALTIME $b $arm $prev-$c returned" >> /tmp/reloads.txt; prev=$c; sleep 0.25
                 done
-                cp $D/A.conf $D/live.conf; sudo nginx -c $D/live.conf -s reload 2>/dev/null ) & rp=$!
+                cp $D/A.conf $D/live.conf; sudo nginx -c $D/live.conf -s reload 2>/dev/null; echo "$EPOCHREALTIME $b $arm $prev-A returned" >> /tmp/reloads.txt ) & rp=$!
             fi
             end=$((SECONDS+secs))
             while [ $SECONDS -lt $end ]; do
@@ -56,10 +59,11 @@ jobs:
               o=$(curl -sk --max-time 2 --resolve other.test:443:127.0.0.1 -o /dev/null -w '%{http_code} h%{http_version} %{time_total}' https://other.test/); e=$?
               echo "$t $b $arm curl-exit=$e $o" >> $out
             done
-            [ $arm = swap ] && wait $rp
+            [ $arm != none ] && wait $rp
+            sleep 1
           done
           grep -v '^#' $out | awk '{print $3, $4, $5}' | sort | uniq -c
-          wc -l < /tmp/reloads.txt
+          grep -c returned /tmp/reloads.txt
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
