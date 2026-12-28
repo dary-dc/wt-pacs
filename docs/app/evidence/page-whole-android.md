@@ -318,6 +318,25 @@ A finding outside this page: a page served from the iOS shell without WebTranspo
 relay's first QUIC dial took over 1 s on loopback and the relay kept TCP for the rest of its life; the next run
 answered in time. Whether 1 s is short on a phone's cellular network is the phone's to show, not this runner's.
 
+**Rerun, 2026-12-28: the iOS lab shell's own links at the joined tip** (*measured*). The relay library of PR 966 came in
+with the joined branch, and with it the same 403; the visits of `lab/viewer-shell/ios/named-link.sh` launch the shell
+with `--link`, whose transport file names `viewer://app/carrier` or `ws://127.0.0.1:47100/` without the key, so they
+were refused. Fix (PR 1095): `named-link.sh` reads the key from the relay's `ws_url=` line (each relay of `relay-pair`
+too) and passes it as `--relay-key`; `Carrier.relay` carries it, the scheme's and the named buffer's dials append the
+page's query after `&`, the `ws` transport file gets the keyed address. Nothing in the page or the relay changed.
+Checked by `iphone-shell-relay-key.yml`, run 52319138837 at `d9c6f2e2f`: one scheme check visit
+(`ARMS=scheme-repeat VISITS=1`) per cell, each on its own macOS runner, Xcode 27.3, the iOS 27.2 simulator (WebKit
+8625.2.8.10.7). Fixture: `dbts_a1` (56 frames, HTJ2K). Behaviour only; no time here is a phone's.
+
+| cell | the shell | the relay's log | the visit |
+| --- | --- | --- | --- |
+| before | the joined tip's, `9997bf093` | 6 sessions, each `403 Forbidden` at the upgrade | "the downloader failed to start: the app's scheme answered 502", nothing drawn |
+| after | PR 1095's | 1 session, no refusal | **56 of 56 exact**, the ask delivered |
+| mutant | PR 1095's with the key dropped from `Carrier.relay` | 6 sessions, each `403 Forbidden` | as before |
+
+Rows: [`page-whole-android/shell-relay-key-52319138837/`](page-whole-android/shell-relay-key-52319138837/) (each cell's
+rows, relay and server logs, carrier log; the runner's load logs left out).
+
 ## Verdict, with its scope
 
 **The list holds; the Kotlin count holds; the shared Rust is 1.29 × its estimate, past the 1.25 × this page set.**

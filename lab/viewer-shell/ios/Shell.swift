@@ -52,7 +52,8 @@ func parsed(_ value: Any?) -> Any { (value as? String).flatMap { try? JSONSerial
 /// One page session on `/carrier`: its body the relay's messages as records, `[kind u8][len u32 LE][payload]`, kinds
 /// as client/transport/ts/app-session.ts reads them. docs/native/evidence/viewer-without-socket.md §The links
 final class Carrier: NSObject, URLSessionWebSocketDelegate {
-  static let relay = "ws://127.0.0.1:47100/"
+  /// The relay's address and the launch's key (`--relay-key`, from its `ws_url=` line); a page's query follows after `&`.
+  static let relay = "ws://127.0.0.1:47100/?key=" + (launchArgument("relay-key") ?? "")
   static var sessions: [String: Carrier] = [:]
   static var next = 0
   static var carried = 0
@@ -67,7 +68,7 @@ final class Carrier: NSObject, URLSessionWebSocketDelegate {
     id = String(Carrier.next)
     self.task = task
     super.init()
-    let query = task.request.url!.query.map { "?" + $0 } ?? ""
+    let query = task.request.url!.query.map { "&" + $0 } ?? ""
     let session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: .main)
     socket = session.webSocketTask(with: URL(string: Carrier.relay + query)!)
     socket.maximumMessageSize = 64 << 20
