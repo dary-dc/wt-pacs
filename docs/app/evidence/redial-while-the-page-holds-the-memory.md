@@ -142,6 +142,14 @@ mutant's in `mutants.jsonl`, read by `redials.py`.
   woken by a frame no one wanted could tell `full` after the page had given that frame back: the hold was set with
   nothing held (*derived*; shown by a contract clause, not on the emulator). The count closes it; the rerun above is
   unaffected, since only when the stall watch may fire changed (*derived*).
+  *Corrected 2026-12-28, again:* the count was per dial, but the places are the app's, one set for every dial of a gift
+  (`lib.rs` `Places`), and the downloader gives every frame back through its newest session. After a re-dial while a
+  decoder held a frame of the ended session, the new session's `full` was dropped (its count 0) and that frame's
+  give-back left its count one short: a slow decode after a re-dial could re-dial again (*derived*; shown by contract
+  clauses, not on the emulator). The count is now the gift's (`app-session.ts` `holds`): a place delivered by any of
+  its sessions and not given back counts, a `full` on a dial sets its session's hold while the count is above zero,
+  and the give-back that brings it to zero ends the hold of every open session of the gift. No counted path's bytes
+  changed, so no rerun (*derived*).
 * **Checks**: the carrier's `a_writer_tells_full_only_when_the_page_holds_the_place_it_waits_for` (fails with
   `waits_on_page` always true, as at `36319b366`, and with the wake on a place told whole removed); seven contract
   clauses on the shared and journal links (81 and 85 pass): a session whose app's memory is full of another dial's
@@ -150,6 +158,12 @@ mutant's in `mutants.jsonl`, read by `redials.py`.
   one of two held places given back keeps it; the last ends it. On `36319b366`'s page and fake app the first two fail.
   On `dfb9f72c3`'s page the `full` after an unwanted frame and the one-of-two clause fail; with `full` taken whatever
   the count, both `full` clauses fail; with any give-back ending the hold, the one-of-two clause fails.
+  Three more on both links (84 and 88 pass): after a re-dial, a `full` while the page holds the ended session's place
+  sets the hold; that place given back through the new session, a `full` while it holds its own sets it; the last place
+  given back through the ended session ends the new session's hold. On `f8992b741`'s page the first two fail (quiet
+  19.8 s and 171 ms), and so with the count per dial again; with the hold ended only for the session the place went
+  back through, the third fails. The earlier re-dial clause now gives the old frame back through the new session, as
+  the downloader does.
 
 ## Fixtures and limits
 
