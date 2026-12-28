@@ -86,7 +86,7 @@ server; behaviour, no iPhone's time).** The scheme's check stops short when the 
 0.17 MB/s: the relay holds each frame until it is whole, so a frame slower than 3 s looks like a dead
 session to the page, which drops the bytes already carried and starts the frame over, until the 60 s give-up. The
 scheme's link to the page is not where it waits. Why the bytes slow is not settled by this run (the control ran at the same
-load, 208.9 to 262.5 %, at full speed): §Why the bytes slow reads it from the server's write times. The whole-frame
+load, 208.9 to 262.5 %, at full speed): §Why the bytes slow reads it from the server's write times, and §Slow sessions by the server's write times: results finds the runner's stalls (provisional). The whole-frame
 hold is the relay's, and the app's native part, which the relay stands in for, must not copy it: it is fixed by a row
 of its own (the relay hands the page each frame's bytes as they land, one frame at a time on the socket). Likely the
 same cause, not read: the ws arm's silences in 52171714477 and the iOS 18.6 fill in `docs/native/evidence/viewer-in-app-shell.md`
@@ -184,7 +184,7 @@ visits brought one stall to read (visit 9, corrected 2026-12-28), outcome S at i
 and the uncounted run's slow sessions came without the server's write times. The earlier "the saturation is the runner's
 and has no product fix" is withdrawn; the load alone does not make the bytes slow. The whole-frame hold stands, and
 its fix (the relay hands the page each frame's bytes as they land) is unchanged. The slow bytes are read next by a
-row that counts slow sessions, not stops, with the server's write times kept.
+row that counts slow sessions, not stops, with the server's write times kept. *2026-12-28:* that row found them common, inside the runner's stalls (§Slow sessions by the server's write times: results).
 
 ## Slow sessions by the server's write times (protocol, 2026-12-28, pushed before the run)
 
@@ -213,3 +213,42 @@ the same session's fast stretches keep about 0.25 s. Refuted for a session whose
 alternative to P3: the server's timers fire late though it is not short of CPU (its `ps` share stays at 30 % of a core
 or under in 52200230052's samples while the runner sums a median 225 % of 300 %), as when macOS coalesces a background
 process's timers; told apart from P3 only by a run that changes the server's scheduling class, which this run does not.
+
+## Slow sessions by the server's write times: results (*measured*, run 52206518625 at `09b916398`, after the protocol at `dfd847690`; behaviour only)
+
+Fixtures as §Protocol: `dbts_a1`, iOS 27.2 on one `xcode-27` runner (3 cores), the loopback relay, the page as at
+`3081a97d01`. Rows and logs: [`runs/52206518625-09b916398-ios27/`](scheme-check-stops-short/runs/52206518625-09b916398-ios27/).
+Read by [`slow_sessions_logs.py`](../../../lab/viewer-shell/ios/slow_sessions_logs.py) (each slow session against
+`relay.log`, `server.out`, `cpu.log`) and [`slow_sessions_runner.py`](../../../lab/viewer-shell/ios/slow_sessions_runner.py)
+(each window against the runner's `ps` sampler), both run on this run and on 52200230052. A push of those scripts
+started run 52209186671 at `8e1d6933d`; it was cancelled before its visits and is not counted.
+
+* **The stop came at visit 2**, as the read before the run predicted: 4 slow sessions in 2 visits (1 in visit 1, 3 in
+  visit 2), both visits whole (56 of 56) in 66 and 74 s. Here they came at each visit's opening, with the page
+  redialling after 3 s silent (relay sessions 1 and 2, 4 to 7); in 52200230052 mostly in a fill's last frames.
+* **Each window, against the table** (*derived*). Path session 1: 0.29 MB/s for 3.3 s, no ask, cwnd/RTT up to
+  81 MB/s, one server sample 3.29 s late: **S**. Path 4: 0.03 MB/s for 3.6 s, asks for frames 2 and 3 not written
+  before the close 3.2 s later, RTT 0.74 to 2.30 s on the loopback, samples 0.97 and 2.65 s apart: **W** by its
+  threshold, in the same stall. Paths 5 and 6: asks written 0.14 to 0.18 s after the relay passed them, 0.23 and
+  0.22 MB/s, cwnd/RTT 6 to 9 MB/s, samples up to 0.88 and 2.31 s apart: **S**. Never R: the server's bytes were slow
+  wherever the relay's were. In 52200230052's 11 by the same reading: S in 8 (visit 9's at its edge, as above); W by its threshold in 1 (path 17,
+  frame 53 written 1.03 s after its ask); in 2 (paths 1 and 14) cwnd/RTT was
+  under 1 MB/s from an RTT of 0.17 and 1.1 to 2.2 s on the loopback, with no packet lost.
+* **P3 is borne out, not refuted, in all 15:** each window's longest server sample gap is 0.79 to 13.6 s (outside
+  the windows a median 0.26 to 0.87 s). P3's refutation (gaps under 0.4 s) is met by none.
+* **The runner stalls with the server.** The runner's `ps` sampler, a `sleep 1` loop that shares nothing with the
+  server, took no sample for over 8 s around 13 of the 15 windows (9 of 11 in 52200230052, 4 of 4 here). Such gaps
+  covered 25 % and 34 % of those runs' spans: a window placed at random would meet one with a chance of 0.29 to 0.42,
+  3.3 and 1.7 expected, **P(at least 9 of 11) 0.0005, P(4 of 4) 0.03** (*derived*, each window slid over the run in
+  0.5 s steps). The server's own `ps` share stayed at or under 30 % of a core when sampled.
+
+**Verdict (scope: 2 visits here and 24 in 52200230052 at the same commit's job, one `xcode-27` runner each; behaviour,
+no iPhone's time; provisional, the runner's sampler takes one sample in 3 to 5 s).** The server's bytes slow when the
+runner stops running its processes on time: in slow sessions the server's own 250 ms samples come 0.5 to 13.6 s
+apart, an unrelated sampler on the same runner stalls over the same seconds far more often than chance, and the
+server is short neither of window (cwnd/RTT over 1 MB/s in 13 of 15) nor of its own CPU. Nothing in the server's
+code is shown at fault, so no fix of the server is due on this evidence; the slow writes (W) seen are inside the
+same stalls. Slow sessions are common at this load (11 of 24 visits in 52200230052), not rare. What stays open is
+the resolution: whether the server is late by exactly the runner's stalls, read by a probe that stamps its own
+lateness every 50 ms beside the server (its own row), which also lets the scheme's check name a visit run on a
+stalled runner instead of reading it as the product's.
