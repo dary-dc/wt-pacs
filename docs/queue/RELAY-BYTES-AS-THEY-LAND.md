@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 00:32 UTC
-heartbeat: 2026-12-28 00:35 UTC
+heartbeat: 2026-12-28 00:38 UTC
 by: 3g8Jwaib
-outputs: claude/relay-bytes-as-they-land
+outputs: claude/relay-bytes-as-they-land a584f48890
 
 ## Resume
 
+2026-12-28 00:38 UTC: protocol pushed at 2739a57a5e; paired job run 52196300834 at a584f48890 running (relay-bytes-as-they-land.yml); next: wait, then download artifact relay-pair-ios27 into docs/app/evidence/scheme-check-stops-short/runs/52196300834-a584f4889-relay-pair/, table, results, verdict
 2026-12-28 00:35 UTC: relay fix + 3 tests pushed (mutants: whole-envelope read fails 3/4, per-chunk outbox fails interleave); next: the scheme-repeat job with fix vs without, visits alternated by seed
 2026-12-28 00:33 UTC: branch claude/relay-bytes-as-they-land from claude/iphone-scheme-check-stall 94f45a5edf; next: relay streams each frame's bytes as read (lab/loopback-relay/src/main.rs), test + mutation, then ARMS=scheme-repeat job
 2026-12-28 00:32 UTC: claimed. Next: the brief.
