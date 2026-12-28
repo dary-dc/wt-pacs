@@ -23,7 +23,7 @@ D beside C); three pages corrected in place. Left out, named: PRs 1015 and 1023 
 **12-27, `claude/route-a-app-shared-memory`** (draft PR into `claude/app-docs-gather`, PR 966 merged in): the whole
 Android app over `app-session.ts`, every arm exact and proved on an emulator, 16 KB pages, one death unexplained:
 [`app-links-in-the-whole-app.md`](../app/evidence/app-links-in-the-whole-app.md). Fixed 12-27: non-text dropped, the rubbish reaches the ports (run 52176005281).
-**12-28, `claude/page-redials-on-a-full-memory`** (PR 1082): no re-dial on its own hold, held only while it holds a place ([evidence](../app/evidence/redial-while-the-page-holds-the-memory.md)).
+**12-28, `claude/page-redials-on-a-full-memory`** (PR 1082): no re-dial on its own hold, held only with a place held ([page](../app/evidence/redial-while-the-page-holds-the-memory.md)).
 **12-27, `claude/links-leanest-first`** (draft PR 1067 into `claude/app-docs-gather`): §A's links leanest first; `page-kept-whole.md` §1, answer and plain words take `app-session.ts`, the loopback the fallback (its return, leads).
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
