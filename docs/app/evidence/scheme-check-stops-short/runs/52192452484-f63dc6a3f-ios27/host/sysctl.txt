@@ -1,0 +1,5 @@
+hw.ncpu: 3
+hw.memsize: 7516192768
+net.inet.udp.recvspace: 786896
+net.inet.udp.maxdgram: 9216
+kern.ipc.maxsockbuf: 6291456
