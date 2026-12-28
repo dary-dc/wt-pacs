@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-28 15:38 UTC: 15:58 check 5 passes: run 52317762382 at 6406546b0 (success), tip differs only in docs, both APK sums recomputed from the artifact match. Next: the crossing test's mutant in a worktree at 4fc5afbd29.
 2026-12-28 15:38 UTC: 15:50 checks 1-2 pass: 18 merges' second parents = each PR's head = its review's commit (1069 at 602b2245ec inside 1070); no commit or patch of 1090/1071 in the tip 4fc5afbd29. Next: kit run 52317762382 head and diff 6406546b0..tip, then the crossing's mutant, pages.
 2026-12-28 15:37 UTC: claimed. Next: the brief.
 
