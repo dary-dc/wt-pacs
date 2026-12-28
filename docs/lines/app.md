@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-28 (the named buffer's two "stopped short" lines point at the stall page). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-28 (stall pointers). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
