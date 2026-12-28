@@ -11,7 +11,9 @@ use anyhow::{Context, Result};
 use bytes::Bytes;
 use fod::FodMsg;
 use frame_envelope::frame_head;
-use std::collections::HashMap;
+use futures_util::FutureExt;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::sync::oneshot;
 use tokio::task::JoinSet;
@@ -49,15 +51,51 @@ pub(crate) enum QuicSend {
 /// A uni stream a frame, every ask's ranked above every fill's. `docs/adr/stream-shape.md`.
 #[derive(Default)]
 pub(crate) struct Media {
-    /// A fill stream's task yields its frame once the peer has it all.
-    acks: JoinSet<Option<u32>>,
-    /// Fill streams written whole whose data the peer has not all acknowledged, by frame.
-    unacked_fills: HashMap<u32, QuicSend>,
+    acks: JoinSet<()>,
+    fill_streams: FillStreams,
     fills: u32,
     asks: u32,
     /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
     exact_from: Option<u32>,
     exacts: u32,
+}
+
+/// The fill's streams written whole, by frame, and the asks that arrived while theirs was still on its way: shared with
+/// the session's ask reader, which marks an ask as it arrives. `docs/WIRE.md` §An ask during a fill.
+#[derive(Clone, Default)]
+pub(crate) struct FillStreams(Arc<Mutex<FillsWritten>>);
+
+#[derive(Default)]
+struct FillsWritten {
+    streams: HashMap<u32, QuicSend>,
+    answered: HashSet<u32>,
+}
+
+impl FillStreams {
+    pub(crate) fn ask_arrived(&self, frame: u32) {
+        let mut fills = self.0.lock().unwrap();
+        if fills.streams.get_mut(&frame).is_some_and(underway) {
+            fills.answered.insert(frame);
+        }
+    }
+
+    fn written(&self, frame: u32, uni: QuicSend) {
+        let mut fills = self.0.lock().unwrap();
+        fills.answered.remove(&frame);
+        fills.streams.insert(frame, uni);
+    }
+
+    /// The frame's fill stream, and whether an ask arrived while it was on its way.
+    fn take(&self, frame: u32) -> Option<(QuicSend, bool)> {
+        let mut fills = self.0.lock().unwrap();
+        let answered = fills.answered.remove(&frame);
+        Some((fills.streams.remove(&frame)?, answered))
+    }
+}
+
+/// Neither acknowledged whole nor stopped by the peer.
+fn underway(uni: &mut QuicSend) -> bool {
+    uni.quic().stopped().now_or_never().is_none()
 }
 
 /// The opening ask is served before the client opens control, so its stream may still be coming.
@@ -68,9 +106,9 @@ pub(crate) enum ControlStream {
 }
 
 impl Link {
-    pub(crate) fn quic(connection: QuicSession, control: ControlStream, exact_from: Option<u32>) -> Self {
+    pub(crate) fn quic(connection: QuicSession, control: ControlStream, exact_from: Option<u32>, fill_streams: FillStreams) -> Self {
         Self::Quic {
-            media: Media { exact_from, ..Media::default() },
+            media: Media { exact_from, fill_streams, ..Media::default() },
             control,
             connection,
             #[cfg(feature = "lab-levers")]
@@ -113,14 +151,13 @@ impl Link {
         }
     }
 
-    /// An ask for a frame a fill has written and the peer has not yet all acknowledged ranks that stream as an ask's
-    /// instead of sending the frame again; true when it did. `docs/WIRE.md` §An ask during a fill.
-    pub(crate) fn ranks_up(&mut self, idx: u32) -> bool {
+    /// True when the fill's stream answers the ask, so nothing is written: still on its way, now ranked as an ask's, or
+    /// delivered since the ask arrived. `docs/WIRE.md` §An ask during a fill.
+    pub(crate) fn fill_answers(&mut self, idx: u32) -> bool {
         let Self::Quic { media, connection: _connection, .. } = self else { return false };
-        if !media.ranks_up(idx) {
+        if !media.fill_answers(idx) {
             return false;
         }
-        debug!(frame = idx, "ask ranked up on the fill's stream");
         #[cfg(test)]
         written::note(_connection.quic().remote_address(), idx, true);
         true
@@ -165,19 +202,20 @@ impl Media {
         }
     }
 
-    fn ranks_up(&mut self, idx: u32) -> bool {
-        self.forget_acked();
-        let Some(mut uni) = self.unacked_fills.remove(&idx) else { return false };
-        let priority = self.rank(idx, true);
-        uni.quic().set_priority(priority).is_ok()
-    }
-
-    fn forget_acked(&mut self) {
-        while let Some(joined) = self.acks.try_join_next() {
-            if let Ok(Some(idx)) = joined {
-                self.unacked_fills.remove(&idx);
+    fn fill_answers(&mut self, idx: u32) -> bool {
+        let Some((mut uni, answered)) = self.fill_streams.take(idx) else { return false };
+        if !underway(&mut uni) {
+            if answered {
+                debug!(frame = idx, "ask answered by the fill's stream");
             }
+            return answered;
         }
+        let priority = self.rank(idx, true);
+        let ranked = uni.quic().set_priority(priority).is_ok();
+        if ranked {
+            debug!(frame = idx, "ask ranked up on the fill's stream");
+        }
+        ranked
     }
 
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
@@ -192,9 +230,8 @@ impl Media {
                     let _ = uni.quic().finish();
                     let _ = uni.quic().stopped().await;
                 }
-                None
             });
-            self.forget_acked();
+            while self.acks.try_join_next().is_some() {}
             return Ok(());
         }
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
@@ -207,7 +244,7 @@ impl Media {
             // A dropped stream is finished, so a cut one is held open.
             self.acks.spawn(async move {
                 let _held = uni;
-                std::future::pending::<Option<u32>>().await
+                std::future::pending::<()>().await
             });
             return Ok(());
         }
@@ -215,17 +252,15 @@ impl Media {
         if ask {
             self.acks.spawn(async move {
                 let _ = uni.quic().stopped().await;
-                None
             });
         } else {
             let acked = uni.quic().stopped();
-            self.unacked_fills.insert(idx, uni);
+            self.fill_streams.written(idx, uni);
             self.acks.spawn(async move {
                 let _ = acked.await;
-                Some(idx)
             });
         }
-        self.forget_acked();
+        while self.acks.try_join_next().is_some() {}
         Ok(())
     }
 }

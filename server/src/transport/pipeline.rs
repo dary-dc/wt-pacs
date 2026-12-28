@@ -22,15 +22,15 @@ pub(crate) trait FramePipeline: Send {
     /// `frame` and `next` come from the planner, which has already refused anything out of range.
     async fn serve(&mut self, frame: u32, next: &Next) -> Result<()> {
         let ask = matches!(next, Next::Tiles(_));
-        if ask && self.ranks_up(frame) {
+        if ask && self.fill_answers(frame) {
             return Ok(());
         }
         let body = self.read(frame, next).await?;
         self.write(frame, body, ask).await
     }
 
-    /// True when an asked frame is still on its way in a fill's stream, now ranked as an ask. `Link::ranks_up`.
-    fn ranks_up(&mut self, _frame: u32) -> bool {
+    /// True when the fill's stream answers the asked frame, so nothing is written. `Link::fill_answers`.
+    fn fill_answers(&mut self, _frame: u32) -> bool {
         false
     }
 
@@ -147,8 +147,8 @@ impl FramePipeline for ProductPipeline {
         self.link.send_frame(frame, body, ask).await
     }
 
-    fn ranks_up(&mut self, frame: u32) -> bool {
-        self.link.ranks_up(frame)
+    fn fill_answers(&mut self, frame: u32) -> bool {
+        self.link.fill_answers(frame)
     }
 
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
@@ -265,8 +265,8 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
         written
     }
 
-    fn ranks_up(&mut self, frame: u32) -> bool {
-        self.inner.ranks_up(frame)
+    fn fill_answers(&mut self, frame: u32) -> bool {
+        self.inner.fill_answers(frame)
     }
 
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
