@@ -93,6 +93,13 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-28, 01:15 UTC (the release merged; its deploy under proof)
+
+* **The owner, 01:00:** the deploy goes first again, without the ordered list. Merged into `claude/release-v0` at their word: PR 1060 (holds 999 and 1044), PR 1066 (holds 1065), and PR 1028's own eight commits, picked, since its branch also holds PR 959. Tip and commit to deploy: `8f4e57e668ca0df49b94e4e713a934fa57bd5bd0`. In PR 1060's merge a throwaway emulator's public key was taken out of one evidence log.
+* **The controller:** started with `--congestion bbr-bound` (CONTROLLERS-SAME-START, reviewed: 8 of 64 readings lost, `bbr` 11, `cubic-restart` 24); the built-in default stays `bbr`, and PR 959 stays out.
+* **Under proof:** `gate` and `image` on the commit; DEPLOY-BY-HAND-AGAIN, DEPLOY-BROWSERS-AGAIN, then DEPLOY-READY, whose notice tells the owner. The virtual machine stands in for the lab host, by the owner's word.
+* **Not in it:** PR 1075, the client under its key, which a by-hand host could not serve yet (CLIENT-UNDER-ITS-KEY-BY-HAND); PR 1052, which conflicts with 1060 in code; the list (`docs/queue/LIST-DESIGN/page.md`, a draft that waits for the owner's two answers).
+
 ## Resume 2026-12-27, 15:10 UTC (the improvements end before the next deploy is tried)
 
 The app's routes have their own session. Where this differs from the sections below, this one holds.
