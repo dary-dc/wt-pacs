@@ -1,0 +1,91 @@
+wt_url=https://127.0.0.1:4433/
+cert_sha256=c82c7d39788015b5f354d6f208c38b6ca3e0603e8b41b3a00267af6850996f93
+series=demo/dbts_a1.sbnd
+frames=56
+2026-12-28T04:40:49.786431Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=compile-time
+2026-12-28T04:40:49.808635Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-28T04:41:01.797097Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=8 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T04:41:01.797706Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=151854 cwnd=1795799 sent=1181 lost=0 congestion_events=0 datagrams_tx=1181 sendmsg=1181
+2026-12-28T04:41:01.797838Z  INFO series_server::transport::server: session closed by peer err=write frame: connection lost: closed by peer: done (code 0)
+2026-12-28T04:41:06.317589Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=2
+2026-12-28T04:41:06.317993Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=3
+2026-12-28T04:41:06.318005Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=4
+2026-12-28T04:41:06.318012Z DEBUG series_server::transport::link: ask ranked up on the fill's stream frame=5
+2026-12-28T04:41:10.498383Z  INFO series_server::transport::pipeline: session reads hits=0 misses=9 miss_rate=1.0 fill_hits=0 fill_misses=9 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T04:41:10.506993Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1238405 cwnd=1276778 sent=2048 lost=0 congestion_events=0 datagrams_tx=2048 sendmsg=2048
+2026-12-28T04:41:10.507017Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-28T04:41:11.031632Z DEBUG series_server::transport::link: ask written frame=2 cwnd=247185 rtt_us=36723
+2026-12-28T04:41:11.031780Z DEBUG series_server::transport::link: ask written frame=3 cwnd=247185 rtt_us=36723
+2026-12-28T04:41:11.031808Z DEBUG series_server::transport::link: ask written frame=4 cwnd=247185 rtt_us=36723
+2026-12-28T04:41:11.635161Z DEBUG series_server::transport::link: ask written frame=5 cwnd=3374848 rtt_us=126533
+2026-12-28T04:41:16.218446Z  INFO series_server::transport::pipeline: session reads hits=0 misses=4 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=4 named=4 in_flight=4 ring=false fills=0
+2026-12-28T04:41:16.218643Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=116426 cwnd=1306137 sent=859 lost=0 congestion_events=0 datagrams_tx=859 sendmsg=859
+2026-12-28T04:41:16.218698Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-28T04:41:16.321261Z DEBUG series_server::transport::link: ask written frame=2 cwnd=247154 rtt_us=12690
+2026-12-28T04:41:16.322111Z DEBUG series_server::transport::link: ask written frame=3 cwnd=247154 rtt_us=12690
+2026-12-28T04:41:16.322171Z DEBUG series_server::transport::link: ask written frame=4 cwnd=247154 rtt_us=12690
+2026-12-28T04:41:17.462311Z DEBUG series_server::transport::link: ask written frame=5 cwnd=247154 rtt_us=12690
+2026-12-28T04:41:28.876399Z  INFO series_server::transport::pipeline: session reads hits=0 misses=4 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=4 named=4 in_flight=4 ring=false fills=0
+2026-12-28T04:41:28.876786Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=954849 cwnd=655723 sent=750 lost=0 congestion_events=0 datagrams_tx=750 sendmsg=750
+2026-12-28T04:41:28.876825Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-28T04:41:31.116701Z DEBUG series_server::transport::link: ask written frame=2 cwnd=242893 rtt_us=379474
+2026-12-28T04:41:31.116814Z DEBUG series_server::transport::link: ask written frame=3 cwnd=242893 rtt_us=379474
+2026-12-28T04:41:31.116831Z DEBUG series_server::transport::link: ask written frame=4 cwnd=242893 rtt_us=379474
+2026-12-28T04:41:31.278720Z DEBUG series_server::transport::link: ask written frame=5 cwnd=19576565 rtt_us=334085
+2026-12-28T04:41:55.523834Z DEBUG series_server::transport::link: ask written frame=1 cwnd=1630346 rtt_us=625938
+2026-12-28T04:41:55.561713Z  INFO series_server::transport::pipeline: session reads hits=0 misses=5 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=5 named=4 in_flight=4 ring=false fills=0
+2026-12-28T04:41:55.561932Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=625938 cwnd=1630346 sent=1136 lost=0 congestion_events=0 datagrams_tx=1136 sendmsg=1136
+2026-12-28T04:41:55.562270Z  WARN series_server::transport::server: session ended err=open uni: reset by peer
+2026-12-28T04:41:55.730929Z DEBUG series_server::transport::link: ask written frame=3 cwnd=242893 rtt_us=60619
+2026-12-28T04:41:55.742087Z DEBUG series_server::transport::link: ask written frame=4 cwnd=244282 rtt_us=55268
+2026-12-28T04:41:55.788606Z DEBUG series_server::transport::link: ask written frame=5 cwnd=244282 rtt_us=55268
+2026-12-28T04:41:55.788936Z DEBUG series_server::transport::link: ask written frame=1 cwnd=244282 rtt_us=55268
+2026-12-28T04:41:57.750970Z  INFO series_server::transport::pipeline: session reads hits=0 misses=4 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=4 named=4 in_flight=4 ring=false fills=0
+2026-12-28T04:41:57.760038Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=580632 cwnd=113866 sent=144 lost=0 congestion_events=0 datagrams_tx=144 sendmsg=144
+2026-12-28T04:41:57.760179Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-28T04:41:58.277685Z DEBUG series_server::transport::link: ask written frame=3 cwnd=247154 rtt_us=17048
+2026-12-28T04:41:58.278087Z DEBUG series_server::transport::link: ask written frame=4 cwnd=247154 rtt_us=17048
+2026-12-28T04:41:58.278123Z DEBUG series_server::transport::link: ask written frame=5 cwnd=247154 rtt_us=17048
+2026-12-28T04:41:58.632953Z DEBUG series_server::transport::link: ask written frame=1 cwnd=247154 rtt_us=17048
+2026-12-28T04:41:58.641413Z DEBUG series_server::transport::link: ask written frame=28 cwnd=2762840 rtt_us=28475
+2026-12-28T04:42:08.556072Z  INFO series_server::transport::pipeline: session reads hits=0 misses=5 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=5 named=4 in_flight=4 ring=false fills=0
+2026-12-28T04:42:08.556298Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=68301 cwnd=2548514 sent=2461 lost=0 congestion_events=0 datagrams_tx=2461 sendmsg=2461
+2026-12-28T04:42:08.556358Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-28T04:42:09.396088Z DEBUG series_server::transport::link: ask written frame=4 cwnd=246047 rtt_us=101338
+2026-12-28T04:42:09.450530Z DEBUG series_server::transport::link: ask written frame=5 cwnd=247499 rtt_us=102459
+2026-12-28T04:42:09.611018Z DEBUG series_server::transport::link: ask written frame=1 cwnd=247499 rtt_us=102459
+2026-12-28T04:42:09.611322Z DEBUG series_server::transport::link: ask written frame=28 cwnd=247499 rtt_us=102459
+2026-12-28T04:42:11.361405Z  INFO series_server::transport::pipeline: session reads hits=0 misses=4 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=4 named=4 in_flight=4 ring=false fills=0
+2026-12-28T04:42:11.361464Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=914825 cwnd=517571 sent=320 lost=0 congestion_events=0 datagrams_tx=320 sendmsg=320
+2026-12-28T04:42:11.361484Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-28T04:42:12.106955Z DEBUG series_server::transport::link: ask written frame=4 cwnd=247154 rtt_us=113054
+2026-12-28T04:42:12.324046Z DEBUG series_server::transport::link: ask written frame=5 cwnd=247154 rtt_us=113054
+2026-12-28T04:42:12.324102Z DEBUG series_server::transport::link: ask written frame=1 cwnd=247154 rtt_us=113054
+2026-12-28T04:42:13.809044Z DEBUG series_server::transport::link: ask written frame=28 cwnd=1414047 rtt_us=405368
+2026-12-28T04:42:18.907872Z DEBUG series_server::transport::link: ask written frame=6 cwnd=2581346 rtt_us=199375
+2026-12-28T04:42:18.908209Z DEBUG series_server::transport::link: ask written frame=7 cwnd=2581346 rtt_us=199375
+2026-12-28T04:42:20.246330Z DEBUG series_server::transport::link: ask written frame=8 cwnd=3696482 rtt_us=380340
+2026-12-28T04:42:22.883414Z  INFO series_server::transport::pipeline: session reads hits=0 misses=7 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=7 named=4 in_flight=4 ring=false fills=0
+2026-12-28T04:42:22.895559Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=186240 cwnd=3953930 sent=2979 lost=0 congestion_events=0 datagrams_tx=2979 sendmsg=2979
+2026-12-28T04:42:22.895667Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-28T04:42:23.054019Z DEBUG series_server::transport::link: ask written frame=28 cwnd=245702 rtt_us=23847
+2026-12-28T04:42:23.226746Z DEBUG series_server::transport::link: ask written frame=6 cwnd=203751 rtt_us=112955
+2026-12-28T04:42:23.226833Z DEBUG series_server::transport::link: ask written frame=7 cwnd=203751 rtt_us=112955
+2026-12-28T04:42:23.233579Z DEBUG series_server::transport::link: ask written frame=8 cwnd=200119 rtt_us=57307
+2026-12-28T04:42:26.064968Z DEBUG series_server::transport::link: ask written frame=9 cwnd=1391270 rtt_us=78341
+2026-12-28T04:42:26.067491Z DEBUG series_server::transport::link: ask written frame=55 cwnd=1391270 rtt_us=78341
+2026-12-28T04:42:30.528716Z DEBUG series_server::transport::link: ask written frame=10 cwnd=3851342 rtt_us=74692
+2026-12-28T04:42:32.323445Z DEBUG series_server::transport::link: ask written frame=11 cwnd=3356328 rtt_us=61644
+2026-12-28T04:42:32.330544Z DEBUG series_server::transport::link: ask written frame=12 cwnd=434097 rtt_us=5803
+2026-12-28T04:42:32.709623Z DEBUG series_server::transport::link: ask written frame=13 cwnd=434097 rtt_us=12008
+2026-12-28T04:42:34.637063Z DEBUG series_server::transport::link: ask written frame=14 cwnd=284259 rtt_us=218309
+2026-12-28T04:42:35.238817Z DEBUG series_server::transport::link: ask written frame=15 cwnd=284259 rtt_us=642351
+2026-12-28T04:42:36.210677Z  INFO series_server::transport::pipeline: session reads hits=0 misses=12 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=12 named=3 in_flight=3 ring=false fills=0
+2026-12-28T04:42:36.211018Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=170499 cwnd=284259 sent=7349 lost=0 congestion_events=0 datagrams_tx=7349 sendmsg=7349
+2026-12-28T04:42:36.211070Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed by peer: done (code 0)
+2026-12-28T04:42:41.247689Z  INFO series_server: shutdown signal received
