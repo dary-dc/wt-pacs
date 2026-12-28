@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 02:17 UTC
-heartbeat: 2026-12-28 02:45 UTC
+heartbeat: 2026-12-28 02:47 UTC
 by: jD1FEyHP
-outputs: claude/by-hand-other-site-miss-cause
+outputs: claude/by-hand-other-site-miss-cause d032405d01, PR 1089; raw rows 1c483e60d3
 
 ## Resume
 
@@ -15,3 +15,18 @@ outputs: claude/by-hand-other-site-miss-cause
 2026-12-28 02:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+**Done: draft PR 1089 into `claude/release-v0`, `claude/by-hand-other-site-miss-cause` `d032405d01`.** Evidence: `docs/design/deploy-from-zero/server-alone.md` §The other site's one miss. Raw rows: `docs/queue/BY-HAND-OTHER-SITE-MISS-CAUSE/` (`1c483e60d3`), with both workflows as they were run.
+1. *Derived* (run 52204511224): the `000` was a fast failure, not curl's 2 s limit. It came within one probe (0.24 s) of the way back's `nginx -s reload`.
+2. *Measured*: 18 reruns of `listen-http2-bbr`, probes timed with curl's exit code kept: 0 failed of 14,766, beside 90 reloads.
+3. *Measured* on `ubuntu-24.04` runners with Ubuntu's nginx 1.24.0 and nothing of ours, probes sent back to back, arms interleaved:
+   - no reload: 0 of 40,951 failed;
+   - reload, configuration unchanged: 23 of 40,013;
+   - reload swapping the page's site: 21 of 40,269;
+   - HTTP/2 against HTTP/1.1 beside the same reloads: 9 of 26,643 against 0 of 27,359.
+   Every failure was curl exit 55, 0.104–0.111 s after the reload was sent.
+4. *Read* in the nginx 1.24.0 and 1.31.11 source: a new HTTP/2 connection counts as idle until its first stream. A stopping worker closes its idle connections.
+5. Verdict: the cause is nginx's own reload, not the runner and not the page's change of site. A local container saw none in 17,593 probes, so the race depends on timing.
+6. Appended: BY-HAND-RELOAD-HTTP2, the page's words and the proof's watch timed, and its review.
+Limits: x86-64 runners, loopback, one nginx version run, curl the only client. CI's gate did not run (docs-only net diff). The link check was run by hand: 3 pre-existing missing links. Line-doc size on the merge with PR 1087: 12,275 bytes. Merging with PR 1087 conflicts only where both append to the end of `server-alone.md`; the fix is to keep both sections.
+**For the owner:** the one failed request to the host's other site was not caused by our server or by a fault of the page. nginx itself can drop a browser connection that is just opening, over HTTP/2, at the instant any reload takes effect. Your own reloads do the same. This happened about once in 50 to 100 reloads when a connection was always opening, and much more rarely in normal traffic. The page will say so where it reloads nginx.
