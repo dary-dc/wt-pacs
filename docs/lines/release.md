@@ -92,6 +92,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 
 * **Gathers 12 to 15** (12-26, 12-27): in the release (#1060, which holds #999 and #1044).
 * **With them** (12-28): #1066, a left page's sessions closed (holds #1065; `--leave`'s cache: 1049, 1061); #1028's by-hand page and proof, its own commits alone, since its branch holds #959, which stays out.
+* **By hand's update typed again** (12-28): draft PR 1087, its review owed.
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
