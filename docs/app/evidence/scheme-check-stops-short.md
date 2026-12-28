@@ -364,3 +364,38 @@ its fix row and review. Unsettled: what each window shows, and the next reading 
 the server's samples outside the windows came a median 310 ms apart for a 250 ms period: the runner holds every
 process, the server included. Predicted: runner, the thread past due over 80 % of each late gap, and the thread no
 less late than the task. Refuted by a late window with the thread under 20 % past due.
+
+## The server's own tickers: results (*measured*, run 52218094606 at `f34edd757`, after the protocol at `798e1efbe3`; behaviour only)
+
+Fixtures as §The runner's stalls: `dbts_a1`, iOS 27.2 on one `xcode-27` runner (3 cores), the loopback relay, the
+page as at `3081a97d01`, the server built with `telemetry`, the probe beside it. Rows and logs, `host/ticks.log`
+among them: [`runs/52218094606-f34edd757-ios27/`](scheme-check-stops-short/runs/52218094606-f34edd757-ios27/). Read by
+`python3 lab/viewer-shell/ios/tick_windows.py <run>/host` (not with `-I`, as `probe_windows.py`).
+
+* **The stop came at visit 9** with 7 slow sessions (1, 1, 1, 0, 0, 0, 1, 1, 2 by visit); no visit short, all nine
+  whole at 56 of 56. `probe_stall_s` 0.48 to 5.29 s.
+* **By the rule fixed before the run:** **runner** in 3 windows (paths 2, 5, 14: the thread past due 73, 54, 97 %
+  of the gap), **unsettled** in 3 (paths 0, 13, 16: the thread 37, 43, 45 %, the task 92, 92, 85 %), **server on
+  time** in 1 (path 12). Neither runner nor anything else reaches two thirds of the six late windows: **unsettled**.
+  The prediction (runner, the thread over 80 % past due in every late gap) is refuted in five of six.
+* **The thread ticker is itself late everywhere (*measured*).** 3 100 wakes in 798 s, 3.9 a second, not 20; median
+  152 ms late, p90 323 ms, under 5 ms late in 0.6 % of wakes; past due 77 % of the run and a median 76 % of the 250
+  3 s spans outside any slow window: the shape of the Python probe of §The runner's stalls (153 ms, 76 %). The
+  runtime's task, on workers kept busy by the sessions, is less late: 7 089 wakes, median 19 ms, on time (under 5 ms)
+  in 32 %, past due 55 % of the run and a median 54 % of those spans.
+* **Not fixed before the run (*derived*).** In the three unsettled windows the task is past due 85 to 92 % of the
+  gap, against its 54 % outside the windows, while the thread, at 37 to 45 %, is below its own 76 %: there the
+  server's runtime was late while a thread of the same process was held no more than usual. In paths 2 and 14 both
+  were late together (73 and 97 % the thread). The task's longest lateness, 10.3 s at unix 1798430231.7, falls
+  between paths 14 and 16, where the thread too woke 5.5 and 6.1 s late.
+* **Why a sleeping thread is late (*theory*, not shown).** A thread that only sleeps is late by a steady ~150 ms on
+  this runner whatever the server does, which fits macOS's timer coalescing for a process of default priority more
+  than a held CPU (the runner's CPU log near its cores is §Slow sessions'). If so, the thread measures the timer's
+  slack, not the process being held, and the rule's 50 % line for the runner sits inside its background.
+
+**Verdict (scope: 9 visits, one `xcode-27` runner, one run; behaviour, no iPhone's time).** Unsettled by the rule
+fixed before the run (runner 3, unsettled 3 of six late windows). What the run adds: the sampler's own write is not
+the sole cause (the runtime's task was late with the sampler in every late window, 70 to 100 % of each gap), and in
+half the windows the runtime was late while a thread beside it was not held beyond its background, which points to
+the runtime, provisionally. A reference that does not sleep on a coalesced timer decides it: the next row reads a
+thread on a timer that is not coalesced beside each runtime worker's own busy time, and times `append_row`.
