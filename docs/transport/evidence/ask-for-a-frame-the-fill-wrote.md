@@ -126,3 +126,55 @@ server logs a frame's `ask written` after its read, before its write (`link.rs` 
   at `7116106679`), and the frame is written again. The ask's arrival is the moment that tells: a copy still under way
   when the ask arrives answers it (`frame-session.ts` `deliver` settles an ask's waiter by frame, whatever stream
   brings it).
+
+## The arrival fix (`db93d4a3d7`)
+
+The ask reader marks an ask as it arrives when the fill's stream for its frame is still on its way, neither
+acknowledged whole nor stopped (`link.rs` `FillStreams::ask_arrived`, called from `server.rs` `read_asks`). When the
+loop comes to the ask: a stream still on its way is ranked as an ask's, as before; one delivered since a marked ask
+arrived answers it, and nothing is written; any other ask is written. The stream's state is read from quinn at both
+moments (`stopped()` polled once), so no task's bookkeeping stands between a stop or an acknowledgement and the
+decision: the fix's `forget_acked` is gone. WebSocket sessions are unchanged.
+
+Tests (`server.rs`), each mutated:
+
+* `an_ask_that_arrives_while_the_fill_carries_its_frame_is_not_written_again`: the server's datagrams lost, the send
+  window one frame wide, the ask for frame 0 arrives while the server is held writing frame 1; once all pass, frame 0
+  comes once. Fails at `7116106679` ("frame 0 carried 2 times") and with the arrival's mark not made.
+* `an_ask_after_the_fill_delivered_its_frame_is_written_again`: fails when the arrival marks every stream written,
+  delivered or not ("frame 2 was not written again").
+* `an_ask_after_the_fill_stream_is_stopped_is_written_again`: the client stops frame 1's stream at its head and the
+  server's reset is held unacknowledged; then the ask. Fails with review m2's mutant D on `7116106679` (3 of 3 runs,
+  "frame 1 was not written again: [2, 3]"), and here with the serve taking every stream as on its way or with the
+  arrival marking every stream. At `7116106679` unmutated it passes, as does the delivered test: they hold the
+  forgetting path, which that commit already had.
+
+**The stop-then-ask race of review m2 is closed in code** for a stop the server reads before the ask: the stream is
+read as stopped at the ask's arrival and at its serve, and the frame is written. **An ask and then a stop of the same
+stream** (the server ranks the stream up, then the stop drops it, and the ask waits for its timeout) **is not one this
+client sends** (*read*, `client/transport/ts/frame-session.ts` `pumpFramedStream`): the page stops a stream only after
+reading it failed, a truncated envelope or a read error, and a stream the server wrote whole and finished fails only
+when the session itself fails; the relay and the native client stop no stream.
+
+*Theory.* What it saves is the 6 of the 11 frames the earlier `fix` arm still sent twice: about 6 × 1 210 937 B over
+12 visits of 67 812 443 B, 0.009× of the series a visit on average, up to 0.036× in a visit that had two (visit 16).
+
+## The arrival fix's count rerun (protocol, 2026-12-28, pushed before the run)
+
+**Decision.** Whether the arrival fix stands on this branch.
+
+* **Arms.** `base`, the server at `7116106679` (the fix the review passed); `fix`, the server at this branch's tip. Same
+  page, relay, runner, simulator, job and fixtures as the rerun above; the server restarted for each visit.
+* **Order.** 12 pairs, each pair's order from `random.Random(20261227 + pair)` (the job's own), 24 check visits.
+* **Counted per visit** by `twice.py relay.log path.jsonl visits.txt`: frames the relay passed twice, those the page asked
+  before the fill's copy was whole at the relay ("asked before whole"), the server's bytes over 67 812 443 B, the
+  page's frames received; and from `server-N.out` the `ask ranked up` and `ask answered by the fill's stream` lines.
+* **Predictions (*theory*).** `base` as the earlier `fix` arm: 0 to 4 twice a visit, about half of them asked before
+  whole, 1.02× to 1.10×. `fix`: no frame twice asked before whole; the ones asked after whole as many as `base` has;
+  `ask answered` lines in `fix` visits only, about as many as `base`'s asked-before-whole frames. Both 56 of 56.
+* **Outcomes.** A: no `fix` frame twice asked before whole, `fix`'s total twice under `base`'s, and no `fix` visit short
+  where its pair's `base` is whole: the arrival fix stands. B: a `fix` frame twice asked before whole: the reading above
+  is wrong for it; it is read from the rows and the fix kept or withdrawn by what it shows. C: a `fix` visit short, or a
+  frame answered by the fill's stream that never reaches the page: the arrival fix is withdrawn and that frame read.
+* **Limits.** Behaviour only: no time from the simulator is an iPhone's, no wait is compared. The relay is a stand-in
+  for the app's scheme hop; the asks it carries are the page's.
