@@ -1,11 +1,15 @@
 package net.wtpacs.pagewhole
 
 import android.content.Intent
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.system.Os
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
+import android.view.ViewGroup
+import android.view.WindowInsets
 import android.webkit.WebView
 import net.wtpacs.viewershell.Carrier
 import net.wtpacs.viewershell.Native
@@ -13,12 +17,15 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.ByteBuffer
+import kotlin.concurrent.thread
 
 /**
  * The lab's visits, none of them the app's (lab/page-whole/android/run.sh). Started with `visit` (fill, on-demand, first,
- * return, hold, slow, rubbish or probe-session), it picks the page and writes files/<visit>.json once the page answers, with what carried the
- * frames; a later start with `step` (a slice, 1-based, or `after`) asks it and writes files/step-<step>.json. The relay's
- * stderr goes to files/relay.log, and what the page and the web view said to files/events.json.
+ * return, hold, slow, rubbish, probe-session, whole or cost), it picks the page and writes files/<visit>.json once the
+ * page answers, with what carried the frames; a later start with `step` (a slice, 1-based, `after` or `carried`) asks it
+ * and writes files/step-<step>.json. The relay's stderr goes to files/relay.log, and what the page and the web view said
+ * to files/events.json. Files are the app's external ones, which adb reads from a release build too.
  */
 object Lab {
     private const val CHECK = "/client/viewer/index.html?check=1&deadline=300"
@@ -55,7 +62,7 @@ object Lab {
     fun attach(activity: MainActivity, webView: WebView): String? {
         visit = activity.intent.getStringExtra("visit") ?: return null
         app = activity
-        files = activity.filesDir
+        files = activity.getExternalFilesDir(null)!!
         Os.dup2(FileOutputStream(File(files, "relay.log"), true).fd, 2)
         WebView.setWebContentsDebuggingEnabled(true)
         webView.webChromeClient = object : WebChromeClient() {
@@ -66,13 +73,62 @@ object Lab {
         }
         note("visit $visit")
         sample()
+        burn(activity.intent.getIntExtra("burnMsPerS", 0), activity.intent.getIntExtra("burnMiB", 0))
         return when (visit) {
             "fill", "hold", "slow" -> CHECK
             "rubbish", "probe-session" -> "/client/viewer/index.html?check=1&deadline=90"
             "on-demand" -> "$CHECK&preset=on-demand"
+            // lab/page-whole/phone/run.sh names the rest of the page: the collector it posts to, the fill's bytes.
+            "whole" -> "/client/viewer/index.html?" + activity.intent.getStringExtra("query")
+            "cost" -> "/lab/link-total-cost/index.html?" + activity.intent.getStringExtra("query")
             else -> "/client/viewer/index.html?preset=on-demand"
         }
     }
+
+    /** The series' server a lab start names (`wt_url`, `cert_sha256`) in place of the one built in. */
+    fun named(intent: Intent, transport: JSONObject): JSONObject {
+        if (visit == null) return transport
+        for (k in listOf("wt_url", "cert_sha256")) intent.getStringExtra(k)?.let { transport.put(k, it) }
+        return transport
+    }
+
+    /** Where the page may post its lab result, beside its link: lab/page-whole/phone/collect.py. */
+    fun post(intent: Intent): String = intent.getStringExtra("post")?.takeIf { visit != null } ?: ""
+
+    /** The web view's height in pixels, so its canvas is the browser's: docs/app/evidence/links-on-a-phone.md §Fairness. */
+    fun height(intent: Intent): Int = intent.getIntExtra("heightPx", 0).takeIf { visit != null && it > 0 } ?: ViewGroup.LayoutParams.MATCH_PARENT
+
+    /** With `heightPx`, the web view below the status bar and given no insets, as the browser's page is: §Fairness. */
+    fun place(webView: WebView) {
+        if (visit == null || app.intent.getIntExtra("heightPx", 0) <= 0 || Build.VERSION.SDK_INT < 30) return
+        webView.setOnApplyWindowInsetsListener { v, insets ->
+            (v.layoutParams as ViewGroup.MarginLayoutParams).topMargin = insets.getInsets(WindowInsets.Type.systemBars()).top
+            v.requestLayout()
+            WindowInsets.CONSUMED
+        }
+    }
+
+    /** The sensitivity arm's known cost: `msPerS` of one thread's processor each second, and `mib` held and touched. */
+    private fun burn(msPerS: Int, mib: Int) {
+        if (msPerS <= 0 && mib <= 0) return
+        thread(isDaemon = true, name = "lab-burn") {
+            val held = ByteBuffer.allocateDirect(mib shl 20)
+            for (i in 0 until held.capacity() step 4096) held.put(i, 1)
+            burnHeld = held
+            val start = SystemClock.currentThreadTimeMillis()
+            var tick = SystemClock.uptimeMillis()
+            while (true) {
+                val until = SystemClock.currentThreadTimeMillis() + msPerS / 10
+                while (SystemClock.currentThreadTimeMillis() < until) Unit
+                burnedMs = SystemClock.currentThreadTimeMillis() - start
+                tick += 100
+                SystemClock.sleep(maxOf(0, tick - SystemClock.uptimeMillis()))
+            }
+        }
+    }
+
+    @Volatile private var burnedMs = 0L
+    private var burnHeld: ByteBuffer? = null
 
     /** A lab visit's lever on the link's choice: `allowlist` left unset, or the page served without `isolation`. */
     fun drop(intent: Intent): String? = intent.getStringExtra("visit")?.let { intent.getStringExtra("drop") }
@@ -88,6 +144,8 @@ object Lab {
             "probe-session" -> webView.evaluateJavascript(PROBE_SESSION, null)
         }
         if (visit in listOf("fill", "on-demand", "hold", "slow", "rubbish", "probe-session")) return poll(webView, RESULT) { write(visit, it) }
+        if (visit == "cost") return poll(webView, "globalThis.__linkCost ? JSON.stringify(__linkCost) : null") { write(visit, it) }
+        if (visit == "whole") return
         webView.evaluateJavascript(app.assets.open("drive.js").bufferedReader().readText(), null)
         run(webView, if (visit == "return") "before()" else "first()") { write(visit, it) }
     }
@@ -95,6 +153,7 @@ object Lab {
     fun step(webView: WebView, intent: Intent) {
         val step = intent.getStringExtra("step") ?: return
         note("step $step")
+        if (step == "carried") return write("step-carried", step)
         run(webView, if (step == "after") "after()" else "ask($step)") { write("step-$step", it) }
     }
 
@@ -116,6 +175,7 @@ object Lab {
         return JSONObject(app.facts.toString())
             .put("ringCounts", if (ring == 0L) JSONObject.NULL else JSONObject(Native.ringCounts(ring)))
             .put("postedTexts", Carrier.texts.get()).put("postedArrays", Carrier.arrays.get()).put("countsBySecond", counts)
+            .put("burnedMs", burnedMs).put("burnMiB", (burnHeld?.capacity() ?: 0) shr 20)
     }
 
     private fun write(name: String, page: Any) {

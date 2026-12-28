@@ -17,13 +17,14 @@ Each page below, reviewed blind to no blocker, is gathered on `claude/app-docs-g
 **12-26, `claude/app-studies-gather`** (draft PR 990 into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
 971, 944 and 982 merged as reviewed, their minors answered (the PR's body); PRs 966 and 974 left out (the relay's endpoint). **12-27, `claude/app-routes-joined`** (draft PR 1064 into `claude/app-docs-gather`): PRs 1007, 1005, 1024, 1008, 1006,
 1022, 1016, 1010 and 1011 merged as reviewed; [`../app/README.md`](../app/README.md) joined (the shells of A,
-D beside C); three pages corrected in place. Left out, named: PRs 1015 and 1023 (the client's Safari pages, on
-`claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`). Then PRs 1014, 1018 and 1013 merged.
+D beside C); three pages corrected in place. Left out, named: PRs 1015 and 1023 (Safari pages, on
+`claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`). Then 1014, 1018, 1013 merged.
 
 **12-27, `claude/route-a-app-shared-memory`** (draft PR into `claude/app-docs-gather`, PR 966 merged in): the whole
 Android app over `app-session.ts`, every arm exact and proved on an emulator, 16 KB pages, one death, not recurring in 40 more (PR 1079):
 [`app-links-in-the-whole-app.md`](../app/evidence/app-links-in-the-whole-app.md). Fixed 12-27: non-text dropped, the rubbish reaches the ports (run 52176005281).
 **12-28, `claude/page-redials-on-a-full-memory`** (draft PR 1082): no re-dial on its own hold, counted per gift ([page](../app/evidence/redial-while-the-page-holds-the-memory.md)).
+**12-27/28, `claude/route-a-phone-kit-2`** (PR 1083, on PR 1076): the links' phone sitting, kit, dry runs; reviewed with its fix, PR 1086: [`links-on-a-phone.md`](../app/evidence/links-on-a-phone.md).
 **12-27, `claude/links-leanest-first`** (draft PR 1067 into `claude/app-docs-gather`): §A's links leanest first; `page-kept-whole.md` §1, answer and plain words take `app-session.ts`, the loopback the fallback (its return, leads).
 * **The page's process ends** (12-27): [`route-a-process-gone.md`](../app/evidence/route-a-process-gone.md): both recover; a ring a process, PR 1078.
 

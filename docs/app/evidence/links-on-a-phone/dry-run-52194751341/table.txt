@@ -1,0 +1,46 @@
+| measure | browser | burn | journal | port | ws | wt |
+| --- | --- | --- | --- | --- | --- | --- |
+| start s | 2.743 (2.743–2.743) | 3.397 (3.397–3.397) | 3.150 (3.150–3.150) | 3.382 (3.382–3.382) | 3.329 (3.329–3.329) | 3.321 (3.321–3.321) |
+| fill s a GiB | 39.296 (39.296–39.296) | 35.917 (35.917–35.917) | 33.700 (33.700–33.700) | 34.771 (34.771–34.771) | 38.542 (38.542–38.542) | 42.364 (42.364–42.364) |
+| fill peak RSS MiB | 1332.200 (1332.200–1332.200) | 581.300 (581.300–581.300) | 527.300 (527.300–527.300) | 539.300 (539.300–539.300) | 522.400 (522.400–522.400) | 523.200 (523.200–523.200) |
+| scroll s | 3.045 (3.045–3.045) | 4.062 (4.062–4.062) | 3.859 (3.859–3.859) | 3.813 (3.813–3.813) | 3.769 (3.769–3.769) | 3.763 (3.763–3.763) |
+| cine s | 5.981 (5.981–5.981) | 9.184 (9.184–9.184) | 8.565 (8.565–8.565) | 8.792 (8.792–8.792) | 8.541 (8.541–8.541) | 8.836 (8.836–8.836) |
+| idle s | 0.254 (0.254–0.254) | 3.648 (3.648–3.648) | 0.460 (0.460–0.460) | 0.351 (0.351–0.351) | 0.289 (0.289–0.289) | 0.521 (0.521–0.521) |
+
+browser − journal, cine s: -2.584 (-2.584 to -2.584), 1 rounds
+burn − journal, cine s: +0.619 (+0.619 to +0.619), 1 rounds
+port − journal, cine s: +0.227 (+0.227 to +0.227), 1 rounds
+ws − journal, cine s: -0.024 (-0.024 to -0.024), 1 rounds
+wt − journal, cine s: +0.271 (+0.271 to +0.271), 1 rounds
+browser − journal, fill peak RSS MiB: +804.900 (+804.900 to +804.900), 1 rounds
+burn − journal, fill peak RSS MiB: +54.000 (+54.000 to +54.000), 1 rounds
+port − journal, fill peak RSS MiB: +12.000 (+12.000 to +12.000), 1 rounds
+ws − journal, fill peak RSS MiB: -4.900 (-4.900 to -4.900), 1 rounds
+wt − journal, fill peak RSS MiB: -4.100 (-4.100 to -4.100), 1 rounds
+browser − journal, fill s a GiB: +5.596 (+5.596 to +5.596), 1 rounds
+burn − journal, fill s a GiB: +2.217 (+2.217 to +2.217), 1 rounds
+port − journal, fill s a GiB: +1.071 (+1.071 to +1.071), 1 rounds
+ws − journal, fill s a GiB: +4.842 (+4.842 to +4.842), 1 rounds
+wt − journal, fill s a GiB: +8.664 (+8.664 to +8.664), 1 rounds
+browser − journal, idle s: -0.206 (-0.206 to -0.206), 1 rounds
+burn − journal, idle s: +3.188 (+3.188 to +3.188), 1 rounds
+port − journal, idle s: -0.109 (-0.109 to -0.109), 1 rounds
+ws − journal, idle s: -0.171 (-0.171 to -0.171), 1 rounds
+wt − journal, idle s: +0.061 (+0.061 to +0.061), 1 rounds
+browser − journal, scroll s: -0.814 (-0.814 to -0.814), 1 rounds
+burn − journal, scroll s: +0.203 (+0.203 to +0.203), 1 rounds
+port − journal, scroll s: -0.046 (-0.046 to -0.046), 1 rounds
+ws − journal, scroll s: -0.090 (-0.090 to -0.090), 1 rounds
+wt − journal, scroll s: -0.096 (-0.096 to -0.096), 1 rounds
+browser − journal, start s: -0.407 (-0.407 to -0.407), 1 rounds
+burn − journal, start s: +0.247 (+0.247 to +0.247), 1 rounds
+port − journal, start s: +0.232 (+0.232 to +0.232), 1 rounds
+ws − journal, start s: +0.179 (+0.179 to +0.179), 1 rounds
+wt − journal, start s: +0.171 (+0.171 to +0.171), 1 rounds
+sensitivity, start s: known 0.425, seen 0.247; largest error 0.178: the smallest difference resolved
+sensitivity, fill peak RSS MiB: known 64.000, seen 54.000; largest error 10.000: the smallest difference resolved
+sensitivity, scroll s: known 0.425, seen 0.203; largest error 0.222: the smallest difference resolved
+sensitivity, cine s: known 0.990, seen 0.619; largest error 0.371: the smallest difference resolved
+sensitivity, idle s: known 3.073, seen 3.188; largest error 0.115: the smallest difference resolved
+
+12 of 12 counted visits whole; misses: []

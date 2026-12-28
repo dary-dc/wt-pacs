@@ -35,7 +35,7 @@ cp "$ROOT/lab/viewer-shell/drive.js" "$OUT/lab/"
 (cd "$HERE" && SITE="$SITE" LAB="$OUT/lab" $GRADLE assembleDebug)
 adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" > /dev/null
 
-file() { adb exec-out run-as "$PKG" cat "files/$1" 2>/dev/null || true; }
+file() { adb exec-out cat "/sdcard/Android/data/$PKG/files/$1" 2>/dev/null || true; }
 
 # Waits up to $2 seconds for files/$1.json and prints it, else the events so far as a timeout.
 wait_for() {
