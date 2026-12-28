@@ -324,6 +324,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW (appended by IPHONE-NAMED-BUFFER-LINK-FIX, 12-27) | 12-27 23:55 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | RELAY-BYTES-AS-THEY-LAND (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE, 12-28) | 12-28 00:30 | — | the loopback relay hands the page each frame's bytes as they land; shown on the scheme's check job | 12-29 18:00 |
 | RELAY-BYTES-AS-THEY-LAND-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE, 12-28) | 12-28 00:30 | RELAY-BYTES-AS-THEY-LAND done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW, 12-28) | 12-28 00:55 | — | B1, B2, m1 to m3 of the review on `claude/iphone-scheme-check-stall`; what slows the server's bytes, read from its write times | 12-29 20:00 |
+| IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW, 12-28) | 12-28 00:55 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
 | CONTROLLERS-SAME-START-REVIEW | 12-27 19:40 | CONTROLLERS-SAME-START done | blind, §Reviews; the numbers recomputed from the rows; ends with the verdict or fix rows; not merged | 12-29 23:00 |
 | CONTROLLERS-SAME-START-FIX (appended by CONTROLLERS-SAME-START-REVIEW, 12-27: B1) | 12-27 23:20 | — | on `claude/controllers-same-start`: B1 and m1–m5 of `docs/queue/CONTROLLERS-SAME-START-REVIEW/findings.md`; CI green; the verdict kept; no rerun | 12-29 23:00 |
@@ -14170,3 +14172,22 @@ gathering row). Behaviour only; no iPhone's time.
 
 Blind, §Reviews: the test fails on the whole-envelope relay; the job's counts recomputed from its rows; frames never
 interleave on the socket.
+
+### IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW, 2026-12-28)
+
+*Plan.* From `docs/queue/IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW/findings.md`, on `claude/iphone-scheme-check-stall`
+(pulled first; PR 1084). Decided: the whole-frame hold stands (RELAY-BYTES-AS-THEY-LAND is not held); what is open is why the
+server's bytes slow to 0.12 to 0.17 MB/s with cwnd/RTT at 1.9 to 3.5 MB/s, while the 56-of-56 control ran at the same summed
+CPU. In order: B1 (the bytes ratios recomputed by the visit each path session starts in: 1.14x, 1.19x, the control's 1.04x as
+the baseline), m1 to m3 as written; then B2, simplest first: (a) the existing job rerun with the server's `ask written` logged
+(the job's log directive, not the product's), until two visits stop short or 24 run, reading per slow session the ask, the
+server's write, the path's `sent_bytes` and the relay's first byte; (b) only if (a) does not settle it, the relay's per-read
+times. What rules each out: writes on time with bytes late puts it on the relay's reading or the loopback; writes late puts it
+in the server, which then gets its fix row and review or the reason none is due. The verdict's "no product fix" is removed or
+measured, the control's CPU named beside it. Behaviour only; no iPhone's time. A session that wrote neither the row
+(x5iwTYyT) nor its review (bEzXuQmE).
+
+### IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-REVIEW, 2026-12-28)
+
+Blind, §Reviews: B1's ratios recomputed from the rows; the new run's protocol pushed before it; the slow bytes' cause read
+against the server's write times and the control; nothing else changed.
