@@ -71,7 +71,9 @@ shell's stamps stay, printing `?` for it. `host/server.log` is empty: `series-se
   `schemeBytes`): 1.23× in the second visit (52.4 MB for 42.6), 1.11× in the third (52.8 for 47.5).
 
 **Verdict (scope: the iOS 27.2 simulator on one `xcode-27` runner, 3 visits, the loopback relay in front of the
-server; behaviour, no iPhone's time).** The scheme's check stops short when the runner saturates and the server's bytes
+server; behaviour, no iPhone's time).** *Corrected 2026-12-28 by the paired run below: the whole-frame hold is one
+cause of the closes, not the whole one. With bytes passed as they land, a visit still stopped short in the same
+saturation episode, because the server's own bytes fell under one 64 KiB message per 3 s.* The scheme's check stops short when the runner saturates and the server's bytes
 slow to about 0.2 MB/s: the relay holds each frame until it is whole, so a frame slower than 3 s looks like a dead
 session to the page, which drops the bytes already carried and starts the frame over, until the 60 s give-up. The
 scheme's link to the page is not where it waits. The saturation is the runner's and has no product fix; the whole-frame
@@ -113,3 +115,42 @@ restarted with the visit's build before each visit, its log one file a visit. Th
 Counted per arm (`lab/viewer-shell/ios/relay_pair_table.py`): visits, short visits (under 56 of 56), sessions, and
 sessions closed with a frame in flight (the relay logged a frame from the server and not its last byte to the page
 before the session ended). Behaviour only; no iPhone's time.
+
+### Results (*measured*, run 52198496693 at `ea28b7ced`, protocol pushed at `2739a57a5e`; behaviour only)
+
+Same runner kind and simulator as above, 24 visits (12 pairs, all run). Rows, per-visit relay logs, path samples and the
+two scripts that derive the figures below: [`runs/52198496693-ea28b7ced-relay-pair/`](scheme-check-stops-short/runs/52198496693-ea28b7ced-relay-pair/).
+A first run, 52196300834, ran no visit: macOS's bash 3.2 refused the loop's count (fixed at `ea28b7ced`; a miss).
+Not taken this run: the `ps` sampler and `netstat` counters (the `scheme-repeat` mode's only, a miss); the path
+samples' loopback RTT stands in for the runner's load.
+
+| arm | visits | short (received of 56) | sessions | closed with a frame in flight | frames over 3 s from head to last byte, delivered |
+| --- | --- | --- | --- | --- | --- |
+| with (bytes as they land) | 12 | **1** (visit 19: 3) | 24 | 12 | **8** (3.1 to 17.3 s, 7 in visit 19) |
+| without (whole envelope) | 12 | **1** (visit 20: 41) | 22 | 10 | **1** (3.5 s) |
+
+* **The two short visits are one episode.** Visits 19 and 20 ran back to back (01:16 to 01:22 UTC). The server's
+  smoothed loopback RTT there was 111 and 65 ms (median), up to 2.4 and 3.2 s; in the other 22 visits it was 1 to
+  44 ms (median), never over 0.6 s. Every other visit answered 56 of 56 in 22 to 47 s, none inexact.
+* **The fix does what it is for.** With it, a frame moving slower than 3 s no longer looks dead: 8 frames took 3.1 to
+  17.3 s from head to last byte and finished on a live session. Without it, one did (3.5 s, under a doubled wait).
+* **In the episode the server itself went quiet.** In visit 19 (with), 6 of 8 closes came after the server had sent
+  6 to 94 kB in the 3 s before the close (`closes.py`, all sessions' `sent_bytes`). That is about one 64 KiB message,
+  or under one, the grain at which the relay passes bytes on. In visit 20 (without), 4 of 8 closes followed 0 to
+  44 kB. Its other closes followed 0.9 to 2.8 MB, sent while the relay held the frame whole: the hold this fix
+  removes.
+* **Not read:** visit 19's first close came after 276 kB in 3 s with one frame in flight, so its bytes stopped
+  somewhere between the relay and the page's count (the shell's carrier, or the page's worker run late).
+  Sessions closed at about 3 s with frames in flight in six fast visits of both arms (2, 4, 10, 22; 15, 24), each
+  still 56 of 56.
+* **Sent for each byte the shell carried** (*derived*: the path samples' `sent_bytes` over the shell's `schemeBytes`):
+  1.02 to 1.09× in the full visits, 1.06× in visit 19 (30.9 MB for 29.2), 1.14× in visit 20 (66.0 for 57.9).
+
+**Verdict (scope: the iOS 27.2 simulator on one `xcode-27` runner, 24 paired visits, one saturation episode; behaviour,
+no iPhone's time).** Outcome G by the count: one short visit in each arm, so P3 is refuted. The fix does not end the
+short visits on this runner. By mechanism the earlier cause is only half right. The relay's whole-frame hold did make
+slow frames look dead, and the fix ends that (8 slow frames kept against 1). But in a saturation episode the server's
+own bytes fall under about 64 KiB per 3 s, and the page closes the session whatever the relay does. The rule for the
+app's native part stands on its tests and on this mechanism: bytes as they land, one frame at a time. What slows the
+server's bytes is the open question, and IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX reads it from the server's write
+times. No further row comes from this run.
