@@ -1,0 +1,22 @@
+2026-12-28T01:45:24.1878708Z + echo 'the host'\''s other site'
+2026-12-28T01:45:24.1932151Z the host's other site
+2026-12-28T01:45:24.3303581Z the host's other site
+2026-12-28T01:45:24.3532524Z + echo 'other site: h1.1'
+2026-12-28T01:45:24.3533303Z other site: h1.1
+2026-12-28T01:46:08.7820379Z #13 [web web 3/8] COPY deploy/nginx/entrypoint.sh deploy/nginx/client-key.sh deploy/nginx/keep-client.sh /usr/local/bin/
+2026-12-28T01:49:56.2784101Z + 1798422596.278135 healthy
+2026-12-28T01:50:00.3307602Z + 1798422600.330625 echo healthy
+2026-12-28T01:50:00.3307891Z healthy
+2026-12-28T01:50:02.7153880Z + 1798422602.715240 healthy
+2026-12-28T01:50:06.7703246Z + 1798422606.770143 echo healthy
+2026-12-28T01:50:06.7703646Z healthy
+2026-12-28T01:50:08.1426819Z + 1798422608.142389 docker run --rm --entrypoint keep-client.sh -v /srv/wt-pacs-kept:/srv/wt-pacs/kept ghcr.io/dary-dc/wt-pacs-web:5e0a48749228ba1914e0358461e492386f2c9b3f /srv/wt-pacs
+2026-12-28T01:50:08.1428696Z + 1798422608.142433 command docker run --rm --entrypoint keep-client.sh -v /srv/wt-pacs-kept:/srv/wt-pacs/kept ghcr.io/dary-dc/wt-pacs-web:5e0a48749228ba1914e0358461e492386f2c9b3f /srv/wt-pacs
+2026-12-28T01:50:08.8348858Z + 1798422608.834698 healthy
+2026-12-28T01:50:12.8918130Z + 1798422612.891670 echo healthy
+2026-12-28T01:50:12.8918426Z healthy
+2026-12-28T01:50:14.9769811Z + 1798422614.976869 curl -fsS -o /dev/null https://viewer.test/client/14900218fa40a133/viewer/viewer.js
+2026-12-28T01:50:14.9969656Z curl: (22) The requested URL returned error: 404
+2026-12-28T01:50:15.0007085Z ##[error]Process completed with exit code 22.
+2026-12-28T01:50:15.0517115Z other site before: h1.1
+2026-12-28T01:50:17.1055855Z other site beside a listen ... http2: h2
