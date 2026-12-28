@@ -94,7 +94,7 @@ jobs:
       - name: The visits
         timeout-minutes: 140
         env:
-          RUST_LOG: series_server=debug
+          RUST_LOG: series_server::transport::link=debug
           WTPACS_PATH_TELEMETRY: '1'
           WTPACS_PATH_TELEMETRY_MS: '250'
         run: WTPACS_PATH_TELEMETRY_PATH="$PWD/out/host/path.jsonl" ARMS="${{ matrix.arms }}" OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT="$PWD/out" lab/viewer-shell/ios/named-link.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json $RUNTIME
@@ -108,4 +108,5 @@ jobs:
             out/host/*.log
             out/host/*.txt
             out/host/*.jsonl
+            out/host/*.out
             out/carrier/*.log
