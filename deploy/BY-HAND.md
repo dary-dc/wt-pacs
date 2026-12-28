@@ -61,7 +61,7 @@ render() {
 }
 
 page() {
-  docker rm -f wt-pacs-page >/dev/null 2>&1; rm -rf "/srv/wt-pacs-pages/$1" &&
+  docker rm -f wt-pacs-page >/dev/null 2>&1;
   docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$1" &&
   docker create --name wt-pacs-page "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null &&
   install -d "/srv/wt-pacs-pages/$1" &&
