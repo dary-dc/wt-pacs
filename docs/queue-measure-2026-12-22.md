@@ -72,6 +72,10 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | DEPLOY-READY (the coordinating session, 12-26; the commit changed 12-28: the verdict, by a session that wrote none of it) | 12-28 01:00 | DEPLOY-BY-HAND-AGAIN done, DEPLOY-BROWSERS-AGAIN done | `docs/queue/DEPLOY-READY/page.md`, then `docs/queue/DEPLOY-READY/notice.md` in a push of its own, last | 12-29 12:00 |
 | BY-HAND-UPDATE-REPEATED (the coordinating session, 12-28: a download that fails in the middle of the update leaves it half made; does not hold the deploy) | 12-28 01:40 | — | `deploy/BY-HAND.md` and its proof, a branch of its own from `claude/release-v0`, a draft PR into it | 12-29 18:00 |
 | BY-HAND-UPDATE-REPEATED-REVIEW | 12-28 01:40 | BY-HAND-UPDATE-REPEATED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| NEW-MACHINE-UPDATE-STOPS-ON-FAILURE (appended by BY-HAND-UPDATE-REPEATED, 12-28) | 12-28 02:30 | — | `deploy/NEW-MACHINE.md` §Update and its proof, a branch of its own from `claude/release-v0`, a draft PR into it | 12-29 18:00 |
+| NEW-MACHINE-UPDATE-STOPS-ON-FAILURE-REVIEW | 12-28 02:30 | NEW-MACHINE-UPDATE-STOPS-ON-FAILURE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| BY-HAND-OTHER-SITE-MISS-CAUSE (appended by BY-HAND-UPDATE-REPEATED, 12-28) | 12-28 02:30 | — | the cause in `docs/design/deploy-from-zero/server-alone.md`, a branch of its own from `claude/release-v0`, a draft PR into it | 12-29 18:00 |
+| BY-HAND-OTHER-SITE-MISS-CAUSE-REVIEW | 12-28 02:30 | BY-HAND-OTHER-SITE-MISS-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-REVIEW, 12-26) | 12-26 23:40 | LIST-IN-THE-PRODUCT-BRANCH-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC-REVIEW | 12-26 18:55 | LIST-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC-FIX (appended by LIST-UNDER-CUBIC-REVIEW, 12-27: B1 the branch does not build on its target's tip; M1 a frame written twice not measured in the product) | 12-27 00:20 | LIST-UNDER-CUBIC-REVIEW done | `claude/list-under-cubic`, pulled first; PR 1041 updated; no new counted run; not merged | 12-28 12:00 |
@@ -14368,3 +14372,19 @@ Blind, §Reviews: each clause says only what `scheme-check-stops-short.md` says;
 ### BY-HAND-UPDATE-REPEATED-REVIEW (2026-12-28)
 
 Blind, §Reviews: the failing cell rerun with the old block and the new one.
+
+### NEW-MACHINE-UPDATE-STOPS-ON-FAILURE (appended by BY-HAND-UPDATE-REPEATED, 2026-12-28)
+
+*Plan.* **Read**, not run: `deploy/NEW-MACHINE.md` §Update's lines are separate commands, so typed without `set -e` a failed pull or profile download (the raw host's 503 of 12-28) goes on to `docker stop` both containers and start `NEW` without its image or with the old profile. *Do.* The form PR 1087 gave `BY-HAND.md` §Update (one `&&` command; every download, the profile to a `.next` file moved into place, before the first `docker stop`), if it holds here; show the fault first in the proof with a cell whose first download fails as curl does on a 503 (PR 1087's stand-in), typed under `set +e` and then typed again; mutated. Simplest first: nothing new beyond PR 1087's form.
+
+### NEW-MACHINE-UPDATE-STOPS-ON-FAILURE-REVIEW
+
+Blind, §Reviews: the failing cell rerun with the old block and the new one.
+
+### BY-HAND-OTHER-SITE-MISS-CAUSE (appended by BY-HAND-UPDATE-REPEATED, 2026-12-28)
+
+*Found* (by-hand run 52204511224, cell `listen-http2-bbr`, untouched by PR 1087): one probe of the host's other site of 850 answered `000` (curl's 2 s limit, or a refused connection) during the way back; not in the next run. *Decides:* whether the page's `site` reload (or anything the page runs) drops a connection to the host's other sites, which the page promises it never does. *Plan.* Read the cell's raw rows (`docs/queue/BY-HAND-UPDATE-REPEATED/run-52204511224-old-block/listen-http2-bbr/`) against the trace's times; rerun that cell with the watch's probes timestamped and curl's exit code kept, at least five times, the other cells not run. If a reload drops connections: the fix row and its review; if the runner: say so, with the rows.
+
+### BY-HAND-OTHER-SITE-MISS-CAUSE-REVIEW
+
+Blind, §Reviews: the cause read from the rows, not from the page.
