@@ -36,3 +36,13 @@ the page's own WebSocket does not have.
 asks wait is silent by the page's rule, so it is closed and re-dialled; each re-dial re-asks and starts its frames over.
 Not settled from the logs: whether (a) is the server, the loopback path (losses) or the runner's CPU; whether (b) waits in
 WebKit (before the scheme handler starts the `up` task) or in the carrier. A CI job with those stamps decides (§2).
+
+## 2. The run with stamps (*measured*, 2026-12-28)
+
+Protocol, results and verdict: `docs/app/evidence/scheme-check-stops-short.md` on `claude/iphone-scheme-check-stall`
+(protocol `ac7176ed6`, run 52192452484 at `f63dc6a3f`, results `01ec13a03`; draft PR 1084 into
+`claude/iphone-named-buffer-link`). Three scheme check visits, two short (21 and 18 of 56). Asks on time (182 `up`
+within 4 ms of the page); 0 packets lost; the runner at 164 to 281 % of its 3 cores; the server's bytes about 0.2 MB/s in
+the slow sessions, while the relay holds each 1.2 MB frame until it is whole, so the page's 3 s rule closes sessions that
+are moving and starts frames over. Fix row RELAY-BYTES-AS-THEY-LAND and its review appended. A second run of the job
+(52195231955, from the commit that took the page's stamp out) was not waited on and is not read.
