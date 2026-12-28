@@ -4,7 +4,7 @@ name: by-hand
 
 on:
   push:
-    branches: [claude/deploy-by-hand-proof]
+    branches: [claude/deploy-by-hand-proof, claude/by-hand-update-repeated]
 
 permissions:
   contents: read
@@ -21,6 +21,7 @@ env:
 # old_page: the commit of the page a host was set up from at OLD, before the server kept the visit reports; this_page: OLD set up by this page.
 # listen: the host's own sites' listen and LISTEN, on 127.0.0.1 since some runners hold 127.0.0.2:443. load: a busy loop half filling core 0 beside the server.
 # managed: nginx's files are immutable but to a stand-in for the program that manages them.
+# fail_download: the update's first try at the raw host fails as curl does on a 503, typed without set -e, then typed again.
 jobs:
   by-hand:
     strategy:
@@ -37,6 +38,7 @@ jobs:
           - { cell: listen-http2-bbr, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true, listen: "127.0.0.1:443 http2", flags: "--congestion bbr" }
           - { cell: one-core-loaded, runner: ubuntu-24.04, nginx: distro, cores: "--cpuset-cpus 0", visit_reports: 1, browser: true, load: true }
           - { cell: managed, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, managed: true }
+          - { cell: download-fails, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, this_page: true, old: 2c2fc1849e913fd43cccd9d917689e9c0d8fa766, fail_download: true }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     env:
@@ -49,6 +51,7 @@ jobs:
       LISTEN: ${{ matrix.listen || '127.0.0.1:443' }}
       SERVER_FLAGS: ${{ matrix.flags }}
       MANAGED: ${{ matrix.managed && '1' || '' }}
+      FAIL_DOWNLOAD: ${{ matrix.fail_download && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -257,6 +260,23 @@ jobs:
           nginx() { case " $* " in *" -s "*) echo "the page signalled nginx: $*"; return 1 ;; esac; command nginx "$@"; }
           EOF
           fi
+          if [ -n "$FAIL_DOWNLOAD" ]; then
+            cat >> /tmp/proof.sh <<'EOF'
+          # Armed, the next download from the raw host fails as curl 8.5.0 -f does on a 503: exit 22, the -o file untouched.
+          curl() {
+            if [ -e /tmp/by-hand/fail-raw ] && [[ " $* " == *" https://raw.githubusercontent.com/"* ]]; then
+              rm /tmp/by-hand/fail-raw; echo "curl: (22) The requested URL returned error: 503" >&2; return 22
+            fi
+            command curl "$@"
+          }
+          # What a failed update must leave as it found: the container, its start, its image, the link, the profile on disk.
+          serving() {
+            docker inspect -f '{{.Id}} {{.State.StartedAt}} {{.State.Running}} {{.Config.Image}}' wt-pacs-server &&
+            readlink /srv/wt-pacs && sha256sum /etc/wt-pacs/seccomp-uring.json
+          }
+          untouched() { [ "$(serving)" = "$1" ] && ! docker container inspect wt-pacs-server-previous >/dev/null 2>&1; }
+          EOF
+          fi
           {
             settings "$NEW"
             echo 'H2=""'
@@ -283,7 +303,18 @@ jobs:
             else
               phase install; blocks deploy/BY-HAND.md install rest
               phase certbot; blocks deploy/BY-HAND.md certbot; echo renew
-              phase update; echo stale_profile; blocks deploy/BY-HAND.md update; echo 'profile new'; echo 'reports 1'
+              phase update; echo stale_profile
+              if [ -n "$FAIL_DOWNLOAD" ]; then
+                echo 'held=$(serving); touch /tmp/by-hand/fail-raw'
+                echo 'if ( set +e'; blocks deploy/BY-HAND.md update
+                echo '); then echo "FINDING: a failed download: the update ended in success" | tee -a /tmp/findings.txt; fi'
+                echo "untouched \"\$held\" $(finding 'a failed download: the server, the link or the profile changed')"
+                phase update-repeated
+                echo '( set +e'; blocks deploy/BY-HAND.md update; echo ") $(finding 'the update typed again did not pass')"
+              else
+                blocks deploy/BY-HAND.md update
+              fi
+              echo 'profile new'; echo 'reports 1'
               phase back; blocks deploy/BY-HAND.md back; echo 'profile stale'; echo 'reports 2'
             fi
             phase update-again; blocks deploy/BY-HAND.md update
