@@ -257,7 +257,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: new-machine-${{ matrix.runner }}-ufw-${{ matrix.ufw }}-reports-${{ matrix.visit_reports }}
+          name: new-machine-${{ matrix.runner }}-ufw-${{ matrix.ufw }}-reports-${{ matrix.visit_reports }}${{ matrix.fail_download && '-download-fails' || '' }}
           path: |
             /tmp/new-machine.sh
             /tmp/new-machine.log
