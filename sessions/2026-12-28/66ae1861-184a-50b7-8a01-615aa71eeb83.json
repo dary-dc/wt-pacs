@@ -1,0 +1,28 @@
+{
+ "input": 98,
+ "read": 4146841,
+ "w5m": 0,
+ "w1h": 79284,
+ "out": 21136,
+ "requests": 51,
+ "side_requests": 0,
+ "start_load": 44246,
+ "peak_context": 108695,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.8868,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-28T04:55:11.225Z",
+ "through": "2026-12-28T05:00:54.107Z",
+ "session_id": "66ae1861-184a-50b7-8a01-615aa71eeb83",
+ "line": "usage: 51 requests (0 subagent), read 4147k, write 0 5m + 79k 1h, input 98, output 21k, start load 44k, peak context 109k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.89 at list price, claude-opus-5-5, through 2026-12-28 05:00 UTC",
+ "branch": "claude/iphone-scheme-check-stall",
+ "remote_session": "cse_01BSzJmzUZJQCo2Qi7eJTpRu",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
