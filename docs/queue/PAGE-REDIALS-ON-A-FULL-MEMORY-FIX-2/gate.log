@@ -1,0 +1,10 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+# 2026-12-28, by hand at f8992b741 (the gate stopped at its prerequisites: no wasm-pack, no WASM client built in this container; not installed)
+comment budget ok; line docs within 12 288 bytes (app.md 12 285); check_links: 3 unresolved, none in a changed file (docs/av1/queue.md, docs/cloud-queue.md x2)
+build.sh ok; session.js rebuilt to its pin; transport-ts unit tests all passed; product_test ok; tsc check + contract typed
+contract (run.mjs with the WASM prerequisite skipped in a scratch copy): transport-ts 87/87, transport-ws 72/72, transport-app-port 75/75,
+  transport-app-shared 81/81, transport-app-journal 85/85, transport-app-scheme 75/75; transport-wasm not run
+carrier cargo test: 20/20. Browser steps, ingest, deploy steps: not run.
