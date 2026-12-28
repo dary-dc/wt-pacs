@@ -4,6 +4,17 @@ heartbeat: 2026-12-28 04:12 UTC
 by: X8BCh2EX
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a blind review of SCHEME-CHECK-SERVER-TICK on claude/iphone-scheme-check-stall 0f0ac5afe7 (PR 1084).
+1. Addendum pushed before the run: 798e1efbe3's commit time against run 52218094606's head commit f34edd7573 and its start.
+2. Rows are what the addendum says: host/ticks.log fields, the per-window reading in tick_windows.py against the addendum's text and threshold.
+3. Recompute each ticker's past-due share per slow window from ticks.log against path.jsonl's longest sample gap, with an independent script; compare to the results table.
+4. Built only with telemetry: ticks.rs and its call site behind cfg(feature = "telemetry"), no product path; build the server without the feature and grep the binary/objects.
+5. Mutate the reading (a ticker always on time) and see the verdict move; redo the ticker test's mutants.
+6. Nothing outside the brief changed: git diff 2b001fe80b..0f0ac5afe7 --stat.
+Ends "ready to merge: branch, commit" or fix rows and their reviews. Findings in docs/queue/SCHEME-CHECK-SERVER-TICK-REVIEW/findings.md.
+
 ## Resume
 
 2026-12-28 04:12 UTC: claimed. Next: the brief.
