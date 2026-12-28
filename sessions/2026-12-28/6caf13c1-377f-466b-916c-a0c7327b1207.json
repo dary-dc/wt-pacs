@@ -1,14 +1,14 @@
 {
- "input": 24,
- "read": 716020,
+ "input": 30,
+ "read": 985659,
  "w5m": 0,
- "w1h": 199954,
- "out": 18075,
- "requests": 11,
+ "w1h": 207004,
+ "out": 21690,
+ "requests": 13,
  "side_requests": 0,
  "start_load": 42218,
- "peak_context": 132416,
- "idle_over_5m": 1,
+ "peak_context": 139468,
+ "idle_over_5m": 2,
  "compactions": 0,
  "misses": [
   {
@@ -24,35 +24,35 @@
    "cause": "idle>1h"
   }
  ],
- "usd_list": 2.8095,
+ "usd_list": 3.1053,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-6"
  ],
  "first": "2026-12-28T14:51:06.548Z",
- "through": "2026-12-28T15:57:43.157Z",
+ "through": "2026-12-28T16:41:04.201Z",
  "session_id": "6caf13c1-377f-466b-916c-a0c7327b1207",
- "line": "usage: 11 requests (0 subagent), read 716k, write 0 5m + 200k 1h, input 24, output 18k, start load 42k, peak context 132k, 2 misses (107k rewritten), 1 waits over 5 min, 0 compactions, ~$2.81 at list price, claude-opus-5-6, through 2026-12-28 15:57 UTC",
+ "line": "usage: 13 requests (0 subagent), read 986k, write 0 5m + 207k 1h, input 30, output 22k, start load 42k, peak context 139k, 2 misses (107k rewritten), 2 waits over 5 min, 0 compactions, ~$3.11 at list price, claude-opus-5-6, through 2026-12-28 16:41 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-28T15:58:27Z",
-  "seven_day_pct": 95,
+  "utc": "2026-12-28T16:41:18Z",
+  "seven_day_pct": 96,
   "seven_day_resets_at": 1798516800,
-  "five_hour_pct": 1,
+  "five_hour_pct": 8,
   "five_hour_resets_at": 1798485600
  },
  "prompt_cache": {
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1798477062,
-  "requests": 11,
+  "expires_at": 1798479657,
+  "requests": 13,
   "misses": 2,
   "expected_rebuilds": 0,
-  "hit_ratio": 0.7816829294387105,
-  "cache_write_tokens": 199954,
+  "hit_ratio": 0.8264146767022192,
+  "cache_write_tokens": 207004,
   "miss_recache_tokens": 106998,
   "last_miss_at": 1798473378,
   "last_miss_cause": {
@@ -64,6 +64,6 @@
    "messages_rewritten": 1,
    "ttl_expired_1h": 1
   },
-  "recache_tokens_if_cold": 132416
+  "recache_tokens_if_cold": 139468
  }
 }
