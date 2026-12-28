@@ -425,9 +425,17 @@ export async function runSharedMemoryClauses(
   check(hold.afterLanding < 50, `${name}: a second envelope's landing keeps the page's hold (quiet ${Math.round(hold.afterLanding)} ms)`);
   /** A place given back ends the hold: a path that dies then goes quiet. */
   check(hold.afterGiveBack >= 100, `${name}: a place given back ends the page's hold (quiet ${Math.round(hold.afterGiveBack)} ms)`);
-  /** A frame no one wanted goes back too, and ends the hold as any give-back does. */
-  check(hold.afterUnwanted >= 100, `${name}: an unwanted frame given back ends the page's hold (quiet ${Math.round(hold.afterUnwanted)} ms)`);
+  /** A `full` while the page holds nothing is no hold, an unwanted frame following it. */
+  check(hold.afterUnwanted >= 100, `${name}: a full with the page holding nothing, then an unwanted frame, sets no hold (quiet ${Math.round(hold.afterUnwanted)} ms)`);
+  /** The carrier's order: the writer woken by an unwanted frame's landing tells `full` after the page gave it back. */
+  check(hold.unwantedThenFull >= 100, `${name}: a full after an unwanted frame given back, the page holding nothing, sets no hold (quiet ${Math.round(hold.unwantedThenFull)} ms)`);
   h.end();
+  const two = await heldApp(dial, journaled);
+  const turns = await two.twoHeldGivenBack();
+  /** The hold is on every place the page holds: one of two given back keeps it, the last ends it. */
+  check(turns.afterOne < 50, `${name}: one of two held places given back keeps the page's hold (quiet ${Math.round(turns.afterOne)} ms)`);
+  check(turns.afterBoth >= 100, `${name}: the last held place given back ends the page's hold (quiet ${Math.round(turns.afterBoth)} ms)`);
+  two.end();
 
   if (reader) {
     const { looked, wakes } = journalWakes(reader);
@@ -528,7 +536,8 @@ async function lateWholeGivenBack(dial: (app: AppGift) => Promise<PlacedSession>
 
 /**
  * An app of its own that tells only what the clause asks, then nothing, as a path that dies: frame 1 whole at 0 (the
- * page holds it), `full`, frame 2's first bytes at 32; then frame 1 given back; then `full` and an unwanted frame 9.
+ * page holds it), `full`, frame 2's first bytes at 32; then frame 1 given back; then `full` and an unwanted frame 9;
+ * then an unwanted frame 10 and `full`. Or frames 3 and 4 whole, `full`, and each given back in turn.
  */
 async function heldApp(dial: (app: AppGift) => Promise<PlacedSession>, journaled: boolean) {
   const { port1, port2 } = new MessageChannel();
@@ -572,7 +581,29 @@ async function heldApp(dial: (app: AppGift) => Promise<PlacedSession>, journaled
       place(160, 9, 16);
       tell(160, 24);
       await pause(150);
-      return { afterLanding, afterGiveBack, afterUnwanted: quiet() };
+      const afterUnwanted = quiet();
+      place(192, 10, 16);
+      tell(192, 24);
+      await pause(20);
+      full();
+      await pause(150);
+      return { afterLanding, afterGiveBack, afterUnwanted, unwantedThenFull: quiet() };
+    },
+    async twoHeldGivenBack() {
+      const asked = [s.requestFrame(3), s.requestFrame(4)];
+      place(0, 3, 16);
+      tell(0, 24);
+      place(32, 4, 16);
+      tell(32, 24);
+      const [a, b] = await Promise.race([Promise.all(asked), pause(1000).then(() => [null, null])]);
+      full();
+      await pause(20);
+      if (a) s.releaseWireBuffer(structuredClone(a.bytes.buffer), a.bytes.byteOffset);
+      await pause(150);
+      const afterOne = quiet();
+      if (b) s.releaseWireBuffer(structuredClone(b.bytes.buffer), b.bytes.byteOffset);
+      await pause(150);
+      return { afterOne, afterBoth: quiet() };
     },
     end() {
       s.close();

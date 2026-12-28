@@ -176,12 +176,12 @@ export abstract class FrameSession {
     if (first) this.headRead(index);
   }
 
-  /** The link says its writer waits on a place the page holds, until one goes back: docs/app/evidence/redial-while-the-page-holds-the-memory.md */
+  /** The link says its writer waits on a place the page holds, until the last goes back: docs/app/evidence/redial-while-the-page-holds-the-memory.md */
   protected writerWaits() {
     this.pageHolds = true;
   }
 
-  /** Any place given back, a frame no one wanted included: the quiet counts from here. */
+  /** The page holds no place now: the quiet counts from here. */
   protected placeGivenBack() {
     if (!this.pageHolds) return;
     this.pageHolds = false;

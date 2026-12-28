@@ -86,6 +86,7 @@ type Sink = {
   cut(index: number, reason: string): void;
   /** The app's writer waits for a place the page holds. */
   full(): void;
+  /** The last place the page held went back. */
   givenBack(): void;
   closed(code: number, reason: string): void;
 };
@@ -267,9 +268,12 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     cutShort();
   };
   // The app's part outlives this session's port, so frames read after a re-dial still go back: viewer-shell's Ring.
-  const giveBack = (at: number) => {
-    app.port.postMessage(JSON.stringify({ link: "read", at }));
-    sink.givenBack();
+  const giveBack = (at: number) => app.port.postMessage(JSON.stringify({ link: "read", at }));
+  /** Places this session delivered and has not given back: the app's writer waits on the page only while one is held. */
+  let held = 0;
+  const giveBackHeld = (at: number) => {
+    giveBack(at);
+    if (--held === 0) sink.givenBack();
   };
   /** Envelopes told of but not yet whole, by where they start: each frame's index. */
   const landing = new Map<number, number>();
@@ -282,7 +286,8 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     sink.landing(index, !landing.has(at));
     if (n < whole) return void landing.set(at, index);
     landing.delete(at);
-    if (!sink.placed(index, shared!.subarray(at + 8, at + whole))) giveBack(at);
+    if (sink.placed(index, shared!.subarray(at + 8, at + whole))) held += 1;
+    else giveBack(at);
   };
   const cutShort = () => {
     for (const index of landing.values()) sink.cut(index, `truncated: the link ended inside frame ${index}`);
@@ -299,7 +304,7 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     const m = JSON.parse(data) as { link: string; at?: number; n?: number; code?: number; reason?: string };
     if (m.link === "open") opened.resolve();
     else if (m.link === "at" && shared) placed(m.at!, m.n!);
-    else if (m.link === "full") sink.full();
+    else if (m.link === "full" && held > 0) sink.full();
     else if (m.link === "close") end(m.code ?? 1006, m.reason ?? "");
   };
   port.onmessageerror = () => end(1011, "the app's message could not be read here");
@@ -313,6 +318,6 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
       end(1000, "closed by the page");
     },
     // Any shared memory is this one: a decoder's worker hands back its own object for it, not `app.ring`.
-    release: (buffer, at) => shared !== null && buffer instanceof SharedArrayBuffer && (giveBack(at - 8), true),
+    release: (buffer, at) => shared !== null && buffer instanceof SharedArrayBuffer && (giveBackHeld(at - 8), true),
   };
 }
