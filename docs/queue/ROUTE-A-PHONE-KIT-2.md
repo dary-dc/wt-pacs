@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-27 21:29 UTC
-heartbeat: 2026-12-28 01:03 UTC
+heartbeat: 2026-12-28 01:13 UTC
 by: q4ytEMJM
-outputs: claude/route-a-phone-kit-2 6d56f8d28, draft PR 1083
+outputs: claude/route-a-phone-kit-2 a3b295fe9, draft PR 1083 into claude/app-docs-gather; run 52194751341 (kit artifact)
 
 ## Resume
 
@@ -22,3 +22,13 @@ outputs: claude/route-a-phone-kit-2 6d56f8d28, draft PR 1083
 2026-12-27 21:29 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The protocol and the phone kit, no phone run: `docs/app/evidence/links-on-a-phone.md` (protocol pushed at `c2fb9f9f4` before any run), `lab/page-whole/phone/`, workflow `route-a-phone-kit-2` (artifact `route-a-phone-kit-2`: release and debug APKs, both ABIs), on `claude/route-a-phone-kit-2`, draft PR 1083 into `claude/app-docs-gather`, stacked on PR 1076; tip `a3b295fe9`.
+* Arms in the one app: journal, port, ws, wt, and `burn` (journal plus a known 100 ms of processor a second and 64 MiB) as the sensitivity arm; Chrome Beta beside them. `run.sh` refuses any browser but Beta, Dev, Canary or the Chromium build. Release builds, not debuggable, profileable; a debug sitting once beside them. No `pm clear`: a warm visit first, the page's storage emptied after each visit.
+* Read: processor by process and thread every 0.5 s, RSS and PSS, softirq stated out; start, fill, scroll, cine and idle apart; a 1 GiB cost visit. Frames: asked and painted by the page, shown by SurfaceFlinger's frame timeline. Each arm's predicted interval is derived with its sources. The bearable memory and energy are left to the owner.
+* Dry runs (the last, 52194751341 at `6d56f8d28`, 12 of 12 and 4 of 4; its artifact is the kit): API 36 emulator, WebView 162, the snapshot's browser, one round, 256 MiB, behaviour only. Runs 52177998678 and 52182774965 found eight kit defects, each fixed (`docs` §The dry run). In run 52188828695 (`86cb8ecf2`), 12 of 12 counted visits were exact and proved by both the app's facts and the server's ALPN; the debug sitting was 4 of 4.
+* Sensitivity on the emulator: start and idle within about 0.1 s, memory within 4 MiB. Scroll and cine are not resolved, because the emulator's processors saturate there.
+* Owed, appended with its review: the browser's shown frames (ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES). The frame timeline and `--latency` see none of them. That latency reader is removed.
+* Gate: `--quick --no-browser` stops at its prerequisites (no WASM build here). By hand on a scratch merge: comment budget, line-doc size, links (none new), `read_test.py` (tests mutated) are green. Personal paths has one more hit than the base, from PR 1076's `tshark.log`. CI's gate did not run.
+* Fixtures: one emulator, one series `dbts_a1`, the server on the runner. No figure here is a phone's, and no earlier figure moves.
+In plain words: the phone test is written and its tools are built and tried on an emulator. On a phone it can now tell whether one way of passing pictures inside the app costs less than another. It does this by first checking that it can see a small cost added on purpose. One piece is still missing: counting the frames Chrome actually shows on screen. That piece is queued. You will still need to say how much memory and battery use is acceptable.
