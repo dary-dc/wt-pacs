@@ -150,13 +150,14 @@ pub async fn sample_until_closed(
     interval: Duration,
     path: &str,
 ) {
+    let mut log = open_log(path);
     loop {
         // A periodic row after close would report a frozen path as a quiet one, biasing toward exogenous.
         let closed = tokio::select! {
             _ = tokio::time::sleep(interval) => connection.close_reason().is_some(),
             _ = connection.closed() => true,
         };
-        append_row(path, &sampler.sample(&connection.stats(), connection.remote_address(), closed));
+        append_row(log.as_mut(), &sampler.sample(&connection.stats(), connection.remote_address(), closed));
         if closed {
             return;
         }
@@ -167,34 +168,26 @@ pub async fn sample_until_closed(
 /// Drained into the next row's `dropped_since_last`.
 static DROPPED: AtomicU64 = AtomicU64::new(0);
 
-/// Append one JSON line in ONE `write`: the newline must ride in the same buffer, because
-/// `writeln!` issues two writes and concurrent appenders interleave between them.
-fn append_row(path: &str, row: &PathSample) {
-    let start = Instant::now();
-    write_row(path, row);
-    super::ticks::note("append_row", start.elapsed());
+/// Opened once per session, in append mode: every session's rows land at the file's end whatever their handle.
+fn open_log(path: &str) -> Option<std::fs::File> {
+    std::fs::OpenOptions::new().create(true).append(true).open(path).ok()
 }
 
-fn write_row(path: &str, row: &PathSample) {
-    let Ok(mut line) = serde_json::to_string(row) else {
-        DROPPED.fetch_add(1, Ordering::Relaxed);
-        return;
-    };
-    line.push('\n');
-    match std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-    {
-        Ok(mut f) => match f.write(line.as_bytes()) {
-            Ok(n) if n == line.len() => {}
-            _ => {
-                DROPPED.fetch_add(1, Ordering::Relaxed);
-            }
-        },
-        Err(_) => {
-            DROPPED.fetch_add(1, Ordering::Relaxed);
+/// Append one JSON line in ONE `write`: the newline must ride in the same buffer, because
+/// `writeln!` issues two writes and concurrent appenders interleave between them.
+fn append_row(log: Option<&mut std::fs::File>, row: &PathSample) {
+    let written = match (log, serde_json::to_string(row)) {
+        (Some(log), Ok(mut line)) => {
+            line.push('\n');
+            let start = Instant::now();
+            let n = log.write(line.as_bytes());
+            super::ticks::note("append_row", start.elapsed());
+            matches!(n, Ok(n) if n == line.len())
         }
+        _ => false,
+    };
+    if !written {
+        DROPPED.fetch_add(1, Ordering::Relaxed);
     }
 }
 
@@ -253,6 +246,47 @@ mod append_row_tests {
                 "truncated line: {l}"
             );
         }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Each session appends through the handle it opened once: every session's rows land whole and in its order.
+    #[test]
+    fn sessions_rows_through_one_handle_each_land_whole_and_in_order() {
+        let dir = std::env::temp_dir().join(format!("wtpacs-path-sessions-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("tmpdir");
+        let path = dir.join("rows.jsonl");
+        let _ = std::fs::remove_file(&path);
+
+        let sessions = 8u64;
+        let rows = 200u64;
+        let stats = wtransport::quinn::ConnectionStats::default();
+        let handles: Vec<_> = (0..sessions)
+            .map(|session| {
+                let path = path.to_string_lossy().to_string();
+                std::thread::spawn(move || {
+                    let mut log = super::open_log(&path);
+                    let mut sampler = super::PathSampler::new(session);
+                    for seq in 0..rows {
+                        let mut row = sampler.sample(&stats, "192.0.2.1:5000".parse().unwrap(), false);
+                        row.sent_packets = seq;
+                        super::append_row(log.as_mut(), &row);
+                    }
+                })
+            })
+            .collect();
+        for h in handles {
+            h.join().expect("thread");
+        }
+
+        let data = std::fs::read_to_string(&path).expect("read");
+        let mut next = vec![0u64; sessions as usize];
+        for line in data.lines() {
+            let row: serde_json::Value = serde_json::from_str(line).expect("a whole row per line");
+            let session = row["session_id"].as_u64().expect("session_id") as usize;
+            assert_eq!(row["sent_packets"].as_u64(), Some(next[session]), "session {session} out of order");
+            next[session] += 1;
+        }
+        assert_eq!(next, vec![rows; sessions as usize], "rows lost");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }
