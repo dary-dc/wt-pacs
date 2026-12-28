@@ -79,7 +79,7 @@ and its source.
   (*FT* [w4]) (trial, with a stand-in server: §Results). *Corrected 2026-12-27*: this read "our server's 32 MiB carried
   exact"; the 32 MiB came from a stand-in, `wt_server.py` (aioquic 1.2.0) on the runner
   ([`probe.md`](evidence/features-by-route/probe.md)), so our server inside an Android web view has not been run.
-* **iPhone**: viable if iOS 26.4 or later (WebTransport `webview_ios` `26.4`, *FT* [w11]) and the reader is not in
+* **iPhone**: viable if iOS 26.4 or later (WebTransport `webview_ios` `26.4`, *FT* [w11]: MDN's mirror of Safari's version, not Apple's word on WKWebView) and the reader is not in
   Lockdown Mode or excludes the app (*FT* [w25]); a page on the app's scheme reaches our server only once the server
   lists that origin (*read*: ours refuses an origin not allowed, *FR* §7) (trial: §Results).
 
@@ -220,15 +220,16 @@ script only inside WebF's own element (§6).
 
 * **Works**: the screens, the plan and the session written in each toolkit's language; the QUIC bought. Every toolkit
   calls C, and C libraries document phone builds: Cloudflare quiche and LSQUIC reach the server over raw QUIC
-  (`wt-pacs/1`, off by default today, which would become a shipped path); `web-transport-ffi` (quinn under UniFFI, a
+  (`wt-pacs/1`, off by default today, which would become a shipped path); `web-transport-ffi` 0.4.0 (quinn under UniFFI, a
   Swift package for iOS 16, a Kotlin package for Android `minSdk` 24) is the one library documented on both phones that
   speaks WebTransport, so the server stays unchanged; on the iPhone, Apple's Network framework gives raw QUIC at no size
   (*source*, [`rewrite-with-chosen-quic.md`](evidence/rewrite-with-chosen-quic.md), *RQ*, §The answer).
 * **Ours**: every piece of 0 **replaced**, twice with Swift and Kotlin, and **doubled** with the browser's: the wire,
   the exactness check and the plan in two more languages. **Largest**: nothing of our client runs in the app (*PW* §D).
-* **Gives**: a QUIC its keeper maintains. **Loses**: our levers on the transport: `web-transport-ffi` exposes no socket
+* **Gives**: a QUIC its keeper maintains. **Loses**: our levers on the transport: `web-transport-ffi` 0.4.0 exposes no socket
   choice, no move and no 0-RTT, and "Each session buffers at most 10 MB of stream data you have not read"; Network
-  framework's QUIC options carry no congestion controller, no move and no 0-RTT (*source*, *RQ* §The answer).
+  framework's QUIC options carry no congestion controller and no 0-RTT, and its QUIC moves only by `.handover` on its
+  `NWParameters` (*source*, *RQ* §The answer, *FT* [p8b]; untried).
 * **Refuted by**: a refused session or a frame not exact in either of the two trials *RQ* §3 names (Swift and Kotlin
   over `web-transport-ffi`; Network framework beside quiche over `wt-pacs/1`).
 * **Android** and **iPhone**: viable by their sources (trials: §Results).
@@ -240,7 +241,7 @@ Beside the rewrite over our Rust (*RQ* §4, *PW* §C, §D; *derived*):
 | kept of our client | the session (asks, plan, envelope, check) and quinn, the server's QUIC, under every toolkit | none |
 | written again | the screens | the screens, the session and the plan, twice with Swift and Kotlin |
 | the server | raw QUIC (`wt-pacs/1`) shipped, off by default today: `client/native` speaks raw QUIC only (*PW* §B) | unchanged with `web-transport-ffi`; raw QUIC shipped with the others |
-| the transport's levers | ours (the socket's network, quinn's `Endpoint::rebind`) | the library's: none of those with `web-transport-ffi` |
+| the transport's levers | ours (the socket's network, quinn's `Endpoint::rebind`) | the library's: none of those with `web-transport-ffi` 0.4.0 |
 | one behaviour across phones and the browser | the Rust session on every phone | only if both phones take the same library |
 | size, run | large; trials on emulators and simulators for every C toolkit but MAUI, Valdi and an engine alone | largest; the transport alone run (§Results) |
 
