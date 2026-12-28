@@ -1,10 +1,10 @@
 {
- "input": 170,
- "read": 14753032,
+ "input": 172,
+ "read": 15013861,
  "w5m": 0,
- "w1h": 1407905,
- "out": 105527,
- "requests": 80,
+ "w1h": 1412607,
+ "out": 106434,
+ "requests": 81,
  "side_requests": 0,
  "start_load": 41664,
  "peak_context": 366013,
@@ -36,39 +36,39 @@
    "cause": "idle>1h"
   }
  ],
- "usd_list": 24.0946,
+ "usd_list": 24.2947,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-6"
  ],
  "first": "2026-12-27T13:10:52.422Z",
- "through": "2026-12-28T01:08:59.542Z",
+ "through": "2026-12-28T01:09:42.537Z",
  "session_id": "bc25a25c-0d6a-4606-a99c-daa0bd57ce3f",
- "line": "usage: 80 requests (0 subagent), read 14753k, write 0 5m + 1408k 1h, input 170, output 106k, start load 42k, peak context 366k, 4 misses (846k rewritten), 5 waits over 5 min, 1 compactions, ~$24.09 at list price, claude-opus-5-6, through 2026-12-28 01:08 UTC",
+ "line": "usage: 81 requests (0 subagent), read 15014k, write 0 5m + 1413k 1h, input 172, output 106k, start load 42k, peak context 366k, 4 misses (846k rewritten), 5 waits over 5 min, 1 compactions, ~$24.29 at list price, claude-opus-5-6, through 2026-12-28 01:09 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-28T01:09:33Z",
+  "utc": "2026-12-28T01:10:34Z",
   "seven_day_pct": 90,
   "seven_day_resets_at": 1798516800,
-  "five_hour_pct": 33,
-  "five_hour_resets_at": 1798420200
+  "five_hour_pct": null,
+  "five_hour_resets_at": null
  },
  "prompt_cache": {
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1798423736,
-  "requests": 29,
+  "expires_at": 1798423775,
+  "requests": 30,
   "misses": 0,
   "expected_rebuilds": 0,
-  "hit_ratio": 0.9610920554112549,
-  "cache_write_tokens": 241810,
+  "hit_ratio": 0.9619601907035124,
+  "cache_write_tokens": 246512,
   "miss_recache_tokens": 0,
   "last_miss_at": null,
   "last_miss_cause": null,
   "miss_causes": {},
-  "recache_tokens_if_cold": 260831
+  "recache_tokens_if_cold": 265533
  }
 }
