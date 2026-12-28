@@ -280,6 +280,8 @@ Starter woken: 2026-12-28 14:29 UTC (a push that changes this line starts the re
 | APP-ROUTES-JOINED-2-REVIEW | 12-28 14:25 | APP-ROUTES-JOINED-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | IPHONE-SHELL-RELAY-KEY (appended by APP-ROUTES-JOINED-2, 12-28: the iOS lab shell dials the joined relay without its launch key) | 12-28 14:45 | — | `claude/iphone-shell-relay-key` from `claude/app-routes-joined-2`, a draft PR into it | 12-29 20:00 |
 | IPHONE-SHELL-RELAY-KEY-REVIEW | 12-28 14:45 | IPHONE-SHELL-RELAY-KEY done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 22:00 |
+| APP-ROUTES-JOINED-2-FIX (appended by APP-ROUTES-JOINED-2-REVIEW, 12-28: a patch backup committed by a merge) | 12-28 16:45 | — | `claude/app-routes-joined-2-fix` from `claude/app-routes-joined-2`, a draft PR into it | 12-29 21:00 |
+| APP-ROUTES-JOINED-2-FIX-REVIEW | 12-28 16:45 | APP-ROUTES-JOINED-2-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 22:30 |
 | FILL-FRAMES-TWICE-ON-RELEASE (the app-routes session, 12-28: PR 1090's server fix brought to the release, and its worth in a browser) | 12-28 14:25 | FILL-FRAMES-ARRIVAL-TEST-HELD-REVIEW done | `claude/fill-frames-twice-release` from `claude/release-v0`, a draft PR into it | 12-29 22:00 |
 | FILL-FRAMES-TWICE-ON-RELEASE-REVIEW | 12-28 14:25 | FILL-FRAMES-TWICE-ON-RELEASE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LINKS-LEANEST-FIRST (the app-routes session, 12-27: the owner prefers memory shared or passed over a socket inside the phone; the pages chose the socket on a figure since overtaken) | 12-27 13:30 | — | `docs/app/README.md` §A and `docs/app/evidence/page-kept-whole.md` §1 corrected in place, on `claude/links-leanest-first` from `claude/app-docs-gather`; a draft PR into it | 12-29 20:00 |
@@ -14674,3 +14676,15 @@ that drops the key refused again.
 ### IPHONE-SHELL-RELAY-KEY-REVIEW
 
 Blind, §Reviews: the refusal shown before the fix, the visit exact after, the mutant refused.
+
+### APP-ROUTES-JOINED-2-FIX (appended by APP-ROUTES-JOINED-2-REVIEW, 2026-12-28)
+
+*Found* (`docs/queue/APP-ROUTES-JOINED-2-REVIEW/findings.md` B1): merge `29899bbb42` commits `lab/loopback-relay/src/lib.rs.orig`,
+443 lines, the first parent's `lib.rs` before the frame-head port, a patch tool's backup; no reviewed tip has it and nothing reads it.
+*Plan.* `git rm lab/loopback-relay/src/lib.rs.orig`, and nothing else; `git ls-files '*.orig' '*.rej'` empty after. Ruled out: any
+other change (the relay's code and tests stand as reviewed). *Checks:* `lab/loopback-relay` tests pass; the diff to the joined tip is
+that one deletion. What it removes: a stale second copy of the relay.
+
+### APP-ROUTES-JOINED-2-FIX-REVIEW
+
+Blind, §Reviews: the diff is the one deletion, no `.orig` or `.rej` left, the relay's tests pass; no file the kit builds from changed.
