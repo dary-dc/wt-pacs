@@ -1,0 +1,11 @@
+| measure |  |
+| --- |
+| start s |  |
+| fill s a GiB |  |
+| fill peak RSS MiB |  |
+| scroll s |  |
+| cine s |  |
+| idle s |  |
+
+
+0 of 12 counted visits whole; misses: ['1-browser-cost: arm not proved', '1-browser-whole: arm not proved', '1-burn-cost: arm not proved', '1-burn-whole: arm not proved', '1-journal-cost: arm not proved', '1-journal-whole: arm not proved', '1-port-cost: arm not proved', '1-port-whole: arm not proved', '1-ws-cost: arm not proved', '1-ws-whole: arm not proved', '1-wt-cost: arm not proved', '1-wt-whole: arm not proved']

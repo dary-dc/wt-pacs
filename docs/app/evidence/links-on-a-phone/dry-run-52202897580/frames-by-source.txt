@@ -1,0 +1,24 @@
+0-browser-whole 9bfdc8d SurfaceView[org.chromium.chrome/org.chromium.chrome. timeline 1 tracer 154
+0-browser-whole org.chromium.chrome/org.chromium.chrome.browser.ChromeTabbed timeline 7 tracer 5
+0-burn-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#387 timeline 108 tracer 105
+0-burn-whole Surface(name=e8c9f3 Splash Screen net.wtpacs.pagewhole)/@0xd timeline 10 tracer 0
+0-journal-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#195 timeline 108 tracer 107
+0-journal-whole Splash Screen net.wtpacs.pagewhole#189 timeline 7 tracer 6
+0-port-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#243 timeline 103 tracer 100
+0-port-whole Splash Screen net.wtpacs.pagewhole#237 timeline 10 tracer 7
+0-ws-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#291 timeline 101 tracer 99
+0-ws-whole Surface(name=4f5ec2 Splash Screen net.wtpacs.pagewhole)/@0xd timeline 9 tracer 0
+0-wt-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#339 timeline 103 tracer 101
+0-wt-whole Surface(name=cba97c7 Splash Screen net.wtpacs.pagewhole)/@0x timeline 10 tracer 0
+1-browser-whole 2ad9db7 SurfaceView[org.chromium.chrome/org.chromium.chrome. timeline 1 tracer 181
+1-browser-whole org.chromium.chrome/org.chromium.chrome.browser.ChromeTabbed timeline 9 tracer 8
+1-burn-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#490 timeline 109 tracer 106
+1-burn-whole Splash Screen net.wtpacs.pagewhole#484 timeline 9 tracer 7
+1-journal-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#658 timeline 109 tracer 107
+1-journal-whole Surface(name=4d9c910 Splash Screen net.wtpacs.pagewhole)/@0x timeline 9 tracer 0
+1-port-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#682 timeline 110 tracer 109
+1-port-whole Surface(name=df52f78 Splash Screen net.wtpacs.pagewhole)/@0x timeline 10 tracer 0
+1-ws-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#562 timeline 102 tracer 100
+1-ws-whole Surface(name=14f895a Splash Screen net.wtpacs.pagewhole)/@0x timeline 10 tracer 0
+1-wt-whole net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#435 timeline 106 tracer 106
+1-wt-whole Surface(name=1fbccd9 Splash Screen net.wtpacs.pagewhole)/@0x timeline 7 tracer 0

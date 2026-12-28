@@ -1,0 +1,60 @@
+"""One arm's page by DevTools, the web view's socket or the browser's alike: one JSON object on stdout.
+
+  python3 -I cdp.py ROOT SOCKET package           the package that answers on SOCKET (Android-Package)
+  python3 -I cdp.py ROOT SOCKET read EXPR SECONDS EXPR's value once it is not null, else {"timeout": ...}
+  python3 -I cdp.py ROOT SOCKET view              the page's viewport and its canvas, in device pixels
+  python3 -I cdp.py ROOT SOCKET clear ORIGIN      the origin's storage and the cache emptied, then the tab closed
+SOCKET is the device's abstract socket (webview_devtools_remote_<pid>, chrome_devtools_remote), forwarded to PORT.
+"""
+import json
+import subprocess
+import sys
+import time
+import urllib.request
+
+sys.path.insert(0, f"{sys.argv[1]}/lab/phone")
+import devtools  # noqa: E402
+
+PORT = 9223
+VIEW = ("JSON.stringify({w: innerWidth, h: innerHeight, dpr: devicePixelRatio, screen: [screen.width, screen.height],"
+        " canvas: [...document.querySelectorAll('canvas')].map((c) => [c.width, c.height])})")
+
+
+def page():
+    tab = next(t for t in devtools.tabs(PORT) if t.get("type") == "page")
+    return tab, devtools.Page(tab["webSocketDebuggerUrl"])
+
+
+def read(expr: str, seconds: float) -> dict:
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        try:
+            got = devtools.evaluate(page()[1], expr)
+            if got:
+                return json.loads(got)
+        except (OSError, RuntimeError, ValueError, StopIteration):
+            pass
+        time.sleep(1)
+    return {"timeout": seconds}
+
+
+def main(socket: str, what: str, *args: str) -> dict:
+    subprocess.run(["adb", "forward", f"tcp:{PORT}", f"localabstract:{socket}"], check=True, capture_output=True)
+    if what == "package":
+        version = json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version", timeout=10))
+        return {"package": version.get("Android-Package"), "browser": version.get("Browser")}
+    if what == "read":
+        return read(args[0], float(args[1]))
+    if what == "view":
+        return read(VIEW, 10)
+    if what == "clear":
+        tab, p = page()
+        p.call("Storage.clearDataForOrigin", origin=args[0], storageTypes="all")
+        p.call("Network.clearBrowserCache")
+        urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/close/{tab['id']}", timeout=10).read()
+        return {"cleared": args[0]}
+    raise SystemExit(f"cdp.py: no {what}")
+
+
+if __name__ == "__main__":
+    print(json.dumps(main(*sys.argv[2:])))

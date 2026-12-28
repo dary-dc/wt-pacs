@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (the routes' pages joined on `claude/app-routes-joined`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-27. **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -13,16 +13,18 @@ iPhone can show named so, tried once a direction is chosen.
 ## In flight
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
-`claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.
+`claude/release-v0` replacing the PRs named; each review's minors are in its findings.
 **2026-12-26, `claude/app-studies-gather`** (draft PR 990 into `claude/app-docs-gather`): PRs 940, 954, 926, 933, 970, 967,
-971, 944 and 982 merged at their reviewed commits, their reviews' minors closed or answered (the PR's body); PRs 966 and
-974 left out (their relay's QUIC endpoint and this branch's each changed: joined, neither run would hold), and with them
-their minors. Its review's fixes landed 12-26.
-**2026-12-27, `claude/app-routes-joined`** (draft PR 1064 into `claude/app-docs-gather`): PRs 1007, 1005, 1024, 1008, 1006,
+971, 944 and 982 merged as reviewed, their minors answered; PRs 966 and 974 left out (the relay's endpoint). **2026-12-27, `claude/app-routes-joined`** (draft PR 1064 into `claude/app-docs-gather`): PRs 1007, 1005, 1024, 1008, 1006,
 1022, 1016, 1010 and 1011 merged as reviewed; [`../app/README.md`](../app/README.md) joined (the shells of A,
-D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `engine-without-web-view.md` and
-`rewrite-with-chosen-quic.md` corrected in place. Left out, named: PRs 1015 and 1023 (the client's Safari pages, on
-`claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`). Then PRs 1014, 1018 and 1013 merged.
+D beside C); three pages corrected in place. Left out, named: PRs 1015 and 1023 (Safari pages, on
+`claude/safari-bitmap-handoff`), PR 1059 (the Android paint's cause, into `claude/page-whole-iphone`). Then 1014, 1018, 1013 merged.
+
+**2026-12-27, `claude/route-a-app-shared-memory`** (draft PR into `claude/app-docs-gather`, PR 966 merged in): the whole
+Android app over `app-session.ts`, every arm exact and proved on an emulator, 16 KB pages, one death unexplained:
+[`app-links-in-the-whole-app.md`](../app/evidence/app-links-in-the-whole-app.md).
+**12-27/28, `claude/route-a-phone-kit-2`** (PR 1083, on PR 1076): the links' phone sitting, kit, dry runs; review owed: [`links-on-a-phone.md`](../app/evidence/links-on-a-phone.md).
+**2026-12-27, `claude/links-leanest-first`** (draft PR 1067 into `claude/app-docs-gather`): §A's links leanest first; `page-kept-whole.md` §1 takes `app-session.ts`, the loopback the fallback.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,
   React Native around our page and with no web view, Capacitor, how an app is stacked, which toolkits run the page. Owed
@@ -87,7 +89,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
 * **The links' S23 sitting** (2026-12-26): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md)
   §The S23 sitting, pre-registered at `27529b50e`: the bar (`ws` against `wt`), the total, a 25-minute budget, one
   resumable command and `table.py`; kit `links-phone-kit` and its dry run on an emulator, workflow `links-phone-kit`; on
-  `claude/links-phone-kit`, draft PR into `claude/ring-fewer-notices`; corrected in place 2026-12-26 at `3625bb87d` (the server on `bbr-bound` for every arm, the leader judged by the same bar, review B1); dry run 51923069213 at `f2edd63f3` green, cut and resumed, 20 of 20 counted, `ws` on the bar. Gathered. Owed: the sitting on the S23, from that run's kit.
+  `claude/links-phone-kit`; corrected in place 2026-12-26 at `3625bb87d` (review B1); dry run 51923069213 green, 20 of 20. Gathered. Owed: the sitting on the S23.
 * **Not gathered:** `claude/paint-under-page-android`, `claude/webview-fetch-fill-cell` (own client and server code, an old base).
 
 * **The routes with no link inside the app; every way the page and a native part talk** (2026-12-25):

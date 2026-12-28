@@ -11,7 +11,8 @@ const STARTS = ["pageDials", "viewWorkerFirst", "glAfterDial", "shortRuns"];
 const REMOVED = ["waitAhead", "span", "holdEveryOther", "refill", "openingAsk", "wireBuffers", "mixed"];
 
 export function levers(q) {
-  if (q.get("trace") && q.get("trace") !== "sawtooth") throw new Error(`refused: trace ${JSON.stringify(q.get("trace"))} — sawtooth`);
+  // "sawtooth" steps from frame 0 on screen; "sawtooth-filled" once the fill is in, a scroll apart from the fill.
+  if (q.get("trace") && !["sawtooth", "sawtooth-filled"].includes(q.get("trace"))) throw new Error(`refused: trace ${JSON.stringify(q.get("trace"))} — sawtooth or sawtooth-filled`);
   const opts = q.get("opts") ? JSON.parse(q.get("opts")) : {};
   const removed = REMOVED.find((k) => k in opts);
   if (removed) throw new Error(`refused: ${removed} — removed from the product; its last commit is 014822c5e`);
@@ -36,7 +37,7 @@ export function levers(q) {
     held,
     ...(q.get("post") && totalTime(q.get("post"), q.get("origin"), settle, opts, q.get("preset") === "on-demand" ? Number(q.get("after") ?? 0) : 0, Boolean(q.get("trace")), tasks, spans)),
     ...(seconds && { cine: cineOf(seconds * 1000) }),
-    ...(q.get("trace") && { trace: { steps: sawtooth, everyMs: STEP_MS } }),
+    ...(q.get("trace") && { trace: { steps: sawtooth, everyMs: STEP_MS, filled: q.get("trace") === "sawtooth-filled" } }),
   };
   return { ...lab, hooks: pageHooks(q, lab) };
 }
