@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-28 01:42 UTC
-heartbeat: 2026-12-28 01:42 UTC
+heartbeat: 2026-12-28 01:45 UTC
 by: vVkJCTEB
-outputs: (none yet)
+outputs: claude/by-hand-update-repeated 98a243702
 
 ## Plan
 
@@ -23,6 +23,7 @@ The workflow's trigger is pointed at this branch for the runs and restored in th
 
 ## Resume
 
+2026-12-28 01:45 UTC: 98a243702 pushed: the download-fails cell on the old block (to show both faults); next: read its by-hand run, then the new block in deploy/BY-HAND.md
 2026-12-28 01:42 UTC: claimed. Next: the brief.
 
 ## Result
