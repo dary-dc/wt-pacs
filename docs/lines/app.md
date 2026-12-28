@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-28 (sampler's hand-off). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-28. **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -60,7 +60,7 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. iOS 27: PR 1074. Owed: the app's own data-channel peer.
 * **The named buffer as the iPhone's link** (2026-12-27): [`../app/evidence/iphone-named-buffer-link.md`](../app/evidence/iphone-named-buffer-link.md),
   iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone; for
-  [its stops](../app/evidence/scheme-check-stops-short.md) (unsettled; no on-time reference) PR 1092; its hand-off read, no code change.
+  [its stops](../app/evidence/scheme-check-stops-short.md) (unsettled; no on-time reference) PR 1092; hand-off: no fix.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),
