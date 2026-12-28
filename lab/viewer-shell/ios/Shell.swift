@@ -36,6 +36,16 @@ func write(_ name: String, _ object: [String: Any]) {
   try! data.write(to: documents.appendingPathComponent(name + ".json"), options: .atomic)
 }
 
+/// One line of `Documents/carrier.log`, Unix seconds first, read beside the relay's log: docs/app/evidence/scheme-check-stops-short.md.
+let stampLog: FileHandle = {
+  let url = documents.appendingPathComponent("carrier.log")
+  FileManager.default.createFile(atPath: url.path, contents: nil)
+  return try! FileHandle(forWritingTo: url)
+}()
+func stamp(_ line: String) {
+  stampLog.write(Data(String(format: "%.3f %@\n", Date().timeIntervalSince1970, line).utf8))
+}
+
 func parsed(_ value: Any?) -> Any { (value as? String).flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) } ?? NSNull() }
 
 /// One page session on `/carrier`: its body the relay's messages as records, `[kind u8][len u32 LE][payload]`, kinds
@@ -61,11 +71,15 @@ final class Carrier: NSObject, URLSessionWebSocketDelegate {
     socket = session.webSocketTask(with: URL(string: Carrier.relay + query)!)
     socket.maximumMessageSize = 64 << 20
     Carrier.sessions[id] = self
+    stamp("carrier \(id) start, page at \(Carrier.pageAt(task.request.url!)), carriers open \(Carrier.sessions.count)")
     socket.resume()
     receive()
   }
 
-  func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) { answer() }
+  func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
+    stamp("carrier \(id) open")
+    answer()
+  }
 
   func receive() {
     socket.receive { result in
@@ -93,6 +107,7 @@ final class Carrier: NSObject, URLSessionWebSocketDelegate {
 
   func record(_ kind: UInt8, _ payload: Data) {
     guard answered, !stopped else { return }
+    stamp("carrier \(id) record \(kind) \(payload.count)")
     if kind == 0 { Carrier.carried += payload.count }
     var head = Data([kind])
     withUnsafeBytes(of: UInt32(payload.count).littleEndian) { head.append(contentsOf: $0) }
@@ -100,6 +115,7 @@ final class Carrier: NSObject, URLSessionWebSocketDelegate {
   }
 
   func end(_ code: Int, _ reason: String) {
+    stamp("carrier \(id) end \(code)")
     Carrier.sessions[id] = nil
     guard !stopped else { return }
     if answered { record(2, try! JSONSerialization.data(withJSONObject: ["code": code, "reason": reason])) }
@@ -109,11 +125,19 @@ final class Carrier: NSObject, URLSessionWebSocketDelegate {
   }
 
   /// `up` of a session, answered at once; the page's close is its abort, `stop` below.
+  static func pageAt(_ url: URL) -> String {
+    URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "at" }?.value ?? "?"
+  }
+
   static func control(_ task: WKURLSchemeTask, _ url: URL) {
     let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
     let value = { (name: String) in items.first { $0.name == name }?.value }
     let carrier = value("session").flatMap { sessions[$0] }
-    if url.path.hasSuffix("/up"), let m = value("m") { carrier?.socket.send(.string(m)) { _ in } }
+    if url.path.hasSuffix("/up"), let m = value("m") {
+      let id = value("session") ?? "?"
+      stamp("carrier \(id) up, page at \(value("at") ?? "?"), \(carrier == nil ? "no carrier" : "sending") \(m)")
+      carrier?.socket.send(.string(m)) { error in stamp("carrier \(id) sent \(error == nil ? "ok" : "failed") \(m)") }
+    }
     task.didReceive(HTTPURLResponse(url: url, statusCode: 204, httpVersion: "HTTP/1.1", headerFields: headers)!)
     task.didFinish()
   }
@@ -140,6 +164,7 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
   func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {
     Channels.current?.stopped(task)
     for c in Carrier.sessions.values where c.task === task {
+      stamp("carrier \(c.id) stop")
       c.stopped = true
       c.socket.cancel(with: .normalClosure, reason: nil)
     }
@@ -165,6 +190,13 @@ final class Shell: NSObject, WKNavigationDelegate {
 
   func start(in window: UIWindow) {
     for v in ["check", "before", "return", "channels", "cost", "load", "https", "wt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
+    stamp("launch \(visit)")
+    var tick = Date()
+    Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
+      let late = Date().timeIntervalSince(tick) - 0.1
+      if late > 0.25 { stamp(String(format: "main late %.3f", late)) }
+      tick = Date()
+    }
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(AppScheme(), forURLScheme: "viewer")
     if let asked = launchArgument("link") {

@@ -78,6 +78,29 @@ visit() {
 }
 
 CHECK="/client/viewer/index.html?check=1&trace=sawtooth&deadline=300"
+# The scheme's check visit again, until STALLS of them stop short or VISITS have run, each with the carrier's stamps, the
+# runner's busiest processes and its UDP counters: docs/app/evidence/scheme-check-stops-short.md
+if [[ $ARMS == scheme-repeat ]]; then
+  mkdir -p "$OUT/carrier"
+  sysctl hw.ncpu hw.memsize net.inet.udp.recvspace net.inet.udp.maxdgram kern.ipc.maxsockbuf >"$OUT/host/sysctl.txt" 2>&1 || true
+  while sleep 1; do
+    echo "$(date +%s) total $(ps -A -o pcpu= | awk '{s += $1} END {print s}'); $(ps -A -o pcpu=,comm= | sort -rn | head -6 | sed -E 's#^ *([0-9.]+) .*/#\1 #' | tr '\n' ';')"
+  done >"$OUT/host/cpu.log" 2>&1 &
+  SERVED+=($!)
+  short=0
+  for n in $(seq "${VISITS:-24}"); do
+    netstat -s -p udp >"$OUT/host/udp-$n-before.txt" 2>&1 || true
+    visit "$n" check-scheme check 420 --page "$CHECK" --visit check --link scheme
+    netstat -s -p udp >"$OUT/host/udp-$n-after.txt" 2>&1 || true
+    cp "$DOCS/carrier.log" "$OUT/carrier/$n.log" 2>/dev/null || true
+    tail -1 "$OUT/rows.jsonl" | python3 -I -c 'import json, sys
+r = json.load(sys.stdin)["result"]
+sys.exit(0 if isinstance(r, dict) and (r.get("page") or {}).get("received") == 56 else 1)' || short=$((short + 1))
+    say "visit $n: $short short so far"
+    (( short < ${STALLS:-2} )) || break
+  done
+  exit 0
+fi
 if [[ $ARMS == auto ]]; then
   visit 1 check-auto check 420 --page "$CHECK" --visit check --link auto
   exit 0

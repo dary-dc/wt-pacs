@@ -156,7 +156,8 @@ function schemeLink(target: string, sink: Sink): Link {
   const end = (code: number, reason: string) => {
     if (!ended) (ended = true), sink.closed(code, reason);
   };
-  const response = fetch(target, { signal: abort.signal, cache: "no-store" }).then((r) => {
+  const dialled = `${target}${target.includes("?") ? "&" : "?"}at=${Date.now() / 1000}`;
+  const response = fetch(dialled, { signal: abort.signal, cache: "no-store" }).then((r) => {
     if (!r.ok || !r.body) throw new Error(`the app's scheme answered ${r.status}`);
     session = r.headers.get("Carrier-Session") ?? "";
     return r.body;
@@ -169,7 +170,7 @@ function schemeLink(target: string, sink: Sink): Link {
     (e) => end(1006, String(e)),
   );
   const up = (m: string) =>
-    void fetch(`${target.split("?")[0]}/up?session=${session}&m=${encodeURIComponent(m)}`, { cache: "no-store" }).catch(() => {});
+    void fetch(`${target.split("?")[0]}/up?session=${session}&at=${Date.now() / 1000}&m=${encodeURIComponent(m)}`, { cache: "no-store" }).catch(() => {});
   return {
     opened: response.then(() => {}),
     send: up,
