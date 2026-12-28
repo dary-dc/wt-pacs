@@ -1,0 +1,71 @@
+# Stand-in for the by-hand cell listen-http2-bbr: does nginx -s reload, swapping the page's site as the page does, drop a fresh
+# connection to another site on the same listen? Arms swap and none, interleaved in a seeded order. For BY-HAND-OTHER-SITE-MISS-CAUSE's runs only.
+name: other-site-reload
+
+on:
+  push:
+    branches: [claude/by-hand-other-site-miss-cause]
+
+permissions:
+  contents: read
+
+jobs:
+  reload:
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: nginx and three configurations
+        shell: bash
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q nginx >/dev/null
+          nginx -v; nproc; sudo systemctl stop nginx || true
+          D=/tmp/ng; mkdir -p $D && cd $D
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout k.pem -out c.pem -days 2 -subj /CN=other.test 2>/dev/null
+          sudo install -d /srv/other && echo "the host's other site" | sudo tee /srv/other/index.html >/dev/null
+          mk() { printf 'worker_processes auto;\npid /tmp/ng/nginx.pid;\nerror_log /tmp/ng/error.log notice;\nevents {}\nhttp {\n  access_log off;\n  server { listen 127.0.0.1:443 http2 ssl; server_name other.test; ssl_certificate /tmp/ng/c.pem; ssl_certificate_key /tmp/ng/k.pem; root /srv/other; }\n  %s\n}\n' "$2" > $D/$1.conf; }
+          page='server { listen 127.0.0.1:443 http2 ssl; server_name viewer.test; ssl_certificate /tmp/ng/c.pem; ssl_certificate_key /tmp/ng/k.pem; location /r { limit_req zone=v; } }'
+          mk A ''
+          mk B "limit_req_zone \$server_name zone=v:64k rate=6r/m; $page"
+          mk C "${page/ location \/r \{ limit_req zone=v; \}/}"
+          for c in A B C; do sudo nginx -t -c $D/$c.conf; done
+          cp A.conf live.conf && sudo nginx -c $D/live.conf && sleep 1
+          curl -sk --resolve other.test:443:127.0.0.1 https://other.test/
+
+      - name: Probes, swap and none interleaved
+        shell: bash
+        run: |
+          D=/tmp/ng; out=/tmp/rows.txt; secs=20
+          order=$(python3 -I -c "import random; r=random.Random(20261228+${{ matrix.n }}); a=['swap','none']*6; r.shuffle(a); print(' '.join(a))")
+          echo "# order: $order" > $out; b=0
+          for arm in $order; do
+            b=$((b+1))
+            if [ $arm = swap ]; then
+              ( end=$((SECONDS+secs)); i=0
+                while [ $SECONDS -lt $end ]; do
+                  c=$(echo A B C B C B | cut -d' ' -f$((i%6+1))); i=$((i+1))
+                  cp $D/$c.conf $D/live.conf; sudo nginx -c $D/live.conf -s reload 2>/dev/null; echo "$EPOCHREALTIME $b $c" >> /tmp/reloads.txt; sleep 0.25
+                done
+                cp $D/A.conf $D/live.conf; sudo nginx -c $D/live.conf -s reload 2>/dev/null ) & rp=$!
+            fi
+            end=$((SECONDS+secs))
+            while [ $SECONDS -lt $end ]; do
+              t=$EPOCHREALTIME
+              o=$(curl -sk --max-time 2 --resolve other.test:443:127.0.0.1 -o /dev/null -w '%{http_code} h%{http_version} %{time_total}' https://other.test/); e=$?
+              echo "$t $b $arm curl-exit=$e $o" >> $out
+            done
+            [ $arm = swap ] && wait $rp
+          done
+          grep -v '^#' $out | awk '{print $3, $4, $5}' | sort | uniq -c
+          wc -l < /tmp/reloads.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: other-site-reload-${{ matrix.n }}
+          path: |
+            /tmp/rows.txt
+            /tmp/reloads.txt
+            /tmp/ng/error.log
