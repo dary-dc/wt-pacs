@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 00:32 UTC
-heartbeat: 2026-12-28 01:31 UTC
+heartbeat: 2026-12-28 01:34 UTC
 by: 3g8Jwaib
-outputs: claude/relay-bytes-as-they-land 21389c6573, PR 1085
+outputs: claude/relay-bytes-as-they-land 21389c6573, PR 1085; run 52198496693
 
 ## Resume
 
@@ -20,3 +20,9 @@ outputs: claude/relay-bytes-as-they-land 21389c6573, PR 1085
 2026-12-28 00:32 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The loopback relay hands the page each frame's bytes as they are read, 64 KiB a message, one frame at a time on the socket; a frame cut short closes the socket (`claude/relay-bytes-as-they-land` 21389c6573, draft PR 1085 into `claude/iphone-scheme-check-stall`). Three tests, each failing on a mutant (the whole-envelope read put back fails all three).
+Paired run 52198496693 at ea28b7ced (iOS 27.2 simulator on `xcode-27`, 24 visits, protocol at 2739a57a5e): 1 short visit in 12 in each arm, both in one saturation episode (loopback RTT up to 2.4 and 3.2 s). The fix keeps slow frames alive (8 frames of 3.1 to 17.3 s finished, against 1 without), but in the episode the server's own bytes fell under one 64 KiB message per 3 s. Outcome G by count, P4 refuted; earlier verdict corrected in place (`docs/app/evidence/scheme-check-stops-short.md` §The relay's rule).
+Misses: run 52196300834 ran no visit (bash 3.2); no CPU sampler this run; run 52202818712, started by a merge push, cancelled. Gate: `--quick --no-browser --parts lab` OK; full gate needs wasm-pack (absent here); CI's gate does not run on this base.
+Appended: IPHONE-STOPS-SHORT-POINTER and its review (PR 1080's two lines). Why the server's bytes slow stays with IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX.
+For the owner: the relay used to make the page wait for a whole picture before passing on any of it, so on a slow, overloaded test machine the page decided the line was dead and started over. It now passes the picture on as it arrives, and slow pictures get through. But when the test machine is badly overloaded, the server itself goes quiet for over three seconds, and the check still falls short either way. That part belongs to the test machine and to the server's own row, not to this fix.
