@@ -571,5 +571,51 @@ reading (`13c30a83d5`) went out in the same push as its code, its commit first; 
 **Verdict (scope: one `xcode-27` runner, one run per form, 3 to 4 visits; behaviour, no iPhone's time).** The
 sampler's blocking file calls are off the runtime workers: the slow windows no longer hold a long write, and the
 worker's own step falls from 27 rows at 100 ms or more to 2. The write itself still takes up to 757 ms on the writer
-thread, which the file kept open did not remove. Whether the two slow hand-offs are the process held or our code is
-the fix row's question.
+thread, which the file kept open did not remove. The two slow hand-offs: §The sampler's
+hand-off (no code change).
+
+## The sampler's hand-off (2026-12-28, no run; read from run 52242810659's rows at `8c7103b40`)
+
+**Decision.** Whether the two slow hand-offs left on a runtime worker (the row serialized, then sent on an unbounded
+channel: 157.1 ms ending at unix ms 1798441513090, 123.1 ms at 1798441598510) are the process not given the CPU (no
+code change) or the worker's own step (the row sent unserialized and serialized on the writer thread, which removes
+the serializer from the worker). The rule, fixed in the fix row's brief before this reading: the reference stalled
+over most of each hand-off means no code change.
+
+**Reading.** [`handoff_windows.py`](../../../lab/viewer-shell/ios/handoff_windows.py) over
+[`runs/52242810659-8c7103b40-ios27/host`](scheme-check-stops-short/runs/52242810659-8c7103b40-ios27/host/): each
+`append_row` and `row_write` of 100 ms or more, the share of it each clock was not run (the reference's stalls; the
+thread and task tickers and the probe, a separate `python3` process, not asleep: `busy_windows.py`'s and §The
+runner's stalls' measures), the seconds `cpu.log`'s `ps` loop logged around it, and the same shares over 5 000 random
+140 ms windows of the run as the base.
+
+| step (ms) | reference | thread | task | probe | `cpu.log` around it |
+| --- | --- | --- | --- | --- | --- |
+| hand-off 157.1 | 100 % | 68 % | 23 % | 82 % | 1798441510 to 514 (4 s) |
+| hand-off 123.1 | 100 % | 100 % | 100 % | 100 % | 1798441589 to 605 (16 s) |
+| base: mean, windows at 50 % or more | 100 %, 100 % | 80 %, 99 % | 50 %, 47 % | 79 %, 98 % | median gap 3 s |
+
+* **Both meet the rule (*measured*).** The reference stalled over 100 % of each. By the rule fixed before the
+  reading: no code change.
+* **The rule's limit (*measured*).** The reference stalls over all of every 140 ms window of this run, so it alone
+  cannot tell a held process from a slow step. The other clocks do part of it.
+* **The 123 ms hand-off: the runner held the process (*measured*).** Every clock was late over all of it, the probe
+  in another process too: its next wake, 468 ms after the hand-off ended, came 659 ms past due. One reference
+  stall of 590 ms covers the hand-off, and `cpu.log`'s loop, a third process, logged nothing for 16 s around it (its
+  median gap 3 s, longest 35 s, so a weak sign alone).
+* **The 157 ms hand-off: a thread not run, at the runner's ordinary rate (*derived*).** The thread ticker and the
+  probe were not run over 68 and 82 % of it, at their base (80 and 79 % mean; their median lateness 151 and 150 ms).
+  The task ticker, on another worker, was on time over most of it (23 %): one worker thread was not run while
+  another was, a gap the size of the runner's ordinary lateness.
+* **The step's own work is small (*measured*, then *theory*).** Of 351 hand-offs, median 0.0 ms, 4 at 10 ms or
+  more. *Theory*: serializing one row takes microseconds of CPU, and an unbounded channel's `send` does not block;
+  sending the row unserialized moves those microseconds off the worker, not the send, which a thread not run
+  stalls the same.
+* **The writer thread's slow writes (the review's m1, *measured*).** Its 9 `row_write` of 100 ms or more, 158 to
+  757 ms, each had the thread ticker and the probe not run over 76 to 100 % of it: the same held runner. They run on
+  the writer thread, off every runtime worker, and delay only the line's landing in the log, not the row's own `unix_ms`; nothing to do.
+
+**Verdict (scope: one run, one `xcode-27` runner, 3 visits, 351 hand-offs; behaviour, no iPhone's time).** No code
+change: one slow hand-off sat in a stretch where the runner ran nothing of ours or of the probe; the other is one of
+the runner's ordinary ~150 ms gaps landing on one worker during a step of microseconds. The second form would move
+the serializer and keep the gap. Not claimed past this run.
