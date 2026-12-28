@@ -4,6 +4,13 @@ heartbeat: 2026-12-28 03:07 UTC
 by: edvcTXg2
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: blind review of PR 1075's by-hand change (ca31055f5b..cc2adae14a) against its brief and plan; the fault on the old page and its absence on the new, by the proof's own cells (by-hand-keyed.yml, from f893d7743 and 8d8f81d40, viewer after each phase).
+Rerun on a review branch of my own, `claude/client-under-its-key-by-hand-review` (from the proof branch, the workflow's trigger renamed, never merged), four arms pushed in a seeded order: fault (BY-HAND.md and README at ca31055f5b), fix (cc2adae14a's), mutant 1 redone (render's keyed sed removed), mutant 2 new (page's keep-client.sh run removed). Predicted: fix green in both cells; the other three red with the viewer or check failing after the update, passing after the way back.
+Read: the diff line by line (render, page, check, back, undo), keep-client.sh against the host folder, the three earlier runs' conclusions, the evidence section and line doc; simpler form looked for; nothing outside the brief changed.
+Ends "ready to merge: claude/client-under-its-key, cc2adae14a" or fix rows.
+
 ## Resume
 
 2026-12-28 03:07 UTC: claimed. Next: the brief.
