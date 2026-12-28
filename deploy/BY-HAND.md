@@ -61,6 +61,7 @@ render() {
 }
 
 page() {
+  docker rm -f wt-pacs-page >/dev/null 2>&1; rm -rf "/srv/wt-pacs-pages/$1" &&
   docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$1" &&
   docker create --name wt-pacs-page "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null &&
   install -d "/srv/wt-pacs-pages/$1" &&
@@ -333,13 +334,20 @@ NEW=<commit>
 ```
 
 ```sh update
-docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$NEW" && page "$NEW"
-curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.json
-docker stop wt-pacs-server && docker rename wt-pacs-server wt-pacs-server-previous
-start "$NEW" && healthy && link "$NEW"
-cmp -s "/etc/wt-pacs/site-$NEW.conf" "$SITES/zz-wt-pacs.conf" || site "$NEW"
+docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$NEW" && page "$NEW" &&
+curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.next &&
+mv /etc/wt-pacs/seccomp-uring.next /etc/wt-pacs/seccomp-uring.json &&
+docker stop wt-pacs-server && docker rename wt-pacs-server wt-pacs-server-previous &&
+start "$NEW" && healthy && link "$NEW" &&
+{ cmp -s "/etc/wt-pacs/site-$NEW.conf" "$SITES/zz-wt-pacs.conf" || site "$NEW"; } &&
 check "$NEW"
 ```
+
+The block is one command, so it stops at the first line that fails. Every download comes before `docker stop`: one that
+fails leaves the server, the page and the profile as they were, and the block is typed again as it is, since `page`
+starts its commit's folder from nothing (*measured*, §What the proof ran). After a failure from `docker stop` on, the
+way back below is the next step, not the block again; before it, the way back is not run: there is no
+`wt-pacs-server-previous` to go back to.
 
 Only the `docker stop` to `healthy` is seen from outside: a few seconds without the transport (4.2 s to `healthy` on the
 proof's runners, *measured*), the page unchanged until the link flips. The new server starts under `NEW`'s io_uring profile, as the usual deploy's
@@ -445,5 +453,11 @@ The cells: x86-64 with the distribution's nginx 1.24.0, ARM64 with nginx.org's, 
 (ARM64) built without the HTTP/2 module, `VISIT_REPORTS=0`, `LISTEN="443 http2"` beside a site already so with
 `SERVER_FLAGS="--congestion bbr"`, the server pinned to one core that a loop half fills, and an nginx whose files only
 a stand-in for another program may change (the site rendered beforehand by `handover` without root or nginx, the page's
-`site` given to that program and any signal to nginx refused). Series open in Chromium over WebTransport and the
+`site` given to that program and any signal to nginx refused); and one, set up from this page, whose update first
+meets the raw host failing the profile's download as curl 8.5.0 `-f` does on a 503 (exit 22, the `-o` file untouched;
+a shell function stands in for curl that once), typed without `set -e` and then typed again: the server's container,
+its start, its image, the link and the profile on disk are as before the failure, and the second pass's check passes.
+`SERVER_FLAGS` is empty, the server's default `bbr`, in every cell but `LISTEN="443 http2"`'s; `--congestion bbr-bound`
+was run in every cell once, by a copy of this proof at `8f4e57e66` (run 52201535650: all ten green, three only on a
+second attempt after the raw host answered 503). Series open in Chromium over WebTransport and the
 WebSocket. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
