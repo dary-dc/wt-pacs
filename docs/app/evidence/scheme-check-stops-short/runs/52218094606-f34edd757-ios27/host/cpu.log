@@ -1,0 +1,357 @@
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429787 total 183; 48.5 ReportCrashService;47.8 ReportCrashService;26.6 coresymbolicationd;22.3 FitnessWidget;11.2 provjobd2527377585;9.9 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429789 total 214.6; 56.5 MTLCompilerService;29.1 coresymbolicationd;19.9 GeneralMapsWidget;18.0 NewsTag;14.3 diagnosticd;13.6 NewsToday2;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429791 total 201.7; 34.7 FitnessWidget;30.8 coresymbolicationd;18.2 diagnosticd;14.7 NewsToday2;13.2 NewsTag;12.9 GeneralMapsWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429792 total 222.6; 48.4 FitnessWidget;19.7 NewsTag;19.6 GeneralMapsWidget;19.4 NewsToday2;15.9 coresymbolicationd;13.6 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429794 total 208.4; 27.3 FitnessWidget;26.3 ReportCrashService;26.1 ReportCrashService;18.5 simctl;15.0 NewsTag;12.7 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429795 total 182.8; 29.2 ReportCrashService;24.5 ReportCrashService;23.9 diagnosticd;21.9 FitnessWidget;15.4 apsd;13.3 opendirectoryd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429797 total 243.2; 50.7 Shell;46.3 managedappdistributiond;39.1 splashboardd;9.2 diagnosticd;6.0 diagnosticd;6.0 FitnessWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429800 total 243.7; 88.1 com.apple.WebKit.Networking;55.6 webprivacyd;32.4 diagnosticd;29.9 mobileassetd;20.4 diagnosticd;14.1 nsurlsessiond;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429806 total 244.2; 84.4 com.apple.WebKit.WebContent;21.7 diagnosticd;15.3 ShortcutsWidgetExtension;13.8 apsd;13.3 diagnosticd;12.8 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429817 total 256.7; 87.5 com.apple.WebKit.WebContent;18.7 diagnosticd;14.5 diagnosticd;12.4 apsd;8.4 series-server;7.6 AdaptiveMusicWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429821 total 238.4; 77.3 com.apple.WebKit.WebContent;46.3 diagnosticd;27.4 diagnosticd;25.9 apsd;14.6 SafariBookmarksSyncAgent;7.5 ShortcutsWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429826 total 239.6; 74.6 com.apple.WebKit.WebContent;41.3 diagnosticd;24.9 diagnosticd;24.6 apsd;9.3 series-server;8.0 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429831 total 243; 78.5 com.apple.WebKit.WebContent;40.5 diagnosticd;25.6 apsd;25.2 diagnosticd;9.5 SafariWidgetExtension;9.5 HealthCycleTrackingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429843 total 256.3; 92.1 com.apple.WebKit.WebContent;34.4 diagnosticd;22.5 diagnosticd;21.7 apsd;16.4 SafariWidgetExtension;16.0 HealthCycleTrackingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429845 total 247.5; 36.0 diagnosticd;27.7 HealthCycleTrackingWidgetExtension;23.9 SafariWidgetExtension;21.9 diagnosticd;21.4 apsd;13.7 FitnessWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429846 total 207.5; 34.7 diagnosticd;22.0 apsd;20.8 diagnosticd;15.4 SafariWidgetExtension; 12.9 (diskutil);12.5 AdaptiveMusicWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429849 total 237; 39.8 diagnosticd;22.9 apsd;22.2 diagnosticd;19.9 STExtractionService;11.1 nsurlsessiond;7.4 AdaptiveMusicWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429852 total 240.1; 73.1 STExtractionService;53.7 com.apple.WebKit.GPU;32.5 com.apple.WebKit.WebContent;30.2 Shell; 14.8 launchd_sim;12.4 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429855 total 231.5; 47.2 diagnosticd;32.8 SleepWidgetExtension;25.3 apsd;24.4 diagnosticd;18.5 AdaptiveMusicWidget;16.3 FitnessWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429857 total 241.9; 44.7 diagnosticd;42.9 SleepWidgetExtension;32.2 AdaptiveMusicWidget;25.8 apsd;22.9 diagnosticd;17.3 FitnessWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429858 total 243; 73.6 com.apple.WebKit.WebContent;43.9 diagnosticd;27.6 diagnosticd;24.4 apsd;12.7 series-server;7.8 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429867 total 236.2; 72.4 com.apple.WebKit.WebContent;49.0 diagnosticd;28.2 diagnosticd;26.6 apsd;14.4 SleepWidgetExtension;8.1 FitnessWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429869 total 238.5; 76.7 com.apple.WebKit.WebContent;43.3 diagnosticd;29.4 diagnosticd;27.6 apsd;8.0 series-server;6.8 HealthBalanceWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429876 total 237.8; 88.3 com.apple.WebKit.WebContent;39.4 diagnosticd;29.5 diagnosticd;18.9 apsd;11.9 HealthBalanceWidgetExtension;7.9 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429880 total 244.5; 73.1 com.apple.WebKit.WebContent;39.6 diagnosticd;27.9 diagnosticd;26.2 apsd;10.6 HealthBalanceWidgetExtension;7.4 AdaptiveMusicWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429887 total 257.1; 80.5 com.apple.WebKit.WebContent;40.3 diagnosticd;27.7 diagnosticd;24.7 apsd;11.0 series-server;10.2 HealthBalanceWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429895 total 228.5; 74.4 com.apple.WebKit.WebContent;43.0 diagnosticd;32.1 diagnosticd;26.0 apsd;6.6 series-server;5.3 HealthBalanceWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429901 total 187.6; 170.8 com.apple.WebKit.WebContent;22.6 diagnosticd;13.9 apsd;13.5 diagnosticd;4.1 PeopleWidget_iOSExtension;3.0 trustd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429915 total 235.8; 28.5 diagnosticd;26.5 simctl;22.3 PassbookWidgetsExtension-iPhone;19.5 HearingWidgetExtension;16.9 diagnosticd;16.9 PeopleWidget_iOSExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429917 total 232.9; 40.8 HealthMedicationsWidgetExtension;40.4 diagnosticd;23.8 apsd;23.7 diagnosticd;21.4 PassbookWidgetsExtension-iPhone;19.6 HearingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429918 total 242.2; 37.1 diagnosticd;32.2 HealthMedicationsWidgetExtension;23.9 apsd;23.8 simctl;23.2 diagnosticd;19.2 PassbookWidgetsExtension-iPhone;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429921 total 274.4; 68.1 com.apple.WebKit.GPU;61.5 com.apple.WebKit.Networking;49.9 STExtractionService;32.8 com.apple.WebKit.WebContent;19.6 Shell;14.0 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429923 total 267.8; 53.2 diagnosticd;39.0 managedappdistributiond;27.8 diagnosticd;22.7 SleepWidgetExtension;22.5 apsd;15.4 PeopleWidget_iOSExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429924 total 254; 111.9 com.apple.WebKit.WebContent;22.2 diagnosticd;11.1 diagnosticd;11.1 backboardd;9.4 apsd;8.7 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429935 total 236.3; 75.9 com.apple.WebKit.WebContent;41.0 diagnosticd;29.8 diagnosticd;26.4 apsd; 10.7 (diskutil);6.0 HearingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429946 total 230; 73.1 com.apple.WebKit.WebContent;43.8 diagnosticd;29.7 diagnosticd;26.3 apsd; 16.0 (diskutil);6.3 PassbookWidgetsExtension-iPad;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429955 total 205.8; 80.2 com.apple.WebKit.WebContent;40.2 diagnosticd;29.7 diagnosticd;25.3 apsd;11.3 PassbookWidgetsExtension-iPad;7.8 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429960 total 241.1; 80.6 com.apple.WebKit.WebContent;44.5 diagnosticd;27.1 apsd;25.9 diagnosticd;13.6 PassbookWidgetsExtension-iPad;7.5 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429965 total 241.7; 73.3 com.apple.WebKit.WebContent;38.5 diagnosticd;24.9 diagnosticd;23.1 apsd;7.5 SleepWidgetExtension;7.1 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429970 total 230.4; 80.7 com.apple.WebKit.WebContent;35.3 diagnosticd;25.2 apsd;22.6 diagnosticd;9.9 SleepWidgetExtension;8.5 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429977 total 296.6; 79.1 com.apple.WebKit.WebContent;40.2 diagnosticd;31.1 SimMetalHost;24.7 diagnosticd;19.9 apsd;10.0 com.apple.WebKit.GPU;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429989 total 202.4; 60.0 HearingWidgetExtension;44.8 HealthBalanceWidgetExtension;22.9 GeneralMapsWidget;15.5 diagnosticd;10.3 diagnosticd;8.4 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429991 total 248.9; 50.6 HearingWidgetExtension;41.1 HealthBalanceWidgetExtension;24.3 GeneralMapsWidget;15.8 diagnosticd;10.7 diagnosticd;10.1 simctl;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429994 total 153.4; 48.0 HealthBalanceWidgetExtension;18.6 diagnosticd; 13.2 launchd_sim;10.6 apsd;10.2 diagnosticd;7.9 GeneralMapsWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429996 total 257.5; 89.2 com.apple.WebKit.WebContent;81.8 com.apple.WebKit.GPU;25.1 Shell; 15.4 launchd_sim;9.5 STExtractionService;8.6 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798429998 total 178.3; 21.8 diagnosticd;13.6 GeneralMapsWidget;13.4 com.apple.MapKit.SnapshotService;11.1 diagnosticd;10.5 apsd;4.9 mdworker_shared;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430000 total 208.7; 85.1 GeneralMapsWidget;21.8 diagnosticd;11.9 apsd;10.8 diagnosticd;6.6 com.apple.MapKit.SnapshotService;3.7 ValidUpdater;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430001 total 318.7; 87.1 com.apple.WebKit.WebContent;26.7 diagnosticd;19.9 diagnosticd;10.9 SimMetalHost;9.2 backboardd;9.1 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430005 total 246.5; 80.1 com.apple.WebKit.WebContent;26.6 diagnosticd;21.2 com.apple.WebKit.GPU;13.9 diagnosticd;12.7 Shell;12.5 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430008 total 219.2; 95.3 com.apple.WebKit.WebContent;19.8 diagnosticd;18.4 series-server;16.0 loopback-relay;12.9 provjobd2527377585;12.4 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430010 total 209.1; 86.9 com.apple.WebKit.WebContent;22.3 diagnosticd;14.7 diagnosticd;14.4 series-server;12.7 apsd;11.5 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430012 total 228.5; 100.1 com.apple.WebKit.WebContent;22.0 series-server;16.8 loopback-relay;16.3 diagnosticd;11.2 diagnosticd;10.9 provjobd2527377585;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430015 total 224.1; 78.1 com.apple.WebKit.WebContent;29.6 SimMetalHost;21.8 diagnosticd;14.7 series-server;14.4 apsd;13.7 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430021 total 237.3; 78.4 com.apple.WebKit.WebContent;31.8 SimMetalHost;21.4 diagnosticd;15.0 diagnosticd;12.0 apsd;10.7 com.apple.WebKit.GPU;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430029 total 243.7; 94.4 com.apple.WebKit.WebContent;22.7 Shell;20.3 diagnosticd;15.4 storagekitd;12.7 diagnosticd;12.3 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430030 total 151.3; 15.2 provjobd2527377585;13.9 mdworker_shared;12.7 diagnosticd; 11.4 (diskutil);10.2 apsd;7.6 diskarbitrationd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430031 total 112.9;  49.3 (managedappdistri);17.0 simctl;14.5 diagnosticd;8.8 apsd;8.5 diagnosticd;7.2 launchd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430033 total 205.3; 33.4 diagnosticd;32.8 STExtractionService;19.7 diagnosticd;19.2 mobileassetd;18.7 apsd;14.8 nsurlsessiond;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430038 total 273.6; 73.5 com.apple.WebKit.Networking;40.7 com.apple.WebKit.GPU;19.1 com.apple.WebKit.WebContent;14.1 diagnosticd;11.5 Shell;10.2 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430040 total 200.5; 20.3 diagnosticd;10.5 diagnosticd;9.6 apsd;7.2 tipsd;7.0 mdworker_shared;6.9 mdworker_shared;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430041 total 219.6; 18.3 mdworker_shared;15.9 diagnosticd;15.5 mdworker_shared;12.1 apsd;11.3 tipsd;9.8 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430043 total 259.9; 91.8 com.apple.WebKit.WebContent;28.2 SimMetalHost;26.3 diagnosticd;18.3 SimRenderServer;17.5 diagnosticd;11.6 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430048 total 223.7; 97.7 com.apple.WebKit.WebContent;23.8 diagnosticd;19.2 series-server;16.2 diagnosticd;13.6 apsd;13.3 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430051 total 224.4; 88.2 com.apple.WebKit.WebContent;17.1 diagnosticd;14.0 series-server;12.3 diagnosticd;11.0 provjobd2527377585;10.7 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430053 total 215.9; 80.9 com.apple.WebKit.WebContent;19.7 diagnosticd;17.8 series-server;15.1 loopback-relay;12.6 apsd;12.3 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430056 total 230.1; 108.8 com.apple.WebKit.WebContent;14.6 diagnosticd;11.6 provjobd2527377585;10.4 apsd;8.9 SimMetalHost;2.9 com.apple.WebKit.GPU;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430058 total 225.3; 143.6 com.apple.WebKit.WebContent;20.2 diagnosticd;18.5 SimMetalHost;12.9 diagnosticd;12.7 apsd;6.5 provjobd2527377585;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430060 total 209.5; 165.2 com.apple.WebKit.WebContent;16.8 diagnosticd;15.2 diagnosticd;14.9 apsd;5.4 provjobd2527377585;1.5 trustd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430063 total 193.5; 80.7 com.apple.WebKit.WebContent; 62.4 (managedappdistri);34.7 SimMetalHost;21.7 diagnosticd;14.7 diagnosticd;13.2 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430068 total 235.7; 138.4 com.apple.WebKit.WebContent;20.8 Shell;19.7 diagnosticd;12.4 diagnosticd;7.8 provjobd2527377585;5.1 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430070 total 147.2; 39.4 simctl;20.1 provjobd2527377585;18.1 diagnosticd;10.0 diagnosticd;9.5 apsd;4.1 com.apple.WebKit.WebContent;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430071 total 183.3; 31.7 diagnosticd;18.6 mobileassetd;18.0 diagnosticd;13.2 apsd;12.7 STExtractionService;10.2 SpringBoard;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430072 total 246.6; 27.9 SpringBoard;27.2 diagnosticd;19.6 backboardd;17.5 SimMetalHost;15.7 diagnosticd;12.2 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430074 total 258.9; 93.9 Shell;11.8 diagnosticd;7.4 diagnosticd;  6.6 (managedappdistri);5.1 apsd;3.8 tipsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430077 total 175.7; 18.5 diagnosticd;10.3 diagnosticd;9.2 ValidUpdater;7.9 mds_stores;5.6 apsd;5.3 com.apple.WebKit.GPU;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430078 total 246.9; 14.7 diagnosticd;13.4 ValidUpdater;12.4 mdworker_shared;12.4 mds;10.9 cloudd;10.9 mdworker_shared;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430080 total 265.8; 76.1 com.apple.WebKit.WebContent;27.7 diagnosticd;19.1 diagnosticd;17.3 SimMetalHost;17.1 apsd;4.3 mdworker_shared;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430086 total 218.9; 80.0 com.apple.WebKit.WebContent;45.4 diagnosticd;27.3 diagnosticd;26.1 apsd;8.1 series-server;5.5 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430089 total 240.3; 86.8 com.apple.WebKit.WebContent;39.0 diagnosticd;30.1 diagnosticd;26.6 apsd;16.9 series-server;11.2 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430094 total 221.6; 90.8 com.apple.WebKit.WebContent;21.8 diagnosticd;21.7 series-server;19.8 loopback-relay;16.1 diagnosticd;13.4 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430097 total 226.5; 79.1 com.apple.WebKit.WebContent;35.7 SimMetalHost;18.8 diagnosticd;13.6 diagnosticd;12.8 apsd;11.2 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430101 total 216.2; 76.6 com.apple.WebKit.WebContent;27.3 diagnosticd;18.7 diagnosticd;18.1 apsd; 12.9 (diskutil);11.2 com.apple.WebKit.GPU;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430108 total 183.3; 76.1 com.apple.WebKit.WebContent;25.8 diagnosticd;15.4 diagnosticd;14.4 apsd;9.4 com.apple.WebKit.GPU;4.6 diskarbitrationd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430112 total 131.2; 15.2 simctl;13.0 provjobd2527377585;12.5 diagnosticd;8.1 launchd;7.5 apsd;7.0 ValidUpdater;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430113 total 214.6; 40.0 diagnosticd;34.2 SpringBoard;20.4 diagnosticd;14.1 apsd;9.6 backboardd;7.5 provjobd2527377585;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430115 total 233.3; 87.5 com.apple.WebKit.GPU;44.2 com.apple.WebKit.WebContent;22.5 Shell;13.1 diagnosticd;11.4 diagnosticd;  7.5 launchd_sim;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430118 total 171.6; 16.1 mds_stores;15.8 diagnosticd;15.3 ValidUpdater;10.8 mds;10.4 apsd; 10.3 (diskutil);
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430120 total 241; 93.8 com.apple.WebKit.WebContent;24.7 diagnosticd;14.8 diagnosticd;14.0 SimMetalHost;11.3 series-server;11.2 backboardd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430125 total 203.6; 86.3 com.apple.WebKit.WebContent;22.3 diagnosticd;15.9 series-server;15.3 diagnosticd;11.6 loopback-relay;9.1 provjobd2527377585;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430128 total 257; 83.3 com.apple.WebKit.WebContent;43.7 diagnosticd;30.0 apsd;27.1 diagnosticd;12.0 series-server;7.8 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430132 total 219.4; 81.3 com.apple.WebKit.WebContent;42.8 diagnosticd;28.3 apsd;27.1 diagnosticd;8.0 series-server;6.9 provjobd2527377585;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430136 total 229.2; 88.9 com.apple.WebKit.WebContent;40.0 diagnosticd;26.7 diagnosticd;26.2 apsd;7.8 series-server;7.2 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430143 total 236.4; 86.4 com.apple.WebKit.WebContent;35.9 diagnosticd;32.1 SimMetalHost;24.5 diagnosticd;23.4 apsd;9.2 com.apple.WebKit.GPU;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430153 total 170.1; 29.6 diagnosticd;19.7 apsd;15.8 diagnosticd;13.0 provjobd2527377585;8.4 mdworker_shared;6.3 mdworker_shared;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430155 total 173.5; 40.9 diagnosticd;36.4 simctl;26.2 apsd;18.9 diagnosticd;16.8 provjobd2527377585;4.8 diskimagesiod;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430156 total 180.9; 43.9 diagnosticd;28.3 diagnosticd;25.5 apsd;12.1 provjobd2527377585;  9.0 (Python);8.7 SpringBoard;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430158 total 242.6; 92.8 Shell;20.6 diagnosticd;18.4 diagnosticd;17.9 apsd;17.4 backboardd;15.4 SpringBoard;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430162 total 243.4; 36.8 diagnosticd;24.2 apsd;20.8 diagnosticd;18.3 mdworker_shared;18.2 mdworker_shared;17.6 mdworker_shared;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430163 total 210.3; 46.0 diagnosticd;27.8 apsd;24.1 diagnosticd;8.4 searchd;7.3 mds_stores;6.1 ValidUpdater;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430166 total 255.6; 74.4 com.apple.WebKit.WebContent;47.8 diagnosticd;24.6 diagnosticd;24.2 apsd;14.8 com.apple.WebKit.GPU;9.8 SimMetalHost;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430172 total 236.4; 87.6 com.apple.WebKit.WebContent;41.6 diagnosticd;30.3 diagnosticd;28.6 apsd;11.6 series-server;9.6 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430175 total 223.9; 85.5 com.apple.WebKit.WebContent;41.3 diagnosticd;27.0 apsd;25.0 diagnosticd;11.1 provjobd2527377585;6.4 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430178 total 245.1; 73.6 com.apple.WebKit.WebContent;41.1 diagnosticd;24.9 diagnosticd;24.6 apsd;6.1 series-server;5.0 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430183 total 241.4; 128.2 com.apple.WebKit.WebContent;38.8 diagnosticd;22.4 apsd;21.7 diagnosticd;12.3 Shell;11.9 storagekitd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430200 total 174.2; 37.6 diagnosticd;23.4 apsd;21.2 diagnosticd;17.2 simctl;11.4 provjobd2527377585;7.0 launchd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430201 total 167.6; 42.7 diagnosticd;27.3 apsd;21.4 diagnosticd;8.8 simctl;8.2 provjobd2527377585;6.4 diskarbitrationd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430204 total 209.1; 50.3 diagnosticd;27.8 diagnosticd;26.6 apsd;16.2 SpringBoard;8.3 provjobd2527377585;7.4 callservicesd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430205 total 190.8; 44.2 diagnosticd;26.6 apsd;24.4 simctl;22.7 diagnosticd;11.1 provjobd2527377585;  6.6 (diskutil);
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430207 total 289.5; 53.0 com.apple.WebKit.Networking;37.5 diagnosticd;27.1 com.apple.WebKit.WebContent;21.4 diagnosticd;20.0 apsd;17.7 com.apple.WebKit.GPU;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430210 total 227.1; 36.8 diagnosticd;24.1 apsd;20.2 diagnosticd;10.6 mdworker_shared;9.2 duetexpertd;7.6 mdworker_shared;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430212 total 222.1; 84.4 com.apple.WebKit.WebContent;39.1 diagnosticd;26.5 diagnosticd;23.9 apsd;  8.2 (diskutil);7.9 SimMetalHost;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430245 total 189.8; 86.1 com.apple.WebKit.WebContent;20.7 diagnosticd;16.2 series-server;14.9 diagnosticd;11.9 loopback-relay;10.3 PhotosReliveWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430248 total 232.1; 86.4 com.apple.WebKit.WebContent;19.2 diagnosticd;16.2 series-server;15.0 diagnosticd;13.6 ScreenTimeWidgetExtension;13.1 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430251 total 269.7; 84.3 com.apple.WebKit.WebContent;19.6 diagnosticd;15.2 series-server;15.1 diagnosticd;12.3 loopback-relay;11.9 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430255 total 221.1; 85.0 com.apple.WebKit.WebContent;18.8 diagnosticd;16.6 series-server;13.0 loopback-relay;12.7 ScreenTimeWidgetExtension;12.4 PhotosReliveWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430258 total 230.3; 78.3 com.apple.WebKit.WebContent;33.0 SimMetalHost;15.9 diagnosticd;12.7 ScreenTimeWidgetExtension;11.2 diagnosticd;10.6 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430262 total 217.9; 165.9 com.apple.WebKit.WebContent;34.5 SimMetalHost;14.6 diagnosticd;11.2 diagnosticd;7.5 apsd;1.8 chronod;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430273 total 238.7; 39.8 diagnosticd;28.9 CalendarWidgetExtension;23.4 ScreenTimeWidgetExtension;22.8 diagnosticd;22.0 apsd;17.4 PhotosReliveWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798430276 total 248.5; 39.6 CalendarWidgetExtension;39.0 diagnosticd;37.5 ScreenTimeWidgetExtension; 28.3 (simctl);27.8 apsd;21.4 diagnosticd;

@@ -1,0 +1,592 @@
+1798427357.559 launch check
+1798427358.226 main late 0.565
+1798427362.553 carrier 1 start, page at ?, carriers open 1
+1798427362.658 carrier 1 open
+1798427362.912 carrier 1 record 0 65536
+1798427362.913 carrier 1 record 0 65536
+1798427362.913 carrier 1 record 0 65536
+1798427362.913 carrier 1 record 0 65536
+1798427362.913 carrier 1 record 0 65536
+1798427362.913 carrier 1 record 0 65536
+1798427362.914 carrier 1 record 0 65536
+1798427362.914 carrier 1 record 0 65536
+1798427362.914 carrier 1 record 0 65536
+1798427362.915 carrier 1 record 0 65536
+1798427362.916 carrier 1 record 0 65536
+1798427362.917 carrier 1 record 0 65536
+1798427362.918 carrier 1 record 0 65536
+1798427362.919 carrier 1 record 0 65536
+1798427362.921 carrier 1 record 0 65536
+1798427362.921 carrier 1 record 0 65536
+1798427362.924 carrier 1 record 0 65536
+1798427362.924 carrier 1 record 0 65536
+1798427362.925 carrier 1 record 0 65536
+1798427362.926 carrier 1 record 0 11431
+1798427363.681 carrier 1 up, page at ?, sending {"op":"request_frame","frame":2}
+1798427363.684 carrier 1 up, page at ?, sending {"op":"request_frame","frame":3}
+1798427363.704 carrier 1 up, page at ?, sending {"op":"request_frame","frame":4}
+1798427363.706 carrier 1 up, page at ?, sending {"op":"request_frame","frame":5}
+1798427363.816 carrier 1 sent ok {"op":"request_frame","frame":2}
+1798427363.816 carrier 1 sent ok {"op":"request_frame","frame":3}
+1798427363.816 carrier 1 sent ok {"op":"request_frame","frame":4}
+1798427363.816 carrier 1 sent ok {"op":"request_frame","frame":5}
+1798427365.944 carrier 1 stop
+1798427365.950 carrier 2 start, page at ?, carriers open 2
+1798427365.969 carrier 1 end 1000
+1798427365.982 carrier 2 open
+1798427365.987 carrier 2 up, page at ?, sending {"op":"request_frame","frame":2}
+1798427365.990 carrier 2 up, page at ?, sending {"op":"request_frame","frame":3}
+1798427365.991 carrier 2 up, page at ?, sending {"op":"request_frame","frame":4}
+1798427365.993 carrier 2 up, page at ?, sending {"op":"request_frame","frame":5}
+1798427365.994 carrier 2 sent ok {"op":"request_frame","frame":2}
+1798427365.995 carrier 2 sent ok {"op":"request_frame","frame":3}
+1798427365.995 carrier 2 sent ok {"op":"request_frame","frame":4}
+1798427365.995 carrier 2 sent ok {"op":"request_frame","frame":5}
+1798427366.873 carrier 2 record 0 65536
+1798427366.874 carrier 2 record 0 65536
+1798427366.877 carrier 2 record 0 65536
+1798427366.877 carrier 2 record 0 65536
+1798427366.879 carrier 2 record 0 65536
+1798427366.879 carrier 2 record 0 65536
+1798427366.880 carrier 2 record 0 65536
+1798427366.880 carrier 2 record 0 65536
+1798427366.881 carrier 2 record 0 65536
+1798427366.882 carrier 2 record 0 65536
+1798427366.884 carrier 2 record 0 65536
+1798427366.885 carrier 2 record 0 65536
+1798427366.886 carrier 2 record 0 65536
+1798427366.887 carrier 2 record 0 65536
+1798427366.887 carrier 2 record 0 65536
+1798427366.887 carrier 2 record 0 65536
+1798427366.888 carrier 2 record 0 65536
+1798427366.888 carrier 2 record 0 65536
+1798427366.889 carrier 2 record 0 65536
+1798427366.889 carrier 2 record 0 12122
+1798427366.896 carrier 2 up, page at ?, sending {"op":"request_frame","frame":16}
+1798427366.907 carrier 2 sent ok {"op":"request_frame","frame":16}
+1798427367.174 carrier 2 record 0 65536
+1798427367.174 carrier 2 record 0 65536
+1798427367.175 carrier 2 record 0 65536
+1798427367.175 carrier 2 record 0 65536
+1798427367.176 carrier 2 record 0 65536
+1798427367.176 carrier 2 record 0 65536
+1798427367.176 carrier 2 record 0 65536
+1798427367.176 carrier 2 record 0 65536
+1798427367.177 carrier 2 record 0 65536
+1798427367.177 carrier 2 record 0 65536
+1798427367.180 carrier 2 record 0 65536
+1798427367.185 carrier 2 record 0 65536
+1798427367.189 carrier 2 record 0 65536
+1798427367.191 carrier 2 record 0 65536
+1798427367.194 carrier 2 record 0 65536
+1798427367.194 carrier 2 record 0 65536
+1798427367.194 carrier 2 record 0 65536
+1798427367.195 carrier 2 record 0 65536
+1798427367.195 carrier 2 record 0 65536
+1798427367.195 carrier 2 record 0 12070
+1798427367.196 carrier 2 up, page at ?, sending {"op":"request_frame","frame":8}
+1798427367.208 carrier 2 sent ok {"op":"request_frame","frame":8}
+1798427367.681 carrier 2 record 0 65536
+1798427367.681 carrier 2 record 0 65536
+1798427367.683 carrier 2 record 0 65536
+1798427367.686 carrier 2 record 0 65536
+1798427367.690 carrier 2 record 0 65536
+1798427367.691 carrier 2 record 0 65536
+1798427367.692 carrier 2 record 0 65536
+1798427367.692 carrier 2 record 0 65536
+1798427367.693 carrier 2 record 0 65536
+1798427367.693 carrier 2 record 0 65536
+1798427367.694 carrier 2 record 0 65536
+1798427367.694 carrier 2 record 0 65536
+1798427367.694 carrier 2 record 0 65536
+1798427367.694 carrier 2 record 0 65536
+1798427367.695 carrier 2 record 0 65536
+1798427367.695 carrier 2 record 0 65536
+1798427367.695 carrier 2 record 0 65536
+1798427367.696 carrier 2 record 0 65536
+1798427367.696 carrier 2 record 0 65536
+1798427367.697 carrier 2 record 0 14719
+1798427367.699 carrier 2 up, page at ?, sending {"op":"request_frame","frame":1}
+1798427367.700 carrier 2 sent ok {"op":"request_frame","frame":1}
+1798427367.837 carrier 2 record 0 65536
+1798427367.837 carrier 2 record 0 65536
+1798427367.839 carrier 2 record 0 65536
+1798427367.839 carrier 2 record 0 65536
+1798427367.839 carrier 2 record 0 65536
+1798427367.840 carrier 2 record 0 65536
+1798427367.840 carrier 2 record 0 65536
+1798427367.841 carrier 2 record 0 65536
+1798427367.842 carrier 2 record 0 65536
+1798427367.842 carrier 2 record 0 65536
+1798427367.842 carrier 2 record 0 65536
+1798427367.843 carrier 2 record 0 65536
+1798427367.843 carrier 2 record 0 65536
+1798427367.843 carrier 2 record 0 65536
+1798427367.843 carrier 2 record 0 65536
+1798427367.843 carrier 2 record 0 65536
+1798427367.844 carrier 2 record 0 65536
+1798427367.844 carrier 2 record 0 65536
+1798427367.844 carrier 2 record 0 65536
+1798427367.844 carrier 2 record 0 15363
+1798427367.846 carrier 2 up, page at ?, sending {"op":"request_frame","frame":6}
+1798427367.867 carrier 2 sent ok {"op":"request_frame","frame":6}
+1798427368.029 carrier 2 record 0 65536
+1798427368.030 carrier 2 record 0 65536
+1798427368.031 carrier 2 record 0 65536
+1798427368.031 carrier 2 record 0 65536
+1798427368.032 carrier 2 record 0 65536
+1798427368.032 carrier 2 record 0 65536
+1798427368.033 carrier 2 record 0 65536
+1798427368.033 carrier 2 record 0 65536
+1798427368.033 carrier 2 record 0 65536
+1798427368.033 carrier 2 record 0 65536
+1798427368.034 carrier 2 record 0 65536
+1798427368.034 carrier 2 record 0 65536
+1798427368.035 carrier 2 record 0 65536
+1798427368.035 carrier 2 record 0 65536
+1798427368.035 carrier 2 record 0 65536
+1798427368.035 carrier 2 record 0 65536
+1798427368.035 carrier 2 record 0 65536
+1798427368.036 carrier 2 record 0 65536
+1798427368.036 carrier 2 record 0 65536
+1798427368.036 carrier 2 record 0 18041
+1798427368.040 carrier 2 up, page at ?, sending {"op":"request_frame","frame":7}
+1798427368.041 carrier 2 sent ok {"op":"request_frame","frame":7}
+1798427368.196 carrier 2 record 0 65536
+1798427368.196 carrier 2 record 0 65536
+1798427368.196 carrier 2 record 0 65536
+1798427368.198 carrier 2 record 0 65536
+1798427368.199 carrier 2 record 0 65536
+1798427368.200 carrier 2 record 0 65536
+1798427368.200 carrier 2 record 0 65536
+1798427368.201 carrier 2 record 0 65536
+1798427368.201 carrier 2 record 0 65536
+1798427368.201 carrier 2 record 0 65536
+1798427368.202 carrier 2 record 0 65536
+1798427368.202 carrier 2 record 0 65536
+1798427368.202 carrier 2 record 0 65536
+1798427368.203 carrier 2 record 0 65536
+1798427368.203 carrier 2 record 0 65536
+1798427368.203 carrier 2 record 0 65536
+1798427368.203 carrier 2 record 0 65536
+1798427368.203 carrier 2 record 0 65536
+1798427368.204 carrier 2 record 0 65536
+1798427368.204 carrier 2 record 0 17068
+1798427368.205 carrier 2 up, page at ?, sending {"op":"request_frame","frame":9}
+1798427368.207 carrier 2 sent ok {"op":"request_frame","frame":9}
+1798427368.308 carrier 2 record 0 65536
+1798427368.309 carrier 2 record 0 65536
+1798427368.312 carrier 2 record 0 65536
+1798427368.312 carrier 2 record 0 65536
+1798427368.314 carrier 2 record 0 65536
+1798427368.314 carrier 2 record 0 65536
+1798427368.315 carrier 2 record 0 65536
+1798427368.315 carrier 2 record 0 65536
+1798427368.315 carrier 2 record 0 65536
+1798427368.316 carrier 2 record 0 65536
+1798427368.316 carrier 2 record 0 65536
+1798427368.316 carrier 2 record 0 65536
+1798427368.317 carrier 2 record 0 65536
+1798427368.317 carrier 2 record 0 65536
+1798427368.318 carrier 2 record 0 65536
+1798427368.318 carrier 2 record 0 65536
+1798427368.319 carrier 2 record 0 65536
+1798427368.319 carrier 2 record 0 65536
+1798427368.319 carrier 2 record 0 65536
+1798427368.320 carrier 2 record 0 9796
+1798427368.322 carrier 2 up, page at ?, sending {"op":"request_frame","frame":10}
+1798427368.327 carrier 2 sent ok {"op":"request_frame","frame":10}
+1798427368.630 carrier 2 record 0 65536
+1798427368.632 carrier 2 record 0 65536
+1798427368.633 carrier 2 record 0 65536
+1798427368.633 carrier 2 record 0 65536
+1798427368.634 carrier 2 record 0 65536
+1798427368.634 carrier 2 record 0 65536
+1798427368.635 carrier 2 record 0 65536
+1798427368.635 carrier 2 record 0 65536
+1798427368.635 carrier 2 record 0 65536
+1798427368.636 carrier 2 record 0 65536
+1798427368.636 carrier 2 record 0 65536
+1798427368.636 carrier 2 record 0 65536
+1798427368.637 carrier 2 record 0 65536
+1798427368.637 carrier 2 record 0 65536
+1798427368.638 carrier 2 record 0 65536
+1798427368.638 carrier 2 record 0 65536
+1798427368.638 carrier 2 record 0 65536
+1798427368.639 carrier 2 record 0 65536
+1798427368.639 carrier 2 record 0 65536
+1798427368.639 carrier 2 record 0 15946
+1798427368.641 carrier 2 up, page at ?, sending {"op":"request_frame","frame":11}
+1798427368.642 carrier 2 sent ok {"op":"request_frame","frame":11}
+1798427368.707 carrier 2 record 0 65536
+1798427368.707 carrier 2 record 0 65536
+1798427368.708 carrier 2 record 0 65536
+1798427368.708 carrier 2 record 0 65536
+1798427368.710 carrier 2 record 0 65536
+1798427368.710 carrier 2 record 0 65536
+1798427368.711 carrier 2 record 0 65536
+1798427368.711 carrier 2 record 0 65536
+1798427368.711 carrier 2 record 0 65536
+1798427368.712 carrier 2 record 0 65536
+1798427368.712 carrier 2 record 0 65536
+1798427368.712 carrier 2 record 0 65536
+1798427368.713 carrier 2 record 0 65536
+1798427368.713 carrier 2 record 0 65536
+1798427368.714 carrier 2 record 0 65536
+1798427368.714 carrier 2 record 0 65536
+1798427368.714 carrier 2 record 0 65536
+1798427368.715 carrier 2 record 0 65536
+1798427368.715 carrier 2 record 0 65536
+1798427368.715 carrier 2 record 0 17013
+1798427368.717 carrier 2 up, page at ?, sending {"op":"request_frame","frame":12}
+1798427368.720 carrier 2 sent ok {"op":"request_frame","frame":12}
+1798427368.853 carrier 2 record 0 65536
+1798427368.853 carrier 2 record 0 65536
+1798427368.854 carrier 2 record 0 65536
+1798427368.855 carrier 2 record 0 65536
+1798427368.855 carrier 2 record 0 65536
+1798427368.855 carrier 2 record 0 65536
+1798427368.856 carrier 2 record 0 65536
+1798427368.856 carrier 2 record 0 65536
+1798427368.856 carrier 2 record 0 65536
+1798427368.856 carrier 2 record 0 65536
+1798427368.857 carrier 2 record 0 65536
+1798427368.857 carrier 2 record 0 65536
+1798427368.862 carrier 2 record 0 65536
+1798427368.862 carrier 2 record 0 65536
+1798427368.863 carrier 2 record 0 65536
+1798427368.863 carrier 2 record 0 65536
+1798427368.864 carrier 2 record 0 65536
+1798427368.864 carrier 2 record 0 65536
+1798427368.864 carrier 2 record 0 65536
+1798427368.865 carrier 2 record 0 17163
+1798427368.925 carrier 2 record 0 65536
+1798427368.925 carrier 2 record 0 65536
+1798427368.926 carrier 2 record 0 65536
+1798427368.926 carrier 2 up, page at ?, sending {"op":"request_frame","frame":13}
+1798427368.930 carrier 2 record 0 65536
+1798427368.930 carrier 2 sent ok {"op":"request_frame","frame":13}
+1798427368.930 carrier 2 record 0 65536
+1798427368.931 carrier 2 record 0 65536
+1798427368.932 carrier 2 record 0 65536
+1798427368.932 carrier 2 record 0 65536
+1798427368.936 carrier 2 record 0 65536
+1798427368.936 carrier 2 record 0 65536
+1798427368.936 carrier 2 record 0 65536
+1798427368.937 carrier 2 record 0 65536
+1798427368.938 carrier 2 record 0 65536
+1798427368.938 carrier 2 record 0 65536
+1798427368.939 carrier 2 record 0 65536
+1798427368.939 carrier 2 record 0 65536
+1798427368.940 carrier 2 record 0 65536
+1798427368.940 carrier 2 record 0 65536
+1798427368.941 carrier 2 record 0 65536
+1798427368.942 carrier 2 record 0 17381
+1798427368.944 carrier 2 up, page at ?, sending {"op":"request_frame","frame":14}
+1798427368.949 carrier 2 sent ok {"op":"request_frame","frame":14}
+1798427369.289 carrier 2 record 0 65536
+1798427369.290 carrier 2 record 0 65536
+1798427369.290 carrier 2 record 0 65536
+1798427369.290 carrier 2 record 0 65536
+1798427369.290 carrier 2 record 0 65536
+1798427369.291 carrier 2 record 0 65536
+1798427369.291 carrier 2 record 0 65536
+1798427369.291 carrier 2 record 0 65536
+1798427369.291 carrier 2 record 0 65536
+1798427369.292 carrier 2 record 0 65536
+1798427369.293 carrier 2 record 0 65536
+1798427369.293 carrier 2 record 0 65536
+1798427369.296 carrier 2 record 0 65536
+1798427369.297 carrier 2 record 0 65536
+1798427369.311 carrier 2 record 0 65536
+1798427369.312 carrier 2 record 0 65536
+1798427369.313 carrier 2 record 0 65536
+1798427369.314 carrier 2 record 0 65536
+1798427369.343 carrier 2 record 0 65536
+1798427369.343 carrier 2 record 0 17541
+1798427369.345 carrier 2 up, page at ?, sending {"op":"request_frame","frame":15}
+1798427369.346 carrier 2 sent ok {"op":"request_frame","frame":15}
+1798427369.377 carrier 2 record 0 65536
+1798427369.377 carrier 2 record 0 65536
+1798427369.378 carrier 2 record 0 65536
+1798427369.378 carrier 2 record 0 65536
+1798427369.379 carrier 2 record 0 65536
+1798427369.380 carrier 2 record 0 65536
+1798427369.380 carrier 2 record 0 65536
+1798427369.380 carrier 2 record 0 65536
+1798427369.381 carrier 2 record 0 65536
+1798427369.381 carrier 2 record 0 65536
+1798427369.381 carrier 2 record 0 65536
+1798427369.381 carrier 2 record 0 65536
+1798427369.382 carrier 2 record 0 65536
+1798427369.382 carrier 2 record 0 65536
+1798427369.382 carrier 2 record 0 65536
+1798427369.383 carrier 2 record 0 65536
+1798427369.383 carrier 2 record 0 65536
+1798427369.383 carrier 2 record 0 65536
+1798427369.384 carrier 2 record 0 65536
+1798427369.384 carrier 2 record 0 17134
+1798427369.557 carrier 2 record 0 65536
+1798427369.558 carrier 2 record 0 65536
+1798427369.558 carrier 2 record 0 65536
+1798427369.558 carrier 2 record 0 65536
+1798427369.558 carrier 2 record 0 65536
+1798427369.559 carrier 2 record 0 65536
+1798427369.559 carrier 2 record 0 65536
+1798427369.559 carrier 2 record 0 65536
+1798427369.559 carrier 2 up, page at ?, sending {"op":"request_frame","frame":17}
+1798427369.560 carrier 2 record 0 65536
+1798427369.560 carrier 2 sent ok {"op":"request_frame","frame":17}
+1798427369.561 carrier 2 record 0 65536
+1798427369.563 carrier 2 record 0 65536
+1798427369.563 carrier 2 record 0 65536
+1798427369.564 carrier 2 record 0 65536
+1798427369.564 carrier 2 record 0 65536
+1798427369.564 carrier 2 record 0 65536
+1798427369.564 carrier 2 record 0 65536
+1798427369.565 carrier 2 record 0 65536
+1798427369.565 carrier 2 record 0 65536
+1798427369.566 carrier 2 record 0 65536
+1798427369.566 carrier 2 record 0 18252
+1798427369.567 carrier 2 up, page at ?, sending {"op":"request_frame","frame":18}
+1798427369.582 carrier 2 sent ok {"op":"request_frame","frame":18}
+1798427369.643 carrier 2 record 0 65536
+1798427369.643 carrier 2 record 0 65536
+1798427369.644 carrier 2 record 0 65536
+1798427369.644 carrier 2 record 0 65536
+1798427369.644 carrier 2 record 0 65536
+1798427369.645 carrier 2 record 0 65536
+1798427369.645 carrier 2 record 0 65536
+1798427369.645 carrier 2 record 0 65536
+1798427369.645 carrier 2 record 0 65536
+1798427369.646 carrier 2 record 0 65536
+1798427369.646 carrier 2 record 0 65536
+1798427369.646 carrier 2 record 0 65536
+1798427369.648 carrier 2 record 0 65536
+1798427369.648 carrier 2 record 0 65536
+1798427369.649 carrier 2 record 0 65536
+1798427369.649 carrier 2 record 0 65536
+1798427369.649 carrier 2 record 0 65536
+1798427369.650 carrier 2 record 0 65536
+1798427369.651 carrier 2 record 0 65536
+1798427369.651 carrier 2 record 0 18383
+1798427369.653 carrier 2 up, page at ?, sending {"op":"request_frame","frame":19}
+1798427369.656 carrier 2 sent ok {"op":"request_frame","frame":19}
+1798427369.775 carrier 2 record 0 65536
+1798427369.775 carrier 2 record 0 65536
+1798427369.776 carrier 2 record 0 65536
+1798427369.776 carrier 2 record 0 65536
+1798427369.777 carrier 2 record 0 65536
+1798427369.777 carrier 2 record 0 65536
+1798427369.777 carrier 2 record 0 65536
+1798427369.777 carrier 2 record 0 65536
+1798427369.778 carrier 2 record 0 65536
+1798427369.778 carrier 2 record 0 65536
+1798427369.778 carrier 2 record 0 65536
+1798427369.778 carrier 2 record 0 65536
+1798427369.779 carrier 2 record 0 65536
+1798427369.779 carrier 2 record 0 65536
+1798427369.779 carrier 2 record 0 65536
+1798427369.780 carrier 2 record 0 65536
+1798427369.780 carrier 2 record 0 65536
+1798427369.780 carrier 2 record 0 65536
+1798427369.780 carrier 2 record 0 65536
+1798427369.780 carrier 2 record 0 18094
+1798427369.781 carrier 2 up, page at ?, sending {"op":"request_frame","frame":20}
+1798427369.782 carrier 2 sent ok {"op":"request_frame","frame":20}
+1798427369.874 carrier 2 record 0 65536
+1798427369.874 carrier 2 record 0 65536
+1798427369.876 carrier 2 record 0 65536
+1798427369.876 carrier 2 record 0 65536
+1798427369.877 carrier 2 record 0 65536
+1798427369.877 carrier 2 record 0 65536
+1798427369.878 carrier 2 record 0 65536
+1798427369.878 carrier 2 record 0 65536
+1798427369.879 carrier 2 record 0 65536
+1798427369.879 carrier 2 record 0 65536
+1798427369.881 carrier 2 record 0 65536
+1798427369.881 carrier 2 record 0 65536
+1798427369.881 carrier 2 record 0 65536
+1798427369.882 carrier 2 record 0 65536
+1798427369.897 carrier 2 record 0 65536
+1798427369.897 carrier 2 record 0 65536
+1798427369.938 carrier 2 record 0 65536
+1798427369.938 carrier 2 record 0 65536
+1798427369.939 carrier 2 record 0 65536
+1798427369.939 carrier 2 record 0 18591
+1798427369.941 carrier 2 up, page at ?, sending {"op":"request_frame","frame":21}
+1798427369.943 carrier 2 sent ok {"op":"request_frame","frame":21}
+1798427370.054 carrier 2 record 0 65536
+1798427370.055 carrier 2 record 0 65536
+1798427370.056 carrier 2 record 0 65536
+1798427370.057 carrier 2 record 0 65536
+1798427370.057 carrier 2 record 0 65536
+1798427370.058 carrier 2 record 0 65536
+1798427370.058 carrier 2 record 0 65536
+1798427370.058 carrier 2 record 0 65536
+1798427370.059 carrier 2 record 0 65536
+1798427370.059 carrier 2 record 0 65536
+1798427370.059 carrier 2 record 0 65536
+1798427370.060 carrier 2 record 0 65536
+1798427370.060 carrier 2 record 0 65536
+1798427370.060 carrier 2 record 0 65536
+1798427370.061 carrier 2 record 0 65536
+1798427370.061 carrier 2 record 0 65536
+1798427370.061 carrier 2 record 0 65536
+1798427370.062 carrier 2 record 0 65536
+1798427370.062 carrier 2 record 0 65536
+1798427370.062 carrier 2 record 0 17847
+1798427370.064 carrier 2 up, page at ?, sending {"op":"request_frame","frame":22}
+1798427370.065 carrier 2 sent ok {"op":"request_frame","frame":22}
+1798427370.210 carrier 2 record 0 65536
+1798427370.211 carrier 2 record 0 65536
+1798427370.211 carrier 2 record 0 65536
+1798427370.212 carrier 2 record 0 65536
+1798427370.212 carrier 2 record 0 65536
+1798427370.212 carrier 2 record 0 65536
+1798427370.214 carrier 2 record 0 65536
+1798427370.214 carrier 2 record 0 65536
+1798427370.215 carrier 2 record 0 65536
+1798427370.215 carrier 2 record 0 65536
+1798427370.215 carrier 2 record 0 65536
+1798427370.215 carrier 2 record 0 65536
+1798427370.216 carrier 2 record 0 65536
+1798427370.216 carrier 2 record 0 65536
+1798427370.217 carrier 2 record 0 65536
+1798427370.217 carrier 2 record 0 65536
+1798427370.217 carrier 2 record 0 65536
+1798427370.217 carrier 2 record 0 65536
+1798427370.218 carrier 2 record 0 65536
+1798427370.218 carrier 2 record 0 17245
+1798427370.220 carrier 2 up, page at ?, sending {"op":"request_frame","frame":23}
+1798427370.221 carrier 2 sent ok {"op":"request_frame","frame":23}
+1798427372.031 carrier 2 record 0 65536
+1798427372.034 carrier 2 record 0 65536
+1798427372.036 carrier 2 record 0 65536
+1798427372.037 carrier 2 record 0 65536
+1798427372.038 carrier 2 record 0 65536
+1798427372.040 carrier 2 record 0 65536
+1798427372.044 carrier 2 record 0 65536
+1798427372.051 carrier 2 record 0 65536
+1798427372.053 carrier 2 record 0 65536
+1798427372.054 carrier 2 record 0 65536
+1798427372.059 carrier 2 record 0 65536
+1798427372.060 carrier 2 record 0 65536
+1798427372.063 carrier 2 record 0 65536
+1798427372.065 carrier 2 record 0 65536
+1798427372.067 carrier 2 record 0 65536
+1798427372.068 carrier 2 record 0 65536
+1798427372.068 carrier 2 record 0 65536
+1798427372.069 carrier 2 record 0 65536
+1798427372.072 carrier 2 record 0 65536
+1798427372.073 carrier 2 record 0 17356
+1798427372.075 carrier 2 up, page at ?, sending {"op":"request_frame","frame":24}
+1798427372.085 carrier 2 sent ok {"op":"request_frame","frame":24}
+1798427375.083 carrier 2 stop
+1798427375.101 carrier 3 start, page at ?, carriers open 2
+1798427375.163 carrier 2 end 1000
+1798427376.784 carrier 3 open
+1798427376.787 carrier 3 up, page at ?, sending {"op":"request_frame","frame":21}
+1798427376.787 carrier 3 up, page at ?, sending {"op":"request_frame","frame":22}
+1798427376.788 carrier 3 up, page at ?, sending {"op":"request_frame","frame":23}
+1798427376.788 carrier 3 up, page at ?, sending {"op":"request_frame","frame":24}
+1798427376.793 carrier 3 sent ok {"op":"request_frame","frame":21}
+1798427376.794 carrier 3 sent ok {"op":"request_frame","frame":22}
+1798427376.794 carrier 3 sent ok {"op":"request_frame","frame":23}
+1798427376.794 carrier 3 sent ok {"op":"request_frame","frame":24}
+1798427382.790 carrier 3 stop
+1798427382.794 carrier 4 start, page at ?, carriers open 2
+1798427382.812 carrier 3 end 1000
+1798427387.796 carrier 4 stop
+1798427387.801 carrier 5 start, page at ?, carriers open 2
+1798427387.802 carrier 4 end 1006
+1798427394.824 carrier 5 open
+1798427394.827 carrier 5 up, page at ?, sending {"op":"request_frame","frame":21}
+1798427394.828 carrier 5 up, page at ?, sending {"op":"request_frame","frame":22}
+1798427394.828 carrier 5 up, page at ?, sending {"op":"request_frame","frame":23}
+1798427394.828 carrier 5 up, page at ?, sending {"op":"request_frame","frame":24}
+1798427394.831 carrier 5 sent ok {"op":"request_frame","frame":21}
+1798427394.833 carrier 5 sent ok {"op":"request_frame","frame":22}
+1798427394.833 carrier 5 sent ok {"op":"request_frame","frame":23}
+1798427394.833 carrier 5 sent ok {"op":"request_frame","frame":24}
+1798427406.832 carrier 5 stop
+1798427406.840 carrier 6 start, page at ?, carriers open 2
+1798427406.855 carrier 5 end 1000
+1798427409.007 carrier 6 open
+1798427409.008 carrier 6 up, page at ?, sending {"op":"request_frame","frame":21}
+1798427409.009 carrier 6 up, page at ?, sending {"op":"request_frame","frame":22}
+1798427409.009 carrier 6 up, page at ?, sending {"op":"request_frame","frame":23}
+1798427409.009 carrier 6 up, page at ?, sending {"op":"request_frame","frame":24}
+1798427409.010 carrier 6 sent ok {"op":"request_frame","frame":21}
+1798427409.012 carrier 6 sent ok {"op":"request_frame","frame":22}
+1798427409.012 carrier 6 sent ok {"op":"request_frame","frame":23}
+1798427409.013 carrier 6 sent ok {"op":"request_frame","frame":24}
+1798427422.890 carrier 6 up, page at ?, sending {"op":"request_frame","frame":28}
+1798427422.903 carrier 6 sent ok {"op":"request_frame","frame":28}
+1798427424.020 carrier 6 stop
+1798427424.026 carrier 7 start, page at ?, carriers open 2
+1798427424.030 carrier 6 end 1000
+1798427424.866 carrier 7 open
+1798427424.870 carrier 7 up, page at ?, sending {"op":"request_frame","frame":21}
+1798427424.872 carrier 7 up, page at ?, sending {"op":"request_frame","frame":22}
+1798427424.873 carrier 7 up, page at ?, sending {"op":"request_frame","frame":23}
+1798427424.873 carrier 7 up, page at ?, sending {"op":"request_frame","frame":24}
+1798427424.873 carrier 7 up, page at ?, sending {"op":"request_frame","frame":28}
+1798427424.881 carrier 7 sent ok {"op":"request_frame","frame":21}
+1798427424.881 carrier 7 sent ok {"op":"request_frame","frame":22}
+1798427424.881 carrier 7 sent ok {"op":"request_frame","frame":23}
+1798427424.881 carrier 7 sent ok {"op":"request_frame","frame":24}
+1798427424.882 carrier 7 sent ok {"op":"request_frame","frame":28}
+1798427439.881 carrier 7 stop
+1798427439.884 carrier 8 start, page at ?, carriers open 2
+1798427439.894 carrier 7 end 1000
+1798427441.237 carrier 8 open
+1798427441.240 carrier 8 up, page at ?, sending {"op":"request_frame","frame":21}
+1798427441.240 carrier 8 up, page at ?, sending {"op":"request_frame","frame":22}
+1798427441.240 carrier 8 up, page at ?, sending {"op":"request_frame","frame":23}
+1798427441.240 carrier 8 up, page at ?, sending {"op":"request_frame","frame":24}
+1798427441.240 carrier 8 up, page at ?, sending {"op":"request_frame","frame":28}
+1798427441.244 carrier 8 sent ok {"op":"request_frame","frame":21}
+1798427441.244 carrier 8 sent ok {"op":"request_frame","frame":22}
+1798427441.244 carrier 8 sent ok {"op":"request_frame","frame":23}
+1798427441.244 carrier 8 sent ok {"op":"request_frame","frame":24}
+1798427441.244 carrier 8 sent ok {"op":"request_frame","frame":28}
+1798427456.251 carrier 8 stop
+1798427456.264 carrier 8 end 1000
+1798427456.285 carrier 9 start, page at ?, carriers open 1
+1798427459.276 carrier 9 open
+1798427459.285 carrier 9 up, page at ?, sending {"op":"stream_frames","from":21,"to":55}
+1798427459.287 carrier 9 up, page at ?, sending {"op":"request_frame","frame":55}
+1798427459.301 carrier 9 sent ok {"op":"stream_frames","from":21,"to":55}
+1798427459.301 carrier 9 sent ok {"op":"request_frame","frame":55}
+1798427474.299 carrier 9 stop
+1798427474.310 carrier 10 start, page at ?, carriers open 2
+1798427474.339 carrier 9 end 1000
+1798427475.809 carrier 10 open
+1798427475.812 carrier 10 up, page at ?, sending {"op":"request_frame","frame":55}
+1798427475.814 carrier 10 sent ok {"op":"request_frame","frame":55}
+1798427478.368 carrier 10 record 0 65536
+1798427478.368 carrier 10 record 0 65536
+1798427478.370 carrier 10 up, page at ?, sending {"op":"stream_frames","from":21,"to":54}
+1798427478.371 carrier 10 sent ok {"op":"stream_frames","from":21,"to":54}
+1798427478.373 carrier 10 record 0 65536
+1798427478.374 carrier 10 record 0 65536
+1798427478.379 carrier 10 record 0 65536
+1798427478.380 carrier 10 record 0 65536
+1798427478.382 carrier 10 record 0 65536
+1798427478.384 carrier 10 record 0 65536
+1798427478.387 carrier 10 record 0 65536
+1798427478.388 carrier 10 record 0 65536
+1798427478.403 carrier 10 record 0 65536
+1798427478.403 carrier 10 record 0 65536
+1798427478.404 carrier 10 record 0 65536
+1798427478.404 carrier 10 record 0 65536
+1798427478.405 carrier 10 record 0 65536
+1798427478.405 carrier 10 record 0 65536
+1798427478.406 carrier 10 record 0 12294
+1798427481.408 carrier 10 stop
+1798427481.412 carrier 11 start, page at ?, carriers open 2
+1798427481.436 carrier 10 end 1000
+1798427481.791 carrier 11 open
+1798427481.792 carrier 11 stop
+1798427481.796 carrier 11 end 1000

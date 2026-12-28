@@ -104,6 +104,9 @@ if part product; then
   step "lab: the visit reports' pause count on synthetic lines (docs/native/evidence/reconnect-only-cases.md §5)"
   run 1 python3 lab/visit-report/pauses_test.py
 
+  step "lab: the server's tickers' share past due or outside their sleep on synthetic wakes (docs/app/evidence/scheme-check-stops-short.md)"
+  run 1 python3 lab/viewer-shell/ios/tick_windows_test.py
+
   step "repo: no personal path in a tracked file"
   run 1 scripts/check_personal_paths.sh
 

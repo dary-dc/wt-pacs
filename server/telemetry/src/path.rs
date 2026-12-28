@@ -170,6 +170,12 @@ static DROPPED: AtomicU64 = AtomicU64::new(0);
 /// Append one JSON line in ONE `write`: the newline must ride in the same buffer, because
 /// `writeln!` issues two writes and concurrent appenders interleave between them.
 fn append_row(path: &str, row: &PathSample) {
+    let start = Instant::now();
+    write_row(path, row);
+    super::ticks::note("append_row", start.elapsed());
+}
+
+fn write_row(path: &str, row: &PathSample) {
     let Ok(mut line) = serde_json::to_string(row) else {
         DROPPED.fetch_add(1, Ordering::Relaxed);
         return;

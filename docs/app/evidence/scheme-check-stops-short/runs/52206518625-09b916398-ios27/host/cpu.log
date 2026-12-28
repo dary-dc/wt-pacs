@@ -1,0 +1,81 @@
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424354 total 159.2; 57.1 Shell;47.9 splashboardd;12.8 diagnosticd;5.7 diagnosticd;5.5 apsd;3.8 cfprefsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424360 total 177.7; 69.1 com.apple.Safari.SafeBrowsing.Service;68.1 MTLCompilerService;21.9 storagekitd;20.9 diagnosticd;13.5 diagnosticd; 13.0 (diskutil);
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424366 total 203.7; 74.6 com.apple.WebKit.WebContent;18.1 diagnosticd;10.6 apsd;9.8 diagnosticd;  5.7 (HealthCycleTrack);3.1 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424380 total 220.7; 84.7 com.apple.WebKit.WebContent;18.9 diagnosticd;17.1 launchd;12.2 provjobd3004322544; 12.2 (AdaptiveMusicWid);11.9 diagnosticd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424386 total 229.3; 75.6 com.apple.WebKit.WebContent;15.0 diagnosticd;10.0 apsd;9.2 diagnosticd;8.2 logd_helper;8.0 provjobd3004322544;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424391 total 218.1; 88.0 com.apple.WebKit.WebContent;23.3 diagnosticd;17.4 diagnosticd;15.3 apsd;8.5 provjobd3004322544;8.3 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424396 total 222.1; 91.0 com.apple.WebKit.WebContent;24.1 diagnosticd;12.7 apsd;12.5 diagnosticd;8.9 series-server;  7.9 (HearingWidgetExt);
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424402 total 247; 77.9 com.apple.WebKit.WebContent;31.3 SimMetalHost;24.5 diagnosticd;16.1 diagnosticd;10.0 com.apple.WebKit.GPU;10.0 HearingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424410 total 215.7; 89.3 com.apple.WebKit.WebContent;33.8 SimMetalHost;24.1 diagnosticd;16.1 diagnosticd;16.0 apsd;10.6 HealthBalanceWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424417 total 205.4; 32.5 simctl;27.6 HearingWidgetExtension;25.4 AdaptiveMusicWidget;25.2 HealthCycleTrackingWidgetExtension;24.6 HealthBalanceWidgetExtension;19.8 logd_helper;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424418 total 240.6; 67.3 managedappdistributiond;46.6 diagnosticd;31.3 apsd;26.8 diagnosticd;8.6 diskimagesiod;6.7 HearingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424420 total 174.9; 51.3 diagnosticd;31.7 apsd;28.5 diagnosticd; 10.8 (Python);10.2 SpringBoard;4.6 AdaptiveMusicWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424423 total 264.2; 54.9 diagnosticd;36.0 apsd;33.3 simctl;28.8 diagnosticd;24.8 HearingWidgetExtension;22.4 AdaptiveMusicWidget;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424425 total 218; 62.7 Shell;31.6 diagnosticd;18.8 diagnosticd;14.0 apsd;12.3 SpringBoard; 11.3 launchd_sim;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424427 total 273; 49.9 diagnosticd;39.1 AdaptiveMusicWidget;31.5 apsd;28.3 diagnosticd;25.5 HealthCycleTrackingWidgetExtension;25.0 HealthBalanceWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424428 total 247.1; 52.2 diagnosticd;34.4 apsd;29.1 diagnosticd;20.8 AdaptiveMusicWidget;20.2 HealthBalanceWidgetExtension;19.2 HealthCycleTrackingWidgetExtension;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424434 total 237; 73.6 com.apple.WebKit.WebContent;36.0 diagnosticd;31.5 apsd;28.9 diagnosticd; 16.0 (diskutil);5.9 series-server;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424459 total 181.9; 76.6 com.apple.WebKit.WebContent;12.4 diagnosticd;8.8 HealthMentalHealthWidgetExtension;8.2 PassbookWidgetsExtension-iPad;8.1 diagnosticd;8.1 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424465 total 219; 113.2 com.apple.WebKit.WebContent;48.6 PassbookWidgetsExtension-iPad;16.1 diagnosticd;13.0 HealthBalanceWidgetExtension;10.2 diagnosticd;9.8 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424468 total 242.4; 83.3 com.apple.WebKit.WebContent;49.5 HealthBalanceWidgetExtension;20.7 diagnosticd;13.6 diagnosticd;13.3 apsd;7.3 provjobd3004322544;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424472 total 255.1; 87.8 com.apple.WebKit.WebContent;23.9 diagnosticd;14.8 diagnosticd;14.3 series-server;13.3 apsd;10.5 loopback-relay;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424475 total 215.5; 82.6 com.apple.WebKit.WebContent;29.0 SimMetalHost;17.8 diagnosticd;11.7 diagnosticd;11.3 provjobd3004322544;10.7 apsd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424480 total 237.8; 104.8 com.apple.WebKit.WebContent;40.0 diagnosticd;27.1 apsd;26.5 SimMetalHost;25.9 diagnosticd;9.7 com.apple.WebKit.GPU;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424489 total 237; 78.4 com.apple.WebKit.WebContent;26.6 diagnosticd;17.5 diagnosticd;15.9 apsd;10.2 com.apple.WebKit.GPU;3.5 airportd;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424493 total 226.4;  67.2 (managedappdistri);47.6 diagnosticd;39.6 HealthMentalHealthWidgetExtension;31.9 apsd;27.8 diagnosticd;3.9 bash;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424495 total 214.2; 53.1 HealthMentalHealthWidgetExtension;41.1 diagnosticd;34.9 simctl;27.9 apsd;24.6 diagnosticd;12.5 spindump;
+sort: write failed: 'standard output': Broken pipe
+sort: write error: Broken pipe
+1798424496 total 232.9; 65.3 diagnosticd;40.5 SpringBoard;39.3 diagnosticd;27.9 apsd;15.5 callservicesd;9.5 backboardd;
