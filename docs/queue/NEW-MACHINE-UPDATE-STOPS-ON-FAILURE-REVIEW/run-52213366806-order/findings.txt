@@ -1,0 +1,2 @@
+FINDING: a failed download: a container or the profile changed
+FINDING: the update typed again did not pass
