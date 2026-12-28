@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 07:13 UTC
-heartbeat: 2026-12-28 07:13 UTC
+heartbeat: 2026-12-28 07:14 UTC
 by: Nh7JSWV6
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows plus their reviews; merges not
 
 ## Resume
 
+2026-12-28 07:14 UTC: Scope read (telemetry/path.rs, workflow, docs, runs only); append_row/row_write counts recomputed from all three ticks.log: all match; telemetry tests pass at f3e669d03d; next: mutants (thread per row, not handed, split write) in /tmp/claude-0/rv/server/telemetry, then findings.md
 2026-12-28 07:13 UTC: claimed. Next: the brief.
 
 ## Result
