@@ -218,3 +218,7 @@ emulator's do (if they do, the cine's δ will say so); the browser's shown frame
 review): its options, simplest first, are Chrome's own Perfetto producer for system tracing (its compositor's frame
 events in the same trace), the layer's buffer statistics in `dumpsys SurfaceFlinger`, or the page's own
 `requestAnimationFrame` presentation times; what decides is which one names each frame's present on Android 16.
+* **Run 52194751341** (`6d56f8d28`, the kit as it stands; its artifact `route-a-phone-kit-2` is the kit to take, each
+  build signed with a key made for it, so the APKs' sums differ from run to run): 12 of 12 exact and proved on both
+  sides, 4 of 4 in the debug sitting. The sensitivity's errors moved from run 3's: start 0.18 s, idle 0.12 s, memory
+  10 MiB. One round each, so the run-to-run spread is that size on the emulator; a phone's δ comes from its own rounds.
