@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 06:16 UTC
-heartbeat: 2026-12-28 06:26 UTC
+heartbeat: 2026-12-28 06:31 UTC
 by: MDqUe5Hf
-outputs: (none yet)
+outputs: claude/fill-frames-sent-twice, 07a29782eb, PR 1090
 
 ## Resume
 
@@ -12,3 +12,11 @@ outputs: (none yet)
 2026-12-28 06:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/fill-frames-sent-twice` `029e9c79e6` (test) and `07a29782eb` (transport line), PR 1090 (draft, into `claude/iphone-scheme-check-stall`); product code unchanged.
+(a) not taken (*read*): `serve` reads a frame before writing it, so a two-frame window only moves the race to frame 2's read.
+(b) taken: a test-only `Begun(frame)` note when `send_frame` starts a write, beside `Written(frame, ask)`; the arrival test sends its ask after `Begun(1)`, when the one-frame window holds the loop in frame 1's write. The precondition assertion is kept; the test's name and claim are unchanged, so the page and WIRE.md were not touched.
+*Measured* here (4 cores, debug, loopback; the load is copies of the test): before, the test alone failed its precondition 3 of 48 runs six at a time and 2 of 96 twelve at a time. After: 50 of 50 and 96 of 96 passed; the four `an_ask` tests passed 20 of 20, one at a time and six at a time.
+Mutants still caught: `7116106679`'s server failed 10 of 10 and the tip with no arrival mark failed 10 of 10 ("frame 0 carried 2 times").
+`cargo test -p series-server`: 196 passed; with `telemetry`: 202 passed. Both pass again on a scratch merge onto the target (no conflict). Comment budget ok; line docs within size. The gate stops at its prerequisites here (no WASM build), so it did not run whole, and CI was not read. Rows and log: `docs/queue/FILL-FRAMES-ARRIVAL-TEST-HELD/`.
+For the owner: the server was right all along. The test sometimes sent its question too early, so a busy machine could fail it at random. The test now waits for a signal that the server is stuck mid-send before it asks. It passed every run under load, and it still fails on the old, broken server code.
