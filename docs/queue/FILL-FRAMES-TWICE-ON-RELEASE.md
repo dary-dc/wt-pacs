@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-28 14:34 UTC
-heartbeat: 2026-12-28 14:36 UTC
+heartbeat: 2026-12-28 14:40 UTC
 by: KnRS2r6g
-outputs: claude/fill-frames-twice-release
+outputs: claude/fill-frames-twice-release b25e36b93e
 
 ## Plan
 
@@ -19,6 +19,7 @@ Decided by the brief: first show the fault on `claude/release-v0`'s server with 
 
 ## Resume
 
+2026-12-28 14:40 UTC: Fix ported b25e36b93e (tests pass, 4 mutants each killed: docs/queue/FILL-FRAMES-TWICE-ON-RELEASE/mutants.txt). Next: repeated-ask cases from client source, then the browser protocol page (pushed before runs), runs, evidence, gate, PR.
 2026-12-28 14:36 UTC: Fault shown on the release (d900429e62: two tests fail, frame carried twice; docs/queue/FILL-FRAMES-TWICE-ON-RELEASE/fault-on-release.txt). Next: port the fix to link.rs/pipeline.rs/server.rs read_asks, mutate, then the protocol page.
 2026-12-28 14:34 UTC: claimed. Next: the brief.
 
