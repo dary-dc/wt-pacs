@@ -27,3 +27,32 @@ $ cargo clippy -p server-telemetry --quiet -- -D warnings
 exit 0
 $ bash ../scripts/comment_budget.sh
 exit 0
+
+== by hand again at the writer thread's tip, 2026-12-28T07:09:35Z, 508d5bbbce
+$ cargo test -p series-server --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+      1 test result: ok. 193 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.24s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+$ cargo test -p series-server --features telemetry --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+      1 test result: ok. 199 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.73s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+$ cargo check -p series-server --no-default-features --all-targets --quiet
+exit 0
+$ cargo check -p series-server --features cert-compression --all-targets --quiet
+exit 0
+$ cargo test -p cc-classify -p server-telemetry --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+$ cargo clippy -p server-telemetry --quiet -- -D warnings
+exit 0
+$ bash ../scripts/comment_budget.sh
+exit 0
