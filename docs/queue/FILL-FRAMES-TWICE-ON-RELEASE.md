@@ -1,8 +1,8 @@
-state: started
+state: blocked
 started: 2026-12-28 14:34 UTC
-heartbeat: 2026-12-28 15:10 UTC
+heartbeat: 2026-12-28 15:16 UTC
 by: KnRS2r6g
-outputs: claude/fill-frames-twice-release a30476f96d, no PR (refused)
+outputs: claude/fill-frames-twice-release a30476f96d, no PR (opening refused)
 
 ## Plan
 
@@ -27,3 +27,17 @@ Decided by the brief: first show the fault on `claude/release-v0`'s server with 
 2026-12-28 14:34 UTC: claimed. Next: the brief.
 
 ## Result
+
+**Blocked on the draft PR alone:** opening it (`POST repos/dary-dc/wt-pacs/pulls`, draft, head `claude/fill-frames-twice-release`, base `claude/release-v0`) was refused by this session's permission classifier; the work is pushed on the branch at `a30476f96d`.
+Fault on the release shown first (`d900429e62`, PR 1090's tests, server unchanged): "frame 63 carried 2 times", "frame 0 carried 2 times".
+Fix `b25e36b93e` (`link.rs` `FillStreams`, `Link::fill_answers`; `pipeline.rs` serve; `server.rs` `read_asks`): an ask arriving while its frame's fill stream is on its way is answered by that stream, ranked up; delivered, stopped, another session's or WebSocket: written again.
+Four tests, each failed by a mutant (`mutants.txt` here); server suite green with and without `telemetry`.
+Every repeated ask and what it gets: `docs/transport/evidence/fill-frame-asked-in-the-page.md` §Every case.
+Page run (*measured*, protocol pushed at `8e601caec6` before it): product viewer, headless Chromium 159, 20 Mbit/s 92 ms RTT emulated link, scroll through frames 1–16 during the fill, 12 seeded pairs, none void.
+Frames written twice a visit: base 6, fix 0. Bytes on the link for each byte needed: 1.150 against 1.023 (−0.127 [−0.128, −0.127]). Frame 16's wait: 5.44 s against 3.05 s (−2.39 s [−2.82, −2.04]). Verdict (A), prediction held.
+Fixtures and limits: one 4-vCPU cloud container, a synthetic 48-frame 1.64 MB HTJ2K series, one cell, one engine; no phone; times are this container's.
+Also seen: quinn's `bbr` sent 2.2–3.3× the series on both arms at the 92 ms tail-drop queue; already the transport design's §Open question, the figure added there.
+WIRE.md §An ask during a fill, the transport design's line, the transport line doc, and a dated note in exact-frame-behind-the-fill.md moved.
+Gate: product part stops at the missing WASM client (`wasm-pack` absent; not installed by rule); lab and native parts green; the server's gate steps run by hand green (logs here). CI did not run.
+Owner: to open the draft PR into `claude/release-v0` by hand, or allow the worker to; then FILL-FRAMES-TWICE-ON-RELEASE-REVIEW can run.
+In plain words: while a reader scrolls during loading, the release's server sent some frames twice; with the fix it moves the copy already on its way to the front instead. In the browser test, 6 frames (about 10 MB of 79 MB) were not sent twice each visit and the frame the reader stopped on showed about 2.4 s sooner.
