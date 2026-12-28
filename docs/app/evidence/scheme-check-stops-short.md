@@ -39,3 +39,42 @@ server's `ask written` follows the ask within 0.5 s in a silent stretch, or the 
 * **Read.** Per visit that stops short, per session: the page's ask time, the carrier's `up` start, the relay's
   "from the page", the server's `ask written`, the relay's "from the server", the carrier's record; the CPU and the
   path's losses over the same seconds. A visit that answers 56 of 56 is read the same way as a control.
+
+## Results (*measured*, run 52192452484 at `f63dc6a3f`, pushed after the protocol at `ac7176ed6`; behaviour only)
+
+iOS 27.2 on `xcode-27` (macOS 27, 3 cores, 7 GB: `host/sysctl.txt`), an iPhone 16. Rows, logs and stamps:
+[`runs/52192452484-f63dc6a3f-ios27/`](scheme-check-stops-short/runs/52192452484-f63dc6a3f-ios27/). Three visits ran: the
+first answered 56 of 56 in 51 s, the second **21 of 56**, the third **18 of 56**, none inexact; two short, so the job
+stopped as registered. The page's `at=` stamp is taken out again after the run (`client/` as at `3081a97d01`); the
+shell's stamps stay, printing `?` for it. `host/server.log` is empty: `series-server`'s own `series_server=info` directive overrides
+`RUST_LOG`, so `ask written` was not logged (a miss of the protocol; the path samples stand in for it).
+
+* **The asks were on time** (outcome A not seen). All 182 `up` tasks started in the carrier within 4 ms of the page
+  making them, and all 17 dials within 8 ms. The app's main thread was late once a visit, at launch (0.4 to 1.4 s), never
+  during a session. The 12.9 s wait of 52171714477's session 16 stays a single observation.
+* **The path lost nothing** (outcome D refuted). In all 17 sessions the server's quinn counted 0 lost packets and 0
+  congestion events, and `netstat` 0 UDP datagrams dropped for full socket buffers; the congestion window stayed 0.06 to
+  2.7 MB.
+* **The runner saturated** (outcome C, P2 holds). Every `ps` sample in the two short visits summed 164 to 281 % of the
+  3 cores' 300 %: the page's WebContent 51 to 148 %, the simulator's `diagnosticd` (two, 40 to 110 % together), `apsd`
+  20 to 40 %, widget extensions; the server and relay 5 to 15 % each. The sampler, asked for one line a second, wrote 36
+  in 242 s, with gaps of up to 32 s; the server's 250 ms path samples came 0.3 to 2.5 s apart. On loopback the server's
+  smoothed RTT was **100 to 260 ms (median), up to 1.2 s** in the slow sessions against 5 ms in the first visit's fast
+  one: the peers answer late because they are not scheduled.
+* **Where the fill stops: the relay's whole frames under the page's 3 s rule.** In the slow sessions the server's bytes
+  kept moving, about 0.15 to 0.2 MB/s (path 3: 0.11, 0.25, 0.39, 0.60, 0.71, 0.85 MB at 1.3 to 6.4 s), but the relay
+  hands the page a frame only once the whole envelope is read (`lab/loopback-relay/src/main.rs` `read_envelope`), and
+  a frame is about 1.2 MB. So the page heard no byte for 3 s, closed the session with 0.6 to 1.1 MB of its frame
+  carried, and asked the frame again on a new session, from its first byte. Second visit: sessions 4 to 7 carried 3.6 MB
+  and delivered 2 frames in 33 s; third visit: eight sessions in a row delivered 0 or 1 frame each. Then the check's
+  60 s ran out.
+
+**Verdict (scope: the iOS 27.2 simulator on one `xcode-27` runner, 3 visits, the loopback relay in front of the
+server; behaviour, no iPhone's time).** The scheme's check stops short when the runner saturates and the server's bytes
+slow to about 0.2 MB/s: the relay holds each frame until it is whole, so a frame slower than 3 s looks like a dead
+session to the page, which drops the bytes already carried and starts the frame over, until the 60 s give-up. The
+scheme's link to the page is not where it waits. The saturation is the runner's and has no product fix; the whole-frame
+hold is the relay's, and the app's native part, which the relay stands in for, must not copy it: it is fixed by a row
+of its own (the relay hands the page each frame's bytes as they land, one frame at a time on the socket). Likely the
+same cause, not read: the ws arm's silences in 52171714477 and the iOS 18.6 fill in `docs/native/evidence/viewer-in-app-shell.md`
+that stopped at 51 of 56, both behind the same relay.
