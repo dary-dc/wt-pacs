@@ -1,0 +1,11 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Safari 27.2
+Chrome 159.0.8154.59
+Firefox 162.0
+candidate b2ada49988109f4f8820a6191118d7d9262d1b06
+the page and server as at 8f4e57e66: yes
+before f893d77432e439190d79b935c7c9e20d022d752a
+banners: transport=congestion=bbr-bound transport=congestion=bbr 
+arm64

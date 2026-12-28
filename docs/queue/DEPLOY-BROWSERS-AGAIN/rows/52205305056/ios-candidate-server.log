@@ -1,0 +1,69 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=085819d4a45468035aa08925b1ee7d1224f30d8a9c9e9331b15bcade695a1593
+root=/Users/runner/work/wt-pacs/wt-pacs/out/candidate/plain/root
+bind=0.0.0.0
+transport=congestion=bbr-bound
+telemetry=absent
+2026-12-28T01:58:46.709899Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=/Users/runner/work/wt-pacs/wt-pacs/out/candidate/plain/root
+2026-12-28T02:06:09.240904Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:06:10.446810Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:06:10.503666Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=8150 cwnd=173731 sent=1105 lost=0 congestion_events=0 datagrams_tx=1107 sendmsg=1107
+2026-12-28T02:06:10.503708Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:06:11.036895Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:06:16.667025Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=69446 cwnd=247252 sent=12 lost=0 congestion_events=0 datagrams_tx=11 sendmsg=11
+2026-12-28T02:06:16.672846Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:06:17.146214Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:06:57.081440Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:06:57.092022Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=34132 cwnd=321950 sent=82 lost=0 congestion_events=0 datagrams_tx=82 sendmsg=82
+2026-12-28T02:06:57.092143Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:07:04.321138Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:07:37.935302Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=11795 cwnd=286259 sent=40 lost=0 congestion_events=0 datagrams_tx=39 sendmsg=39
+2026-12-28T02:07:37.935735Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:07:42.616870Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:07:56.042457Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:08:28.657377Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:08:28.658506Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=29873 cwnd=665597 sent=1104 lost=0 congestion_events=0 datagrams_tx=1103 sendmsg=1103
+2026-12-28T02:08:28.658571Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:08:29.191393Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:08:35.516688Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=93223 cwnd=247271 sent=12 lost=0 congestion_events=0 datagrams_tx=11 sendmsg=11
+2026-12-28T02:08:35.521949Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:08:36.404036Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:08:58.435090Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:08:58.463630Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=75974 cwnd=321895 sent=80 lost=0 congestion_events=0 datagrams_tx=80 sendmsg=80
+2026-12-28T02:08:58.463678Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:09:00.692492Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:09:25.166794Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=31756 cwnd=240000 sent=37 lost=0 congestion_events=0 datagrams_tx=36 sendmsg=36
+2026-12-28T02:09:25.242713Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:09:29.088382Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:09:37.025295Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:16:45.346041Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:16:46.536811Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:16:46.536967Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=16906 cwnd=200361 sent=1087 lost=0 congestion_events=0 datagrams_tx=1086 sendmsg=1086
+2026-12-28T02:16:46.536983Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:16:46.985609Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:16:52.445281Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=6856 cwnd=247244 sent=13 lost=0 congestion_events=0 datagrams_tx=12 sendmsg=12
+2026-12-28T02:16:52.451155Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:17:15.779055Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:17:15.842752Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=38941 cwnd=321934 sent=83 lost=0 congestion_events=0 datagrams_tx=83 sendmsg=83
+2026-12-28T02:17:15.842818Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:17:16.831317Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:17:43.898209Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=14736 cwnd=240000 sent=37 lost=0 congestion_events=0 datagrams_tx=36 sendmsg=36
+2026-12-28T02:17:43.899515Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:17:46.848067Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:17:54.134202Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:18:09.429510Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:18:09.511343Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=9569 cwnd=1606207 sent=1101 lost=0 congestion_events=0 datagrams_tx=1103 sendmsg=1103
+2026-12-28T02:18:09.511441Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:18:10.105462Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:18:15.683259Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=85378 cwnd=247275 sent=12 lost=0 congestion_events=0 datagrams_tx=11 sendmsg=11
+2026-12-28T02:18:15.688793Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:18:33.900048Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:18:33.949232Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=10269 cwnd=321946 sent=80 lost=0 congestion_events=0 datagrams_tx=82 sendmsg=82
+2026-12-28T02:18:33.949282Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:18:34.983506Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-28T02:19:01.197387Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=12251 cwnd=286219 sent=38 lost=0 congestion_events=0 datagrams_tx=37 sendmsg=37
+2026-12-28T02:19:01.271219Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-28T02:19:05.780587Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:19:11.951443Z  INFO series_server::transport::pipeline: session reads hits=0 misses=40 miss_rate=1.0 fill_hits=0 fill_misses=40 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-28T02:20:35.368915Z  INFO series_server: shutdown signal received
