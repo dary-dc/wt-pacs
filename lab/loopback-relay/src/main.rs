@@ -8,6 +8,7 @@ use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
 use futures_util::{SinkExt, StreamExt};
 use native_client::transport::{cert_hash, ALPN};
 use std::sync::Arc;
+use tokio::io::AsyncReadExt;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
@@ -114,24 +115,12 @@ async fn relay(
     if let Some(json) = opening {
         control_tx.write_all(&fod_framed(&json)).await?;
     }
-    let (mut ws_tx, mut ws_rx) = ws.split();
-    let (to_page, mut outbox) = mpsc::channel::<(Forwarded, Vec<Message>)>(64);
+    let (ws_tx, mut ws_rx) = ws.split();
+    let (to_page, outbox) = mpsc::channel::<Outgoing>(64);
 
     tokio::spawn(server_fod(control_rx, to_page.clone()));
     tokio::spawn(media(session, connection.clone(), to_page));
-    let writer = tokio::spawn(async move {
-        while let Some((what, messages)) = outbox.recv().await {
-            for message in messages {
-                if ws_tx.feed(message).await.is_err() {
-                    return note(session, format_args!("to the page failed: {what}"));
-                }
-            }
-            if ws_tx.flush().await.is_err() {
-                return note(session, format_args!("to the page failed: {what}"));
-            }
-            note(session, format_args!("to the page: {what}"));
-        }
-    });
+    let writer = tokio::spawn(write_to_page(session, outbox, ws_tx));
 
     while let Some(message) = ws_rx.next().await {
         match message? {
@@ -173,26 +162,55 @@ fn opening_ask(query: &str) -> Option<String> {
     }
 }
 
-/// What one item of the page's outbox carries, as the relay's log names it.
-enum Forwarded {
+/// One item of the page's outbox: the writer sends a frame's messages as they arrive, and all of them before the next item.
+enum Outgoing {
     Fod(String),
-    Frame(u32),
+    Frame {
+        index: u32,
+        envelope_len: usize,
+        messages: mpsc::UnboundedReceiver<Message>,
+    },
 }
 
-impl std::fmt::Display for Forwarded {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        match self {
-            Forwarded::Fod(json) => write!(f, "{json}"),
-            Forwarded::Frame(i) => write!(f, "frame {i}"),
+async fn write_to_page<S>(session: u64, mut outbox: mpsc::Receiver<Outgoing>, mut ws_tx: S)
+where
+    S: futures_util::Sink<Message> + Unpin,
+{
+    while let Some(item) = outbox.recv().await {
+        match item {
+            Outgoing::Fod(json) => {
+                if ws_tx.send(Message::text(json.clone())).await.is_err() {
+                    return note(session, format_args!("to the page failed: {json}"));
+                }
+                note(session, format_args!("to the page: {json}"));
+            }
+            Outgoing::Frame {
+                index,
+                envelope_len,
+                mut messages,
+            } => {
+                let mut sent = 0;
+                while let Some(message) = messages.recv().await {
+                    sent += message.len();
+                    if ws_tx.send(message).await.is_err() {
+                        return note(session, format_args!("to the page failed: frame {index}"));
+                    }
+                }
+                if sent < FRAME_HEAD_LEN + envelope_len - INDEX_LEN {
+                    let _ = ws_tx.close().await;
+                    return note(
+                        session,
+                        format_args!("frame {index} cut short, socket closed"),
+                    );
+                }
+                note(session, format_args!("to the page: frame {index}"));
+            }
         }
     }
 }
 
 /// `[4B LE len][JSON]` on the control stream, one text message each.
-async fn server_fod(
-    mut rx: quinn::RecvStream,
-    to_page: mpsc::Sender<(Forwarded, Vec<Message>)>,
-) -> Result<()> {
+async fn server_fod(mut rx: quinn::RecvStream, to_page: mpsc::Sender<Outgoing>) -> Result<()> {
     loop {
         let mut len = [0u8; 4];
         rx.read_exact(&mut len).await?;
@@ -200,56 +218,149 @@ async fn server_fod(
         fod::check_fod_len(len)?;
         let mut body = vec![0u8; len];
         rx.read_exact(&mut body).await?;
-        let json = String::from_utf8(body)?;
         to_page
-            .send((Forwarded::Fod(json.clone()), vec![Message::text(json)]))
+            .send(Outgoing::Fod(String::from_utf8(body)?))
             .await?;
     }
 }
 
-/// Each uni read on its own; an envelope goes to the writer as one item, so two never interleave on the one socket.
-async fn media(
-    session: u64,
-    connection: quinn::Connection,
-    to_page: mpsc::Sender<(Forwarded, Vec<Message>)>,
-) {
-    while let Ok(mut uni) = connection.accept_uni().await {
-        let to_page = to_page.clone();
-        tokio::spawn(async move {
-            while let Ok(envelope) = read_envelope(&mut uni).await {
-                let index =
-                    u32::from_be_bytes(envelope[4..FRAME_HEAD_LEN].try_into().unwrap_or_default());
-                note(session, format_args!("from the server: frame {index}"));
-                let messages = envelope
-                    .chunks(MESSAGE_BYTES)
-                    .map(|c| Message::binary(c.to_vec()))
-                    .collect();
-                if to_page
-                    .send((Forwarded::Frame(index), messages))
-                    .await
-                    .is_err()
-                {
-                    return;
-                }
-            }
-        });
+async fn media(session: u64, connection: quinn::Connection, to_page: mpsc::Sender<Outgoing>) {
+    while let Ok(uni) = connection.accept_uni().await {
+        tokio::spawn(frames(session, uni, to_page.clone()));
     }
 }
 
-/// Errs at a clean end too: the stream is done either way.
-async fn read_envelope(uni: &mut quinn::RecvStream) -> Result<Vec<u8>> {
+/// A frame queues at its head and its bytes follow as read; unbounded, so a queued frame still drains its stream
+/// and frees the connection's window: `docs/app/evidence/scheme-check-stops-short.md` §The relay's rule.
+async fn frames<R>(session: u64, mut uni: R, to_page: mpsc::Sender<Outgoing>)
+where
+    R: tokio::io::AsyncRead + Unpin,
+{
     let mut head = [0u8; FRAME_HEAD_LEN];
-    uni.read_exact(&mut head).await?;
-    let len = envelope_len(head[..4].try_into()?).map_err(anyhow::Error::msg)?;
-    let mut envelope = head.to_vec();
-    envelope.resize(FRAME_HEAD_LEN + len - INDEX_LEN, 0);
-    uni.read_exact(&mut envelope[FRAME_HEAD_LEN..]).await?;
-    Ok(envelope)
+    while uni.read_exact(&mut head).await.is_ok() {
+        let Ok(envelope_len) = envelope_len(head[..4].try_into().unwrap_or_default()) else {
+            return;
+        };
+        let index = u32::from_be_bytes(head[4..].try_into().unwrap_or_default());
+        note(session, format_args!("from the server: frame {index}"));
+        let (tx, messages) = mpsc::unbounded_channel();
+        let frame = Outgoing::Frame {
+            index,
+            envelope_len,
+            messages,
+        };
+        if to_page.send(frame).await.is_err() {
+            return;
+        }
+        let _ = tx.send(Message::binary(head.to_vec()));
+        let mut left = envelope_len - INDEX_LEN;
+        while left > 0 {
+            let mut chunk = vec![0u8; left.min(MESSAGE_BYTES)];
+            if uni.read_exact(&mut chunk).await.is_err() {
+                return;
+            }
+            left -= chunk.len();
+            let _ = tx.send(Message::binary(chunk));
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::opening_ask;
+    use super::*;
+    use std::time::Duration;
+    use tokio::io::{duplex, AsyncWriteExt, DuplexStream};
+    use tokio_tungstenite::{tungstenite::protocol::Role, WebSocketStream};
+
+    /// The relay from its uni streams to the page's socket, as `relay` wires it.
+    async fn relay_to_page(unis: Vec<DuplexStream>) -> WebSocketStream<DuplexStream> {
+        let (page_end, relay_end) = duplex(1 << 20);
+        let ws = WebSocketStream::from_raw_socket(relay_end, Role::Server, None).await;
+        let (to_page, outbox) = mpsc::channel(64);
+        tokio::spawn(write_to_page(0, outbox, ws.split().0));
+        for uni in unis {
+            tokio::spawn(frames(0, uni, to_page.clone()));
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        WebSocketStream::from_raw_socket(page_end, Role::Client, None).await
+    }
+
+    fn envelope(index: u32, codestream_len: usize) -> Vec<u8> {
+        let mut e = frame_envelope::frame_head(index, codestream_len as u32).to_vec();
+        e.extend((0..codestream_len).map(|i| (i as u32 ^ index) as u8));
+        e
+    }
+
+    async fn page_reads(page: &mut WebSocketStream<DuplexStream>, bytes: usize) -> Option<Vec<u8>> {
+        let mut got = Vec::new();
+        while got.len() < bytes {
+            let next = tokio::time::timeout(Duration::from_secs(2), page.next()).await;
+            match next.ok()??.ok()? {
+                Message::Binary(b) => got.extend_from_slice(&b),
+                _ => return None,
+            }
+        }
+        Some(got)
+    }
+
+    /// A frame whose second half the server has not sent yet already has its first half on the page's socket.
+    #[tokio::test]
+    async fn a_frame_reaches_the_page_before_it_is_whole() {
+        let frame = envelope(3, 4 * MESSAGE_BYTES);
+        let half = FRAME_HEAD_LEN + 2 * MESSAGE_BYTES;
+        let (mut server, uni) = duplex(1 << 20);
+        let mut page = relay_to_page(vec![uni]).await;
+        server.write_all(&frame[..half]).await.unwrap();
+        assert_eq!(
+            page_reads(&mut page, half).await.as_deref(),
+            Some(&frame[..half])
+        );
+        server.write_all(&frame[half..]).await.unwrap();
+        assert_eq!(
+            page_reads(&mut page, frame.len() - half).await.as_deref(),
+            Some(&frame[half..])
+        );
+    }
+
+    /// Two frames on two streams never interleave on the socket: the later one, though whole, waits for the earlier.
+    #[tokio::test]
+    async fn frames_never_interleave_on_the_socket() {
+        let (first, second) = (envelope(1, 3 * MESSAGE_BYTES), envelope(2, 100));
+        let half = FRAME_HEAD_LEN + MESSAGE_BYTES;
+        let (mut server_1, uni_1) = duplex(1 << 20);
+        let (mut server_2, uni_2) = duplex(1 << 20);
+        server_1.write_all(&first[..half]).await.unwrap();
+        let mut page = relay_to_page(vec![uni_1, uni_2]).await;
+        server_2.write_all(&second).await.unwrap();
+        assert_eq!(
+            page_reads(&mut page, half).await.as_deref(),
+            Some(&first[..half])
+        );
+        server_1.write_all(&first[half..]).await.unwrap();
+        let rest = [&first[half..], &second[..]].concat();
+        assert_eq!(page_reads(&mut page, rest.len()).await, Some(rest));
+    }
+
+    /// A stream that ends inside a frame closes the page's socket rather than leave it a frame's bytes short.
+    #[tokio::test]
+    async fn a_frame_cut_short_closes_the_socket() {
+        let frame = envelope(5, 2 * MESSAGE_BYTES);
+        let (mut server, uni) = duplex(1 << 20);
+        let mut page = relay_to_page(vec![uni]).await;
+        server
+            .write_all(&frame[..FRAME_HEAD_LEN + 10])
+            .await
+            .unwrap();
+        drop(server);
+        assert_eq!(
+            page_reads(&mut page, FRAME_HEAD_LEN).await.as_deref(),
+            Some(&frame[..FRAME_HEAD_LEN])
+        );
+        let next = tokio::time::timeout(Duration::from_secs(2), page.next())
+            .await
+            .unwrap();
+        assert!(matches!(next, Some(Ok(Message::Close(_))) | None));
+    }
 
     /// The two opening asks the server reads become the FoD messages it would read in their place; anything else, none.
     #[test]
