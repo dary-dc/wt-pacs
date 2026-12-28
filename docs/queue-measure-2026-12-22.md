@@ -9,7 +9,7 @@ Closes 2026-12-29 23:59 UTC.
 
 **Pace, 2026-12-26 until 23:40 UTC:** the rule below on the deploy holds, and its rows are not delayed. Also at their present times: SAFARI-HOLD-WITHOUT-OUR-CODE-REVIEW, SAFARI-PAINT-DOCUMENTED-WAYS-REVIEW, PAGE-WHOLE-PHONE-PREBUILT-REVIEW; a fix they append waits for `12-27 00:00`.
 
-Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-28 14:29 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -276,6 +276,10 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | APP-ROUTES-JOINED-FIX-REVIEW | 12-27 07:15 | APP-ROUTES-JOINED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | APP-ROUTES-JOINED-FIX-2 (appended by APP-ROUTES-JOINED-FIX-REVIEW, 12-27: React Native's no-web-view trial dropped, not moved; the plain words call possible what the table calls not known) | 12-27 07:55 | — | `docs/app/README.md` on `claude/app-routes-joined`, PR 1064 updated | 12-29 20:00 |
 | APP-ROUTES-JOINED-FIX-2-REVIEW | 12-27 07:55 | APP-ROUTES-JOINED-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| APP-ROUTES-JOINED-2 (the app-routes session, 12-28: the reviewed app branches of 12-27 and 12-28 in one, and the phone kit built from it) | 12-28 14:25 | ROUTE-A-PHONE-KIT-2-FIX-REVIEW done, ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-FIX-REVIEW done, PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-3-REVIEW done, SHARED-RING-PER-PAGE-LIFE-REVIEW done, SCHEME-CHECK-SAMPLER-HANDOFF-REVIEW done | `claude/app-routes-joined-2` from `claude/app-docs-gather`, one draft PR into it; the kit's artifact and its dry run at that tip | 12-29 22:00 |
+| APP-ROUTES-JOINED-2-REVIEW | 12-28 14:25 | APP-ROUTES-JOINED-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| FILL-FRAMES-TWICE-ON-RELEASE (the app-routes session, 12-28: PR 1090's server fix brought to the release, and its worth in a browser) | 12-28 14:25 | FILL-FRAMES-ARRIVAL-TEST-HELD-REVIEW done | `claude/fill-frames-twice-release` from `claude/release-v0`, a draft PR into it | 12-29 22:00 |
+| FILL-FRAMES-TWICE-ON-RELEASE-REVIEW | 12-28 14:25 | FILL-FRAMES-TWICE-ON-RELEASE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LINKS-LEANEST-FIRST (the app-routes session, 12-27: the owner prefers memory shared or passed over a socket inside the phone; the pages chose the socket on a figure since overtaken) | 12-27 13:30 | — | `docs/app/README.md` §A and `docs/app/evidence/page-kept-whole.md` §1 corrected in place, on `claude/links-leanest-first` from `claude/app-docs-gather`; a draft PR into it | 12-29 20:00 |
 | LINKS-LEANEST-FIRST-REVIEW | 12-27 13:30 | LINKS-LEANEST-FIRST done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LINKS-LEANEST-FIRST-FIX (appended by LINKS-LEANEST-FIRST-REVIEW, 12-27) | 12-27 15:40 | LINKS-LEANEST-FIRST-REVIEW done | `docs/app/evidence/page-kept-whole.md` §The decision and §In plain words corrected in place, on `claude/links-leanest-first`; PR 1067 | 12-29 21:00 |
@@ -13452,6 +13456,27 @@ Blind, §Reviews: B1 to B5 closed at their sources (each cell before §Results o
 ### APP-ROUTES-JOINED-FIX-2-REVIEW (appended by APP-ROUTES-JOINED-FIX-REVIEW, 2026-12-27)
 
 Blind, §Reviews: N1 and N2 closed at their sources (the new row against `react-native-runs-the-page.md` §11; the plain words against the C table); nothing else changed but the minors named.
+
+### APP-ROUTES-JOINED-2 (the app-routes session, 2026-12-28)
+
+*Plan.* No new study. Merge these reviewed tips, `--no-ff`, each named in its merge: PR 1067, 1068, 1070 (holds 1069), 1072, 1073, 1074, 1076 with 1082 and 1079, 1077 with 1078, 1080 with 1084, 1085, 1092 and 1093, 1083 with 1086. If a tip moved since its review, stop on that one and name it. **Left out:** PR 1090 (a server fix, for the release: FILL-FRAMES-TWICE-ON-RELEASE) and PR 1071 (not for merging).
+*Known.* Each merges alone into `claude/app-docs-gather` without a conflict; 1086 into 1083 conflicts in `links-on-a-phone.md` and `docs/lines/app.md`, both sides kept. Conflicts between the others are not known. *Look hardest at* the Android carrier: one ring per process (1078), a hold counted by the gift across dials (1082) and the message check (1076) were each tested alone. Read the three together: after a page's death `ringReset` drops the dead life's places, and the count of held places must not outlive them. A test for that crossing, mutated.
+*Pages.* `docs/app/README.md`'s A row, §Results, gaps and plain words say what holds now, corrected in place: shared memory first, the port its fallback; the iPhone on the scheme (the named buffer 1.29 times it in six rounds); route A's processor to the browser's 1.05 at the fill's end, from a debug build, so not a verdict; sustained scroll and cine not yet read on a phone. A contradiction between pages is settled at its source, both corrected.
+*The kit.* `route-a-phone-kit-2` built at the joined tip, then its dry run: 12 of 12 and 4 of 4 exact and proved, else the cause is found first. Name the run, the commit and the APKs' sums in the Result: the phone runs that artifact and no other. Checks: the carrier's tests, the contract on both links, the readers' tests, links, line-doc size, comment budget.
+
+### APP-ROUTES-JOINED-2-REVIEW (2026-12-28)
+
+Blind, §Reviews: every tip is in, at its reviewed commit; nothing of 1090 or 1071 is; the crossing's test fails without the code it guards; each corrected sentence traced to its page; the kit's artifact comes from the reviewed tip, or from a commit that differs from it only in documents.
+
+### FILL-FRAMES-TWICE-ON-RELEASE (the app-routes session, 2026-12-28)
+
+*Found* by FILL-FRAMES-SENT-TWICE-CAUSE on an app branch: when a reader asks for a frame the fill has already queued, the server writes it a second time. `ranks_up` is not in `claude/release-v0`, and the patch does not apply there as it is. *First, before any port:* show the fault on the release's own server with its tests' means; if the release does not write a frame twice, say so with the code that prevents it and stop.
+*Then* the simplest form of PR 1090's fix that holds there, with its tests, each mutated. **The owner's rule holds: a repeated ask always gets its frame.** A frame delivered, stopped or reset is written again; only a copy still on its way answers the ask, by moving ahead. List every case where the page asks again (a failed decode, a dropped frame, a new session) with what it gets.
+*Its worth, protocol pushed first:* the page's own WebTransport in Chromium, a scroll during the fill, base and fix interleaved in seeded pairs behind an emulated mobile link: frames sent twice, the server's bytes over the series', and the asked frame's wait. State what would refute the gain. Fixtures and limits named; emulated, no phone.
+
+### FILL-FRAMES-TWICE-ON-RELEASE-REVIEW (2026-12-28)
+
+Blind, §Reviews: the fault seen on the base and gone on the fix; the repeated-ask cases each tried, not read only; the counts recomputed from the rows.
 
 ### WHICH-TOOLKITS-RUN-OUR-PAGE (the app-routes session, 2026-12-26)
 
