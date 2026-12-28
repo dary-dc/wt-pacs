@@ -4,7 +4,7 @@ name: by-hand
 
 on:
   push:
-    branches: [claude/by-hand-reload-http2]
+    branches: [claude/deploy-by-hand-proof]
 
 permissions:
   contents: read
