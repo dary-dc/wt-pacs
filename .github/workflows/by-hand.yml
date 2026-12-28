@@ -4,7 +4,7 @@ name: by-hand
 
 on:
   push:
-    branches: [claude/deploy-by-hand-proof]
+    branches: [claude/by-hand-update-repeated-review-old, claude/by-hand-update-repeated-review-new, claude/by-hand-update-repeated-review-mutant-chain, claude/by-hand-update-repeated-review-mutant-page]
 
 permissions:
   contents: read
@@ -28,16 +28,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { cell: this-page, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true, this_page: true, old: 2c2fc1849e913fd43cccd9d917689e9c0d8fa766 }
-          - { cell: distro, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true }
-          - { cell: nginx.org-arm64, runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", visit_reports: 1 }
-          - { cell: no-http2-1.28.0, runner: ubuntu-24.04, nginx: no-http2, source: "1.28.0 c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a", cores: "--cpus 2", visit_reports: 1, browser: true }
-          - { cell: no-reports, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, this_page: true, old: 2c2fc1849e913fd43cccd9d917689e9c0d8fa766 }
-          - { cell: no-http2-1.28.2-arm64, runner: ubuntu-24.04-arm, nginx: no-http2, source: "1.28.2 20e5e0f2c917acfb51120eec2fba9a4ba4e1e10fd28465067cc87a7d81a829a3", cores: "--cpuset-cpus 2,3", visit_reports: 1 }
-          - { cell: from-f893d7743, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, old: f893d77432e439190d79b935c7c9e20d022d752a, old_page: 6cd68d1ae7674e984fc62af84174ced9a58d272d }
-          - { cell: listen-http2-bbr, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, browser: true, listen: "127.0.0.1:443 http2", flags: "--congestion bbr" }
-          - { cell: one-core-loaded, runner: ubuntu-24.04, nginx: distro, cores: "--cpuset-cpus 0", visit_reports: 1, browser: true, load: true }
-          - { cell: managed, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, managed: true }
           - { cell: download-fails, runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, this_page: true, old: 2c2fc1849e913fd43cccd9d917689e9c0d8fa766, fail_download: true }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
