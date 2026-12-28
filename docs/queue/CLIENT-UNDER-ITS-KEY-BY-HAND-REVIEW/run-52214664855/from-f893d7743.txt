@@ -1,0 +1,18 @@
+2026-12-28T03:09:37.5731909Z + echo 'other site: h1.1'
+2026-12-28T03:09:37.5732248Z other site: h1.1
+2026-12-28T03:18:59.1862000Z FAIL: hosted: no result in 300 s
+2026-12-28T03:18:59.1864396Z viewer check: 1 failing (chromium, ts)
+2026-12-28T03:18:59.1952722Z + 1798427939.195114 echo 'FINDING: update: the viewer did not open'
+2026-12-28T03:18:59.1964105Z FINDING: update: the viewer did not open
+2026-12-28T03:19:06.6202745Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 1
+2026-12-28T03:19:06.6204436Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T03:24:14.8161715Z FAIL: hosted: no result in 300 s
+2026-12-28T03:24:14.8162082Z viewer check: 1 failing (chromium, ts)
+2026-12-28T03:24:14.8251864Z + 1798428254.824839 echo 'FINDING: update again: the viewer did not open'
+2026-12-28T03:24:14.8260414Z FINDING: update again: the viewer did not open
+2026-12-28T03:24:14.8967839Z update: 4.2 s from docker stop to healthy
+2026-12-28T03:24:14.8968319Z update: 4.5 s from docker stop to healthy
+2026-12-28T03:24:14.9403134Z other site: h1.1; viewer: h1.1
+2026-12-28T03:24:14.9412143Z FINDING: update: the viewer did not open
+2026-12-28T03:24:14.9412630Z FINDING: update again: the viewer did not open
+2026-12-28T03:24:14.9427681Z ##[error]Process completed with exit code 1.
