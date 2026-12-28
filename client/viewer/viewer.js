@@ -113,8 +113,9 @@ const on = viewEvents();
 
 boot.viewWorker = now();
 view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check, logCine: Boolean(levers.cine), held: levers.held } });
-// A browser may end a left page's sessions only at the idle timeout, and a page restored from the back-forward cache has
-// none: docs/transport/evidence/admission.md §2026-12-22.
+// A browser may end a left page's sessions only at the idle timeout, or keep them past its check of the page, and a page
+// restored from the back-forward cache has none: docs/transport/evidence/admission.md §2026-12-22, §2026-12-27.
+addEventListener("beforeunload", () => view.close());
 addEventListener("pagehide", () => view.close());
 addEventListener("pageshow", (e) => e.persisted && location.reload());
 // The reader's controls, before the waits: a picture painted early answers them. docs/client/design.md §Rules

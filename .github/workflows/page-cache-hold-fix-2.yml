@@ -1,0 +1,67 @@
+# The viewer check's --leave with the real back-forward cache on the gate's Chromium, 30 runs of the beforeunload close with its touch
+# reload (da2e3de60c) and 30 without it (69dcea3762), interleaved, then a tap during a slow leave. docs/transport/evidence/admission.md §2026-12-27
+name: page-cache-hold-fix-2
+
+on:
+  push:
+    branches: [claude/viewer-page-cache-hold-fix-2]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-cache-hold-fix-2-${{ github.sha }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  CARGO_TERM_COLOR: never
+
+jobs:
+  runs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: Rust, the server and pack-series
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          cargo build -q --release -p series-server -p pack-series
+      - name: Playwright with Chromium, the page's transports, the decoder vendor
+        run: |
+          (cd client/transport/ts && npm ci --no-audit --no-fund && bash build.sh --product)
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
+          bash client/decode/wasm/fetch_openjph.sh
+          bash client/decode/wasm/fetch_xxh3.sh
+      - name: 30 runs an arm, interleaved
+        run: |
+          NODE_PATH="$(npm root -g)" bash lab/page-cache-hold/interleave.sh 30 "$RUNNER_TEMP/rows.tsv" 20261229 da2e3de60c 69dcea3762
+          "$(NODE_PATH="$(npm root -g)" node -e 'console.log(require("playwright").chromium.executablePath())')" --version
+          cut -f1,5,6 "$RUNNER_TEMP/rows.tsv" | sort | uniq -c
+      - name: A tap or a key during a slow leave
+        if: always()
+        run: NODE_PATH="$(npm root -g)" node lab/page-cache-hold/touch-during-leave.mjs 30 | tee "$RUNNER_TEMP/touch.tsv"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: page-cache-hold-fix-2-rows
+          path: |
+            ${{ runner.temp }}/rows.tsv
+            ${{ runner.temp }}/touch.tsv

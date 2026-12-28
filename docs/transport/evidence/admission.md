@@ -262,6 +262,201 @@ for about half a minute, and the server counted it against the reader's address,
 series could be turned away. The page now hangs up itself as the reader leaves, and the server frees the place at
 once. Going back to the page reloads it, which is what already happened.
 
+## 2026-12-27: how often a page left into the real cache holds its place on Chromium 141
+
+**Decision.** Does a reader's page, left with the back-forward cache on, keep its place at the server past 1 s on the
+gate's Chromium, and so does `viewer.js` or `View.close()` need to end the sessions before the browser chooses to keep
+the page? Outcomes: no refusal in 30 runs, nothing to fix (the rows say so); one or more, the simplest change that ends
+the sessions first, named with what it removes, then 30 runs of it interleaved against the unchanged page.
+
+**Protocol** (pre-registered 2026-12-27 by the worker that runs it, before the first counted run). Fixture: the gate's
+3-frame `grey-16` series, the TS client, `--max-sessions-per-address 1`, loopback. Run: `lab/page-cache-hold/repeat.sh 30`,
+the `--leave` of `client/viewer/check.mjs` at `9294846345` (its last way is the real cache; the page's code is the
+branch's, unchanged since), on GitHub's `ubuntu-24.04` runner under playwright 1.56.1's full Chromium
+(`.github/workflows/page-cache-hold.yml`). Per run: restored from the cache or not; the fresh page 1 s after the leave
+filled or refused, with the failures as printed. *Prediction* (theory, §2026-12-27): refusals only in runs where the
+page is kept, as an open WebTransport keeps a page out; refused in no run refutes the held place as a recurring cost;
+refused in a run not restored refutes the theory that the cache's choice is what holds it. Behaviour only: no time from
+the runner is quoted.
+
+**Measured, the unchanged page** (run 52060040182, `1af1acb729`, Chromium 141 under playwright 1.56.1, 30 runs; rows:
+`lab/page-cache-hold/rows-52060040182.tsv`): the fresh page 1 s after the leave was **refused in 17 of 30** (`Opening handshake
+failed`); **every refusal was in a run whose page was not restored** (17 of 21 not restored), and every restored page
+(9 of 9) had given its place back. The two ways without the cache, another page and a closed tab, passed 30 of 30.
+So the prediction is refuted the other way round: the place is held when the browser does *not* keep the page.
+*Theory*, not shown: the page's `pagehide` only posts `close` to its workers, whose sessions are still open when the
+browser checks the page; an open WebTransport makes it ineligible, the page is dropped with its workers frozen, and the
+sessions end only at the server's idle timeout. A reader on such a browser who leaves a page and opens another within
+seconds can be refused.
+
+**The fix tried** (`5bf1c3f61c`, `client/view/view.js` `View.close()`): end the view's worker and its downloaders at
+once in the page, instead of posting `close` and ending them 1 s later. What it would have removed: the `close`
+message to each worker and the 1 s timer. Its theory: a worker's termination closes its WebTransport (the stand-in's
+1 s refill on Chromium 159 here, 2 of 2 green with it, was consistent). **Protocol for its arm** (pre-registered at
+`b0ef3ea650`, before its counted run): 30 runs of the unchanged view (`66f9e247e4`) and 30 of the fix, interleaved in an
+order seeded 20261227 (`lab/page-cache-hold/interleave.sh`), same runner, browser and fixture. *Prediction*: the fix
+refused in 0 of 30; one refusal refutes it.
+
+**Measured, interleaved** (run 52061465239, `5bf1c3f61c`; rows `lab/page-cache-hold/rows-52061465239.tsv`), and a
+second 30 of the unchanged page alone (run 52061154655, `66f9e247e4`, the same page; `rows-52061154655.tsv`):
+
+| page | runs | refused 1 s after the leave: real cache | another page, no cache | tab closed | restored |
+| --- | --- | --- | --- | --- | --- |
+| unchanged, run 52060040182 | 30 | 17 | 0 | 0 | 9 |
+| unchanged, run 52061154655 | 30 | 18 | 0 | 0 | 9 |
+| unchanged, interleaved | 30 | 21 | 0 | 0 | 8 |
+| fix, interleaved | 30 | **30** | **30** | **30** | 0 |
+
+In all 90 unchanged runs a refusal came only in a run not restored. **The fix is refuted, and reverted**: on Chromium
+141 a terminated worker's session is not closed, so its place is held at every way of leaving. *Derived*: on 141 a
+place is given back only when the worker itself runs `session.close()`; the unchanged page's held place is a page torn
+down before its workers do (*theory*, the same mechanism as the fix's). So an end in the page cannot be had by
+terminating; the remaining candidates (closing on an earlier signal than `pagehide`, or a session the page can close
+itself) are a design choice: the next section.
+
+**Verdict**, scope Chromium 141 (playwright 1.56.1) on a GitHub `ubuntu-24.04` runner, loopback, one page at a time,
+`--max-sessions-per-address 1`: a reader's page left with the cache on and not kept holds its place past 1 s in 56 of the
+64 runs where it was not kept (56 of 90 in all); a page kept gives it back (26 of 26). Chromium 159 here: never (§2026-12-27 above).
+What a reader pays (*derived*, not measured): one place for up to the server's idle timeout, which refuses a page only
+when that address is at its bound, and the bound applies only past half the server's places (§2026-12-25).
+
+**For the owner, in plain words.** On the older Chrome the gate uses, when a reader leaves a page and the browser
+decides not to keep it, our connection is often cut without a goodbye, and the server keeps the reader's place
+reserved for a while. That happened in more than half of the tries. It only turns a reader away if their address is
+already at its limit on a busy server. The obvious quick fix, shutting the page's background workers at once, made it
+worse (every leave held a place), so it was taken back; a better fix needs a design choice and is queued.
+
+## 2026-12-27: ending a left page's sessions before Chromium 141 checks it, a design
+
+**Decision.** Which change, if any, ends a left page's sessions on Chromium 141 before the browser decides whether to
+keep it, at no cost to 159? Outcomes: a change that gives the place back in every interleaved run ships, its form
+and what it removes named; one that does not is reverted and nothing is done, with why.
+
+**A reader's cost first** (*derived*, §2026-12-25 and the section above): a held place refuses a page only when that
+address is already at its bound, and the bound applies only past half the server's places. On Chromium 159 the browser
+ends the sessions itself (8 of 8 under the real cache, the `pagehide` close removed). Which Chromium release between
+141 and 159 changed that is not known here, and other engines were not run. So the change is for readers on older
+Chromium builds at a busy server. That is a small cost, but not none.
+
+**Candidates, simplest first, and what rules each out** (sources read 2026-12-27 by this worker):
+
+1. *Close on an earlier signal.* The HTML standard's *unload a document* (html.spec.whatwg.org, document-lifecycle),
+   quoted: "Fire a page transition event named pagehide at oldDocument's relevant global object" (step 10.2), then
+   "Update the visibility state of oldDocument to "hidden"." (10.3). So on a navigation `visibilitychange` comes
+   *after* `pagehide`: no earlier, and ruled out. A tab switch also fires it with no leave, so it would hang up on a
+   reader who comes straight back. `beforeunload` runs first. The standard's *beginning navigation*, step 25.1:
+   "Let unloadPromptCanceled be the result of checking if unloading is canceled", before the response is fetched
+   (25.9). The browser's request for the next page then runs while the old page's workers are still running.
+   web.dev's *bfcache* (read 2026-12-27): "The `beforeunload` event won't make your pages ineligible for bfcache in
+   modern browsers' bfcache". Against it, the same standard: a 204 or 205 response, or `Content-Disposition:
+   attachment`, "cause navigation to abort and the navigable to stay on its original active document". A page closed
+   at `beforeunload` can therefore stay shown with no session, and no event says so. **Survives**. *Corrected
+   2026-12-27:* this design first added a reopen for that case, a reload at the next touch or key; it cancelled a
+   slow leave the reader asked for and was removed (the next section). The viewer starts no such navigation.
+2. *Wait in `pagehide` for the workers' `closed`.* An event handler returns before any reply can arrive: steps 10.2
+   and 10.3 run one after the other, with no await. A synchronous wait means spinning the main thread on a
+   `SharedArrayBuffer` the worker sets. That needs cross-origin isolation, and the product's pages send no COOP/COEP
+   (only `client/viewer/crafted.mjs`, a lab page, does). **Ruled out**: it would add headers to the server and a busy
+   wait to the page for one old browser.
+3. *Hold the session where the page can close it synchronously* (the page's main thread). That undoes the downloader
+   in a worker (`docs/client/evidence/frame-store-owner.md` §3) for a leave on one old browser. **Ruled out** at this
+   cost.
+4. *Nothing.* This is a valid outcome if (1) does not give the place back.
+
+**Chosen: (1).** `viewer.js` also calls `view.close()` on `beforeunload`. A second call is a no-op, because the view's
+triggers are already aborted. ~~If the page is still running after a navigation that did not unload it, the reader's
+next touch or key reloads it.~~ (removed, the next section.) Theory: the close gains the time from `beforeunload` until the browser checks the
+page, at least the browser's request for the next page. The 26 of 26 pages kept above show that the close, once run,
+gives the place back. It removes nothing: the `pagehide` close stays, for a leave that fires no `beforeunload`
+(web.dev: "avoid using it unless absolutely necessary"; which leaves fire it on a phone is not measured).
+
+**Protocol** (pre-registered 2026-12-27 by the worker that runs it, before its counted run). `lab/page-cache-hold/interleave.sh`
+30 against 30, seeded 20261227: the unchanged page at `66f9e247e4` against the fix (its rev in
+`.github/workflows/page-cache-hold-fix.yml`), with `client/viewer/viewer.js` added to the files each arm checks out.
+Same runner (`ubuntu-24.04`), Chromium 141 under playwright 1.56.1, fixture and check as above. The unchanged arm is
+the fix's own mutant: it differs from the fix only by the fix's lines. *Prediction*: the fix refused 1 s after the
+leave in 0 of 30 at all three ways, and the unchanged arm refused in about half its runs, as in the 90 above. One
+refusal of the fix refutes it, and it is reverted. Behaviour only: no time from the runner is quoted.
+
+**Measured, interleaved** (run 52066942528, `dea04a9074`, the fix at `da2e3de60c`; GitHub `ubuntu-24.04`, Chromium
+141.0.7390.37 under playwright 1.56.1 as the job log names it; rows `lab/page-cache-hold/rows-52066942528.tsv`):
+
+| page | runs | refused 1 s after the leave: real cache | another page, no cache | tab closed | restored |
+| --- | --- | --- | --- | --- | --- |
+| unchanged (the fix's mutant), `66f9e247e4` | 30 | 20 | 0 | 0 | 9 |
+| fix, `beforeunload` close | 30 | **0** | 0 | 0 | **30** |
+
+The prediction held. In the unchanged arm every refusal came in a run not restored (20 of 21), as in the 90 runs
+above. One more unchanged run filled but was not restored. In the fix arm every page was also kept and restored, 30
+of 30 against 9 of 30 (*derived*: with its sessions closed first, the page is eligible for the cache). A reader going
+back still sees a reload, as before, because a restored page reloads on `pageshow`.
+
+**Verdict**, scope Chromium 141 (playwright 1.56.1) on a GitHub `ubuntu-24.04` runner, loopback, one page at a time,
+`--max-sessions-per-address 1`, a leave by `goto` for `about:blank` (a navigation that fires `beforeunload`): closing on
+`beforeunload` gives the place back at every leave (0 of 30 refused, against 20 of 30). **Kept.** On Chromium 159 the
+`pagehide` close stays. The new path's cost there is not run under the real cache, and the gate's stand-in sends no
+`beforeunload`. Not measured: a leave that fires no `beforeunload` (the `pagehide` close alone, as before), the
+reload on the next touch after a navigation that unloads nothing (removed, the next section), and other engines.
+
+**For the owner, in plain words.** The page now hangs up a little earlier, at the moment the reader starts to leave
+rather than when the old page is being put away. On the older Chrome that was enough: in 30 tries the reader's place
+came back every time, against 10 of 30 before. As a side effect, the browser could keep the old page for a quick
+step back every time. ~~If a link that the reader follows turns out to be a download and the page stays, the page
+reloads at the reader's next touch.~~ That reload sent a reader who tapped while a slow next page loaded back to the
+viewer, and it was removed (the next section).
+
+## 2026-12-27: the `beforeunload` close without a reload at the next touch
+
+**Decision.** How does a page closed at `beforeunload` treat a navigation that does not unload it, without cancelling
+one that does? Outcomes: the reload's listeners are dropped if the viewer starts no navigation that does not unload and
+the close still gives the place back; else a reopen that cannot fire before the navigation ends.
+
+**Found** (the fix's review, Chromium 141 on a stand-in page, `lab/page-cache-hold/touch-during-leave.mjs`): the
+`pointerdown` and `keydown` listeners added at `beforeunload` reload the page. A tap or a key while a next page that
+answers 1.5 s later is on its way reaches that page 0 of 30 and 0 of 30, against 30 of 30 without them.
+
+**Chosen: drop the two listeners and their comment.** The viewer starts no navigation that does not unload (*read*,
+`client/viewer/index.html` and `viewer.js`): its links are the list's `/` and the images' credit, both pages, and the
+report button saves through `a.download`, which fired no `beforeunload` on Chromium 159 (the review). A navigation
+that did not unload would leave the page shown with no session, as any closed view; the product makes none. It
+removes two lines and a comment; the `beforeunload` close and the idempotent `View.close()` stay.
+
+**Checks.** The gate's `--leave` drives the product's viewer: a page left for a next page that Playwright answers
+1.5 s later, tapped and keyed 300 ms into the wait, must reach that next page. Here, Chromium 159: green with the
+change, red with the listeners put back (the viewer reloaded). The stand-in now injects `viewer.js`'s `beforeunload`
+listener as it stands (its view a stub), so it fails again if the reload returns: 3 of 3 a cell reached, and 0 of 3
+with the listeners put back, Chromium 159.
+
+**Protocol** (pre-registered 2026-12-27 by the worker that runs it, before its counted run).
+`.github/workflows/page-cache-hold-fix-2.yml`, the same job as the fix's (GitHub `ubuntu-24.04`, Chromium 141 under
+playwright 1.56.1): (1) `lab/page-cache-hold/interleave.sh 30`, seed 20261229, the fix at `da2e3de60c` (its rows'
+label `unchanged`) against this change (label `fix`, its rev in the workflow). *Prediction*: this change refused 1 s
+after the leave in 0 of 30 at all three ways, as the fix was; one refusal refutes it. (2)
+`touch-during-leave.mjs 30`: *prediction* the viewer's listener reaches the next page 30 of 30, tap and key.
+Behaviour only: no time from the runner is quoted.
+
+**Measured, interleaved** (run 52076957224, `eee3f15d6c`, this change at `69dcea3762`; GitHub `ubuntu-24.04`, Chromium
+141.0.7390.37 under playwright 1.56.1; rows `lab/page-cache-hold/rows-52076957224.tsv` and `touch-52076957224.tsv`):
+
+| page | runs | refused 1 s after the leave: real cache | another page, no cache | tab closed | restored |
+| --- | --- | --- | --- | --- | --- |
+| the fix, with the reload, `da2e3de60c` | 30 | 0 | 0 | 0 | 30 |
+| this change, without it, `69dcea3762` | 30 | **0** | 0 | 0 | **30** |
+
+The stand-in, same run: the viewer's listener as it stands reached the next page 30 of 30 (tap) and 30 of 30 (key),
+as without any listener (30, 30), against 0 and 0 with the reload (the review's run 52073278683). Both predictions held.
+
+**Verdict**, scope Chromium 141 (playwright 1.56.1) on a GitHub `ubuntu-24.04` runner, loopback, one page at a time,
+`--max-sessions-per-address 1`, a leave by `goto` for `about:blank`; the tap on a stand-in page and, in the gate, on the
+product's viewer on this container's Chromium 159: dropping the reload costs the `beforeunload` close nothing (0 of 30
+refused) and a reader's tap no longer cancels a slow leave. **Kept.** Not measured: a navigation that does not unload,
+which the viewer does not start, and other engines.
+
+**For the owner, in plain words.** The earlier fix added a "reload when touched" safety net for a case the viewer never
+causes. It backfired: a reader who tapped while the next page was still loading was sent back to the viewer. The net is
+gone. The early hang-up stays and still gives the reader's place back every time (30 of 30), and a tap while waiting
+now lands on the page the reader asked for (30 of 30). The gate now tests that tap on the real viewer.
+
 ## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
 
 The question: in published mode nginx's `location /id/` dials `server:4433` itself, and the server counted a WebSocket
@@ -386,7 +581,7 @@ reload removed `64dca31961` red, no new page; `pagehide` close removed `678e6021
 refused. So on 141 the two older ways already caught a missing close, on 159 only the stand-in does. Raw rows: the
 runs' job logs (gate, product) and, on `claude/work-ledger`, this check's row directory under `docs/queue/`.
 
-**Owed:** how often 141 under the real cache holds a place past 1 s (queued in the work ledger).
+**Owed:** how often 141 under the real cache holds a place past 1 s: the next section.
 
 **For the owner, in plain words.** The page's two lines that handle a reader going back to it (hang up on leaving,
 reload on coming back) had no test. Now the gate checks both, by sending the page the two signals a browser sends. The

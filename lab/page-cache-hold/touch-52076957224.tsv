@@ -1,0 +1,6 @@
+chromium 141.0.7390.37
+the viewer's listener: addEventListener("beforeunload", () => view.close());
+without	tap	reached the next page	30 of 30
+without	key	reached the next page	30 of 30
+viewer	tap	reached the next page	30 of 30
+viewer	key	reached the next page	30 of 30

@@ -90,10 +90,8 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
   Wi-Fi's loss moving the page to the WebSocket; fixed by 759, 766, 746, in the release; 773 out (its read in `stacks_end_to_end.sh`).
 * **Gathers 7, 9, 10** (12-25): in the release (#854, #892, #912; 839 reverted, open).
 
-* **Gather 12** (12-26, `claude/release-gather-12`, on #975): 14 PRs, 890 to 988; 979 reverted.
-* **Gather 13** (12-26, `claude/release-gather-13`, on #994): 979 back, 992, 991, 986, 987, 917; a re-dial check made load-proof.
-* **Gather 14** (12-27, #1044, on #999): the hunts' fixes and 998; reviewed, ready after 999.
-* **Gather 15** (12-27, on #1044): 1051 (holds 1043, 1048), 1046, 1049, 1042, 1019, 936, 886; review owed.
+* **Gathers 12 to 15** (12-26, 12-27): in the release (#1060, which holds #999 and #1044).
+* **With them** (12-28): #1066, a left page's sessions closed (holds #1065; `--leave`'s cache: 1049, 1061); #1028's by-hand page and proof, its own commits alone, since its branch holds #959, which stays out.
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),

@@ -494,6 +494,7 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
  * are a reader's, without `?check=1`, whose end closes the view; each in a profile of its own, its frames off the wire;
  * each way on a server of its own. A page sent the events of a stay in the back-forward cache, a `pagehide` and a
  * `pageshow` both `persisted`, gives its place back within 1 s of the first, and after the second is a new page that fills.
+ * A page left for a next page that answers 1.5 s later, tapped and keyed while it waits, reaches that next page.
  */
 async function onLeaving(name, sbnd) {
   const { browser } = await chromium();
@@ -514,6 +515,16 @@ async function onLeaving(name, sbnd) {
       await new Promise((r) => setTimeout(r, 1000));
       await filled(`${name}, 1 s after a page ${way}`, url);
     }
+    const slow = `${name}, a page left for a slow next page and tapped while it waits`;
+    const waiting = await filled(`${slow}, before it is left`, (await host(sbnd, "leave-slow", 1)).url);
+    await waiting.route("**/next-page", (r) => setTimeout(() => r.fulfill({ contentType: "text/html", body: "<p>next</p>" }), 1500));
+    await waiting.evaluate(() => { location.href = "/next-page"; });
+    await new Promise((r) => setTimeout(r, 300));
+    await waiting.mouse.click(300, 300).catch(() => {});
+    await waiting.keyboard.press("ArrowDown").catch(() => {});
+    await new Promise((r) => setTimeout(r, 2500));
+    say(slow, waiting.url().endsWith("/next-page"), `it is at ${waiting.url()}, not the next page`);
+    await waiting.close();
     // The events alone: the real cache restores this page on CI's Chromium only now and then. docs/transport/evidence/admission.md §2026-12-27
     const at = `${name}, a page sent the back-forward cache's events`;
     const { url } = await host(sbnd, "leave-cached", 1);
