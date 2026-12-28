@@ -4,6 +4,14 @@ heartbeat: 2026-12-28 01:18 UTC
 by: KNiALRyD
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: the fault is shown before the fix, by the proof's own update and way-back cells (from f893d7743, from 8d8f81d40), the viewer opened after each.
+Options, simplest first: (1) the site's keyed alias rewritten by `render` to a host folder `/srv/wt-pacs-kept`, filled at `page` by the image's own `keep-client.sh` (one definition of what is kept) when the page has `client.key`; the way back touches the live build so the next update keeps it. (2) each page folder its own `kept/`: rejected, the way back would lose the build it leaves. (3) a container started for the page: rejected, a second web service on the host.
+Proof: a new workflow on `claude/client-under-its-key-by-hand` (this branch plus the workflow, never merged), the two cells only; the web image built from the pushed tree and tagged as NEW, the server image release-v0's at the merge base (the change touches no server code); `docker pull` of those two tags served from the saved images, as the managed cell shadows nginx.
+Run 1 at the unfixed page: check and viewer fail after the update. Run 2 at the fix: check fetches a keyed module, viewer passes after update, back and update again; undo leaves the host as found.
+Then: deploy/README.md and BY-HAND.md wording, gate, PR 1075 body, line doc.
+
 ## Resume
 
 2026-12-28 01:18 UTC: release-v0 merged into claude/client-under-its-key at ca31055f5b (viewer.js imports relative, design.md both lines). Next: plan pushed; proof branch claude/client-under-its-key-by-hand with by-hand.yml running NEW=this branch's web image built in the job, viewer after update and back
