@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 01:11 UTC
-heartbeat: 2026-12-28 01:13 UTC
+heartbeat: 2026-12-28 01:21 UTC
 by: vB9AC7Xr
-outputs: (none yet)
+outputs: claude/deploy-by-hand-again bf8223c2d
 
 ## Resume
 
+2026-12-28 01:21 UTC: Pushed claude/deploy-by-hand-again bf8223c2d (image run 52199865443 green); runs by-hand 52201535650 and deploy-rehearsal-vm 52201535646 in progress; next: read them, write docs/queue/DEPLOY-BY-HAND-AGAIN/page.md with raw rows
 2026-12-28 01:13 UTC: Branch claude/deploy-by-hand-again committed locally (both workflows, banner read added); next: wait for image run 52199865443 on 8f4e57e66 to succeed, then git push -u origin claude/deploy-by-hand-again and read the two runs
 2026-12-28 01:11 UTC: claimed. Next: the brief.
 
