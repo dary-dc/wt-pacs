@@ -95,9 +95,11 @@ impl Link {
                 }
                 #[cfg(feature = "lab-levers")]
                 lab.before_send(connection.quic());
+                #[cfg(test)]
+                written::note(connection.quic().remote_address(), written::Note::Begun(idx));
                 let sent = media.send(connection, idx, head, body, ask).await;
                 #[cfg(test)]
-                written::note(connection.quic().remote_address(), idx, ask);
+                written::note(connection.quic().remote_address(), written::Note::Written(idx, ask));
                 sent
             }
             Self::WebSocket(ws) => ws.send_frame(head, body).await,
@@ -287,18 +289,24 @@ pub(crate) mod written {
     use std::sync::{LazyLock, Mutex};
     use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 
-    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<(u32, bool)>>>> = LazyLock::new(Default::default);
+    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<Note>>>> = LazyLock::new(Default::default);
 
-    /// `(frame, ask)` for each frame written to a session with `peer`.
-    pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<(u32, bool)> {
+    #[derive(Debug, PartialEq)]
+    pub(crate) enum Note {
+        Begun(u32),
+        /// `(frame, ask)`, and `(frame, true)` for a fill's frame ranked as an ask.
+        Written(u32, bool),
+    }
+
+    pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<Note> {
         let (tx, rx) = unbounded_channel();
         WATCHED.lock().unwrap().insert(peer, tx);
         rx
     }
 
-    pub(super) fn note(peer: SocketAddr, frame: u32, ask: bool) {
+    pub(super) fn note(peer: SocketAddr, note: Note) {
         if let Some(tx) = WATCHED.lock().unwrap().get(&peer) {
-            tx.send((frame, ask)).ok();
+            tx.send(note).ok();
         }
     }
 }

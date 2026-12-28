@@ -611,6 +611,7 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Comma
 mod tests {
     use super::*;
     use crate::transport::planner::Next;
+    use crate::transport::link::written::Note;
     use anyhow::anyhow;
     use crate::transport::wire::write_fod_msg;
     use fod::FodMsg;
@@ -2946,8 +2947,10 @@ mod tests {
         }
         tokio::time::sleep(Duration::from_secs(2)).await;
         let mut held = 0;
-        while let Ok((frame, true)) = written.try_recv() {
-            held += u32::from(frame >= 4);
+        while let Ok(note) = written.try_recv() {
+            if let Note::Written(frame, true) = note {
+                held += u32::from(frame >= 4);
+            }
         }
         assert!(held > 0, "no exact frame was written: the test bounded nothing");
         assert!(held as usize <= ASKS_AHEAD, "{held} of {asks} exact frames read and held unsent, past {ASKS_AHEAD}");
@@ -2969,7 +2972,7 @@ mod tests {
         back.connect(("127.0.0.1", port)).await.expect("relay upstream");
         let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
         let mut until_written = async |frame: u32, ask: bool| {
-            let seen = async { while written.recv().await.expect("watched") != (frame, ask) {} };
+            let seen = async { while written.recv().await.expect("watched") != Note::Written(frame, ask) {} };
             tokio::time::timeout(Duration::from_secs(3), seen).await.is_ok()
         };
         let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -3049,7 +3052,7 @@ mod tests {
             }
             tokio::time::sleep(Duration::from_millis(300)).await;
             write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 1 }).await.expect("view ask");
-            let seen = async { while written.recv().await.expect("watched") != (1, true) {} };
+            let seen = async { while written.recv().await.expect("watched") != Note::Written(1, true) {} };
             let ok = tokio::time::timeout(Duration::from_secs(3), seen).await.is_ok();
             relaying.abort();
             server.abort();
@@ -3655,27 +3658,64 @@ mod tests {
         .await;
     }
 
-    /// **An ask is not queued behind the fill.** With the whole fill written and the server's
-    /// datagrams lost while the ask comes, a fresh ask for the fill's last frame arrives whole in the
-    /// server's first datagrams after the loss, which carry under half the fill and not that frame's
-    /// own copy. `docs/adr/stream-shape.md` §Asks first.
+    /// **An ask is not queued behind the fill, and is not sent twice.** With the whole fill written and the
+    /// server's datagrams lost while the ask comes, the ask for the fill's last frame arrives whole in the
+    /// server's first datagrams after the loss, which carry under half the fill; once every datagram passes,
+    /// the session has carried each frame once, the asked one too, on the stream the fill wrote it on.
+    /// `docs/adr/stream-shape.md` §Asks first, `docs/WIRE.md` §An ask during a fill.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
         let (frames, asked) = (64u32, 63u32);
         let fx = Fixture::new(frames);
         let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
         let (port, server) = serving(ServeConfig { tuning, raw_quic: true, ..fx.config() }).await;
+        let (relay, light, mut written, relaying) = dimmed(port).await;
+        let mut until_written = async |frame: u32, ask: bool| {
+            let seen = async { while written.recv().await.expect("watched") != Note::Written(frame, ask) {} };
+            tokio::time::timeout(Duration::from_secs(10), seen).await.expect("the server never wrote it");
+        };
 
-        // The client's datagrams always pass; the server's, as many as the last count sent on `light`.
+        // Raw QUIC, so no WebTransport client library stands between the arrival of a frame's stream and the test.
+        let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&endpoint, &fx, relay).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        let ask = |msg| fod::encode_fod_msg(&msg).unwrap();
+        light.send(0).expect("dark");
+        control.write_all(&ask(FodMsg::StreamFrames { from: 0, to: frames - 1 })).await.expect("fill");
+        until_written(frames - 1, false).await;
+        control.write_all(&ask(FodMsg::RequestFrame { frame: asked })).await.expect("ask");
+        until_written(asked, true).await;
+        // About five times the asked frame's datagrams, a tenth of the fill's.
+        light.send(600).expect("light");
+
+        let (accepting, mut finished) = frames_whole(connection);
+        let mut whole = Vec::new();
+        while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
+            whole.push(idx);
+        }
+        assert!(whole.contains(&asked), "frame {asked} was not among the frames the first datagrams carried: {whole:?}");
+        assert!(whole.len() <= frames as usize / 2, "the first datagrams carried most of the fill: {whole:?}");
+        light.send(u32::MAX).expect("all light");
+        while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
+            whole.push(idx);
+        }
+        let carried = whole.iter().filter(|&&i| i == asked).count();
+        assert_eq!((carried, whole.len()), (1, frames as usize), "frame {asked} carried {carried} times, {} streams in all", whole.len());
+        accepting.abort();
+        relaying.abort();
+        server.abort();
+    }
+
+    /// A relay in front of the server on `port`: the client's datagrams always pass, the server's as many as the last
+    /// count sent on the returned sender. With the relay's address and the frames the server writes.
+    async fn dimmed(
+        port: u16,
+    ) -> (SocketAddr, tokio::sync::mpsc::UnboundedSender<u32>, tokio::sync::mpsc::UnboundedReceiver<Note>, tokio::task::JoinHandle<()>) {
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
         let relay = front.local_addr().expect("relay addr");
         let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
         back.connect(("127.0.0.1", port)).await.expect("relay upstream");
-        let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
-        let mut until_written = async |frame: u32, ask: bool| {
-            let seen = async { while written.recv().await.expect("watched") != (frame, ask) {} };
-            tokio::time::timeout(Duration::from_secs(10), seen).await.expect("the server never wrote it");
-        };
+        let written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
         let (light, mut lights) = tokio::sync::mpsc::unbounded_channel();
         let relaying = tokio::spawn(async move {
             let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
@@ -3701,36 +3741,134 @@ mod tests {
                 }
             }
         });
+        (relay, light, written, relaying)
+    }
 
-        // Raw QUIC, so no WebTransport client library stands between the arrival of a frame's stream and the test.
+    /// Each frame stream's index once the client has read it to its end; a stream reset is left out.
+    fn frames_whole(connection: quinn::Connection) -> (tokio::task::JoinHandle<()>, tokio::sync::mpsc::UnboundedReceiver<u32>) {
+        let (done, finished) = tokio::sync::mpsc::unbounded_channel();
+        let accepting = tokio::spawn(async move {
+            while let Ok(mut uni) = connection.accept_uni().await {
+                let done = done.clone();
+                tokio::spawn(async move {
+                    if let Ok(bytes) = uni.read_to_end(usize::MAX).await {
+                        done.send(unwrap(&bytes[4..]).expect("envelope").0).ok();
+                    }
+                });
+            }
+        });
+        (accepting, finished)
+    }
+
+    /// **An ask that arrives while the fill's stream for its frame is on its way is answered by that stream**, even
+    /// when the server comes to it only after the client has acknowledged that stream: with the server's datagrams
+    /// lost, the send window one frame wide and the server held writing frame 1, the ask for frame 0 arrives; once
+    /// every datagram passes, frame 0 is carried once. `docs/transport/evidence/ask-for-a-frame-the-fill-wrote.md`
+    /// §Why an ask is served late.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ask_that_arrives_while_the_fill_carries_its_frame_is_not_written_again() {
+        let (frames, asked) = (8u32, 0u32);
+        let fx = Fixture::new(frames);
+        let window = frame_envelope::FRAME_HEAD_LEN as u64 + pattern(asked).len() as u64;
+        let tuning = TransportTuning { send_window: Some(window), ..TransportTuning::default() };
+        let (port, server) = serving(ServeConfig { tuning, raw_quic: true, ..fx.config() }).await;
+        let (relay, light, mut written, relaying) = dimmed(port).await;
+
         let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
         let connection = dial_raw_from(&endpoint, &fx, relay).await.expect("raw QUIC");
         let (mut control, _recv) = connection.open_bi().await.expect("control");
         let ask = |msg| fod::encode_fod_msg(&msg).unwrap();
         light.send(0).expect("dark");
         control.write_all(&ask(FodMsg::StreamFrames { from: 0, to: frames - 1 })).await.expect("fill");
-        until_written(frames - 1, false).await;
+        let seen = async { while written.recv().await.expect("watched") != Note::Begun(asked + 1) {} };
+        tokio::time::timeout(Duration::from_secs(10), seen).await.expect("the fill never began its second frame");
         control.write_all(&ask(FodMsg::RequestFrame { frame: asked })).await.expect("ask");
-        until_written(asked, true).await;
-        // About five times the asked frame's datagrams, a tenth of the fill's.
-        light.send(600).expect("light");
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        assert!(written.try_recv().is_err(), "the server was not held writing frame 1 when the ask came");
+        light.send(u32::MAX).expect("all light");
 
-        let (done, mut finished) = tokio::sync::mpsc::unbounded_channel();
-        let accepting = tokio::spawn(async move {
-            while let Ok(mut uni) = connection.accept_uni().await {
-                let done = done.clone();
-                tokio::spawn(async move {
-                    let bytes = uni.read_to_end(usize::MAX).await.expect("a frame's stream");
-                    done.send(unwrap(&bytes[4..]).expect("envelope").0).ok()
-                });
-            }
-        });
+        let (accepting, mut finished) = frames_whole(connection);
         let mut whole = Vec::new();
         while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
             whole.push(idx);
         }
-        assert!(whole.contains(&asked), "frame {asked} was not among the frames the first datagrams carried: {whole:?}");
-        assert!(whole.len() <= frames as usize / 2, "the first datagrams carried most of the fill: {whole:?}");
+        whole.sort();
+        assert_eq!(whole, [0, 1], "frame {asked} carried {} times", whole.iter().filter(|&&i| i == asked).count());
+        accepting.abort();
+        relaying.abort();
+        server.abort();
+    }
+
+    /// **An ask after the client has read the fill's stream for its frame to the end is written again**: the
+    /// client's copy may be gone, and only an ask that came while the stream was on its way is answered by it.
+    /// `docs/WIRE.md` §An ask during a fill.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ask_after_the_fill_delivered_its_frame_is_written_again() {
+        let (frames, asked) = (4u32, 2u32);
+        let fx = Fixture::new(frames);
+        let (port, server) = serving(ServeConfig { raw_quic: true, ..fx.config() }).await;
+        let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&endpoint, &fx, SocketAddr::from(([127, 0, 0, 1], port))).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        let ask = |msg| fod::encode_fod_msg(&msg).unwrap();
+        let (accepting, mut finished) = frames_whole(connection);
+        control.write_all(&ask(FodMsg::StreamFrames { from: 0, to: frames - 1 })).await.expect("fill");
+        for _ in 0..frames {
+            tokio::time::timeout(Duration::from_secs(10), finished.recv()).await.expect("the fill").expect("a frame");
+        }
+        // Long enough for the server to read the client's acknowledgements on loopback.
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        control.write_all(&ask(FodMsg::RequestFrame { frame: asked })).await.expect("ask");
+        let again = tokio::time::timeout(Duration::from_secs(5), finished.recv()).await;
+        assert_eq!(again.ok().flatten(), Some(asked), "frame {asked} was not written again");
+        accepting.abort();
+        server.abort();
+    }
+
+    /// **An ask after the client stopped the fill's stream for its frame is written again**, while the server's reset
+    /// of that stream is still unacknowledged (its datagrams lost): the client stops frame 1's stream at its head.
+    /// `docs/WIRE.md` §FoD messages, §An ask during a fill.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ask_after_the_fill_stream_is_stopped_is_written_again() {
+        let (frames, asked) = (4u32, 1u32);
+        let fx = Fixture::new(frames);
+        let (port, server) = serving(ServeConfig { raw_quic: true, ..fx.config() }).await;
+        let (relay, light, _written, relaying) = dimmed(port).await;
+        let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&endpoint, &fx, relay).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        let ask = |msg| fod::encode_fod_msg(&msg).unwrap();
+        light.send(0).expect("dark");
+        control.write_all(&ask(FodMsg::StreamFrames { from: 0, to: frames - 1 })).await.expect("fill");
+        let stopping = {
+            let connection = connection.clone();
+            tokio::spawn(async move {
+                loop {
+                    let mut uni = connection.accept_uni().await.expect("a stream");
+                    let mut head = [0u8; frame_envelope::FRAME_HEAD_LEN];
+                    uni.read_exact(&mut head).await.expect("a frame's head");
+                    if u32::from_be_bytes(head[4..].try_into().unwrap()) == asked {
+                        return uni.stop(0u32.into()).expect("stop");
+                    }
+                }
+            })
+        };
+        // A few of the server's datagrams at a time, until the client has the asked frame's head and no more.
+        while !stopping.is_finished() {
+            light.send(4).expect("a little light");
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        light.send(0).expect("dark");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        control.write_all(&ask(FodMsg::RequestFrame { frame: asked })).await.expect("ask");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        let (accepting, mut finished) = frames_whole(connection);
+        light.send(u32::MAX).expect("all light");
+        let mut whole = Vec::new();
+        while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
+            whole.push(idx);
+        }
+        assert!(whole.contains(&asked), "frame {asked} was not written again: {whole:?}");
         accepting.abort();
         relaying.abort();
         server.abort();
