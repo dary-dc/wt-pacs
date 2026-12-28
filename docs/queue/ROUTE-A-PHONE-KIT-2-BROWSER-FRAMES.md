@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 01:26 UTC
-heartbeat: 2026-12-28 01:43 UTC
+heartbeat: 2026-12-28 01:52 UTC
 by: u8y7uJqL
 outputs: claude/route-a-phone-kit-2, 8445c3c0c, PR 1083
 
 ## Resume
 
+2026-12-28 01:52 UTC: 2026-12-28 02:52 UTC: still waiting on run 52202897580; next as above.
 2026-12-28 01:43 UTC: 2026-12-28 02:42 UTC: still waiting on run 52202897580; next as above.
 2026-12-28 01:33 UTC: 2026-12-28 02:30 UTC: waiting on run 52202897580 (route-a-phone-kit-2 on 8445c3c0c). Then: gh api .../actions/runs/52202897580/artifacts, download route-a-phone-kit-2-dry-run, read */*-whole/frames.json, mutant = frames.py with the browser's SurfaceView layer filtered out on the uploaded traces; evidence page §What is read and the run's section.
 2026-12-28 01:32 UTC: 2026-12-28 02:20 UTC: pushed 8445c3c0c on claude/route-a-phone-kit-2 (frames.py merges the frame timeline with the frame tracer's present fences; tests + 4 mutants fail as claimed; tracer query checked on a made-up trace with trace processor v60). The gate cannot run here (no WASM build in the container): CI's. Next: wait for the route-a-phone-kit-2 workflow run on that commit, read frames.json of every *-whole visit and the browser arm's scroll_shown/cine_shown, rerun frames.py on its traces with the browser layer filtered out (mutant), then the evidence page.
