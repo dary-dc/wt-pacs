@@ -231,7 +231,7 @@ stop`: one that fails leaves both containers and the profile as they were, and t
 (*measured*, §What the proof ran). After a failure from the first `docker stop` on, the way back below is the next step,
 not the block again.
 
-From the first `docker stop` to `web healthy` the page and the transport are down: 6.6 to 8.9 s on the proof's
+From the first `docker stop` to `web healthy` the page and the transport are down: 6.4 to 8.9 s on the proof's
 runners (*measured*). The new server starts under `NEW`'s io_uring profile, as the usual deploy's checkout gives it.
 Docker copies a profile into the container when it is created, so the old server keeps its own and the way back needs
 no profile of its own; the file is `NEW`'s until the next update (*measured*, §What the proof ran). **If the check fails**, the way back:
