@@ -1,0 +1,23 @@
+--- a/lab/loopback-relay/src/main.rs
++++ b/lab/loopback-relay/src/main.rs
+@@ -252,7 +252,7 @@
+         if to_page.send(frame).await.is_err() {
+             return;
+         }
+-        let _ = tx.send(Message::binary(head.to_vec()));
++        let mut whole = vec![Message::binary(head.to_vec())];
+         let mut left = envelope_len - INDEX_LEN;
+         while left > 0 {
+             let mut chunk = vec![0u8; left.min(MESSAGE_BYTES)];
+@@ -260,7 +260,10 @@
+                 return;
+             }
+             left -= chunk.len();
+-            let _ = tx.send(Message::binary(chunk));
++            whole.push(Message::binary(chunk));
++        }
++        for message in whole {
++            let _ = tx.send(message);
+         }
+         note(session, format_args!("from the server: frame {index}"));
+     }

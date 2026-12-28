@@ -60,12 +60,12 @@ D beside C, the pieces of work in place of line counts); `shell-capacitor.md`, `
   (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. iOS 27: PR 1074. Owed: the app's own data-channel peer.
 * **The named buffer as the iPhone's link** (2026-12-27): [`../app/evidence/iphone-named-buffer-link.md`](../app/evidence/iphone-named-buffer-link.md),
   iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone. Why it
-  stops: [`scheme-check-stops-short.md`](../app/evidence/scheme-check-stops-short.md) (12-28).
+  stops: [`scheme-check-stops-short.md`](../app/evidence/scheme-check-stops-short.md) (12-28); relay bytes as they land: PR 1085.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),
   one emulator and one simulator, ratios only, the phone's kit (`link-total-cost-kit`) and its commands; workflow
-  `link-total-cost`; on `claude/link-total-cost`, draft PR 908 into `claude/app-docs-gather`. The `app` client's
+  `link-total-cost`; PR 908 (`claude/link-total-cost`). The `app` client's
   telemetry and close and the shared ring's overwrite fixed there (`3ab256512`). The carrier posts from the relay's thread
   (`aeadd76c2`): the port's sends stay on the UI thread; `read.py` reads the two main threads apart (`6d7af16c4`). Owed: the kit of a run at or after
   `aeadd76c2` on the S23; Android's scheme carrier, not built.
