@@ -95,7 +95,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18, outside checks passed; owed: a phone over cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` and `deploy/NEW-MACHINE.md` (758, 769, in the release),
-  each run on x86-64 and ARM64; both fetch `NEW`'s io_uring profile, its review owed.
+  run on x86-64, ARM64; both fetch `NEW`'s io_uring profile, its review owed. The other site's miss: nginx's reload (#1089).
 
 * **SELinux's absent hunks**: other hunks of B2's merge's rule, listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against

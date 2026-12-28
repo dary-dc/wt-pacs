@@ -254,3 +254,51 @@ The other site answered the same throughout on each; 4.1 to 4.2 s from `docker s
 step 9: the transport file named no `reports_url`. **Limits:** as above; the images built on the runner, not pulled from
 the registry, so the pull itself is not run for these commits; one day's file, so a day's rollover is not run; reports
 from one address, under the server's rate (at most 3 from one process).
+
+## The other site's one miss: an nginx reload and a new HTTP/2 connection (2026-12-28)
+
+**Decides:** whether the page's `site` reload, or anything else the page runs, drops a connection to the host's other
+sites. **Protocol:** the brief of 2026-12-28 on `claude/work-ledger` (`55be3fb0a7`), written before any run: read the
+miss against the trace, rerun `listen-http2-bbr` at least five times with the watch's probes timed and curl's exit code
+kept. Stand-ins added on the way, each run with its arms interleaved in a seeded order.
+
+**The miss read** (*derived*, run 52204511224, `listen-http2-bbr`): probe 19 of the way back's 27 answered `000` over
+HTTP/2, the request with no name on the same line 200. The way back's 27 probes took 6.45 s, 0.24 s each as in the
+other phases, so the miss was not curl's 2 s limit but a fast failure. At 0.24 s a probe, it began at about
+1798422568.15 (epoch s, ± one probe); the way back's `nginx -s reload` was sent at 1798422568.077.
+
+**Reruns** (*measured*, runs 52208956991, 52209545857, 52209834898 at `a736e2b851`–`ed93905107`, the cell as on
+`claude/release-v0` `8f4e57e668`): 18 runs, 14,766 probes beside 90 reloads, every probe 200 over HTTP/2, curl exit 0.
+
+**On the runner, with nothing of ours** (*measured*, runs 52209834848 and 52210530002, two `ubuntu-24.04` runners each,
+Ubuntu's nginx 1.24.0, a site on `127.0.0.1:443 http2 ssl` beside the page's, curl probes back to back, 5.7 ms each,
+2 s limit; arms of 20 s, a reload every 0.25 s where the arm has one):
+
+| arm | probes | failed |
+|---|---|---|
+| no reload | 40,951 | 0 |
+| reload, configuration unchanged (1,204 reloads) | 40,013 | 23 |
+| reload swapping the page's site as the page does (1,199) | 40,269 | 21 |
+| reload unchanged, probes over HTTP/2 | 26,643 | 9 |
+| reload unchanged, probes over HTTP/1.1 (curl `--http1.1`) | 27,359 | 0 |
+
+Each failure is curl exit 55 (*failed sending data*), 0.104–0.111 s after `nginx -s reload` was sent: when the old
+workers stop. A local container's nginx 1.24.0 gave none in 17,593 probes beside about 1,100 reloads: the race needs the
+runner's timing, and a container's count is no host's.
+
+**Why** (*read*, nginx 1.24.0 and 1.31.11 source): `ngx_http_v2_init` marks a new HTTP/2 connection idle, `c->idle =
+1;`, until its first stream is processed; a stopping worker runs `ngx_close_idle_connections`, which for each idle
+connection sets `c[i].close = 1;` and calls its read handler, and that handler, `if (!h2c->processing)` (1.31.11;
+`&& !h2c->pushing` in 1.24.0), finalizes the connection. A connection that finished its handshake just before the old
+worker stopped, its request not yet read, is closed. An HTTP/1.1 connection waiting for its request is not marked
+idle, so the old worker serves it. RFC 9113 §8.7: "Requests that have not been processed have not failed; clients MAY
+automatically retry them"; whether a browser does after this close is *not measured*.
+
+**Verdict, scope:** the miss was nginx's own graceful reload, not the runner and not the page's change of site: any
+`nginx -s reload`, by the page or by anyone, can fail a new HTTP/2 connection to any site of that nginx opened in that
+instant, 1 in 50 to 1 in 100 reloads with a connection always opening (*measured*, the runner's stand-in); the watch's one
+probe each 0.24 s meets it about once in a few thousand reloads (*derived*). HTTP/1.1 connections did not fail. The
+page reloads nginx at §8, at an update or a way back whose site file changed (`cmp -s` skips the rest), and at §8's
+undo. **Limits:** GitHub's x86-64 runners, loopback, one nginx version run (1.24.0), curl as the only client, the
+other site's own listen only; raw rows `claude/work-ledger` `docs/queue/BY-HAND-OTHER-SITE-MISS-CAUSE/` (`1c483e60d3`),
+with both workflows as run.
