@@ -1,0 +1,4 @@
+Running as user "root" and group "root". This could be dangerous.
+Capturing on 'any'
+tshark: The file to which the capture would be saved ("/home/runner/work/wt-pacs/wt-pacs/out/app/visit.pcap") could not be opened: Permission denied.
+0 packets captured

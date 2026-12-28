@@ -9,7 +9,7 @@ use anyhow::{bail, Context, Result};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN, INDEX_LEN};
 use native_client::transport::{cert_hash, Windows, ALPN};
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicU32, Ordering::SeqCst};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering::SeqCst};
 use std::sync::{Arc, Mutex, OnceLock};
 use tokio::sync::{mpsc, Notify};
 use tokio::task::JoinSet;
@@ -25,9 +25,17 @@ const TOLD_EVERY: usize = 64 * 1024;
 #[derive(Debug)]
 pub struct Places {
     size: usize,
-    held: VecDeque<(usize, usize, bool)>,
+    held: VecDeque<Place>,
     used: usize,
     next: usize,
+}
+
+#[derive(Debug)]
+struct Place {
+    at: usize,
+    n: usize,
+    whole: bool,
+    back: bool,
 }
 
 impl Places {
@@ -54,19 +62,40 @@ impl Places {
             return None;
         }
         let at = if skip > 0 { 0 } else { self.next };
-        self.held.push_back((at, skip + n, false));
+        self.held.push_back(Place {
+            at,
+            n: skip + n,
+            whole: false,
+            back: false,
+        });
         self.used += skip + n;
         self.next = (at + n) % self.size;
         Some(at)
     }
 
-    /// False for a place not held: given back twice, or never taken.
+    /// The page's: false for a place not held, given back twice, never taken, or not yet told whole, which the
+    /// app may still be writing (the page's word is untrusted input).
     pub fn give_back(&mut self, at: usize) -> bool {
-        let Some(place) = self.held.iter_mut().find(|(a, _, back)| *a == at && !back) else {
+        self.free(at, |p| p.whole)
+    }
+
+    /// The app's, for an envelope it cut before telling it whole.
+    pub fn take_back(&mut self, at: usize) -> bool {
+        self.free(at, |_| true)
+    }
+
+    pub fn told_whole(&mut self, at: usize) {
+        if let Some(p) = self.held.iter_mut().find(|p| p.at == at && !p.back) {
+            p.whole = true;
+        }
+    }
+
+    fn free(&mut self, at: usize, may: impl Fn(&Place) -> bool) -> bool {
+        let Some(place) = self.held.iter_mut().find(|p| p.at == at && !p.back && may(p)) else {
             return false;
         };
-        place.2 = true;
-        while let Some(&(_, n, true)) = self.held.front() {
+        place.back = true;
+        while let Some(&Place { n, back: true, .. }) = self.held.front() {
             self.used -= n;
             self.held.pop_front();
         }
@@ -144,6 +173,9 @@ pub struct Ring {
     places: Mutex<Places>,
     freed: Notify,
     journal: Option<Journal>,
+    /// Bytes of envelopes told whole, and takes that waited for space: the lab's proof of what carried the frames.
+    pub written: AtomicU64,
+    pub waits: AtomicU64,
 }
 
 // SAFETY: `base` is written only inside places `Places` hands out, each to one envelope's reader at a time; a Ring is
@@ -161,6 +193,8 @@ impl Ring {
             places: Mutex::new(Places::new(size)),
             freed: Notify::new(),
             journal: None,
+            written: AtomicU64::new(0),
+            waits: AtomicU64::new(0),
         }
     }
 
@@ -194,6 +228,7 @@ impl Ring {
             if let Some(at) = self.places.lock().unwrap().take(n) {
                 return at;
             }
+            self.waits.fetch_add(1, SeqCst);
             freed.await;
         }
     }
@@ -202,6 +237,16 @@ impl Ring {
         let back = self.places.lock().unwrap().give_back(at);
         self.freed.notify_waiters();
         back
+    }
+
+    fn take_back(&self, at: usize) {
+        self.places.lock().unwrap().take_back(at);
+        self.freed.notify_waiters();
+    }
+
+    fn told_whole(&self, at: usize, n: usize) {
+        self.places.lock().unwrap().told_whole(at);
+        self.written.fetch_add(n as u64, SeqCst);
     }
 
     fn start_of(&self, at: usize) -> *mut u8 {
@@ -421,6 +466,7 @@ pub async fn read_envelope<R: tokio::io::AsyncRead + Unpin>(
         }
     }
     stamps::put(stamps::WHOLE);
+    ring.told_whole(at, whole);
     ring.tell(dial, at, whole, to_page).await?;
     held.told_whole = true;
     Ok(())
@@ -436,7 +482,7 @@ struct Held<'r> {
 impl Drop for Held<'_> {
     fn drop(&mut self) {
         if !self.told_whole {
-            self.ring.give_back(self.at);
+            self.ring.take_back(self.at);
         }
     }
 }
@@ -493,22 +539,22 @@ mod tests {
     #[test]
     fn a_place_is_never_written_while_an_older_one_is_held() {
         let mut p = Places::new(100);
-        assert_eq!(p.take(40), Some(0));
-        assert_eq!(p.take(40), Some(40));
+        assert_eq!(took(&mut p, 40), Some(0));
+        assert_eq!(took(&mut p, 40), Some(40));
         assert_eq!(
-            p.take(30),
+            took(&mut p, 30),
             None,
             "30 more would cross the end into the place at 0"
         );
         assert!(p.give_back(40));
         assert_eq!(
-            p.take(30),
+            took(&mut p, 30),
             None,
             "the place at 0 is still held, so nothing is free past it"
         );
         assert!(p.give_back(0));
         assert_eq!(
-            p.take(30),
+            took(&mut p, 30),
             Some(0),
             "all back: the next starts at the memory's start"
         );
@@ -518,38 +564,58 @@ mod tests {
     #[test]
     fn a_place_given_back_twice_frees_nothing() {
         let mut p = Places::new(100);
-        assert_eq!(p.take(60), Some(0));
+        assert_eq!(took(&mut p, 60), Some(0));
         assert!(p.give_back(0));
         assert!(!p.give_back(0));
         assert!(!p.give_back(7));
-        assert_eq!(p.take(60), Some(0));
-        assert_eq!(p.take(50), None, "60 held: 50 more do not fit");
+        assert_eq!(took(&mut p, 60), Some(0));
+        assert_eq!(took(&mut p, 50), None, "60 held: 50 more do not fit");
     }
 
     /// A lap: a place that would cross the end starts at 0, the bytes it skipped before the end counted as held.
     #[test]
     fn a_place_that_would_cross_the_end_starts_the_next_lap() {
         let mut p = Places::new(100);
-        assert_eq!(p.take(30), Some(0));
-        assert_eq!(p.take(50), Some(30));
+        assert_eq!(took(&mut p, 30), Some(0));
+        assert_eq!(took(&mut p, 50), Some(30));
         assert!(p.give_back(0));
-        assert_eq!(p.take(30), Some(0), "20 left before the end: the next lap");
-        assert_eq!(p.take(1), None, "the skipped 20 are held with it");
+        assert_eq!(took(&mut p, 30), Some(0), "20 left before the end: the next lap");
+        assert_eq!(took(&mut p, 1), None, "the skipped 20 are held with it");
         assert!(p.give_back(30));
-        assert_eq!(p.take(50), Some(30));
-        assert_eq!(p.take(1), None);
+        assert_eq!(took(&mut p, 50), Some(30));
+        assert_eq!(took(&mut p, 1), None);
         assert!(p.give_back(0) && p.give_back(30));
-        assert_eq!(p.take(100), Some(0));
+        assert_eq!(took(&mut p, 100), Some(0));
     }
 
     /// The bytes a lap skips count against the free space: a place that fits only without them waits.
     #[test]
     fn a_lap_waits_when_the_skipped_bytes_leave_too_little() {
         let mut p = Places::new(100);
-        assert_eq!(p.take(10), Some(0));
-        assert_eq!(p.take(70), Some(10));
+        assert_eq!(took(&mut p, 10), Some(0));
+        assert_eq!(took(&mut p, 70), Some(10));
         assert!(p.give_back(0));
-        assert_eq!(p.take(25), None, "0..25 would cross the place held at 10");
+        assert_eq!(took(&mut p, 25), None, "0..25 would cross the place held at 10");
+    }
+
+    /// A place taken and told whole, so the page may give it back.
+    fn took(p: &mut Places, n: usize) -> Option<usize> {
+        let at = p.take(n)?;
+        p.told_whole(at);
+        Some(at)
+    }
+
+    /// The page's word is untrusted: a place it gives back before it is told whole, which the app may still be
+    /// writing, is refused and stays held; the app's own taking back frees it.
+    #[test]
+    fn a_place_not_yet_told_whole_is_not_the_pages_to_give_back() {
+        let mut p = Places::new(100);
+        assert_eq!(p.take(60), Some(0));
+        assert!(!p.give_back(0), "refused while the app writes it");
+        assert_eq!(p.take(60), None, "still held: nothing written over it");
+        assert!(p.take_back(0));
+        assert_eq!(took(&mut p, 60), Some(0));
+        assert!(p.give_back(0));
     }
 
     fn ring(size: usize) -> (Vec<u8>, Ring) {

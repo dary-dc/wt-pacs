@@ -1,0 +1,60 @@
+106298:12-27 20:07:21.481  5390  5390 I tpacs.pagewhole: AssetManager2(0x746d72b557b8) locale list changing from [] to [en-US]
+106299:12-27 20:07:21.508  5390  5390 V ResourcesManager: The following library key has been added: ResourcesKey{ mHash=869e53b mResDir=null mSplitDirs=[] mOverlayDirs=[] mLibDirs=[/data/app/~~Z7AfWD8vqN1LUFyyiJhfqg==/com.google.android.webview-R6SNYVnRFqfdZ5nQZWcNUw==/WebViewGoogle.apk,/data/app/~~dhCWgh14-CcW7jlMahsLSQ==/com.google.android.trichromelibrary_694313738-qHRPMTl_eHVDpcizLkJlXQ==/TrichromeLibrary.apk,/system_ext/framework/androidx.window.extensions.jar] mDisplayId=0 mOverrideConfig=v36 mCompatInfo={420dpi always-compat} mLoaders=[]}
+106300:12-27 20:07:21.521  5390  5390 W tpacs.pagewhole: Failed to find entry 'classes.dex': Entry not found
+106301:12-27 20:07:21.522  5390  5390 D nativeloader: Configuring clns-10 for other apk /data/app/~~dhCWgh14-CcW7jlMahsLSQ==/com.google.android.trichromelibrary_694313738-qHRPMTl_eHVDpcizLkJlXQ==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~Z7AfWD8vqN1LUFyyiJhfqg==/com.google.android.webview-R6SNYVnRFqfdZ5nQZWcNUw==/lib/x86_64:/data/app/~~Z7AfWD8vqN1LUFyyiJhfqg==/com.google.android.webview-R6SNYVnRFqfdZ5nQZWcNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~dhCWgh14-CcW7jlMahsLSQ==/com.google.android.trichromelibrary_694313738-qHRPMTl_eHVDpcizLkJlXQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+106302:12-27 20:07:21.544  5390  5390 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+106303:12-27 20:07:21.553  5390  5390 D nativeloader: Configuring clns-11 for other apk /data/app/~~Z7AfWD8vqN1LUFyyiJhfqg==/com.google.android.webview-R6SNYVnRFqfdZ5nQZWcNUw==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~Z7AfWD8vqN1LUFyyiJhfqg==/com.google.android.webview-R6SNYVnRFqfdZ5nQZWcNUw==/lib/x86_64:/data/app/~~Z7AfWD8vqN1LUFyyiJhfqg==/com.google.android.webview-R6SNYVnRFqfdZ5nQZWcNUw==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~dhCWgh14-CcW7jlMahsLSQ==/com.google.android.trichromelibrary_694313738-qHRPMTl_eHVDpcizLkJlXQ==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand
+106304:12-27 20:07:21.623  5390  5404 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+106305:12-27 20:07:21.625  5390  5390 I cr_WVCFactoryProvider: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false multiprocess=true packageId=2
+106306:12-27 20:07:21.640  5390  5404 I EGL_emulation: Opening libGLESv2_emulation.so
+106307:12-27 20:07:21.647  5390  5390 D nativeloader: Load /data/app/~~dhCWgh14-CcW7jlMahsLSQ==/com.google.android.trichromelibrary_694313738-qHRPMTl_eHVDpcizLkJlXQ==/TrichromeLibrary.apk!/lib/x86_64/libmonochrome_64.so using class loader ns clns-11 (caller=/data/app/~~Z7AfWD8vqN1LUFyyiJhfqg==/com.google.android.webview-R6SNYVnRFqfdZ5nQZWcNUw==/WebViewGoogle.apk): ok
+106310:12-27 20:07:21.660  5390  5410 I cr_VariationsUtils: Failed reading seed file "/data/user/0/net.wtpacs.pagewhole/app_webview/variations_seed_new"
+106312:12-27 20:07:21.660  5390  5410 I cr_VariationsUtils: Failed reading seed file "/data/user/0/net.wtpacs.pagewhole/app_webview/variations_seed"
+106313:12-27 20:07:21.661  5390  5410 I cr_VariationsUtils: Requesting new seed from IVariationsSeedServer
+106315:12-27 20:07:21.667  5390  5390 I cr_LibraryLoader: Successfully loaded native library
+106316:12-27 20:07:21.668  5390  5390 I cr_CachingUmaRecorder: Flushed 6 samples from 6 histograms, 0 samples were dropped.
+106317:12-27 20:07:21.669  5390  5390 I cr_CombinedPProvider: #registerProvider() provider:WV.C8@37808f3 isPolicyCacheEnabled:false policyProvidersSize:0
+106318:12-27 20:07:21.738  5390  5404 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+106325:12-27 20:07:21.781  5390  5390 I cr_PolicyProvider: #setManagerAndSource() 0
+106334:12-27 20:07:21.806  5390  5390 I cr_CombinedPProvider: #linkNativeInternal() 1
+106335:12-27 20:07:21.807  5390  5390 I cr_AppResProvider: #getApplicationRestrictionsFromUserManager() Bundle[EMPTY_PARCEL]
+106336:12-27 20:07:21.807  5390  5390 I cr_PolicyProvider: #notifySettingsAvailable() 0
+106337:12-27 20:07:21.807  5390  5390 I cr_CombinedPProvider: #onSettingsAvailable() 0
+106338:12-27 20:07:21.807  5390  5390 I cr_CombinedPProvider: #flushPolicies()
+106348:12-27 20:07:21.847  5390  5390 I tpacs.pagewhole: AssetManager2(0x746d72b5e778) locale list changing from [] to [en-US]
+106349:12-27 20:07:21.851  5390  5390 I tpacs.pagewhole: AssetManager2(0x746d72b5ea98) locale list changing from [] to [en-US]
+106354:12-27 20:07:21.868  5390  5390 D DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+106369:12-27 20:07:21.916  5390  5390 I tpacs.pagewhole: AssetManager2(0x746d72b5e458) locale list changing from [] to [en-US]
+106371:12-27 20:07:21.928  5390  5390 W HWUI    : Image decoding logging dropped!
+106372:12-27 20:07:21.929  5390  5390 W HWUI    : Image decoding logging dropped!
+106373:12-27 20:07:21.935  5390  5390 W HWUI    : Image decoding logging dropped!
+106381:12-27 20:07:21.996  5390  5390 W HWUI    : Unknown dataspace 0
+106387:12-27 20:07:22.071  5390  5451 I CameraManagerGlobal: Connecting to camera service
+106396:12-27 20:07:22.183  5390  5390 W libc    : Access denied finding property "vendor.mesa.log"
+106397:12-27 20:07:22.183  5390  5390 W libc    : Access denied finding property "vendor.mesa.log.file"
+106398:12-27 20:07:22.184  5390  5390 E MESA    : Failed to open rendernode: No such file or directory
+106399:12-27 20:07:22.197  5390  5390 D vulkan  : searching for layers in '/data/app/~~oofl4b_k0UQHuvLSHwFMHg==/net.wtpacs.pagewhole-My4-kE0wj1IvYWV5pZxMNA==/lib/x86_64'
+106400:12-27 20:07:22.197  5390  5390 D vulkan  : searching for layers in '/data/app/~~oofl4b_k0UQHuvLSHwFMHg==/net.wtpacs.pagewhole-My4-kE0wj1IvYWV5pZxMNA==/base.apk!/lib/x86_64'
+106401:12-27 20:07:22.202  5390  5390 W libc    : Access denied finding property "vendor.mesa.vk.trace.per.submit"
+106402:12-27 20:07:22.202  5390  5390 W libc    : Access denied finding property "vendor.mesa.gallium.print.optio"
+106403:12-27 20:07:22.202  5390  5390 W libc    : Access denied finding property "vendor.mesa.vk.trace.frame"
+106404:12-27 20:07:22.226  5390  5390 W libc    : Access denied finding property "vendor.mesa.vk.wsi.headless.swa"
+106415:12-27 20:07:22.868  5390  5433 W cr_media: BLUETOOTH_CONNECT permission is missing.
+106416:12-27 20:07:22.869  5390  5433 W cr_media: getBluetoothAdapter() requires BLUETOOTH permission
+106417:12-27 20:07:22.869  5390  5433 W cr_media: registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+106423:12-27 20:07:22.901  5390  5390 I Choreographer: Skipped 48 frames!  The application may be doing too much work on its main thread.
+106425:12-27 20:07:22.950  5390  5390 D InsetsController: hide(ime(), fromIme=false)
+106426:12-27 20:07:22.950  5390  5390 I ImeTracker: net.wtpacs.pagewhole:49493475: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+106496:12-27 20:07:23.351  5390  5400 I HWUI    : Davey! duration=1100ms; Flags=0, FrameTimelineVsyncId=15625, IntendedVsync=431832941510, Vsync=432632941478, InputEventId=0, HandleInputStart=432644263041, AnimationStart=432644267980, PerformTraversalsStart=432648082859, DrawStart=432649768439, FrameDeadline=432366274822, FrameStartTime=432642050948, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=432654457801, SyncStart=432654510405, IssueDrawCommandsStart=432654537305, SwapBuffers=432829437148, FrameCompleted=432933078846, DequeueBufferDuration=2265, QueueBufferDuration=132789, GpuCompleted=432933078846, SwapBuffersCompleted=432924481281, DisplayPresentTime=0, CommandSubmissionCompleted=432829437148, 
+106598:12-27 20:07:23.980  5390  5409 D SharedPreferencesImpl: Time required to fsync /data/user/0/net.wtpacs.pagewhole/shared_prefs/AwOriginVisitLoggerPrefs.xml: [<1: 0, <2: 0, <4: 0, <8: 0, <16: 1, <32: 0, <64: 0, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+106599:12-27 20:07:24.362  5390  5394 I tpacs.pagewhole: Compiler allocated 5042KB to compile void android.view.ViewRootImpl.performTraversals()
+106600:12-27 20:07:25.291  5390  5390 D nativeloader: Load /data/app/~~oofl4b_k0UQHuvLSHwFMHg==/net.wtpacs.pagewhole-My4-kE0wj1IvYWV5pZxMNA==/base.apk!/lib/x86_64/libviewer_shell_carrier.so using class loader ns clns-9 (caller=/data/app/~~oofl4b_k0UQHuvLSHwFMHg==/net.wtpacs.pagewhole-My4-kE0wj1IvYWV5pZxMNA==/base.apk!classes3.dex): ok
+106601:12-27 20:07:26.149  5390  5399 I HWUI    : Davey! duration=767ms; Flags=0, FrameTimelineVsyncId=16304, IntendedVsync=435099608046, Vsync=435099608046, InputEventId=0, HandleInputStart=435099960068, AnimationStart=435099960980, PerformTraversalsStart=435100751056, DrawStart=435100825716, FrameDeadline=435116274712, FrameStartTime=435099957192, FrameInterval=16666666, WorkloadTarget=16666666, SyncQueued=435102122579, SyncStart=435102237133, IssueDrawCommandsStart=435102269062, SwapBuffers=435844548879, FrameCompleted=435867624513, DequeueBufferDuration=2865, QueueBufferDuration=373589, GpuCompleted=435867624513, SwapBuffersCompleted=435854236050, DisplayPresentTime=0, CommandSubmissionCompleted=435844548879, 
+106676:12-27 20:07:30.193  5390  5395 I tpacs.pagewhole: Background concurrent mark compact GC freed 7681KB AllocSpace bytes, 142(36MB) LOS objects, 49% free, 5247KB/10MB, paused 164us,16.456ms total 194.845ms
+106677:12-27 20:07:30.197  5390  5397 W System  : A resource failed to call close. 
+106678:12-27 20:07:30.793  5390  5395 I tpacs.pagewhole: Background concurrent mark compact GC freed 172KB AllocSpace bytes, 5(6080KB) LOS objects, 49% free, 3899KB/7798KB, paused 142us,7.329ms total 35.511ms
+106708:12-27 20:07:32.735  5390  5395 I tpacs.pagewhole: Background concurrent mark compact GC freed 160KB AllocSpace bytes, 5(5676KB) LOS objects, 49% free, 2695KB/5390KB, paused 5.331ms,8.059ms total 83.905ms
+106709:12-27 20:07:33.150  5390  5395 I tpacs.pagewhole: Background concurrent mark compact GC freed 128KB AllocSpace bytes, 2(2216KB) LOS objects, 49% free, 3823KB/7646KB, paused 105us,15.302ms total 82.251ms
+106710:12-27 20:07:33.654  5390  5395 I tpacs.pagewhole: Background concurrent mark compact GC freed 128KB AllocSpace bytes, 4(4344KB) LOS objects, 49% free, 3763KB/7526KB, paused 112us,13.269ms total 37.744ms
+106733:12-27 20:07:35.924  5390  5569 I Process : Sending signal. PID: 5390 SIG: 9
+106817:12-27 20:07:35.989   460   460 I Zygote  : Process 5390 exited due to signal 9 (Killed)

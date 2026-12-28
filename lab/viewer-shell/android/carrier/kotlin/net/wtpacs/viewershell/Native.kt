@@ -11,6 +11,8 @@ object Native {
     /** `memory` and `journal` must stay referenced for the process's life: the ring is never freed, and Rust writes the mappings they name. */
     @JvmStatic external fun ringOpen(memory: ByteBuffer, journal: ByteBuffer?): Long
     @JvmStatic external fun giveBack(ring: Long, at: Int): Boolean
+    /** JSON `{"written": bytes, "waits": n}`, or `null` for ring 0: carrier/src/android.rs. */
+    @JvmStatic external fun ringCounts(ring: Long): String
     /** `ring` 0 is the messages link; `dial` the page's number for it, which the ring's journal records carry. */
     @JvmStatic external fun dial(ring: Long, server: String, cert: String, query: String, dial: Int): Long
     @JvmStatic external fun send(session: Long, text: String)
