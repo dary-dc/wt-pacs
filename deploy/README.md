@@ -373,8 +373,6 @@ A returning reader runs one build, the one deployed ([`../docs/client/evidence/s
   themselves, so the key reaches the whole chain (`web-files_test.sh` refuses a script naming `/client/`).
 * At the web container's start, `nginx/keep-client.sh` copies the client to `kept/<key>/` on the `client-builds` volume
   and keeps the two latest builds: a tab still open on the last build loads what it had not yet loaded from its own.
-  A host set up by hand runs no web container: its `page` runs the same script into `/srv/wt-pacs-kept`
-  ([`BY-HAND.md`](BY-HAND.md) step 6).
 * nginx serves `/client/<key>/` from `kept/` with `expires max` (ten years, nginx's `max`), any other key 404. A build that
   changes any file is a new key, so a returning browser fetches the whole client once, as a first visit does; one that
   changes none asks for no code.

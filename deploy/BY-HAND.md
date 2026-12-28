@@ -12,8 +12,6 @@ and an ARM64 runner beside an nginx serving another site (§What the proof ran).
 * one image, `ghcr.io/dary-dc/wt-pacs-server:<commit>`, and one container of it, `wt-pacs-server`, on the host's
   network; the web image is pulled only to copy the page out of it, then removed;
 * the page's files, `/srv/wt-pacs-pages/<commit>/`, served through the link `/srv/wt-pacs`;
-* `/srv/wt-pacs-kept`, the page's code under its build key, this build's and the last
-  ([`README.md`](README.md) §The client under its key);
 * one nginx site, `zz-wt-pacs.conf`, in the folder the host's nginx includes, rendered from
   `/etc/wt-pacs/site-<commit>.conf` (one per commit held);
 * two certificate files, copies of the host's, `/etc/wt-pacs/tls/cert.pem` and `key.pem`;
@@ -69,9 +67,6 @@ page() {
   docker cp wt-pacs-page:/srv/wt-pacs/. "/srv/wt-pacs-pages/$1/" &&
   rmdir "/srv/wt-pacs-pages/$1/wt" && ln -s /srv/wt-pacs-wt "/srv/wt-pacs-pages/$1/wt" &&
   render "$1" > "/etc/wt-pacs/site-$1.conf" &&
-  install -d /srv/wt-pacs-kept &&
-  { [ ! -f "/srv/wt-pacs-pages/$1/client.key" ] ||
-    docker run --rm --entrypoint keep-client.sh -v /srv/wt-pacs-kept:/srv/wt-pacs/kept "ghcr.io/dary-dc/wt-pacs-web:$1" /srv/wt-pacs; } &&
   docker rm wt-pacs-page >/dev/null && docker rmi "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null
 }
 
@@ -101,7 +96,6 @@ check() {
   transport=$(curl -fsS "https://$NAME/wt/$SERIES/dev-transport.json") &&
   grep -F "\"wt_url\": \"https://$NAME:4433/id/" <<< "$transport" | grep -F '"cert_sha256": ""' &&
   curl -fsS -o /dev/null -D - "https://$NAME/" | grep -i '^cross-origin-embedder-policy: require-corp' &&
-  { [ ! -f /srv/wt-pacs/client.key ] || curl -fsS -o /dev/null "https://$NAME/client/$(cat /srv/wt-pacs/client.key)/viewer/viewer.js"; } &&
   curl -fsS "https://$NAME/series/metadata" | cmp - "/srv/wt-pacs-studies/$SERIES.metadata.json" &&
   reports_url=$(sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p' <<< "$transport") &&
   if [ "$VISIT_REPORTS" = 1 ]; then
@@ -257,14 +251,12 @@ grep -n "server_name\|listen" "/etc/wt-pacs/site-$COMMIT.conf"
 The tag is one manifest for x86-64 and ARM64, so the host pulls its own platform. `page` copies the web image's
 `/srv/wt-pacs` to `/srv/wt-pacs-pages/<commit>`, points its `wt` at `/srv/wt-pacs-wt`, renders the nginx site from the
 image's own template into `/etc/wt-pacs/site-<commit>.conf` (answering to `NAME` with the host's certificate; it receives
-no visit report, the server does), puts the page's code under its build key in `/srv/wt-pacs-kept` with the image's own
-`keep-client.sh`, beside the last build's, and removes the web image. A commit whose page has no `client.key` names its
-code unkeyed and adds nothing there. **Worked if:** the page's `index.html` is there, the site's
+no visit report, the server does), and removes the web image. **Worked if:** the page's `index.html` is there, the site's
 `server_name` is `NAME`, its one `listen` line is `LISTEN` with `ssl`, and `grep alias "/etc/wt-pacs/site-$COMMIT.conf"`
 names `/srv/wt-pacs-studies/` and no `/studies/`. **Undo:**
 
 ```sh undo
-rm -f /srv/wt-pacs; rm -rf /srv/wt-pacs-pages/* /etc/wt-pacs/site-*.conf /srv/wt-pacs-kept
+rm -f /srv/wt-pacs; rm -rf /srv/wt-pacs-pages/* /etc/wt-pacs/site-*.conf
 docker rmi "ghcr.io/dary-dc/wt-pacs-server:$COMMIT"
 ```
 
@@ -323,8 +315,8 @@ check "$COMMIT"
 
 **Worked if:** the server runs `COMMIT`, the page link names it, the series' transport file names
 `https://NAME:4433/id/…` with an empty `cert_sha256` (the certificate is the host's, trusted by the browser), the
-page is cross-origin isolated, its code answers under its build key where the page has one, `/series/metadata` is
-`SERIES`' (the viewer opened with no `?series=` reads it), and the transport file names a `reports_url` that answers a report 204 (the server's, `https://NAME:4433/visit-report`;
+page is cross-origin isolated, `/series/metadata` is `SERIES`' (the viewer opened with no `?series=` reads it),
+and the transport file names a `reports_url` that answers a report 204 (the server's, `https://NAME:4433/visit-report`;
 the report sent is marked automated, so it is not kept), or with `VISIT_REPORTS=0` names none. A commit whose
 nginx site kept the reports (before the server did, §A host set up when nginx kept the reports) names none either: its
 `https://NAME/visit-report` answers instead.
@@ -357,7 +349,6 @@ and the way back needs no profile of its own; the file is `NEW`'s until the next
 ```sh back
 docker rm -f wt-pacs-server && docker rename wt-pacs-server-previous wt-pacs-server && docker start wt-pacs-server && healthy
 link "$COMMIT"
-[ ! -f /srv/wt-pacs/client.key ] || touch "/srv/wt-pacs-kept/$(cat /srv/wt-pacs/client.key)"
 cmp -s "/etc/wt-pacs/site-$COMMIT.conf" "$SITES/zz-wt-pacs.conf" || site "$COMMIT"
 check "$COMMIT"
 rm -rf "/srv/wt-pacs-pages/$NEW" "/etc/wt-pacs/site-$NEW.conf"; docker rmi "ghcr.io/dary-dc/wt-pacs-server:$NEW"
