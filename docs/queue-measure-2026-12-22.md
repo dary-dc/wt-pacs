@@ -303,6 +303,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-REVIEW, 12-27) | 12-27 23:50 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:45 |
 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2 (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW, 12-28: B1) | 12-28 01:00 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW done | a `full` sets the page's hold only while the page holds a place, the last give-back ends it, tested and mutated; the page's sentence corrected; on `claude/page-redials-on-a-full-memory`, PR 1082 | 12-30 20:00 |
 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2-REVIEW (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-REVIEW, 12-28) | 12-28 01:00 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:45 |
+| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-3 (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2-REVIEW, 12-28: B1) | 12-28 01:45 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2-REVIEW done | the page's places counted per gift, not per dial, so a re-dial keeps the hold on a frame the ended session left held, tested and mutated; on `claude/page-redials-on-a-full-memory`, PR 1082 | 12-30 20:00 |
+| PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-3-REVIEW (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2-REVIEW, 12-28) | 12-28 01:45 | PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-3 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 23:45 |
 | ROUTE-A-PHONE-KIT-2 (the app-routes session, 12-27: a phone run able to tell the links apart in the whole app) | 12-27 17:30 | ROUTE-A-APP-SHARED-MEMORY-REVIEW done | the protocol and a phone kit, on `claude/route-a-phone-kit-2`; a draft PR into `claude/app-docs-gather`; no phone run | 12-29 20:00 |
 | ROUTE-A-PHONE-KIT-2-REVIEW | 12-27 17:30 | ROUTE-A-PHONE-KIT-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES (appended by ROUTE-A-PHONE-KIT-2, 12-28: the browser's page frames are seen neither by the frame timeline nor by SurfaceFlinger's latency) | 12-28 00:45 | ROUTE-A-PHONE-KIT-2-REVIEW done | on `claude/route-a-phone-kit-2`, a commit on PR 1083; the emulator's dry run | 12-29 20:00 |
@@ -13975,6 +13977,29 @@ just after a frame no one wanted is seen in 3 s, not at QUIC's idle timeout (*de
 ### PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2-REVIEW
 
 Blind, §Reviews: B1 closed, the new clause failing on `dfb9f72c3`, the mutant redone, nothing else changed.
+
+### PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-3 (appended by PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2-REVIEW, 2026-12-28)
+
+*Plan.* From `docs/queue/PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-2-REVIEW/findings.md` B1. Decided: the places are the app's,
+shared by every dial of one gift, and the product gives each back through its newest session (`downloader.js`
+`placer`), so the page's count is per gift, not per dial. Simplest first, on `claude/page-redials-on-a-full-memory`
+(PR 1082): (1) the count kept beside the gift's journal reader (`journals`, keyed by the gift): a place delivered by any
+session of the gift and not given back counts; `full` on a dial sets that session's hold while the count is above
+zero; the give-back that brings it to zero ends the current session's hold; frames told after a session ended stay
+uncounted. Removes: the per-dial `held`. (2) Only if (1) cannot tell the current session: the downloader gives each frame
+back through the session that delivered it, and the per-dial count stays. Ruled out if a give-back can arrive for a
+place no session of the gift delivered (the count would go below zero): then say where and stop. Checked by:
+`redial-variant.patch`'s two clauses made real (a re-dial while the ended session's frame is held keeps the hold on
+`full`; that frame given back through the new session, then one of its own held, `full` holds), failing on `f8992b741`
+on both links and on the mutant (the count per dial again); FIX-2's three clauses, the four before them and the carrier's
+tests still pass; the existing re-dial clause also given back through the new session, as the product does; the
+evidence page's bullet on the hold corrected in place, dated; m1 (the line doc's "draft"). No rerun unless a counted
+path's bytes change (*derived*). What it gives a reader: no second re-dial after a re-dial while a frame is still
+decoding (*derived*).
+
+### PAGE-REDIALS-ON-A-FULL-MEMORY-FIX-3-REVIEW
+
+Blind, §Reviews: B1 closed, the two clauses failing on `f8992b741`, the mutant redone, nothing else changed.
 
 ### ROUTE-A-PHONE-KIT-2 (the app-routes session, 2026-12-27)
 

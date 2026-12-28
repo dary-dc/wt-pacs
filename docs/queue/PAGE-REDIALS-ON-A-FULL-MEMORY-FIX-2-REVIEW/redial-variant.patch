@@ -1,0 +1,56 @@
+--- a/client/contract/fake-app.ts
++++ b/client/contract/fake-app.ts
+@@ -430,6 +430,11 @@
+   /** The carrier's order: the writer woken by an unwanted frame's landing tells `full` after the page gave it back. */
+   check(hold.unwantedThenFull >= 100, `${name}: a full after an unwanted frame given back, the page holding nothing, sets no hold (quiet ${Math.round(hold.unwantedThenFull)} ms)`);
+   h.end();
++  const rd = await heldApp(dial, journaled);
++  const re = await rd.redialHeld();
++  check(re.got && re.oldHeld < 50, `${name}: VARIANT after a re-dial, full while the page holds the ended session's place holds (quiet ${Math.round(re.oldHeld)} ms)`);
++  check(re.got && re.ownHeld < 50, `${name}: VARIANT after that place goes back through the new session, full while it holds its own place holds (quiet ${Math.round(re.ownHeld)} ms)`);
++  rd.end();
+   const two = await heldApp(dial, journaled);
+   const turns = await two.twoHeldGivenBack();
+   /** The hold is on every place the page holds: one of two given back keeps it, the last ends it. */
+@@ -549,7 +554,8 @@
+     const m = JSON.parse(data as string);
+     if (m.link === "dial") (session = ports[0]).postMessage(JSON.stringify({ link: "open" })), (dialled = m.dial);
+   };
+-  const s = await dial({ port: port1, ring, journal: journal?.memory ?? null });
++  const gift = { port: port1, ring, journal: journal?.memory ?? null };
++  const s = await dial(gift);
+   const place = (at: number, index: number, n: number) => {
+     const head = new DataView(ring, at, 8);
+     head.setUint32(0, 4 + n, false);
+@@ -589,6 +595,31 @@
+       await pause(150);
+       return { afterLanding, afterGiveBack, afterUnwanted, unwantedThenFull: quiet() };
+     },
++    async redialHeld() {
++      const asked = s.requestFrame(1);
++      place(0, 1, 16);
++      tell(0, 24);
++      const one = await Promise.race([asked, pause(1000).then(() => null)]);
++      s.close();
++      const t = await dial(gift);
++      const quietT = () => performance.now() - t.stats().lastByteAt;
++      await pause(20);
++      full();
++      await pause(150);
++      const oldHeld = quietT();
++      if (one) t.releaseWireBuffer(structuredClone(one.bytes.buffer), one.bytes.byteOffset);
++      await pause(20);
++      const asked2 = t.requestFrame(2);
++      place(32, 2, 16);
++      tell(32, 24);
++      const two = await Promise.race([asked2, pause(1000).then(() => null)]);
++      await pause(20);
++      full();
++      await pause(150);
++      const r = { got: one !== null && two !== null, oldHeld, ownHeld: quietT() };
++      t.close();
++      return r;
++    },
+     async twoHeldGivenBack() {
+       const asked = [s.requestFrame(3), s.requestFrame(4)];
+       place(0, 3, 16);
