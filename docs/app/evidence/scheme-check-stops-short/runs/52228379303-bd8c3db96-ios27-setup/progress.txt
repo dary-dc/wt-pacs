@@ -1,0 +1,12 @@
+05:28:43 build
+05:29:05 iOS-27-2: create, boot, install
+05:29:13 boot: exit 0 after 6 s
+05:31:42 bootstatus: exit 0 after 148 s
+05:35:08 install: exit 0 after 206 s
+05:35:43 container: exit 0 after 35 s
+05:35:53 check-scheme launch: exit 0 after 6 s
+05:37:06 round 1 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":67943963},"createWritable":"function","crossOriginIsolated":true,"events":["1798436152145 load","1798436152465 active","179843615505
+05:37:07 visit 1: 0 short, 0 slow sessions so far
+05:37:09 check-scheme launch: exit 0 after 2 s
+05:37:43 round 2 check-scheme: {"native":{"carried":{"buffer":null,"bufferPage":null,"schemeBytes":80432311},"createWritable":"function","crossOriginIsolated":true,"events":["1798436230500 load","1798436230638 active","179843623428
+05:37:44 visit 2: 0 short, 0 slow sessions so far

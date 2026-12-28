@@ -387,7 +387,7 @@ async fn media(
     while let Ok(mut uni) = connection.accept_uni().await {
         let to_page = to_page.clone();
         tokio::spawn(async move {
-            while let Ok(envelope) = read_envelope(&mut uni).await {
+            while let Ok(envelope) = read_envelope(session, &mut uni).await {
                 let index =
                     u32::from_be_bytes(envelope[4..FRAME_HEAD_LEN].try_into().unwrap_or_default());
                 note(session, format_args!("from the server: frame {index}"));
@@ -408,9 +408,11 @@ async fn media(
 }
 
 /// Errs at a clean end too: the stream is done either way.
-async fn read_envelope(uni: &mut quinn::RecvStream) -> Result<Vec<u8>> {
+async fn read_envelope(session: u64, uni: &mut quinn::RecvStream) -> Result<Vec<u8>> {
     let mut head = [0u8; FRAME_HEAD_LEN];
     uni.read_exact(&mut head).await?;
+    let index = u32::from_be_bytes(head[4..].try_into()?);
+    note(session, format_args!("head of frame {index}"));
     let len = envelope_len(head[..4].try_into()?).map_err(anyhow::Error::msg)?;
     let mut envelope = head.to_vec();
     envelope.resize(FRAME_HEAD_LEN + len - INDEX_LEN, 0);

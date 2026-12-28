@@ -84,7 +84,8 @@ Android app over `app-session.ts`, every arm exact and proved on an emulator, 16
   WebKit's source and two iOS 26 simulators, behaviour only, workflow `iphone-memory-doors`; `claude/iphone-memory-doors`
   (from `claude/app-docs-gather`); fixed 2026-12-26; gathered. iOS 27.2: the named buffer live, main thread only, page-aligned (PR 1074). Owed: the app's own data-channel peer.
 * **The named buffer as the iPhone's link** (2026-12-27): [`../app/evidence/iphone-named-buffer-link.md`](../app/evidence/iphone-named-buffer-link.md),
-  iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone.
+  iOS 27.2, 26.5 simulators; `claude/iphone-named-buffer-link`; the scheme stays. Owed: Q5, an iPhone; for
+  [its stops](../app/evidence/scheme-check-stops-short.md) (unsettled; no on-time reference) the sampler's write.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops; PR 847.
 * **What each link costs over a session, beside the page's own WebTransport** (2026-12-25): [`../app/evidence/link-total-cost.md`](../app/evidence/link-total-cost.md),
@@ -135,7 +136,6 @@ Android app over `app-session.ts`, every arm exact and proved on an emulator, 16
   `claude/features-apple-quic-moves`, PR 1068.
 * **Route A's downsides** (2026-12-27): [`../app/evidence/route-a-downsides.md`](../app/evidence/route-a-downsides.md), not
   run; `claude/route-a-downsides`, PR 1072; first link as `page-kept-whole.md` §1. Owed: the page's process forced to end.
-  `claude/links-phone-kit`; corrected in place 12-26 at `3625bb87d` (review B1); dry run 51923069213 green, 20 of 20. Gathered. Owed: the sitting on the S23.
 * **Not gathered:** `claude/paint-under-page-android`, `claude/webview-fetch-fill-cell` (own client and server code, an old base).
 
 * **The routes with no link inside the app; every way the page and a native part talk** (12-25):
