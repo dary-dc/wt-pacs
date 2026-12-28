@@ -76,6 +76,10 @@ export class Journal {
 
 const journals = new WeakMap<AppGift, Journal>();
 
+/** The places are the app's, one set for every dial of a gift: its writer waits on the page only while one is held. */
+type Hold = { held: number; open: Set<Sink> };
+const holds = new WeakMap<AppGift, Hold>();
+
 type Sink = {
   text(message: string): void;
   bytes(chunk: Uint8Array): void;
@@ -262,6 +266,7 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
   const end = (code: number, reason: string) => {
     if (ended) return;
     ended = true;
+    hold.open.delete(sink);
     if (journal) journal.end(dial);
     opened.reject(new Error(`the app's link closed (${code} ${reason})`));
     sink.closed(code, reason);
@@ -269,11 +274,13 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
   };
   // The app's part outlives this session's port, so frames read after a re-dial still go back: viewer-shell's Ring.
   const giveBack = (at: number) => app.port.postMessage(JSON.stringify({ link: "read", at }));
-  /** Places this session delivered and has not given back: the app's writer waits on the page only while one is held. */
-  let held = 0;
+  const hold = holds.get(app) ?? { held: 0, open: new Set<Sink>() };
+  holds.set(app, hold);
+  hold.open.add(sink);
+  // The downloader gives every frame back through its newest session, whichever delivered it.
   const giveBackHeld = (at: number) => {
     giveBack(at);
-    if (--held === 0) sink.givenBack();
+    if (--hold.held === 0) for (const s of hold.open) s.givenBack();
   };
   /** Envelopes told of but not yet whole, by where they start: each frame's index. */
   const landing = new Map<number, number>();
@@ -286,7 +293,7 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     sink.landing(index, !landing.has(at));
     if (n < whole) return void landing.set(at, index);
     landing.delete(at);
-    if (sink.placed(index, shared!.subarray(at + 8, at + whole))) held += 1;
+    if (sink.placed(index, shared!.subarray(at + 8, at + whole))) hold.held += 1;
     else giveBack(at);
   };
   const cutShort = () => {
@@ -304,7 +311,7 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     const m = JSON.parse(data) as { link: string; at?: number; n?: number; code?: number; reason?: string };
     if (m.link === "open") opened.resolve();
     else if (m.link === "at" && shared) placed(m.at!, m.n!);
-    else if (m.link === "full" && held > 0) sink.full();
+    else if (m.link === "full" && hold.held > 0) sink.full();
     else if (m.link === "close") end(m.code ?? 1006, m.reason ?? "");
   };
   port.onmessageerror = () => end(1011, "the app's message could not be read here");

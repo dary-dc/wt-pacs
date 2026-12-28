@@ -386,7 +386,8 @@ export async function runSharedMemoryClauses(
   const next = [16, 17].map((i) => t.requestFrame(i));
   await new Promise((r) => setTimeout(r, 20));
   for (const i of [16, 17]) last().pushFrame(i, body(i, n));
-  if (old) back(s, old);
+  // The downloader gives an ended session's frame back through its newest.
+  if (old) back(t, old);
   let redialled = old !== null;
   for (const [k, p] of next.entries()) {
     const f = await within(p, 2000);
@@ -430,6 +431,15 @@ export async function runSharedMemoryClauses(
   /** The carrier's order: the writer woken by an unwanted frame's landing tells `full` after the page gave it back. */
   check(hold.unwantedThenFull >= 100, `${name}: a full after an unwanted frame given back, the page holding nothing, sets no hold (quiet ${Math.round(hold.unwantedThenFull)} ms)`);
   h.end();
+  const rd = await heldApp(dial, journaled);
+  const re = await rd.redialHeld();
+  /** The places are the gift's: after a re-dial, a place the ended session left held still holds the new session. */
+  check(re.got && re.oldHeld < 50, `${name}: after a re-dial, a full while the page holds the ended session's place sets the hold (quiet ${Math.round(re.oldHeld)} ms)`);
+  /** That place given back through the new session, as the downloader does, leaves the count true for its own. */
+  check(re.got && re.ownHeld < 50, `${name}: that place given back through the new session, a full while it holds its own sets the hold (quiet ${Math.round(re.ownHeld)} ms)`);
+  /** The last place back ends the hold, whichever of the gift's sessions it went back through. */
+  check(re.got && re.lastBack >= 100, `${name}: the last place given back through the ended session ends the new session's hold (quiet ${Math.round(re.lastBack)} ms)`);
+  rd.end();
   const two = await heldApp(dial, journaled);
   const turns = await two.twoHeldGivenBack();
   /** The hold is on every place the page holds: one of two given back keeps it, the last ends it. */
@@ -537,7 +547,8 @@ async function lateWholeGivenBack(dial: (app: AppGift) => Promise<PlacedSession>
 /**
  * An app of its own that tells only what the clause asks, then nothing, as a path that dies: frame 1 whole at 0 (the
  * page holds it), `full`, frame 2's first bytes at 32; then frame 1 given back; then `full` and an unwanted frame 9;
- * then an unwanted frame 10 and `full`. Or frames 3 and 4 whole, `full`, and each given back in turn.
+ * then an unwanted frame 10 and `full`. Or frames 3 and 4 whole, `full`, and each given back in turn. Or frame 1 held, the
+ * session closed, a second dial on the gift, `full`; frame 1 given back through it, its own frame 2 held, `full`, given back through the first.
  */
 async function heldApp(dial: (app: AppGift) => Promise<PlacedSession>, journaled: boolean) {
   const { port1, port2 } = new MessageChannel();
@@ -549,7 +560,8 @@ async function heldApp(dial: (app: AppGift) => Promise<PlacedSession>, journaled
     const m = JSON.parse(data as string);
     if (m.link === "dial") (session = ports[0]).postMessage(JSON.stringify({ link: "open" })), (dialled = m.dial);
   };
-  const s = await dial({ port: port1, ring, journal: journal?.memory ?? null });
+  const gift = { port: port1, ring, journal: journal?.memory ?? null };
+  const s = await dial(gift);
   const place = (at: number, index: number, n: number) => {
     const head = new DataView(ring, at, 8);
     head.setUint32(0, 4 + n, false);
@@ -588,6 +600,34 @@ async function heldApp(dial: (app: AppGift) => Promise<PlacedSession>, journaled
       full();
       await pause(150);
       return { afterLanding, afterGiveBack, afterUnwanted, unwantedThenFull: quiet() };
+    },
+    async redialHeld() {
+      const asked = s.requestFrame(1);
+      place(0, 1, 16);
+      tell(0, 24);
+      const one = await Promise.race([asked, pause(1000).then(() => null)]);
+      s.close();
+      const t = await dial(gift);
+      const quietT = () => performance.now() - t.stats().lastByteAt;
+      await pause(20);
+      full();
+      await pause(150);
+      const oldHeld = quietT();
+      if (one) t.releaseWireBuffer(structuredClone(one.bytes.buffer), one.bytes.byteOffset);
+      await pause(20);
+      const asked2 = t.requestFrame(2);
+      place(32, 2, 16);
+      tell(32, 24);
+      const two = await Promise.race([asked2, pause(1000).then(() => null)]);
+      await pause(20);
+      full();
+      await pause(150);
+      const ownHeld = quietT();
+      if (two) s.releaseWireBuffer(structuredClone(two.bytes.buffer), two.bytes.byteOffset);
+      await pause(150);
+      const r = { got: one !== null && two !== null, oldHeld, ownHeld, lastBack: quietT() };
+      t.close();
+      return r;
     },
     async twoHeldGivenBack() {
       const asked = [s.requestFrame(3), s.requestFrame(4)];
