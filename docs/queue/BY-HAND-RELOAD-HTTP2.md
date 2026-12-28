@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-28 03:00 UTC
-heartbeat: 2026-12-28 03:22 UTC
+heartbeat: 2026-12-28 03:40 UTC
 by: oxosJ3b4
 outputs: claude/by-hand-reload-http2 8218b82606, draft PR 1091
 
@@ -14,3 +14,15 @@ outputs: claude/by-hand-reload-http2 8218b82606, draft PR 1091
 2026-12-28 03:00 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: draft PR 1091 (`claude/by-hand-reload-http2` at `8218b82606`, into `claude/release-v0`).
+Words only, the brief's plan (1). `deploy/BY-HAND.md`'s head, §8, §8's undo and §Update now say that any `nginx -s reload` can close a new HTTP/2 connection to any of nginx's sites, if it opens just as the old workers stop. The rate is 1 in 50 to 1 in 100 reloads (*measured* on the runner's nginx 1.24.0 stand-in; none over HTTP/1.1). `deploy/README.md` line 7 is corrected the same way. Its §Renewal said "A reload drops no page"; that is corrected in place to "drops no request in flight", with what it missed, because compose's nginx serves HTTP/2 too.
+Each link names `server-alone.md` and its section by name. The section arrives with PR 1089, which is not in `claude/release-v0` yet.
+No reload is needless (*read*). §8 takes the site, its undo drops it, and an update or a way back reloads only when `cmp` finds the site changed. The renewal hook restarts the server and reloads nothing. No flag or retry was added, and the proof's check stays strict.
+The proof's watch now records each probe's start time (epoch s) and curl's exit code, as in `by-hand-reruns.diff`, and §What the proof ran describes it.
+PR 1087 is not in `claude/release-v0`, so §Update's text is otherwise left to it.
+Checks:
+- The whole by-hand matrix ran once on this branch, run 52213891253 at `40e4864f15`. The trigger was set to this branch for that commit and put back in `fbe452cee0`. All 10 cells are green. The managed cell's first attempt failed on a 503 from raw.githubusercontent.com, not on this change, and its rerun was green. 6,458 watched probes, all curl exit 0.
+- Link check: 3 unresolved, the same as on `claude/release-v0`.
+- CI's gate on `8218b82606` is green (product, lab, deploy, parts). The local gate could not run: the WASM client is missing and its build fetches tools.
+For the owner: the by-hand page used to promise that nothing else on the host is disturbed. That is not quite true. Every nginx reload, ours or anyone's, can now and then drop a browser connection that opens in the very instant of the reload, on any HTTP/2 site of that nginx. The pages now say so where they reload. Nothing was added to work around it, because reloading is the only way nginx takes a new site.
