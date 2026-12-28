@@ -76,6 +76,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | NEW-MACHINE-UPDATE-STOPS-ON-FAILURE-REVIEW | 12-28 02:10 | NEW-MACHINE-UPDATE-STOPS-ON-FAILURE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | BY-HAND-OTHER-SITE-MISS-CAUSE (appended by BY-HAND-UPDATE-REPEATED, 12-28) | 12-28 02:10 | — | the cause in `docs/design/deploy-from-zero/server-alone.md`, a branch of its own from `claude/release-v0`, a draft PR into it | 12-29 18:00 |
 | BY-HAND-OTHER-SITE-MISS-CAUSE-REVIEW | 12-28 02:10 | BY-HAND-OTHER-SITE-MISS-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
+| BY-HAND-RELOAD-HTTP2 (appended by BY-HAND-OTHER-SITE-MISS-CAUSE, 12-28) | 12-28 03:40 | — | `deploy/BY-HAND.md` and `deploy/README.md` say what a reload does to the host's HTTP/2 sites; the proof's watch timed; a branch of its own from `claude/release-v0`, a draft PR into it | 12-29 18:00 |
+| BY-HAND-RELOAD-HTTP2-REVIEW | 12-28 03:40 | BY-HAND-RELOAD-HTTP2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-REVIEW, 12-26) | 12-26 23:40 | LIST-IN-THE-PRODUCT-BRANCH-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC-REVIEW | 12-26 18:55 | LIST-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC-FIX (appended by LIST-UNDER-CUBIC-REVIEW, 12-27: B1 the branch does not build on its target's tip; M1 a frame written twice not measured in the product) | 12-27 00:20 | LIST-UNDER-CUBIC-REVIEW done | `claude/list-under-cubic`, pulled first; PR 1041 updated; no new counted run; not merged | 12-28 12:00 |
@@ -14437,3 +14439,11 @@ Blind, §Reviews: the failing cell rerun with the old block and the new one.
 ### BY-HAND-OTHER-SITE-MISS-CAUSE-REVIEW
 
 Blind, §Reviews: the cause read from the rows, not from the page.
+
+### BY-HAND-RELOAD-HTTP2 (appended by BY-HAND-OTHER-SITE-MISS-CAUSE, 2026-12-28)
+
+*Found* (BY-HAND-OTHER-SITE-MISS-CAUSE, `server-alone.md` §The other site's one miss on PR 1089): every `nginx -s reload` can fail a new HTTP/2 connection to any site of that nginx, opened in the instant the old workers stop (*measured* on the runner's nginx 1.24.0: 1 in 50 to 1 in 100 reloads with a connection always opening; over HTTP/1.1, none; *read* the same in 1.31.11's source). The page's "nothing else may be disturbed" (`BY-HAND.md`'s head, `deploy/README.md` line 7) does not say so. *Plan*, simplest first: (1) the words only: where the page reloads (§8, its undo, and §Update when `cmp -s` finds the site changed), one clause saying what any reload of nginx does to a new HTTP/2 connection, with a link to the evidence; the head and `README.md` corrected in place to say the same. Then check that no reload the page makes is needless. (2) No new flag or retry, because a reload is nginx's only way to take a site. The proof's check stays strict. The proof's watch keeps its probes timed and curl's exit code (the form in `docs/queue/BY-HAND-OTHER-SITE-MISS-CAUSE/by-hand-reruns.diff`, its watch lines only), so a miss reads against the trace. Check: the link check; the whole matrix run once, green; §What the proof ran names the watch's line. If PR 1087 is in `claude/release-v0` first, start from it; otherwise leave §Update's text to it and say so.
+
+### BY-HAND-RELOAD-HTTP2-REVIEW
+
+Blind, §Reviews: each clause says only what `server-alone.md` §The other site's one miss measured or read; the watch's line read in the matrix run's rows.
