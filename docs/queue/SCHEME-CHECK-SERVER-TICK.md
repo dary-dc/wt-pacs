@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 03:33 UTC
-heartbeat: 2026-12-28 03:58 UTC
+heartbeat: 2026-12-28 04:07 UTC
 by: uEdtUqZ7
 outputs: claude/iphone-scheme-check-stall f34edd7573, PR 1084, run 52218094606
 
 ## Resume
 
+2026-12-28 04:07 UTC: Run 52218094606 rows pushed; by the rule: unsettled (runner 3, unsettled 3, on time 1); next: results section, the next row appended, line doc, done
 2026-12-28 03:58 UTC: Waiting on run 52218094606 (ios job, started 03:40); then download scheme-check-stall-ios27 into docs/app/evidence/scheme-check-stops-short/runs/52218094606-f34edd757-ios27/, read with tick_windows.py
 2026-12-28 03:49 UTC: Waiting on run 52218094606 (ios job); then download scheme-check-stall-ios27 into docs/app/evidence/scheme-check-stops-short/runs/52218094606-f34edd757-ios27/, read with tick_windows.py
 2026-12-28 03:39 UTC: Gate log pushed (server tests by hand, wasm-pack absent); waiting on run 52218094606; then download scheme-check-stall-ios27, commit to docs/app/evidence/scheme-check-stops-short/runs/52218094606-f34edd757-ios27/, read with tick_windows.py
