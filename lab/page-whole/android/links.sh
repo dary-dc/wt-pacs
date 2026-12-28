@@ -90,6 +90,9 @@ visit() {
   adb logcat -b crash -d > "$CAP/crash.txt" || true
   crash=$(grep -c "$PKG" "$CAP/crash.txt" || true)
   [[ $crash == 0 ]] || { echo "== $WEBVIEW $label $name"; cat "$CAP/crash.txt"; } >> "$OUT/crash.txt"
+  # A process gone or changed: every buffer's lines for it, the uncaught exception's stack among them.
+  [[ -n $pid && $pid == "$(adb shell pidof "$PKG" | tr -d '\r')" && $crash == 0 ]] ||
+    { adb logcat -d -b all -v threadtime | awk -v p="$pid" '$3 == p' > "$OUT/death-$(date +%s)-pid-${pid:-none}.txt" || true; }
   printf '{"webview": "%s", "label": "%s", "arm": "%s", "visit": "%s", "drop": "%s", "pid_start": "%s", "pid_end": "%s", "crash_lines": %s, "wire": %s, "relay_log": %s, "result": %s}\n' \
     "$WEBVIEW $webview" "$label" "$arm" "$shown" "$drop" "$pid" "$(adb shell pidof "$PKG" | tr -d '\r')" "$crash" "$(wire "$CAP/visit.pcap")" \
     "$(file relay.log | grep -E ' session [0-9]+ (opened|ended)' | tail -40 | python3 -I -c 'import json, sys; print(json.dumps(sys.stdin.read().splitlines()))')" "$result" >> "$OUT/${ROWS:-rows.jsonl}"

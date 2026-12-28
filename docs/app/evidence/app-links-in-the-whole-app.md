@@ -174,7 +174,8 @@ GitHub's `ubuntu-24.04` runner, the API 36 x86_64 emulator (`google_apis`, build
   crash buffer, where it goes, was cleared by the next visit before it was saved
   ([`run-52162944319/logcat-app-pid-5390.txt`](app-links-in-the-whole-app/run-52162944319/logcat-app-pid-5390.txt)).
   The same visit ran exact in runs 1 and 3; run 3 kept every visit's crash buffer and held none. **The cause is not
-  known**; a row to reproduce it with the crash buffer kept is appended to the queue.
+  known**: rerun 40 times with every death's logs kept (20 of them this visit), it did not recur
+  ([`app-death-on-the-port.md`](app-death-on-the-port.md), run 52174132949).
 
 ## Rerun 2026-12-27: the rubbish that reaches the port, and a buffer on a session's port (*measured*)
 
@@ -201,7 +202,8 @@ otherwise, each exact for a whole fill and a scroll's asks, each proved by what 
 WebSocket and the page's own WebTransport run beside them as arms chosen at start. A full memory makes the app wait and
 the server stop sending, and nothing is lost; the page's rubbish on the app's port and on a session's port is noted and
 dropped and does not crash the app (the rerun; before the carrier's text check a buffer on a session's port killed
-it). One death in 54 visits of the app is unexplained. **Behaviour only**: no time here is a phone's, and nothing ran on a phone or a 16 KB device.
+it). One death in 54 visits of the app is unexplained, and did not recur in 40 more
+([`app-death-on-the-port.md`](app-death-on-the-port.md)). **Behaviour only**: no time here is a phone's, and nothing ran on a phone or a 16 KB device.
 
 ## Fixtures and limits
 
@@ -222,5 +224,5 @@ stops sending, and no picture is spoiled, though the page meanwhile dials the se
 twice; a page writing garbage into the shared memory breaks only itself, and garbage sent to the app's message ports
 is now dropped: before this fix one stray piece of binary data on a session's port closed the app. The app's
 native code is now built for phones with 16 KB memory pages, so the warning Android shows for old code will not
-appear. Once, in 54 visits, the app closed itself for a reason the run did not keep; a follow-up keeps the evidence to
-find it. Nothing here was timed or run on a phone.
+appear. Once, in 54 visits, the app closed itself for a reason the run did not keep; 40 more visits, with the evidence
+kept, did not bring it back. Nothing here was timed or run on a phone.
