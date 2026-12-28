@@ -65,9 +65,10 @@ Linux 2 of 2, Android 8 of 8 units by arm); `f893d7743` `congestion=bbr`, its de
 * **The one candidate-only miss, read to its cause.** Run 1, iOS 26.5 round 1: no report kept 20 s after a yes and a
   hide (the page made 2 beacon calls); iOS 26.4.1 round 0 kept 1 of 2 in those 20 s. *Measured:* run 2 kept every report
   sent, 12 of 12 (3 a visit, 1.3 KB each, `rows/52205305056/ios-candidate-reports.log`), and DEPLOY-BROWSERS's counted run
-  kept 2 of 2 in every visit on `1a5f52324`; in run 1 the candidate's log shows, in those visits' minutes alone, TCP
-  connections opened and left without a request until the server's 10 s handshake deadline (five at 01:47:50 to
-  01:48:31, `rows/52200881926/ios-candidate-server.log`); run 2 shows none. *Derived:* the code that sends and keeps a
+  kept 2 of 2 in every visit on `1a5f52324`; in run 1 the candidate's log shows six TCP connections opened and left
+  without a request until the server's 10 s handshake deadline, one at 01:45:39 and five at 01:47:50 to 01:48:31, during
+  the 26.5 visits (`rows/52200881926/ios-candidate-server.log`); run 2 shows none. The 26.4.1 visit's late report is not
+  explained by them. *Derived:* the code that sends and keeps a
   report is the same as at `1a5f52324` (`client/viewer/telemetry.js` and the report's send unchanged; `reports.rs` gains
   a test only; the 10 s deadline unchanged), and the flag moves only QUIC, not this TCP path. *Theory, not confirmed:*
   the simulated switch to another app froze Safari between its connection and its request. Not a new fault: no fix row.
