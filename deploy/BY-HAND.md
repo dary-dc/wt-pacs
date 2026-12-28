@@ -1,9 +1,11 @@
 # By hand: the server beside a host's own nginx
 
 For a host that already runs nginx with its own sites and holds a certificate for the name the viewer will answer to,
-where nothing else may be disturbed, and whose owner does every step by hand. A machine with no nginx
+where nothing else may be disturbed but by nginx's own reload, and whose owner does every step by hand. A machine with no nginx
 yet takes [`NEW-MACHINE.md`](NEW-MACHINE.md) instead. Each step gives the command, how to see
-it worked, and how to undo it. Steps 1 to 6 change nothing another service can notice; **stop after step 6** and read
+it worked, and how to undo it. Steps 1 to 6 change nothing another service can notice; each reload of nginx, at step 8,
+its undo, and an update or a way back that changes the site, can close a new HTTP/2 connection to any of its sites
+([why](../docs/design/deploy-from-zero/server-alone.md) §The other site's one miss); **stop after step 6** and read
 what they left before going on. The whole page, undo included, is run by `.github/workflows/by-hand.yml` on an x86-64
 and an ARM64 runner beside an nginx serving another site (§What the proof ran).
 
@@ -297,7 +299,9 @@ curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' | diff
 
 The file's name sorts it after the host's own sites, so a request for a name no site has still reaches the host's
 default server, which the `diff` shows unchanged. `nginx -t` refusing it leaves the running nginx as it was: undo now,
-before anything else reloads nginx. With this site, nginx warns `duplicate extension "js"` at every `nginx -t` and
+before anything else reloads nginx. The reload, as any of nginx, can close an HTTP/2 connection to any site opened in
+the instant the old workers stop, its request not yet read (1 in 50 to 1 in 100 reloads with a connection always opening,
+*measured* on the runner's nginx 1.24.0; none over HTTP/1.1: [why](../docs/design/deploy-from-zero/server-alone.md) §The other site's one miss). With this site, nginx warns `duplicate extension "js"` at every `nginx -t` and
 reload (*measured* on 1.24.0, 1.28.0 and 1.31.11, the proof's runs); it is a warning only, and the proof's checks pass
 beside it. **Undo:**
 
@@ -306,6 +310,8 @@ rm -f "$SITES/zz-wt-pacs.conf"
 nginx -t
 nginx -s reload
 ```
+
+The undo's reload is as step 8's.
 
 ## 9. Check
 
@@ -342,7 +348,7 @@ check "$NEW"
 ```
 
 Only the `docker stop` to `healthy` is seen from outside: a few seconds without the transport (4.2 s to `healthy` on the
-proof's runners, *measured*), the page unchanged until the link flips. The new server starts under `NEW`'s io_uring profile, as the usual deploy's
+proof's runners, *measured*), the page unchanged until the link flips; nginx is reloaded only when `cmp` finds the site changed, as at step 8. The new server starts under `NEW`'s io_uring profile, as the usual deploy's
 checkout gives it. Docker copies a profile into the container when it is created, so the old container keeps its own
 and the way back needs no profile of its own; the file is `NEW`'s until the next update (*measured*, §What the proof ran). **If the check fails**, the way back:
 
@@ -433,7 +439,9 @@ handed over), and step 8's undo is the program's way of removing the site. Every
 
 `.github/workflows/by-hand.yml` extracts this page's blocks by their tag (`settings` it supplies itself) and runs them
 as root on fresh runners whose nginx already serves another site, checking that site answers the same before, during
-and after, and that the host is left as it was found. Each cell first runs step 1 between two snapshots of every file
+and after, and that the host is left as it was found. The watch asks that site and the default server in turn,
+0.2 s apart, each line its start (epoch seconds), the phase and curl's exit code before the answers, which alone are
+compared, so a miss reads against the trace. Each cell first runs step 1 between two snapshots of every file
 under `/etc`, `/srv`, `/opt`, `/var/lib`, `/root`, `/tmp` and `/usr/local` (but the runner's own services'), of
 Docker, the sockets and nginx's processes, and finds them equal. Most cells then set the host up at `8d8f81d40` from
 the page as it was then (nginx keeping the reports), one at `f893d7743` from its own, and two at a later commit from

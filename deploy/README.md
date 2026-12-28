@@ -4,8 +4,8 @@ The product run unattended on one host: nginx serves the viewer, and the transpo
 Development and production run the same static host shape (`server/dev-server.py` here, the web image
 there), so the headers and the paths are tested in the thing that ships.
 
-A host that already runs its own nginx and certificate, where nothing else may be disturbed, takes the server's image by
-hand instead: [`BY-HAND.md`](BY-HAND.md).
+A host that already runs its own nginx and certificate, where nothing else may be disturbed but by nginx's own reload
+([BY-HAND.md §8](BY-HAND.md#8-the-nginx-site)), takes the server's image by hand instead: [`BY-HAND.md`](BY-HAND.md).
 A new machine with nothing on it, set up by hand with no clone and no compose, takes the two images by hand:
 [`NEW-MACHINE.md`](NEW-MACHINE.md).
 
@@ -120,9 +120,12 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   --deploy-hook`) needs "Certbot v2.3.0 and newer", and Debian 12 ships 2.1.0 (packages.debian.org, `certbot (2.1.0-4)`,
   2026-12-06). The hook resolves its link, so the README's `ln -s` finds `deploy/.env`. With the deploy down or stopped, the
   pair is copied, nothing is started, and the reload fails in certbot's log; the next `up` reads the new pair. A step that
-  fails (a copy, or the key's `chown` run by hand without root) stops the hook before either file moves, the old pair whole. A reload drops no page: "Old worker processes, receiving a command
+  fails (a copy, or the key's `chown` run by hand without root) stops the hook before either file moves, the old pair whole. A reload drops no request in flight: "Old worker processes, receiving a command
   to shut down, stop accepting new connections and continue to service current requests until all such requests are
-  serviced" (nginx.org, *Beginner's Guide*, 2026-12-06). The restart drops every session, and each open page re-dials:
+  serviced" (nginx.org, *Beginner's Guide*, 2026-12-06). That was written here as "drops no page", which is
+not so: a new HTTP/2 connection opened in the instant the old workers stop, its request not yet read, is closed, 1 in 50
+to 1 in 100 reloads with a connection always opening (*measured*, the runner's nginx 1.24.0; none over HTTP/1.1;
+[why](../docs/design/deploy-from-zero/server-alone.md) §The other site's one miss). The restart drops every session, and each open page re-dials:
   the new server answered TLS 108–128 ms after the stop began, and the page's next frame arrived exact on the new
   certificate, 10 of 10 ([run](#renewal-run)). That is one re-dial inside the downloader's budget (5 tries, 1 s apart), so a
   reload inside the server, new code for an event every 60 days or so, is not built. A supplied certificate has no timed
