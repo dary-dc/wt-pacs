@@ -254,3 +254,32 @@ The other site answered the same throughout on each; 4.1 to 4.2 s from `docker s
 step 9: the transport file named no `reports_url`. **Limits:** as above; the images built on the runner, not pulled from
 the registry, so the pull itself is not run for these commits; one day's file, so a day's rollover is not run; reports
 from one address, under the server's rate (at most 3 from one process).
+
+## An update that fails on a download (2026-12-28)
+
+**Decides:** whether `deploy/BY-HAND.md` §Update, typed by a person into a shell without `set -e`, can meet a failed
+download and be typed again with the server untouched. **Found** (a by-hand run of 12-28, first attempt): the raw host
+answered 503 (`curl: (22)`) to the `seccomp-uring.json` download in three cells. **Read:** in the block the download came
+after `page "$NEW"` and before `docker stop`, each line its own command. **Protocol:** one more cell, `download-fails`
+(x86-64, Ubuntu's nginx 1.24.0, set up from this page, the profile on disk marked first): the update's first try at the
+raw host fails as curl does on a 503, the block typed under `set +e`, then the server's container id, its start, its
+image, the link and the profile on disk compared with before and no `wt-pacs-server-previous` looked for; then the whole
+block typed again, whose check must pass; the rest of the cell as `this-page`. curl 8.5.0's `-f` on a 503 exits 22 and
+leaves the `-o` file untouched, or makes none (*measured* against a local 503, the runners' Ubuntu 24.04 version); the
+cell's stand-in is a shell function in place of curl that answers so once, so the raw host's real 503 is not what runs.
+
+**Results** (*measured*; raw rows `claude/work-ledger`, `docs/queue/BY-HAND-UPDATE-REPEATED/`):
+
+| block | run | the failed pass | the server after it | typed again |
+|---|---|---|---|---|
+| as it was (`98a243702`) | 52204511224 | went on past the failure: stopped the server, started `NEW` under the old profile; its check passed | changed | `docker cp` refused the folder's `wt` link (`cannot overwrite non-directory`), then the server was stopped and not restarted (`wt-pacs-server-previous` already in use): check failed |
+| one command, downloads first (`cf9b04a63`) | 52205914949 | stopped at the download | as before | passed; `profile new`, the reports kept as `this-page` |
+| mutant: the download after `docker stop` (`80fe7c252`) | 52205985195 | stopped the server | changed | failed |
+| mutant: `page` without its clean start (`ae63c195e`) | 52205988907 | stopped at the download | as before | failed |
+
+The new block's run had all eleven cells green; 4.1 to 4.3 s from `docker stop` to `healthy` at each update, and the other
+site answered 200 to every probe. In the old block's run one other cell, `listen-http2-bbr`, which this change does not
+touch, had one probe of the other site of 850 fail (`000`, under curl's 2 s limit) during the way back; it did not recur
+in the new block's run; its cause is not read here. **Limits:** GitHub's runners, loopback, one run each; the failure is
+the stand-in's, at the profile's download only (a pull failing inside `page` is not run); a failure after `docker stop`
+is the way back's, not run again here.

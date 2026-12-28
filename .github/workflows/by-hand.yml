@@ -4,7 +4,7 @@ name: by-hand
 
 on:
   push:
-    branches: [claude/deploy-by-hand-proof, claude/by-hand-update-repeated]
+    branches: [claude/deploy-by-hand-proof]
 
 permissions:
   contents: read
