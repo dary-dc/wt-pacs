@@ -70,6 +70,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | DEPLOY-BY-HAND-AGAIN (the coordinating session, 12-28, the owner's word: the by-hand page and the virtual machine at the commit to deploy) | 12-28 01:00 | — | `docs/queue/DEPLOY-BY-HAND-AGAIN/`; the workflows on `claude/deploy-by-hand-again` | 12-28 18:00 |
 | DEPLOY-BROWSERS-AGAIN (the coordinating session, 12-28, the owner's word: a reader's browsers at the commit to deploy) | 12-28 01:00 | — | `docs/queue/DEPLOY-BROWSERS-AGAIN/`; the workflow on `claude/deploy-browsers-again` | 12-28 18:00 |
 | DEPLOY-READY (the coordinating session, 12-26; the commit changed 12-28: the verdict, by a session that wrote none of it) | 12-28 01:00 | DEPLOY-BY-HAND-AGAIN done, DEPLOY-BROWSERS-AGAIN done | `docs/queue/DEPLOY-READY/page.md`, then `docs/queue/DEPLOY-READY/notice.md` in a push of its own, last | 12-29 12:00 |
+| BY-HAND-UPDATE-REPEATED (the coordinating session, 12-28: a download that fails in the middle of the update leaves it half made; does not hold the deploy) | 12-28 01:40 | — | `deploy/BY-HAND.md` and its proof, a branch of its own from `claude/release-v0`, a draft PR into it | 12-29 18:00 |
+| BY-HAND-UPDATE-REPEATED-REVIEW | 12-28 01:40 | BY-HAND-UPDATE-REPEATED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:00 |
 | LIST-IN-THE-PRODUCT-BRANCH-FIX-REVIEW (appended by LIST-IN-THE-PRODUCT-BRANCH-REVIEW, 12-26) | 12-26 23:40 | LIST-IN-THE-PRODUCT-BRANCH-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC-REVIEW | 12-26 18:55 | LIST-UNDER-CUBIC done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-28 20:00 |
 | LIST-UNDER-CUBIC-FIX (appended by LIST-UNDER-CUBIC-REVIEW, 12-27: B1 the branch does not build on its target's tip; M1 a frame written twice not measured in the product) | 12-27 00:20 | LIST-UNDER-CUBIC-REVIEW done | `claude/list-under-cubic`, pulled first; PR 1041 updated; no new counted run; not merged | 12-28 12:00 |
@@ -14268,3 +14270,11 @@ exists on the stall branch, and no figure is copied that the stall page does not
 ### IPHONE-STOPS-SHORT-POINTER-REVIEW (appended by RELAY-BYTES-AS-THEY-LAND, 2026-12-28)
 
 Blind, §Reviews: each clause says only what `scheme-check-stops-short.md` says; both links resolve.
+
+### BY-HAND-UPDATE-REPEATED (the coordinating session, 2026-12-28)
+
+*Found* (DEPLOY-BY-HAND-AGAIN, run 52201535650, first attempt): the raw host answered 503 to the `seccomp-uring.json` download in three cells. **Read**, not run: in `deploy/BY-HAND.md` §Update that download comes after `page "$NEW"`; repeated, `page` meets the folder it made, its `wt` already a link, so `rmdir` fails and the update cannot be run again; and typed into a shell without `set -e`, the lines after a failed download go on to stop the server. *Do.* Show both first. Then the simplest form in which every download comes before the server stops, a failed one stops there, and the whole block can be run again. The proof gets one cell whose first download fails; mutated. Say in the page what its proof runs, `bbr-bound` included.
+
+### BY-HAND-UPDATE-REPEATED-REVIEW (2026-12-28)
+
+Blind, §Reviews: the failing cell rerun with the old block and the new one.
