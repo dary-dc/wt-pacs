@@ -186,3 +186,36 @@ when the session itself fails; the relay and the native client stop no stream.
   frame answered by the fill's stream that never reaches the page: the arrival fix is withdrawn and that frame read.
 * **Limits.** Behaviour only: no time from the simulator is an iPhone's, no wait is compared. The relay is a stand-in
   for the app's scheme hop; the asks it carries are the page's.
+
+## The arrival fix's count rerun: results (*measured*, run 52221653610 at `758352d816`, after the protocol at `02d801a651`; behaviour only)
+
+Fixtures as the protocol: `dbts_a1`, iOS 27.2 simulator (WebKit 8625.2.8.10.7) on one `xcode-27` runner, the scheme
+through the loopback relay, 24 check visits in 12 seeded pairs; `base` the server at `7116106679`, `fix` at
+`db93d4a3d7` (the job's tip `758352d816` changes only the job). Rows, logs and the counts:
+[`ask-for-a-frame-the-fill-wrote/runs/52221653610-758352d81/`](ask-for-a-frame-the-fill-wrote/runs/52221653610-758352d81/)
+(`counts.txt` is `twice.py relay.log path.jsonl visits.txt`). Run 52221507454 (at `db93d4a3d7`, its base still
+`d88c05ddec`, started before the protocol) was cancelled in its first job and is not counted.
+
+| arm | visits whole | frames twice, all visits | asked before whole | median twice a visit (whole visits) | the server's bytes over the series, whole visits | median | `ask answered by the fill's stream` |
+|---|---|---|---|---|---|---|---|
+| `base` | 9 of 12 | 11 (in 6 visits) | 4 | 1 | 1.023× to 1.118× | 1.042× | — (no such line in its code) |
+| `fix` | 12 of 12 | 5 (in 3 visits) | 0 | 0 | 1.023× to 1.103× | 1.042× | 2 (visits 14, 17) |
+
+* **Outcome A.** No `fix` frame sent twice was asked before the fill's copy was whole at the relay; `fix`'s total, 5, is
+  under `base`'s, 11; every `fix` visit answered 56 of 56. The arrival fix stands.
+* **What it leaves.** The 5 `fix` frames are all asked after the relay had passed the fill's copy on: the scheme's hop,
+  as above, not read here. The bytes' medians tie (1.042×): 1.023× is the floor of a visit that sends nothing twice,
+  and the 4 frames `base` sent twice that the fix would save are under one frame a visit on average.
+* **Three `base` visits short** (1, 4, 15: 0, 34 and 14 frames reached the page over 15, 9 and 10 relay sessions). Each
+  is a run of redials whose path RTTs reached 18.5, 3.8 and 1.2 s (`server-N.out` `session path`), on a host the
+  runner's own processes held at over 200 % (`cpu.log`); in visit 1 no frame reached the page at all, so no frame a
+  fill answered was lost there. They are the scheme check's stops ([`../../app/evidence/scheme-check-stops-short.md`](../../app/evidence/scheme-check-stops-short.md)),
+  not read here; `fix`'s four redialing visits (2, 5, 10, 22) were whole. The host saturated in those visits: nothing
+  is claimed from them.
+* Predictions: `base`'s 0 to 5 a visit and about half asked before whole hold (4 of 11); `ask answered` came 2 times
+  against `base`'s 4 asked-before-whole frames, in other visits (the arms do not share visits).
+
+**Verdict (scope: 12 visits an arm, one simulator runner, the scheme's check visit; behaviour, no iPhone's time).**
+Deciding at the ask's arrival removes the frames the fix still wrote twice because their ask waited behind a write:
+none of `fix`'s were asked before the copy was whole, against 4 of `base`'s 11. What is left, 5 frames in 3 of 12
+visits, is the page asking a frame the relay has already handed on.

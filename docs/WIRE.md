@@ -133,11 +133,14 @@ shortens; queue row 249 proposes a server that keeps the fill and moves the aske
 Tests: `a_data_request_during_a_fill_ends_it_and_is_served_next` (`planner.rs`) and `request_frame_during_fill_switches_to_on_demand` (`server.rs`, "fill kept
 reciting after the mode switch").
 
-**A frame the fill has already written is not written again** (2026-12-28): while the client has not acknowledged
-all of its stream nor stopped it, an ask for it ranks that stream as the ask's. Before, the server sent such a frame
-twice: on the scheme's check visit a median 7 frames a visit, 1.157× the series, against 0 and 1.042× after
-([`transport/evidence/ask-for-a-frame-the-fill-wrote.md`](transport/evidence/ask-for-a-frame-the-fill-wrote.md)).
-Test: `an_ask_finishes_ahead_of_the_fill_queued_before_it` (`server.rs`).
+**A frame the fill has already written is not written again** (2026-12-28): an ask that arrives while the frame's
+fill stream is neither acknowledged whole nor stopped is answered by that stream: ranked as the ask's if still on its
+way when served, nothing written if delivered since. Decided at the ask's arrival, not its serve, since an ask can wait
+behind a write for over a second. An ask after the stream was delivered or stopped is written again. Before, the server
+sent such a frame twice: on the scheme's check visit a median 7 frames a visit, 1.157× the series, against 0 and 1.042×
+after ([`transport/evidence/ask-for-a-frame-the-fill-wrote.md`](transport/evidence/ask-for-a-frame-the-fill-wrote.md)).
+Tests: `an_ask_finishes_ahead_of_the_fill_queued_before_it`, `an_ask_that_arrives_while_the_fill_carries_its_frame_is_not_written_again`,
+`an_ask_after_the_fill_delivered_its_frame_is_written_again`, `an_ask_after_the_fill_stream_is_stopped_is_written_again` (`server.rs`).
 
 ```
 client                                   server: planner                   media stream
