@@ -119,8 +119,8 @@ server logs a frame's `ask written` after its read, before its write (`link.rs` 
   67 812 443 B over 56), so once the fill is about 8 frames ahead every write, the fill's or an ask's, waits for the
   peer to acknowledge about one frame. In 4 of the 6 the ask was first in line and its whole wait, 0.15 to 0.95 s, was
   the write under way (a fill frame's: the fill was still running); in the other 2 one or two asks ahead each took
-  their own frame's worth of acknowledgements, up to 1.48 s. `ASKS_AHEAD` and the tile reads did not delay them: the
-  planner held at most 4 asks here, and an `ask written` line follows the step before it by under 20 ms where no
+  their own frame's worth of acknowledgements, up to 1.48 s. `ASKS_AHEAD` and the tile reads did not delay them: at most
+  7 asks were outstanding at once in these visits, under its 8, and an `ask written` line follows the step before it by under 20 ms where no
   write waited (visit 16, frames 5 and 6).
 * **So the fix decides at the ask's serve, by when the fill's copy is acknowledged** and forgotten (`Media::ranks_up`
   at `7116106679`), and the frame is written again. The ask's arrival is the moment that tells: a copy still under way
