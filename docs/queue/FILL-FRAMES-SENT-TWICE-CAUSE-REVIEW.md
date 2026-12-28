@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 03:05 UTC
-heartbeat: 2026-12-28 03:05 UTC
+heartbeat: 2026-12-28 03:07 UTC
 by: kwWHpSFJ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit", or fix rows appended.
 
 ## Resume
 
+2026-12-28 03:07 UTC: Recount of 52200230052 relay.log done by my own counter: 181 of 181 twice frames asked, all under the fill's k, 19 asked-under-k once in sessions 2,9,15,17-19,21 (agrees). Code read: client delivers by index, no stop on ask. Next: server tests at tip 7116106679, test on parent's link.rs/pipeline.rs, two mutants; then recompute 52209410254 counts.
 2026-12-28 03:05 UTC: claimed. Next: the brief.
 
 ## Result
