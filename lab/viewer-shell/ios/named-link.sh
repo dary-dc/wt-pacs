@@ -78,8 +78,8 @@ visit() {
 }
 
 CHECK="/client/viewer/index.html?check=1&trace=sawtooth&deadline=300"
-# The scheme's check visit again, until STALLS of them stop short or VISITS have run, each with the carrier's stamps, the
-# runner's busiest processes and its UDP counters: docs/app/evidence/scheme-check-stops-short.md
+# The scheme's check visit again, until SLOW path sessions are slow (slow_sessions.py) or VISITS have run, each with the
+# carrier's stamps, the runner's busiest processes and its UDP counters: docs/app/evidence/scheme-check-stops-short.md
 if [[ $ARMS == scheme-repeat ]]; then
   mkdir -p "$OUT/carrier"
   sysctl hw.ncpu hw.memsize net.inet.udp.recvspace net.inet.udp.maxdgram kern.ipc.maxsockbuf >"$OUT/host/sysctl.txt" 2>&1 || true
@@ -87,8 +87,9 @@ if [[ $ARMS == scheme-repeat ]]; then
     echo "$(date +%s) total $(ps -A -o pcpu= | awk '{s += $1} END {print s}'); $(ps -A -o pcpu=,comm= | sort -rn | head -6 | sed -E 's#^ *([0-9.]+) .*/#\1 #' | tr '\n' ';')"
   done >"$OUT/host/cpu.log" 2>&1 &
   SERVED+=($!)
-  short=0
-  for n in $(seq "${VISITS:-24}"); do
+  short=0 slow=0
+  for n in $(seq "${VISITS:-48}"); do
+    since=$(date +%s)
     netstat -s -p udp >"$OUT/host/udp-$n-before.txt" 2>&1 || true
     visit "$n" check-scheme check 420 --page "$CHECK" --visit check --link scheme
     netstat -s -p udp >"$OUT/host/udp-$n-after.txt" 2>&1 || true
@@ -96,8 +97,9 @@ if [[ $ARMS == scheme-repeat ]]; then
     tail -1 "$OUT/rows.jsonl" | python3 -I -c 'import json, sys
 r = json.load(sys.stdin)["result"]
 sys.exit(0 if isinstance(r, dict) and (r.get("page") or {}).get("received") == 56 else 1)' || short=$((short + 1))
-    say "visit $n: $short short so far"
-    (( short < ${STALLS:-2} )) || break
+    slow=$((slow + $(python3 -I "$HERE/slow_sessions.py" "$OUT/host/path.jsonl" --since "$since" --count 2>/dev/null || echo 0)))
+    say "visit $n: $short short, $slow slow sessions so far"
+    (( slow < ${SLOW:-2} )) || break
   done
   exit 0
 fi
