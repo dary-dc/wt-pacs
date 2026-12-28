@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 04:58 UTC
-heartbeat: 2026-12-28 04:58 UTC
+heartbeat: 2026-12-28 05:01 UTC
 by: 8PgvqnuD
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: claude/fill-frames-sent-twice, <commit>" or blockers with 
 
 ## Resume
 
+2026-12-28 05:01 UTC: counts of 52221653610 recomputed from counts.txt (equal); tip built in /tmp/tgt; the arrival test failed once of 11 runs at the tip with its 3 siblings; next: full-suite repeats for the failure message, parent and mutant runs, six frames' times, source read
 2026-12-28 04:58 UTC: claimed. Next: the brief.
 
 ## Result
