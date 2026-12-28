@@ -47,7 +47,7 @@ the ask and counts each frame once, 64 streams for 64 frames. It fails with the 
 times, 65 streams in all") and with the rank-up skipping the write but not re-ranking ("frame 63 was not among the
 frames the first datagrams carried"), on a cloud container.
 
-## The count rerun (protocol, 2026-12-28, pushed before the run)
+## The count rerun (protocol, 2026-12-28, pushed before the run at `3981210102`)
 
 **Decision.** Whether the fix stands in this branch as the product's behaviour.
 
@@ -65,3 +65,31 @@ frames the first datagrams carried"), on a cloud container.
   withdrawn and the page corrected. C: a `fix` visit short or waiting on a ranked-up frame where `base` is whole: the
   fix is withdrawn and the lost frame read. Anything between A and B is reported as it is, no verdict.
 * **Limits.** Behaviour only: no time from the simulator is an iPhone's, and no wait is compared.
+
+## The count rerun: results (*measured*, run 52209410254 at `072562f9d6`, after the protocol at `3981210102`; behaviour only)
+
+Fixtures as the protocol: `dbts_a1`, iOS 27.2 simulator on one `xcode-27` runner, the scheme through the loopback
+relay, 24 check visits in 12 seeded pairs. Rows, logs and the counts:
+[`ask-for-a-frame-the-fill-wrote/runs/52209410254-072562f9d/`](ask-for-a-frame-the-fill-wrote/runs/52209410254-072562f9d/)
+(`counts.txt` is `twice.py relay.log path.jsonl visits.txt`). The job's first run, 52207809574, built no base server
+(its macOS swaps were undone by the checkout) and ran no visit.
+
+| arm | visits whole | frames twice a visit | median | the server's bytes over the series | median | `ask ranked up` a visit |
+|---|---|---|---|---|---|---|
+| `base` | 12 of 12 | 0 to 14 | 7 | 1.041× to 1.290× | 1.157× | 0 |
+| `fix` | 12 of 12 | 0 to 4 | 0 | 1.023× to 1.100× | 1.042× | 4 to 7 |
+
+* **Outcome A.** `fix`'s median twice (0) is under a quarter of `base`'s (7), and every visit of both arms answered 56
+  of 56, none inexact. The fix stands.
+* **What the fix leaves.** 7 of 12 `fix` visits sent no frame twice; 5 sent 1 to 4. Read in visits 3, 16 and 22: each
+  such frame's fill copy was already whole at the relay, so acknowledged, when the page asked it (visit 3, frame 5:
+  whole at .698, asked at 717.162), and the server served the ask as a new frame. That is the case the protocol
+  named, but more of it than predicted: P's 0 to 2 and at most 1.04× are refuted at the top (4, 1.100×; the median
+  1.042×). It lives in the scheme's hop, where the page learns of a frame after the relay has it; it is not read here.
+* **Base visits that redialed** (1, 7, 13, 21: 2 to 5 sessions) sent no frame twice, as in 52200230052's visit 9.
+
+**Verdict (scope: 12 visits an arm, one simulator runner, the scheme's check visit; behaviour, no iPhone's time).**
+The server's second write of a frame its fill had queued was the waste; ranking the queued stream up instead of
+writing it again takes the median visit from 7 frames twice to 0 and the server's bytes from 1.157× to 1.042× of the
+series, with no visit short. The rest, 1 to 4 frames in 5 visits, is an ask the page sends after the relay already
+holds the fill's copy.
