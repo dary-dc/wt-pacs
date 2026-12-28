@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-28 01:42 UTC
-heartbeat: 2026-12-28 01:57 UTC
+heartbeat: 2026-12-28 02:08 UTC
 by: vVkJCTEB
-outputs: claude/by-hand-update-repeated cf9b04a63
+outputs: claude/by-hand-update-repeated cf9b04a631
 
 ## Plan
 
@@ -23,6 +23,7 @@ The workflow's trigger is pointed at this branch for the runs and restored in th
 
 ## Resume
 
+2026-12-28 02:08 UTC: cf9b04a63 run 52205914949 all 11 green; mutants 80fe7c252, ae63c195e red; raw rows 74c716a4d; evidence and trigger restore committed; next: gate (running), draft PR into claude/release-v0, append fix rows (NEW-MACHINE update, the other site's one miss), done
 2026-12-28 01:57 UTC: 98a243702 run 52204511224 showed both faults (raw rows 39e92dc8d on the ledger); cf9b04a63 pushed: the new block; next: read its by-hand run (all cells), then the mutants
 2026-12-28 01:45 UTC: 98a243702 pushed: the download-fails cell on the old block (to show both faults); next: read its by-hand run, then the new block in deploy/BY-HAND.md
 2026-12-28 01:42 UTC: claimed. Next: the brief.
