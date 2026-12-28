@@ -351,6 +351,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX-REVIEW (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:40 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | FILL-FRAMES-SENT-TWICE-CAUSE (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28: 1 to 12 frames a visit sent twice, 1.07–1.25× the series) | 12-28 01:50 | — | which side writes a frame twice when the page asks frames its own fill has in flight; its fix row and review, or why none | 12-29 20:00 |
 | FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | FILL-FRAMES-SENT-TWICE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| FILL-FRAMES-ASKED-THEN-ACKED (appended by FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW, 12-28: 6 of the fix's 11 frames still sent twice were asked before the fill's copy was acknowledged and served after) | 12-28 03:45 | — | why the server serves an ask 0.15–2.6 s after it arrives, and the simplest fix that decides at the ask's arrival, or why none; the forgetting path's test | 12-29 20:00 |
+| FILL-FRAMES-ASKED-THEN-ACKED-REVIEW (appended by FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW, 12-28) | 12-28 03:45 | FILL-FRAMES-ASKED-THEN-ACKED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 12-28) | 12-28 02:00 | — | B1, m1, m2 of the review on `claude/iphone-scheme-check-stall` (PR 1084): visit 9's stall read per the protocol, the page corrected in place | 12-29 23:45 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 12-28) | 12-28 02:00 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
@@ -14372,6 +14374,26 @@ only; bytes quoted as sent for each byte needed.
 
 Blind, §Reviews: the twice-sent frames recounted from `relay.log`; the side named read against the source; the test fails
 on the parent; the counts recomputed.
+
+### FILL-FRAMES-ASKED-THEN-ACKED (appended by FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW, 2026-12-28)
+
+*Plan.* From `docs/queue/FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW/findings.md` M1, m2, m4, on `claude/fill-frames-sent-twice`
+(pulled first; PR 1090). Decided: run 52209410254's rows hold the cause's evidence; no new run unless a fix is built. In
+order: (1) read why the server writes an ask 0.15 to 2.57 s after it reached the relay (`ask-reader`, `planner.rs`
+`ASKS_AHEAD`, the asks queued before it, the tile reads) in the six frames M1 lists, from `server-N.out` with
+`series_server::transport` at debug; (2) the simplest fix on the side found, simplest first: the rank-up taken when the ask
+is read rather than when it is served; or why none (say what it would save, bytes as sent for each byte needed); (3) a
+test that an ask after the fill's stream is acknowledged, and one after it is stopped, is written again (mutant D of m2
+fails it), mutated; (4) the stop-then-ask race of m2 closed in code or shown impossible from the client's source; (5) the
+page's "What the fix leaves" and its verdict's last sentence corrected in place, dated, the old line kept; (6) m4:
+whether `docs/client/evidence/exact-frame-behind-the-fill.md`'s P bytes sent twice are `request_frame` asks, and if so a
+dated note there. A fix built gets the count rerun on the same job, fix against `7116106679`, 12 seeded pairs, its
+protocol pushed first. Behaviour only.
+
+### FILL-FRAMES-ASKED-THEN-ACKED-REVIEW (appended by FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW, 2026-12-28)
+
+Blind, §Reviews: the six frames' times reread from the rows; the cause read against the source; each new test fails on
+`7116106679` and on its mutant; any counts recomputed.
 
 ### IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 2026-12-28)
 
