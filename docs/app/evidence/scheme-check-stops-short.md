@@ -67,7 +67,8 @@ shell's stamps stay, printing `?` for it. `host/server.log` is empty: `series-se
   a frame is about 1.2 MB. So the page heard no byte for 3 s, closed the session with 0.6 to 1.1 MB of its frame
   carried, and asked the frame again on a new session, from its first byte. Second visit: sessions 4 to 7 carried 3.6 MB
   and delivered 2 frames in 33 s; third visit: eight sessions in a row delivered 0 or 1 frame each. Then the check's
-  60 s ran out.
+  60 s ran out. Sent for each byte the page kept (*derived*, the path samples' `sent_bytes` over the shell's
+  `schemeBytes`): 1.23× in the second visit (52.4 MB for 42.6), 1.11× in the third (52.8 for 47.5).
 
 **Verdict (scope: the iOS 27.2 simulator on one `xcode-27` runner, 3 visits, the loopback relay in front of the
 server; behaviour, no iPhone's time).** The scheme's check stops short when the runner saturates and the server's bytes
