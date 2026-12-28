@@ -79,9 +79,17 @@ bytes, the burn's own clock) are read after, outside the count.
   **shown** is SurfaceFlinger's present of that layer's frame, from one of two of its Perfetto sources in the same trace
   (`frames.pbtxt`, read by `frames.py`), chosen per layer: the one that saw more of the layer's frames, the frame timeline
   on a tie. The **frame timeline**: "Was the frame early, on time or late" (perfetto.dev, *FrameTimeline*), which
-  "requires Android 12(S) or higher"; a frame from it is **late** unless "On-time Present", **dropped** when the timeline
-  drops it. The **frame tracer** (`android.surfaceflinger.frame`): each buffer's present fence, by layer; a frame from it
-  is **untimed** (no expected present to be late against). The scroll's and the cine's frames are counted apart.
+  "requires Android 12(S) or higher"; a frame from it is **late** unless "On-time Present"; one **dropped** ("Dropped
+  Frame") or with no display frame is not shown, and is counted apart at the time the app had it ready. Its instant is the
+  end of the display frame the app's frame went out in (`cast(d.name as int) = a.display_frame_token`, `d.layer_name is
+  null`): the app layer's own slice ends at "`max(gpu time, post time)`. **Post time** is the time the app's frame was
+  posted to SurfaceFlinger" (perfetto.dev, *FrameTimeline*), a refresh or so before the screen shows it. The **frame
+  tracer** (`android.surfaceflinger.frame`): each buffer's present fence, by layer; a frame from it is **untimed** (no
+  expected present to be late against). On the app's window the two instants agree within 1 ms for every frame the tracer
+  saw (run 52210837512, below). The scroll's and the cine's frames are counted apart.
+  *Corrected 2026-12-28*: this said the timeline's frame was "the display's present of the frame" and that a frame was
+  "**dropped** when the timeline drops it", while the reader took the app layer's own end as its present and counted a
+  dropped frame as shown; the reader now takes the display frame's end and counts a dropped frame apart.
   *Why two, from the sources (2026-12-28):* SurfaceFlinger traces no timeline frame without a vsync id ("No packets can be
   traced with a missing token", `FrameTimeline.cpp`), and its tracer names a layer only for a buffer sent with a dequeue
   time (`Layer.cpp`, `bufferData.dequeueTime > 0` before `traceNewLayer`). Chrome turns its SurfaceControl path off when
@@ -237,7 +245,7 @@ SurfaceFlinger's own frame tracer names each of that layer's presents (§What is
   this section): 12 of 12 exact and proved, 4 of 4 in the debug sitting; its table is the same re-read (shown is in the rows). Its
   rows: [`rows.jsonl`](links-on-a-phone/dry-run-52202897580/rows.jsonl) (re-read), `rows-as-run.jsonl` (the reader as
   pushed, which merged the two sources by a present within 1 ms: on this emulator the two sources' presents of one frame
-  are 2 to 237 ms apart (median 20), so it counted each web view frame twice, and was replaced), `frames-by-source.txt`.
+  are 2 to 237 ms apart (median 20: the timeline's was the app's ready instant, corrected in §What is read), so it counted each web view frame twice, and was replaced), `frames-by-source.txt`.
   * **The browser's page is shown**: its `SurfaceView` layer, 154 and 181 frames a visit in the tracer against 1 in the
     timeline; scroll 37 and 41 frames shown, cine 85 and 88 of 100 asked (100 and 94 painted), all untimed.
   * The web view arms are read from the timeline as before: scroll 15–20, cine 66–72 of 100 asked, every one late on
@@ -249,4 +257,14 @@ SurfaceFlinger's own frame tracer names each of that layer's presents (§What is
     is a phone's. The traces are in the run's artifact `route-a-phone-kit-2-dry-run`, not committed.
 * **Run 52210837512** (`af9680cfd`, the reader as it stands, in the workflow): 12 of 12 and 4 of 4 exact. Browser
   scroll 39 and 38 shown, cine 88 and 91 of 100 asked (98 and 95 painted), all untimed; web view arms scroll 17–20,
-  cine 68–73, from the timeline. Same fixtures as above. Rows: [`rows.jsonl`](links-on-a-phone/dry-run-52210837512/rows.jsonl).
+  cine 67–73, from the timeline. Same fixtures as above. Rows: [`rows.jsonl`](links-on-a-phone/dry-run-52210837512/rows.jsonl),
+  re-read from the artifact's traces with `frames.py` at the commit that adds this sentence; as run:
+  [`rows-as-run.jsonl`](links-on-a-phone/dry-run-52210837512/rows-as-run.jsonl).
+  * *Corrected 2026-12-28*: the web view arms' cine read "68–73" here, timed at the app's ready instant (§What is read).
+    Timed at the display frame's end, three windows move by one frame (round 0 `burn` cine 68 → 67, round 1 `journal`
+    cine 70 → 69, round 1 `wt` scroll 20 → 19); the browser's counts, the table and the misses are unchanged; no frame
+    was dropped or without a display frame. On the app's window, of 1069 timeline frames, 1053 have a tracer present
+    within 1 ms of their display frame's end, as many as the tracer saw in each visit; none within 1 ms of the app's ready
+    instant, which is 1.9 to 237 ms earlier (medians 17.0–20.7)
+    ([`sources-agree.txt`](links-on-a-phone/dry-run-52210837512/sources-agree.txt)). Measured, the same fixtures.
+  * Run 52202897580's web view counts above were read on the app's ready instant; its traces were not re-read.

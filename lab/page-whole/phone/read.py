@@ -182,9 +182,11 @@ def visit_row(d: Path, n: int, app: str, browser: str) -> dict:
             for part in ("scroll", "cine"):
                 a, b = parts[part]
                 inside = [f for f in shown["shown"] if a is not None and b is not None and a <= f[0] / 1e6 + off <= b]
+                missed = [f[1] for f in shown.get("not_shown", []) if a is not None and b is not None and a <= f[0] / 1e6 + off <= b]
                 row[f"{part}_shown"] = {"frames": len(inside),
-                                        "late": sum(1 for f in inside if f[1] not in ("On-time Present", "Dropped Frame", "Untimed Present")),
-                                        "dropped": sum(1 for f in inside if f[1] == "Dropped Frame"),
+                                        "late": sum(1 for f in inside if f[1] not in ("On-time Present", "Untimed Present")),
+                                        "dropped": missed.count("Dropped Frame"),
+                                        "no_display": missed.count("No display frame"),
                                         "untimed": sum(1 for f in inside if f[1] == "Untimed Present")}
             row["layers"] = shown.get("layers")
         page = body

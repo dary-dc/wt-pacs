@@ -25,6 +25,7 @@ Android app over `app-session.ts`, every arm exact and proved on an emulator, 16
 [`app-links-in-the-whole-app.md`](../app/evidence/app-links-in-the-whole-app.md).
 **2026-12-27, `claude/route-a-phone-kit-2`** (PR 1083, on PR 1076): the links' phone sitting, protocol and kit, dry run: [`links-on-a-phone.md`](../app/evidence/links-on-a-phone.md).
 **2026-12-28, `claude/route-a-phone-kit-2`** (PR 1083): the browser's page frames shown, from SurfaceFlinger's frame tracer where the timeline has none; dry run 52202897580, its review owed: [`links-on-a-phone.md`](../app/evidence/links-on-a-phone.md) §What is read.
+**2026-12-28, `claude/route-a-phone-kit-2`** (PR 1083): a timeline frame timed at its display frame's end, a dropped one not shown; run 52210837512 re-read; its review owed.
 **2026-12-27, `claude/links-leanest-first`** (draft PR 1067 into `claude/app-docs-gather`): §A's links leanest first; `page-kept-whole.md` §1 takes `app-session.ts`, the loopback the fallback.
 
 * **Joined 12-27**: every feature by the documents, the pieces of work, the iPhone's paint, the rewrite with a chosen QUIC,

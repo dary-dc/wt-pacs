@@ -105,8 +105,10 @@ class Read(unittest.TestCase):
 BROWSER_LAYER = "SurfaceView[org.chromium.chrome/org.chromium.chrome.browser.ChromeTabbedActivity](BLAST)#144"
 
 
-def timeline(present, name, kind="Late Present", process="system_server"):
-    return {"present": present, "layer_name": name, "present_type": kind, "jank_type": "None", "process": process}
+def timeline(present, name, kind="Late Present", process="system_server", ready=None):
+    """An app layer's timeline frame: `present` its display frame's end (None: no display frame), `ready` the app's own end."""
+    return {"present": present, "ready": present if ready is None else ready, "layer_name": name, "present_type": kind,
+            "jank_type": "None", "process": process}
 
 
 class Frames(unittest.TestCase):
@@ -132,6 +134,22 @@ class Frames(unittest.TestCase):
                           [{"present": 4, "layer_name": window}] + [{"present": t, "layer_name": BROWSER_LAYER} for t in (5, 6)])
         self.assertEqual(f["layers"], {window: 2, BROWSER_LAYER: 2})
         self.assertEqual([s[0] for s in f["shown"]], [1, 2, 5, 6])
+
+
+    def test_a_timeline_frame_is_shown_at_its_display_frames_end_not_when_the_app_had_it_ready(self):
+        """An app frame ready at 200 ms whose display frame ends at 217 ms: shown at 217, the display's present."""
+        window = "net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#341"
+        f = frames.frames([timeline(217_000_000, "TX - " + window, ready=200_000_000)], [])
+        self.assertEqual([s[0] for s in f["shown"]], [217_000_000])
+
+    def test_a_dropped_frame_or_one_with_no_display_frame_is_named_not_shown(self):
+        """Three timeline frames, one dropped and one with no display frame: one shown, the other two listed at their ready time."""
+        window = "net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#341"
+        f = frames.frames([timeline(217_000_000, "TX - " + window, ready=200_000_000),
+                           timeline(233_000_000, "TX - " + window, "Dropped Frame", ready=216_000_000),
+                           timeline(None, "TX - " + window, ready=232_000_000)], [])
+        self.assertEqual((f["frames"], f["late"], f["dropped"], f["no_display"]), (1, 1, 1, 1))
+        self.assertEqual(f["not_shown"], [[216_000_000, "Dropped Frame"], [232_000_000, "No display frame"]])
 
 
 if __name__ == "__main__":

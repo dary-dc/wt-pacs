@@ -5,20 +5,23 @@
 Two of SurfaceFlinger's sources, one per layer: its frame timeline (actual_frame_timeline_slice), which sees only
 frames that carry a vsync id, and its frame tracer's present fence of each buffer (android.surfaceflinger.frame), which
 sees only buffers sent with a dequeue time; a layer is read from the one that saw more of its frames, the timeline on a
-tie: docs/app/evidence/links-on-a-phone.md §What is read. `shown` is the display's present of the frame; a frame is late
-when its present type is not "On-time Present", dropped when it is "Dropped Frame", untimed when read from the tracer
-("Untimed Present": no expected present to compare). Only the layers whose name holds PACKAGE are kept. Times are the
-trace's clock, boot time in ns; sample.sh's D lines pair it with the epoch.
+tie: docs/app/evidence/links-on-a-phone.md §What is read. `shown` is each frame's present on the display: from the
+timeline, the end of the display frame the app's frame went out in (the app's own slice ends when its frame was ready);
+from the tracer, the buffer's present fence. A timeline frame is late when its present type is not "On-time Present";
+one "Dropped Frame", or with no display frame, is not shown and is listed in `not_shown` at the app's ready time; a
+tracer frame is untimed ("Untimed Present": no expected present to compare). Only the layers whose name holds PACKAGE
+are kept. Times are the trace's clock, boot time in ns; sample.sh's D lines pair it with the epoch.
 """
 import json
 import sys
 
 TIMELINE = """
-select a.ts + a.dur as present, a.layer_name, a.present_type, a.jank_type, p.name as process
+select d.ts + d.dur as present, a.ts + a.dur as ready, a.layer_name, a.present_type, a.jank_type, p.name as process
 from actual_frame_timeline_slice a
+left join actual_frame_timeline_slice d on d.layer_name is null and cast(d.name as int) = a.display_frame_token
 left join process p on p.upid = a.upid
 where a.layer_name like '%' || '{package}' || '%'
-order by present
+order by ready
 """
 
 TRACER = """
@@ -36,24 +39,33 @@ def layer(name: str) -> str:
 
 
 def frames(timeline, tracer) -> dict:
-    """The kept frames' count, late, dropped and untimed ones, and each frame's present (ns, the trace's clock) with its type."""
+    """The kept frames' count, late and untimed ones, each shown frame's present (ns, the trace's clock) with its type, and the frames not shown."""
     by_layer = {}
     for r in timeline:
         if r["layer_name"]:
-            by_layer.setdefault(layer(r["layer_name"]), ([], []))[0].append([r["present"], r["present_type"], r["jank_type"]])
+            by_layer.setdefault(layer(r["layer_name"]), ([], []))[0].append(r)
     for r in tracer:
         if r["layer_name"]:
-            by_layer.setdefault(layer(r["layer_name"]), ([], []))[1].append([r["present"], "Untimed Present", None])
-    read = {name: timed if len(timed) >= len(untimed) else untimed for name, (timed, untimed) in by_layer.items()}
+            by_layer.setdefault(layer(r["layer_name"]), ([], []))[1].append(r)
+    read, not_shown = {}, []
+    for name, (timed, untimed) in by_layer.items():
+        if len(timed) >= len(untimed):
+            read[name] = [[r["present"], r["present_type"], r["jank_type"]] for r in timed if r["present"] is not None and r["present_type"] != "Dropped Frame"]
+            not_shown += [[r["ready"], "Dropped Frame" if r["present_type"] == "Dropped Frame" else "No display frame"]
+                          for r in timed if r["present"] is None or r["present_type"] == "Dropped Frame"]
+        else:
+            read[name] = [[r["present"], "Untimed Present", None] for r in untimed]
     shown = sorted(f for fs in read.values() for f in fs)
     return {
         "frames": len(shown),
-        "late": sum(1 for f in shown if f[1] not in ("On-time Present", "Dropped Frame", "Untimed Present")),
-        "dropped": sum(1 for f in shown if f[1] == "Dropped Frame"),
+        "late": sum(1 for f in shown if f[1] not in ("On-time Present", "Untimed Present")),
+        "dropped": sum(1 for f in not_shown if f[1] == "Dropped Frame"),
+        "no_display": sum(1 for f in not_shown if f[1] == "No display frame"),
         "untimed": sum(1 for f in shown if f[1] == "Untimed Present"),
         "layers": {name: len(fs) for name, fs in sorted(read.items())},
         "processes": sorted({r["process"] or "" for r in timeline if r["layer_name"]}),
         "shown": shown,
+        "not_shown": sorted(not_shown),
     }
 
 
