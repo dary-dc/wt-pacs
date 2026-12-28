@@ -6,6 +6,7 @@ outputs: claude/deploy-browsers-again 1f816cf7d
 
 ## Resume
 
+2026-12-28 01:26 UTC: 2026-12-28 01:26 UTC: Linux rows of run 52200881926 on the ledger: same on both commits (WebKit: no WebGL2; banners bbr-bound and bbr). Next: apple and android jobs of that run, rows, Results
 2026-12-28 01:26 UTC: 2026-12-28 01:26 UTC: run 52200881926 at 1f816cf7d: Linux both arms fail only at the WebKit step (as DEPLOY-BROWSERS: no WebGL2 there); apple and android running. Next: wait (gh api repos/dary-dc/wt-pacs/actions/runs/52200881926/jobs), artifacts into rows/, Results
 2026-12-28 01:15 UTC: 2026-12-28 01:35 UTC: page pushed (ledger 4d3e75697); harness at claude/deploy-browsers-again 1f816cf7d pushed. Next: the deploy-browsers run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/deploy-browsers-again), its artifacts into docs/queue/DEPLOY-BROWSERS-AGAIN/rows/, banners, Results
 2026-12-28 01:13 UTC: claimed. Next: the brief.
