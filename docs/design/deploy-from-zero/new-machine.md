@@ -76,3 +76,32 @@ stored compacted in the container), so the way back needs none. **The mutant**, 
 (`claude/new-machine-fix-mutant-profile`, run 51418819884, x86-64 alone): red at the first `profile new`, the updated
 server holding the marked profile; log in `docs/queue/BY-HAND-ANY-HOST-FIX/mutants/`. **Limits:** as above; the profiles
 differ by the mark, not by a call a server needs, so a `NEW` denied a call under `OLD`'s profile is *theory*.
+
+## The update after a failed download (2026-12-28)
+
+**Decides:** whether `NEW-MACHINE.md` §Update, typed into a shell without `set -e`, leaves the running page and
+transport alone when a download fails, and can then be typed again. **Read**, not run, first: the block's lines were
+separate commands, so a failed pull or profile download went on to stop both containers and start `NEW`. **Found** by
+the by-hand proof: the raw host answered 503 to the profile's download in three cells (run 52201535650). **Changed:** the
+form `BY-HAND.md` §Update was given (draft PR 1087): one `&&` command, every download before the first `docker stop`, the
+profile downloaded to a `.next` file moved into place, the loop over the two containers written out. **Protocol:** the
+page's proof (§Run) plus one cell, x86-64, ufw off, reports 1: after the marked profile, the first update meets the raw
+host failing the profile's download as curl 8.5.0 `-f` does on a 503 (exit 22, the `-o` file untouched; a shell function
+stands in for curl that once), the block typed under `set +e` (a subshell running it line by line), then typed again;
+both containers' id, start, state and image and the profile's SHA-256 are compared with before the failure, and no
+`-previous` container may exist. Every other step as before. Raw rows
+`claude/work-ledger:docs/queue/NEW-MACHINE-UPDATE-STOPS-ON-FAILURE/` (each run's job log of the new cell beside its artifacts; in the first three runs the new cell's artifact shared the
+first cell's name, so its log is the record).
+
+| run, commit | the block | after the failed download | typed again | the other three cells |
+| --- | --- | --- | --- | --- |
+| 52208305684, `5b812c0b2` | as it was | red: 1 ms after curl's exit 22, `docker stop wt-pacs-web`; both replaced, `NEW` started from the marked profile still on disk, and the check passed (the block "ended in success") | red: both renames refused (`-previous` exists), both containers stopped, `docker run` refused (`wt-pacs-server` exists): page and transport down | green |
+| 52208412909, `0e038a1c6` | one command | green: both containers and the profile as before | green; then the way back, the update again, the old ones dropped, every undo, the machine as found | green; 6.5 to 6.6 s from `docker stop` to `web healthy`, twice each |
+| 52208416768, mutant | the `&&` after `mv` dropped | red, as the old block | red | green |
+| 52209007592, `46e6d3e4d` | one command, the new cell's artifact named apart | green | green; 8.4 s, 6.4 s; the machine as found | green, Chromium 3/3 exact over both; 6.6 to 8.7 s; each machine as found |
+
+All *measured* on GitHub's runners; the mutant is on `claude/new-machine-update-stops-on-failure-mutant` (`5b9fd2b28`).
+**Limits:** the stand-in fails once and leaves the file untouched, as curl `-f` does on an HTTP error; a download cut
+mid-body (a partial file) is what the `.next` file is for and is *theory*, not run; a failed `docker pull` stops the
+block at its first line by the same `&&` and was not run; nothing was typed into a real terminal, so a paste's own
+behaviour (step 1) is not covered.

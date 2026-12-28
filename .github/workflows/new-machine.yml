@@ -28,11 +28,13 @@ jobs:
           - { runner: ubuntu-24.04, ufw: off, cores: "--cpus 2", visit_reports: 1, browser: true }
           - { runner: ubuntu-24.04-arm, ufw: on, cores: "--cpuset-cpus 2,3", visit_reports: 1, browser: false }
           - { runner: ubuntu-24.04, ufw: on, cores: "--cpus 2", visit_reports: 0, browser: false }
+          - { runner: ubuntu-24.04, ufw: off, cores: "--cpus 2", visit_reports: 1, browser: false, fail_download: true }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
       CORES: ${{ matrix.cores }}
       VISIT_REPORTS: ${{ matrix.visit_reports }}
+      FAIL_DOWNLOAD: ${{ matrix.fail_download && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,11 +179,42 @@ jobs:
             if docker exec wt-pacs-web cat /reports/visits.log 2>/dev/null | grep -q automated; then echo "an automated visit kept"; return 1; fi
           }
           EOF
+          if [ -n "$FAIL_DOWNLOAD" ]; then
+            cat >> /tmp/proof.sh <<'EOF'
+          # Armed, the next download from the raw host fails as curl 8.5.0 -f does on a 503: exit 22, the -o file untouched.
+          curl() {
+            if [ -e /tmp/fail-raw ] && [[ " $* " == *" https://raw.githubusercontent.com/"* ]]; then
+              rm /tmp/fail-raw; echo "curl: (22) The requested URL returned error: 503" >&2; return 22
+            fi
+            command curl "$@"
+          }
+          # What a failed update must leave as it found: both containers, their start, their image, the profile on disk.
+          serving() {
+            docker inspect -f '{{.Id}} {{.State.StartedAt}} {{.State.Running}} {{.Config.Image}}' wt-pacs-server wt-pacs-web &&
+            sha256sum /etc/wt-pacs/seccomp-uring.json
+          }
+          untouched() {
+            [ "$(serving)" = "$1" ] && ! docker container inspect wt-pacs-server-previous >/dev/null 2>&1 &&
+            ! docker container inspect wt-pacs-web-previous >/dev/null 2>&1
+          }
+          EOF
+          fi
+          finding() { printf '|| { echo "FINDING: %s" | tee -a /tmp/findings.txt; }\n' "$1"; }
           {
             settings "$OLD"
             blocks install certificate=/tmp/certificate.sh
             echo renew; blocks renewal; echo served
-            echo stale_profile; blocks update; echo 'profile new'; echo 'reports 1'
+            echo stale_profile
+            if [ -n "$FAIL_DOWNLOAD" ]; then
+              echo 'held=$(serving); touch /tmp/fail-raw'
+              echo 'if ( set +e'; blocks update
+              echo '); then echo "FINDING: a failed download: the update ended in success" | tee -a /tmp/findings.txt; fi'
+              echo "untouched \"\$held\" $(finding 'a failed download: a container or the profile changed')"
+              echo '( set +e'; blocks update; echo ") $(finding 'the update typed again did not pass')"
+            else
+              blocks update
+            fi
+            echo 'profile new'; echo 'reports 1'
             blocks back; echo 'profile stale'; echo 'reports 2'
             blocks update
             blocks keep
@@ -192,10 +225,11 @@ jobs:
             blocks -r undo certificate-undo=/tmp/certificate-undo.sh
           } > /tmp/new-machine-undo.sh
           grep -c . /tmp/new-machine.sh /tmp/new-machine-undo.sh
-          sudo bash /tmp/new-machine.sh 2>&1 | tee /tmp/new-machine.log
+          sudo bash /tmp/new-machine.sh 2>&1 | tee /tmp/new-machine.log || { cat /tmp/findings.txt 2>/dev/null; exit 1; }
           grep -cE '^\+ [0-9.]+ ' /tmp/new-machine.log || true
           # healthy polls every 2 s, so each figure is rounded up to its next poll.
           awk '/^\++ [0-9.]+ docker stop wt-pacs-web$/ { s = $2 } s && /^\++ [0-9.]+ echo .web healthy.$/ { printf "update: %.1f s from docker stop to web healthy\n", $2 - s; s = 0 }' /tmp/new-machine.log | tee /tmp/down.txt
+          if [ -s /tmp/findings.txt ]; then cat /tmp/findings.txt; exit 1; fi
 
       - name: The series in Chromium over WebTransport and over the WebSocket
         if: matrix.browser
@@ -223,7 +257,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: new-machine-${{ matrix.runner }}-ufw-${{ matrix.ufw }}-reports-${{ matrix.visit_reports }}
+          name: new-machine-${{ matrix.runner }}-ufw-${{ matrix.ufw }}-reports-${{ matrix.visit_reports }}${{ matrix.fail_download && '-download-fails' || '' }}
           path: |
             /tmp/new-machine.sh
             /tmp/new-machine.log
@@ -233,3 +267,4 @@ jobs:
             /tmp/browser.log
             /tmp/before.txt
             /tmp/after.txt
+            /tmp/findings.txt
