@@ -105,8 +105,9 @@ bytes still move, so short visits fall to those of a server truly silent 3 s; re
 short visits, or as many sessions closed with a frame in flight, as the other.
 
 **Protocol.** Fixtures as above (the same series, shell, server, runner and simulator), the shell's tree at this
-branch. Two relay builds: *with*, this branch; *without*, `lab/loopback-relay/src/main.rs` at `94f45a5edf` (the
-whole-envelope read). Visits in pairs, one per arm, each pair's order drawn by seed `20261228 + pair`; the relay
+branch. Two relay builds: *with*, this branch; *without*, the same code with the whole-envelope read put back
+(`lab/loopback-relay/whole-envelope.patch`, amended before any run from `main.rs` at `94f45a5edf`, which logs a frame
+only once whole and so could not be counted alike); the page sees whole frames from it, as from `94f45a5edf`. Visits in pairs, one per arm, each pair's order drawn by seed `20261228 + pair`; the relay
 restarted with the visit's build before each visit, its log one file a visit. The scheme's check visit as above,
 `ARMS=relay-pair` in `named-link.sh`; stop after the pair in which the fourth short visit lands, or after 24 visits.
 Counted per arm (`lab/viewer-shell/ios/relay_pair_table.py`): visits, short visits (under 56 of 56), sessions, and
