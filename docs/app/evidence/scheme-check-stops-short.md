@@ -407,6 +407,8 @@ among them: [`runs/52218094606-f34edd757-ios27/`](scheme-check-stops-short/runs/
   this runner whatever the server does, which fits macOS's timer coalescing for a process of default priority more
   than a held CPU (the runner's CPU log near its cores is §Slow sessions'). If so, the thread measures the timer's
   slack, not the process being held, and the rule's 50 % line for the runner sits inside its background.
+  *Corrected 2026-12-28:* coalescing alone is refuted for this: a user-interactive thread, which theory exempts from
+  it, was as late (median 163 ms, run 52228379303, §The runtime's busy time).
 
 **Verdict (scope: 9 visits, one `xcode-27` runner, one run; behaviour, no iPhone's time).** Unsettled by the rule
 fixed before the run (runner 3, unsettled 3 of six late windows). What the run adds: the sampler's own write is not
@@ -468,3 +470,37 @@ it. Its share of an interval is the share covered by its stalls; it is **usable*
 of its busy reads. Every other line of the reading stands. Checked before the run on run 52218094606's rows with
 stand-in stalls: none (**runtime: neither named** in 6 of 6 late windows); the thread's wakes as stalls (**not
 usable**, 77 %); one stall over each late gap (**runner** in 6 of 6).
+
+## The runtime's busy time: results (*measured*, run 52233365271 at `622aea94f`, after the protocol at `312601201e`; behaviour only)
+
+Fixtures as §The runner's stalls: `dbts_a1`, iOS 27.2 on one `xcode-27` runner (3 cores), the loopback relay, the
+server built with `telemetry`, the probe beside it, the reference spinning beside the workers. Rows and logs:
+[`runs/52233365271-622aea94f-ios27/`](scheme-check-stops-short/runs/52233365271-622aea94f-ios27/). Read by
+`python3 lab/viewer-shell/ios/busy_windows.py <run>/host`.
+
+* **The stop came at visit 3** with 6 slow sessions (one visit short). The reference set itself user-interactive
+  (`qos` 0).
+* **By the rule fixed before the run: decides nothing.** The reference was stalled 97 % of its span (10 973 stalls of
+  2 ms or more, median 13.7 ms, p90 162 ms, longest 2.9 s), far over its 20 % line. The thread and task tickers were
+  as before: 158 and 29 ms median late, not asleep 83 and 63 % of the run.
+* **Why the spinning reference stalls (*theory*, not shown).** 5 284 of its stalls last 10 to 15 ms: the shape of
+  `thread::yield_now`, `sched_yield` on macOS, giving the CPU away for a scheduler quantum whenever another thread is
+  runnable, which the simulator's daemons keep true (the runner at a median ~200 % of 300 in `cpu.log`). If so, it
+  measures the yield, not the process being held.
+* **`append_row` is slow (*measured*).** Its open-write-close took a median 0.8 ms, but 100 ms or more in 27 of 269
+  rows, p99 782 ms, longest 1 050 ms: a blocking call on a runtime worker in the sampler that the slow windows are
+  read from. One window (path 4) holds a 1 050 ms write in its 1 786 ms gap; four of six hold none over 3 ms.
+* **Not fixed before the run (*derived*).** Read past the reference's line, every late window has every ticker late
+  together (the thread 91 to 98 %, the task 81 to 91 % of its gap), and each worker was busy about 10 % of the run;
+  the busiest worker was busy 20 to 43 % in three of the six gaps with no write over 3 ms, so a busy runtime does not
+  explain those. Limit: tokio reports a worker's busy time when it parks, so a 250 ms read is lumpy and a long poll
+  lands in one read.
+
+**Verdict (scope: 3 visits, one `xcode-27` runner, one run; behaviour, no iPhone's time).** Decides nothing by the
+rule fixed before the run: neither reference this runner offers a sleeping or a yielding thread ran on time. What it
+adds: the sampler's own write is a measured fault of the measurement (up to 1.05 s on a worker), now a fix row (the
+file opened once per session, then off the worker if a write alone stays slow); and in most late windows the runtime
+was neither busy nor writing while every ticker was late, which leans to the runner (*derived*, not decided). The
+next reading named: a reference under macOS's real-time thread policy (`THREAD_TIME_CONSTRAINT_POLICY`, *theory*: the
+one class the scheduler runs on time while the runner gives the process a core), or the runner's own scheduler
+trace.
