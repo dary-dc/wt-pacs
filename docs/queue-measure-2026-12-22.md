@@ -315,6 +315,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | ROUTE-A-PHONE-KIT-2-REVIEW | 12-27 17:30 | ROUTE-A-PHONE-KIT-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES (appended by ROUTE-A-PHONE-KIT-2, 12-28: the browser's page frames are seen neither by the frame timeline nor by SurfaceFlinger's latency) | 12-28 00:45 | ROUTE-A-PHONE-KIT-2-REVIEW done | on `claude/route-a-phone-kit-2`, a commit on PR 1083; the emulator's dry run | 12-29 20:00 |
 | ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-REVIEW | 12-28 00:45 | ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
+| ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-FIX (appended by ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-REVIEW, 12-28: B1; m1) | 12-28 03:45 | ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-REVIEW done | on `claude/route-a-phone-kit-2`, a commit on PR 1083; run 52210837512's rows re-read from its traces | 12-29 20:00 |
+| ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-FIX-REVIEW (appended by ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-REVIEW, 12-28) | 12-28 03:45 | ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-30 12:00 |
 | ROUTE-A-PHONE-KIT-2-FIX (appended by ROUTE-A-PHONE-KIT-2-REVIEW, 12-28: B1, B2, M1, M2) | 12-28 01:30 | ROUTE-A-PHONE-KIT-2-REVIEW done | B1, B2, M1, M2 of `docs/queue/ROUTE-A-PHONE-KIT-2-REVIEW/findings.md` on `claude/route-a-phone-kit-2-fix` from `a3b295fe9`, a draft PR into `claude/route-a-phone-kit-2`; the emulator's dry run; no phone run | 12-29 20:00 |
 | ROUTE-A-PHONE-KIT-2-FIX-REVIEW (appended by ROUTE-A-PHONE-KIT-2-REVIEW, 12-28) | 12-28 01:30 | ROUTE-A-PHONE-KIT-2-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | ROUTE-A-DOWNSIDES (the app-routes session, 12-27: what route A costs or risks, from the platforms' own pages) | 12-27 17:30 | — | `docs/app/evidence/route-a-downsides.md` on `claude/route-a-downsides`; a draft PR into `claude/app-docs-gather` | 12-29 12:00 |
@@ -14037,6 +14039,14 @@ Blind, §Reviews: could each stated outcome really come out of this run; the sen
 
 Blind, §Reviews: is "shown" the display's for every arm, or labelled otherwise; the mutant rerun from the branch.
 
+
+### ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-FIX (appended by ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-REVIEW, 2026-12-28: blocker B1; m1)
+
+*Plan.* From `docs/queue/ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-REVIEW/findings.md`, on `claude/route-a-phone-kit-2`. **B1**, simplest first: `frames.py`'s TIMELINE takes each frame's `present` from its display frame (`actual_frame_timeline_slice` joined on `cast(d.name as int) = a.display_frame_token`, `d.layer_name is null`, its `ts + dur`), not the app layer's own end, which is "max(gpu time, post time)" (perfetto.dev, *FrameTimeline*); a frame with no display frame is named, not dropped silently. The docstring and §What is read say which instant each source gives, the old words quoted and corrected in place. **m1**: a "Dropped Frame" is not counted as shown. Checked by: a test where the app frame's end and its display frame's end differ (the display's taken) and one with a dropped frame, each mutated; run 52210837512's rows re-read from its artifact's traces, the web view arms' scroll and cine counts before and after, and the two sources' presents on the app window within 1 ms. What it gives a reader: every arm's shown frames timed on the screen's clock.
+
+### ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-FIX-REVIEW (appended by ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES-REVIEW, 2026-12-28)
+
+Blind, §Reviews: every arm's `shown` is a display frame's present (recomputed from the traces); the tests' mutants redone; the counts recomputed from the rows; nothing else changed.
 
 ### ROUTE-A-PHONE-KIT-2-FIX (appended by ROUTE-A-PHONE-KIT-2-REVIEW, 2026-12-28: blockers B1, B2; majors M1, M2)
 
