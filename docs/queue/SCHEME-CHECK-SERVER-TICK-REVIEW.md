@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-28 04:12 UTC
-heartbeat: 2026-12-28 04:14 UTC
+heartbeat: 2026-12-28 04:16 UTC
 by: X8BCh2EX
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows and their reviews. Findings in
 
 ## Resume
 
+2026-12-28 04:16 UTC: 04:31 UTC: rows' counts hold; default build has no ticks (no WTPACS_TICKS_PATH string, no server-telemetry dep; with telemetry: present); ticker test passes, fails on task-lines-dropped, renamed, period x3, but passes with lateness always 0 and with the thread's due taken after its sleep (m1). Next: series-server tests with and without telemetry, then findings.md and done
 2026-12-28 04:14 UTC: 04:22 UTC: plan pushed; addendum 798e1efbe3 pushed alone 03:36:10 before f34edd7573 03:36:26 (activity API); every share, median, p90, wake count, 3 s spans recomputed independently (/tmp scripts), all hold; reading mutants move the verdict (thread on time -> runtime 6, both -> sampler 6); pre-run stand-in checks reproduce 11/11. Next: rows.jsonl counts, build without telemetry, ticker test and its mutants, then findings.md and done
 2026-12-28 04:12 UTC: claimed. Next: the brief.
 
