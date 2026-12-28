@@ -169,9 +169,11 @@ jobs:
         run: |
           cat > /tmp/watch.sh <<'EOF'
           while :; do
-            o=$(curl -s --max-time 2 -o /tmp/w.o -w '%{http_code} h%{http_version}' https://other.test/; sha256sum < /tmp/w.o | cut -c1-12)
+            t=$EPOCHREALTIME
+            c=$(curl -s --max-time 2 -o /tmp/w.o -w '%{http_code} h%{http_version}' https://other.test/); e=$?
+            o="$c $(sha256sum < /tmp/w.o | cut -c1-12)"
             d=$(curl -skv --max-time 2 -o /tmp/w.d https://127.0.0.1/ 2>&1 | grep -E '^< HTTP|subject:' | tr -s ' \r\n' ' '; sha256sum < /tmp/w.d | cut -c1-12)
-            echo "$(cat /tmp/by-hand/phase) | other $o | default $d"
+            echo "$t $(cat /tmp/by-hand/phase) curl-exit=$e | other $o | default $d"
             sleep 0.2
           done
           EOF
@@ -373,7 +375,7 @@ jobs:
           sudo bash /tmp/snapshot.sh > /tmp/after.txt
           diff /tmp/before.txt /tmp/after.txt
           echo "the host is as found"
-          cut -d'|' -f1 /tmp/watch.log | sort | uniq -c
+          cut -d'|' -f1 /tmp/watch.log | cut -d' ' -f2,3 | sort | uniq -c
           cut -d'|' -f2- /tmp/watch.log | sort | uniq -c | tee /tmp/answers.txt
           test "$(wc -l < /tmp/answers.txt)" = 1
 
