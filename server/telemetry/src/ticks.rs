@@ -1,5 +1,5 @@
-//! 50 ms tickers inside the server (a thread that writes the log, a reference thread at the highest QoS that writes
-//! nothing, a runtime task), the runtime's busy time per worker and `append_row`'s own time, as lines of one log:
+//! Two 50 ms tickers inside the server (a thread that writes the log, a runtime task), a reference thread that spins on
+//! the clock and logs its stalls, each runtime worker's busy time and `append_row`'s own time, as lines of one log:
 //! docs/app/evidence/scheme-check-stops-short.md §The runtime's busy time.
 
 use std::io::Write;
@@ -7,8 +7,9 @@ use std::sync::{mpsc, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub const PERIOD: Duration = Duration::from_millis(50);
-/// The reference reads each worker's busy time every this many wakes: 250 ms.
-const BUSY_EVERY: u32 = 5;
+/// The reference, which never sleeps, logs each gap at least this long between two of its clock reads.
+const STALL: Duration = Duration::from_millis(2);
+const BUSY_EVERY: Duration = Duration::from_millis(250);
 
 static LINES: OnceLock<mpsc::Sender<String>> = OnceLock::new();
 
@@ -19,7 +20,7 @@ pub fn note(what: &str, took: Duration) {
     }
 }
 
-/// Starts both tickers when `WTPACS_TICKS_PATH` names a file; must be called inside the runtime.
+/// Starts the tickers and the reference when `WTPACS_TICKS_PATH` names a file; must be called inside the runtime.
 pub fn start() {
     let Ok(path) = std::env::var("WTPACS_TICKS_PATH") else {
         return;
@@ -33,31 +34,35 @@ pub fn start() {
     };
     let (runtime_wakes, wakes) = mpsc::channel();
     let _ = LINES.set(runtime_wakes.clone());
-    let reference_wakes = runtime_wakes.clone();
+    let reference = runtime_wakes.clone();
     let metrics = tokio::runtime::Handle::current().metrics();
     std::thread::spawn(move || {
-        let _ = reference_wakes.send(format!("{} {} qos\n", unix_ms(), interactive()));
+        let _ = reference.send(format!("{} {} qos\n", unix_ms(), interactive()));
         let mut busy: Vec<Duration> = (0..metrics.num_workers())
             .map(|w| metrics.worker_total_busy_duration(w))
             .collect();
-        for n in 1u32.. {
-            let due = Instant::now() + PERIOD;
-            std::thread::sleep(PERIOD);
-            let mut out = line("reference", due);
-            if n.is_multiple_of(BUSY_EVERY) {
-                for (worker, last) in busy.iter_mut().enumerate() {
-                    let now = metrics.worker_total_busy_duration(worker);
+        let mut last = Instant::now();
+        let mut next_busy = last + BUSY_EVERY;
+        loop {
+            std::thread::yield_now();
+            let now = Instant::now();
+            let mut out = stall(last, now).unwrap_or_default();
+            if now >= next_busy {
+                for (worker, total) in busy.iter_mut().enumerate() {
+                    let busy_now = metrics.worker_total_busy_duration(worker);
                     out += &format!(
                         "{} {:.1} busy{worker}\n",
                         unix_ms(),
-                        ms(now.saturating_sub(*last))
+                        ms(busy_now.saturating_sub(*total))
                     );
-                    *last = now;
+                    *total = busy_now;
                 }
+                next_busy = now + BUSY_EVERY;
             }
-            if reference_wakes.send(out).is_err() {
+            if !out.is_empty() && reference.send(out).is_err() {
                 return;
             }
+            last = now;
         }
     });
     tokio::spawn(async move {
@@ -90,6 +95,12 @@ fn line(ticker: &str, due: Instant) -> String {
     format!("{} {:.1} {ticker}\n", unix_ms(), ms(late))
 }
 
+/// `<unix ms> <ms between the two reads> stall` when the reference was not run for at least `STALL`.
+fn stall(last: Instant, now: Instant) -> Option<String> {
+    let gap = now.saturating_duration_since(last);
+    (gap >= STALL).then(|| format!("{} {:.1} stall\n", unix_ms(), ms(gap)))
+}
+
 fn unix_ms() -> u128 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -120,8 +131,8 @@ fn interactive() -> i32 {
 mod tests {
     use super::*;
 
-    /// The three tickers write lines of three fields, each late by a non-negative number of ms, at about one wake per
-    /// period each; the reference adds its QoS answer and each worker's busy ms every 250 ms; a note lands as its ms.
+    /// The two tickers write lines of three fields, each late by a non-negative number of ms, at about one wake per
+    /// period each; the reference adds its QoS answer, each worker's busy ms every 250 ms and any stall; a note lands as its ms.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn tickers_busy_time_and_notes_reach_the_log() {
         let path = std::env::temp_dir().join(format!("ticks-{}.log", std::process::id()));
@@ -130,7 +141,7 @@ mod tests {
         note("append_row", Duration::from_micros(2500));
         tokio::time::sleep(Duration::from_millis(600)).await;
         let log = std::fs::read_to_string(&path).expect("ticks log");
-        let (mut wakes, mut busy, mut qos, mut notes) = ([0; 3], [0; 2], 0, 0);
+        let (mut wakes, mut busy, mut qos, mut notes) = ([0; 2], [0; 2], 0, 0);
         for row in log.lines() {
             let f: Vec<&str> = row.split(' ').collect();
             assert_eq!(f.len(), 3, "{row}");
@@ -140,7 +151,7 @@ mod tests {
             match f[2] {
                 "task" => wakes[0] += 1,
                 "thread" => wakes[1] += 1,
-                "reference" => wakes[2] += 1,
+                "stall" => {}
                 "busy0" => busy[0] += 1,
                 "busy1" => busy[1] += 1,
                 "qos" => qos += 1,
@@ -152,8 +163,25 @@ mod tests {
             }
         }
         assert!(wakes.iter().all(|&n| (5..=13).contains(&n)), "{wakes:?}");
-        assert!(busy.iter().all(|&n| (1..=2).contains(&n)), "{busy:?}");
+        assert!(busy.iter().all(|&n| (2..=3).contains(&n)), "{busy:?}");
         assert_eq!((qos, notes), (1, 1));
+    }
+
+    /// The reference logs a 30 ms gap between its clock reads as a 30 ms stall, and a 1 ms gap not at all.
+    #[test]
+    fn a_stall_logs_its_length_and_a_short_gap_nothing() {
+        let now = Instant::now();
+        let row = stall(now - Duration::from_millis(30), now).expect("a stall");
+        let (ms, name) = row
+            .trim_end()
+            .split_once(' ')
+            .unwrap()
+            .1
+            .split_once(' ')
+            .unwrap();
+        assert_eq!(name, "stall");
+        assert!((30.0..31.0).contains(&ms.parse::<f64>().unwrap()), "{row}");
+        assert_eq!(stall(now - Duration::from_millis(1), now), None);
     }
 
     /// A wake 30 ms past its due logs at least 30 ms late, not 0.
