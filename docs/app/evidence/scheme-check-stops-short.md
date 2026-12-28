@@ -76,7 +76,8 @@ did not keep (a miss of the protocol; the path samples stand in for it).
   closed 6.0 to 6.5 s after they opened, those that delivered one or two 3.0 to 4.5 s after their last. Second visit: sessions 4 to 7 carried 3.6 MB
   and delivered 2 frames in 33 s; third visit: eight sessions in a row delivered 0 or 1 frame each. Then the check's
   60 s ran out. Sent for each byte the page kept (*derived*, each path session's last `sent_bytes`, summed by the visit
-  whose launch precedes the session's start, over the shell's `schemeBytes`): **1.14×** in the second visit (48.53 MB
+  whose launch precedes the session's start, over the shell's `schemeBytes`, the bytes the page took, which counts a
+  frame passed twice twice; not over the series' 67.81 MB, which a visit stopped short never reached): **1.14×** in the second visit (48.53 MB
   for 42.60), **1.19×** in the third (56.68 for 47.47), against **1.04×** in the control (70.27 for 67.81: QUIC's own
   overhead, the baseline).
 
@@ -127,24 +128,60 @@ the server's log in `host/server.out` (1 258 `ask written`).
 
 * **Outcome E: no visit stopped short in 24.** Every visit answered 56 of 56, none inexact, in 30 to 79 s. The runner
   was as loaded as in the short visits: the `ps` samples summed 100 to 306 % (median 225 %, 282 samples).
-* **No slow session to read.** The 25 path sessions that carried frames ran at 1.5 to 3.8 MB/s (*derived*, last
-  `sent_bytes` over the span); one more carried a single frame and idled. The server's path samples came a median
-  259 to 336 ms apart, against 0.59 to 1.02 s in 52192452484's slow sessions. P3 is neither borne out nor refuted:
-  it needs a slow session.
+* ~~**No slow session to read.**~~ *Corrected 2026-12-28 (the review's second fix row): visit 9 holds one, read below.*
+  The 25 path sessions that carried frames ran at 1.5 to 3.8 MB/s over their whole span (*derived*, last
+  `sent_bytes` over the span), which hides a slow stretch; one more carried a single frame and idled. The server's
+  path samples came a median ~~259 to 336 ms~~ **259 to 525 ms** apart (525 ms in visit 9's path session 8, 259 to
+  336 ms in the others), against 0.59 to 1.02 s in 52192452484's slow sessions.
+* **Visit 9's stall, read per the protocol** (*measured* from `host/relay.log`, `host/path.jsonl`, `host/server.out`,
+  `host/cpu.log`; times are the logs' Unix seconds, 1798421xxx). Path session 8, the relay's session 9:
+  * the relay passed the fill's frames 0 to 6 to the page by 415.780 and frame 7 at 416.348, then **nothing for
+    3.05 s** until the page closed the session at 419.403 (its 3 s rule); the page redialled (relay sessions 10 and
+    11, "opening ask none") and the visit ended whole, 56 of 56;
+  * the page asked frames 6, 7, 8, 9 at 416.130 and 17, 15 by 416.473. Frame 6 had reached the page at 415.780,
+    0.35 s before its ask. The server's `ask written frame=6` came at 416.644, **0.51 s** after the ask; no `ask
+    written` for 7, 8, 9, 15 or 17 before the close. The relay read frame 8's head (the fill's) at 416.349 and frame
+    6's again at 417.115; neither frame was whole at the close;
+  * `sent_bytes` rose 11.28 to 12.14 MB from t = 1.52 s to 4.62 s: **0.28 MB/s for 3.1 s**, 0.86 MB, under one
+    frame's 1.21 MB (the series' 67.81 MB over 56), against 9.46 MB by t = 0.63 s; the session's whole-span rate is
+    2.63 MB/s. Inside the window cwnd 0.31 to 0.40 MB at RTT 45 to 249 ms, cwnd/RTT **1.2 to 6.8 MB/s**; 0 packets
+    lost, 0 congestion events;
+  * the server's 250 ms samples inside the window came **1.13, 0.59 and 1.38 s** apart, against 0.25, 0.46 and
+    0.42 s in the session's first second;
+  * the runner's `ps` took no sample inside the window: the last two before it (at 413 and 414) summed 179.4 and
+    194.6 %, the next came at 441. The runner's CPU over the stall is not read.
+
+  Against the table (*derived*): not W (0.51 s, under its 1 s); **S at its edge** (writes begun 0.51 s after the ask,
+  against S's 0.5 s; bytes at 0.28 MB/s while cwnd/RTT is over 1 MB/s); not R (the bytes did not rise at over 1 MB/s).
+  P3's signature is there (the window's samples over 0.5 s apart while the session's first second kept 0.25 to
+  0.46 s); P3 is not refuted. **n = 1: not a verdict.** W's premise that the control's writes begin within 0.1 s
+  does not hold in this run: over all 1 260 asks matched to their first `ask written`, a median 0.29 s, 445 over
+  0.5 s, up to 4.4 s (*derived*; the stamp is logged as the server takes the ask up, before its bytes), so the
+  0.51 s is not this session's alone. In the same visit's next session (relay session 10, 48 asks) the median is
+  0.04 s, up to 0.80 s.
+
+  *Theory, not shown by the rows:* the frame the server began again was one the page already had, and the server
+  ranks every ask above every fill (`link.rs` `Media`), so the duplicate's 1.2 MB may have gone ahead of the fill's
+  frame 8, which the page was waiting on, under the relay's whole-frame hold. The rows show only that frame 8's head
+  reached the relay 0.77 s before the duplicate's head and that 0.86 MB left in the window, too few for either
+  frame whole; the order of their bytes on the wire is not logged. If the theory holds, the frames sent twice and
+  the slow bytes meet here.
 * **Run 52195231955, not counted** (at `01ec13a037`, the page unstamped, the same job before this protocol, no
-  server log kept): 1 visit short in 24 (visit 7, 55 of 56 at its 300 s deadline), and slow sessions in visits 3, 7
+  server log kept; rows and logs: [`runs/52195231955-01ec13a03-ios27/`](scheme-check-stops-short/runs/52195231955-01ec13a03-ios27/)): 1 visit short in 24 (visit 7, 55 of 56 at its 300 s deadline), and slow sessions in visits 3, 7
   and 11 (0.01 to 0.15 MB/s), two of those visits whole; the `ps` samples summed 124 to 302 % (median 224 %).
   So the slow bytes recur on an unstamped page, rarer than the stops counted in 52192452484 (2 of 3).
 * **A second waste, seen on the way: frames sent twice.** In each of the 24 visits the relay passed the page 1 to 12
   frames (median 8) twice, and the server sent **1.07× to 1.25× (median 1.18×)** the series' 67.81 MB (*derived*, each
-  path session's last `sent_bytes` by its visit). In the relay's log the page asks frames that the fill it opened
+  path session's last `sent_bytes` by its visit); over the shell's `schemeBytes` (68.87 to 82.96 MB, a frame passed
+  twice counted twice) the same bytes read 1.02× to 1.05×, which hides the duplicates. In the relay's log the page asks frames that the fill it opened
   (`stream_frames 0..55`) already has in flight (frame 2's head at 1798421125.499, the page's ask for it at .683), and
   the server writes them again (§An ask during a fill in [`WIRE.md`](../../WIRE.md)). Its cause, page or server, is
   read by a row of its own.
 
 **Verdict (scope: as above, 24 visits plus one uncounted run of 24; behaviour, no iPhone's time).** Why the server's
-bytes slowed in 52192452484 is **not settled**: at the same load, 24 visits brought no slow session to read, and the
-uncounted run's slow sessions came without the server's write times. The earlier "the saturation is the runner's
+bytes slowed in 52192452484 is **not settled**: at the same load, ~~24 visits brought no slow session to read~~ 24
+visits brought one stall to read (visit 9, corrected 2026-12-28), outcome S at its edge with P3's late samples, n = 1,
+and the uncounted run's slow sessions came without the server's write times. The earlier "the saturation is the runner's
 and has no product fix" is withdrawn; the load alone does not make the bytes slow. The whole-frame hold stands, and
 its fix (the relay hands the page each frame's bytes as they land) is unchanged. The slow bytes are read next by a
 row that counts slow sessions, not stops, with the server's write times kept.
