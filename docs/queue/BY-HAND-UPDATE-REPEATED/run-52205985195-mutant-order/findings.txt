@@ -1,0 +1,2 @@
+FINDING: a failed download: the server, the link or the profile changed
+FINDING: the update typed again did not pass
