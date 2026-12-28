@@ -530,3 +530,12 @@ claimed.
 process is not given a core. If the long times came from the open and close (the file's metadata, the filesystem's
 locks), none reaches 100 ms; if they came from the process being held mid-call, a write alone still can, and the step
 to a writer thread is taken.
+
+**The writer thread, fixed before its run.** Taken by the rule above if run 52238189320's `append_row` lines reach
+100 ms (its results follow). The sampler hands each row to one writer thread over a channel; that thread opens each
+path once and writes each row in one `write`, so no runtime worker blocks on the file. `append_row` in the ticks log
+then times the hand-off on the worker; a new `row_write` line times the write on the writer thread. Its test: eight
+sessions' rows land whole and in each session's order; it fails with a thread per row in place of the one writer, and
+with the row not handed. Read in the same job: `append_row` at 100 ms or more in no row means the worker no longer
+blocks on the log; any such row is a hand-off that blocks, named in the result with a fix row. `row_write` is
+reported beside run 52238189320's write times, not claimed past one run.
