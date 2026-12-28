@@ -295,3 +295,13 @@ SurfaceFlinger's own frame tracer names each of that layer's presents (§What is
   each, δ moved 0.68 to 3.16 on this emulator, so a single round decides nothing there. A phone's δ is its own rounds'.
   Its first attempt, run 52203878176 (`954d33765`), stopped at the first browser cost visit: the package check ran
   before the just-launched browser listened; `cdp.py` now waits up to 30 s for an answer before it refuses.
+* **Run 52317762382** (`6406546b0`, the kit at the joined app branch `claude/app-routes-joined-2`, its workflow
+  `route-a-phone-kit-2-joined`, `route-a-phone-kit-2.yml` with only its trigger changed; rows in
+  [`dry-run-52317762382/`](links-on-a-phone/dry-run-52317762382/)): 12 of 12 exact and proved, 4 of 4 in the debug
+  sitting, none missed, no crash in the log; the browser's DevTools only on the kit's socket, its package answered and
+  `com.android.chrome` refused (exit 3). **The phone runs this kit and no other**: `page-whole.apk` sha256
+  `07a1e9937db0fd3201fbbb28697b31bf187317e2985616934a747785eed21083`, `page-whole-debug.apk`
+  `af0e532c0d255df14d6ff99a27b8f29d6f618affd9f17e3005fa924d2de22c6e` (artifact `route-a-phone-kit-2` of that run;
+  [`kit-sums.txt`](links-on-a-phone/dry-run-52317762382/kit-sums.txt)). Same fixtures as above: one round, an API 36
+  emulator, WebView 162.0.8232.0 made the provider, the Chromium snapshot's browser; behaviour and order only, no figure
+  is a phone's.
