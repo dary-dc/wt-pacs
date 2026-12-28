@@ -81,18 +81,26 @@ relay, 24 check visits in 12 seeded pairs. Rows, logs and the counts:
 
 * **Outcome A.** `fix`'s median twice (0) is under a quarter of `base`'s (7), and every visit of both arms answered 56
   of 56, none inexact. The fix stands.
-* **What the fix leaves.** 7 of 12 `fix` visits sent no frame twice; 5 sent 1 to 4. Read in visits 3, 16 and 22: each
+* **What the fix leaves.** 7 of 12 `fix` visits sent no frame twice; 5 sent 1 to 4. ~~Read in visits 3, 16 and 22: each
   such frame's fill copy was already whole at the relay, so acknowledged, when the page asked it (visit 3, frame 5:
   whole at .698, asked at 717.162), and the server served the ask as a new frame. That is the case the protocol
   named, but more of it than predicted: P's 0 to 2 and at most 1.04× are refuted at the top (4, 1.100×; the median
-  1.042×). It lives in the scheme's hop, where the page learns of a frame after the relay has it; it is not read here.
+  1.042×). It lives in the scheme's hop, where the page learns of a frame after the relay has it; it is not read here.~~
+  *Corrected 2026-12-28* (review M1, every frame read): of the 11, **5** were asked after the relay had passed the
+  fill's copy to the page (visit 3 frames 5, 6; visit 22 frames 8, 9, 10: 0.41 to 1.66 s after), the case the
+  protocol named, which lives in the scheme's hop and is not read here; **6** were asked *before* the fill's copy was
+  whole at the relay and served 0.15 to 2.57 s after, by when the client had acknowledged it, so the fix forgot the
+  stream and wrote the frame again (§Why an ask is served late). P's 0 to 2 and at most 1.04× are refuted at the top
+  (4, 1.100×; the median 1.042×).
 * **Base visits that redialed** (1, 7, 13, 21: 2 to 5 sessions) sent no frame twice, as in 52200230052's visit 9.
 
 **Verdict (scope: 12 visits an arm, one simulator runner, the scheme's check visit; behaviour, no iPhone's time).**
 The server's second write of a frame its fill had queued was the waste; ranking the queued stream up instead of
 writing it again takes the median visit from 7 frames twice to 0 and the server's bytes from 1.157× to 1.042× of the
-series, with no visit short. The rest, 1 to 4 frames in 5 visits, is an ask the page sends after the relay already
-holds the fill's copy.
+series, with no visit short. ~~The rest, 1 to 4 frames in 5 visits, is an ask the page sends after the relay already
+holds the fill's copy.~~ *Corrected 2026-12-28:* the rest, 1 to 4 frames in 5 visits, is two cases: 5 frames asked after
+the relay had passed the fill's copy on, and 6 asked while it was on its way but served after the client acknowledged
+it (§Why an ask is served late; the arrival fix below).
 
 ## Why an ask is served late (*read*, run 52209410254's rows and the source at `7116106679`, 2026-12-28)
 
