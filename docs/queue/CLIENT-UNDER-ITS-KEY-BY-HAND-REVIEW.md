@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 03:07 UTC
-heartbeat: 2026-12-28 03:21 UTC
+heartbeat: 2026-12-28 03:25 UTC
 by: edvcTXg2
-outputs: claude/client-under-its-key-by-hand-review c919a9b330 (review arms, not for merging)
+outputs: review of PR 1075 (cc2adae14a): ready to merge; findings docs/queue/CLIENT-UNDER-ITS-KEY-BY-HAND-REVIEW/findings.md (ledger 6163bc3711); scratch arms claude/client-under-its-key-by-hand-review c919a9b330
 
 ## Plan
 
@@ -19,3 +19,11 @@ Ends "ready to merge: claude/client-under-its-key, cc2adae14a" or fix rows.
 2026-12-28 03:07 UTC: claimed. Next: the brief.
 
 ## Result
+
+**Done, no blocker: ready to merge: claude/client-under-its-key, cc2adae14a (PR 1075, into claude/release-v0).** Findings and raw rows: `docs/queue/CLIENT-UNDER-ITS-KEY-BY-HAND-REVIEW/`.
+1. *Measured*, the proof's own cells (by-hand-keyed.yml, from 8d8f81d40 and f893d7743) rerun on four arms in a seeded order: the old page shows the fault (run 52214664855: viewer "no result in 300 s" after the update and the update again, 3/3 after the way back, both cells); the fix is green (run 52214710411: viewer 3/3 exact after every phase, WT and WS, both cells).
+2. Mutants: render's keyed alias removed, redone (run 52214649748), and a new one, page's keep-client.sh run removed (run 52214755724): both red at the update's check, keyed viewer.js 404, both cells.
+3. Read: nothing outside the brief changed; no simpler form keeps the last build. Scratch merge onto release-v0 (e621c675d2): no conflict, line docs and comment budget ok. Local gate not run (no wasm-pack); CI green on cc2adae14a.
+4. Minors, no fix row: m1 `back`'s touch creates an empty file if the kept folder is absent (`touch -c`); m2 the evidence's 4.2-4.4 s is one run's, the other gave up to 4.6 s.
+Fixtures and limits: GitHub ubuntu-24.04 runners, Ubuntu's nginx 1.24.0, loopback, Chromium, images built on the runner, one run per arm; both old commits unkeyed, so a keyed-to-keyed update and the way back's touch are not run. The review branch `claude/client-under-its-key-by-hand-review` is scratch, not for merging; the client line doc's "review owed" sits on PR 1075's branch and was left alone.
+For the owner: I checked, without having written it, the fix that lets a server set up by hand show the viewer after updating to the page that names its code by build. With the old instructions the viewer stayed blank after each update; with the new ones it opened every time, and two deliberately broken copies were both caught. Two small slips, nothing that blocks merging, which is your decision.
