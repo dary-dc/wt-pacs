@@ -1,0 +1,22 @@
+# 2026-12-28 at a30476f96d: the gate's server steps by hand (its product part stops at the missing WASM client)
+== cargo test -p series-server --quiet
+test result: ok. 217 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 20.10s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo test -p series-server --features telemetry --quiet
+test result: ok. 223 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 20.65s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo check -p series-server --no-default-features --all-targets --quiet
+exit 0
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
