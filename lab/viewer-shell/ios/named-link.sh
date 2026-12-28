@@ -63,7 +63,8 @@ DOCS="$data/Documents"
 
 # One visit: launches the shell, waits up to $4 s for Documents/$3.json, and appends its row.
 visit() {
-  local round=$1 name=$2 file=$3 seconds=$4 start=$SECONDS result='"timeout"'
+  local round=$1 name=$2 file=$3 seconds=$4 start=$SECONDS since_ms result='"timeout"'
+  since_ms=$(python3 -I -c 'import time; print(time.time_ns() // 1000000)')
   shift 4
   rm -f "$DOCS/$file.json"
   timed "$name launch" 300 xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE" "$@" >/dev/null || true
@@ -72,14 +73,19 @@ visit() {
     sleep 1
   done
   limit 60 xcrun simctl terminate "$DEVICE" "$BUNDLE" || true
-  python3 -I -c 'import json, sys; print(json.dumps({"runtime": sys.argv[1], "round": int(sys.argv[2]), "visit": sys.argv[3], "args": sys.argv[6:],
-    "seconds": int(sys.argv[4]), "result": json.loads(sys.argv[5])}))' "$RUNTIME" "$round" "$name" "$((SECONDS - start))" "$result" "$@" >>"$OUT/rows.jsonl"
+  python3 -I -c 'import json, os, sys
+row = {"runtime": sys.argv[1], "round": int(sys.argv[2]), "visit": sys.argv[3], "args": sys.argv[8:], "seconds": int(sys.argv[4]),
+       "result": json.loads(sys.argv[5])}
+if os.path.exists(sys.argv[6]):  # the lateness probe, as ms past due, of wakes since the visit began
+    late = [float(l.split()[1]) for l in open(sys.argv[6]) if len(l.split()) == 2 and int(l.split()[0]) >= int(sys.argv[7])]
+    row["probe_stall_s"] = round(max(late, default=0) / 1000, 2)
+print(json.dumps(row))' "$RUNTIME" "$round" "$name" "$((SECONDS - start))" "$result" "$OUT/host/probe.log" "$since_ms" "$@" >>"$OUT/rows.jsonl"
   say "round $round $name: $(head -c 200 <<<"$result")"
 }
 
 CHECK="/client/viewer/index.html?check=1&trace=sawtooth&deadline=300"
 # The scheme's check visit again, until SLOW path sessions are slow (slow_sessions.py) or VISITS have run, each with the
-# carrier's stamps, the runner's busiest processes and its UDP counters: docs/app/evidence/scheme-check-stops-short.md
+# carrier's stamps, the runner's busiest processes, a 50 ms lateness probe and its UDP counters: docs/app/evidence/scheme-check-stops-short.md
 if [[ $ARMS == scheme-repeat ]]; then
   mkdir -p "$OUT/carrier"
   sysctl hw.ncpu hw.memsize net.inet.udp.recvspace net.inet.udp.maxdgram kern.ipc.maxsockbuf >"$OUT/host/sysctl.txt" 2>&1 || true
@@ -87,8 +93,10 @@ if [[ $ARMS == scheme-repeat ]]; then
     echo "$(date +%s) total $(ps -A -o pcpu= | awk '{s += $1} END {print s}'); $(ps -A -o pcpu=,comm= | sort -rn | head -6 | sed -E 's#^ *([0-9.]+) .*/#\1 #' | tr '\n' ';')"
   done >"$OUT/host/cpu.log" 2>&1 &
   SERVED+=($!)
+  python3 -I "$HERE/lateness_probe.py" "$OUT/host/probe.log" &
+  SERVED+=($!)
   short=0 slow=0
-  for n in $(seq "${VISITS:-48}"); do
+  for n in $(seq "${VISITS:-24}"); do
     since=$(date +%s)
     netstat -s -p udp >"$OUT/host/udp-$n-before.txt" 2>&1 || true
     visit "$n" check-scheme check 420 --page "$CHECK" --visit check --link scheme
@@ -99,7 +107,7 @@ r = json.load(sys.stdin)["result"]
 sys.exit(0 if isinstance(r, dict) and (r.get("page") or {}).get("received") == 56 else 1)' || short=$((short + 1))
     slow=$((slow + $(python3 -I "$HERE/slow_sessions.py" "$OUT/host/path.jsonl" --since "$since" --count 2>/dev/null || echo 0)))
     say "visit $n: $short short, $slow slow sessions so far"
-    (( slow < ${SLOW:-2} )) || break
+    (( slow < ${SLOW:-6} )) || break
   done
   exit 0
 fi
