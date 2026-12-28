@@ -504,3 +504,29 @@ was neither busy nor writing while every ticker was late, which leans to the run
 next reading named: a reference under macOS's real-time thread policy (`THREAD_TIME_CONSTRAINT_POLICY`, *theory*: the
 one class the scheduler runs on time while the runner gives the process a core), or the runner's own scheduler
 trace.
+
+## The sampler's write, its file opened once (protocol, 2026-12-28, pushed before the run)
+
+**Decision.** Whether the path sampler's row write still blocks a runtime worker once its file is opened once per
+session. No: the fix is the file kept open and nothing more. Yes: the next form, each row handed to one writer thread,
+which removes the blocking call from the worker.
+
+**The change** (`server/telemetry/src/path.rs`, under `telemetry` only). `sample_until_closed` opens the path log once,
+in append mode, and `append_row` writes each row through that handle in one `write`; a failed open counts every row of
+the session as dropped. `ticks::note("append_row", …)` now times the `write` alone, where it timed the open, the write
+and the close. Its test: eight sessions, each through its own handle, land every row whole and in its order; it fails
+with no append mode, with the row split in two writes, and with a truncating open.
+
+**Protocol.** The same job as §The runtime's busy time (`SLOW=6`, `VISITS=24`, the probe, the tickers and the spinning
+reference kept), from its own workflow on the fix's branch. Read: the `append_row` lines of `host/ticks.log` against
+run 52233365271's (27 of 269 at 100 ms or more, median 0.8 ms, longest 1 050 ms), and `busy_windows.py`'s longest
+write per slow window.
+
+**Reading, fixed before the run.** One `append_row` line at 100 ms or more: the next form is built (a writer thread).
+None: the file kept open is the fix. Whether the sampler's late samples shrink is reported for this one run, not
+claimed.
+
+**Predictions (*theory*).** An append to an open file is a copy into the page cache: well under 1 ms unless the
+process is not given a core. If the long times came from the open and close (the file's metadata, the filesystem's
+locks), none reaches 100 ms; if they came from the process being held mid-call, a write alone still can, and the step
+to a writer thread is taken.
