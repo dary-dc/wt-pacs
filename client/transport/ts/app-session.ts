@@ -86,6 +86,7 @@ type Sink = {
   cut(index: number, reason: string): void;
   /** The app's writer waits for a place the page holds. */
   full(): void;
+  givenBack(): void;
   closed(code: number, reason: string): void;
 };
 
@@ -114,6 +115,7 @@ export class TransportSession extends FrameSession {
       placed: (index, codestream) => session.deliverPlaced(index, codestream),
       cut: (index, reason) => session.failWaiter(index, reason),
       full: () => session.writerWaits(),
+      givenBack: () => session.placeGivenBack(),
       closed: (code, reason) => {
         closed = closedReasonOf({ closeCode: code > 4000 && code < 5000 ? code - 4000 : code, reason });
         // One link carries the session, so a frame its end cuts short is the session's loss.
@@ -145,8 +147,7 @@ export class TransportSession extends FrameSession {
   }
 
   releaseWireBuffer(buffer: ArrayBufferLike, at?: number) {
-    if (at !== undefined && this.carrier.release?.(buffer, at)) this.placeGivenBack();
-    else super.releaseWireBuffer(buffer);
+    if (at === undefined || !this.carrier.release?.(buffer, at)) super.releaseWireBuffer(buffer);
   }
 }
 
@@ -266,7 +267,10 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     cutShort();
   };
   // The app's part outlives this session's port, so frames read after a re-dial still go back: viewer-shell's Ring.
-  const giveBack = (at: number) => app.port.postMessage(JSON.stringify({ link: "read", at }));
+  const giveBack = (at: number) => {
+    app.port.postMessage(JSON.stringify({ link: "read", at }));
+    sink.givenBack();
+  };
   /** Envelopes told of but not yet whole, by where they start: each frame's index. */
   const landing = new Map<number, number>();
   const placed = (at: number, n: number) => {

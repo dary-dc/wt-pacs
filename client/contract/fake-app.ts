@@ -23,7 +23,7 @@ const native: Native = {
  * order, whole and contiguous, given back in any order; a place is written again only once every older one is back.
  */
 export class Places {
-  private held: { at: number; n: number; back: boolean }[] = [];
+  private held: { at: number; n: number; whole: boolean; back: boolean }[] = [];
   private used = 0;
   private next = 0;
 
@@ -35,7 +35,7 @@ export class Places {
     const skip = this.next + n > this.size ? this.size - this.next : 0;
     if (this.used + skip + n > this.size) return null;
     const at = skip ? 0 : this.next;
-    this.held.push({ at, n: skip + n, back: false });
+    this.held.push({ at, n: skip + n, whole: false, back: false });
     this.used += skip + n;
     this.next = (at + n) % this.size;
     return at;
@@ -48,6 +48,16 @@ export class Places {
     place.back = true;
     while (this.held[0]?.back) this.used -= this.held.shift()!.n;
     return true;
+  }
+
+  toldWhole(at: number) {
+    const place = this.held.find((p) => p.at === at && !p.back);
+    if (place) place.whole = true;
+  }
+
+  /** Space comes back oldest first, so a writer short of it waits on the page only while the page holds the oldest. */
+  waitsOnPage(): boolean {
+    return this.held[0]?.whole ?? false;
   }
 }
 
@@ -126,7 +136,7 @@ function bridge(port: MessagePort, url: string, memory: Memory | null, dial: num
         if (unplaced.length < 4) return;
         const whole = 4 + new DataView(unplaced.buffer, unplaced.byteOffset, 4).getUint32(0, false);
         const at = whole > RING_BYTES ? null : memory.places.take(whole);
-        if (at === null && whole <= RING_BYTES) return void post({ link: "full" });
+        if (at === null && whole <= RING_BYTES) return void (memory.places.waitsOnPage() && post({ link: "full" }));
         current = { at, whole, have: 0 };
       }
       const n = Math.min(unplaced.length, current.whole - current.have);
@@ -136,6 +146,7 @@ function bridge(port: MessagePort, url: string, memory: Memory | null, dial: num
       else memory.bytes.set(part, current.at + current.have);
       current.have += n;
       unplaced = unplaced.slice(n);
+      if (current.at !== null && current.have === current.whole) memory.places.toldWhole(current.at);
       if (current.at !== null && current.have >= 8) tell(current.at, current.have);
       if (current.have === current.whole) current = null;
     }
@@ -286,7 +297,7 @@ export type PlacedSession = {
   close(): void;
 };
 
-type Server = { pushFrame(i: number, c: Uint8Array): void };
+type Server = { pushFrame(i: number, c: Uint8Array): void; trickleFrame(i: number, c: Uint8Array, chunks: number, everyMs: number): void };
 
 /** The shared memory's own claims, on sessions whose frames stay where the app wrote them. */
 /** app-session.ts's `Journal`, as the bundle exports it. */
@@ -389,6 +400,35 @@ export async function runSharedMemoryClauses(
   const late = await lateWholeGivenBack(dial, journaled);
   check(late, `${name}: a frame told whole after the session ended is given back (${late ? "given back" : "never"})`);
 
+  const quiet = (x: PlacedSession) => performance.now() - x.stats().lastByteAt;
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  /** A writer short of space behind another dial's unfinished envelope is no hold of the page's: the session goes quiet. */
+  const own = appGift(true, journaled);
+  const writing = await dial(own);
+  void writing.requestFrame(30).catch(() => {});
+  await pause(20);
+  last().trickleFrame(30, body(30, Math.floor(RING_BYTES * 0.6)), 2, 1000);
+  const behind = await dial(own);
+  void behind.requestFrame(31).catch(() => {});
+  await pause(20);
+  last().pushFrame(31, body(31, Math.floor(RING_BYTES * 0.6)));
+  await pause(150);
+  const unheld = quiet(behind);
+  check(unheld >= 100, `${name}: a session whose app's memory is full of the app's own unfinished envelope goes quiet (${Math.round(unheld)} ms)`);
+  behind.close();
+  writing.close();
+
+  const h = await heldApp(dial, journaled);
+  const hold = await h.keptThenGivenBack();
+  /** The hold outlasts another envelope's landing: only a place going back ends it. */
+  check(hold.afterLanding < 50, `${name}: a second envelope's landing keeps the page's hold (quiet ${Math.round(hold.afterLanding)} ms)`);
+  /** A place given back ends the hold: a path that dies then goes quiet. */
+  check(hold.afterGiveBack >= 100, `${name}: a place given back ends the page's hold (quiet ${Math.round(hold.afterGiveBack)} ms)`);
+  /** A frame no one wanted goes back too, and ends the hold as any give-back does. */
+  check(hold.afterUnwanted >= 100, `${name}: an unwanted frame given back ends the page's hold (quiet ${Math.round(hold.afterUnwanted)} ms)`);
+  h.end();
+
   if (reader) {
     const { looked, wakes } = journalWakes(reader);
     /** A record written while the reader reads the last is read before it sleeps: one forgotten would hang the link. */
@@ -484,4 +524,60 @@ async function lateWholeGivenBack(dial: (app: AppGift) => Promise<PlacedSession>
   port1.close();
   port2.close();
   return given;
+}
+
+/**
+ * An app of its own that tells only what the clause asks, then nothing, as a path that dies: frame 1 whole at 0 (the
+ * page holds it), `full`, frame 2's first bytes at 32; then frame 1 given back; then `full` and an unwanted frame 9.
+ */
+async function heldApp(dial: (app: AppGift) => Promise<PlacedSession>, journaled: boolean) {
+  const { port1, port2 } = new MessageChannel();
+  const ring = new SharedArrayBuffer(256);
+  const journal = journaled ? new JournalWriter() : null;
+  let dialled = 0;
+  let session: MessagePort | null = null;
+  port2.onmessage = ({ data, ports }) => {
+    const m = JSON.parse(data as string);
+    if (m.link === "dial") (session = ports[0]).postMessage(JSON.stringify({ link: "open" })), (dialled = m.dial);
+  };
+  const s = await dial({ port: port1, ring, journal: journal?.memory ?? null });
+  const place = (at: number, index: number, n: number) => {
+    const head = new DataView(ring, at, 8);
+    head.setUint32(0, 4 + n, false);
+    head.setUint32(4, index, false);
+  };
+  const tell = (at: number, n: number) => {
+    if (!journal) session!.postMessage(JSON.stringify({ link: "at", at, n }));
+    else journal.tell(dialled, at, n, () => session!.postMessage(JSON.stringify({ link: "wake" })));
+  };
+  const full = () => session!.postMessage(JSON.stringify({ link: "full" }));
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const quiet = () => performance.now() - s.stats().lastByteAt;
+  return {
+    async keptThenGivenBack() {
+      const asked = s.requestFrame(1);
+      place(0, 1, 16);
+      tell(0, 24);
+      const one = await Promise.race([asked, pause(1000).then(() => null)]);
+      void s.requestFrame(2).catch(() => {});
+      full();
+      place(32, 2, 100);
+      tell(32, 48);
+      await pause(150);
+      const afterLanding = quiet();
+      if (one) s.releaseWireBuffer(structuredClone(one.bytes.buffer), one.bytes.byteOffset);
+      await pause(150);
+      const afterGiveBack = quiet();
+      full();
+      place(160, 9, 16);
+      tell(160, 24);
+      await pause(150);
+      return { afterLanding, afterGiveBack, afterUnwanted: quiet() };
+    },
+    end() {
+      s.close();
+      port1.close();
+      port2.close();
+    },
+  };
 }
