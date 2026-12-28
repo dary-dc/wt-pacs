@@ -1,0 +1,9 @@
+before 1
+candidate 0
+candidate 1
+before 0
+--- 26.5
+before 1
+candidate 0
+candidate 1
+before 0
