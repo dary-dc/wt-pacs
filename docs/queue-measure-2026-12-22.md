@@ -361,6 +361,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX, 12-28) | 12-28 01:50 | FILL-FRAMES-SENT-TWICE-CAUSE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | FILL-FRAMES-ASKED-THEN-ACKED (appended by FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW, 12-28: 6 of the fix's 11 frames still sent twice were asked before the fill's copy was acknowledged and served after) | 12-28 03:45 | — | why the server serves an ask 0.15–2.6 s after it arrives, and the simplest fix that decides at the ask's arrival, or why none; the forgetting path's test | 12-29 20:00 |
 | FILL-FRAMES-ASKED-THEN-ACKED-REVIEW (appended by FILL-FRAMES-SENT-TWICE-CAUSE-REVIEW, 12-28) | 12-28 03:45 | FILL-FRAMES-ASKED-THEN-ACKED done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| FILL-FRAMES-ARRIVAL-TEST-HELD (appended by FILL-FRAMES-ASKED-THEN-ACKED-REVIEW, 12-28: the arrival test fails its precondition under load, 6 of 48) | 12-28 05:15 | — | the arrival test made to send its ask while the server is held, simplest first; 50 runs six at a time green; its mutants still caught | 12-29 20:00 |
+| FILL-FRAMES-ARRIVAL-TEST-HELD-REVIEW (appended by FILL-FRAMES-ASKED-THEN-ACKED-REVIEW, 12-28) | 12-28 05:15 | FILL-FRAMES-ARRIVAL-TEST-HELD done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 12-28) | 12-28 02:00 | — | B1, m1, m2 of the review on `claude/iphone-scheme-check-stall` (PR 1084): visit 9's stall read per the protocol, the page corrected in place | 12-29 23:45 |
 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2-REVIEW (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 12-28) | 12-28 02:00 | IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | CONTROLLERS-SAME-START (the coordinating session, 12-27, the owner's word: which controller the demo runs, for the fastest load and steps) | 12-27 19:40 | — | protocol, rows and page on `claude/controllers-same-start` from `claude/release-v0`; `docs/queue/CONTROLLERS-SAME-START/page.md`; a draft PR | 12-29 18:00 |
@@ -14489,6 +14491,24 @@ protocol pushed first. Behaviour only.
 
 Blind, §Reviews: the six frames' times reread from the rows; the cause read against the source; each new test fails on
 `7116106679` and on its mutant; any counts recomputed.
+
+### FILL-FRAMES-ARRIVAL-TEST-HELD (appended by FILL-FRAMES-ASKED-THEN-ACKED-REVIEW, 2026-12-28)
+
+*Plan.* From `docs/queue/FILL-FRAMES-ASKED-THEN-ACKED-REVIEW/findings.md` B1, on `claude/fill-frames-sent-twice` (pulled
+first; PR 1090). Decided: the product code stays; only `server.rs`'s
+`an_ask_that_arrives_while_the_fill_carries_its_frame_is_not_written_again` changes, its precondition assertion kept. It
+fails with `Ok((0, true))` when the ask lands during frame 1's read, before the loop is held in frame 1's write. Simplest
+first: (a) a send window two frames wide and the ask after frame 1 is written, if that holds the loop in a write when the
+ask lands (say why if not); (b) a test-only note when a write begins, the ask sent after frame 1's begin; (c) the setup
+repeated, bounded, until the precondition holds. Checked by: the test alone 50 times six at a time and the four `an_ask`
+tests 20 times, no failure; it still fails at `7116106679` (`tests-on-parent.diff` in the review's folder shows how) and
+with the arrival's mark not made; `cargo test -p series-server` with and without `telemetry`. The page's test line and
+WIRE.md touched only if the test's name or claim moves. No run.
+
+### FILL-FRAMES-ARRIVAL-TEST-HELD-REVIEW (appended by FILL-FRAMES-ASKED-THEN-ACKED-REVIEW, 2026-12-28)
+
+Blind, §Reviews: the repeat counts rerun, six at a time; the test still fails at `7116106679` and on its mutant; nothing
+but the test (and a test-only note, if (b)) changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-2 (appended by IPHONE-SCHEME-CHECK-STOPS-SHORT-CAUSE-FIX-REVIEW, 2026-12-28)
 
