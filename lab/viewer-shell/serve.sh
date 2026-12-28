@@ -41,8 +41,7 @@ serve() {
     "$wt_host" "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
 }
 
-# start_server BIN SERIES.sbnd OUT NAME [ARG...]: BIN on SERVER_PORT with OUT's certificate, logs to OUT/NAME.out and
-# NAME.log, its pid as SERVED[0] once it is ready.
+# start_server BIN SERIES.sbnd OUT NAME [ARG...]: BIN on SERVER_PORT, logs OUT/NAME.out and .log, SERVED[0] once ready.
 start_server() {
   local bin=$1 sbnd=$2 out=$3 name=$4
   shift 4
