@@ -110,21 +110,28 @@ def timeline(present, name, kind="Late Present", process="system_server"):
 
 
 class Frames(unittest.TestCase):
-    def test_a_layer_the_timeline_misses_is_counted_from_the_tracers_presents(self):
-        """The browser's page layer with one bufferless timeline frame and three buffer presents: three shown, two untimed."""
+    def test_a_layer_the_timeline_misses_is_read_from_the_tracers_presents(self):
+        """The browser's page layer with one bufferless timeline frame and three buffer presents: three shown, all untimed."""
         f = frames.frames([timeline(100_000_000, "TX - " + BROWSER_LAYER)],
                           [{"present": t, "layer_name": BROWSER_LAYER} for t in (100_300_000, 116_900_000, 133_600_000)])
-        self.assertEqual((f["frames"], f["untimed"], f["late"]), (3, 2, 1))
+        self.assertEqual((f["frames"], f["untimed"], f["late"]), (3, 3, 0))
         self.assertEqual(f["layers"], {BROWSER_LAYER: 3})
-        self.assertEqual([s[1] for s in f["shown"]], ["Late Present", "Untimed Present", "Untimed Present"])
 
-    def test_a_frame_both_sources_saw_is_counted_once_with_the_timelines_type(self):
-        """An app window frame in the timeline and the tracer 0.2 ms apart is one frame, on time as the timeline says."""
+    def test_a_layer_both_sources_saw_is_read_once_from_the_timeline(self):
+        """An app window's two frames in the timeline and two in the tracer, 2 to 20 ms apart: two frames, typed by the timeline."""
         window = "net.wtpacs.pagewhole/net.wtpacs.pagewhole.MainActivity#341"
-        f = frames.frames([timeline(200_000_000, "TX - " + window, "On-time Present", APP)],
-                          [{"present": 200_200_000, "layer_name": window}])
-        self.assertEqual((f["frames"], f["untimed"], f["late"]), (1, 0, 0))
-        self.assertEqual(f["processes"], [APP])
+        f = frames.frames([timeline(200_000_000, "TX - " + window, "On-time Present", APP), timeline(216_000_000, "TX - " + window)],
+                          [{"present": t, "layer_name": window} for t in (202_000_000, 236_000_000)])
+        self.assertEqual((f["frames"], f["untimed"], f["late"]), (2, 0, 1))
+        self.assertEqual(f["processes"], [APP, "system_server"])
+
+    def test_each_layer_takes_its_own_source(self):
+        """The window from the timeline and the page's SurfaceView from the tracer, in one visit: both layers counted."""
+        window = "org.chromium.chrome/org.chromium.chrome.browser.ChromeTabbedActivity#137"
+        f = frames.frames([timeline(t, "TX - " + window) for t in (1, 2)] + [timeline(3, "TX - " + BROWSER_LAYER)],
+                          [{"present": 4, "layer_name": window}] + [{"present": t, "layer_name": BROWSER_LAYER} for t in (5, 6)])
+        self.assertEqual(f["layers"], {window: 2, BROWSER_LAYER: 2})
+        self.assertEqual([s[0] for s in f["shown"]], [1, 2, 5, 6])
 
 
 if __name__ == "__main__":

@@ -2,12 +2,13 @@
 
   python3 -I frames.py TRACE.pftrace PACKAGE      needs the `perfetto` package (its trace processor)
 
-Two of SurfaceFlinger's sources, merged by layer: its frame timeline (actual_frame_timeline_slice), which sees only
+Two of SurfaceFlinger's sources, one per layer: its frame timeline (actual_frame_timeline_slice), which sees only
 frames that carry a vsync id, and its frame tracer's present fence of each buffer (android.surfaceflinger.frame), which
-sees only buffers sent with a dequeue time: docs/app/evidence/links-on-a-phone.md §What is read. `shown` is the display's
-present of the frame; a frame is late when its present type is not "On-time Present", dropped when it is "Dropped Frame",
-untimed when only the tracer saw it ("Untimed Present": no expected present to compare). Only the layers whose name holds
-PACKAGE are kept. Times are the trace's clock, boot time in ns; sample.sh's D lines pair it with the epoch.
+sees only buffers sent with a dequeue time; a layer is read from the one that saw more of its frames, the timeline on a
+tie: docs/app/evidence/links-on-a-phone.md §What is read. `shown` is the display's present of the frame; a frame is late
+when its present type is not "On-time Present", dropped when it is "Dropped Frame", untimed when read from the tracer
+("Untimed Present": no expected present to compare). Only the layers whose name holds PACKAGE are kept. Times are the
+trace's clock, boot time in ns; sample.sh's D lines pair it with the epoch.
 """
 import json
 import sys
@@ -28,8 +29,6 @@ where s.name = 'PresentFenceSignaled' and t.name like 'Buffer:%'
 order by present
 """
 
-SAME_PRESENT_NS = 1_000_000  # a tracer present this close to a timeline present of its layer is that frame
-
 
 def layer(name: str) -> str:
     """The layer's own name: the timeline names a buffer's frame by its transaction, "TX - <layer>"."""
@@ -38,21 +37,23 @@ def layer(name: str) -> str:
 
 def frames(timeline, tracer) -> dict:
     """The kept frames' count, late, dropped and untimed ones, and each frame's present (ns, the trace's clock) with its type."""
-    kept = [[r["present"], r["present_type"], r["jank_type"], layer(r["layer_name"])] for r in timeline if r["layer_name"]]
-    seen = {}
-    for f in kept:
-        seen.setdefault(f[3], []).append(f[0])
-    untimed = [[r["present"], "Untimed Present", None, layer(r["layer_name"])] for r in tracer if r["layer_name"]
-               and not any(abs(r["present"] - p) < SAME_PRESENT_NS for p in seen.get(layer(r["layer_name"]), ()))]
-    shown = sorted(kept + untimed)
+    by_layer = {}
+    for r in timeline:
+        if r["layer_name"]:
+            by_layer.setdefault(layer(r["layer_name"]), ([], []))[0].append([r["present"], r["present_type"], r["jank_type"]])
+    for r in tracer:
+        if r["layer_name"]:
+            by_layer.setdefault(layer(r["layer_name"]), ([], []))[1].append([r["present"], "Untimed Present", None])
+    read = {name: timed if len(timed) >= len(untimed) else untimed for name, (timed, untimed) in by_layer.items()}
+    shown = sorted(f for fs in read.values() for f in fs)
     return {
         "frames": len(shown),
         "late": sum(1 for f in shown if f[1] not in ("On-time Present", "Dropped Frame", "Untimed Present")),
         "dropped": sum(1 for f in shown if f[1] == "Dropped Frame"),
-        "untimed": len(untimed),
-        "layers": {name: sum(1 for f in shown if f[3] == name) for name in sorted({f[3] for f in shown})},
+        "untimed": sum(1 for f in shown if f[1] == "Untimed Present"),
+        "layers": {name: len(fs) for name, fs in sorted(read.items())},
         "processes": sorted({r["process"] or "" for r in timeline if r["layer_name"]}),
-        "shown": [f[:3] for f in shown],
+        "shown": shown,
     }
 
 

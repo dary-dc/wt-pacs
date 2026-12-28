@@ -76,12 +76,22 @@ bytes, the burn's own clock) are read after, outside the count.
   (`lab/app-client-cost/sample.py`), the visit's peak. A sampled peak only under-reads.
 * **Painting**: **asked** is the page's own (the trace's steps, cine's ticks); **painted** is the draw's GPU fence
   (`settle=fence`, `client/paint/README.md` §When a paint has executed) and cine's draw log (`client/view/clock.js`);
-  **shown** is SurfaceFlinger's present of that layer's frame, from Perfetto's frame timeline (`frames.pbtxt`, read by
-  `frames.py`): "Was the frame early, on time or late" (perfetto.dev, *FrameTimeline*), which "requires Android 12(S) or
-  higher". A frame shown is **late** unless "On-time Present", **dropped** when the timeline drops it; the scroll's and
-  the cine's frames are counted apart. **The browser's page is not seen by it** on the emulator (its frames come from
-  its GPU process's `SurfaceView`), nor by `dumpsys SurfaceFlinger --latency`, which gives that layer's refresh alone
-  (run 52188828695): until its fix row lands, the browser's frames are asked and painted only, not shown; and the processor of the painting threads by name. **Read from the drawing
+  **shown** is SurfaceFlinger's present of that layer's frame, from one of two of its Perfetto sources in the same trace
+  (`frames.pbtxt`, read by `frames.py`), chosen per layer: the one that saw more of the layer's frames, the frame timeline
+  on a tie. The **frame timeline**: "Was the frame early, on time or late" (perfetto.dev, *FrameTimeline*), which
+  "requires Android 12(S) or higher"; a frame from it is **late** unless "On-time Present", **dropped** when the timeline
+  drops it. The **frame tracer** (`android.surfaceflinger.frame`): each buffer's present fence, by layer; a frame from it
+  is **untimed** (no expected present to be late against). The scroll's and the cine's frames are counted apart.
+  *Why two, from the sources (2026-12-28):* SurfaceFlinger traces no timeline frame without a vsync id ("No packets can be
+  traced with a missing token", `FrameTimeline.cpp`), and its tracer names a layer only for a buffer sent with a dequeue
+  time (`Layer.cpp`, `bufferData.dequeueTime > 0` before `traceNewLayer`). Chrome turns its SurfaceControl path off when
+  the hardware EGL is "swiftshader" or "emulation" (`gpu/config/gpu_finch_features.cc`, `IsAndroidSurfaceControlEnabled`),
+  so on the emulator its page reaches the `SurfaceView` through a buffer queue with no vsync id: the tracer sees it, the
+  timeline does not. With SurfaceControl on (Android 13 and up on a phone's GPU), Chrome sets the vsync id on its
+  transactions (`ASurfaceTransaction_setFrameTimeline`, `ui/gl/gl_surface_egl_surface_control.cc`) to layers named
+  `<package>/ChromeNativeWindowSurface` and `ChromeChildSurface`, which the package's filter keeps: *theory, not seen on a
+  phone*. A web view's frames are its app window's, in both. `dumpsys SurfaceFlinger --latency` is not used: on that
+  layer it gave the refresh alone (run 52188828695). The processor of the painting threads by name. **Read from the drawing
   buffer only**: nothing. Exactness is each frame's digest where the frame is held (`lab/viewer/levers.js`), not the
   screen; no screenshot is compared.
 * **Each part's processor, paint threads, peak RSS and softirq**, first picture ms, the cost visit's s a GiB; then by
@@ -212,13 +222,28 @@ the runner, one round, `BYTES` 256 MiB, rows in [`links-on-a-phone/`](links-on-a
   * The sampler's children 4.4–6.6 s a visit.
 
 **What the dry run leaves to the phone**: every figure; whether the S23's processors saturate in the cine as the
-emulator's do (if they do, the cine's δ will say so); the browser's shown frames (the fix row below).
+emulator's do (if they do, the cine's δ will say so); which source a phone's browser page is read from (theory says the
+timeline, §What is read).
 
-**Owed**: a reader of the browser's shown frames (ROUTE-A-PHONE-KIT-2-BROWSER-FRAMES, appended to the queue with its
-review): its options, simplest first, are Chrome's own Perfetto producer for system tracing (its compositor's frame
-events in the same trace), the layer's buffer statistics in `dumpsys SurfaceFlinger`, or the page's own
-`requestAnimationFrame` presentation times; what decides is which one names each frame's present on Android 16.
+**Corrected 2026-12-28**: this paragraph said a reader of the browser's shown frames was owed, its options "Chrome's own
+Perfetto producer for system tracing (its compositor's frame events in the same trace), the layer's buffer statistics in
+`dumpsys SurfaceFlinger`, or the page's own `requestAnimationFrame` presentation times". None of the three was needed:
+SurfaceFlinger's own frame tracer names each of that layer's presents (§What is read, run 52202897580 below).
 * **Run 52194751341** (`6d56f8d28`, the kit as it stands; its artifact `route-a-phone-kit-2` is the kit to take, each
   build signed with a key made for it, so the APKs' sums differ from run to run): 12 of 12 exact and proved on both
   sides, 4 of 4 in the debug sitting. The sensitivity's errors moved from run 3's: start 0.18 s, idle 0.12 s, memory
   10 MiB. One round each, so the run-to-run spread is that size on the emulator; a phone's δ comes from its own rounds.
+* **Run 52202897580** (`8445c3c0c`, the frame tracer added; its rows re-read with `frames.py` at the commit that adds
+  this section): 12 of 12 exact and proved, 4 of 4 in the debug sitting; its table is the same re-read (shown is in the rows). Its
+  rows: [`rows.jsonl`](links-on-a-phone/dry-run-52202897580/rows.jsonl) (re-read), `rows-as-run.jsonl` (the reader as
+  pushed, which merged the two sources by a present within 1 ms: on this emulator the two sources' presents of one frame
+  are 2 to 237 ms apart (median 20), so it counted each web view frame twice, and was replaced), `frames-by-source.txt`.
+  * **The browser's page is shown**: its `SurfaceView` layer, 154 and 181 frames a visit in the tracer against 1 in the
+    timeline; scroll 37 and 41 frames shown, cine 85 and 88 of 100 asked (100 and 94 painted), all untimed.
+  * The web view arms are read from the timeline as before: scroll 15–20, cine 66–72 of 100 asked, every one late on
+    this emulator. On their app window the tracer counted 0 to 3 frames fewer than the timeline in every visit: the two
+    sources agree on what they both see.
+  * **Mutant**: the tracer's `SurfaceView` layers filtered out, the same traces re-read: the browser's scroll and cine
+    shown 0 and 0 in both rounds ([`rows-browser-layer-out.jsonl`](links-on-a-phone/dry-run-52202897580/rows-browser-layer-out.jsonl)).
+  * Fixtures: one round, an API 36 emulator (SwiftShader), the Chromium snapshot's browser; behaviour only, no figure
+    is a phone's. The traces are in the run's artifact `route-a-phone-kit-2-dry-run`, not committed.
