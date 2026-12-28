@@ -252,3 +252,28 @@ same stalls. Slow sessions are common at this load (11 of 24 visits in 522002300
 the resolution: whether the server is late by exactly the runner's stalls, read by a probe that stamps its own
 lateness every 50 ms beside the server (its own row), which also lets the scheme's check name a visit run on a
 stalled runner instead of reading it as the product's.
+
+## The runner's stalls (protocol, 2026-12-28, pushed before the run)
+
+**Decision.** Whether the server is late by exactly the runner's stalls (no server fix; the check's rows name a stalled
+runner) or later than its runner (the server's runtime read in `server/src/main.rs`, its workers, then its fix row).
+
+**Protocol.** The job of §Slow sessions by the server's write times, unchanged but for two things: a lateness probe,
+[`lateness_probe.py`](../../../lab/viewer-shell/ios/lateness_probe.py), runs beside the server from the first visit
+(a Python loop that sleeps 50 ms and logs each wake's unix ms and its ms past due to `host/probe.log`; no product
+change), and the stop is **six slow sessions** (the rule of that section) or `VISITS=24`. Each row carries
+`probe_stall_s`, the probe's longest lateness over its visit. Read per slow window by
+[`probe_windows.py`](../../../lab/viewer-shell/ios/probe_windows.py): the probe's longest lateness over the wakes whose
+wait meets the window, against the server's lateness, its longest sample gap in the window less its 250 ms period.
+
+**Reading, fixed before the run.** Per window: **runner** when the probe is over 0.5 s late and the server no later
+than the probe plus 0.5 s (two of the server's sample periods, its resolution); **server** when the server is over
+0.25 s late and the probe is under 0.1 s late, or the server is later than the probe plus 0.5 s; **server on time**
+when the server is under 0.25 s late (a slow window from something else); else **unsettled**.
+
+**Outcomes.** Runner in every window that has a late server: the runner's stall, no server fix; `probe_stall_s` stays
+in the rows so a stop on a stalled runner is named. Server in any: the server, its runtime read next. Unsettled
+windows are reported and decide nothing.
+
+**Predictions (*theory*, from the 15 windows above).** Runner in all six, each probe stall 0.8 to 14 s. Refuted by a
+window where the probe stays under 0.1 s late while the server's samples are over 0.5 s apart.
