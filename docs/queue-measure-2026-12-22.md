@@ -353,6 +353,8 @@ Starter woken: 2026-12-26 18:33 UTC (a push that changes this line starts the re
 | SCHEME-CHECK-SERVER-TICK-REVIEW (appended by SCHEME-CHECK-RUNNER-STALL-PROBE, 12-28) | 12-28 03:30 | SCHEME-CHECK-SERVER-TICK done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-RUNTIME-BUSY (appended by SCHEME-CHECK-SERVER-TICK, 12-28) | 12-28 04:30 | SCHEME-CHECK-SERVER-TICK-REVIEW done | whether the server's late samples are its runtime's workers busy (a long poll, the sampler's blocking write) or the runner, against a reference thread whose timer is not coalesced | 12-29 20:00 |
 | SCHEME-CHECK-RUNTIME-BUSY-REVIEW (appended by SCHEME-CHECK-SERVER-TICK, 12-28) | 12-28 04:30 | SCHEME-CHECK-RUNTIME-BUSY done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
+| SCHEME-CHECK-SAMPLER-WRITE (appended by SCHEME-CHECK-RUNTIME-BUSY, 12-28) | 12-28 06:20 | — | the path sampler's `append_row` (open-write-close on a runtime worker, up to 1.05 s, 27 of 269 rows at 100 ms or more): the file opened once per session, then off the worker if a write alone stays slow | 12-29 20:00 |
+| SCHEME-CHECK-SAMPLER-WRITE-REVIEW (appended by SCHEME-CHECK-RUNTIME-BUSY, 12-28) | 12-28 06:20 | SCHEME-CHECK-SAMPLER-WRITE done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SERVER-TICK-FIX (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 12-28) | 12-28 04:45 | — | the tickers' reading counts the thread's time outside its sleep; §The server's own tickers: results corrected in place | 12-29 20:00 |
 | SCHEME-CHECK-SERVER-TICK-FIX-REVIEW (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 12-28) | 12-28 04:45 | SCHEME-CHECK-SERVER-TICK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; not merged | 12-29 23:45 |
 | SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-FIX (appended by SCHEME-CHECK-SLOW-BYTES-WRITE-TIMES-REVIEW, 12-28) | 12-28 02:40 | — | the slow sessions' S/W counts by the protocol's own 1 s threshold, P(4 of 4) as two stalls, the 1 260 asks sentence; corrected in place | 12-29 20:00 |
@@ -14414,6 +14416,26 @@ late wake logs its lateness (the present test passes with it always 0).
 Blind, §Reviews: the reference thread's background read first; each share recomputed from the logs against
 `path.jsonl`'s gaps; the addendum pushed before the run; the change built only with `telemetry`; mutate the reading
 (the reference always on time) and see the verdict move.
+
+### SCHEME-CHECK-SAMPLER-WRITE (appended by SCHEME-CHECK-RUNTIME-BUSY, 2026-12-28)
+
+*Plan.* `docs/app/evidence/scheme-check-stops-short.md` §The runtime's busy time: results, on
+`claude/iphone-scheme-check-stall` (PR 1084, at `21e8f00af6` or later): `append_row` in `server/telemetry/src/path.rs`
+opens, writes and closes the path log for every row on a runtime worker; measured median 0.8 ms but 100 ms or more in
+27 of 269 rows, longest 1 050 ms, in the sampler the slow windows are read from. Decided: the sampler's write only,
+under `telemetry`, no product path. Simplest first: (1) the sampler opens its file once per session and appends each
+row through it in one `write` (removes an open and a close per row; the one-write rule for concurrent appenders
+kept, its test kept); `ticks::note` then times the write alone. (2) Only if a write alone still reaches 100 ms in the
+same job: the row handed to one writer thread (removes the blocking call from the worker). Checked by: a test that
+two sessions' rows land whole and in order (mutated); the same job, `SLOW=6`, `VISITS=24`, its `append_row` lines
+against run 52233365271's (27 of 269 at 100 ms or more), and the slow windows read with `busy_windows.py`'s
+per-window write; whether the sampler's late samples shrink, reported, not claimed past one run. Behaviour only, no
+iPhone's time; gate on the product parts. A session that wrote neither SCHEME-CHECK-RUNTIME-BUSY (qwHzigvE) nor its review.
+
+### SCHEME-CHECK-SAMPLER-WRITE-REVIEW (appended by SCHEME-CHECK-RUNTIME-BUSY, 2026-12-28)
+
+Blind, §Reviews: the write's ms recomputed from `ticks.log` against run 52233365271's; nothing outside `telemetry`
+changed; the concurrent-append test mutated; the step to (2) taken only by the measured rule.
 
 ### SCHEME-CHECK-SERVER-TICK-FIX (appended by SCHEME-CHECK-SERVER-TICK-REVIEW, 2026-12-28)
 
