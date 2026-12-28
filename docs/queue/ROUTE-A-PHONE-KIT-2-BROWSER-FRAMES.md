@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-28 01:26 UTC
-heartbeat: 2026-12-28 02:37 UTC
+heartbeat: 2026-12-28 02:38 UTC
 by: u8y7uJqL
 outputs: claude/route-a-phone-kit-2, af9680cfd, PR 1083
 
 ## Resume
 
+2026-12-28 02:38 UTC: 2026-12-28 02:38 UTC: line doc pushed (23c66b3f2). Waiting on run 52210837512 (af9680cfd); then its links/rows.jsonl browser scroll_shown/cine_shown, then ledger.py done.
 2026-12-28 02:37 UTC: 2026-12-28 02:37 UTC: pushed af9680cfd (one source a layer; run 52202897580's rows re-read: browser scroll 37/41, cine 85/88 shown; mutant none; evidence page corrected). Its push starts a new route-a-phone-kit-2 run: next, read that run's rows (browser scroll_shown/cine_shown non-zero), the line doc docs/lines/app.md, then ledger.py done.
 2026-12-28 02:32 UTC: 2026-12-28 02:32 UTC: still waiting on run 52202897580; next as above.
 2026-12-28 02:13 UTC: 2026-12-28 02:13 UTC: still waiting on run 52202897580 (started 01:37; the earlier Resume lines' clock times were mistyped, the heartbeats are right); next as above.
