@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-28 03:33 UTC
 heartbeat: 2026-12-28 04:09 UTC
 by: uEdtUqZ7
-outputs: claude/iphone-scheme-check-stall 0f0ac5afe7, PR 1084, run 52218094606
+outputs: claude/iphone-scheme-check-stall 0f0ac5afe7, PR 1084, run 52218094606; rows SCHEME-CHECK-RUNTIME-BUSY and its review
 
 ## Resume
 
@@ -16,3 +16,13 @@ outputs: claude/iphone-scheme-check-stall 0f0ac5afe7, PR 1084, run 52218094606
 2026-12-28 03:33 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Unsettled by the rule fixed before the run; the runtime provisional. claude/iphone-scheme-check-stall 0f0ac5afe7 (PR 1084), run 52218094606.
+Protocol 798e1efbe3 pushed before the run's push at f34edd7573. Two 50 ms tickers in server/telemetry/src/ticks.rs (a std::thread, a runtime task), on only when WTPACS_TICKS_PATH is set, built only with telemetry; read by lab/viewer-shell/ios/tick_windows.py, checked before the run on run 52212068537 (runner, runtime, sampler each 11 of 11 by stand-in logs).
+Run: 9 visits, all whole, 7 slow sessions. By the rule: runner 3 (thread 54 to 97 % past due), unsettled 3 (thread 37 to 45 %, task 85 to 92 %), server on time 1: no class reaches two thirds. The prediction (runner everywhere) refuted in five of six.
+Derived: the thread ticker is late everywhere (median 152 ms, past due 77 % of the run, as the Python probe), the task less (median 19 ms, 55 %); in the three unsettled windows the task was late well over its background while the thread was not; the sampler's own write is not the sole cause. Theory: a thread that only sleeps is held by macOS timer coalescing, not the CPU.
+Tests: the ticker test passes and fails on two mutants (the task's lines dropped, renamed); series-server tests with and without telemetry, server-telemetry tests pass; the gate's prerequisite step needs wasm-pack, absent here (not installed), so the gate ran by hand for the server parts only; browser, native, decoder steps not run; CI's gate did not run (the PR is into claude/iphone-named-buffer-link).
+Merges clean onto claude/iphone-named-buffer-link; line doc 12 287 of 12 288 bytes.
+Appended: SCHEME-CHECK-RUNTIME-BUSY (a reference thread on a timer not coalesced, append_row's own time, the workers' busy time) and its review.
+Fixtures: dbts_a1, iOS 27.2 simulator, one xcode-27 runner (3 cores), loopback relay, one run; behaviour only, no iPhone's time.
+For the owner: we put two timers inside the server to see whether the test machine or our server makes the slow moments. The answer is still not clear: even the server's own simple timer was late most of the time, which looks like the machine saving power on idle timers rather than being busy. The server's main work loop did look late in half the slow moments when the plain timer was fine, so our server is the likely cause there, but that needs one more run with a better timer before we change anything.
