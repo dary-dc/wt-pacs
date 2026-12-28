@@ -1,0 +1,8 @@
+2026-12-28T03:10:13.4080333Z [36;1mecho "other site: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/)"[0m
+2026-12-28T03:10:47.2783542Z + echo 'other site: h1.1'
+2026-12-28T03:10:47.2784056Z other site: h1.1
+2026-12-28T03:14:01.1753650Z [36;1mfinding() { printf '|| { echo "FINDING: %s" | tee -a /tmp/findings.txt; }\n' "$1"; }[0m
+2026-12-28T03:14:01.1775614Z [36;1mawk '/^\++ [0-9.]+ docker stop wt-pacs-server$/ { s = $2 } s && /^\++ [0-9.]+ echo healthy$/ { printf "update: %.1f s from docker stop to healthy\n", $2 - s; s = 0 }' /tmp/by-hand.log 
+2026-12-28T03:14:01.1779503Z [36;1mecho "other site: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/); viewer: $(curl -s -o /dev/null -w 'h%{http_version}' https://viewer.test/)"[0m
+2026-12-28T03:17:20.4172648Z curl: (22) The requested URL returned error: 404
+2026-12-28T03:17:20.4226453Z ##[error]Process completed with exit code 22.

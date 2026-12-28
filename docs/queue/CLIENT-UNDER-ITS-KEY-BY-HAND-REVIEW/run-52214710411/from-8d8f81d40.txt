@@ -1,0 +1,19 @@
+2026-12-28T03:09:44.1984111Z [36;1mecho "other site: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/)"[0m
+2026-12-28T03:10:01.9960005Z + echo 'other site: h1.1'
+2026-12-28T03:10:01.9960336Z other site: h1.1
+2026-12-28T03:12:35.9224942Z [36;1mfinding() { printf '|| { echo "FINDING: %s" | tee -a /tmp/findings.txt; }\n' "$1"; }[0m
+2026-12-28T03:12:35.9240393Z [36;1mawk '/^\++ [0-9.]+ docker stop wt-pacs-server$/ { s = $2 } s && /^\++ [0-9.]+ echo healthy$/ { printf "update: %.1f s from docker stop to healthy\n", $2 - s; s = 0 }' /tmp/by-hand.log 
+2026-12-28T03:12:35.9243626Z [36;1mecho "other site: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/); viewer: $(curl -s -o /dev/null -w 'h%{http_version}' https://viewer.test/)"[0m
+2026-12-28T03:14:32.5689374Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 137 ms, first exact o
+2026-12-28T03:14:32.5690171Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T03:14:39.8992829Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 166 ms, first exact o
+2026-12-28T03:14:39.8994395Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T03:14:48.7126228Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 147 ms, first exact o
+2026-12-28T03:14:48.7128077Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T03:14:48.7934925Z update: 4.2 s from docker stop to healthy
+2026-12-28T03:14:48.7935259Z update: 4.4 s from docker stop to healthy
+2026-12-28T03:14:48.8342013Z other site: h1.1; viewer: h1.1
+2026-12-28T03:14:49.7404026Z hosted, client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 152 ms, first exact o
+2026-12-28T03:14:49.7405247Z viewer check: every frame complete, exact and drawn (chromium, ts)
+2026-12-28T03:14:50.6312530Z hosted, client ws: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 150 ms, first exact o
+2026-12-28T03:14:50.6314255Z viewer check: every frame complete, exact and drawn (chromium, ws)
