@@ -46,7 +46,7 @@ does.
 
 **Ranking (inference): P3, P4, P1, P2** (*corrected 2026-11-20:* P3 over P4 rested on bytes and round trips, which
 the paragraph above says do not rank the patterns; by #223's pre-registered rule P4 (E) holds on satellite and rural
-ADSL turns on M-R2: §6.1; *corrected 2026-11-23,* PR 417 §SYNC-RECONCILE-REVIEW B1: P4 holds only if the metadata call uses zstd (`--zc=zstd`, one context across files) and rsync's file list compresses to ≤ 34 KB for ct and ≤ 221 KB at 2 000 instances (*derived*), §6.1); the frame container built **at the PACS from HTJ2K codestreams** if the PCS
+ADSL turns on M-R2: §6.1; *corrected 2026-11-23,* PR 417 §SYNC-RECONCILE-REVIEW B1: P4 holds only if the metadata call uses zstd (`--zc=zstd`, one context across files) and rsync's file list compresses to ≤ 34 KB for ct and ≤ 221 KB at 2 000 instances (*derived*), §6.1; *measured 2026-12-06,* §7.1: `-z` leaves the file list uncompressed, 55.9 KB for ct and 383.6 KB at 2 000, so P3 on a 0.5 Mbit/s rural ADSL uplink and P4 at 1 Mbit/s and above); the frame container built **at the PACS from HTJ2K codestreams** if the PCS
 ships its document's `c/` layout, **at the PCS by our script** (rsync's delta against a hard-linked basis) if it ships
 raw frames, since that keeps "the PCS encodes". Every pattern needs the PACS's tombstones for withdrawn instances (#222)
 and the PCS's fix for its leftover group files (#176 Q-U1) before a reverted correction is right.
@@ -275,7 +275,7 @@ tree as the record, shows its current state (Q-U1) and syncs a consistent tree.
 
 | pair | the winner | the deciding factor |
 | --- | --- | --- |
-| P3 vs P4 | P3 (*corrected 2026-11-20:* P4, provisional on M-R2, §6.1; *corrected 2026-11-23:* P4 only with zstd on the metadata call and rsync's listing ≤ 34 KB for ct, ≤ 221 KB at 2 000, *derived*, §6.1) | over rsync P4 pays rsync's own listing on top of #223's snapshot, and its frames' `need` arrives a round later; P3's list is the compressed item list. A tie if M-R2 and M-R3 show the listing compressed and `-z` keeping context; then P4 by simplicity, as #223 chose E |
+| P3 vs P4 | P3 (*corrected 2026-11-20:* P4, provisional on M-R2, §6.1; *corrected 2026-11-23:* P4 only with zstd on the metadata call and rsync's listing ≤ 34 KB for ct, ≤ 221 KB at 2 000, *derived*, §6.1; *measured 2026-12-06:* the listing is not compressed, so P3 at 0.5 Mbit/s up, P4 at 1 Mbit/s and above, §7.1) | over rsync P4 pays rsync's own listing on top of #223's snapshot, and its frames' `need` arrives a round later; P3's list is the compressed item list. A tie if M-R2 and M-R3 show the listing compressed and `-z` keeping context; then P4 by simplicity, as #223 chose E |
 | P3 vs P1 | P3 | recovery from a side that forgets: P1 resends every pixel after a lost sent list and misses what a restored PACS lacks; P3's extra 1.4 s is under a tenth of K |
 | P4 vs P1 | P4 | the same, at a few KB more per event |
 | P1 vs P2 | P1 | P2 adds a second copy of the metadata at the PACS that must move in step with the study DB, the silent drift F exists to catch, to replace state #177 already keeps; P2 would win if a second writer exists, its mirror being the PCS's last hash for free |
@@ -319,6 +319,9 @@ on M-R2**: if rsync's file list does not compress to ≤ 0.6×, P3 wins on rural
 (2) rsync's file list compresses to **≤ 34 KB for ct and ≤ 221 KB at 2 000 instances** (0.5 Mbit/s × the bar −
 the snapshot + the item list: 62.5 − 35.3 + 7 and 312.5 − 116 + 25), which M-R2 measures; on satellite the raw
 listing passes. Both bounds take #223's 35 KB and 116 KB as the zstd call's metadata, which M-R3 measures.
+*Measured 2026-12-06* (§7.1): condition (2) fails, since `-z` does not compress the file list (55.9 KB for ct, 383.6 KB
+at 2 000, under every compression choice); so P3 wins on the 0.5 Mbit/s rural ADSL uplink and P4 holds at 1 Mbit/s and
+above, by #223's rule on the measured whole call.
 This file's M-R3 premise is answered
 by source, not measured: rsync's `token.c` keeps one zstd context across a call's files and zlib resets per file
 (`rsync-delivery.md` §2.10), so P4's metadata call is #223's one stream only with `--zc=zstd`, which #233 already
@@ -343,9 +346,35 @@ Interleave the variants; mutate every new test. Emulated links: the lab's fiber 
 | | measures | prediction | contradicted if | decides |
 | --- | --- | --- | --- | --- |
 | **M-R1** | round trips and time of K: four rsync calls and a poll over ssh, shared connection and fresh, ct's series | 22–30 round trips shared, 40–48 fresh | outside either range | whether K dwarfs the patterns' extras (§2) |
-| **M-R2** | bytes of rsync's file list for ct's series directory and the 2 000-instance one, with and without `-z` | 40–60 KB and 300–420 KB raw; `-z` ≤ 0.6× | outside | P2's and P4's per-event cost |
+| **M-R2** | bytes of rsync's file list for ct's series directory and the 2 000-instance one, with and without `-z` | 40–60 KB and 300–420 KB raw; `-z` ≤ 0.6× | outside | P2's and P4's per-event cost (*run 2026-12-06*: raw holds, `-z` contradicted, §7.1) |
 | **M-R3** | bytes of P4's metadata call with `-z` against #223's zstd-1 snapshot | ≤ 1.3× #223's 35 KB (one stream) | > 2× (per-file) | P3 vs P4 (*corrected 2026-11-23:* with M-R2; the one stream is answered by source, §6.1, the bytes are not) |
 | **M-R4** | a late instance in the middle of a 2 000-frame `.sbnd`: bytes each way and bytes read at each end, with a hard-linked basis | ≤ 0.5 MB down, ≤ 0.3 MB up beyond the frame | either exceeded | (ii)'s cost |
+
+### 7.1 · M-R2, measured 2026-12-06
+
+Protocol, scripts and raw rows: [`lab/metadata-store/rsync-list/`](../../lab/metadata-store/rsync-list/README.md)
+(192 calls). **Fixtures and limits:** ct, the one real series (262 instances, 526 group files, 618 KB of metadata, written
+by the PCS's parser), and the synthetic 2 000 (4 002 group files); rsync 3.2.8, protocol 31, both ends on one host joined
+by a counting pipe; three runs a cell, interleaved, agreeing within 20 B. Bytes from the sender (*measured*):
+
+| | ct | 2 000 |
+| --- | ---: | ---: |
+| the listing (dry run, `--files-from`), no `-z` | 55 892 | 383 601 |
+| the same under `-z --zc=zstd --zl=1`, `--zc=zlib` or `-z` alone | 1.000× | 1.000× |
+| the same, every file its own mtime | 54 572 | 376 699 |
+| the recursive shape of §2 (`-r` the series, frames excluded) | 60 655 | 386 763 |
+| the whole metadata call, `-z --zc=zstd --zl=1` | 100 461 | 591 419 |
+
+* **The raw listing holds** (40–60 KB, 300–420 KB) for `--files-from`; §2's recursive shape is 1 % over for ct.
+* **`-z` ≤ 0.6× is contradicted**: `-z` does not touch the file list. rsync(1), fetched 2026-12-06 (sha256
+  `5e2f38b36952`), `--compress`: "With this option, rsync compresses the file data as it is sent to the destination
+  machine". rsync's code was not read.
+* **§6.1's condition (2) fails.** P4 − P3, the whole call less #223's item list at the uplink's rate (*derived*): ct 1.50 s
+  and 2 000 9.06 s at 0.5 Mbit/s (bars 1 s and 5 s: **P3**); 0.75 s and 4.53 s at 1 Mbit/s; 0.37 s and 2.27 s at 2 Mbit/s
+  (**E**). P3's item list is understated (§6.1, m3), which narrows these gaps by an amount not computed.
+* *Recorded only, M-R3's question:* the whole call beyond its listing is 1.26× #223's snapshot for ct and 1.79× at 2 000,
+  rsync's per-file framing and checksums included and not separated. M-R3 stays not run.
+* *Not measured:* ways P4 could pass at 0.5 Mbit/s, such as the metadata packed into one file before the call.
 
 ## 8 · Questions (inference: this file's reasoning, for decision)
 
@@ -353,7 +382,8 @@ Interleave the variants; mutate every new test. Emulated links: the lab's fiber 
 
 1. **P3, P4 or P1** for the rsync profile, and whether F (#222) runs under it (*corrected 2026-11-20:* P4 recommended,
    provisional on M-R2, §6.1; *corrected 2026-11-23:* P4 only with zstd on the metadata call and rsync's listing
-   ≤ 34 KB for ct, ≤ 221 KB at 2 000, *derived*, §6.1).
+   ≤ 34 KB for ct, ≤ 221 KB at 2 000, *derived*, §6.1; *measured 2026-12-06:* it does not compress, so P3 on a
+   0.5 Mbit/s uplink and P4 at 1 Mbit/s and above, §7.1).
 2. **Where the container is built** (§4), tied to D14; (ii) moves the decided merge to our script at the PCS.
 3. **The hash bridge**: P3 favours (b), the item list carrying XXH3, compared with the rows directly (*corrected
    2026-11-20:* (b) misses rot at rest at the PCS; (a) in every pattern, §6.1).

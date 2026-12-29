@@ -1,6 +1,6 @@
 # PACS receive and metadata
 
-Last verified 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23). The design state, its open
+Last verified 2026-11-20 (PR state and branches; the study-DB schema 2026-11-19, reviewed 2026-11-20; the design state as of 2026-10-29; §Open 2's two conflicts reconciled 2026-11-20, P4's conditions corrected 2026-11-23; M-R2 measured 2026-12-06). The design state, its open
 conflicts and the owner's decisions on it: [`../ingest/README.md`](../ingest/README.md) §4a; the ingest's decisions
 table: §4 there.
 
@@ -26,6 +26,8 @@ No row runs on this line (2026-11-20).
   rural ADSL if rsync's file list compresses to ≤ 0.6× (M-R2, not run), else P3 there (*derived*). *Corrected
   2026-11-23* (PR 417 §SYNC-RECONCILE-REVIEW B1): P4 only if the metadata call uses zstd (`--zc=zstd`) and rsync's
   file list compresses to ≤ 34 KB for ct and ≤ 221 KB at 2 000 instances (*derived*; M-R2, M-R3 not run); else P3.
+  *Measured 2026-12-06* (M-R2, `rsync-updates.md` §7.1): `-z` leaves the file list uncompressed (55.9 KB ct, 383.6 KB
+  at 2 000), so P3 on a 0.5 Mbit/s uplink, P4 at 1 Mbit/s and above (*derived* from measured bytes; one real series).
   *Re-reviewed 2026-11-23* (PR 417 §Re-review): no blocker open; two minor items left.
 * **The study DB's schema**: one schema, `xxh3 TEXT`, with a test that `pacs-verify` reads what the receiver writes
   (STUDY-DB-TEST, 2026-11-19, draft PR 407); its review is due. SYNC-RECONCILE and RECEIVER-RANGE follow; all three
@@ -47,10 +49,11 @@ No row runs on this line (2026-11-20).
 | #220–#223 | the synchronization protocol: a second writer, prior art, shapes, B against E measured | closed 2026-11-18, not merged |
 | #153 | the viewer-metadata ADR | closed 2026-11-18, not merged |
 | #407 | the study DB's one schema | draft; review owed; merging it is the yes to `TEXT` |
+| #503 | M-R2 measured: `-z` leaves rsync's file list uncompressed (`rsync-updates.md` §7.1) | draft, 2026-12-06; review owed |
 
 ## Owed runs
 
-* None pre-registered. The synchronization protocol's A + F against E + F is decided by theory and #223's B-against-E
+* `rsync-updates.md` §7's M-R1, M-R3 and M-R4 (M-R2 run 2026-12-06, #503). The synchronization protocol's A + F against E + F is decided by theory and #223's B-against-E
   measurement (E the pre-registered verdict); neither compared the kept mirror.
 
 ## Open, in order
@@ -60,6 +63,7 @@ No row runs on this line (2026-11-20).
 2. The synchronization protocol: A + F or E + F; the second writer is the fork (#220's questions for the product
    owner); then implement in sender and receiver. Under rsync, E (P4) provisional on M-R2; the bridge (a) (2026-11-20). *Corrected
    2026-11-23:* E (P4) only with zstd on the metadata call and rsync's listing ≤ 34 KB (ct), ≤ 221 KB (2 000).
+   *Measured 2026-12-06:* the listing does not compress; P3 at 0.5 Mbit/s up, P4 at 1 Mbit/s and above (M-R2).
 3. Owner decisions waiting: hash column type (one schema, `xxh3 TEXT`, built on `claude/study-db-schema` (draft PR
    407) with a test that `pacs-verify` reads what the receiver writes; `INTEGER` the alternative; 2026-11-19; reviewed 2026-11-20, no blocker, findings in PR 407's body), reply
    file and words, carrier, study-DB layout, viewer metadata, DB engine, study index (engine and placement: open), serving defaults, verdict travel.
