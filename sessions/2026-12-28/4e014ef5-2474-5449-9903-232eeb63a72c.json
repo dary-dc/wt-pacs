@@ -1,14 +1,14 @@
 {
- "input": 57,
- "read": 3016913,
+ "input": 63,
+ "read": 3873892,
  "w5m": 81506,
- "w1h": 235085,
- "out": 43827,
- "requests": 29,
+ "w1h": 261221,
+ "out": 53203,
+ "requests": 33,
  "side_requests": 6,
  "start_load": 78133,
- "peak_context": 205558,
- "idle_over_5m": 2,
+ "peak_context": 232826,
+ "idle_over_5m": 3,
  "compactions": 0,
  "misses": [
   {
@@ -18,16 +18,16 @@
    "cause": "idle>1h"
   }
  ],
- "usd_list": 4.6086,
+ "usd_list": 5.5328,
  "unpriced_requests": 0,
  "models": [
   "claude-haiku-5-5",
   "claude-opus-5-6"
  ],
  "first": "2026-12-28T21:51:23.901Z",
- "through": "2026-12-29T14:59:57.936Z",
+ "through": "2026-12-29T15:50:11.820Z",
  "session_id": "4e014ef5-2474-5449-9903-232eeb63a72c",
- "line": "usage: 29 requests (6 subagent), read 3017k, write 82k 5m + 235k 1h, input 57, output 44k, start load 78k, peak context 206k, 1 misses (90k rewritten), 2 waits over 5 min, 0 compactions, ~$4.61 at list price, claude-haiku-5-5+claude-opus-5-6, through 2026-12-29 14:59 UTC",
+ "line": "usage: 33 requests (6 subagent), read 3874k, write 82k 5m + 261k 1h, input 63, output 53k, start load 78k, peak context 233k, 1 misses (90k rewritten), 3 waits over 5 min, 0 compactions, ~$5.53 at list price, claude-haiku-5-5+claude-opus-5-6, through 2026-12-29 15:50 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "cse_01SC7zGV2KDvqLGw5LgKZSWR",
  "account": "pro",
