@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 20:02 UTC
-heartbeat: 2026-12-30 20:02 UTC
+heartbeat: 2026-12-30 20:05 UTC
 by: Fo7EkzNm
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ source. Ends "holds" in `docs/queue/LIST-TWO-GAINS-FIX-REVIEW/findings.md`, or, 
 
 ## Resume
 
+2026-12-30 20:05 UTC: findings pushed (holds, mn1-mn3); next: done
 2026-12-30 20:02 UTC: claimed. Next: the brief.
 
 ## Result
