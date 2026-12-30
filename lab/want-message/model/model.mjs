@@ -385,7 +385,13 @@ export function visit({ link: given, rules, list, frames, frameBytes, budget, he
     if (next && t >= next.at) {
       const burst = steps[next.step];
       if (change && shows === Math.floor(showsInAll / 2)) {
-        if (change === "drop") (link.rate /= 5), link.follows && (follow = t + 10 * quic.srtt);
+        if (change === "drop") {
+          link.rate /= 5;
+          if (link.follows) follow = t + 10 * quic.srtt;
+          // What waits in the network's queue leaves at the new rate too.
+          for (const p of quic.wire) if (p.at - link.oneWay > t) p.at = t + (p.at - link.oneWay - t) * 5 + link.oneWay;
+          quic.lastDeparture = t + Math.max(0, quic.lastDeparture - t) * 5;
+        }
         if (change === "rtt") link.oneWay *= 3;
       }
       shows++;
