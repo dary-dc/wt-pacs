@@ -7,6 +7,7 @@ use crate::media::series_tree::{SeriesRefusal, SeriesName, SeriesTree};
 use crate::media::read_path::ReadMode;
 use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
 use crate::transport::pipeline::{FramePipeline, ProductPipeline};
+use crate::transport::asks::{self, AskReceiver, AskSender};
 use crate::transport::planner::{fill_range, Command, Planner, Step, ASKS_AHEAD};
 use crate::transport::tuning::TransportTuning;
 use crate::transport::origin::{parse_origin, Origins};
@@ -21,7 +22,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::oneshot;
 use tracing::{info, warn};
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::{quinn, Identity, VarInt};
@@ -212,6 +213,7 @@ pub(super) struct Sessions {
     pub(super) origins: Origins,
     pub(super) reports: Option<Reports>,
     pub(super) websocket_behind_proxy: bool,
+    shallow_send_buffer: bool,
     #[cfg(feature = "lab-levers")]
     pub(super) lab: SessionLevers,
     #[cfg(feature = "telemetry")]
@@ -232,6 +234,7 @@ impl Sessions {
             origins: Origins::new(&config.allow_origins),
             reports: config.reports.clone().map(Reports::new),
             websocket_behind_proxy: config.websocket_behind_proxy,
+            shallow_send_buffer: config.tuning.shallow_send_buffer,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -243,6 +246,7 @@ impl Sessions {
     }
 
     pub(super) fn pipeline(&self, store: Arc<FrameStore>, exact: Option<Arc<FrameStore>>, link: Link) -> ProductPipeline {
+        let link = link.shallow(self.shallow_send_buffer);
         #[cfg(feature = "lab-levers")]
         let link = link.with_levers(self.lab.link(&store));
         let pipeline = ProductPipeline::new(store, link, self.read_mode).with_exact(exact);
@@ -285,12 +289,12 @@ impl Sessions {
         &self,
         mut product: ProductPipeline,
         opening: Option<Command>,
-        read: impl FnOnce(mpsc::Sender<Command>) -> F,
+        read: impl FnOnce(AskSender) -> F,
     ) -> Result<()>
     where
         F: Future<Output = ()> + Send + 'static,
     {
-        let (tx, mut asks) = mpsc::channel(ASKS_AHEAD);
+        let (tx, mut asks) = asks::channel();
         if let Some(ask) = opening {
             tx.send(ask).await.ok();
         }
@@ -560,7 +564,7 @@ fn report_path(connection: &quinn::Connection) {
 /// ends, outstanding finishes get their grace.
 pub(super) async fn drive<P: FramePipeline>(
     pipeline: &mut P,
-    asks: &mut mpsc::Receiver<Command>,
+    asks: &mut AskReceiver,
     plan: Planner,
 ) -> Result<()> {
     let result = steps(pipeline, asks, plan).await;
@@ -568,9 +572,19 @@ pub(super) async fn drive<P: FramePipeline>(
     result
 }
 
-async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Command>, mut plan: Planner) -> Result<()> {
+async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut AskReceiver, mut plan: Planner) -> Result<()> {
     loop {
-        match plan.next(pipeline.exact_room(), || asks.try_recv().ok())? {
+        if !pipeline.room() {
+            tokio::select! {
+                ask = asks.recv() => match ask {
+                    Some(ask) => plan.push(ask),
+                    None => return Ok(()),
+                },
+                () = pipeline.room_opened() => {}
+            }
+            continue;
+        }
+        match plan.next(pipeline.exact_room(), || asks.try_recv())? {
             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
             Step::Refuse { frame, reason } => pipeline.refuse(frame, reason).await?,
             Step::Wait => tokio::select! {
@@ -585,17 +599,18 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
     }
 }
 
-async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &mpsc::Sender<Command>) -> ControlFlow<()> {
+async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &AskSender) -> ControlFlow<()> {
     forward(read_fod_msg(control_recv).await, tx).await
 }
 
 /// One FoD message as the loop's asks; `Break` once the reader should stop. `None` is the peer's
 /// goodbye: the session ends at the next frame, a fill too.
-pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Command>) -> ControlFlow<()> {
+pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &AskSender) -> ControlFlow<()> {
     let ask = match msg {
         Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
         Ok(Some(FodMsg::EndStream)) => Command::EndStream,
+        Ok(Some(FodMsg::Want { order })) => Command::List { order },
         Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
         Ok(None) => Command::EndSession,
         Err(err) => Command::Failed(err),
@@ -774,14 +789,68 @@ mod tests {
         }
     }
 
+    /// A serve slower than many list gaps: twenty lists arrive through the reader's own path and the session's
+    /// channel, and every write after the slow one comes from the newest list (frames 95 to 99).
+    struct SlowFirst {
+        store: Arc<FrameStore>,
+        seen: Vec<u32>,
+    }
+    impl FramePipeline for SlowFirst {
+        fn store(&self) -> &Arc<FrameStore> {
+            &self.store
+        }
+        async fn read(&mut self, frame: u32, _next: &Next) -> Result<bytes::Bytes> {
+            if self.seen.is_empty() {
+                tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            }
+            self.seen.push(frame);
+            Ok(bytes::Bytes::new())
+        }
+        async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _ask: bool) -> Result<()> {
+            Ok(())
+        }
+        async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
+            Ok(())
+        }
+        async fn finish(&mut self) {}
+    }
+    async fn twenty_lists_behind_a_slow_serve() {
+        let fx = Fixture::new(1);
+        let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
+        let mut rec = SlowFirst { store, seen: Vec::new() };
+        let (tx, mut rx) = asks::channel();
+        tx.send(Command::Frame(100)).await.expect("queue ask");
+        let reader = tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            for k in 0..20u32 {
+                assert!(forward(Ok(Some(FodMsg::Want { order: vec![[k * 5, k * 5 + 4]] })), &tx).await.is_continue());
+            }
+        });
+        drive(&mut rec, &mut rx, Planner::new(101)).await.expect("drive");
+        reader.await.unwrap();
+        println!("PROBE written {:?}", rec.seen);
+        assert!(rec.seen.len() > 1 && rec.seen[1] >= 95, "first write after the slow serve is {:?}, from a stale list", rec.seen.get(1));
+        assert!(rec.seen[1..].iter().all(|&f| f >= 95), "a stale list was written from: {:?}", rec.seen);
+    }
+    #[tokio::test(flavor = "current_thread")]
+    async fn the_newest_list_follows_a_slow_serve() {
+        twenty_lists_behind_a_slow_serve().await;
+    }
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn the_newest_list_follows_a_slow_serve_on_many_threads() {
+        for _ in 0..5 {
+            twenty_lists_behind_a_slow_serve().await;
+        }
+    }
+
     /// A client's `frame_error` is ignored: the reader goes on and the loop is handed nothing.
     /// `docs/WIRE.md` §FoD messages
     #[tokio::test]
     async fn a_clients_frame_error_is_ignored() {
-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
+        let (tx, mut rx) = asks::channel();
         let msg = FodMsg::FrameError { frame_index: 3, reason: "sent by a client".into() };
         assert!(forward(Ok(Some(msg)), &tx).await.is_continue(), "a client's frame_error stopped the reader");
-        assert!(rx.try_recv().is_err(), "a client's frame_error reached the loop as an ask");
+        assert!(rx.try_recv().is_none(), "a client's frame_error reached the loop as an ask");
     }
 
     /// **The loop's own line.** `Step::Serve`'s `next` reaches `serve`; a fill names one frame
@@ -798,7 +867,7 @@ mod tests {
             fills: 0,
             drained: false,
         };
-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
+        let (tx, mut rx) = asks::channel();
         for ask in [Command::Frame(0), Command::Frame(2), Command::Frame(3)] {
             tx.try_send(ask).expect("queue ask");
         }
@@ -818,7 +887,7 @@ mod tests {
             fills: 0,
             drained: false,
         };
-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
+        let (tx, mut rx) = asks::channel();
         tx.try_send(Command::Fill { from: 1, to: 3 }).expect("queue fill");
         tx.try_send(Command::EndStream).expect("queue end");
         drop(tx);
@@ -832,7 +901,7 @@ mod tests {
             fills: 0,
             drained: false,
         };
-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
+        let (tx, mut rx) = asks::channel();
         tx.try_send(Command::Fill { from: 1, to: 3 }).expect("queue fill");
         drop(tx);
         let plan = Planner::new(rec.store.frame_count());
@@ -853,7 +922,7 @@ mod tests {
         let fx = Fixture::new(2);
         let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
         let mut rec = LoopRecorder { store, seen: Vec::new(), fills: 0, drained: false };
-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
+        let (tx, mut rx) = asks::channel();
         tx.try_send(Command::Frame(0)).expect("queue ask");
         tx.try_send(Command::Failed(anyhow!("a malformed message"))).expect("queue failure");
         let plan = Planner::new(rec.store.frame_count());
@@ -868,7 +937,7 @@ mod tests {
         let fx = Fixture::new(4);
         let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
         let mut rec = LoopRecorder { store, seen: Vec::new(), fills: 0, drained: false };
-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
+        let (tx, mut rx) = asks::channel();
         tx.try_send(Command::Fill { from: 0, to: 3 }).expect("queue fill");
         assert!(forward(Ok(None), &tx).await.is_break(), "the reader read on after the goodbye");
         let plan = Planner::new(rec.store.frame_count());
@@ -895,7 +964,7 @@ mod tests {
         F: FnOnce(wtransport::Connection) -> Fut,
         Fut: Future<Output = ()>,
     {
-        let sessions = plain_sessions(&fx.series);
+        let sessions = Sessions { shallow_send_buffer: tuning.shallow_send_buffer, ..plain_sessions(&fx.series) };
         let config = ServeConfig { tuning, ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem)
             .await
@@ -927,6 +996,7 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
+            shallow_send_buffer: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -974,6 +1044,28 @@ mod tests {
         })
         .await;
         assert!(ended.is_ok(), "a stopped frame's stream ended the session as {ended:?}");
+    }
+
+    /// **A `want` is served each listed frame once, and a `request_frame` sends a written frame once more, whatever the
+    /// list says**, under the shallow QUIC send buffer, which reads the library's unsent bytes. The order is the model's
+    /// (`list_model.rs`): streams are accepted here as their headers land. `docs/WIRE.md` §The list
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_want_is_served_once_and_a_frame_asked_by_name_once_more() {
+        let tuning = TransportTuning { shallow_send_buffer: true, ..TransportTuning::default() };
+        let ended = one_session(tuning, |connection| async move {
+            let (mut control, _recv) = open_control(&connection).await;
+            let want = |order: Vec<[u32; 2]>| fod::encode_fod_msg(&FodMsg::Want { order }).unwrap();
+            let mut frames = Frames(connection.clone());
+            control.write_all(&want(vec![[3, 1]])).await.expect("want");
+            assert_eq!(frames.whole(3).await, vec![1, 2, 3]);
+            control.write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame: 2 }).unwrap()).await.expect("ask");
+            control.write_all(&want(vec![[0, 2]])).await.expect("want");
+            assert_eq!(frames.whole(2).await, vec![0, 2]);
+            let more = tokio::time::timeout(Duration::from_millis(300), frames.next()).await;
+            assert!(more.is_err(), "a frame written twice for one ask: {:?}", more.map(|f| f.0));
+        })
+        .await;
+        assert!(ended.is_ok(), "the list's session ended as {ended:?}");
     }
 
     /// **A stop on a frame's stream mid-write declines that frame alone.** Frame 0 outgrows the
@@ -1432,7 +1524,69 @@ mod tests {
     }
 
     /// A raw QUIC server behind a [`GatedSocket`], filling a stream to a quinn client that has read 2 MiB of it.
+    /// **Under the shallow buffer there is no room while a frame waits unsent, and room once it is sent**: a 1 MB frame,
+    /// under the peer's stream window, is taken whole at once and sent over the first round trips, past L; only
+    /// `--shallow-send-buffer` reads that. `docs/WIRE.md` §The list
+    #[tokio::test]
+    async fn under_the_shallow_buffer_a_frame_waiting_unsent_leaves_no_room() {
+        let fx = Fixture::new(1);
+        let config = ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
+        let accepted = tokio::spawn(async move { endpoint.accept().await.expect("incoming").await.expect("handshake") });
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&client, &fx, SocketAddr::new(LOOPBACK_V4, port)).await.expect("raw QUIC");
+        let server = accepted.await.expect("accept task");
+        tokio::spawn(async move {
+            while let Ok(mut uni) = connection.accept_uni().await {
+                let _ = uni.read_to_end(usize::MAX).await;
+            }
+        });
+        for shallow in [false, true] {
+            let mut link = Link::quic(QuicSession::Raw(server.clone()), ControlStream::Gone, None).shallow(shallow);
+            assert!(link.room(), "no room before any frame");
+            link.send_frame(0, bytes::Bytes::from(vec![0u8; 1_000_000]), false).await.expect("written");
+            assert_eq!(link.room(), !shallow, "room with shallow {shallow} and {} bytes unsent", server.unsent_stream_bytes());
+            tokio::time::timeout(Duration::from_secs(5), async { while !link.room() || server.unsent_stream_bytes() > 0 { tokio::time::sleep(Duration::from_millis(1)).await } })
+                .await
+                .expect("no room once the frame was sent");
+        }
+    }
+
+    /// **Bytes sent and not yet acknowledged are not unsent**: with every ACK to the server dropped, a 4 kB write,
+    /// under the initial congestion window, reads 0 unsent once sent, though none of it can be acknowledged.
+    /// `docs/WIRE.md` §The list
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn bytes_sent_and_awaiting_their_acknowledgement_are_not_unsent() {
+        let (gate, _client, connection, server, _endpoint) = gated_connection().await;
+        gate.set(Gate::RecvDropped);
+        let mut send = server.open_uni().await.expect("open uni");
+        send.write_all(&[0u8; 4000]).await.expect("written");
+        tokio::time::timeout(Duration::from_secs(2), async { while server.unsent_stream_bytes() > 0 { tokio::time::sleep(Duration::from_millis(1)).await } })
+            .await
+            .unwrap_or_else(|_| panic!("{} bytes sent and unacknowledged read as unsent", server.unsent_stream_bytes()));
+        connection.close(0u32.into(), b"done");
+    }
+
     async fn gated_fill() -> (Arc<GatedSocket>, quinn::Endpoint, quinn::Connection, quinn::Connection) {
+        let (gate, client, connection, server, endpoint) = gated_connection().await;
+        let sender = server.clone();
+        tokio::spawn(async move {
+            let _endpoint = endpoint;
+            let mut send = sender.open_uni().await.expect("open uni");
+            let _ = send.write_all(&vec![0u8; 1 << 30]).await;
+        });
+        let mut recv = connection.accept_uni().await.expect("accept uni");
+        let mut read = 0;
+        while read < 2 << 20 {
+            read += recv.read_chunk(1 << 16, true).await.expect("read").expect("open").bytes.len();
+        }
+        tokio::spawn(async move { while let Ok(Some(_)) = recv.read_chunk(1 << 16, true).await {} });
+        (gate, client, connection, server)
+    }
+
+    async fn gated_connection() -> (Arc<GatedSocket>, quinn::Endpoint, quinn::Connection, quinn::Connection, quinn::Endpoint) {
         let fx = Fixture::new(1);
         let config = ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
@@ -1448,19 +1602,7 @@ mod tests {
         let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
         let connection = dial_raw_from(&client, &fx, SocketAddr::new(LOOPBACK_V4, port)).await.expect("raw QUIC");
         let (endpoint, server) = accepted.await.expect("accept task");
-        let sender = server.clone();
-        tokio::spawn(async move {
-            let _endpoint = endpoint;
-            let mut send = sender.open_uni().await.expect("open uni");
-            let _ = send.write_all(&vec![0u8; 1 << 30]).await;
-        });
-        let mut recv = connection.accept_uni().await.expect("accept uni");
-        let mut read = 0;
-        while read < 2 << 20 {
-            read += recv.read_chunk(1 << 16, true).await.expect("read").expect("open").bytes.len();
-        }
-        tokio::spawn(async move { while let Ok(Some(_)) = recv.read_chunk(1 << 16, true).await {} });
-        (gate, client, connection, server)
+        (gate, client, connection, server, endpoint)
     }
 
     async fn highest_rtt(connection: &quinn::Connection, over: Duration) -> Duration {
@@ -2571,6 +2713,7 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
+            shallow_send_buffer: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
@@ -2702,6 +2845,7 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
+            shallow_send_buffer: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(|| None),

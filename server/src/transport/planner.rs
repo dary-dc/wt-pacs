@@ -11,6 +11,8 @@ pub const ASKS_AHEAD: usize = 8;
 pub enum Command {
     Frame(u32),
     Fill { from: u32, to: u32 },
+    /// The page's newest list. `docs/WIRE.md` §The list
+    List { order: Vec<[u32; 2]> },
     EndStream,
     EndSession,
     Failed(anyhow::Error),
@@ -55,6 +57,9 @@ impl Fill {
 pub struct Planner {
     in_hand: VecDeque<Command>,
     fill: Option<Fill>,
+    list: Vec<u32>,
+    /// Every frame served in this connection, whatever asked it; a list skips these, a `request_frame` does not.
+    written: Vec<bool>,
     frames: u32,
     exact_from: Option<u32>,
 }
@@ -64,6 +69,8 @@ impl Planner {
         Self {
             in_hand: VecDeque::new(),
             fill: None,
+            list: Vec::new(),
+            written: vec![false; frames as usize],
             frames,
             exact_from: None,
         }
@@ -83,13 +90,16 @@ impl Planner {
     /// An exact ask counts apart from `ASKS_AHEAD` and is held once per frame, so view asks behind any number of them are read.
     pub fn push(&mut self, ask: Command) {
         let held = self.is_exact(&ask) && self.in_hand.iter().any(|a| matches!((a, &ask), (Command::Frame(f), Command::Frame(g)) if f == g));
+        if matches!(ask, Command::List { .. }) {
+            self.in_hand.retain(|a| !matches!(a, Command::List { .. }));
+        }
         if !held {
             self.in_hand.push_back(ask);
         }
     }
 
     fn asks_ahead(&self) -> usize {
-        self.in_hand.iter().filter(|a| !self.is_exact(a)).count()
+        self.in_hand.iter().filter(|a| !self.is_exact(a) && !matches!(a, Command::List { .. })).count()
     }
 
     #[cfg(test)]
@@ -99,14 +109,22 @@ impl Planner {
 
     /// `poll` yields asks that arrived since the last step; a fill checks it between frames. Without `exact_room`,
     /// exact asks stay in hand, in their order, and the rest are served past them.
-    pub fn next(&mut self, exact_room: bool, mut poll: impl FnMut() -> Option<Command>) -> Result<Step> {
+    pub fn next(&mut self, exact_room: bool, poll: impl FnMut() -> Option<Command>) -> Result<Step> {
+        let step = self.decide(exact_room, poll)?;
+        if let Step::Serve { frame, .. } = step {
+            self.written[frame as usize] = true;
+        }
+        Ok(step)
+    }
+
+    fn decide(&mut self, exact_room: bool, mut poll: impl FnMut() -> Option<Command>) -> Result<Step> {
         while self.asks_ahead() < ASKS_AHEAD {
             let Some(ask) = poll() else { break };
             self.push(ask);
         }
         loop {
             let Some(at) = self.in_hand.iter().position(|a| exact_room || !self.is_exact(a)) else {
-                return Ok(self.fill_step().unwrap_or(Step::Wait));
+                return Ok(self.fill_step().or_else(|| self.list_step()).unwrap_or(Step::Wait));
             };
             let ask = self.in_hand.remove(at).expect("found");
             if !self.is_exact(&ask) {
@@ -117,8 +135,15 @@ impl Planner {
                 Command::Failed(err) => return Err(err),
                 Command::EndStream => continue,
                 Command::Fill { from, to } => match fill_range(from, to, self.exact_from.unwrap_or(self.frames)) {
-                    Ok((frame, to)) => self.fill = Some(Fill::new(frame, to)),
+                    Ok((frame, to)) => {
+                        self.list.clear();
+                        self.fill = Some(Fill::new(frame, to));
+                    }
                     Err(reason) => return Ok(Step::Refuse { frame: from, reason }),
+                },
+                Command::List { order } => match list_frames(&order, self.frames) {
+                    Ok(list) => self.list = list,
+                    Err((frame, reason)) => return Ok(Step::Refuse { frame, reason }),
                 },
                 Command::Frame(frame) => {
                     if let Err(reason) = frame_in_range(frame, self.frames) {
@@ -139,6 +164,13 @@ impl Planner {
                 }
             }
         }
+    }
+
+    /// The newest list's first frame not yet written, naming the one after it.
+    fn list_step(&self) -> Option<Step> {
+        let mut unwritten = self.list.iter().copied().filter(|&f| !self.written[f as usize]);
+        let frame = unwritten.next()?;
+        Some(Step::Serve { frame, next: Next::Fill { after: unwritten.next(), first: false } })
     }
 
     /// The fill's next frame no ask has served, naming the one after it; `None` once none is left.
@@ -166,6 +198,29 @@ pub fn frame_in_range(frame: u32, frames: u32) -> Result<(), String> {
     }
 }
 
+/// A list's frames in its order, each once; a list longer than the series or naming a frame past it is refused whole.
+pub fn list_frames(order: &[[u32; 2]], frames: u32) -> Result<Vec<u32>, (u32, String)> {
+    let mut length = 0u64;
+    for &[a, b] in order {
+        frame_in_range(a.max(b), frames).map_err(|reason| (a.max(b), reason))?;
+        length += u64::from(a.abs_diff(b)) + 1;
+    }
+    if length > u64::from(frames) {
+        return Err((order[0][0], format!("list of {length} frames longer than the series ({frames})")));
+    }
+    let mut seen = vec![false; frames as usize];
+    let mut list = Vec::with_capacity(length as usize);
+    for &[a, b] in order {
+        for k in 0..=a.abs_diff(b) {
+            let f = if a <= b { a + k } else { a - k };
+            if !std::mem::replace(&mut seen[f as usize], true) {
+                list.push(f);
+            }
+        }
+    }
+    Ok(list)
+}
+
 pub fn fill_range(from: u32, to: u32, frames: u32) -> Result<(u32, u32), String> {
     let last = frames.saturating_sub(1);
     if frames == 0 {
@@ -183,6 +238,48 @@ mod tests {
 
     fn tiles(names: &[u32]) -> Next {
         Next::Tiles(names.to_vec())
+    }
+
+    /// A list's ranges run either way, in its order, each frame once; past the series or longer than it, refused whole.
+    #[test]
+    fn a_list_is_its_ranges_in_order_once_and_refused_whole_past_the_series() {
+        assert_eq!(list_frames(&[[4, 6], [3, 1], [5, 5]], 10), Ok(vec![4, 5, 6, 3, 2, 1]));
+        assert_eq!(list_frames(&[[8, 10]], 10), Err((10, "frame index 10 out of range (10)".into())));
+        assert_eq!(list_frames(&[[2, 9], [3, 0]], 10), Err((2, "list of 12 frames longer than the series (10)".into())));
+    }
+
+    /// A list replaces the opening fill and is served in its order, passing every frame already written.
+    #[test]
+    fn a_list_replaces_the_fill_and_passes_what_was_written() {
+        let mut plan = Planner::new(10);
+        plan.push(Command::Fill { from: 0, to: 9 });
+        assert_eq!(frames_of(&served_n(&mut plan, 2)), vec![0, 1]);
+        plan.push(Command::List { order: vec![[3, 0]] });
+        assert_eq!(frames_of(&served(&mut plan)), vec![3, 2]);
+        plan.push(Command::List { order: vec![[1, 1], [5, 4]] });
+        assert_eq!(frames_of(&served(&mut plan)), vec![5, 4]);
+    }
+
+    /// A frame asked by name is served once more though written, whatever the list says, and the list does not write it a third time.
+    #[test]
+    fn a_frame_asked_by_name_comes_once_whatever_the_list_says() {
+        for listed in [false, true] {
+            let mut plan = Planner::new(10);
+            plan.push(Command::List { order: vec![[0, 2]] });
+            assert_eq!(frames_of(&served(&mut plan)), vec![0, 1, 2]);
+            plan.push(Command::Frame(1));
+            plan.push(Command::List { order: if listed { vec![[1, 1], [3, 3]] } else { vec![[3, 3]] } });
+            assert_eq!(frames_of(&served(&mut plan)), vec![1, 3], "listed {listed}");
+        }
+    }
+
+    fn served_n(plan: &mut Planner, n: usize) -> Vec<(u32, Next)> {
+        (0..n)
+            .map(|_| match plan.next(true, || None).unwrap() {
+                Step::Serve { frame, next } => (frame, next),
+                other => panic!("{other:?}"),
+            })
+            .collect()
     }
 
     /// Two `RequestFrame`s in hand: the first is served with the second as upcoming.
@@ -489,5 +586,47 @@ mod tests {
         let mut plan = Planner::new(2);
         plan.push(Command::Failed(anyhow::anyhow!("control broke")));
         assert!(plan.next(true, || None).is_err(), "reader error was swallowed");
+    }
+}
+
+#[cfg(test)]
+mod overload_probe {
+    use super::*;
+
+    /// Twenty lists waiting when the loop decides (a serve slower than their gaps): which list does the next write come from?
+    #[test]
+    fn twenty_lists_waiting() {
+        let mut plan = Planner::new(100);
+        let mut waiting: std::collections::VecDeque<Command> =
+            (0..20u32).map(|k| Command::List { order: vec![[k * 5, k * 5 + 4]] }).collect();
+        let mut served = Vec::new();
+        for _ in 0..3 {
+            if let Step::Serve { frame, .. } = plan.next(true, || waiting.pop_front()).unwrap() {
+                served.push(frame);
+            }
+        }
+        println!("PROBE served {served:?}; the newest list starts at 95; {} lists still unread", waiting.len());
+    }
+}
+
+#[cfg(test)]
+mod overload_cost {
+    use super::*;
+
+    /// The server's work for one list, decoded and expanded, timed on this container.
+    #[test]
+    #[ignore]
+    fn one_list_costs() {
+        let body = br#"{"op":"want","order":[[24,34],[23,20],[600,610],[1200,1190],[1999,1999]]}"#;
+        let n = 200_000;
+        let t = std::time::Instant::now();
+        let mut total = 0usize;
+        for _ in 0..n {
+            let msg = fod::decode_fod_body(body).unwrap();
+            if let fod::FodMsg::Want { order } = msg {
+                total += list_frames(&order, 2000).unwrap().len();
+            }
+        }
+        println!("PROBE {:.2} us a list ({} frames each, series 2000)", t.elapsed().as_secs_f64() * 1e6 / n as f64, total / n);
     }
 }

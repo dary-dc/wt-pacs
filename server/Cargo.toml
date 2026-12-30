@@ -62,5 +62,6 @@ quinn-proto = { version = "0.11", default-features = false }
 server-telemetry = { path = "telemetry", optional = true }
 
 [dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
 rcgen = "0.13"
 sha2 = "0.10"

@@ -340,6 +340,7 @@ async function startOf(m, url, file, levels) {
     ...(levels && { levels }),
     cache: cacheOf(url, m),
     keepMs: preset.keepMs,
+    ...(q.get("list") === "1" && { list: true }),
     ...forDownloader,
     decoder,
     firstWant: openingWant(n, preset, levers.held ?? memoryWindow(m), m.lossy?.g),

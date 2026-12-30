@@ -5,7 +5,7 @@
 
 import { TransportSession } from "../session.ts";
 import { TransportSession as WebSocketSession } from "../ws-session.ts";
-import { codestreamByte, StubTransport, type StubLink } from "./stub.ts";
+import { codestreamByte, envelope, StubTransport, type StubLink } from "./stub.ts";
 
 (globalThis as { WebTransport?: unknown }).WebTransport = StubTransport;
 const HASH = "00".repeat(32);
@@ -78,6 +78,20 @@ async function aFailedAskWriteDisarmsItsWaiter() {
   assert(unobserved.length === 0, `failed ask write: no rejection goes unobserved (${unobserved.join("; ") || "none"})`);
 }
 
+/** A frame the server wrote under an older list and finishes after a newer list dropped it reaches the newest
+ *  list's callback: the server will not write it again, so dropping it would lose it. docs/WIRE.md §The list */
+async function aFrameFinishedAfterTheListDroppedItIsTaken() {
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16 };
+  const session = await TransportSession.connect("https://stub/", HASH);
+  const older: number[] = [];
+  const newest: number[] = [];
+  session.want([[0, 3]], (f) => older.push(f.frameIndex));
+  session.want([[5, 6]], (f) => newest.push(f.frameIndex));
+  StubTransport.last!["send"](envelope(2, 16));
+  await new Promise((r) => setTimeout(r, 20));
+  assert(older.length === 0 && newest.join() === "2", `a frame the newest list does not name is taken by it (${newest})`);
+}
+
 /** A WebSocket that opens at once and takes its server's messages and close from the test. */
 class FakeWebSocket {
   static last: FakeWebSocket;
@@ -115,7 +129,7 @@ async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
   assert(cut.length === 1 && cut[0].startsWith("1 truncated: 10 of 100 bytes") && cut[0].endsWith("closed=true"), `reset WebSocket: the cut frame is named with the session closed (${cut})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
+for (const t of [everyAskGoesOutAtOnce, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedAskWriteDisarmsItsWaiter, aFrameFinishedAfterTheListDroppedItIsTaken, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

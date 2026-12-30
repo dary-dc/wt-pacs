@@ -1,15 +1,15 @@
 # Transport
 
-Last verified 2026-12-27 (gathers 11 to 15, #915 to #1019); 2026-12-22 to 12-25 (#624 to #869); the rest
+Last verified 2026-12-30 (the list); 12-27 (gathers 11 to 15, #915 to #1019); 2026-12-22 to 12-25 (#624 to #869); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
-71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
+71550b59b:docs/lines/transport.md`, `f09556301`, `7d564d6a4`, `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by
 number) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels: measured,
 derived, theory.
 
 ## Plan
 
-Not written: it comes from the owner's design session (worker-usage.md N2); its input is the open items below.
+Not written: the owner's design session's (worker-usage.md N2), from the open items below.
 
 ## Goal
 
@@ -86,10 +86,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The exact frame pauses the download** (the owner, 12-03): an off switch on `claude/exact-levers` only.
 * **Transport stacks** (#403): H3 and H2 `fetch` answer an ask mid-fill faster (**measured**, `stacks.md` §6); a decision page next.
 * **Short transfers against nginx's HTTP/3** (#610): W 5.4 % behind a cold nginx, all pacing
-  ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
-
+  ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
+* **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (none run).
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
+* **The ordered list**, 12-30: #1101, off (WIRE.md §The list); 2 MiB under way, 64 KiB pieces; no list waits.
 * **The page's ask order** (#936): [ask-order](../transport/evidence/ask-order.md); write-ahead.md §1 (#937).
 
 ## PRs
@@ -127,14 +127,14 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
-* Whether to post `apple-network-change.md` §6's question to WebKit or Apple; who wrote forum thread 795547's "No." (§6; a browser only).
+* Who wrote forum thread 795547's "No." (`apple-network-change.md` §6; a browser only); nothing is posted to Apple (12-25).
 * The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: built and checked on loopback in headless
   Chromium only ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
 
 ## Pointers
 
 [`../transport/`](../transport/) (design, conclusions, link conditions and profiles, network mode, upstream drafts),
-[design/wire](../design/wire.md), [`../WIRE.md`](../WIRE.md), [adr/stream-shape](../adr/stream-shape.md),
+[design/wire](../design/wire.md), [adr/stream-shape](../adr/stream-shape.md),
 [adr/transport-idle-sessions](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [design/lab-host](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:

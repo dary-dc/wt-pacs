@@ -45,6 +45,18 @@ pub(crate) trait FramePipeline: Send {
     async fn exact_write_ended(&mut self) {
         std::future::pending().await
     }
+
+    /// `Link::room`.
+    fn room(&mut self) -> bool {
+        true
+    }
+
+    /// Polled, as the QUIC library tells nothing when its send buffer drains.
+    async fn room_opened(&mut self) {
+        while !self.room() {
+            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        }
+    }
 }
 
 pub(crate) struct ProductPipeline {
@@ -154,6 +166,10 @@ impl FramePipeline for ProductPipeline {
 
     async fn finish(&mut self) {
         self.link.finish().await;
+    }
+
+    fn room(&mut self) -> bool {
+        self.link.room()
     }
 
     fn exact_room(&mut self) -> bool {
@@ -286,6 +302,10 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
     async fn exact_write_ended(&mut self) {
         self.inner.exact_write_ended().await
     }
+
+    fn room(&mut self) -> bool {
+        self.inner.room()
+    }
 }
 
 #[cfg(test)]
@@ -394,7 +414,7 @@ mod tests {
         let (path, rec) = recorder("refused-row", 4);
         let (tx, rows) = std::sync::mpsc::sync_channel(64);
         let mut recorded = RecordedPipeline::new(rec, Tap::new(1, Some(tx), &Live::default()));
-        let (asks_tx, mut asks) = tokio::sync::mpsc::channel(ASKS_AHEAD);
+        let (asks_tx, mut asks) = crate::transport::asks::channel();
         asks_tx.try_send(Command::Frame(1)).expect("queue ask");
         asks_tx.try_send(Command::Fill { from: 6, to: 9 }).expect("queue fill");
         asks_tx.try_send(Command::Frame(99)).expect("queue ask");

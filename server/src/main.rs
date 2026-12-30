@@ -100,6 +100,7 @@ mod tests {
             "--keep-alive-interval-ms", "3",
             "--congestion", "bbr",
             "--initial-window-bytes", "4",
+            "--shallow-send-buffer",
         ];
         let tuning = TransportTuning {
             send_window: None,
@@ -112,6 +113,7 @@ mod tests {
             packet_threshold: None,
             time_threshold: None,
             peer_ack_every: None,
+            shallow_send_buffer: true,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }

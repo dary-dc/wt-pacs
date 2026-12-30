@@ -252,6 +252,8 @@ function arrived(index, frame) {
   boot.firstIn ??= now();
   redialledAt = -Infinity;
   wanted.delete(index);
+  if (landedHere.session !== session) landedHere = { session, frames: new Set() };
+  landedHere.frames.add(index);
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
   const since = lastByteAt;
@@ -459,6 +461,7 @@ function serveWant() {
   for (const i of order) if (held(i)) order.delete(i);
   // Frames the cache holds are read as the decoders free, never asked.
   const wire = [...order].filter((i) => !cache?.has(i));
+  if (listed()) return void sendList(wire);
   const [head] = wire;
   if (head === undefined) return void serveKeep();
   const owed = owedAsks().length;
@@ -601,7 +604,41 @@ function fillHandlers(from, to) {
   };
 }
 
+/** The list in place of asks and runs: under `?list=1` only, and not beside a keep part, fetched a group a run and timed by its runs. docs/WIRE.md §The list */
+const listed = () => cfg.list === true && !(cfg.keepMs > 0) && session !== null && !session.stats().closed;
+let listSent = { session: null, frames: [] };
+/** Frames landed in this connection: a list never makes the server write one again, so one wanted back is asked by name. */
+let landedHere = { session: null, frames: new Set() };
+
+/** The want's frames not held, in its order, as one `want` whenever they change but by landing; those landed here, by `request_frame`. */
+function sendList(wire) {
+  if (landedHere.session === session) for (const i of wire) if (landedHere.frames.delete(i)) askFor(session, i);
+  const list = wire.filter((i) => records.get(i)?.priority !== "ask");
+  const owed = listSent.session === session ? listSent.frames.filter((i) => wanted.has(i)) : [];
+  if (owed.length === list.length && owed.every((i, k) => i === list[k])) return;
+  // A frame dropped keeps its record: the server finishes what it has written, and it lands if it comes.
+  for (const i of wanted) if (!list.includes(i)) wanted.delete(i);
+  for (const i of list) if (!records.has(i)) record(i, "fill", now());
+  for (const i of list) wanted.add(i);
+  listSent = { session, frames: list };
+  const ep = epoch;
+  session.want(ranges(list), (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
+  watch();
+}
+
+/** Distinct `frames` as inclusive ranges in their order, each a run of neighbours in one direction. */
+function ranges(frames) {
+  const out = [];
+  for (const i of frames) {
+    const r = out.at(-1);
+    if (r && Math.abs(i - r[1]) === 1 && (r[0] === r[1] || Math.sign(r[1] - r[0]) === i - r[1])) r[1] = i;
+    else out.push([i, i]);
+  }
+  return out;
+}
+
 function issueFill() {
+  if (listed()) return void serveWant();
   if (asksInFlight > 0 || !session || session.stats().closed) return;
   const run = nextRun();
   if (!run) return;
@@ -1023,6 +1060,8 @@ function adopt(next) {
   owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
   watch();
+  // A new connection is sent the whole list: its server has written nothing yet.
+  if (listed()) serveWant();
 }
 
 /** One dial at a time but a resume's: a dial from an earlier epoch closes what it opens, and its waiters join the newer dial. */

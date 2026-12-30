@@ -20,3 +20,4 @@ decoderWorker client/README.md
 refuseWebCodecs docs/lab-only-in-the-product.md§2
 transportFileOnFailure docs/lab-only-in-the-product.md§2
 --peer-ack-every COMPUTER-RECEIVE-COST
+--shallow-send-buffer ORDERED-LIST-TRIAL

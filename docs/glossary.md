@@ -27,6 +27,11 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | media streams | how the server lays frames on QUIC: one uni stream a frame, asks ranked above the fill ([`WIRE.md`](WIRE.md) §Media streams); *stream mode* named the choice while there was one, to 2026-12-02 |
 | ask | a request for one frame, `request_frame`, served next |
 | fill | frames the server pushes in index order, `stream_frames`; on the wire one contiguous **run** at a time |
+| the list | the **memory window**'s frames the page has not received, in the order it wants them, sent whole as one `want` each time it changes but by a landing; the newest replaces the last. Off unless the visit says `?list=1` ([`WIRE.md`](WIRE.md) §The list) |
+| written | of a frame: handed to the QUIC library (or the WebSocket), first byte to last, never taken back (under the shallow buffer in pieces, as the send window frees room); under the list a frame is written once a connection unless the page asks it by name (`request_frame`) |
+| QUIC send buffer | on the server, bytes written and not yet sent on the network, all frames together; **shallow** under `--shallow-send-buffer`, where another frame is written only while it holds under **L**, 64 KiB ([`WIRE.md`](WIRE.md) §The list) |
+| under way | on the server, bytes written to QUIC and not yet acknowledged, all streams together; under `--shallow-send-buffer` held to quinn's send window, 2 MiB, each frame written in 64 KiB pieces ([`WIRE.md`](WIRE.md) §The list) |
+| network queue | bytes sent and waiting in the network at its slowest link; only the congestion controller shortens it, not L |
 | the opening ask | an ask or a fill carried in the session URL, served behind the accept |
 | early SETTINGS | the server's SETTINGS in its handshake flight, at 0.5 RTT (a crate patch, `settings-in-handshake`) |
 | tile | the server's read of one asked frame (`TileReader`); not a codec's tile, which is said in full ("AV1 tile", "HTJ2K tile") |
