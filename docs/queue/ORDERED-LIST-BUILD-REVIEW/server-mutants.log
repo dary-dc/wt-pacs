@@ -1,0 +1,11 @@
+CAUGHT order: list_step takes the last unwritten | test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.05s
+CAUGHT once: next() does not set the written bit | used_mut)]` (part of `#[warn(unused)]`) on by default  error: test failed, to rerun pass `-p series-server --lib`  Caused by:   process didn't exit successfully: `/tmp/wt-ol/target/debug/build/series-server/96bd60517d31c2ba/out/series_server-96bd60517d31c2ba list --quiet` (signal: 9, SIGKILL: kill) 
+CAUGHT F3 forgetting: a list clears every bit | test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.04s
+CAUGHT F1 bands: a list frame ranked as an ask | test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.05s
+CAUGHT shallow: the loop never waits on room | test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.03s
+CAUGHT by name: a written frame asked by name is skipped | test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 223 filtered out; finished in 10.04s
+CAUGHT room: Link::room ignores L | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 224 filtered out; finished in 0.10s
+SURVIVED patch: unsent counts sent bytes too | |mut control, mut media| async move {      |                                         ----^^^^^      |                                         |      |                                         help: remove this `mut`      |      = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default  
+CAUGHT list replaces fill: a list keeps the fill | test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.08s
+CAUGHT forward: want read as end_stream | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 224 filtered out; finished in 10.02s
+CAUGHT dedupe: a list's repeated frame kept | test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.67s

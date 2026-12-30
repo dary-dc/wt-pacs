@@ -28,7 +28,9 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-BUILD | 01-01 00:00 | LIST-FINISH-OR-CANCEL-FIX-REVIEW done | `claude/ordered-list` from `claude/release-v0`; draft PR into it | 12-31 23:59 |
 | ORDERED-LIST-LEANER | 01-01 00:00 | ORDERED-LIST-BUILD done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
 | ORDERED-LIST-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-BUILD done, ORDERED-LIST-LEANER done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
-| ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-TWO-GAINS-REVIEW done, LIST-TWO-GAINS-FIX-REVIEW done, ORDERED-LIST-LIMITS-BUILD-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
+| ORDERED-LIST-BUILD-FIX (appended by ORDERED-LIST-BUILD-REVIEW, 12-30) | 01-01 00:00 | — | B1–B3 and m1–m4 of `docs/queue/ORDERED-LIST-BUILD-REVIEW/findings.md` on `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
+| ORDERED-LIST-BUILD-FIX-REVIEW (appended by ORDERED-LIST-BUILD-REVIEW, 12-30) | 01-01 00:00 | ORDERED-LIST-BUILD-FIX done | blind, §Reviews; ends "ready for the trial: branch, commit" or blocked for the owner; not merged | 12-31 23:59 |
+| ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, ORDERED-LIST-BUILD-FIX-REVIEW done, LIST-TWO-GAINS-REVIEW done, LIST-TWO-GAINS-FIX-REVIEW done, ORDERED-LIST-LIMITS-BUILD-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
 | ORDERED-LIST-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-UNDER-WAY-LIMIT | 01-01 00:00 | — | `docs/queue/LIST-UNDER-WAY-LIMIT/page.md` on the ledger; the model on `claude/list-under-way-limit` from `claude/list-two-gains` | 12-31 23:59 |
 | LIST-UNDER-WAY-LIMIT-REVIEW | 01-01 00:00 | LIST-UNDER-WAY-LIMIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
@@ -38,7 +40,7 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-MESSAGES-UNDER-OVERLOAD-REVIEW | 01-01 00:00 | LIST-MESSAGES-UNDER-OVERLOAD done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-ONLY-MESSAGE | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-ONLY-MESSAGE/page.md` on the ledger | 12-31 23:59 |
 | LIST-ONLY-MESSAGE-REVIEW | 01-01 00:00 | LIST-ONLY-MESSAGE done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
-| ORDERED-LIST-LIMITS-BUILD | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-UNDER-WAY-LIMIT-REVIEW done, LIST-UNDER-WAY-LIMIT-FIX-REVIEW done, LIST-MESSAGES-UNDER-OVERLOAD-REVIEW done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
+| ORDERED-LIST-LIMITS-BUILD | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, ORDERED-LIST-BUILD-FIX-REVIEW done, LIST-UNDER-WAY-LIMIT-REVIEW done, LIST-UNDER-WAY-LIMIT-FIX-REVIEW done, LIST-MESSAGES-UNDER-OVERLOAD-REVIEW done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
 | ORDERED-LIST-LIMITS-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-LIMITS-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-DRAFT | 01-01 00:00 | — | `claude/wider-and-whole-removal` from `claude/release-v0`, draft PR into it; the count in `docs/queue/WIDER-AND-WHOLE-REMOVAL-DRAFT/page.md` on the ledger | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-DRAFT-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL-DRAFT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
@@ -120,6 +122,14 @@ status file with the proposed line, take the simplest reading and go on. State t
 A frame that is finished after the reader left it must be kept, not dropped, or coming back asks for it: say which happens. If a case needs a list to resend, stop, name it and propose the least; the owner decides. (2) If none does: take `again` out of the message, the page and the server; take out the lab-only bound of four frames and the *acknowledged* way (LIST-TWO-GAINS answered both); keep the tests
 of the promises, and add one: a lost frame asked by name arrives, once, whatever the list says. (3) Is there a still simpler server? Say what it must remember and why, the smallest form in code; and which of today's messages (`stream_frames`, `end_stream`, `request_frame`) and which page code would go if the list became the only way for *nearby* and *on demand*, in lines. Listed, not removed.
 Ends with lines added and removed, product and test apart, and the plain-prose explanation for the owner.
+
+### ORDERED-LIST-BUILD-FIX (appended by ORDERED-LIST-BUILD-REVIEW, 12-30)
+
+*Plan.* Decided: tests for three lines that carry the spec's promises, and four minors; no design changes, no new flag, nothing taken out but m4's box. Simplest first: (1) B1: a test in `client/transport/ts/test/run.ts` that a frame the newest `want` does not name, arriving after it, reaches `want`'s `onFrame` (`frame-session.ts` `takesAny`); (2) B2: a test in the quinn-proto patch's own test harness, or the server's raw-QUIC room test, where bytes are sent and not yet acknowledged (the client's acknowledgements held, or a link that delays them) and `unsent_stream_bytes` reads 0, so `self.offset` in place of `self.offset - self.unsent` fails it; (3) B3: a page test that a re-dial is sent the whole list once adopted; (4) m1, m2: page tests of `listed()` beside a keep part and of `landedHere` per connection; m3: `docs/WIRE.md`'s words to what `list_frames` names, or the code to the words, whichever is shorter; m4: `list_frames` without the boxed iterator. Each new test mutated: the findings' surviving mutants, each failing. Checked by: the server and page suites, `scripts/gate.sh` where its prerequisites allow, CI on PR 1101 read.
+
+### ORDERED-LIST-BUILD-FIX-REVIEW (appended by ORDERED-LIST-BUILD-REVIEW, 12-30)
+
+Blind, §Reviews: B1–B3 and m1–m4 closed by the findings' words, the seven surviving mutants of the findings redone and each caught, nothing else changed. Ends "ready for the trial: branch, commit" or, the second round, blocked for the owner.
 
 ### ORDERED-LIST-TRIAL
 
