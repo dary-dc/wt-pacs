@@ -1082,28 +1082,6 @@ test("a scroll through a group after a jump into it asks nothing", async () => {
   }
 });
 
-/**
- * Under keep-ahead the store is sent the whole series, the frames to decode first and counted; a frame past the
- * budget is let go from outside the decode part only, and the fill is the decode part. Mutant: the store's wanted set is the whole order.
- */
-test("keep-ahead sends the series with its decode count, and the store holds the decode part", () => {
-  const sent = [];
-  const progress = [];
-  const emit = (type, e) => type === "progress" && progress.push(`${e.have}/${e.total}`);
-  const c = new Controller({ meta: { frameCount: 12, width: 3, height: 2 }, decode: Infinity, keepMs: 10_000, budget: 3, size: { width: 2, height: 3, dpr: 1 }, emit, paint: () => ({}) });
-  c.store.downloader = { want: (misses, decodeFirst) => sent.push([misses.length, decodeFirst]) };
-  c.show(5);
-  assert.deepEqual(sent.at(-1), [12, 3]);
-  c.show(6);
-  assert.deepEqual(sent.at(-1), [12, 3]);
-  for (const i of [5, 6, 7, 8]) c.take(frame(i));
-  assert.deepEqual([5, 6, 7, 8].filter((i) => c.store.has(i)), [5, 6, 7]);
-  c.show(7);
-  assert.deepEqual(sent.at(-1), [9, 1]);
-  c.take(frame(9));
-  assert.deepEqual(progress, ["1/3", "2/3", "3/3", "3/3", "2/3"], "a frame held past the decode part is not counted");
-});
-
 let failed = 0;
 /**
  * One reader's `l` and its retry run the label through every state in order: optimal, asking, failed when the exact
@@ -1293,7 +1271,7 @@ test("a step settles on the whole when it beats its level picture", async () => 
 /** `?telemetry=1`'s panel: the window held, the frames decoded ahead in the reading direction, the means of wire, decode and paint times, the frames read from the cache, and the downloader's answer. */
 test("the telemetry counts what arrived and what is held ahead", async () => {
   const { c } = rig({ frames: 8, paint: () => ({ ms: 4 }) });
-  c.client.telemetry = async () => ({ link: { rttMs: 7 }, arrivals: { bytes: 9, frames: 3 }, cached: { ahead: 2, decoded: 1 } });
+  c.client.telemetry = async () => ({ link: { rttMs: 7 }, arrivals: { bytes: 9, frames: 3 }, cached: { frames: 2 } });
   const at = (i, stamps) => ({ ...frame(i), info: { ...frame(i).info, stamps } });
   c.take(at(3, { wireMs: 10, decodeStart: 100, decodeEnd: 106 }));
   c.take(at(4, { wireMs: 30, decodeStart: 200, decodeEnd: 202 }));
@@ -1302,7 +1280,7 @@ test("the telemetry counts what arrived and what is held ahead", async () => {
   await c.show(3);
   await c.show(4);
   let m = await c.telemetry();
-  assert.deepEqual([m.decodedAhead, m.fromCache, m.wireMs, m.decodeMs.exact, m.paintMs, m.cached.ahead, m.arrivals.bytes, m.link.rttMs], [1, 1, 20, 4, 4, 2, 9, 7]);
+  assert.deepEqual([m.decodedAhead, m.fromCache, m.wireMs, m.decodeMs.exact, m.paintMs, m.cached.frames, m.arrivals.bytes, m.link.rttMs], [1, 1, 20, 4, 4, 2, 9, 7]);
   assert.deepEqual([m.have, m.total], [4, 8]);
   assert.equal(m.decodedBehind, 1, "behind frame 4, frame 3 is held and 2 is not");
   await c.show(3);

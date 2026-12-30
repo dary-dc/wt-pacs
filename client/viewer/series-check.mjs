@@ -192,8 +192,8 @@ say(new RegExp(`frame 1 of ${FAM} .*received ${FAM}, exact 0`).test(refused.stat
   say(!opened.setting, "the viewer still has a data usage setting");
   const again = await usage();
   say(again.filter(([, , on]) => on).map(([name]) => name).join() === "on-demand", `back at the list, on demand not chosen: ${JSON.stringify(again)}`);
-  const linked = await reported(() => tab.goto(`${base}?series=grey-5&preset=wider`));
-  say(linked.preset === "wider", `?preset=wider did not win over the kept choice: ${JSON.stringify(linked)}`);
+  const linked = await reported(() => tab.goto(`${base}?series=grey-5&preset=nearby`));
+  say(linked.preset === "nearby", `?preset=nearby did not win over the kept choice: ${JSON.stringify(linked)}`);
 }
 await browser.close();
 // Telemetry offered where the server keeps reports, its transport file naming them, and not where it keeps none.

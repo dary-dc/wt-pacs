@@ -91,7 +91,7 @@ export function telemetryText(m, before) {
   ].join("\n");
 }
 
-export const cacheText = (m) => `cached ${m.cached.ahead + m.cached.decoded}; read from the cache ${m.fromCache}`;
+export const cacheText = (m) => `cached ${m.cached.frames}; read from the cache ${m.fromCache}`;
 
 const NOTICE_CLOSED = "wt-pacs.notice";
 

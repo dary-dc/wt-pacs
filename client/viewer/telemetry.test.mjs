@@ -219,7 +219,7 @@ const page = {
   errors: ["frame 3: lossless: refused", "frame 9: lossless: refused", "connect: https://host.example:4433/ lost"],
 };
 const telemetry = {
-  at: 1500, have: 300, total: 515, decodedAhead: 12, decodedBehind: 3, cached: { ahead: 40, decoded: 260, waitingPeak: 3 }, fromCache: 0,
+  at: 1500, have: 300, total: 515, decodedAhead: 12, decodedBehind: 3, cached: { frames: 300, waitingPeak: 3 }, fromCache: 0,
   wireMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, allViewableMs: 2900.4, allExactMs: null, arrivals: { bytes: 12_345_678, frames: 300, owed: 7 }, link: { rttMs: 31, packetsLost: 2, packetsSent: 9000 },
 };
 
@@ -237,13 +237,13 @@ test("the report holds the ADR's fields and no other", () => {
   breaks.painted(1480.6);
   const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page: { ...page, from: "team" }, telemetry, device: { engine: "chromium" }, steps, breaks });
   assert.deepEqual(r, {
-    schema: 7, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
+    schema: 8, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
     series: { frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515 },
     firstPictureMs: 813, firstExactMs: 8040, fillMs: null, allViewableMs: 2900, allExactMs: null,
     frames: { received: 300, exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } },
     losslessPresses: 2,
     errors: { frame: 2, connect: 1 },
-    view: { at: 500, held: 300, window: 515, decodedAhead: 12, decodedBehind: 3, cached: 300, cachedAhead: 40, fromCache: 0, cacheQueuePeak: 3,
+    view: { at: 500, held: 300, window: 515, decodedAhead: 12, decodedBehind: 3, cached: 300, fromCache: 0, cacheQueuePeak: 3,
       downloadMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, linkFrames: 300, linkOwed: 7, rttMs: 31,
       packetsLost: 2, packetsSent: 9000 },
     device: { engine: "chromium" },

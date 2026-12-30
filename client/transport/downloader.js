@@ -82,19 +82,11 @@ let cache = null;
 let opened = null;
 /** Resolved when nothing is owed, queued or decoding: the cache writes to disk then, never during a fill. */
 let quietNow = null;
-/** Under `cfg.keepMs`: the want past its first `decodeFirst` frames, fetched a group a run and kept coded. docs/client/evidence/ask-model.md §12.1 */
-let keepOrder = [];
-/** Frames the keep part asks no more: refused by the wire, or asked once already. */
-const unkept = new Set();
-/** Set once the cache did not keep a kept frame: the keep part asks nothing more. ask-model.md §12.12 R2 */
-let keepStopped = false;
-const refetched = new Set();
 /** Keyframes of the groups decoded again from the keyframe: a decode failing inside one again fails, so a frame that never decodes ends. */
 const regrouped = new Set();
 /** Entries from `from` are the view's exact frames, asked beside the want on a decoder of their own. docs/client/evidence/exact-frames-as-further-indexes.md */
 let exact = null;
-/** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
-let goodput = 0;
+/** Every frame arrived. */
 const arrivals = { bytes: 0, frames: 0 };
 
 /** Ends the wait after a failed dial: a network to dial on has arrived. */
@@ -108,7 +100,6 @@ const sleepUnlessNetwork = (ms) => new Promise((r) => {
 
 /** `lost`: the session went and its re-dials failed, so the view asks it again while it wants it (docs/client/design.md §Decided). */
 function fail(index, reason, lost = false) {
-  if (records.get(index)?.priority === "keep") return void unkeep(index);
   records.delete(index);
   wanted.delete(index);
   order.delete(index);
@@ -292,7 +283,6 @@ function landed(index, frame, since) {
   // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*;
   // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
   if (rec?.state !== "wire") return;
-  if (keptAhead(rec, index)) return void keepAhead(index, frame.bytes);
   order.delete(index);
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
@@ -338,56 +328,17 @@ async function read(index, rec) {
 }
 
 /** A want replaces the order and nothing else: what is owed stays owed. */
-function setWant(indices, decodeFirst = indices.length) {
-  order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
+function setWant(indices) {
+  order = new Set(wholeGroups(indices));
   decodeAt = new Map([...order].map((i, at) => [i, at]));
   keptForWant = true;
-  keepOrder = cfg.keepMs > 0 && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
   serveWant();
 }
 
-/** The keep part, once the decode part owes nothing and a run has been timed: one group a run, as far as goodput × `cfg.keepMs` bytes. */
-function serveKeep() {
-  if (keepStopped || !keepOrder.length || wanted.size || asksInFlight || owedAsks().length || !session || session.stats().closed) return;
-  const frameBytes = arrivals.bytes / arrivals.frames;
-  if (cache.room() < groupLength() * frameBytes) return;
-  const askable = (i) => !cache.has(i) && !records.has(i) && !unkept.has(i);
-  const next = keepOrder.slice(0, goodput && Math.floor((goodput * cfg.keepMs) / frameBytes)).find(askable);
-  if (next === undefined) return;
-  for (const i of wholeGroups([next]).filter(askable)) {
-    record(i, "keep", now());
-    wanted.add(i);
-  }
-  issueFill();
-}
-
-/** A keep-part frame is kept, not decoded, unless the decode part wants it by now; a kept frame it wants later is read from the cache, so a group's chain holds. */
-function keptAhead(rec, index) {
-  if (rec.priority !== "keep") return false;
-  if (order.has(index)) rec.priority = "fill";
-  return rec.priority === "keep";
-}
-
-function keepAhead(index, bytes) {
-  records.delete(index);
-  toCache(index, bytes, true);
-  unkept.add(index);
-  keepStopped ||= !cache.has(index);
-  serveWant();
-}
-
-/** A keep-part frame the wire refused: dropped, and asked again only once the decode part wants it. */
-function unkeep(index) {
-  records.delete(index);
-  wanted.delete(index);
-  unkept.add(index);
-  serveWant();
-}
-
-function toCache(index, bytes, ahead) {
+function toCache(index, bytes) {
   cache.write(index, bytes);
   keptForWant ||= order.has(index);
-  toConsumer({ kind: "cached", index, ahead, kept: cache.has(index), waitingPeak: cache.waitingPeak() });
+  toConsumer({ kind: "cached", index, kept: cache.has(index), waitingPeak: cache.waitingPeak() });
 }
 
 /**
@@ -460,7 +411,7 @@ function serveWant() {
   // Frames the cache holds are read as the decoders free, never asked.
   const wire = [...order].filter((i) => !cache?.has(i));
   const [head] = wire;
-  if (head === undefined) return void serveKeep();
+  if (head === undefined) return;
   const owed = owedAsks().length;
   if (owed === 0) forgetEnded();
   if (wanted.size) {
@@ -576,15 +527,9 @@ function runEnd(from, next) {
 
 function fillHandlers(from, to) {
   const ep = epoch;
-  let first = 0;
-  let bytes = 0;
   return {
     onFrame: (frame) => {
       if (ep !== epoch) return;
-      const t = performance.now();
-      if (first) bytes += frame.bytes.length;
-      else first = t;
-      if (frame.frameIndex === to && t > first) goodput = bytes / (t - first);
       const issued = runs;
       const owed = wanted.has(frame.frameIndex);
       arrived(frame.frameIndex, frame);
@@ -722,7 +667,7 @@ function onDone(d) {
   wakeIfQuiet();
 }
 
-const isQuiet = () => [...wanted].every((i) => records.get(i)?.priority === "keep") && queue.ask.length + queue.fill.length === 0 && owedAsks().length === 0 && decoders.every((d) => d.outstanding === 0);
+const isQuiet = () => wanted.size === 0 && queue.ask.length + queue.fill.length === 0 && owedAsks().length === 0 && decoders.every((d) => d.outstanding === 0);
 
 function wakeIfQuiet() {
   if (quietNow && isQuiet()) quietNow = void quietNow.resolve();
@@ -802,20 +747,7 @@ async function toWire(index, rec, reason) {
 
 /** A frame is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
 function keep({ index, exact, bytes }) {
-  if (cache && !cache.has(index) && (exact === true || exact === "unchecked")) toCache(index, bytes.slice(), false);
-}
-
-/** Under keep-ahead, a kept keyframe whose decode failed leaves the cache and is asked of the wire once: ask-model.md §12.1 rule 4. */
-function uncached(index) {
-  const rec = records.get(index);
-  if (!cfg.keepMs || !rec?.stamps.cacheRead || !isKey(index) || refetched.has(index)) return false;
-  refetched.add(index);
-  cache.drop(index);
-  toConsumer({ kind: "uncached", index });
-  rec.decoder = null;
-  rec.state = "wire";
-  toWire(index, rec, `frame ${index}'s kept copy failed its decode`);
-  return true;
+  if (cache && !cache.has(index) && (exact === true || exact === "unchecked")) toCache(index, bytes.slice());
 }
 
 /** The exact frames' decoder, up before any press; their digests by entry, as a level series' are. */
@@ -882,7 +814,7 @@ function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, dige
       if (d === exact?.decoder) cache?.drop(e.data.index);
       // The decoder's chain inside the group is broken, as a stall's flush breaks it: av1-webcodecs.js `STALL_MS`.
       else if (!isKey(e.data.index) && !regrouped.has(e.data.index - (e.data.index % groupLength()))) return void replace(d, e.data.reason);
-      if (!uncached(e.data.index)) fail(e.data.index, e.data.reason);
+      fail(e.data.index, e.data.reason);
       onDone(d);
     }
   };
@@ -1117,7 +1049,7 @@ async function command(e) {
     }
     if (m.kind === "want") {
       // Set in its place among the acks, before any wait: set after a dial, it asks again what was acked meanwhile. docs/client/evidence/nearby-small-window.md
-      setWant(m.indices, m.decodeFirst);
+      setWant(m.indices);
       await live();
       return void serveWant();
     }

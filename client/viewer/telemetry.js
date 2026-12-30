@@ -1,6 +1,6 @@
 /** Telemetry: what the page already computed of this visit, sent to the host by the user's choice or the address's, and theirs to download. docs/adr/telemetry-in-production.md §8 */
 
-export const SCHEMA = 7;
+export const SCHEMA = 8;
 /** The most bytes a report's body holds, its steps cut to fit: the receiver's limit, server/src/transport/reports.rs. */
 export const MOST_BYTES = 16 * 1024;
 /** Steps kept in memory; more could never fit in MOST_BYTES, each being at least 8 bytes. */
@@ -174,7 +174,7 @@ export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device
     errors,
     view: t && {
       at: ms(t.at - openedAt), held: t.have, window: t.total, decodedAhead: t.decodedAhead, decodedBehind: t.decodedBehind,
-      cached: t.cached.ahead + t.cached.decoded, cachedAhead: t.cached.ahead, fromCache: t.fromCache, cacheQueuePeak: t.cached.waitingPeak,
+      cached: t.cached.frames, fromCache: t.fromCache, cacheQueuePeak: t.cached.waitingPeak,
       downloadMs: t.wireMs, decodeMs: t.decodeMs, paintMs: t.paintMs,
       bytes: t.arrivals?.bytes ?? null, linkFrames: t.arrivals?.frames ?? null, linkOwed: t.arrivals?.owed ?? null, rttMs: t.link?.rttMs ?? null,
       packetsLost: t.link?.packetsLost ?? null, packetsSent: t.link?.packetsSent ?? null,
