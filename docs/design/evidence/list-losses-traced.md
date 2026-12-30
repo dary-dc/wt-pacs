@@ -32,6 +32,7 @@ the landing order and the code. Medians over the kept visits; a frame is 2.08–
 | **FLICK c725**, 762 → 934 ms | 15–19, then 24: five frames ahead | 15–20 then 24 (all 4 kept visits), the first four reversed (17 or 18 first) | one frame more written before the list for 24 was read: the window (11 MB) never bounds, so frames were written as far as quinn's send window; a message every 16 ms began the next, each above the last (*rank*), so 18 and 17 passed 15 and 16 while quinn paced them out. One frame is 172 ms: the whole loss |
 | **JUMPS c725**, 577 → 689 ms | stop 25: 31, 29, 32, 28 ahead, 762 ms; stop 35: 26, 24, 27, 23, 763 ms | stop 25: the same four, 918 ms; stop 35: 26, 24, **33**, 27, 23, 940 ms | at stop 25 the same frames are ahead and it is 156 ms later: today asked four frames and its loop was idle when 25's ask came; the build was writing 33 (list 30's, from its *limit*: the whole list as far as the send window) and 25 waited for that write, a frame's 2.1 MB of room, before it could begin. At 35, 33 itself is ahead |
 | **BURST c725**, 282 → 319 ms | stop 20: 18, 19 ahead, 393 ms; stop 25: 22, 23, 24 ahead, 644 ms | stop 20: 18, 19, **21, 22, 23**, 1 010 ms; stop 25: held, 25 ms | §7's "not explained", explained: 20 was begun under list 16 (it is c + 4 there) at that list's band; lists 17–19 began 21–23 above it (*rank*, *limit*); at stop 20 the walk passes over 20, open, so it stays under them. The same frames written ahead held 25 by the next stop |
+| **BURST r40 and r150**, the third burst (a loss the cell's mean hid: 0.805 of T) | 486 and 596 ms | 9 382 and 9 493 ms, in all 6 visits of each (range under 5 ms); the bursts after it held or 1.1–1.2 s against T's 4.2 s | 15 was begun under the first list naming it (c = 5, the list [15]) in that list's band; each later list began 16–25 above it (*rank*), and the walk passes over 15, open, so it waited until all ten were sent: r40 landed 19, 20, 18, 17, 16, 21 … 25, then 15 at 9.96 s. The same frames written ahead held 20 and 25 for the next bursts |
 | **bytes twice, SMALL c725**, 1.072 | 1.000 | 643 or 644 frames arrived for 600, in all 12 visits (VOID ones too), one list at the dial and one at the jump | which frames came twice the rows cannot say (no write tally at this commit). By the code only the *twice* rule can write a frame again; it does when a list naming a frame is read more than that frame's round trip, read at its write, after its delivery. At the dial the round trip read was the empty queue's, 26 ms, and Cubic filled the 725 ms buffer later (L's sessions end at 267 ms; T's, app-limited, at 29 ms). How the jump's list came to be read that late is **not shown** |
 | **bytes twice, three gesture visits**, c725 | 1.000 | TURN-CLOCK r3 1.028 (one frame); FLICK r5 1.036 and BURST r2 0.975 with 8 and 3 frames still owed | the first is a frame twice, by the same rule; the other two are frames still arriving at the visit's end, which the measure cannot tell from bytes twice (`list-under-cubic.md` §5) |
 
@@ -40,7 +41,8 @@ and why nothing landed for 3.4 s; T landed six whole frames by the turn, L three
 sent. FLICK: right that it is one frame, but its cause is not the deep buffer alone: the deep limit let the extra frame be
 written, and per-message begins with newest-first ranks reversed the first four. JUMPS: not "about one frame more ahead"
 at the first stop — the same frames, and the new frame's write waited behind a frame being written; one frame more at the
-second. BURST: explained (above); "mixed" is one cause seen twice. Bytes twice: the timer, as §7 says, but under a round
+second. BURST: explained (above); "mixed" is one cause seen twice, and at r40 and r150 the cell's mean, which counted as a win,
+holds a stop 19 and 16 times today's. Bytes twice: the timer, as §7 says, but under a round
 trip read when the queue was empty, not one round trip of the visit; the delay in reading the list is not shown.
 
 **Lost to VOID** (the relay late; kept, not counted): c725 only — BURST T/B/L 0/2/1 of 6, FLICK 1/3/2, JUMPS 1/2/3, NORMAL
@@ -92,3 +94,106 @@ rule as the spec has it; **S** the spec's §4 whole. All gestures on all three l
    never idle with a frame to write, no frame twice, no write with the buffer at L or over.
 
 *Refuted by:* a loss of §1 still there under S beyond one frame; a win of the list lost under S; S's checks failing.
+
+## 4 · Results (model, 2026-12-30)
+
+Run at `9ed444c56` after the predictions (`4fbd0df71`): `node lab/want-message/model/run.mjs > arms.jsonl`, read by
+`arms.py` into [`arms.txt`](../../../lab/want-message/model/arms.txt). One visit a cell and arm: the model has no
+randomness, so a cell's spread is not given. *Changed after the predictions, before reading any stop:* the check of the
+spec's promise 2 counted the link idle with the congestion window or the send window full; it now counts the buffer empty
+while a frame is to be written and the send window has room, as §2 of the spec words it. **Model** throughout: an order and
+the frames ahead are what it gives; its milliseconds are the pretend link's, and only a share of a frame is **derived**
+from them.
+
+The stop, ms (JUMPS and BURST their means; a held frame 0, the rows 4):
+
+| link, cell | T | L | L+fifo | L+waits | L+shallow | L+again | S |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r40 TURN-CLOCK | 0 | 1 073 | **0** | **0** | 1 073 | 1 073 | **0** |
+| r150 TURN-CLOCK | 0 | 1 170 | **0** | **0** | 1 170 | 1 170 | **0** |
+| r40 BURST, third burst | 471 | 9 212 | **471** | 9 212 | 9 212 | 9 212 | **471** |
+| r150 BURST, third burst | 581 | 9 322 | **581** | 9 322 | 9 322 | 9 322 | **581** |
+| r40 BURST, mean | 2 153 | 1 796 | 1 861 | 1 720 | 1 796 | 1 796 | 842 |
+| r150 BURST, mean | 2 171 | 1 848 | 1 880 | 1 741 | 1 848 | 1 848 | 860 |
+| r40 RUN | 3 813 | 1 529 | 3 813 | 1 074 | 1 529 | 1 529 | 1 189 |
+| r150 RUN | 3 923 | 1 735 | 3 923 | 1 090 | 1 735 | 1 735 | 1 299 |
+| r40 FLICK | 4 097 | 2 692 | **4 976** | 1 366 | 2 692 | 2 692 | 1 482 |
+| r150 FLICK | 4 207 | 2 898 | **5 086** | 1 380 | 2 898 | 2 898 | 1 592 |
+| r40 JUMPS | 3 145 | 958 | 1 397 | 1 359 | 958 | 958 | 1 397 |
+| r150 JUMPS | 3 182 | 1 059 | 1 434 | 1 363 | 1 059 | 1 059 | 1 434 |
+| c725 FLICK | 739 | 909 | 909 | 909 | 909 | 909 | 909 |
+| c725 JUMPS | 563 | 676 | 676 | 676 | 676 | 676 | 676 |
+| c725 BURST | 274 | 274 | 274 | 274 | 274 | 274 | 274 |
+
+NORMAL, RUN and TURN-CLOCK at c725 and NORMAL at r40 and r150 are held frames in every arm. The model's BURST gives the
+rows' stop by stop (r40 L 0, 0, 9 212, 0, 0, 1 562 against the rows' 2, 4, 9 382, 4, 4, 1 204; T 0, 0, 471, 4 143, 4 158,
+4 146 against 2, 4, 486, 4 220, 4 237, 4 224), and JUMPS too (r40 L 906, 991, 977 against 932, 998, 993).
+
+**S's checks**, on every cell and link: the buffer never empty with a frame to write and room for it (0 ms at r40 and r150;
+1–3 ms at c725, the model's 1 ms tick); the most unsent at any write 64 kB less one byte at most (L 64 kB; at c725 at
+most 13 kB: there the send window, not L, held the writes); a frame landed twice only at c725 TURN-CLOCK, 5 frames, each
+let go from the store and named in `again`, in T, L and S alike (today asks them again too).
+
+**The predictions.** 1 (L+fifo): TURN-CLOCK taken, c725 not, **held**; "part of RUN's win given back, still under T"
+**refuted**: RUN is T's to the millisecond and FLICK is slower than T (4 976 and 5 086 against 4 097 and 4 207), and it
+takes BURST's third-burst loss, not predicted. 2 (L+waits): **held**, and it keeps BURST's 9.2 s. 3 (L+shallow): **held**,
+identical to L. 4 (L+again): **held** for the stops; bytes twice untested. 5 (S): every r40 and r150 loss taken, **held**;
+c725 within one frame of T, **held** at 170 ms on FLICK (one frame is 172) and 113 ms on JUMPS; the list's wins kept against
+T, **held**; but against the build S gives back 0.44 and 0.38 s on JUMPS and holds frame 25 no longer (BURST's last two
+bursts 1.5 s where the build held them), not predicted.
+
+**c725 is the send window's, not any rule's.** Every arm of the list gives the same stop there, and it moves with the
+fitted window alone: S's FLICK is 739 at 6 MB (T's), 909 at 8 MB, 1 078 at 10 MB (quinn's own); JUMPS 563, 676, 789.
+Under Cubic with its 725 ms buffer the congestion window (11 MB) is over the send window, so everything written is sent at
+once and L never binds (13 kB at most unsent at a write); what is ahead at a stop is what is in flight, which T keeps
+smaller by asking four frames at a time.
+
+## 5 · Case by rule, and what remains under the spec
+
+| case (§1) | rank | a message | the limit | twice | gone under S |
+| --- | --- | --- | --- | --- | --- |
+| TURN-CLOCK r40, r150 | **causes it**: fifo alone takes it | **causes it**: waiting alone takes it | not alone | no | **yes** (model) |
+| BURST's third burst r40, r150 | **causes it**: fifo alone takes it | no | no | no | **yes** (model) |
+| FLICK c725 | no | no | no | no | **no**: the send window's (model; 8 MB fitted) |
+| JUMPS c725 | no | no | no | no | **no**: as FLICK |
+| BURST c725 (the rows' 282 → 319) | not given by the model | | | | not shown |
+| bytes twice, SMALL c725 | | | | **by the code**: only the timer writes again | **theory**: `again` leaves nothing to guess; not modelled |
+
+**What remains under the spec** (model's frames, time **derived** from a frame's 0.86 s at 20 Mbit/s and 0.17 s at 103):
+
+* **r40 and r150, every gesture:** one frame ahead of a stop, the one being sent when its list arrives, which finishes
+  (decided): RUN 20, FLICK 15, JUMPS 31 and 26, BURST 16, 21, 26 (today: four). Its rest is 0 to 0.86 s, half on average;
+  in the model JUMPS waited 0.78 s of it (the jump came 0.1 s after 31 began), against the build, whose newest list passed
+  the frame in flight. No stop under S is slower than today's.
+* **c725, FLICK and JUMPS:** one frame more than today ahead, 0.17 s, at an 8 MB send window; none at 6 MB, two at 10 MB.
+  It is not L's: §4 of the spec leaves what is in flight to the controller, and under `cubic-restart` with this buffer what
+  is in flight is the send window. A loss that remains, then, but of the controller and the window, under the spec as
+  written; whether `bbr-bound` keeps less in flight than today's asks is not modelled.
+* **The gestures the list won:** none lost under S against today. Against the build, S's finish costs JUMPS 0.4 s a stop
+  and the frames it no longer writes ahead cost BURST's last bursts 1.5 s, while it takes the build's 9.2 s.
+  **The rule that loses a win:** first-written-first-sent *without* the other rules (L+fifo) loses FLICK to today by
+  0.9 s at r40 and r150: every message still begins a frame, now behind all the others.
+
+## 6 · Scope
+
+The rows: `dbts_b1`'s 50 frames padded to 2.08–2.20 MB and 600 frames of 50 000 B, three simulated links (r40, r150 at
+20 Mbit/s with a 170-packet queue; c725 at 103 Mbit/s with a 725 ms buffer), `cubic-restart` and not the deployed
+`bbr-bound`, no loss, no phone, one 4-core cloud container per set; c725 cells lost visits to VOID (§1). The model: one
+visit a cell; no loss, no disk or decode time, a window and round trip fixed from the rows, a send window fitted (§2); it
+gives today's orders and stops, the build's at TURN-CLOCK r150, JUMPS and BURST stop by stop at r40 and r150, and the
+stops' sign everywhere but BURST c725, and nothing about bytes twice. No time from the model is a reader's.
+
+## For the owner, in plain words
+
+We looked at every place where the ordered list, as built, was slower than today, and found which of its rules caused
+each. Two rules of the build did most of the harm: each new list was put ahead of everything sent before, and each
+message started one more image whatever the limit. Together they starve the images the reader asked for first. That is
+why turning back waited 1.3 to 1.6 seconds, and it also hid a worse case the averages did not show: in a burst of quick
+steps, one image waited 9.4 seconds on both slow test links, where today waits half a second. A simulation that
+reproduces today's behaviour on every test, and the build's on most, says the written design (images sent in the order
+they were started, a small buffer, a message only replacing the list) removes all of these on the slow links, and is
+never slower than today there; it is about half a second slower than the build on a jump, because an image already
+being sent is finished. On the fast cellular test link, with its very large network buffer, the design is still one
+image (about a sixth of a second) slower than today on a fast scroll or a jump. That one is not the list's doing: it is
+how much the network library lets the server send ahead under that congestion controller, which the design leaves to
+the controller. The deployed controller is a different one and was not simulated, so that case is open.
