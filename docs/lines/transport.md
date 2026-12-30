@@ -89,7 +89,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
 * **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list; [run](../design/evidence/list-under-cubic.md),
-  #1041). Its losses traced to two rules of the build ([model](../design/evidence/list-losses-traced.md)). Owed: the owner.
+  #1041). Its losses traced to two rules of the build ([model](../design/evidence/list-losses-traced.md), #1098; the spec's
+  gains scoped to the six gesture cells, SMALL's not shown, 12-30). Owed: the fix's review, then the owner.
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 
