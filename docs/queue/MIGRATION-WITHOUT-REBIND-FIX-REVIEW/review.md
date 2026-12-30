@@ -1,6 +1,6 @@
 # MIGRATION-WITHOUT-REBIND-FIX-REVIEW: blind review of PR 1104 at `c12bea52c2`
 
-**Verdict: holds.** No fix row. Run first (2026-12-30 23:45–00:00 UTC), then read.
+**Verdict: holds.** No fix row. Run first (2026-12-30 23:42–23:48 UTC), then read.
 
 **Fixture** (every row here): one cloud container, Linux, 4 cores, root, iproute2 6.1 installed for the run; veth, no
 loss, no delay; quinn 0.11.11 / quinn-proto 0.11.19 from the branch's lock; debug build. Behaviour only: no time here
