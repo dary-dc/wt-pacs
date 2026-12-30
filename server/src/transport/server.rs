@@ -912,7 +912,7 @@ mod tests {
         F: FnOnce(wtransport::Connection) -> Fut,
         Fut: Future<Output = ()>,
     {
-        let sessions = plain_sessions(&fx.series);
+        let sessions = Sessions { shallow_send_buffer: tuning.shallow_send_buffer, ..plain_sessions(&fx.series) };
         let config = ServeConfig { tuning, ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem)
             .await
