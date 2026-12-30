@@ -78,7 +78,7 @@ The two settings that remain behave as before. Every client unit test passes, th
 ran the whole gate green on the draft. I broke five things on purpose in the code that stays, and the tests caught
 all five.
 
-The line counts are right: about 100 product lines removed on the page's side, 240 test lines, and almost nothing on
+The line counts are right: about 100 product lines net, about 240 test lines, and almost nothing on
 the server.
 
 Two small things are worth knowing:
