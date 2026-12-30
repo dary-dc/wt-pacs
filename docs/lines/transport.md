@@ -3,8 +3,7 @@
 Last verified 2026-12-30 (the list); 12-26 (#959, gathers 11 to 13, #975); 12-22 to 12-25 (#624 to #869); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
-[transport/design](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
-T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
+[transport/design](../transport/design.md) (§Decided, §Open, §The questions by number) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
 **measured**, **derived**, **theory**.
 
 ## Plan
@@ -89,8 +88,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
 * **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list; [run](../design/evidence/list-under-cubic.md),
-  #1041). Its losses: two of the build's rules ([model](../design/evidence/list-losses-traced.md)); finish
-  stays ([model](../design/evidence/list-finish-or-cancel.md)). Owed: the owner.
+  #1041). Models: [losses](../design/evidence/list-losses-traced.md);
+  [finish](../design/evidence/list-finish-or-cancel.md) stays; [two gains](../design/evidence/list-two-gains.md) together, `again` (fixed 12-30, PR 1100).
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 

@@ -72,9 +72,11 @@ model's, and the stop):
   (909 against 934 ms) and the frame more (20) given, the first four in another order; JUMPS c725: the stop (676 against
   689) and 33 ahead given, 33 earlier than the rows have it.
 * **Where it proves nothing:** FLICK and BURST at r40 and r150 (the build's order not given, the stops within 7 %), and
-  BURST c725 (the build's loss not given: 274 against the rows' 319, today's 282). The bytes twice: the model sends none
-  twice in SMALL, and its SMALL opening is not today's (today's page is app-limited by its decoders there, which the model
-  lacks), so §1's mechanism for them is not tested.
+  BURST c725 (the build's loss not given: 274 against the rows' 319, today's 282). The bytes twice: the model sends ~~none
+  twice in SMALL~~ 115 and 110 frames twice under T in SMALL at r40 and r150, 1.19 and 1.18 bytes a byte (*corrected
+  2026-12-30*, [`list-two-gains.md`](list-two-gains.md) §3, 2: this said none, its page keeping an ended run's record that
+  today's `forgetEnded` drops; rows `arms-rerun.jsonl`), and its SMALL opening is not today's (today's page is app-limited by its decoders there, which the model
+  lacks), so §1's mechanism for them is not tested here (with the rows' timing it is, [`list-two-gains.md`](list-two-gains.md) §6).
 
 ## 3 · Predictions, written before the arms below were run
 
@@ -131,8 +133,10 @@ rows' stop by stop (r40 L 0, 0, 9 212, 0, 0, 1 562 against the rows' 2, 4, 9 382
 
 **S's checks**, on every cell and link: the buffer never empty with a frame to write and room for it (0 ms at r40 and r150;
 1–3 ms at c725, the model's 1 ms tick); the most unsent at any write 64 kB less one byte at most (L 64 kB; at c725 at
-most 13 kB: there the send window, not L, held the writes); a frame landed twice only at c725 TURN-CLOCK, 5 frames, each
-let go from the store and named in `again`, in T, L and S alike (today asks them again too).
+most 13 kB: there the send window, not L, held the writes); a frame landed twice ~~only~~ at c725 TURN-CLOCK, 5 frames, each
+let go from the store and named in `again`, in T, L and S alike (today asks them again too), and in T on SMALL at r40 and
+r150, 115 and 110 frames (*corrected 2026-12-30*, [`list-two-gains.md`](list-two-gains.md) §3, 2:
+this said only TURN-CLOCK; L and S still none; rows `arms-rerun.jsonl`).
 
 **The predictions.** 1 (L+fifo): TURN-CLOCK taken, c725 not, **held**; "part of RUN's win given back, still under T"
 **refuted**: RUN is T's to the millisecond and FLICK is slower than T (4 976 and 5 086 against 4 097 and 4 207), and it

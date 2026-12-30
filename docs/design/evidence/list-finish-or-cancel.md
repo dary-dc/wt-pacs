@@ -126,8 +126,8 @@ The stop, ms (JUMPS and BURST their means; a held frame 0), at the rows' 2.08–
 | --- | --- | --- | --- | --- | --- | --- |
 | r40 JUMPS | 3 145 | 1 397 | **958** | **958** | 2 561 | 1 038 |
 | r150 JUMPS | 3 182 | 1 434 | **1 059** | **1 059** | 2 598 | 1 139 |
-| r40 FLICK | 4 097 | 1 482 | 1 814 | **990** | 4 976 | 1 276 |
-| r150 FLICK | 4 207 | 1 592 | **1 146** | **1 086** | 5 086 | 1 146 |
+| r40 FLICK | 4 097 | 1 482 | 1 814 | **990** | ~~4 976~~ 4 097 ¹ | 1 276 |
+| r150 FLICK | 4 207 | 1 592 | **1 146** | **1 086** | ~~5 086~~ 3 334 ¹ | 1 146 |
 | r40 RUN | 3 813 | 1 189 | 1 529 | **990** | 3 813 | 1 126 |
 | r150 RUN | 3 923 | 1 299 | 1 735 | **1 086** | 3 923 | 1 271 |
 | r40 BURST | 2 153 | 842 | 897 | **572** | 1 861 | 629 |
@@ -137,6 +137,12 @@ The stop, ms (JUMPS and BURST their means; a held frame 0), at the rows' 2.08–
 | c725 JUMPS | 563 | 676 | 676 | 675 | 676 | 675 |
 | c725 FLICK | 739 | 909 | 909 | 907 | 909 | 907 |
 | c725 BURST | 274 | 274 | 274 | **414** | 274 | 414 |
+
+¹ *Corrected 2026-12-30* ([`list-two-gains.md`](list-two-gains.md) §4): the model's server read at most eight messages in
+hand, as the build's planner, so after a write that waited on the send window S+deep wrote from a list already replaced;
+§4 of the spec reads every message first. No other cell of this table moves. Rows: `finish-rerun.jsonl`, from
+`run.mjs ARMS=T,S,S+pause,S+cancel,S+deep,S+deep+cancel CELLS=NORMAL,RUN,FLICK,JUMPS,TURN-CLOCK,BURST,SMALL LINKS=r40,r150,c725`
+at `51e380da1` (`claude/list-two-gains`), read by `finish.py`.
 
 NORMAL and, at c725, RUN and TURN-CLOCK are held frames in every arm; SMALL (50 kB frames) moves at most 32 ms in any arm
 but S+deep (r150, S 264 → pause and cancel 232). Bytes sent for each byte needed: S and pause 1.000 on every r40 and r150 cell; cancel 1.03–1.16 on JUMPS, FLICK,
