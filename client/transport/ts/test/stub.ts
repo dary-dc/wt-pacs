@@ -79,7 +79,7 @@ export class StubTransport {
   }
 }
 
-function envelope(index: number, bytes: number): Uint8Array {
+export function envelope(index: number, bytes: number): Uint8Array {
   const out = new Uint8Array(8 + bytes);
   const v = new DataView(out.buffer);
   v.setUint32(0, 4 + bytes, false);
