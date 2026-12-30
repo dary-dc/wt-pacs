@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-30 22:33 UTC
-heartbeat: 2026-12-30 22:36 UTC
+heartbeat: 2026-12-30 22:43 UTC
 by: 4cRHR1nz
-outputs: claude/ordered-list 8d7b79a5be, PR 1101
+outputs: claude/ordered-list 2554dd1197, PR 1101
 
 ## Plan
 
@@ -15,6 +15,7 @@ Checked by: `cargo test --lib` (and `--features lab-levers`), the gate's repo st
 
 ## Resume
 
+2026-12-30 22:43 UTC: (b) built: 2554dd1197 (window 2 MiB under shallow, 64 KiB pieces, model counts the window; 228/253 lib tests pass, mutants killed). Next: line doc transport.md, gate log, PR 1101 body, result.
 2026-12-30 22:36 UTC: (a) way.diff built on claude/ordered-list 8d7b79a5be (226 lib tests pass). Next: (b) the send window under shallow (tuning.rs) and 64 kB pieces (link.rs write_frame), then the model test's under-way count.
 2026-12-30 22:33 UTC: claimed. Next: the brief.
 
