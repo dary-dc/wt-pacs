@@ -298,7 +298,8 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
     }
     server.run(t);
     quic.send(t);
-    if (server.listed() && quic.inFlight < quic.cwnd && quic.unsent() === 0 && server.walk.some((f) => !server.skip(f))) idleMs++;
+    // Promise 2: the buffer empty while the list has a frame to write and the send window room for it.
+    if (server.listed() && quic.unsent() === 0 && quic.room() > 0 && server.walk.some((f) => !server.skip(f))) idleMs++;
     if (!next && !waiting && !quic.wire.length && !quic.streams.length && !server.writing && t > afterMs) break;
   }
   const neededBytes = [...new Set(page.landed.map((f) => f.i))].reduce((n, i) => n + frameBytes(i), 0);

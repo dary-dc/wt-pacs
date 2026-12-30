@@ -49,7 +49,7 @@ for (const link of pick(env.LINKS, LINKS))
         ? { frames: 600, frameBytes: () => 50_000, budget: 819, fromDial: true, afterMs: 1000 }
         : { frames: N, frameBytes: padded, budget: 15, held: [...Array(15).keys()] };
       const r = visit({ link: LINKS[link], rules: a.rules, list: a.list, path: c.path, gap: c.gap, ...fixture });
-      const stop = cell === "JUMPS" || cell === "BURST" ? r.waits.reduce((n, w) => n + w.wait, 0) / r.waits.length : r.waits.at(-1)?.wait;
+      const stop = cell === "JUMPS" || cell === "BURST" ? r.waits.reduce((n, w) => n + w.wait, 0) / r.waits.length : c.small ? r.waits[0]?.wait : r.waits.at(-1)?.wait;
       // The rig reads a visit's landings a second after its last step is shown.
       const last = r.waits.at(-1);
       const end = last ? last.at + last.wait + 1000 : Infinity;
