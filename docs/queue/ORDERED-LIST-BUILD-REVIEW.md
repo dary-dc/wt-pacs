@@ -4,6 +4,16 @@ heartbeat: 2026-12-30 21:35 UTC
 by: weSmGE35
 outputs: (none yet)
 
+## Plan
+
+Blind review (§Reviews, code) of `claude/ordered-list` at 36a13101a6 (ORDERED-LIST-BUILD as amended by ORDERED-LIST-LEANER), against both briefs and LIST-DESIGN/page.md's newest draft.
+1. Read the diff from `claude/release-v0` whole: server (planner, server, link, pipeline, tuning, list_model), fod, page (downloader, frame-session), patches, docs.
+2. Claims rerun: server tests (list_model, planner, WebTransport), page test; both switches off = today's messages (by reading and the switches-off test).
+3. Mutants redone: each promise of the model, the three faults (F1–F3), the by-name-once test, page's list; each must fail.
+4. Nothing outside the briefs changed; the simpler form looked for (what could go).
+5. Spec readings and LEANER's step-1 cases checked against the page.
+Ends "ready for the trial: branch, commit" or fix rows (and their reviews) appended to the queue file. Findings: `docs/queue/ORDERED-LIST-BUILD-REVIEW/findings.md`.
+
 ## Resume
 
 2026-12-30 21:35 UTC: claimed. Next: the brief.
