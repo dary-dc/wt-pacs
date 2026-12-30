@@ -5,6 +5,8 @@ pub(crate) mod bounded_classify;
 #[cfg(feature = "lab-levers")]
 pub(crate) mod lab_levers;
 pub(crate) mod link;
+#[cfg(test)]
+mod list_model;
 pub(crate) mod loss_bound;
 pub(crate) mod origin;
 pub(crate) mod restart;

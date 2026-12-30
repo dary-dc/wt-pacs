@@ -208,7 +208,7 @@ impl Media {
 
     /// The stream's priority; quinn moves its header, already queued at 0, to it.
     /// `docs/transport/evidence/ask-behind-fill-headers.md`.
-    fn rank(&mut self, idx: u32, ask: bool) -> i32 {
+    pub(crate) fn rank(&mut self, idx: u32, ask: bool) -> i32 {
         match (ask, self.exact_from) {
             (true, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),
             (true, _) => take_ask_priority(&mut self.asks),
