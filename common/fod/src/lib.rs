@@ -1,5 +1,4 @@
-//! FoD control messages on the WebTransport **bidirectional control stream**.
-//! Wire: LE u32 length + JSON body.
+//! FoD control messages on the WebTransport **bidirectional control stream**; wire: LE u32 length + JSON body.
 //! Media-complete: frame completion is one envelope payload on a server uni stream.
 
 use anyhow::{bail, Context, Result};
@@ -19,7 +18,9 @@ pub enum FodMsg {
     },
     EndStream,
     /// The page's list: the frames it wants, as inclusive ranges in its order. `docs/WIRE.md` §The list
-    Want { order: Vec<[u32; 2]> },
+    Want {
+        order: Vec<[u32; 2]>,
+    },
     FrameError {
         frame_index: u32,
         #[serde(default)]
