@@ -1,9 +1,9 @@
 // The model's visits, each cell of the rig on each link, by arm: today, the build, the build with one rule changed, the
 // spec. docs/design/evidence/list-losses-traced.md §2
 //
-//   node lab/want-message/model/run.mjs [ARMS=T,L,...] [CELLS=TURN-CLOCK,...] [LINKS=r40,...] > rows.jsonl
+//   node lab/want-message/model/run.mjs [ARMS=T,L,...] [CELLS=TURN-CLOCK,...] [LINKS=r40,...] [FRAME=bytes] > rows.jsonl
 import { readFileSync } from "node:fs";
-import { BUILD, LINKS, SPEC, visit } from "./model.mjs";
+import { BUILD, LINKS, SEND_WINDOW, SPEC, visit } from "./model.mjs";
 
 const N = 50;
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
@@ -26,6 +26,11 @@ export const ARMS = {
   "L+shallow": { list: true, rules: { ...BUILD, limit: SPEC.limit } },
   "L+again": { list: true, rules: { ...BUILD, twice: "again" } },
   S: { list: true, rules: SPEC },
+  "S+pause": { list: true, rules: { ...SPEC, stale: "pause" } },
+  "S+cancel": { list: true, rules: { ...SPEC, stale: "cancel" } },
+  "S+pause-listed": { list: true, rules: { ...SPEC, stale: "pause-listed" } },
+  "S+deep": { list: true, rules: { ...SPEC, limit: SEND_WINDOW } },
+  "S+deep+cancel": { list: true, rules: { ...SPEC, limit: SEND_WINDOW, stale: "cancel" } },
 };
 
 /** `dbts_b1`'s padded sizes as the rows' landings give them. */
@@ -38,7 +43,7 @@ function sizes() {
 
 const env = Object.fromEntries(process.argv.slice(2).map((a) => a.split("=")));
 const pick = (v, all) => (v ? v.split(",") : Object.keys(all));
-const padded = sizes();
+const padded = env.FRAME ? () => +env.FRAME : sizes();
 if (env.WINDOW) for (const l of Object.values(LINKS)) l.window = +env.WINDOW;
 for (const link of pick(env.LINKS, LINKS))
   for (const cell of pick(env.CELLS, CELLS))
@@ -54,5 +59,5 @@ for (const link of pick(env.LINKS, LINKS))
       const last = r.waits.at(-1);
       const end = last ? last.at + last.wait + 1000 : Infinity;
       const landed = r.landed.filter((f) => c.small || f.t <= end).map((f) => [f.i, f.t]);
-      console.log(JSON.stringify({ link, cell, arm, stop, waits: r.waits.map((w) => [w.i, w.at, w.wait]), lists: r.lists, bytesPerByteNeeded: +r.bytesPerByteNeeded.toFixed(3), idleMs: r.idleMs, twice: r.twice, mostUnsentAtWrite: Math.max(0, ...r.writes.map((w) => w.unsent)), landed, writes: r.writes.map((w) => [w.frame, w.t]) }));
+      console.log(JSON.stringify({ link, cell, arm, stop, waits: r.waits.map((w) => [w.i, w.at, w.wait]), lists: r.lists, bytesPerByteNeeded: +r.bytesPerByteNeeded.toFixed(3), idleMs: r.idleMs, twice: r.twice, cancels: r.cancels, resetBytes: r.resetBytes, peakHeld: r.peakHeld, frame: env.FRAME ? +env.FRAME : null, mostUnsentAtWrite: Math.max(0, ...r.writes.map((w) => w.unsent)), landed, writes: r.writes.map((w) => [w.frame, w.t]) }));
     }

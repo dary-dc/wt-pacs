@@ -26,17 +26,28 @@ export const LINKS = {
  * `rank` "bands" (each list above every earlier one) or "fifo" (each stream one below the last);
  * `onMessage` "begins" (a message ends the bound's wait and a frame is begun) or "waits" (the bound is read again);
  * `limit` "cwnd" (unsent under the congestion window) or a number of bytes;
- * `twice` "timer" (a delivery is forgotten one round trip after the next list) or "again" (a bit per frame, cleared by `again`).
+ * `twice` "timer" (a delivery is forgotten one round trip after the next list) or "again" (a bit per frame, cleared by `again`);
+ * `stale`, a frame written and not all sent when a list arrives that does not open with it: "finish" (the spec), "pause"
+ * (ranked under every write until the walk reaches it again, its unsent bytes outside the limit) or "cancel" (reset, its bit
+ * cleared), or "pause-listed" (paused if the new list names it, else cancelled). docs/design/evidence/list-finish-or-cancel.md §3
  */
 export const BUILD = { rank: "bands", onMessage: "begins", limit: "cwnd", twice: "timer" };
-export const SPEC = { rank: "fifo", onMessage: "waits", limit: 64_000, twice: "again" };
+export const SPEC = { rank: "fifo", onMessage: "waits", limit: 64_000, twice: "again", stale: "finish" };
 
 class Quic {
   constructor(link) {
-    Object.assign(this, { link, cwnd: link.startCwnd ?? link.cwnd, streams: [], inFlight: 0, written: 0, acked: 0, wire: [], acks: [], lastDeparture: 0, srtt: link.srtt ?? 2 * link.oneWay, seq: 0, tokens: 0 });
+    Object.assign(this, { link, cwnd: link.startCwnd ?? link.cwnd, streams: [], inFlight: 0, written: 0, acked: 0, wire: [], acks: [], lastDeparture: 0, srtt: link.srtt ?? 2 * link.oneWay, seq: 0, tokens: 0, resetSent: 0 });
   }
-  unsent() {
-    return this.streams.reduce((n, s) => n + s.written - s.sent, 0);
+  unsent(ahead = false) {
+    return this.streams.reduce((n, s) => n + (ahead && s.paused ? 0 : s.written - s.sent), 0);
+  }
+  /** quinn's `SendStream::reset`: the unsent bytes are dropped and their room in the send window given back. */
+  reset(s) {
+    this.written -= s.written - s.sent;
+    s.written = s.sent;
+    s.reset = true;
+    this.resetSent += s.sent;
+    if (s.acked === s.sent) this.streams.splice(this.streams.indexOf(s), 1);
   }
   room() {
     return (this.link.window ?? SEND_WINDOW) - (this.written - this.acked);
@@ -73,7 +84,7 @@ class Quic {
 /** The build's planner (`planner.rs` `walk_step`, `open_frames.rs`) or the spec's §4, and today's fill and asks. */
 class Server {
   constructor(quic, rules, frameBytes) {
-    Object.assign(this, { quic, rules, frameBytes, channel: [], inHand: [], walk: [], wants: 0, place: 0, fifo: 0, fill: null, asks: 0, fills: 0 });
+    Object.assign(this, { quic, rules, frameBytes, channel: [], inHand: [], walk: [], wants: 0, place: 0, fifo: 0, fill: null, asks: 0, fills: 0, paused: 0, cancels: 0 });
     this.open = new Set();
     this.delivered = new Map();
     this.writtenOnce = new Set();
@@ -86,7 +97,7 @@ class Server {
   }
   bound() {
     const limit = this.rules.limit === "cwnd" ? this.quic.cwnd : this.rules.limit;
-    return this.quic.unsent() >= limit;
+    return this.quic.unsent(true) >= limit;
   }
   skip(f) {
     if (this.rules.twice === "again") return this.writtenOnce.has(f);
@@ -100,6 +111,7 @@ class Server {
       this.place = 0;
       this.walk = [...msg.order];
       this.fill = null;
+      this.stale(msg.order);
     } else if (msg.kind === "fill") {
       this.fill = { next: msg.from, to: msg.to, served: new Set() };
     } else if (msg.kind === "ask") {
@@ -107,6 +119,25 @@ class Server {
       return msg.frame;
     }
     return null;
+  }
+  stale(order) {
+    if (!this.rules.stale || this.rules.stale === "finish") return;
+    for (const s of [...this.quic.streams]) {
+      if (s.reset || s.frame === order[0] || s.sent === s.size) continue;
+      if (this.rules.stale === "pause" || (this.rules.stale === "pause-listed" && order.includes(s.frame))) {
+        s.paused = true;
+        s.priority = -(2 ** 29) - this.paused++;
+        continue;
+      }
+      this.quic.reset(s);
+      this.writtenOnce.delete(s.frame);
+      this.open.delete(s.frame);
+      if (this.writing === s) this.writing = null;
+      this.cancels += 1;
+    }
+  }
+  resume(f) {
+    for (const s of this.quic.streams) if (s.frame === f && s.paused) (s.paused = false), (s.priority = 2 ** 30 - this.fifo++);
   }
   /** `planner.rs` `next`: the asks in hand first, then the fill, then the walk. */
   next() {
@@ -121,7 +152,10 @@ class Server {
         while (this.walk.length) {
           const f = this.walk.shift();
           const place = this.place++;
-          if (this.skip(f)) continue;
+          if (this.skip(f)) {
+            this.resume(f);
+            continue;
+          }
           return { frame: f, priority: this.rules.rank === "bands" ? this.wants * 1024 - Math.min(place, 1023) : 2 ** 30 - this.fifo++ };
         }
       }
@@ -144,7 +178,10 @@ class Server {
       if (t < this.sleepUntil) return;
       if (this.listed() && this.bound()) {
         if (!this.channel.length) return void (this.sleepUntil = t + 1);
-        this.inHand.push(this.channel.shift());
+        const msg = this.channel.shift();
+        // Pausing or cancelling acts on a list as it arrives, not when the limit next lets a frame be written.
+        if (msg.kind === "want" && this.rules.stale && this.rules.stale !== "finish") this.take(msg);
+        else this.inHand.push(msg);
         if (this.rules.onMessage === "waits") continue;
       }
       const step = this.next();
@@ -259,6 +296,7 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
   let waiting = null;
   let arrivedBytes = 0;
   let idleMs = 0;
+  let peakHeld = 0;
   for (let t = 0; t <= untilMs; t++) {
     clock.t = t;
     while (quic.wire.length && quic.wire[0].at <= t) {
@@ -275,7 +313,7 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
       p.s.acked += p.n;
       quic.srtt = 0.875 * quic.srtt + 0.125 * (t - p.sentAt);
       if (quic.cwnd < link.cwnd) quic.cwnd = Math.min(link.cwnd, quic.cwnd + p.n);
-      if (p.s.acked === p.s.size) {
+      if (p.s.acked === p.s.size || (p.s.reset && p.s.acked === p.s.sent)) {
         server.deliver(p.s, t);
         quic.streams.splice(quic.streams.indexOf(p.s), 1);
       }
@@ -298,11 +336,12 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
     }
     server.run(t);
     quic.send(t);
+    peakHeld = Math.max(peakHeld, quic.written - quic.acked);
     // Promise 2: the buffer empty while the list has a frame to write and the send window room for it.
     if (server.listed() && quic.unsent() === 0 && quic.room() > 0 && server.walk.some((f) => !server.skip(f))) idleMs++;
     if (!next && !waiting && !quic.wire.length && !quic.streams.length && !server.writing && t > afterMs) break;
   }
   const neededBytes = [...new Set(page.landed.map((f) => f.i))].reduce((n, i) => n + frameBytes(i), 0);
   const twice = page.landed.length - new Set(page.landed.map((f) => f.i)).size;
-  return { landed: page.landed, waits, writes: server.log, lists, bytesPerByteNeeded: arrivedBytes / neededBytes, idleMs, twice };
+  return { landed: page.landed, waits, writes: server.log, lists, bytesPerByteNeeded: arrivedBytes / neededBytes, idleMs, twice, cancels: server.cancels, resetBytes: quic.resetSent, peakHeld };
 }
