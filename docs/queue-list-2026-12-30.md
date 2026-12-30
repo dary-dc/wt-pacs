@@ -26,7 +26,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-TWO-GAINS-FIX (appended by LIST-TWO-GAINS-REVIEW, 12-30) | 12-30 19:50 | — | B1 and m1–m4 of `docs/queue/LIST-TWO-GAINS-REVIEW/findings.md` on `claude/list-two-gains`, PR 1100 updated; the ledger page copied again | 12-31 16:00 |
 | LIST-TWO-GAINS-FIX-REVIEW (appended by LIST-TWO-GAINS-REVIEW, 12-30) | 12-30 19:50 | LIST-TWO-GAINS-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | ORDERED-LIST-BUILD | 01-01 00:00 | LIST-FINISH-OR-CANCEL-FIX-REVIEW done | `claude/ordered-list` from `claude/release-v0`; draft PR into it | 12-31 23:59 |
-| ORDERED-LIST-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-LEANER | 01-01 00:00 | ORDERED-LIST-BUILD done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
+| ORDERED-LIST-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-BUILD done, ORDERED-LIST-LEANER done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-TWO-GAINS-REVIEW done, LIST-TWO-GAINS-FIX-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
 | ORDERED-LIST-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH | 01-01 00:00 | — | `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 23:59 |
@@ -100,7 +101,18 @@ Two switches, both off by default, off meaning today's product byte for byte on 
 requests, said so. *Tests:* §9's model test, random gestures against the server's real loop over a pretend link, each promise with its mutant; the build's three faults put back one at a time and caught; both switches off, today's messages unchanged. `docs/WIRE.md` holds the message, `docs/glossary.md` the words of §1. Where the spec is unclear or wrong, stop at that point, say so in the
 status file with the proposed line, take the simplest reading and go on. State the lines added and removed, product and test apart.
 
+### ORDERED-LIST-LEANER
+
+*The owner, 12-30:* the list was started to simplify the messages and the transport; a new message or a state in the server needs to be shown to be the only way. *Question, one:* can the list do without `again`, a lost frame being asked by `request_frame` as today (`LIST-DESIGN/page.md` draft 4, §3 and §4)?
+*Plan.* (1) By reading, on `claude/ordered-list`: every case where the page has received a frame's bytes in this connection and needs them once more (a failed decode, a dead decoder, a refused or missing kept copy, no store or a full one, a frame that lands outside the window, a stream cut short, the last frames of a group), each with what the page does today and what it would do.
+A frame that is finished after the reader left it must be kept, not dropped, or coming back asks for it: say which happens. If a case needs a list to resend, stop, name it and propose the least; the owner decides. (2) If none does: take `again` out of the message, the page and the server; take out the lab-only bound of four frames and the *acknowledged* way (LIST-TWO-GAINS answered both); keep the tests
+of the promises, and add one: a lost frame asked by name arrives, once, whatever the list says. (3) Is there a still simpler server? Say what it must remember and why, the smallest form in code; and which of today's messages (`stream_frames`, `end_stream`, `request_frame`) and which page code would go if the list became the only way for *nearby* and *on demand*, in lines. Listed, not removed.
+Ends with lines added and removed, product and test apart, and the plain-prose explanation for the owner.
+
 ### ORDERED-LIST-TRIAL
+
+*Amended 2026-12-30 (the owner: no work on what the model answered).* Three arms, not four: today as deployed; today with the shallow QUIC send buffer; the list with it. The list alone, `again` against *acknowledged*, and the `cubic-restart` cells are dropped; everything on them below is void. `bbr-bound` throughout; c725 stays, since there the deployed controller's real queue decides whether the design wins (the model fixed that queue, it did not run the controller).
+
 
 *Question, one:* is the design, whole and in its two parts, faster than today for a reader, and slower anywhere? *Decides:* which of the two goes to the owner for adoption; a loss is named with its gesture and link. *Arms:* today as deployed (`8f4e57e66`, `--congestion bbr-bound --initial-window-bytes 240000`); the build with the shallow buffer alone; the list alone (four frames);
 both. Only in the cells noted: `again` against *acknowledged* (small frames, the link with a long network queue); today with `claude/fill-frames-twice-release` (the scroll during the fill); today and both under `cubic-restart` (that link's flick and jumps, against the earlier rows). *Cells:* those of `docs/design/evidence/list-under-cubic.md` §2 on `claude/list-under-cubic`, the opening, and a scroll during the opening
