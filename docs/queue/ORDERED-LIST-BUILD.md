@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-30 19:27 UTC
-heartbeat: 2026-12-30 19:28 UTC
+heartbeat: 2026-12-30 19:34 UTC
 by: ewLQUUwy
-outputs: (none yet)
+outputs: claude/ordered-list a6df6e8ae5, no PR yet
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: cargo test, scripts/gate.sh --brief, mutants run by hand and listed.
 
 ## Resume
 
+2026-12-30 19:34 UTC: 2026-12-30 20:25 UTC: server built on claude/ordered-list a6df6e8ae5 (want message, planner list + written bits, --shallow-send-buffer, lab --four-unacknowledged/--forget-acknowledged, unsent-bytes patches); 214 server tests pass. Next: planner unit tests, then §9's model test in server.rs tests, then the page (client/transport/downloader.js from list-under-cubic's sendWant), WIRE.md, glossary.
 2026-12-30 19:28 UTC: 2026-12-30 19:45 UTC: plan pushed (c9021a2827); reading release-v0's transport and list-under-cubic's diff; branch claude/ordered-list local, nothing pushed. Next: the server loop of §4.
 2026-12-30 19:27 UTC: claimed. Next: the brief.
 
