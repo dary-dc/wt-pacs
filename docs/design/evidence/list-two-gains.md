@@ -94,8 +94,12 @@ limit may hold today's asks too (`T+shallow`); a rule `twice: "acked"` (a frame 
 acknowledged whole); a link may delay each acknowledgement (`ackDelay`) and the page's sight of a landed frame (`seen`);
 the link `c725q`; the cell `OPEN-SCROLL`.
 
-*After the predictions, each found in the first run and named here; none moves a figure of T or S that an earlier page
-gives* (the regression: `arms.jsonl` and `finish-rows.jsonl`, 231 visits, rerun and compared):
+*After the predictions, each found in the first run and named here;* ~~*none moves a figure of T or S that an earlier page
+gives*~~ *two move figures earlier pages give, each corrected there in place* (*corrected 2026-12-30*: this said none). The
+regression: `arms.jsonl` and `finish-rows.jsonl`, 231 visits, rerun at `51e380da1` into `arms-rerun.jsonl` and
+`finish-rerun.jsonl` (`run.mjs ARMS=T,L,L+fifo,L+waits,L+shallow,L+again,S` and `ARMS=T,S,S+pause,S+cancel,S+deep,S+deep+cancel`,
+each with `CELLS=NORMAL,RUN,FLICK,JUMPS,TURN-CLOCK,BURST,SMALL LINKS=r40,r150,c725`) and compared; besides the figures below no
+stop moves, only S+deep+cancel's cancels (r40 FLICK 8 → 7, BURST 15 → 14, r150 FLICK 6 → 4), which no page gives:
 
 1. **The server reads every message arrived before it writes** (`model.mjs` `next`), under §4's rules. It took eight in
    hand, as the build's planner: after a write that waited on the send window it wrote from a list already replaced
@@ -103,13 +107,15 @@ gives* (the regression: `arms.jsonl` and `finish-rows.jsonl`, 231 visits, rerun 
    corrected in place in [`list-finish-or-cancel.md`](list-finish-or-cancel.md) §4.
 2. **The page's `forgetEnded`** (`client/transport/downloader.js`, `landed`): an ended run's frames still on the wire lose
    their record and are asked again, and a late copy with no record is dropped. The model's page kept the record, so today
-   never sent a frame twice in it. Found by step (3) (§6); moves only SMALL's frames twice under T and T+shallow.
+   never sent a frame twice in it. Found by step (3) (§6); moves only SMALL's frames twice under T and T+shallow: T's 0 → 115 and 110 at r40 and r150,
+   which [`list-losses-traced.md`](list-losses-traced.md) §2 and §5 gave as none, corrected there.
 3. **SMALL-AT-ROWS**, SMALL timed and windowed as the rows were at the jump (§6).
 4. **`acked` reads what is in quinn when the list arrives** (`inQuic`). First written as "skipped while in quinn" judged at
    the write, it sent a frame again whenever the newest list, sent before the frame landed, was still being walked after
    the frame's acknowledgement: 79 to 444 frames twice over the grid of §5 (`again`'s own 10 included), where the spec's words ("a list naming it")
-   mean a list arriving after the acknowledgement. Judged at the loop's read of the message, 19 to 119. The run at write
-   time is kept out of the repository (not the rule); the server would have to note what is in quinn as each list arrives.
+   mean a list arriving after the acknowledgement. Judged at the loop's read of the message, 19 to 119. Both ranges are
+   intermediate runs whose rows were not kept (*labelled 2026-12-30*); §5's table judges as each list arrives: 10 to 105
+   with `again`'s 10, rows `acked.jsonl`. The server would have to note what is in quinn as each list arrives.
 
 ## 4 · Results (model, 2026-12-30)
 

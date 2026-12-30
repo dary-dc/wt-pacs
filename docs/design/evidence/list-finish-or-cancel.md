@@ -140,7 +140,9 @@ The stop, ms (JUMPS and BURST their means; a held frame 0), at the rows' 2.08–
 
 ¹ *Corrected 2026-12-30* ([`list-two-gains.md`](list-two-gains.md) §4): the model's server read at most eight messages in
 hand, as the build's planner, so after a write that waited on the send window S+deep wrote from a list already replaced;
-§4 of the spec reads every message first. No other cell of this table moves.
+§4 of the spec reads every message first. No other cell of this table moves. Rows: `finish-rerun.jsonl`, from
+`run.mjs ARMS=T,S,S+pause,S+cancel,S+deep,S+deep+cancel CELLS=NORMAL,RUN,FLICK,JUMPS,TURN-CLOCK,BURST,SMALL LINKS=r40,r150,c725`
+at `51e380da1` (`claude/list-two-gains`), read by `finish.py`.
 
 NORMAL and, at c725, RUN and TURN-CLOCK are held frames in every arm; SMALL (50 kB frames) moves at most 32 ms in any arm
 but S+deep (r150, S 264 → pause and cancel 232). Bytes sent for each byte needed: S and pause 1.000 on every r40 and r150 cell; cancel 1.03–1.16 on JUMPS, FLICK,
