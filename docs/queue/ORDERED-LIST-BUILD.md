@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 19:27 UTC
-heartbeat: 2026-12-30 19:27 UTC
+heartbeat: 2026-12-30 19:28 UTC
 by: ewLQUUwy
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checked by: cargo test, scripts/gate.sh --brief, mutants run by hand and listed.
 
 ## Resume
 
+2026-12-30 19:28 UTC: 2026-12-30 19:45 UTC: plan pushed (c9021a2827); reading release-v0's transport and list-under-cubic's diff; branch claude/ordered-list local, nothing pushed. Next: the server loop of §4.
 2026-12-30 19:27 UTC: claimed. Next: the brief.
 
 ## Result
