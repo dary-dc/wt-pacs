@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 21:35 UTC
-heartbeat: 2026-12-30 21:37 UTC
+heartbeat: 2026-12-30 21:44 UTC
 by: weSmGE35
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready for the trial: branch, commit" or fix rows (and their reviews) appen
 
 ## Resume
 
+2026-12-30 21:44 UTC: 2026-12-30 22:15 UTC: server 221 tests pass, page tests pass at 36a13101a6; mutants redone: 10 server caught, the patch's unsent-vs-unacknowledged mutant survives; page: takesAny and 3 others survive. Next: CI read, findings, fix rows
 2026-12-30 21:37 UTC: 2026-12-30 21:50 UTC: diff read (server, planner, model, page); server tests building in /tmp/wt-ol (claude/ordered-list 36a13101a6). Next: page test, mutants, findings at docs/queue/ORDERED-LIST-BUILD-REVIEW/findings.md
 2026-12-30 21:35 UTC: claimed. Next: the brief.
 
