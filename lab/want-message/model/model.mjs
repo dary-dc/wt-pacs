@@ -115,7 +115,7 @@ class Server {
       for (const f of msg.again ?? []) this.writtenOnce.delete(f);
       this.wants += 1;
       this.place = 0;
-      this.walk = [...msg.order];
+      this.walk = msg.inQuic ? msg.order.filter((f) => !msg.inQuic.has(f)) : [...msg.order];
       this.fill = null;
       this.stale(msg.order);
     } else if (msg.kind === "fill") {
@@ -340,7 +340,8 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
         quic.streams.splice(quic.streams.indexOf(p.s), 1);
       }
     }
-    while (up.length && up[0].at <= t) server.channel.push(up.shift());
+    // "acked": a list passes over the frames in quinn when it arrives, however late the loop reads it.
+    while (up.length && up[0].at <= t) server.channel.push({ ...up.shift(), inQuic: rules.twice === "acked" ? new Set(server.open) : null });
     if (waiting && page.controller.store.has(waiting.i)) {
       waits.push({ ...waiting, wait: t - waiting.at });
       next = waiting.step + 1 < steps.length ? { at: t + dwell, step: waiting.step + 1, k: 0 } : null;
