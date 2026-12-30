@@ -47,6 +47,8 @@ struct World {
     empty_since: f64,
     landed: Vec<(f64, u32)>,
     newest: Option<Vec<u32>>,
+    /// The list the newest replaced, still the loop's in the instant the newest is on its way.
+    replaced: Option<Vec<u32>>,
     /// Since when the newest list may have had a frame to write: its arrival.
     writable_since: f64,
     written: HashSet<u32>,
@@ -101,8 +103,10 @@ impl World {
             return;
         }
         if let Some(list) = &self.newest {
-            let first = list.iter().copied().find(|f| !self.written.contains(f));
-            if first != Some(frame) {
+            let first_of = |list: &[u32]| list.iter().copied().find(|f| !self.written.contains(f));
+            let first = first_of(list);
+            let in_flight = now == self.writable_since && self.replaced.as_deref().map(first_of) == Some(Some(frame));
+            if first != Some(frame) && !in_flight {
                 self.broken.push(format!("{now:.0} ms: wrote {frame}, the newest list's first unwritten is {first:?}"));
             }
             let idle = now - self.empty_since.max(self.writable_since);
@@ -205,6 +209,7 @@ async fn visit(seed: u64, gestures: u32) -> World {
         empty_since: 0.0,
         landed: Vec::new(),
         newest: None,
+        replaced: None,
         writable_since: 0.0,
         written: HashSet::new(),
         asked: HashSet::new(),
@@ -257,7 +262,7 @@ async fn visit(seed: u64, gestures: u32) -> World {
         }
         {
             let mut w = world.lock().unwrap();
-            w.newest = Some(list.clone());
+            w.replaced = w.newest.replace(list.clone());
             w.writable_since = w.now();
         }
         tx.send(Command::List { order: ranges(&list) }).await.unwrap();
