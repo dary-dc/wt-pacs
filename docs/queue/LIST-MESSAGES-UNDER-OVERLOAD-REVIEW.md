@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-30 21:52 UTC
-heartbeat: 2026-12-30 21:53 UTC
+heartbeat: 2026-12-30 21:59 UTC
 by: DuC5MVGi
-outputs: (none yet)
+outputs: ledger docs/queue/LIST-MESSAGES-UNDER-OVERLOAD-REVIEW/findings.md at e2348f5b81; fix rows appended; no branch, no PR
 
 ## Plan
 
@@ -22,3 +22,11 @@ Ends "holds", or fix rows (a fix and its review appended to queue-list-2026-12-3
 2026-12-30 21:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-30: fix rows. Blind review of `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD/page.md` at e5194dfa1c against `claude/ordered-list` at 36a13101a6. Findings: `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD-REVIEW/findings.md`, with `channel-probe.diff`.
+Holds (recomputed): `up.py` rerun on the kept rows of `claude/list-losses-traced` gives `messages.txt` line for line. Every derived number recomputes (0.84 s, about 17 MB/s, 3.6 kB/s, 52 kB/s of ACKs, 0.07–0.13 core). The reads of `sendList`, `decide` and `steps` are right. The page's probe gives 35, 75, 95, and 95 with its fix; 224 lib tests pass (its 222 plus 2 review probes). No cap on the page is right.
+B1 (blocker, measured): the fix is shown with a `poll` that holds all twenty lists. In the server, messages come through `mpsc::channel(ASKS_AHEAD)` (`server.rs:296`), whose reader task blocks once eight are waiting. Through the real `drive` loop and that channel, one slow 300 ms serve, twenty lists sent: the first write is frame 35 (list 7) with the fix as without it, in every run on both runtimes. Fixture: a recorder pipeline, no QUIC, no disk.
+m1: "one message per step" does not match the rows (a flick is one step and 20 lists). m2: SMALL r40 "493–544" mixes the T and B arms. m3: the page's probe asserts nothing.
+Appended: LIST-MESSAGES-UNDER-OVERLOAD-FIX and its review. ORDERED-LIST-LIMITS-BUILD now also needs LIST-MESSAGES-UNDER-OVERLOAD-FIX-REVIEW done.
+No branch or PR, nothing merged. The line doc is unchanged, because this queue's rows have no entry in `docs/lines/coordination.md`.
+For the owner, in plain words: the page's answer to your question holds. Sending a list at every gesture costs the server almost nothing, so the page needs no cap. The page also found a real flaw in the server: it can act on an old list when many arrive while it is busy. But its four-line repair does not work in the real server, because the server only takes eight messages off the connection at a time and the rest wait unread. I checked this in the server's own loop, and it still sent the wrong frame first. The fix row has to get the newest list past that queue of eight, for example by keeping only the newest list in a slot of its own, and then correct the page.
