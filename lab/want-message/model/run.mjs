@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { BUILD, LINKS, SEND_WINDOW, SPEC, visit } from "./model.mjs";
 
 const N = 50;
+const PIECE = 64_000;
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 export const CELLS = {
   NORMAL: { path: up(0, 12) },
@@ -47,7 +48,21 @@ export const ARMS = {
   "S+w4MB": { list: true, rules: SPEC, window: 4_000_000 },
   "w2MB": { list: true, rules: { ...SPEC, limit: SEND_WINDOW }, window: 2_000_000 },
   "S+rate": { list: true, rules: { ...SPEC, limit: { unsent: SPEC.limit, rate: 2 } } },
+  ...windows(),
 };
+
+/** The send window's size scan, docs/design/evidence/list-under-way-limit.md §7: byte for byte (`w`), as quinn-proto
+ * 0.11.19 counts it with each frame one write (`q`), and so with the frame in pieces of `PIECE` bytes (`p`). */
+function windows() {
+  const arms = {};
+  for (const mb of [0.5, 0.75, 1, 2, 4]) {
+    const window = mb * 1_000_000;
+    if (mb < 2) arms[`S+w${mb}MB`] = { list: true, rules: SPEC, window };
+    arms[`S+q${mb}MB`] = { list: true, rules: SPEC, window, count: "segments" };
+    arms[`S+p${mb}MB`] = { list: true, rules: SPEC, window, count: "segments", piece: PIECE };
+  }
+  return arms;
+}
 
 /** The conditions of docs/design/evidence/list-under-way-limit.md §2: 0.5 % loss, the window cut on the Cubic-like c725. */
 const LOSS = { loss: 0.005 };
@@ -76,7 +91,7 @@ for (const link of pick(env.LINKS, LINKS))
         : c.open
           ? { frames: N, frameBytes: padded, budget: 15, fromDial: true, afterMs: 300 }
           : { frames: N, frameBytes: padded, budget: 15, held: [...Array(15).keys()] };
-      const at = { ...(c.atRows ? { ...LINKS[link], cwnd: SMALL_AT_ROWS[link][1], window: 3_000_000 } : LINKS[link]), ...CONTROLLER[link], ...(env.COND === "loss" && LOSS), ...(a.window && { window: a.window }) };
+      const at = { ...(c.atRows ? { ...LINKS[link], cwnd: SMALL_AT_ROWS[link][1], window: 3_000_000 } : LINKS[link]), ...CONTROLLER[link], ...(env.COND === "loss" && LOSS), ...(a.window && { window: a.window }), ...(a.count && { count: a.count }), ...(a.piece && { piece: a.piece }) };
       const change = env.COND === "drop" || env.COND === "rtt" ? env.COND : null;
       const r = visit({ link: at, rules: a.rules, list: a.list, path: c.path, gap: c.gap, change, ...fixture });
       const stop = cell === "JUMPS" || cell === "BURST" ? r.waits.reduce((n, w) => n + w.wait, 0) / r.waits.length : c.small ? r.waits[0]?.wait : r.waits.at(-1)?.wait;

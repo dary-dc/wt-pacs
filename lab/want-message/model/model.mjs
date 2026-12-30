@@ -55,19 +55,38 @@ class Quic {
     this.resetSent += s.sent;
     if (s.acked === s.sent) this.streams.splice(this.streams.indexOf(s), 1);
   }
+  /** `link.count` "segments": quinn-proto 0.11.19's `buffered()`, a write's bytes kept until the acknowledged prefix passes
+   * its end, a reset stream's given back; otherwise byte for byte. docs/design/evidence/list-under-way-limit.md §7 */
   room() {
-    return (this.link.window ?? SEND_WINDOW) - (this.written - this.acked);
+    const window = this.link.window ?? SEND_WINDOW;
+    if (this.link.count !== "segments") return window - (this.written - this.acked);
+    return window - this.streams.reduce((n, s) => n + (s.reset ? 0 : s.written - s.freed), 0);
   }
   open(frame, size, priority) {
-    const s = { id: this.seq++, frame, size, priority, written: 0, sent: 0, acked: 0, rttAtWrite: this.srtt };
+    const s = { id: this.seq++, frame, size, priority, written: 0, sent: 0, acked: 0, rttAtWrite: this.srtt, next: 0, retx: [], ackedRanges: [], prefix: 0, ends: [], freed: 0 };
     this.streams.push(s);
     return s;
   }
+  /** Each write is one segment; with `link.piece`, the frame is handed over in pieces of that many bytes, one segment each. */
   write(s, bytes) {
-    const n = Math.min(bytes, s.size - s.written, this.room());
-    s.written += n;
-    this.written += n;
-    return n;
+    let n = 0;
+    for (;;) {
+      const piece = this.link.piece ? this.link.piece - (s.written % this.link.piece) : Infinity;
+      const k = Math.min(bytes - n, s.size - s.written, this.room(), piece);
+      if (k <= 0) return n;
+      s.written += k;
+      this.written += k;
+      s.ends.push(s.written);
+      n += k;
+      if (!this.link.piece) return n;
+    }
+  }
+  /** quinn's `SendBuffer::ack`: the acknowledged prefix grows only from the base, and a segment is freed once it passes its end. */
+  ack(s, range) {
+    s.ackedRanges.push(range);
+    s.ackedRanges.sort((x, y) => x[0] - y[0]);
+    while (s.ackedRanges.length && s.ackedRanges[0][0] <= s.prefix) s.prefix = Math.max(s.prefix, s.ackedRanges.shift()[1]);
+    while (s.ends.length && s.ends[0] <= s.prefix) s.freed = s.ends.shift();
   }
   /** Highest priority first, the older stream first at a tie; paced as quinn paces, 5/4 of the window a round trip. */
   send(t) {
@@ -78,11 +97,20 @@ class Quic {
       for (const c of this.streams) if (c.sent < c.written && (!s || c.priority > s.priority)) s = c;
       if (!s) return;
       const n = Math.min(PACKET, s.written - s.sent);
+      const ranges = [];
+      for (let left = n; left > 0; ) {
+        const r = s.retx[0] ?? [s.next, Infinity];
+        const k = Math.min(left, r[1] - r[0]);
+        ranges.push([r[0], r[0] + k]);
+        if (!s.retx.length) s.next += k;
+        else if ((r[0] += k) === r[1]) s.retx.shift();
+        left -= k;
+      }
       s.sent += n;
       this.inFlight += n;
       this.tokens -= n;
       this.lastDeparture = Math.max(t, this.lastDeparture) + n / this.link.rate;
-      this.wire.push({ s, n, k: this.packets++, sentAt: t, at: this.lastDeparture + this.link.oneWay });
+      this.wire.push({ s, n, ranges, k: this.packets++, sentAt: t, at: this.lastDeparture + this.link.oneWay });
     }
   }
 }
@@ -359,6 +387,8 @@ export function visit({ link: given, rules, list, frames, frameBytes, budget, he
       quic.lost.splice(quic.lost.indexOf(l), 1);
       quic.inFlight -= l.p.n;
       l.p.s.sent -= l.p.n;
+      l.p.s.retx.push(...l.p.ranges);
+      l.p.s.retx.sort((x, y) => x[0] - y[0]);
       if (link.cubic && t - quic.lastCut > quic.srtt) (quic.cwnd = quic.ssthresh = Math.max(0.7 * quic.cwnd, 2 * PACKET)), (quic.lastCut = t);
     }
     if (follow !== null && t >= follow) (link.cwnd /= 5), (quic.cwnd = Math.min(quic.cwnd, link.cwnd)), (follow = null);
@@ -367,6 +397,7 @@ export function visit({ link: given, rules, list, frames, frameBytes, budget, he
       quic.inFlight -= p.n;
       quic.acked += p.n;
       p.s.acked += p.n;
+      for (const r of p.ranges) quic.ack(p.s, r);
       quic.srtt = 0.875 * quic.srtt + 0.125 * (t - p.sentAt);
       quic.minRtt = Math.min(quic.minRtt, t - p.sentAt);
       if (quic.cwnd < link.cwnd) quic.cwnd = Math.min(link.cwnd, quic.cwnd + (quic.cwnd < quic.ssthresh ? p.n : (p.n * PACKET) / quic.cwnd));

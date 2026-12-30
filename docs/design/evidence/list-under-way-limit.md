@@ -26,7 +26,7 @@ besides it, less the pipe: U − R × m. Term (1) is the finish rule's, the same
 | --- | --- | --- | --- | --- | --- |
 | r40 | 2 500 | 40 | 290 kB | 100 kB | 163 kB |
 | r150 | 2 500 | 150 | 530 kB | 375 kB | 438 kB |
-| c725, Cubic-like | 12 875 | 26 | 11 MB (quinn's window, 8 MB, binds first) | 335 kB | 657 kB |
+| c725, Cubic-like | 12 875 | 26 | 11 MB (the model's fitted window, 8 MB, binds first; quinn's own 10 MB) | 335 kB | 657 kB |
 | c725q, short queue | 12 875 | 26 | 0.99 MB | 335 kB | 657 kB |
 
 (The model's links, `model.mjs` `LINKS`, fitted to the rows: [`list-losses-traced.md`](list-losses-traced.md) §2.)
@@ -41,10 +41,20 @@ besides it, less the pipe: U − R × m. Term (1) is the finish rule's, the same
 | **quinn's send window, 2 MB** | 2 MB written and not acknowledged, byte for byte; a write waits inside the frame | nothing: a setting | no |
 | **rate × shortest round trip** | 2 × R̂ × m̂ bytes, R̂ = in flight / smoothed round trip (Little's law), m̂ = quinn's `min_rtt` | in flight, which quinn does not expose (**read**) | yes, as L's |
 
-**Sourced.** quinn-proto 0.11.19 `TransportConfig::send_window`: "Maximum number of bytes to transmit to a peer without
-acknowledgment". quinn 0.11.11 `Connection::set_send_window`: "See [`proto::TransportConfig::send_window()`]" — it can be set
-on a live connection. The count is byte-exact over each stream's acknowledged prefix (**read**, `send_buffer.rs` `ack`:
-`unacked_len` falls as the acknowledged range reaches its base). `PathStats`: "rtt: Current best estimate of this
+**Sourced.** quinn-proto 0.11.19 (`Cargo.lock`'s) `TransportConfig::send_window`: "Maximum number of bytes retained from
+application writes across all streams of a connection [...] Acknowledged data continues to count against this limit until
+its storage is released. This can keep writes blocked while earlier data is awaiting acknowledgment or only part of a
+buffer has been acknowledged." quinn 0.11.11 `Connection::set_send_window`: "See [`proto::TransportConfig::send_window()`]" — it
+can be set on a live connection. *Corrected 2026-12-30 (LIST-UNDER-WAY-LIMIT-REVIEW, B1):* this paragraph first quoted the
+window as "Maximum number of bytes to transmit to a peer without acknowledgment", a sentence in neither crate, and called
+the count byte-exact. It is not (**read**, `connection/send_buffer.rs`): `buffered()`, "Bytes still retained from
+application writes, including acknowledged data", is `unacked_len + front_trimmed`; `ack` advances only an acknowledged
+prefix from the stream's base, and a segment (one accepted write, `streams/send.rs` `split_to(limit)`) is released only
+when that prefix passes its end; `streams/state.rs` `write_limit` is `send_window.saturating_sub(buffered_data)`; a reset
+gives the stream's whole `buffered()` back (`streams/mod.rs` `reset`). The server writes a frame as one write of
+`[head, body]` (`server/src/transport/link.rs:305`), so a frame, or the part the window took, is counted until it is
+acknowledged whole. §7 models that count; §4's window arms (`S+w…`) are the byte-for-byte count this paragraph first
+assumed. `PathStats`: "rtt: Current best estimate of this
 connection's latency", "min_rtt: Minimum RTT seen on this path, ignoring ack delay", "cwnd: Current congestion window of
 the connection"; `RttEstimator::min`, "Minimum RTT registered so far for this estimator", never raised again after the
 first sample (**read**, `paths.rs` `update`). RFC 9002 §5.2: "If the path's actual RTT increases, however, the min_rtt will
@@ -55,7 +65,7 @@ underutilized. [...] the congestion window SHOULD NOT be increased in either slo
 
 **Each candidate (theory):**
 
-* **None.** Term (2) is C − R × m: 76 and 62 ms at r40 and r150, 51 ms at c725q, **0.6 s at c725** (quinn's 8 MB). It
+* **None.** Term (2) is C − R × m: 76 and 62 ms at r40 and r150, 51 ms at c725q, **0.6 s at c725** (the model's fitted 8 MB window; quinn's own 10 MB). It
   depends on the controller entirely; that is promise 5's failure.
 * **Four frames.** Term (2) is up to 3F − R × m, so it follows the frame's size, not the link. Full only if 3F ≥ R × (m + a):
   F ≥ 54, 146 and 219 kB at r40, r150 and c725, so **50 kB frames idle the link** on every link. With 2.1 MB frames
@@ -65,7 +75,7 @@ underutilized. [...] the congestion window SHOULD NOT be increased in either slo
   frame larger than 1 MB holds the count over 1 MB alone until its last byte is acknowledged, so the next is written only
   then: **the link idles about m + a after every such frame**: 40 to 65 ms at r40 and 150 to 175 ms at r150 against a 2.1 MB frame's 840 ms.
 * **quinn's send window, 2 MB.** Term (2) is 2 MB − R × m, 129 ms at c725, nothing new elsewhere. Full while
-  2 MB ≥ R × (m + a): up to 314 Mbit/s at 51 ms. Byte-exact, so no idle per frame. A frame over 2 MB is never wholly in
+  2 MB ≥ R × (m + a): up to 314 Mbit/s at 51 ms. Byte-exact, so no idle per frame (as assumed here; quinn's count is not byte-exact: §7). A frame over 2 MB is never wholly in
   quinn: "written" in the spec becomes "begun", and the rest waits in the server's write; the finish rule already treats a
   begun frame as written, so nothing else moves.
 * **Rate × shortest round trip.** Capped at 2 × R × m, the round trip settles where in flight / srtt × m × 2 = in flight,
@@ -176,7 +186,7 @@ asked in order seconds before (`under-way.jsonl`, writes, **read**). It is the f
 ## 5 · The predictions
 
 1. S+4f = S on 2 MB gestures: **held** at r40, r150 and c725q; **refuted** at c725, where four frames bind (8.4 MB against
-   quinn's 8) and give today's stops to the millisecond, under S's by 0–170 ms. Idle on 50 kB frames: **held** at r150,
+   the model's fitted 8 MB window; quinn's own 10 MB) and give today's stops to the millisecond, under S's by 0–170 ms. Idle on 50 kB frames: **held** at r150,
    c725 and c725q, **refuted** at r40, where four 50 kB frames cover the round trip without the acknowledgement delay.
 2. S+1MB within 10 % of c725q's S: **refuted** by being under it (283, 259 against 401, 337), bought with an idle link;
    idle after every frame over 1 MB on every link and slower than S at r150: **held**.
@@ -225,6 +235,50 @@ Cubic-like, 11 MB, quinn's fitted 8 MB binding; c725q 0.99 MB for `bbr-bound`'s 
 loss cut and the follow after a drop described in §3; acknowledgements without delay (a = 0) unless named; frames of one
 size a visit; no disk, decode, phone or browser flow control; no link over 103 Mbit/s, so the 2 MB window's ceiling is
 theory. No time here is a reader's.
+
+## 7 · How quinn counts the window, and its size (the review's B1 and B2)
+
+Written 2026-12-30 by LIST-UNDER-WAY-LIMIT-FIX, theory and predictions pushed before any run of the arms below.
+
+**The model's change** (`model.mjs`, `link.count: "segments"`): each write is a segment; a stream's packets carry their
+offsets, a lost range is sent again first, the acknowledged prefix grows only from the stream's base (an acknowledged range
+past a hole waits), and a segment is freed once the prefix passes its end; the window's room is the window less every
+stream's written bytes not yet freed, a reset stream's given back — `buffered()` as read in §1. With `link.piece`, the server
+hands a frame over in pieces of that many bytes, each one segment (`Bytes::slice` of the body: no copy, **read**, the
+`bytes` crate). Without `count`, every arm is as before: §4's 2 842 rows come back byte for byte under the changed model.
+
+**Arms.** `S+q…` (the window as quinn counts it, a frame one write, as the server writes it today) and `S+p…` (so, the
+frame in 64 kB pieces), each at 0.5, 0.75, 1, 2 and 4 MB, beside the byte-for-byte `S+w…` at the same sizes (`run.mjs`
+`windows()`).
+
+**Theory.** Write G for the largest segment still counted. Under the window the link is full only if what is truly under
+way, at its lowest, covers R × (m + a); quinn counts up to G more than that. So:
+
+* **One write a frame** (`S+q`): G = min(F, W), the part of the frame the room took. Full only if **W − min(F, W) ≥
+  R × (m + a)**. A frame at least the window (2.1 MB at W ≤ 2 MB; 4.8 MB at every size scanned) is written a window at a
+  time and nothing is freed until that whole window is acknowledged, so **the link idles m + a every W bytes** wherever the
+  controller would keep it full: at c725, 26 to 51 ms (a = 0, 25) every 155 ms at 2 MB; at r40, 40 to 65 ms every 0.8 s;
+  at r150, 150 to 175 ms every 0.8 s. At W = 4 MB with 2.1 MB frames, 4 − 2.1 = 1.9 MB covers every R × (m + a) of the
+  grid (at most 1.33 MB, c725 with the round trip × 3 and a = 25 ms): full.
+* **In pieces** (`S+p`): G ≤ P = 64 kB. Full only if **W ≥ R × (m + a) + P**: at c725, 0.40 / 0.72 MB (a = 0 / 25 ms),
+  after the round trip × 3 1.07 / 1.39 MB. So 0.5 MB idles at c725 with a = 25 ms, 0.75 MB after the round trip rises, 1 MB
+  after it rises at either a, 2 and 4 MB never. The pieces' size follows from the same inequality: P ≤ W − R × (m + a),
+  0.67 MB at W = 2 MB on this grid; 64 kB is L's size, well inside it.
+* **Loss** (either form): a lost packet holds every byte acknowledged after it counted until its retransmission is
+  acknowledged, about R × (srtt / 8 + srtt) later. Under a 2 MB window at c725, where srtt ≈ W / R + m ≈ 180 ms, that is
+  about 2.6 MB, over the window: **each loss stalls the writes until the hole fills**. Under c725q the controller's
+  window (0.99 MB) is under W and the hole fits.
+
+**Predictions** (model, before the run):
+
+1. `S+q2MB` idles the link over `S+w2MB` by more than 50 ms in most 2.1 and 4.8 MB gesture cells on every link, and in
+   no 50 or 250 kB cell; `S+q4MB` on 4.8 MB frames only.
+2. `S+p2MB` equals `S+w2MB` within 5 % (stop) and 50 ms (idle) in every cell as is, after the drop and after the round
+   trip rises, at a = 0 and 25 ms; its c725 2.1 MB stops are §4's 400 / 337 / 217 ms within 5 %.
+3. The smallest size of `S+p` idle in no cell is **2 MB**: 1 MB idles at c725 after the round trip rises; 0.75 MB there
+   and with a = 25 ms where R × (m + a) + P > 0.75 MB; 0.5 MB with a = 25 ms at c725 as is.
+4. Under loss at c725, `S+p2MB` and `S+q2MB` idle the link over `S+w2MB` by more than 50 ms in most cells; at c725q they
+   do not.
 
 ## For the owner, in plain words
 
