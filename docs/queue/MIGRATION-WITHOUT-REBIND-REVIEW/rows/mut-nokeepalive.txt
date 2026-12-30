@@ -1,0 +1,17 @@
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:43615 -> 10.1.0.2:43615, client's 0..1 (0 after the move), server's 0..401, timed out
+  expected Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:42737 -> 10.1.0.2:42737, client's 0..1 (0 after the move), server's 0..401, timed out
+  expected Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:35788 -> 10.1.0.2:35788, client's 0..1 (0 after the move), server's 0..401, timed out
+  expected Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:56915 -> 10.1.0.2:56915, client's 0..1 (0 after the move), server's 0..401, timed out
+  expected Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:42937 -> 10.1.0.2:42937, client's 0..1 (0 after the move), server's 0..401, timed out
+  expected Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+each run's output: <tmp>
+exit 1

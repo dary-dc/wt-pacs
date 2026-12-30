@@ -1,0 +1,17 @@
+Silent            FAIL | connection 1: 10.1.0.2:37561 -> 10.2.0.2:37561 at 2.50 s, client's 0..1 (0 after the move), server's 0..200, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+Silent            FAIL | connection 1: 10.1.0.2:36889 -> 10.2.0.2:36889 at 2.50 s, client's 0..1 (0 after the move), server's 0..200, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+Silent            FAIL | connection 1: 10.1.0.2:51399 -> 10.2.0.2:51399 at 2.50 s, client's 0..1 (0 after the move), server's 0..200, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+Silent            FAIL | connection 1: 10.1.0.2:43071 -> 10.2.0.2:43071 at 2.52 s, client's 0..1 (0 after the move), server's 0..200, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+Silent            FAIL | connection 1: 10.1.0.2:49083 -> 10.2.0.2:49083 at 2.51 s, client's 0..1 (0 after the move), server's 0..200, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+each run's output: <tmp>
+exit 1

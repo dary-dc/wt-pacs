@@ -1,0 +1,22 @@
+Moves             pass | connection 1: 10.1.0.2:38677 -> 10.2.0.2:34929 at 2.06 s, client's 0..308 (101 after the move), server's 0..306, closed by peer: 0
+Moves             pass | connection 1: 10.1.0.2:38402 -> 10.2.0.2:39362 at 2.05 s, client's 0..307 (102 after the move), server's 0..305, closed by peer: 0
+Moves             pass | connection 1: 10.1.0.2:59499 -> 10.2.0.2:50525 at 2.05 s, client's 0..308 (102 after the move), server's 0..305, closed by peer: 0
+Moves             pass | connection 1: 10.1.0.2:52338 -> 10.2.0.2:36754 at 2.05 s, client's 0..307 (101 after the move), server's 0..305, closed by peer: 0
+Moves             pass | connection 1: 10.1.0.2:50165 -> 10.2.0.2:43191 at 2.06 s, client's 0..307 (101 after the move), server's 0..305, closed by peer: 0
+Stays             FAIL | connection 1: 10.1.0.2:51819 -> 10.2.0.2:38099 at 2.50 s, client's 0..352 (146 after the move), server's 0..350, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+Stays             FAIL | connection 1: 10.1.0.2:41389 -> 10.2.0.2:41902 at 2.50 s, client's 0..352 (147 after the move), server's 0..350, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+Stays             FAIL | connection 1: 10.1.0.2:54684 -> 10.2.0.2:44339 at 2.50 s, client's 0..352 (147 after the move), server's 0..350, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+Stays             FAIL | connection 1: 10.1.0.2:48566 -> 10.2.0.2:47868 at 2.50 s, client's 0..352 (147 after the move), server's 0..350, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+Stays             FAIL | connection 1: 10.1.0.2:60856 -> 10.2.0.2:56960 at 2.51 s, client's 0..353 (147 after the move), server's 0..351, closed by peer: 0
+  expected Facts { handshakes: 1, new_address: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+  saw      Facts { handshakes: 1, new_address: true, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+each run's output: <tmp>
+exit 1

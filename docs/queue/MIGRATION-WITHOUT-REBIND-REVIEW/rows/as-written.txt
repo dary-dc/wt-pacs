@@ -1,0 +1,30 @@
+Moves             pass | connection 1: 10.1.0.2:53382 -> 10.2.0.2:53382 at 2.11 s, client's 0..310 (102 after the move), server's 0..308, closed by peer: 0
+Moves             pass | connection 1: 10.1.0.2:37685 -> 10.2.0.2:37685 at 2.06 s, client's 0..308 (101 after the move), server's 0..306, closed by peer: 0
+Moves             pass | connection 1: 10.1.0.2:41878 -> 10.2.0.2:41878 at 2.04 s, client's 0..306 (101 after the move), server's 0..304, closed by peer: 0
+Moves             pass | connection 1: 10.1.0.2:58868 -> 10.2.0.2:58868 at 2.01 s, client's 0..303 (101 after the move), server's 0..299, closed by peer: 0
+Moves             pass | connection 1: 10.1.0.2:60526 -> 10.2.0.2:60526 at 2.06 s, client's 0..308 (101 after the move), server's 0..306, closed by peer: 0
+Stays             pass | connection 1: 10.1.0.2:50186 -> 10.1.0.2:50186, client's 0..206 (0 after the move), server's 0..505, timed out
+Stays             pass | connection 1: 10.1.0.2:60914 -> 10.1.0.2:60914, client's 0..203 (0 after the move), server's 0..501, timed out
+Stays             pass | connection 1: 10.1.0.2:38641 -> 10.1.0.2:38641, client's 0..204 (0 after the move), server's 0..503, timed out
+Stays             pass | connection 1: 10.1.0.2:46495 -> 10.1.0.2:46495, client's 0..208 (0 after the move), server's 0..507, timed out
+Stays             pass | connection 1: 10.1.0.2:52346 -> 10.1.0.2:52346, client's 0..204 (0 after the move), server's 0..503, timed out
+Reconnects        pass | connection 1: 10.1.0.2:50061 -> 10.1.0.2:50061, client's 0..204 (0 after the move), server's 0..501, timed out | connection 2: 10.2.0.2:34031 -> 10.2.0.2:34031, client's 0..102 (102 after the move), server's 0..100, closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:58458 -> 10.1.0.2:58458, client's 0..203 (0 after the move), server's 0..501, timed out | connection 2: 10.2.0.2:51699 -> 10.2.0.2:51699, client's 0..102 (102 after the move), server's 0..100, closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:48469 -> 10.1.0.2:48469, client's 0..204 (0 after the move), server's 0..503, timed out | connection 2: 10.2.0.2:36456 -> 10.2.0.2:36456, client's 0..102 (102 after the move), server's 0..100, closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:48541 -> 10.1.0.2:48541, client's 0..205 (0 after the move), server's 0..504, timed out | connection 2: 10.2.0.2:36733 -> 10.2.0.2:36733, client's 0..102 (102 after the move), server's 0..100, closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:53042 -> 10.1.0.2:53042, client's 0..208 (0 after the move), server's 0..506, timed out | connection 2: 10.2.0.2:40276 -> 10.2.0.2:40276, client's 0..102 (102 after the move), server's 0..100, closed by peer: 0
+SilentKeepAlive   pass | connection 1: 10.1.0.2:50469 -> 10.2.0.2:50469 at 2.52 s, client's 0..1 (0 after the move), server's 0..200, closed by peer: 0
+SilentKeepAlive   pass | connection 1: 10.1.0.2:58388 -> 10.2.0.2:58388 at 2.52 s, client's 0..1 (0 after the move), server's 0..199, closed by peer: 0
+SilentKeepAlive   pass | connection 1: 10.1.0.2:60998 -> 10.2.0.2:60998 at 2.51 s, client's 0..1 (0 after the move), server's 0..200, closed by peer: 0
+SilentKeepAlive   pass | connection 1: 10.1.0.2:34670 -> 10.2.0.2:34670 at 2.50 s, client's 0..1 (0 after the move), server's 0..198, closed by peer: 0
+SilentKeepAlive   pass | connection 1: 10.1.0.2:34226 -> 10.2.0.2:34226 at 2.54 s, client's 0..1 (0 after the move), server's 0..200, closed by peer: 0
+Silent            pass | connection 1: 10.1.0.2:58160 -> 10.1.0.2:58160, client's 0..1 (0 after the move), server's 0..401, timed out
+Silent            pass | connection 1: 10.1.0.2:34417 -> 10.1.0.2:34417, client's 0..1 (0 after the move), server's 0..401, timed out
+Silent            pass | connection 1: 10.1.0.2:46243 -> 10.1.0.2:46243, client's 0..1 (0 after the move), server's 0..400, timed out
+Silent            pass | connection 1: 10.1.0.2:33635 -> 10.1.0.2:33635, client's 0..1 (0 after the move), server's 0..401, timed out
+Silent            pass | connection 1: 10.1.0.2:42631 -> 10.1.0.2:42631, client's 0..1 (0 after the move), server's 0..399, timed out
+each run's output: <tmp>
+
+real	0m8.710s
+user	0m9.971s
+sys	0m2.536s

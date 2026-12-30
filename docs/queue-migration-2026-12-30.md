@@ -12,6 +12,8 @@ Closes 2027-01-08 23:59 UTC.
 | --- | --- | --- | --- | --- |
 | MIGRATION-WITHOUT-REBIND | 01-01 00:00 | — | `lab/migration/` on `claude/migration-without-rebind`, draft PR into `claude/release-v0` | 12-31 23:59 |
 | MIGRATION-WITHOUT-REBIND-REVIEW | 01-01 00:00 | MIGRATION-WITHOUT-REBIND done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| MIGRATION-WITHOUT-REBIND-FIX (appended by MIGRATION-WITHOUT-REBIND-REVIEW, 12-30) | 01-01 00:00 | — | two assertions on `claude/migration-without-rebind`, PR 1104 updated | 12-31 23:59 |
+| MIGRATION-WITHOUT-REBIND-FIX-REVIEW (appended by MIGRATION-WITHOUT-REBIND-REVIEW, 12-30) | 01-01 00:00 | MIGRATION-WITHOUT-REBIND-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -39,3 +41,27 @@ Closes 2027-01-08 23:59 UTC.
 ### MIGRATION-WITHOUT-REBIND-REVIEW
 
 Blind, §Reviews. Run it first, then read it. *Asks:* does each case fail when its cause is removed (rebind added, the address bound, the keep-alive dropped, the pause dropped)? Could any run pass without a migration, or by a second connection nobody counted? What can be taken out with the proof intact: name every line, flag and helper that does not serve the table. Is each sentence about quinn or the kernel true of the locked version's source? Ends "holds" or appends one fix row and its review.
+
+### MIGRATION-WITHOUT-REBIND-FIX
+
+*Plan.* From `docs/queue/MIGRATION-WITHOUT-REBIND-REVIEW/review.md` §2: two causes the brief names can be removed
+without their case failing. Decided: two facts added to `Facts` in `lab/migration/src/main.rs`, on data the server
+already holds; nothing else in the program's shape changes.
+1. *Same port.* `same_port`: every connection's port at its end equals its port at the handshake (`s.last.port() ==
+   s.from.port()`), expected true in every case. Checked: the review's rebind mutant (`rows/mutants.py rebind`) now
+   fails `moves` 5 of 5; `stays` still fails under it.
+2. *Moved by the keep-alive.* For `silent-keep-alive`, the move no sooner than `SILENT_SERVER_QUIET.start + KEEP_ALIVE`
+   less a margin that clears both clusters the review measured (owed ACK at 2.02–2.10 s, keep-alive at 2.50 s and
+   later): simplest, 100 ms, named as a constant with its reason in the README. Ruled out if any as-written run moves
+   under the threshold: then say so and take the next simplest (the server records when it fell quiet). Checked: the
+   pause-dropped mutant (`nopause`) fails `silent-keep-alive` in the runs that move by an ACK, 20 runs, counted.
+3. Take out what serves no row (review §4): the client's two `ended:` prints; bound the two `until` loops in `run.sh`
+   so a run that never connects fails. `server's 0..N` and the knobs stay or go at the fixer's word, said in the PR.
+4. README: the asserted column and the cause-removed table gain the two rows; *measured* rerun, 25 runs, the rows file
+   replaced with a dated section. Every case still 5 of 5 as written. `lab/` only, not in the gate.
+
+### MIGRATION-WITHOUT-REBIND-FIX-REVIEW
+
+Blind, §Reviews. Run first, then read. *Asks:* do the rebind and pause-dropped mutants now fail `moves` and
+`silent-keep-alive`; does every as-written case still pass 5 of 5; is the threshold clear of both measured clusters;
+did anything outside `lab/migration/` change. Ends "holds" or appends one fix row and its review.
