@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-30 19:27 UTC
-heartbeat: 2026-12-30 19:44 UTC
+heartbeat: 2026-12-30 19:55 UTC
 by: ewLQUUwy
-outputs: claude/ordered-list 00b8c6208c, no PR yet
+outputs: claude/ordered-list 074ce65c07, PR 1101 (draft into claude/release-v0)
 
 ## Plan
 
@@ -24,6 +24,7 @@ Checked by: cargo test, scripts/gate.sh --brief, mutants run by hand and listed.
 
 ## Resume
 
+2026-12-30 19:55 UTC: 2026-12-30 22:35 UTC: draft PR 1101 open (claude/ordered-list 074ce65c07); gate stops at the WASM prerequisite (no wasm-pack), its steps by hand pass (docs/queue/ORDERED-LIST-BUILD/manual-gate.log). Next: read CI on PR 1101, then ledger.py done.
 2026-12-30 19:44 UTC: 2026-12-30 21:45 UTC: docs pushed (claude/ordered-list 8b067fd41f). Running scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/ORDERED-LIST-BUILD/gate.log. Next: draft PR into claude/release-v0, result.
 2026-12-30 19:42 UTC: 2026-12-30 21:20 UTC: page built and pushed (claude/ordered-list 00b8c6208c): ?list=1 sends want with again; page test + 5 mutants caught; server model + QUIC tests + 11 mutants caught. Next: docs/WIRE.md §The list, glossary, server/README flags, line doc, gate, draft PR.
 2026-12-30 19:37 UTC: 2026-12-30 20:50 UTC: model test pushed (claude/ordered-list 72d4f1a143), 8 mutants all caught (list in the result). Next: planner unit tests, a QUIC test of want+again, switches-off test; then the page; then WIRE.md, glossary, line doc, gate, draft PR.
