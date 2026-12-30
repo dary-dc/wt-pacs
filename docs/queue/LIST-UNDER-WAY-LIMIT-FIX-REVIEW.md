@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 22:00 UTC
-heartbeat: 2026-12-30 22:00 UTC
+heartbeat: 2026-12-30 22:01 UTC
 by: cSmnXXTM
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Findings in docs/queue/LIST-UNDER-WAY-LIMIT-FIX-REVIEW/findings.md on the ledger
 
 ## Resume
 
+2026-12-30 22:01 UTC: 22:05 plan pushed. Next: read diff fd01909a5..c07d78497, quinn-proto 0.11.19 source, rerun slices
 2026-12-30 22:00 UTC: claimed. Next: the brief.
 
 ## Result
