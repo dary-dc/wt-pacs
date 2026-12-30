@@ -103,3 +103,139 @@ a fifth at the gesture's middle shown step, the one-way delay × 3 there; and 0.
 6. **Loss at c725** (Cubic-like, the window cut): every arm's stop nearer its c725q figure, the order of prediction 5 kept.
 7. **Never behind today** (T) by more than 5 % or a frame's time on a 2 MB gesture: S+w2MB and S+rate in every condition;
    S+1MB not at r150.
+
+## 3 · The model's changes for this page
+
+*Before the counted run* (`98a30f45b`, after the predictions' `0cef06e49`), in `lab/want-message/model/`: a limit may join
+L with `frames`, `bytes` (frames counted whole, as `OpenFrames` would) or `rate` (byte-exact, 2 × in flight / srtt ×
+min_rtt, min_rtt never raised, as quinn's); an arm may set quinn's send window (`S+w2MB`); **the link's idle time**, the
+milliseconds the bottleneck has nothing to send and quinn nothing unsent while the page wants a frame not under way or
+the server holds a frame's rest (any arm, today's included; the old count of promise 2 is kept); the bytes under way when
+the last step is shown; `COND=drop` (the rate to a fifth at the path's middle shown step; c725q's window follows ten round
+trips later, as a short-queue controller's would), `COND=rtt` (the one-way delay × 3 there), `COND=loss` (0.5 %, the
+same packets by their order in every arm, found a round trip and an eighth later; c725's window cut to 0.7 at most once a
+round trip, growing back a packet a window). The earlier grid, `two-gains.jsonl`'s 216 visits, rerun with these changes:
+identical, every stop, landing and count. A trial run of three cells checked the arms; its rows were not kept.
+
+*Found in the first counted run and fixed* (`ee3bf954e`): the drop slowed only packets sent after it, so what already
+waited in the network's queue left at the old rate, which favoured the deep arms (c725 OPEN-SCROLL: 0 ms under L alone,
+1 060 under the 2 MB window). The queue now drains at the new rate; the whole grid was rerun and only those rows are kept.
+
+## 4 · Results (model, 2026-12-30)
+
+`run.mjs ARMS=T,S,S+4f,S+1MB,S+w2MB,S+rate` over the cells NORMAL, RUN, FLICK, JUMPS, TURN-CLOCK, BURST, OPEN-SCROLL (and
+SMALL, 600 frames of 50 kB, once a condition), frames of 50 kB, 250 kB, 2.1 MB (`dbts_b1`) and 4.8 MB, the four links, the
+conditions as is, drop and rtt, and loss at c725 and c725q: 2 436 visits, 406 cells, rows
+[`under-way.jsonl`](../../../lab/want-message/model/under-way.jsonl), read by `under_way.py` into
+[`under-way.txt`](../../../lab/want-message/model/under-way.txt) (counts) and
+[`under-way-cells.txt`](../../../lab/want-message/model/under-way-cells.txt) (every cell). One visit a cell: the model has
+no randomness. *Behind today* is a stop over T's by more than 5 % or one frame's time at the link's rate; *idle* is the
+link's idle time over the cell's least among the six arms by more than 50 ms.
+
+**The stop, 2.1 MB frames, ms** (JUMPS and BURST their means):
+
+| condition, link, cell | T | S, L alone | S+4f | S+1MB | **S+w2MB** | S+rate |
+| --- | --- | --- | --- | --- | --- | --- |
+| as is, c725 FLICK / JUMPS / BURST | 739 / 563 / 274 | 909 / 676 / 274 | 739 / 563 / 274 | 283 / 259 / 176 | **400 / 337 / 217** | 590 / 464 / 231 |
+| as is, c725q FLICK / JUMPS / BURST | 739 / 563 / 274 | 401 / 337 / 160 | 401 / 337 / 160 | 283 / 259 / 176 | **401 / 337 / 160** | 274 / 253 / 168 |
+| rate to a fifth, c725 | 3 496 / 2 671 / 1 732 | 4 345 / 2 949 / 1 732 | = T | 984 / 1 046 / 666 | **1 804 / 1 541 / 1 165** | 3 498 / 2 106 / 1 468 |
+| rate to a fifth, c725q | 3 503 / 2 674 / 1 733 | 1 811 / 1 260 / 742 | = S | 990 / 1 047 / 669 | **= S** | 967 / 1 015 / 782 |
+| loss, c725 | 905 / 1 279 / 1 411 | 1 320 / 764 / 413 | 905 / 579 / 640 | 408 / 320 / 338 | **557 / 406 / 651** | 903 / 600 / 463 |
+| round trip × 3, c725 | 765 / 572 / 278 | 935 / 684 / 278 | = T | 387 / 311 / 163 | **426 / 346 / 221** | 642 / 410 / 168 |
+| as is, r40 FLICK / JUMPS | 4 097 / 3 145 | 1 482 / 1 397 | = S | 1 522 / 1 451 | **= S** | 1 497 / 1 417 |
+| as is, r150 FLICK / JUMPS | 4 207 / 3 182 | 1 592 / 1 434 | = S | 1 742 / 1 634 | **= S** | = S |
+
+**The link idle**, ms over the cell's least (`under-way-cells.txt`): S+w2MB and S never, but in three cells the list
+itself idles under every arm of it (r150, 50 kB OPEN-SCROLL, 51 to 225 ms). S+4f: on 50 kB frames, 69–378 ms on the
+gestures at r150 and c725, and on SMALL's 600 frames 2.1 s at c725 and c725q, 13.3 s at r150 (as today's asks: 0.8–11.7 s).
+S+1MB: after every frame over 1 MB, on every link, 0.2–0.6 s a visit at c725, 0.3–0.8 s at r40, 1.1–2.9 s at r150.
+S+rate: in 209 of 406 cells, 0.1–0.5 s a visit as is, and after the round trip rises 0.9–1.5 s on the 2 MB gestures at
+c725, 1.4–5.2 s at r40 and r150, 4.9–51 s on SMALL.
+
+**Bytes under way at the last step** (MB, 2.1 MB frames, as is): c725 T 7.5, S 8.0, S+4f 7.5, S+1MB 1.3, S+w2MB 2.0, S+rate 5.3;
+c725q 7.5, 3.1, 3.1, 1.3, 2.0, 1.2. The rate-following limit overshoots: a whole frame enters on a round trip that still
+reads the empty queue, and srtt learns of the queue a round trip late.
+
+**The window without L** (`w2MB`, after the counted run, [`window-alone.jsonl`](../../../lab/want-message/model/window-alone.jsonl)):
+c725 and c725q as S+w2MB, but at r40 and r150, where the controller's window is under 2 MB, 0.4–0.9 s slower on RUN, FLICK,
+JUMPS and BURST, 0.7–4.4 s after the drop: quinn holds the rest of the 2 MB unsent, ahead. L stays.
+
+**Not the limit's:** on TURN-CLOCK with 4.8 MB frames at r40 and r150 every list arm stops 1.9–2.0 s after today (r150 2 240
+against 320 ms; × 3 round trip 8 362 against 4 291): the reader steps every 215 ms, faster than a 1.9 s frame, the list's
+server chooses at the write the frame the reader is passing (22), and the reader turns back to 17, which today's page had
+asked in order seconds before (`under-way.jsonl`, writes, **read**). It is the finish rule's one frame, the same under every
+limit. Today does not finish 7 visits (T at 20 Mbit/s with the drop or 4.8 MB frames, BURST and JUMPS) within the model's
+60 s, nor S+1MB one; every other arm does.
+
+## 5 · The predictions
+
+1. S+4f = S on 2 MB gestures: **held** at r40, r150 and c725q; **refuted** at c725, where four frames bind (8.4 MB against
+   quinn's 8) and give today's stops to the millisecond, under S's by 113–170 ms. Idle on 50 kB frames: **held** at r150,
+   c725 and c725q, **refuted** at r40, where four 50 kB frames cover the round trip without the acknowledgement delay.
+2. S+1MB within 10 % of c725q's S: **refuted** by being under it (283, 259 against 401, 337), bought with an idle link;
+   idle after every frame over 1 MB on every link and slower than S at r150: **held**.
+3. S+w2MB: 400, 337, 217 ms at c725 **held**; no cell at r40, r150 or c725q moved by over 5 % from S, in any condition or
+   size: **held** (0 of 300); no idle of its own: **held**.
+4. S+rate within 10 % of S+w2MB at c725: **refuted** (590 and 464 against 400 and 337: the overshoot). Over a second idle
+   after the round trip rises at c725: **held** on FLICK and BURST (1.07, 1.31 s), 0.92 s on JUMPS.
+5. The order at the drop on c725: **refuted**. FLICK: S+1MB 984 < S+w2MB 1 804 < S+rate 3 498 = S+4f 3 496 (today) < S 4 345.
+6. Loss nearer c725q: **refuted**. Cubic's cut empties the queue in some visits and not others: S's BURST falls to 413 ms
+   while its FLICK rises to 1 320.
+7. Never behind today: S+w2MB **held** in kind, every one of its 12 cells behind today being a cell where S, L alone, is
+   too (SMALL by 23–47 ms, a 50 kB FLICK after the drop by 200 ms, the 4.8 MB turn of §4); S+rate **refuted** (23 cells,
+   11 its own); S+1MB not behind T at r150 (behind S there).
+
+## 6 · Verdict, with its scope
+
+**The simplest that is never behind today on a gesture and never idles the link is quinn's own send window, set to 2 MB,
+with L kept** (model). It is a setting, no patch and nothing new to measure or remember (`TransportConfig::send_window`,
+or `Connection::set_send_window` on a live connection), byte-exact, and it does not read the controller: under the
+Cubic-like c725 it gives the short queue's stops (400, 337 ms against c725q's 401, 337; BURST 217 against 160), after a
+rate drop 1.8 s against today's 3.5 and L alone's 4.3, and it moves nothing where the controller keeps the queue short.
+What it gives up: **it is fixed**, so it keeps a link full only up to 2 MB ÷ (m + a), about 300 Mbit/s at a 51 ms round
+trip and 150 Mbit/s at 100 ms (**theory**, no such link in the model); and at a fifth of the rate its 2 MB wait 0.75 s more
+than the short queue's would after its controller adjusts (c725 drop: 1 541 against c725q's 1 260 ms on JUMPS). Under
+loss it holds lost bytes until their copy is acknowledged (4.8 MB JUMPS at c725 with loss: 2 338 against L alone's 1 427,
+today's 4 706).
+
+The others give up more: **four frames** (the owner's candidate) is today's bound — never behind today, but no gain on it
+under Cubic, and on frames under a quarter of the round trip's bytes it idles the link as today's asks do. **1 MB counted by
+frames**, the nearest fixed count the server can keep without a patch, gives the shortest stops and idles the link a round
+trip after every frame larger than it. **Bytes that follow the rate** need a patch for in flight, overshoot on whole frames,
+duplicate BBR's bound, and with quinn's `min_rtt`, which never rises (RFC 9002 §5.2), idle the link for seconds when the
+round trip lengthens. **None** fails promise 5, as LIST-TWO-GAINS found.
+
+*Scope:* the model of [`list-losses-traced.md`](list-losses-traced.md) §2 with [`list-two-gains.md`](list-two-gains.md) §3
+and §3 here; one visit a cell; four links at 20 and 103 Mbit/s with fixed windows standing for the controllers (c725
+Cubic-like, 11 MB, quinn's fitted 8 MB binding; c725q 0.99 MB for `bbr-bound`'s 51 ms queue), not their dynamics but the
+loss cut and the follow after a drop described in §3; acknowledgements without delay (a = 0) unless named; frames of one
+size a visit; no disk, decode, phone or browser flow control; no link over 103 Mbit/s, so the 2 MB window's ceiling is
+theory. No time here is a reader's.
+
+## For the owner, in plain words
+
+The server needs a cap on how much it has sent that the viewer has not yet confirmed, because with the older congestion
+control the network itself stores seconds of images, and a jump waits behind them. We compared five caps in the
+simulation. The simplest one works best: the network library's own setting for how much unconfirmed data it may hold,
+set to 2 MB. It needs no new code, it does not care which congestion control runs, it never left the connection idle in
+any of the 406 cases, and it is never slower than today except where the list itself already is.
+
+*A jump under each*, on the fast cellular test link with the older congestion control, images of 2.1 MB: today's viewer
+waits 0.56 s; the list with only its small buffer 0.68 s, because about 8 MB is queued in the network ahead of the new
+image; with four images as the cap, 0.56 s, today's figure, as four images are 8 MB too; with 1 MB counted by whole images
+0.26 s, but the link sits idle a round trip after each image; with the cap following the measured rate 0.46 s, as it lets
+too much in before it notices the queue; **with the library's 2 MB setting 0.34 s**, what the short network queue gives.
+
+What it gives up: it is a fixed size, so on a link faster than about 300 Mbit/s it would leave the connection partly idle,
+and when the rate collapses it still lets 2 MB wait ahead. Both are worth a look in the trial, not before.
+
+## Proposed lines for `LIST-DESIGN/page.md` (not edited there)
+
+* **§2.5:** "Which one is decided by the model (LIST-UNDER-WAY-LIMIT): quinn's send window, 2 MB, beside L."
+* **§4 step 2:** "Is the QUIC send buffer under L? If not, wait. (What is under way is held to 2 MB by quinn's send window,
+  a setting: a frame then begins when there is room and finishes as acknowledgements make more.)"
+* **§1, written:** "the server has begun giving the frame to the QUIC library; it finishes it. It cannot be taken back."
+* **§4, after L:** "*Under way (model, LIST-UNDER-WAY-LIMIT):* quinn's send window at 2 MB gives the short queue's stops under
+  a controller that floods the network queue, idles no link here, and needs L beside it where the controller's window is
+  under 2 MB. Four frames is today's bound and idles the link on small frames; a limit that follows the rate overshoots
+  and idles the link when the round trip lengthens. Its ceiling, 2 MB ÷ (round trip + 25 ms), is theory."
