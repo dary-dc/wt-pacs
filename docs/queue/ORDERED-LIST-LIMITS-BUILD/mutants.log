@@ -1,0 +1,11 @@
+== whole-body: thread 'transport::list_model::every_write_keeps_the_four_promises_and_each_ask_by_name_comes_once' (3148) panicked at server/src/transport/list_model.rs:338:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 231 filtered out; finished in 0.24s
+== no-window: thread 'transport::list_model::every_write_keeps_the_four_promises_and_each_ask_by_name_comes_once' (3437) panicked at server/src/transport/list_model.rs:338:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 231 filtered out; finished in 0.28s
+== no-shallow-window: thread 'transport::list_model::every_write_keeps_the_four_promises_and_each_ask_by_name_comes_once' (3911) panicked at server/src/transport/list_model.rs:244:113:
+thread 'transport::tuning::tests::the_shallow_buffer_holds_what_is_under_way_to_its_window' (4302) panicked at server/src/transport/tuning.rs:292:9:
+== piece-1MB: thread 'transport::list_model::every_write_keeps_the_four_promises_and_each_ask_by_name_comes_once' (4593) panicked at server/src/transport/list_model.rs:338:9:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 231 filtered out; finished in 0.83s
+== never-freed: 
+== never-freed (model's ack release removed): the test hangs (writes wait on a window that never frees); killed by hand
+== links over the window's ceiling (rate cap removed): broken, idle waiting on the window (see run)
