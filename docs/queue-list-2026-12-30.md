@@ -40,6 +40,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-MESSAGES-UNDER-OVERLOAD-REVIEW | 01-01 00:00 | LIST-MESSAGES-UNDER-OVERLOAD done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-ONLY-MESSAGE | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-ONLY-MESSAGE/page.md` on the ledger | 12-31 23:59 |
 | LIST-ONLY-MESSAGE-REVIEW | 01-01 00:00 | LIST-ONLY-MESSAGE done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| LIST-ONLY-MESSAGE-FIX (appended by LIST-ONLY-MESSAGE-REVIEW, 12-30) | 12-30 21:52 | — | B1 and m1–m3 of `docs/queue/LIST-ONLY-MESSAGE-REVIEW/findings.md` in `docs/queue/LIST-ONLY-MESSAGE/page.md` on the ledger | 12-31 16:00 |
+| LIST-ONLY-MESSAGE-FIX-REVIEW (appended by LIST-ONLY-MESSAGE-REVIEW, 12-30) | 12-30 21:52 | LIST-ONLY-MESSAGE-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 22:00 |
 | ORDERED-LIST-LIMITS-BUILD | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, ORDERED-LIST-BUILD-FIX-REVIEW done, LIST-UNDER-WAY-LIMIT-REVIEW done, LIST-UNDER-WAY-LIMIT-FIX-REVIEW done, LIST-MESSAGES-UNDER-OVERLOAD-REVIEW done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
 | ORDERED-LIST-LIMITS-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-LIMITS-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-DRAFT | 01-01 00:00 | — | `claude/wider-and-whole-removal` from `claude/release-v0`, draft PR into it; the count in `docs/queue/WIDER-AND-WHOLE-REMOVAL-DRAFT/page.md` on the ledger | 12-31 23:59 |
@@ -175,6 +177,22 @@ Ends "not a problem", with the numbers, or the one rule proposed; and the plain-
 *Plan, reading and theory.* (1) How often each case can happen and what the reader sees if nothing is asked again. (2) The ways, none preferred, and more if found: `request_frame` stays; the server forgets a frame once it is acknowledged, or once the page says so in some form it already sends; the list says it; the page avoids the case (keeps the bytes until the frame is safe, decodes them again); a new connection, which forgets everything;
 the exact frame as an entry of the list, or as a frame number or address of its own. Per way: what is on the wire, what each side remembers, what can go wrong (a frame twice, a frame never), and the lines that go and come in the page, `ts/` and the server. (3) The end state for *nearby* and *on demand* with the simplest way: every message on the wire before and after, and the state each side holds, side by side.
 Nothing is built. Ends with one proposal, what it gives up, and the plain-prose explanation for the owner.
+
+### LIST-ONLY-MESSAGE-FIX (appended by LIST-ONLY-MESSAGE-REVIEW, 12-30)
+
+*Plan, reading only.* Decided: the page's answer and proposal C′ stay; only what B1 and m1–m3 of
+`docs/queue/LIST-ONLY-MESSAGE-REVIEW/findings.md` name changes, corrected in place with a dated note. (1) B1: row C, §3's
+page row and §4 say the page keeps `landedHere` (a frame is named in `forget` once, when it is in it and wanted back, and
+leaves it then) and hold no other set for `forget`. (2) m1: §1's table gains the exact decoder's loss (`replace` → `fail`
+lost → the controller's ask again), needing `forget` under C′. (3) m2: the transport contract (`client/contract/`) and
+`client/telemetry/wrap-session.ts` named in §2 *Others found* and §4. (4) m3: row C and *For the owner* say `forget`
+restores the `again` field removed on 12-30, with the once-after-landing rule, and why it no longer doubles. Checked by:
+each change cited to its line at `claude/ordered-list` `36a13101a6`; a diff of the page shows only these.
+
+### LIST-ONLY-MESSAGE-FIX-REVIEW (appended by LIST-ONLY-MESSAGE-REVIEW, 12-30)
+
+Blind, §Reviews: each of B1, m1–m3 closed against the code it cites, nothing else on the page changed. Ends "holds" or
+blocked for the owner.
 
 ### ORDERED-LIST-LIMITS-BUILD
 
