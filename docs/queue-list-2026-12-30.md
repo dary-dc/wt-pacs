@@ -32,11 +32,13 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-UNDER-WAY-LIMIT | 01-01 00:00 | — | `docs/queue/LIST-UNDER-WAY-LIMIT/page.md` on the ledger; the model on `claude/list-under-way-limit` from `claude/list-two-gains` | 12-31 23:59 |
 | LIST-UNDER-WAY-LIMIT-REVIEW | 01-01 00:00 | LIST-UNDER-WAY-LIMIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-UNDER-WAY-LIMIT-FIX (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30) | 12-30 22:00 | — | B1 and m1–m3 of `docs/queue/LIST-UNDER-WAY-LIMIT-REVIEW/findings.md` on `claude/list-under-way-limit`, PR 1103 updated; the ledger page copied again | 12-31 16:00 |
+| LIST-UNDER-WAY-LIMIT-FIX-REVIEW (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30) | 12-30 22:00 | LIST-UNDER-WAY-LIMIT-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | LIST-MESSAGES-UNDER-OVERLOAD | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD/page.md` on the ledger; any model on `claude/list-messages-under-overload` from `claude/list-two-gains` | 12-31 23:59 |
 | LIST-MESSAGES-UNDER-OVERLOAD-REVIEW | 01-01 00:00 | LIST-MESSAGES-UNDER-OVERLOAD done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-ONLY-MESSAGE | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-ONLY-MESSAGE/page.md` on the ledger | 12-31 23:59 |
 | LIST-ONLY-MESSAGE-REVIEW | 01-01 00:00 | LIST-ONLY-MESSAGE done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
-| ORDERED-LIST-LIMITS-BUILD | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-UNDER-WAY-LIMIT-REVIEW done, LIST-MESSAGES-UNDER-OVERLOAD-REVIEW done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
+| ORDERED-LIST-LIMITS-BUILD | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-UNDER-WAY-LIMIT-REVIEW done, LIST-UNDER-WAY-LIMIT-FIX-REVIEW done, LIST-MESSAGES-UNDER-OVERLOAD-REVIEW done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
 | ORDERED-LIST-LIMITS-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-LIMITS-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-DRAFT | 01-01 00:00 | — | `claude/wider-and-whole-removal` from `claude/release-v0`, draft PR into it; the count in `docs/queue/WIDER-AND-WHOLE-REMOVAL-DRAFT/page.md` on the ledger | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-DRAFT-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL-DRAFT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
@@ -138,6 +140,14 @@ byte needed, frames twice, frames that never came, the time the link was idle. *
 *Plan.* (1) Theory first: how much must be under way for a full link, how much is only waiting, and what each candidate does at a jump, by frame size (50 KB, 0.25, 2 and 4.8 MB), rate and round trip. Candidates, none preferred: a count of frames; a count of bytes, fixed; bytes that follow the link's rate and shortest round trip; a limit the QUIC library already has; none, with L alone; any better one found.
 Say for each what the server must measure or remember, whether it can be done without a patch, what happens when the rate falls or the round trip changes, and whether it duplicates or fights the controller. Quote the specifications and the library's documentation. (2) Then LIST-TWO-GAINS's model with the survivors, predictions pushed first: its gestures and links, under a Cubic-like and a short queue, with
 the frame sizes above, plus a rate that drops to a fifth in the middle of a gesture and some loss. Report each stop's wait, the link's idle time and the bytes under way. (3) Name the simplest that is never behind today on a gesture and never idles the link; if none, say what each gives up. Ends with the plain-prose explanation for the owner, with one worked example of a jump under each.
+
+### LIST-UNDER-WAY-LIMIT-FIX (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30)
+
+*Plan.* Decided: the send window beside L; only what picks its size and three wordings. Simplest first: (1) B1: the size scan of `docs/queue/LIST-UNDER-WAY-LIMIT-REVIEW/size-scan.md` (S+w0.5MB, S+w0.75MB, S+w1MB beside S+w2MB and S+w4MB, `ACKDELAY` 0 and 25) over the page's grid, the arms added to `run.mjs` and the rows committed; §4, §6, the Result, the owner's prose and the proposed `LIST-DESIGN` §2.5 and §4 lines restated from them, "the model's best" dropped; (2) m1: `docs/rig-limits.md` §1's +17.8 % CPU per MB at 768 KB cited beside the verdict, its bearing on the chosen size labelled, CPU per MB through `--send-window-bytes` named as owed to the trial; (3) m2: c725's 8 MB named the model's fitted window, quinn's own 10 MB; (4) m3: one line on the earlier figures greped and none changed. Ruled out: a new limit or a model change beyond the three arms. Checked by: each number recomputed from the committed rows; the gate's repo steps by hand where its prerequisites stop it.
+
+### LIST-UNDER-WAY-LIMIT-FIX-REVIEW (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30)
+
+Blind, §Reviews: B1 and m1–m3 closed by the findings' words, the scan's rows recomputed, nothing else changed. Ends "holds" or, the second round, blocked for the owner.
 
 ### LIST-MESSAGES-UNDER-OVERLOAD
 
