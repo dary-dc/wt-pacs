@@ -1,4 +1,4 @@
-*Copied from `claude/ordered-list-trial` `11bfb806fa`, `docs/transport/evidence/list-against-today.md`; links there are the branch's.*
+*Copied from `claude/ordered-list-trial` `1c0cd1c874`, `docs/transport/evidence/list-against-today.md`; links there are the branch's.*
 
 # The ordered list against today, on the product's viewer
 
@@ -37,17 +37,19 @@ steps 1…8 each 215 ms, the wait taken at 8; SMALL (600 × 50 kB), from the fir
 a step not shown in 15 s is a frame that never came); for each, a paint from memory (its frame landed before the input)
 or a frame from the server; the link idle while it waited (the relay's server→client queue empty, from each datagram's
 queued bytes: `idleSpans`, **derived**); bytes arrived for each byte of the frames landed (`telemetry.arrivals.bytes`
-over the landed frames' own); frames handed twice (`landed`); dials; first picture; SMALL's every frame viewable.
+over the landed frames' own); frames handed twice. Read by [`against_today.py`](../../../lab/want-message/against_today.py) (`landed`); dials; first picture; SMALL's every frame viewable.
 
 ## 2 · Pilot, visits, rule
 
 **Pilot** (uncounted, rounds 100–101, every cell and link): the spread between rounds sets the visits. For each cell,
-link and pair (TS − T, D − T) on the stop, with `s` the paired differences' standard deviation and δ the larger of 100 ms
+link and pair (TS − T, D − T, D-cubic − T-cubic) on each judged step's wait (the stop; JUMPS's three and BURST's six
+apart; SMALL its jump and its every frame viewable), with `s` the paired differences' standard deviation and δ the larger of 100 ms
 and a tenth of T's median stop, a cell needs `n = ⌈(2.1·s/δ)²⌉` rounds, at least 6. Rounds run whole (every cell each
 round), as many as the largest `n` asks, cut at 2026-12-31 20:00 UTC; a cell short of its `n` is reported with its
 interval as it stands and says so.
 
-**Rule** (`LIST-DESIGN` §9). For each pair, the difference by round, its median and a 95 % t-interval: a **gain** when
+**Rule** (`LIST-DESIGN` §9). For each pair and judged step, the difference by round (a step never shown counted at
+the 15 s cap), its median and a 95 % t-interval: a **gain** when
 the interval is wholly under 0, a **loss** wholly over, otherwise **the same within the spread**. The design is adopted
 if no gesture on any link is a loss against T, and it gains where T waits seconds. On c725 a gain of D over T under
 `bbr-bound` that is not also a gain of D-cubic over T-cubic is reported as a **failure of the design** (it would depend on
