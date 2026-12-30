@@ -61,9 +61,9 @@ send window, 6 MB at r40 and r150 and 8 MB at c725, chosen from a scan of 4–10
 **It gives the landing orders first** (`check.txt`, the rows' commonest first eight frames after the gesture against the
 model's, and the stop):
 
-* **Today (T), 18 of 18 cells:** every order the rows' visits share is the model's (where the visit ends before eight
-  land, as far as it goes), and every stop not held within 4 % (RUN, FLICK, JUMPS, BURST at r40 and r150; FLICK, JUMPS,
-  BURST at c725).
+* **Today (T), 17 of 18 cells:** every order the rows' visits share is the model's (where the visit ends before eight
+  land, as far as it goes; r40 NORMAL's 16 lands 90 ms after the model's visit ends, its steps not paying the rows' 4 ms
+  paint each), and every stop not held within 4 % (RUN, FLICK, JUMPS, BURST at r40 and r150; FLICK, JUMPS, BURST at c725).
 * **The build (L):** TURN-CLOCK r150's order whole and its stop 1 170 against 1 302 ms; TURN-CLOCK r40 the first three
   and the fast mode's stop (1 073 against 1 161; the slow mode not given); RUN at r40 and r150 the first two or three, the
   stops within 9 %; JUMPS r40 and r150 whole; NORMAL, RUN and TURN-CLOCK at c725 whole (held). FLICK c725: the stop
