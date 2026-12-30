@@ -1,22 +1,34 @@
 # 2026-12-30: the ordered list, its spec and what it lost
 
 Opened by the list's session at the owner's word. The spec is [`queue/LIST-DESIGN/page.md`](queue/LIST-DESIGN/page.md), draft 2; a row that finds it wrong says so and proposes the line, it does not edit the page.
-The rules of [`queue-measure-2026-12-22.md`](queue-measure-2026-12-22.md) §Rules of this file and what it refers to hold here unchanged. No row builds the list in the product.
+The rules of [`queue-measure-2026-12-22.md`](queue-measure-2026-12-22.md) §Rules of this file and what it refers to hold here unchanged. The list is built on its own branch, off by default; nothing is merged and no default changes.
 
-Closes 2026-12-31 23:59 UTC. (Not later: `due.py` reads a row's `12-30` in the current year, so in January it would wait eleven months. A row left over is moved to a new file.)
+Closes 2027-01-08 23:59 UTC.
+
+*Dates:* the readers take `MM-DD` in the current year, so a December date read in January waits eleven months. Every row here is `01-01 00:00` (past in either year) and `12-31 23:59` (never past): order comes from `needs` alone.
+
+*A review that appends a fix* also adds the fix's review, as `NAME done`, to the needs of every row here that waits on what it reviewed, so that nothing is built or measured on a known blocker.
 
 ## Rows
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
-| LIST-LOSSES-TRACED | 12-30 15:00 | — | `docs/queue/LIST-LOSSES-TRACED/page.md` on the ledger; the model on `claude/list-losses-traced` from `claude/list-under-cubic` | 12-31 12:00 |
-| LIST-LOSSES-TRACED-REVIEW | 12-30 15:00 | LIST-LOSSES-TRACED done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 20:00 |
+| LIST-LOSSES-TRACED | 01-01 00:00 | — | `docs/queue/LIST-LOSSES-TRACED/page.md` on the ledger; the model on `claude/list-losses-traced` from `claude/list-under-cubic` | 12-31 23:59 |
+| LIST-LOSSES-TRACED-REVIEW | 01-01 00:00 | LIST-LOSSES-TRACED done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-LOSSES-TRACED-FIX (appended by LIST-LOSSES-TRACED-REVIEW, 12-30) | 12-30 18:00 | — | B1 and m1–m4 of `docs/queue/LIST-LOSSES-TRACED-REVIEW/findings.md` on `claude/list-losses-traced`, PR 1098 updated; the ledger page copied again | 12-31 16:00 |
 | LIST-LOSSES-TRACED-FIX-REVIEW (appended by LIST-LOSSES-TRACED-REVIEW, 12-30) | 12-30 18:00 | LIST-LOSSES-TRACED-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
-| LIST-FINISH-OR-CANCEL | 12-30 15:00 | LIST-LOSSES-TRACED done | `docs/queue/LIST-FINISH-OR-CANCEL/page.md` on the ledger; the model's arms on `claude/list-finish-or-cancel` from `claude/list-losses-traced` | 12-31 20:00 |
-| LIST-FINISH-OR-CANCEL-REVIEW | 12-30 15:00 | LIST-FINISH-OR-CANCEL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:00 |
+| LIST-FINISH-OR-CANCEL | 01-01 00:00 | LIST-LOSSES-TRACED done | `docs/queue/LIST-FINISH-OR-CANCEL/page.md` on the ledger; the model's arms on `claude/list-finish-or-cancel` from `claude/list-losses-traced` | 12-31 23:59 |
+| LIST-FINISH-OR-CANCEL-REVIEW | 01-01 00:00 | LIST-FINISH-OR-CANCEL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-FINISH-OR-CANCEL-FIX (appended by LIST-FINISH-OR-CANCEL-REVIEW, 12-30) | 12-30 18:00 | — | B1 and m1–m5 of `docs/queue/LIST-FINISH-OR-CANCEL-REVIEW/findings.md` on `claude/list-finish-or-cancel`, PR 1099 updated; the ledger page copied again | 12-31 16:00 |
 | LIST-FINISH-OR-CANCEL-FIX-REVIEW (appended by LIST-FINISH-OR-CANCEL-REVIEW, 12-30) | 12-30 18:00 | LIST-FINISH-OR-CANCEL-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
+| LIST-TWO-GAINS | 01-01 00:00 | LIST-LOSSES-TRACED-FIX-REVIEW done | `docs/queue/LIST-TWO-GAINS/page.md` on the ledger; the model on `claude/list-two-gains` from `claude/list-finish-or-cancel` | 12-31 23:59 |
+| LIST-TWO-GAINS-REVIEW | 01-01 00:00 | LIST-TWO-GAINS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-BUILD | 01-01 00:00 | LIST-FINISH-OR-CANCEL-FIX-REVIEW done | `claude/ordered-list` from `claude/release-v0`; draft PR into it | 12-31 23:59 |
+| ORDERED-LIST-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-TWO-GAINS-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
+| ORDERED-LIST-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| WIDER-AND-WHOLE-WORTH | 01-01 00:00 | — | `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 23:59 |
+| WIDER-AND-WHOLE-WORTH-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-WORTH done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 
 ## Briefs
 
@@ -59,3 +71,33 @@ the server, written and not run. Whether a shallow buffer alone takes most of th
 ### LIST-FINISH-OR-CANCEL-FIX-REVIEW (appended by LIST-FINISH-OR-CANCEL-REVIEW, 12-30)
 
 Blind, §Reviews: B1 and m1–m5 closed by the findings' words, each added number recomputed, nothing else changed. Ends "holds" or, the second round, blocked for the owner.
+
+### LIST-TWO-GAINS
+
+*The owner, 12-30 (theory):* a shallow QUIC send buffer is a gain of its own; the list alone should be about the same as today's independent asks on a jump, whatever the network queue. *Question, one:* what does each of the two give without the other, by gesture and link?
+*Decides:* whether they go in together or apart, and which bound the list needs. *Plan.* (1) Theory first: for each gesture, the frames ahead of the stop's frame under the four arms of `LIST-DESIGN/page.md` §5, from the rules; where the list alone should equal today, and why it would not. Pushed before any run.
+(2) The model of `claude/list-finish-or-cancel`, the four arms, every cell and link, plus a scroll during the opening fill (today's double send: `claude/fill-frames-twice-release`, `docs/transport/evidence/fill-frame-asked-in-the-page.md`; the model must show it). Then with the network queue short, as `bbr-bound` keeps it
+(its measured queue: `docs/queue/CONTROLLERS-SAME-START/page.md`), to see whether c725's lost frame stays. (3) SMALL: find why the model gives neither arm of the rows, or say what it lacks. (4) The two ways of §4, *acknowledged* and `again`, in both the usual order and a list that crosses a delivery: frames sent twice, frames that never come;
+by Chromium's and quinn's source, when a frame is acknowledged against when the page's code sees it. Name the better and why.
+Limits as LIST-LOSSES-TRACED's. Ends with the plain-prose explanation for the owner.
+
+### ORDERED-LIST-BUILD
+
+*Decides nothing; it makes the trial possible.* Build `LIST-DESIGN/page.md` (draft 3) as it is written, the simplest code that does it, from the release and not from `claude/list-under-cubic`: read that branch for what can be taken (the `want` message, the switch, the count of unsent bytes), and leave its bands, its delivery timer and its wait on the congestion window.
+Two switches, both off by default, off meaning today's product byte for byte on the wire: **the list**, and **the shallow QUIC send buffer**, which also works with today's asks. Lab only: the list's bound as *four frames written and not acknowledged*, and the *acknowledged* way of §4 beside `again`. *wider* and *whole series* keep today's requests. The WebSocket: the list if it is simple there, else today's
+requests, said so. *Tests:* §9's model test, random gestures against the server's real loop over a pretend link, each promise with its mutant; the build's three faults put back one at a time and caught; both switches off, today's messages unchanged. `docs/WIRE.md` holds the message, `docs/glossary.md` the words of §1. Where the spec is unclear or wrong, stop at that point, say so in the
+status file with the proposed line, take the simplest reading and go on. State the lines added and removed, product and test apart.
+
+### ORDERED-LIST-TRIAL
+
+*Question, one:* is the design, whole and in its two parts, faster than today for a reader, and slower anywhere? *Decides:* which of the two goes to the owner for adoption; a loss is named with its gesture and link. *Arms:* today as deployed (`8f4e57e66`, `--congestion bbr-bound --initial-window-bytes 240000`); the build with the shallow buffer alone; the list alone (four frames);
+both. Only in the cells noted: `again` against *acknowledged* (small frames, the link with a long network queue); today with `claude/fill-frames-twice-release` (the scroll during the fill); today and both under `cubic-restart` (that link's flick and jumps, against the earlier rows). *Cells:* those of `docs/design/evidence/list-under-cubic.md` §2 on `claude/list-under-cubic`, the opening, and a scroll during the opening
+fill. *Links:* r40, r150, c725, and one fast and steady (100 Mbit/s, 20 ms). *Plan.* Protocol with predictions from LIST-TWO-GAINS pushed before the first counted row; arms interleaved, seeded; every burst and stop reported apart, never only a cell's mean (a mean hid 9.4 s before). Report the wait at each stop, whether it was a paint from memory or a frame from the server, bytes sent for each
+byte needed, frames twice, frames that never came, the time the link was idle. *Rule:* §9's. A gain or loss is judged by the pairs' interval, and the visits a cell needs are set by a pilot, not by habit. *Limits to state:* fixtures, simulated links, no phone. Ends with the plain-prose explanation for the owner.
+
+### WIDER-AND-WHOLE-WORTH
+
+*The owner, 12-30:* the data settings *wider* and *whole series* keep compressed frames past the memory window; they have served for testing only and nobody has asked for them. *Question, one:* is there a reader, a link or a server for whom they are worth their code? *Decides:* keep both, keep one, or remove; the owner's choice.
+*Plan, theory and reading only.* (1) What they do today, in code: files, lines, tests and special cases that exist only for them, and what the ordered list would need to carry them (a longer list in ranges, the window first). (2) For: a fast and steady link (what fetching ahead gives there, for the reader and for the server's work and disk); a playback loop over a series longer than the window
+(does *nearby* fetch each frame again every loop, or does a kept copy serve it: read the code); a link that drops; a second visit; going back to a place left. Each with its wait or bytes *derived* and how common it is, or "not known". (3) Against: bytes for frames never seen, the server's load, the device's storage and battery, mobile data, code. (4) What other viewers do, by their documentation, quoted. (5) The
+simplest form that keeps each benefit found, a bigger window included. Ends with the options side by side and the plain-prose explanation for the owner.
