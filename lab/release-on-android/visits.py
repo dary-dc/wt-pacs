@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "phone"))
 import devtools  # noqa: E402
 
-PRESETS = ("on-demand", "nearby", "wider", "whole-series")
+PRESETS = ("on-demand", "nearby")
 SCENARIOS = ("cold", *(f"jump-scroll:{p}" for p in PRESETS), "fallback", "wifi:nearby", "wifi:on-demand")
 EMULATOR_ONLY = ("wifi:nearby", "wifi:on-demand")
 OPEN_S, FILL_S, PROBE_S = 120, 300, 60
