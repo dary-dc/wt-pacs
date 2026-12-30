@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-30 21:10 UTC
-heartbeat: 2026-12-30 21:30 UTC
+heartbeat: 2026-12-30 21:31 UTC
 by: rpd46opR
-outputs: claude/list-under-way-limit, fd01909a5
+outputs: claude/list-under-way-limit, fd01909a5, PR 1103
 
 ## Plan
 
@@ -19,3 +19,12 @@ The brief's own plan, made concrete. Decides the spec's §4 step 2 (the limit on
 2026-12-30 21:10 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Page: docs/queue/LIST-UNDER-WAY-LIMIT/page.md (= docs/design/evidence/list-under-way-limit.md on claude/list-under-way-limit fd01909a5), draft PR 1103 into claude/list-two-gains. Theory and predictions pushed before any run (0cef06e49).
+Model (2 842 visits; T, L alone, four frames, 1 MB counted by frames, quinn's send window 2 MB, a rate-following limit, and 4 MB after the predictions; four links, frames of 50 kB to 4.8 MB, as is / rate to a fifth / round trip x3 / 0.5 % loss): rows lab/want-message/model/under-way.jsonl.
+Verdict (model): quinn's own send window, with L kept. It is a setting, needs no patch, never idles the link in any of 406 cells, and is never behind today except where L alone is too. At 2 MB, the Cubic-like c725 gets the short queue's stops (FLICK/JUMPS 400/337 ms; today 739/563; L alone 909/676). After a rate drop: 1.8 s against today's 3.5.
+The others: four frames is today's figure under Cubic (739/563) and idles the link on 50 kB frames (up to 13 s on 600). 1 MB counted by whole frames idles a round trip after every larger frame. The rate-following limit overshoots, needs a patch, and with quinn's never-rising min_rtt idles the link 1-51 s after the round trip lengthens.
+Prediction scores: 3 held whole; 1, 2, 4 and 7 held in part; 5 and 6 refuted. A model bug (the drop didn't slow packets already queued) was found in the first counted run, fixed, and the grid rerun.
+Not the limit's: with 4.8 MB frames at 20 Mbit/s, TURN-CLOCK is a frame (1.9 s) behind today under every list arm. That is the finish rule's cost, already decided; no action.
+Gate stopped at its prerequisite (client WASM not built; building it installs binaryen). Comment budget, line-doc size (12 288) and links (the base's 6) were run by hand. CI did not run.
+Owner decision: the window's size, 2 MB (the model's best at 103 Mbit/s and below) or 4 MB (about a third of the jump gain given back, JUMPS 450 ms, but it fills 309 Mbit/s up to a ~100 ms round trip). A fixed window binds inside the field's fast tail, and this file runs no link over 103 Mbit/s, so a fast-link run decides it. ORDERED-LIST-LIMITS-BUILD can build the window as a setting either way.
