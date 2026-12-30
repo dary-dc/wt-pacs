@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-27 (a redial asks only what is owed); 2026-12-26 (how the relay names its series, a proposal, #969 in gather 12); 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-30 (a connection that moves without rebind, `lab/migration`); 2026-12-27 (a redial asks only what is owed); 2026-12-26 (how the relay names its series, a proposal, #969 in gather 12); 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -9,6 +9,10 @@ The reader's viewer in a phone app on Android and Apple devices, going on across
 slower than the browser's viewer, the least new code to keep, the browser a way back.
 
 ## In flight
+
+* **A connection that moves without `rebind`** (2026-12-30): [`../../lab/migration/README.md`](../../lab/migration/README.md),
+  five cases on an emulated switch, 25 of 25, behaviour only; draft PR 1104 into `claude/release-v0`, its blind review queued.
+  The gate here stopped at its prerequisites (the WASM client unbuilt in the container); CI on the PR is the gate's run.
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
 `claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.
