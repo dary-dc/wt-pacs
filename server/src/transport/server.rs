@@ -994,24 +994,22 @@ mod tests {
         assert!(ended.is_ok(), "a stopped frame's stream ended the session as {ended:?}");
     }
 
-    /// **A `want` is served in its order, each frame once, and `again` sends a frame once more**, under the shallow
-    /// QUIC send buffer, which reads the library's unsent bytes. `docs/WIRE.md` §The list
+    /// **A `want` is served each listed frame once, and `again` sends a frame once more**, under the shallow QUIC send
+    /// buffer, which reads the library's unsent bytes. The order is the model's (`list_model.rs`): streams are accepted
+    /// here as their headers land. `docs/WIRE.md` §The list
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_want_is_served_in_its_order_once_and_again_sends_a_frame_once_more() {
+    async fn a_want_is_served_once_and_again_sends_a_frame_once_more() {
         let tuning = TransportTuning { shallow_send_buffer: true, ..TransportTuning::default() };
         let ended = one_session(tuning, |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
             let want = |order: Vec<[u32; 2]>, again| fod::encode_fod_msg(&FodMsg::Want { order, again }).unwrap();
             let mut frames = Frames(connection.clone());
-            let mut got = Vec::new();
-            for (msg, count) in [(want(vec![[3, 1]], vec![]), 3), (want(vec![[0, 2]], vec![2]), 2)] {
-                control.write_all(&msg).await.expect("want");
-                for _ in 0..count {
-                    let next = tokio::time::timeout(Duration::from_secs(10), frames.next()).await;
-                    got.push(next.expect("a listed frame was not served").0);
-                }
-            }
-            assert_eq!(got, vec![3, 2, 1, 0, 2]);
+            control.write_all(&want(vec![[3, 1]], vec![])).await.expect("want");
+            assert_eq!(frames.whole(3).await, vec![1, 2, 3]);
+            control.write_all(&want(vec![[0, 2]], vec![2])).await.expect("want");
+            assert_eq!(frames.whole(2).await, vec![0, 2]);
+            let more = tokio::time::timeout(Duration::from_millis(300), frames.next()).await;
+            assert!(more.is_err(), "a frame written twice with no again: {:?}", more.map(|f| f.0));
         })
         .await;
         assert!(ended.is_ok(), "the list's session ended as {ended:?}");
