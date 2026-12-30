@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 21:52 UTC
-heartbeat: 2026-12-30 21:52 UTC
+heartbeat: 2026-12-30 21:53 UTC
 by: DuC5MVGi
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "holds", or fix rows (a fix and its review appended to queue-list-2026-12-3
 
 ## Resume
 
+2026-12-30 21:53 UTC: 2026-12-30 21:53 UTC: plan pushed; reads of planner.rs/server.rs done (server.rs:296 channel capacity ASKS_AHEAD bounds what decide can poll: the fix may not reach the newest list). Next: apply probe.diff at 36a13101a6 in /tmp/rv, rerun, then a channel-level probe in server.rs tests.
 2026-12-30 21:52 UTC: claimed. Next: the brief.
 
 ## Result
