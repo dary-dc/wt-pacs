@@ -13,9 +13,9 @@ The brief's own plan, made concrete. Decides the spec's §4 step 2 (the limit on
 
 ## Resume
 
-2026-12-30 21:30 UTC: 2026-12-30 23:05 UTC: page, rows, line doc pushed (claude/list-under-way-limit fd01909a5); ledger page copied. Gate stopped at its prerequisite (client WASM not built; building it installs binaryen: not done); comment budget, line-doc size, links (6 unresolved, the same 6 as the base) run by hand. Next: draft PR into claude/list-two-gains, then ledger.py done.
-2026-12-30 21:23 UTC: 2026-12-30 22:15 UTC: model changes and the grid pushed (under-way.jsonl, 2436 visits, under_way.py). Next: read the rows, §3-§6 of docs/design/evidence/list-under-way-limit.md, the verdict, then the line doc and the ledger page.
-2026-12-30 21:18 UTC: 2026-12-30 21:45 UTC: theory and predictions pushed (claude/list-under-way-limit 0cef06e49). Next: the model's changes in lab/want-message/model (limits unsent+frames/bytes/rate, link idle, drop/rtt/loss conditions), then run.mjs ARMS=T,S,S+4f,S+1MB,S+w2MB,S+rate over sizes and conditions into under-way.jsonl.
+2026-12-30 21:30 UTC: page, rows, line doc pushed (claude/list-under-way-limit fd01909a5); ledger page copied. Gate stopped at its prerequisite (client WASM not built; building it installs binaryen: not done); comment budget, line-doc size, links (6 unresolved, the same 6 as the base) run by hand. Next: draft PR into claude/list-two-gains, then ledger.py done.
+2026-12-30 21:23 UTC: model changes and the grid pushed (under-way.jsonl, 2436 visits, under_way.py). Next: read the rows, §3-§6 of docs/design/evidence/list-under-way-limit.md, the verdict, then the line doc and the ledger page.
+2026-12-30 21:18 UTC: theory and predictions pushed (claude/list-under-way-limit 0cef06e49). Next: the model's changes in lab/want-message/model (limits unsent+frames/bytes/rate, link idle, drop/rtt/loss conditions), then run.mjs ARMS=T,S,S+4f,S+1MB,S+w2MB,S+rate over sizes and conditions into under-way.jsonl.
 2026-12-30 21:10 UTC: claimed. Next: the brief.
 
 ## Result
