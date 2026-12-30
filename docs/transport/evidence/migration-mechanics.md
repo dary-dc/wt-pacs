@@ -23,9 +23,9 @@ draft-21 transport parameter `0x3e` unchanged. (3) Per platform, read from §3 a
 session gets any of the five, because none migrates it; a native client on its own QUIC stack with WebTransport (quinn,
 neqo, quic-go) gets the first three and, where the stack probes first (neqo, quic-go) and the app binds to the new
 network and listens to the OS, the last two; Apple's handover moves HTTP/3 and QUIC apps only after the primary
-interface is lost, with no WebTransport (§4). (4) **This server gives no client the port-only benefit as it binds
-today**: quinn keeps the window only for an IPv4 peer whose IP is unchanged, and on the dual-stack socket every IPv4
-peer arrives as an IPv6 address (*derived*, §3).
+interface is lost, with no WebTransport (§4). (4) **This server gives an IPv4 client the port-only benefit, and an IPv6
+client not** (*corrected 2026-12-30*: this said no client gets it, true only before the server's quinn-proto patch of
+2026-12-21; [`port-only-change.md`](port-only-change.md)).
 (5) **Data in flight on the old path** (§5): the server finds it lost from the client's first acknowledgment on the new
 path and sends it again there, its first bytes back about `2R + d` after the client first sends from the new network
 (98–247 ms on the phone's mobile RTTs, *derived*); a stream's bytes still arrive once and in order; on the release's
@@ -54,7 +54,13 @@ data received from that address." And the move is not held for it: "An endpoint 
 address, but it MUST protect against potential attacks as described in Sections 9.3.1 and 9.3.2." *Needs*: the server
 answers PATH_CHALLENGE and validates the client's new address; the client answers the server's challenge. In a download
 the client sends little (ACKs), so for one round trip the server's sending on the new path is bounded by three times the
-client's ACK bytes (*derived* from the quoted limit); quinn's figure is §3's.
+client's ACK bytes (*derived* from the quoted limit); quinn's figure is §3's. A validation that gets no answer ends by a
+timer, not the connection (§8.2.4): "A value of three times the larger of the current PTO or the PTO for the new path
+(using kInitialRtt, as defined in [QUIC-RECOVERY]) is RECOMMENDED", and its failure "does not necessarily imply a failure
+of the connection". quinn does both, and returns to the previous path
+([`../../native/evidence/native-migration.md`](../../native/evidence/native-migration.md) §2). No timer waits for a client
+to come back from a new address: only the idle timeout bounds that
+([`../../adr/transport-idle-sessions.md`](../../adr/transport-idle-sessions.md)).
 
 **Active migration: probe, then move** (RFC 9000 §9.1, §9.2, *document*). "An endpoint MAY probe for peer reachability
 from a new local address using path validation (Section 8.2) prior to migrating the connection to the new local
@@ -179,7 +185,8 @@ before break); "port-only keeps" means a change of the peer's port alone keeps t
 
 **The quinn row's port-only cell, measured** 2026-12-21 (loopback, dual-stack emulated, `port-only-change.md`): as built, every
 port-only change of an IPv4 client on the dual-stack socket reset the window to 12 000 B (5 of 5), the IPv4 socket kept it
-(5 of 5); PR 589's quinn-proto patch (not in `claude/release-v0`) keeps it on both.
+(5 of 5); the quinn-proto patch of PR 589 keeps it on both, and on a real `[::]` socket (2026-12-22). *Corrected
+2026-12-30*: the patch is in `claude/release-v0`, this said it was not; the cell above describes quinn unpatched.
 
 **nginx across workers** (nginx.org, `ngx_http_v3_module`, Last-Modified 15 Dec 2026, *document*): "Default: quic_bpf off;
 Context: main … Enables routing of QUIC packets using eBPF. When enabled, this allows supporting QUIC connection
@@ -214,8 +221,8 @@ reset at a move (`stream->Reset(quic::QUIC_STREAM_CANCELLED)`, `quic_chromium_cl
 *Derived* from §3 and PR 577's table (connection-migration.md §6.3), each row at the versions named there. "Yes" needs
 the connection to migrate at all; the third column holds the session's server state and its admission place together,
 as both ride the connection (§2). **The server's column**: against this server as it ships (quinn-proto 0.11.19, patched, on a
-dual-stack socket; *corrected 2026-12-22*, it said 0.11.18) no client gets the port-only benefit, since quinn resets on every change it sees as IPv6 (§3); a
-server bound to an IPv4 address keeps it for IPv4 clients whose IP is unchanged; QUICHE, msquic, ngtcp2 and nginx as
+dual-stack socket; *corrected 2026-12-22*, it said 0.11.18) an IPv4 client whose IP is unchanged gets the port-only
+benefit and an IPv6 client does not (*corrected 2026-12-30*, it said no client does: §3); QUICHE, msquic, ngtcp2 and nginx as
 servers keep it by port; quiche, s2n-quic, neqo and quic-go never.
 
 | client | half-received frame kept | asks in flight kept | session state and admission place kept | full speed on a port-only change | moves to Wi-Fi before the old network drops | uses the OS's signal at once |
@@ -233,8 +240,8 @@ servers keep it by port; quiche, s2n-quic, neqo and quic-go never.
 **In one line per platform** (*derived*): a browser delivers none of the five for this product's session; Android
 delivers all five only to a native app that runs its own QUIC (neqo or quic-go for WebTransport, quinn without a probe)
 and binds sockets per network; Apple's own stacks deliver the first two to HTTP/3 or QUIC apps after the primary
-interface is lost, not before, and no WebTransport; the port-only benefit is the server's, and this server does not
-give it as it binds today.
+interface is lost, not before, and no WebTransport; the port-only benefit is the server's, and this server gives
+it to IPv4 clients only (*corrected 2026-12-30*, it said to none).
 
 ## 5. The data in flight when the connection moves, and the order frames complete
 
@@ -326,8 +333,8 @@ acknowledges a packet (the early return at `:1499–1500`) and, on a client, onc
 (`:1558–1559`; `peer_completed_address_validation` is always true on a server, `:1869–1871`). So on this server a client
 whose first packet from the new address acknowledges something new starts the new path at `k` = 0; one that
 acknowledges nothing new inherits the old path's backoff, and three PTOs fired on the dead old path make the new path's
-first one 8 192 ms (*derived*). Where quinn keeps the old path's state (an IPv4 client, same IP; never on this server's
-dual-stack socket, §3) the window is the old one and `n` is 1 for any `L` within it.
+first one 8 192 ms (*derived*). Where quinn keeps the old path's state (an IPv4 client, same IP; on this server's
+dual-stack socket too since its patch, §3) the window is the old one and `n` is 1 for any `L` within it.
 
 | | `R` (min – median – max) | first bytes again, `2R + d` | a whole 262 144 B frame lost, BBR (the default; `W₀` 240 000 B, `n` = 2): `3R + d` | the same, `CubicRestart` (`W₀` 12 000 B, `n` = 5): `6R + d` |
 | --- | --- | --- | --- | --- |
@@ -467,8 +474,9 @@ first fill is a fresh range, so the re-send of (c) above cannot cross sessions.
   §4.7 reading of draft 21 may differ in detail).
 * **Searches that found nothing** are greps over each repository at its tag (multipath, OS hooks, WebTransport, preferred
   address use), named in the cell; a feature under another name would be missed.
-* **The dual-stack finding** (quinn resets on a port-only change from an IPv4 client) is *derived* from quinn-proto's
-  `migrate()`, quinn-udp's receive path and ipv6(7); no packet was captured to show it. Found by this row.
+* **The dual-stack finding** (unpatched quinn resets on a port-only change from an IPv4 client) was *derived* here from
+  quinn-proto's `migrate()`, quinn-udp's receive path and ipv6(7), then *measured* and patched
+  ([`port-only-change.md`](port-only-change.md)).
 * **§5 (data in flight)** reads quinn-proto 0.11.19's sender and receiver, the release's pin, and the client and server
   of `claude/release-v0` at `aa8e4958e` (redone 2026-12-22; the first text's `shared` stream at `ea5173268` is corrected
   at the head of §5). Chromium's receiver is not read. Its times are *derived* from the standards' formulas and the code,
@@ -482,11 +490,73 @@ first fill is a fresh range, so the re-send of (c) above cannot cross sessions.
 
 ## For the owner, in plain words
 
+### Who starts a migration, and why some clients cannot
+
+*Added 2026-12-30, the owner's text; sources only, nothing run. Two statements are derived, not quoted: that a quinn client
+can move when the OS changes route (from 9 to 13 and 17), and that Chromium's WebTransport client has no code to move (a
+search of its whole file).*
+
+QUIC supports migration thanks to connection IDs (1). Clients are responsible for initiating it (2), by sending a packet
+with non-probing frames from a new local address (3). QUIC v1 defines only one case where the server's address changes, the
+preferred address, and the client still performs that move (4).
+
+Migration is not required: the server reacts only "if the recipient permits the migration" (5), and an endpoint can forbid
+its peer's active migration with `disable_active_migration` (6). This does not prevent NAT rebinding. In practice, relevant
+implementations support migration, and quinn servers allow it by default (7).
+
+QUIC defines the mechanism, including the server's reaction: it sends to the new address and validates the path (5). When to
+migrate, and to which address, is left to the client. QUIC does not define how the client learns about the device's networks.
+
+For example, a quinn endpoint uses one active UDP socket (8). It binds the socket but never connects it (9), so each send
+carries the remote address (10). quinn does not set a source IP for clients (11), and recommends binding to a wildcard
+address such as `0.0.0.0:0` or `[::]:0` (12). The OS therefore chooses the source address (13). If the OS changes route, the
+next packet can leave from a new address, which the server sees as a migration. quinn is not told about this, so it keeps the
+same connection ID. For a deliberate migration, the application calls `rebind` with a new socket (14).
+
+Chromium is different. Its QUIC library, QUICHE, sends through an interface that receives both addresses (15). Chromium
+implements it with its own connected UDP sockets (16). On Linux, connecting a UDP socket fixes its local and remote addresses
+(17), so Chromium opens a new socket to send from a new address.
+
+Chromium's HTTP/3 has a pool of sessions using connected sockets (18). Where the platform supports it, it watches for network
+changes (19). It migrates by opening a new socket mid-connection (20) and calling QUICHE's `MigratePath` (21). It can also
+migrate when a send fails (22). Migration to another network is on by default only on Android (23).
+
+WebTransport also uses a connected socket (24), but its client has no code to watch for network changes or open another socket
+mid-connection. When a send fails, it returns the error (25) and QUICHE closes the connection (26). The application must
+reconnect.
+
+References (Chromium at `942e1ef6f`, QUICHE at `d221d544b`, both their `main` on 2026-12-28; Linux v7.4):
+
+* **RFC 9000**: 1, 2 [§9](https://www.rfc-editor.org/rfc/rfc9000.html#section-9); 3 [§9.2](https://www.rfc-editor.org/rfc/rfc9000.html#section-9.2); 4 [§9.6](https://www.rfc-editor.org/rfc/rfc9000.html#section-9.6), [§9.6.2](https://www.rfc-editor.org/rfc/rfc9000.html#section-9.6.2); 5 [§9.3](https://www.rfc-editor.org/rfc/rfc9000.html#section-9.3); 6 [§18.2](https://www.rfc-editor.org/rfc/rfc9000.html#section-18.2).
+* **quinn**: 7 [`migration`](https://github.com/quinn-rs/quinn/blob/quinn-proto-0.11.18/quinn-proto/src/config/mod.rs#L288-L292);
+  8 [one socket](https://github.com/quinn-rs/quinn/blob/quinn-0.11.11/quinn/src/endpoint.rs#L473-L474);
+  9 [create and bind](https://github.com/quinn-rs/quinn/blob/quinn-0.11.11/quinn/src/endpoint.rs#L75-L82);
+  10 [`sendmsg`](https://github.com/quinn-rs/quinn/blob/quinn-udp-0.5.15/quinn-udp/src/unix.rs#L438-L449);
+  11 [`local_ip: None`](https://github.com/quinn-rs/quinn/blob/quinn-proto-0.11.18/quinn-proto/src/endpoint.rs#L380);
+  12 [the wildcard advice](https://github.com/quinn-rs/quinn/blob/quinn-0.11.11/quinn/src/endpoint.rs#L59-L61);
+  14 [`rebind`](https://github.com/quinn-rs/quinn/blob/quinn-0.11.11/quinn/src/endpoint.rs#L239-L253).
+* **The OS**: 13 RFC 1122 §4.1.3.5, <https://www.rfc-editor.org/rfc/rfc1122.txt>, "the networking software will choose an
+  appropriate source address"; 17 Linux [`connect()` on a UDP socket](https://github.com/torvalds/linux/blob/v7.4/net/ipv4/datagram.c#L19-L84),
+  [what a send starts from](https://github.com/torvalds/linux/blob/v7.4/include/net/ip.h#L100-L112), [the send's route lookup](https://github.com/torvalds/linux/blob/v7.4/net/ipv4/udp.c#L1406-L1481).
+* **QUICHE**: 15 [`WritePacket`](https://github.com/google/quiche/blob/d221d544b1f938b5b9c5f58becc1c78d878ed584/quiche/quic/core/quic_packet_writer.h#L116-L120); 26 [the silent close](https://github.com/google/quiche/blob/d221d544b1f938b5b9c5f58becc1c78d878ed584/quiche/quic/core/quic_connection.cc#L4385-L4388).
+* **Chromium's sockets**: 16 [`InternalConnect`](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/socket/udp_socket_posix.cc#L620-L655), [`Write`, no
+  destination](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/socket/udp_socket_posix.cc#L555-L561).
+* **Chromium's HTTP/3**: 18 [the pool connects](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/quic/quic_session_pool.cc#L1304-L1313);
+  19 [the observer](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/quic/quic_session_pool.cc#L2982-L2986);
+  20 [a new socket](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/quic/quic_chromium_client_session.cc#L4723), [connected](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/quic/quic_chromium_client_session.cc#L4759);
+  21 [`MigratePath`](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/quic/quic_chromium_client_session.cc#L4947);
+  22 [the write error](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/quic/quic_chromium_client_session.cc#L2618-L2670);
+  23 [the default](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/base/features.cc#L488-L499).
+* **Chromium's WebTransport**: 24 [`DoConnect`](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/quic/dedicated_web_transport_http3_client.cc#L820-L836);
+  25 [the error returned](https://github.com/chromium/chromium/blob/942e1ef6f1d4398c8acfd53d988cad81dad076d8/net/quic/dedicated_web_transport_http3_client.cc#L1216-L1224).
+
+### What a moved connection keeps
+
 A moved QUIC connection keeps everything the old one was doing: a picture half downloaded carries on from where it
 was, the requests already sent are not sent again, and the server keeps the session and its place for that reader. A
 new connection loses those and pays a few round trips; this product's client already rebuilds the rest. The other three
 things on the list are not given by QUIC itself. Keeping full speed when only the port changes is the server's choice,
-and our server, as it listens today on both IPv4 and IPv6 at once, does not make it. Moving to Wi-Fi before the mobile
+and our server makes it for readers on IPv4, not for those on IPv6 (*corrected 2026-12-30*: this said for none). Moving to Wi-Fi before the mobile
 network drops, and reacting the moment the phone says the network changed, both need a client that listens to the phone
 and can send on a network the phone has not switched to yet. No browser does any of this for a WebTransport session.
 An Android app could, with a QUIC library of its own that carries WebTransport (three of the eleven clients read do: quinn, this server's own, neqo and quic-go; only the last two can try the new network before moving); Apple's own

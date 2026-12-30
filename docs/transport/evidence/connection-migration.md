@@ -254,6 +254,24 @@ idle migration period." `bool migrate_idle_sessions = false;`. In Chrome the val
 parameter `migrate_idle_sessions` is `"true"`. A field trial's live value is Google's server configuration and is not
 readable; the shipped default is off.
 
+**Why Chromium's HTTP/3 moves and its WebTransport cannot** (*source code*, tag `160.0.8195.60`, read 2026-12-30). Both
+clients send on a **connected** UDP socket, and on Linux `connect()` fixes the socket's source address
+([`../../native/evidence/native-migration.md`](../../native/evidence/native-migration.md) §2), so either needs a new socket
+to send from a new address. Only one of them opens it:
+
+| | HTTP/3 session (`quic_chromium_client_session.cc`, `quic_session_pool.cc`) | WebTransport (`dedicated_web_transport_http3_client.cc`) |
+| --- | --- | --- |
+| its socket | connected, on all three branches (pool `:1293–1299`; `udp_client_socket.cc` `5a35a1bae0a4`, `:86`, `:116`, `:162`) | connected (`ConnectAsync`, `:825`) |
+| hears a network change | yes, where the platform has network handles (pool `:2966–2970`) | no such symbol in the file |
+| a new socket on a live connection | yes: created `:4502`, connected `:4538`, then QUICHE's `MigratePath` `:4726` | no: created only in `DoConnect()`, `:809` |
+| a failed send | a migration is scheduled if the feature is on and the handshake is done (`HandleWriteError`, `:2445`) | the error is returned (`:1198`) and passed to QUICHE (`:1206`), which closes the connection silently (`quic_connection.cc:4221` at `848d07c2`) |
+
+Both hand their packets to the same writer, `quic_chromium_packet_writer.cc` (`66ba93340c1e`), whose comment on a failed send
+says its delegate "may be able to migrate and rewrite packet on a new socket" (`:189–191`): the choice is the delegate's.
+It is not QUICHE's either: `QuicPacketWriter::WritePacket` receives both addresses, and Chromium's writer ignores them and
+writes to its connected socket (`:145–181`). **Not found**: any statement of why the WebTransport client has none of this.
+That the code belongs to the pooled sessions and was never carried over is *theory*.
+
 **Desktop Chromium on an address change** (*source code*). `net/quic/quic_session_pool.cc` (`759e96f51033`),
 `OnIPAddressChanged`: "Do nothing if connection migration is turned on." Off (desktop), it closes or marks going-away
 only if `close_sessions_on_ip_change` or `goaway_sessions_on_ip_change`, both `false` in `quic_context.h` ("If true, all
