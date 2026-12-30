@@ -864,6 +864,48 @@ async function aWantArrivesInItsOrder() {
 }
 await aWantArrivesInItsOrder();
 
+/** A world whose session records each list the page sends, as `[order, again]`. */
+async function listWorld(name, config) {
+  const w = servedInOrder();
+  const connect = globalThis.fakeTransport.connect;
+  w.lists = [];
+  globalThis.fakeTransport.connect = async () =>
+    Object.assign(await connect(), { want: (order, again, onFrame) => (w.lists.push([order, again]), (w.onWant = onFrame)) });
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
+  await import(`./downloader.js?${name}`);
+  await onmessage({ data: { kind: "start", config: { transport, survival: false, decode: false, decoders: 0, ...config } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  posted.length = 0;
+  return w;
+}
+
+/**
+ * Under `list`, the want's frames not held go as one `want` of ranges in its order, at each change of the want, never for
+ * a landing, and no ask goes; a frame landed in this connection and wanted back is named in `again` once. Without
+ * `list`, today's asks and no list. Mutants: the same-want check removed (a second list after the landing); `again`
+ * always empty; `listed` true without `list` (no asks).
+ */
+async function aListGoesInPlaceOfAsks() {
+  const w = await listWorld("list-sent", { list: true });
+  await onmessage({ data: { kind: "want", indices: [40, 41, 39, 42, 38, 30] } });
+  check(JSON.stringify(w.lists) === "[[[[40,41],[39,39],[42,42],[38,38],[30,30]],[]]]" && w.asks.length === 0, `one list of ranges, no ask (${JSON.stringify(w.lists)}, asks ${w.asks})`);
+  w.onWant(frame(40));
+  await settle();
+  await onmessage({ data: { kind: "want", indices: [41, 39, 42, 38, 30] } });
+  check(w.lists.length === 1, `a landing sends no list (${JSON.stringify(w.lists)})`);
+  await onmessage({ data: { kind: "want", indices: [12, 11, 10, 9] } });
+  check(JSON.stringify(w.lists.at(-1)) === "[[[12,9]],[]]", `a new want is a new list, its run descending (${JSON.stringify(w.lists.at(-1))})`);
+  await onmessage({ data: { kind: "want", indices: [40, 12, 11, 10, 9] } });
+  await onmessage({ data: { kind: "want", indices: [40, 11, 12, 10, 9] } });
+  const [back, again] = w.lists.slice(-2).map((l) => JSON.stringify(l[1]));
+  check(back === "[40]" && again === "[]", `a landed frame wanted back is named in again once (${JSON.stringify(w.lists.slice(-2))})`);
+  const off = await listWorld("list-off", {});
+  await onmessage({ data: { kind: "want", indices: [40, 41, 39, 42] } });
+  check(off.lists.length === 0 && off.asks.join() === "40,41,39,42", `without list, today's asks (${off.asks}, lists ${JSON.stringify(off.lists)})`);
+  while (off.owed.length) await off.serveOne();
+}
+await aListGoesInPlaceOfAsks();
+
 /**
  * A want replaced while its run is decoding and in flight: no index is dispatched to a decoder twice, no frame the run
  * delivered is asked again, and nothing fails.
@@ -3350,5 +3392,5 @@ async function anExactAskWithNoSessionIsFailed() {
 }
 await anExactAskWithNoSessionIsFailed();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, frames owed through failing dials all arriving, a frame ending the re-dials' spacing, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, the copy taken once decoded, a lost decoder's frames asked again, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame dialled apart, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, without a connection type on online and a return, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once, one session left open after a change during a dial, a refused first dial or a dial hanging at a change, an exact frame failed or crashed answered once and its kept copy dropped, a frame on the wire when its decoder crashes reaching the new one, a hung exact decoder replaced, one that never came up failing its frames, a resume's included, an overtaken dial's fallback and deadline, during its read too, an overtaken fallback dial leaving the carrier, an exact ask with no session failed: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, frames owed through failing dials all arriving, a frame ending the re-dials' spacing, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, the decoder pool, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, a landed frame not asked again, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, the copy taken once decoded, a lost decoder's frames asked again, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, a cache that cannot open, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: dialled while the session is open, idle too, every idle change, a dead network's dials ending, sessions dying before a frame dialled apart, on online not offline, nothing on an unknown type, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, a refused IndexedDB, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, without a connection type on online and a return, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once, one session left open after a change during a dial, a refused first dial or a dial hanging at a change, an exact frame failed or crashed answered once and its kept copy dropped, a frame on the wire when its decoder crashes reaching the new one, a hung exact decoder replaced, one that never came up failing its frames, a resume's included, an overtaken dial's fallback and deadline, during its read too, an overtaken fallback dial leaving the carrier, an exact ask with no session failed, the list in place of asks and its again: ok");
 process.exit(failed ? 1 : 0);

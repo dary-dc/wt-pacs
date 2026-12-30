@@ -67,6 +67,8 @@ type Fill = {
   askMs: number;
   onFrame: (f: FrameResult) => void;
   onError: (frameIndex: number, reason: string) => void;
+  /** A list's: every frame that arrives is taken, named or not, since the server finishes what it wrote. */
+  takesAny?: boolean;
 };
 
 /**
@@ -150,7 +152,7 @@ export abstract class FrameSession {
     const owed = fill?.pending.delete(frameIndex) ?? false;
     const w = this.takeWaiter(frameIndex);
     if (w) return void w.resolve({ bytes, receivedMs });
-    if (fill && owed) {
+    if (fill && (owed || fill.takesAny)) {
       fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
     }
   }
@@ -253,11 +255,30 @@ export abstract class FrameSession {
     onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void,
   ): number {
-    const askMs = performance.now();
     const pending = new Set<number>();
     for (let i = from; i <= to; i++) pending.add(i);
+    return this.arm(pending, onFrame, onError);
+  }
+
+  private arm(pending: Set<number>, onFrame: (f: FrameResult) => void, onError: (frameIndex: number, reason: string) => void): number {
+    const askMs = performance.now();
     this.fill = { pending, askMs, onFrame, onError };
     return askMs;
+  }
+
+  /** The list, pushed as a fill is, on the wire as `want`; it replaces the last fill or list. docs/WIRE.md §The list */
+  want(
+    order: [number, number][],
+    again: number[],
+    onFrame: (f: FrameResult) => void,
+    onError: (frameIndex: number, reason: string) => void = () => {},
+  ) {
+    if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
+    const pending = new Set<number>();
+    for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
+    this.arm(pending, onFrame, onError);
+    this.fill!.takesAny = true;
+    this.sendFod(again.length ? { op: "want", order, again } : { op: "want", order }).catch(() => {});
   }
 
   async endStream() {
