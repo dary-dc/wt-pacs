@@ -89,7 +89,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
 * **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list; [run](../design/evidence/list-under-cubic.md),
   #1041). Models: [losses](../design/evidence/list-losses-traced.md);
-  [finish](../design/evidence/list-finish-or-cancel.md) stays; [two gains](../design/evidence/list-two-gains.md) together, `again`.
+  [finish](../design/evidence/list-finish-or-cancel.md) stays; [two gains](../design/evidence/list-two-gains.md) together, `again` (fixed 12-30, PR 1100).
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 
