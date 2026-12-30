@@ -9,6 +9,8 @@ import sys
 from collections import defaultdict
 
 ARMS = ["T", "S", "S+4f", "S+1MB", "S+w2MB", "S+rate"]
+# Run after the predictions, read against the six: docs/design/evidence/list-under-way-limit.md §4
+LATER = ["S+w4MB"]
 RATE = {"r40": 2500, "r150": 2500, "c725": 12875, "c725q": 12875}
 
 
@@ -25,7 +27,7 @@ def main():
     for (cond, sz, link, cell), a in sorted(by.items()):
         frame_ms = (50_000 if cell == "SMALL" else float(sz[:-1]) * 1e6) / RATE[link]
         least = min(a[x]["linkIdleMs"] for x in ARMS)
-        for x in ARMS:
+        for x in ARMS + [x for x in LATER if x in a]:
             r = a[x]
             if r["stuck"] is not None:
                 stuck[x] += 1
@@ -39,10 +41,10 @@ def main():
                   + " | idle+ " + ", ".join(str(a[x]["linkIdleMs"] - least) for x in ARMS)
                   + " | MB under way " + ", ".join(f"{(a[x]['underWayAtStop'] or 0) / 1e6:.1f}" for x in ARMS))
     print(f"visits {len(rows)}, cells {len(by)}; arms {', '.join(ARMS)}")
-    for x in ARMS:
+    for x in ARMS + [x for x in LATER if behind[x] or idle[x] or x in {r["arm"] for r in rows}]:
         print(f"{x}: behind today in {len(behind[x])} cells, the link idle over the cell's least by > 50 ms in {len(idle[x])}, stuck {stuck[x]}")
     for name, d in (("behind", behind), ("idle", idle)):
-        for x in ARMS:
+        for x in ARMS + LATER:
             if d[x]:
                 print(f"  {name} {x}: " + "; ".join(d[x]))
 

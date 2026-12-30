@@ -44,6 +44,7 @@ export const ARMS = {
   "S+4f": { list: true, rules: { ...SPEC, limit: { unsent: SPEC.limit, frames: 4 } } },
   "S+1MB": { list: true, rules: { ...SPEC, limit: { unsent: SPEC.limit, bytes: 1_000_000 } } },
   "S+w2MB": { list: true, rules: SPEC, window: 2_000_000 },
+  "S+w4MB": { list: true, rules: SPEC, window: 4_000_000 },
   "w2MB": { list: true, rules: { ...SPEC, limit: SEND_WINDOW }, window: 2_000_000 },
   "S+rate": { list: true, rules: { ...SPEC, limit: { unsent: SPEC.limit, rate: 2 } } },
 };
