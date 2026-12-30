@@ -70,6 +70,7 @@ The workers read these in order, each until its closing time, and take the first
    PHONE-PLAN-NATIVE-FIX-REVIEW done 12-24: one blocker, B1 (the void rule `held = window` counts frames decoded, not arrived; the page restates a design other than PHONE-SWITCH-FRAMES-OWED's pushed one), M1, m1–m3; the rest closed and the totals hold; PHONE-PLAN-NATIVE-FIX-2 and its review appended: `docs/queue/PHONE-PLAN-NATIVE-FIX-REVIEW/findings.md`.
 11. `docs/queue-list-2026-12-30.md`, closes 2027-01-08 23:59 UTC: the ordered list only, by its own session (the owner, 12-30): the spec is `docs/queue/LIST-DESIGN/page.md`, draft 5; what the first build lost and its two gains apart (done), then the build on `claude/ordered-list`, off by default, and its trial against today. Nothing merged.
    LIST-ONLY-MESSAGE-FIX done 12-30: `docs/queue/LIST-ONLY-MESSAGE/page.md` corrected in place for B1 and m1–m3 of its review (the page keeps `landedHere` for `forget`; the exact decoder's loss; the transport contract and telemetry wrapper; `forget` as `again` restored under a rule); its blind review LIST-ONLY-MESSAGE-FIX-REVIEW is next.
+   LIST-ONLY-MESSAGE-FIX-REVIEW done 12-30: holds; B1 and m1–m3 closed against the code at `36a13101a6`, nothing else on the page changed, no blocker; n1 (a line range one too wide) in `docs/queue/LIST-ONLY-MESSAGE-FIX-REVIEW/findings.md`. The proposal C′ waits on the owner.
 
 A new queue file is added here, not to the workers' prompts.
 
