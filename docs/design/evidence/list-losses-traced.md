@@ -102,11 +102,14 @@ Run at `9ed444c56` after the predictions (`4fbd0df71`): `node lab/want-message/m
 `arms.py` into [`arms.txt`](../../../lab/want-message/model/arms.txt). One visit a cell and arm: the model has no
 randomness, so a cell's spread is not given. *Changed after the predictions, before reading any stop:* the check of the
 spec's promise 2 counted the link idle with the congestion window or the send window full; it now counts the buffer empty
-while a frame is to be written and the send window has room, as §2 of the spec words it. **Model** throughout: an order and
+while a frame is to be written and the send window has room, as §2 of the spec words it. *Also changed after the
+predictions, in the same commit (`9ed444c56`), not named here until the fix review asked:* SMALL's stop, from the last
+step's wait to the first's (the jump to 599), as `under_cubic.py` `measure` has it; whether a SMALL stop had been read
+before is not recorded. **Model** throughout: an order and
 the frames ahead are what it gives; its milliseconds are the pretend link's, and only a share of a frame is **derived**
 from them.
 
-The stop, ms (JUMPS and BURST their means; a held frame 0, the rows 4):
+The stop, ms (JUMPS and BURST their means; SMALL the jump, its first step; a held frame 0, the rows 4):
 
 | link, cell | T | L | L+fifo | L+waits | L+shallow | L+again | S |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -125,10 +128,20 @@ The stop, ms (JUMPS and BURST their means; a held frame 0, the rows 4):
 | c725 FLICK | 739 | 909 | 909 | 909 | 909 | 909 | 909 |
 | c725 JUMPS | 563 | 676 | 676 | 676 | 676 | 676 | 676 |
 | c725 BURST | 274 | 274 | 274 | 274 | 274 | 274 | 274 |
+| r40 SMALL | 139 | 136 | 262 | 147 | 136 | 136 | 162 |
+| r150 SMALL | 236 | 232 | 444 | 233 | 232 | 232 | 264 |
+| c725 SMALL | 625 | 625 | 625 | 625 | 625 | 625 | 625 |
 
 NORMAL, RUN and TURN-CLOCK at c725 and NORMAL at r40 and r150 are held frames in every arm. The model's BURST gives the
 rows' stop by stop (r40 L 0, 0, 9 212, 0, 0, 1 562 against the rows' 2, 4, 9 382, 4, 4, 1 204; T 0, 0, 471, 4 143, 4 158,
 4 146 against 2, 4, 486, 4 220, 4 237, 4 224), and JUMPS too (r40 L 906, 991, 977 against 932, 998, 993).
+
+**SMALL is not the rows'.** The rows' jump, medians (**measured**, `fixed-tip-small.jsonl`, `under_cubic.py`): r40 T 1 160
+(126–1 174, two modes), L 126; r150 T 588, L 587; c725 T 240, L 240; bytes per byte needed r40 T 1.078, L 1.001; r150 T
+1.074, L 1.000; c725 T 1.000, L 1.072. The model gives neither arm: its T is 139, 236, 625 and its L 136, 232, 625, its
+bytes per byte needed 1.000 in every arm and link, and `check.txt` holds no SMALL line (its SMALL opening is not today's,
+§2). In it S's jump is over T's and L's at r40 (162 against 139, 136) and r150 (264 against 236, 232), and L+fifo's near
+twice (262, 444): a sign inside a model that does not give the cell, nothing about readers.
 
 **S's checks**, on every cell and link: the buffer never empty with a frame to write and room for it (0 ms at r40 and r150;
 1–3 ms at c725, the model's 1 ms tick); the most unsent at any write 64 kB less one byte at most (L 64 kB; at c725 at
@@ -159,18 +172,21 @@ smaller by asking four frames at a time.
 | JUMPS c725 | no | no | no | no | **no**: as FLICK |
 | BURST c725 (the rows' 282 → 319) | not given by the model | | | | not shown |
 | bytes twice, SMALL c725 | | | | **by the code**: only the timer writes again | **theory**: `again` leaves nothing to guess; not modelled |
+| SMALL r40, r150 (the list's win, not a loss) | | | | | **not shown**: the model gives neither today's SMALL nor the build's (§4) |
 
 **What remains under the spec** (model's frames, time **derived** from a frame's 0.86 s at 20 Mbit/s and 0.17 s at 103):
 
-* **r40 and r150, every gesture:** one frame ahead of a stop, the one being sent when its list arrives, which finishes
+* **r40 and r150, the six gesture cells** (SMALL is not one): one frame ahead of a stop, the one being sent when its list arrives, which finishes
   (decided): RUN 20, FLICK 15, JUMPS 31 and 26, BURST 16, 21, 26 (today: four). Its rest is 0 to 0.86 s, half on average;
   in the model JUMPS waited 0.78 s of it (the jump came 0.1 s after 31 began), against the build, whose newest list passed
-  the frame in flight. No stop under S is slower than today's.
-* **c725, FLICK and JUMPS:** one frame more than today ahead, 0.17 s, at an 8 MB send window; none at 6 MB, two at 10 MB.
+  the frame in flight. No stop of the six gesture cells under S is slower than today's (SMALL: below).
+* **c725, FLICK and JUMPS:** at a fitted 8 MB send window, one frame more than today ahead, 0.17 s; none at 6 MB, two at 10 MB.
   It is not L's: §4 of the spec leaves what is in flight to the controller, and under `cubic-restart` with this buffer what
   is in flight is the send window. A loss that remains, then, but of the controller and the window, under the spec as
   written; whether `bbr-bound` keeps less in flight than today's asks is not modelled.
-* **The gestures the list won:** none lost under S against today. Against the build, S's finish costs JUMPS 0.4 s a stop
+* **The gestures the list won:** in the six gesture cells, none lost under S against today. Its SMALL wins (the jump at
+  r40, 126 against 1 160 ms; bytes per byte needed 1.000–1.001 against 1.074–1.078 at r40 and r150, **measured**) are
+  **not shown** under S: the model gives neither today's SMALL nor its bytes (§4). Against the build, S's finish costs JUMPS 0.4 s a stop
   and the frames it no longer writes ahead cost BURST's last bursts 1.5 s, while it takes the build's 9.2 s.
   **The rule that loses a win:** first-written-first-sent *without* the other rules (L+fifo) loses FLICK to today by
   0.9 s at r40 and r150: every message still begins a frame, now behind all the others.
@@ -182,7 +198,7 @@ The rows: `dbts_b1`'s 50 frames padded to 2.08–2.20 MB and 600 frames of 50 00
 `bbr-bound`, no loss, no phone, one 4-core cloud container per set; c725 cells lost visits to VOID (§1). The model: one
 visit a cell; no loss, no disk or decode time, a window and round trip fixed from the rows, a send window fitted (§2); it
 gives today's orders and stops, the build's at TURN-CLOCK r150, JUMPS and BURST stop by stop at r40 and r150, and the
-stops' sign everywhere but BURST c725, and nothing about bytes twice. No time from the model is a reader's.
+stops' sign everywhere but BURST c725, and nothing about SMALL (neither arm's jump nor bytes) or bytes twice. No time from the model is a reader's.
 
 ## For the owner, in plain words
 
@@ -191,10 +207,14 @@ each. Two rules of the build did most of the harm: each new list was put ahead o
 message started one more image whatever the limit. Together they starve the images the reader asked for first. That is
 why turning back waited 1.3 to 1.6 seconds, and it also hid a worse case the averages did not show: in a burst of quick
 steps, one image waited 9.4 seconds on both slow test links, where today waits half a second. A simulation that
-reproduces today's behaviour on every test, and the build's on most, says the written design (images sent in the order
-they were started, a small buffer, a message only replacing the list) removes all of these on the slow links, and is
-never slower than today there; it is about half a second slower than the build on a jump, because an image already
-being sent is finished. On the fast cellular test link, with its very large network buffer, the design is still one
-image (about a sixth of a second) slower than today on a fast scroll or a jump. That one is not the list's doing: it is
+reproduces today's behaviour on every gesture test, and the build's on most, says the written design (images sent in the order
+they were started, a small buffer, a message only replacing the list) removes all of these on the slow links, and in
+the six gesture tests is never slower than today there. The many-small-images test, where the list helped most (its
+jump about a second faster on one slow link, and, on the slow links, almost no image sent twice where today sends 7 to 8 % again), the
+simulation does not reproduce, so it shows neither that the design keeps that win nor that it loses it; on the gesture
+tests the design is about half a second slower than the build on a jump, because an image already being sent is
+finished. On the fast cellular test link, with its very large network buffer, the design is still one
+image (about a sixth of a second) slower than today on a fast scroll or a jump, at the network library's send window
+as the simulation fitted it (none at a smaller one, two at the library's default). That one is not the list's doing: it is
 how much the network library lets the server send ahead under that congestion controller, which the design leaves to
 the controller. The deployed controller is a different one and was not simulated, so that case is open.
