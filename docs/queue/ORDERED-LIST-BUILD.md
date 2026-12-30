@@ -15,6 +15,13 @@ Decided by the brief: LIST-DESIGN/page.md draft 3 as written; branch `claude/ord
 6. WebSocket: the list if simple there, else today's requests, said so. WIRE.md and glossary.md.
 Checked by: cargo test, scripts/gate.sh --brief, mutants run by hand and listed. Unclear spec: stop, note the proposed line here, take the simplest reading.
 
+## Where the spec was unclear (simplest reading taken; proposed lines for LIST-DESIGN/page.md)
+
+1. §9 "the build's faults" are not named. Read as three, from §7 and §4: (F1) a band for each newer list, so a later frame passes an earlier one; (F2) the bound read against the congestion window, so the QUIC send buffer stays deep; (F3) a frame forgotten while still unacknowledged, so it is written twice. Proposed: "§9: the faults are F1–F3 of §7."
+2. §3 does not say how a page learns that a server reads `want`. Taken: a server always reads it, and the page's `?list=1` is the switch, so there is no server word. A `?list=1` page against an older server ends its session at the unknown message. Proposed for §3: "The page sends the list only under its own switch; every server from the build reads it."
+3. §1 "the window, D": the glossary already uses D for a series' bit depth and for a preset's decoded frames. Taken: the glossary's existing **memory window**, and no new D. Proposed: "the window (the memory window), W frames".
+4. A list naming a frame past the series, or longer than the series, is not covered. Taken: the whole list is refused with one `frame_error`.
+
 ## Resume
 
 2026-12-30 19:44 UTC: 2026-12-30 21:45 UTC: docs pushed (claude/ordered-list 8b067fd41f). Running scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/ORDERED-LIST-BUILD/gate.log. Next: draft PR into claude/release-v0, result.
