@@ -1,0 +1,65 @@
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 95477871b1..56ec62a931 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -788,6 +788,60 @@ mod tests {
+         }
+     }
+ 
++    /// A serve slower than many list gaps: twenty lists arrive through the reader's own path and the session's
++    /// channel, and every write after the slow one comes from the newest list (frames 95 to 99).
++    struct SlowFirst {
++        store: Arc<FrameStore>,
++        seen: Vec<u32>,
++    }
++    impl FramePipeline for SlowFirst {
++        fn store(&self) -> &Arc<FrameStore> {
++            &self.store
++        }
++        async fn read(&mut self, frame: u32, _next: &Next) -> Result<bytes::Bytes> {
++            if self.seen.is_empty() {
++                tokio::time::sleep(std::time::Duration::from_millis(300)).await;
++            }
++            self.seen.push(frame);
++            Ok(bytes::Bytes::new())
++        }
++        async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _ask: bool) -> Result<()> {
++            Ok(())
++        }
++        async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
++            Ok(())
++        }
++        async fn finish(&mut self) {}
++    }
++    async fn twenty_lists_behind_a_slow_serve() {
++        let fx = Fixture::new(1);
++        let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
++        let mut rec = SlowFirst { store, seen: Vec::new() };
++        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
++        tx.send(Command::Frame(100)).await.expect("queue ask");
++        let reader = tokio::spawn(async move {
++            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
++            for k in 0..20u32 {
++                assert!(forward(Ok(Some(FodMsg::Want { order: vec![[k * 5, k * 5 + 4]] })), &tx).await.is_continue());
++            }
++        });
++        drive(&mut rec, &mut rx, Planner::new(101)).await.expect("drive");
++        reader.await.unwrap();
++        println!("PROBE written {:?}", rec.seen);
++        assert!(rec.seen.len() > 1 && rec.seen[1] >= 95, "first write after the slow serve is {:?}, from a stale list", rec.seen.get(1));
++        assert!(rec.seen[1..].iter().all(|&f| f >= 95), "a stale list was written from: {:?}", rec.seen);
++    }
++    #[tokio::test(flavor = "current_thread")]
++    async fn the_newest_list_follows_a_slow_serve() {
++        twenty_lists_behind_a_slow_serve().await;
++    }
++    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
++    async fn the_newest_list_follows_a_slow_serve_on_many_threads() {
++        for _ in 0..5 {
++            twenty_lists_behind_a_slow_serve().await;
++        }
++    }
++
+     /// A client's `frame_error` is ignored: the reader goes on and the loop is handed nothing.
+     /// `docs/WIRE.md` §FoD messages
+     #[tokio::test]

@@ -1,0 +1,441 @@
+diff --git a/server/src/transport/asks.rs b/server/src/transport/asks.rs
+new file mode 100644
+index 0000000000..426c8aeace
+--- /dev/null
++++ b/server/src/transport/asks.rs
+@@ -0,0 +1,120 @@
++//! The session's asks, reader to loop: a channel of `ASKS_AHEAD`, and beside it, once that is full, the newest list.
++
++use crate::transport::planner::{Command, ASKS_AHEAD};
++use std::sync::{Arc, Mutex};
++use tokio::sync::mpsc::{self, error::TrySendError};
++
++/// Holds a list only while every message in the channel is older than it.
++type NewestList = Arc<Mutex<Option<Command>>>;
++
++pub fn channel() -> (AskSender, AskReceiver) {
++    let (tx, rx) = mpsc::channel(ASKS_AHEAD);
++    let list = NewestList::default();
++    (AskSender { tx, list: Arc::clone(&list) }, AskReceiver { rx, list })
++}
++
++pub struct AskSender {
++    tx: mpsc::Sender<Command>,
++    list: NewestList,
++}
++
++#[derive(Debug)]
++pub struct Closed;
++
++impl AskSender {
++    /// A list never waits: it replaces the one beside a full channel. Any other ask waits for room, behind that list.
++    pub async fn send(&self, ask: Command) -> Result<(), Closed> {
++        if self.tx.is_closed() {
++            return Err(Closed);
++        }
++        if matches!(ask, Command::List { .. }) {
++            let mut beside = self.list.lock().unwrap();
++            match beside.is_some() {
++                true => *beside = Some(ask),
++                false => match self.tx.try_send(ask) {
++                    Err(TrySendError::Full(ask)) => *beside = Some(ask),
++                    Err(TrySendError::Closed(_)) => return Err(Closed),
++                    Ok(()) => {}
++                },
++            }
++            return Ok(());
++        }
++        let permit = self.tx.reserve().await.map_err(|_| Closed)?;
++        let list = {
++            let mut beside = self.list.lock().unwrap();
++            match beside.take() {
++                Some(list) => list,
++                None => {
++                    permit.send(ask);
++                    return Ok(());
++                }
++            }
++        };
++        permit.send(list);
++        self.tx.send(ask).await.map_err(|_| Closed)
++    }
++
++    /// A test's asks queued before the loop runs, as `mpsc::Sender::try_send`.
++    #[cfg(test)]
++    pub fn try_send(&self, ask: Command) -> Result<(), TrySendError<Command>> {
++        self.tx.try_send(ask)
++    }
++}
++
++pub struct AskReceiver {
++    rx: mpsc::Receiver<Command>,
++    list: NewestList,
++}
++
++impl AskReceiver {
++    pub fn try_recv(&mut self) -> Option<Command> {
++        let mut beside = self.list.lock().unwrap();
++        self.rx.try_recv().ok().or_else(|| beside.take())
++    }
++
++    /// Cancel-safe, as `mpsc::Receiver::recv`.
++    pub async fn recv(&mut self) -> Option<Command> {
++        if let Some(ask) = self.try_recv() {
++            return Some(ask);
++        }
++        match self.rx.recv().await {
++            None => self.list.lock().unwrap().take(),
++            ask => ask,
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn name(ask: &Command) -> String {
++        match ask {
++            Command::Frame(f) => format!("frame {f}"),
++            Command::List { order } => format!("list {}", order[0][0]),
++            other => format!("{other:?}"),
++        }
++    }
++
++    /// With the channel full, lists replace one another beside it, and an ask read after them still comes after the newest.
++    #[tokio::test]
++    async fn an_ask_after_lists_comes_after_the_newest() {
++        let (tx, mut rx) = channel();
++        for f in 0..ASKS_AHEAD as u32 {
++            tx.send(Command::Frame(f)).await.unwrap();
++        }
++        for k in 1..=3 {
++            tx.send(Command::List { order: vec![[k, k]] }).await.unwrap();
++        }
++        let sender = tokio::spawn(async move { tx.send(Command::Fill { from: 0, to: 1 }).await.unwrap() });
++        let mut seen = Vec::new();
++        while let Some(ask) = rx.recv().await {
++            seen.push(name(&ask));
++            tokio::task::yield_now().await;
++        }
++        sender.await.unwrap();
++        let mut want: Vec<String> = (0..ASKS_AHEAD).map(|f| format!("frame {f}")).collect();
++        want.extend(["list 3".to_string(), "Fill { from: 0, to: 1 }".to_string()]);
++        assert_eq!(seen, want);
++    }
++}
+diff --git a/server/src/transport/list_model.rs b/server/src/transport/list_model.rs
+index 3b278b70e1..554a2b6bc7 100644
+--- a/server/src/transport/list_model.rs
++++ b/server/src/transport/list_model.rs
+@@ -4,14 +4,13 @@
+ use crate::media::frame_store::FrameStore;
+ use crate::transport::link::Media;
+ use crate::transport::pipeline::FramePipeline;
+-use crate::transport::planner::{Command, Next, Planner, ASKS_AHEAD};
++use crate::transport::planner::{Command, Next, Planner};
+ use crate::transport::server::drive;
+ use crate::transport::tuning::SHALLOW_SEND_BUFFER;
+ use anyhow::Result;
+ use bytes::Bytes;
+ use std::collections::{BTreeMap, HashSet};
+ use std::sync::{Arc, Mutex};
+-use tokio::sync::mpsc;
+ use tokio::time::{Duration, Instant};
+ 
+ const FRAMES: u32 = 60;
+@@ -218,7 +217,7 @@ async fn visit(seed: u64, gestures: u32) -> World {
+         broken: Vec::new(),
+     }));
+     let link = PretendLink { store, world: Arc::clone(&world), media: Media::default(), shallow: true };
+-    let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
++    let (tx, mut rx) = crate::transport::asks::channel();
+     let server = tokio::spawn(async move {
+         let mut link = link;
+         drive(&mut link, &mut rx, Planner::new(FRAMES)).await
+diff --git a/server/src/transport/mod.rs b/server/src/transport/mod.rs
+index 458790a827..03689f55ab 100644
+--- a/server/src/transport/mod.rs
++++ b/server/src/transport/mod.rs
+@@ -1,4 +1,5 @@
+ pub(crate) mod admission;
++pub(crate) mod asks;
+ mod banner;
+ #[cfg(feature = "lab-levers")]
+ pub(crate) mod bounded_classify;
+diff --git a/server/src/transport/pipeline.rs b/server/src/transport/pipeline.rs
+index e05d67c93d..1786a9baae 100644
+--- a/server/src/transport/pipeline.rs
++++ b/server/src/transport/pipeline.rs
+@@ -414,7 +414,7 @@ mod tests {
+         let (path, rec) = recorder("refused-row", 4);
+         let (tx, rows) = std::sync::mpsc::sync_channel(64);
+         let mut recorded = RecordedPipeline::new(rec, Tap::new(1, Some(tx), &Live::default()));
+-        let (asks_tx, mut asks) = tokio::sync::mpsc::channel(ASKS_AHEAD);
++        let (asks_tx, mut asks) = crate::transport::asks::channel();
+         asks_tx.try_send(Command::Frame(1)).expect("queue ask");
+         asks_tx.try_send(Command::Fill { from: 6, to: 9 }).expect("queue fill");
+         asks_tx.try_send(Command::Frame(99)).expect("queue ask");
+diff --git a/server/src/transport/planner.rs b/server/src/transport/planner.rs
+index d9e5c69450..bf5cc9e278 100644
+--- a/server/src/transport/planner.rs
++++ b/server/src/transport/planner.rs
+@@ -90,13 +90,16 @@ impl Planner {
+     /// An exact ask counts apart from `ASKS_AHEAD` and is held once per frame, so view asks behind any number of them are read.
+     pub fn push(&mut self, ask: Command) {
+         let held = self.is_exact(&ask) && self.in_hand.iter().any(|a| matches!((a, &ask), (Command::Frame(f), Command::Frame(g)) if f == g));
++        if matches!(ask, Command::List { .. }) {
++            self.in_hand.retain(|a| !matches!(a, Command::List { .. }));
++        }
+         if !held {
+             self.in_hand.push_back(ask);
+         }
+     }
+ 
+     fn asks_ahead(&self) -> usize {
+-        self.in_hand.iter().filter(|a| !self.is_exact(a)).count()
++        self.in_hand.iter().filter(|a| !self.is_exact(a) && !matches!(a, Command::List { .. })).count()
+     }
+ 
+     #[cfg(test)]
+@@ -585,3 +588,45 @@ mod tests {
+         assert!(plan.next(true, || None).is_err(), "reader error was swallowed");
+     }
+ }
++
++#[cfg(test)]
++mod overload_probe {
++    use super::*;
++
++    /// Twenty lists waiting when the loop decides (a serve slower than their gaps): which list does the next write come from?
++    #[test]
++    fn twenty_lists_waiting() {
++        let mut plan = Planner::new(100);
++        let mut waiting: std::collections::VecDeque<Command> =
++            (0..20u32).map(|k| Command::List { order: vec![[k * 5, k * 5 + 4]] }).collect();
++        let mut served = Vec::new();
++        for _ in 0..3 {
++            if let Step::Serve { frame, .. } = plan.next(true, || waiting.pop_front()).unwrap() {
++                served.push(frame);
++            }
++        }
++        println!("PROBE served {served:?}; the newest list starts at 95; {} lists still unread", waiting.len());
++    }
++}
++
++#[cfg(test)]
++mod overload_cost {
++    use super::*;
++
++    /// The server's work for one list, decoded and expanded, timed on this container.
++    #[test]
++    #[ignore]
++    fn one_list_costs() {
++        let body = br#"{"op":"want","order":[[24,34],[23,20],[600,610],[1200,1190],[1999,1999]]}"#;
++        let n = 200_000;
++        let t = std::time::Instant::now();
++        let mut total = 0usize;
++        for _ in 0..n {
++            let msg = fod::decode_fod_body(body).unwrap();
++            if let fod::FodMsg::Want { order } = msg {
++                total += list_frames(&order, 2000).unwrap().len();
++            }
++        }
++        println!("PROBE {:.2} us a list ({} frames each, series 2000)", t.elapsed().as_secs_f64() * 1e6 / n as f64, total / n);
++    }
++}
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 95477871b1..c4d7a1de2e 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -7,6 +7,7 @@ use crate::media::series_tree::{SeriesRefusal, SeriesName, SeriesTree};
+ use crate::media::read_path::ReadMode;
+ use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
+ use crate::transport::pipeline::{FramePipeline, ProductPipeline};
++use crate::transport::asks::{self, AskReceiver, AskSender};
+ use crate::transport::planner::{fill_range, Command, Planner, Step, ASKS_AHEAD};
+ use crate::transport::tuning::TransportTuning;
+ use crate::transport::origin::{parse_origin, Origins};
+@@ -21,7 +22,7 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+ use std::path::PathBuf;
+ use std::sync::Arc;
+ use std::time::Duration;
+-use tokio::sync::{mpsc, oneshot};
++use tokio::sync::oneshot;
+ use tracing::{info, warn};
+ use wtransport::endpoint::IncomingSessionFuture;
+ use wtransport::{quinn, Identity, VarInt};
+@@ -288,12 +289,12 @@ impl Sessions {
+         &self,
+         mut product: ProductPipeline,
+         opening: Option<Command>,
+-        read: impl FnOnce(mpsc::Sender<Command>) -> F,
++        read: impl FnOnce(AskSender) -> F,
+     ) -> Result<()>
+     where
+         F: Future<Output = ()> + Send + 'static,
+     {
+-        let (tx, mut asks) = mpsc::channel(ASKS_AHEAD);
++        let (tx, mut asks) = asks::channel();
+         if let Some(ask) = opening {
+             tx.send(ask).await.ok();
+         }
+@@ -563,7 +564,7 @@ fn report_path(connection: &quinn::Connection) {
+ /// ends, outstanding finishes get their grace.
+ pub(super) async fn drive<P: FramePipeline>(
+     pipeline: &mut P,
+-    asks: &mut mpsc::Receiver<Command>,
++    asks: &mut AskReceiver,
+     plan: Planner,
+ ) -> Result<()> {
+     let result = steps(pipeline, asks, plan).await;
+@@ -571,7 +572,7 @@ pub(super) async fn drive<P: FramePipeline>(
+     result
+ }
+ 
+-async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Command>, mut plan: Planner) -> Result<()> {
++async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut AskReceiver, mut plan: Planner) -> Result<()> {
+     loop {
+         if !pipeline.room() {
+             tokio::select! {
+@@ -583,7 +584,7 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
+             }
+             continue;
+         }
+-        match plan.next(pipeline.exact_room(), || asks.try_recv().ok())? {
++        match plan.next(pipeline.exact_room(), || asks.try_recv())? {
+             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
+             Step::Refuse { frame, reason } => pipeline.refuse(frame, reason).await?,
+             Step::Wait => tokio::select! {
+@@ -598,13 +599,13 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Com
+     }
+ }
+ 
+-async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &mpsc::Sender<Command>) -> ControlFlow<()> {
++async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &AskSender) -> ControlFlow<()> {
+     forward(read_fod_msg(control_recv).await, tx).await
+ }
+ 
+ /// One FoD message as the loop's asks; `Break` once the reader should stop. `None` is the peer's
+ /// goodbye: the session ends at the next frame, a fill too.
+-pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Command>) -> ControlFlow<()> {
++pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &AskSender) -> ControlFlow<()> {
+     let ask = match msg {
+         Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
+         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
+@@ -788,14 +789,68 @@ mod tests {
+         }
+     }
+ 
++    /// A serve slower than many list gaps: twenty lists arrive through the reader's own path and the session's
++    /// channel, and every write after the slow one comes from the newest list (frames 95 to 99).
++    struct SlowFirst {
++        store: Arc<FrameStore>,
++        seen: Vec<u32>,
++    }
++    impl FramePipeline for SlowFirst {
++        fn store(&self) -> &Arc<FrameStore> {
++            &self.store
++        }
++        async fn read(&mut self, frame: u32, _next: &Next) -> Result<bytes::Bytes> {
++            if self.seen.is_empty() {
++                tokio::time::sleep(std::time::Duration::from_millis(300)).await;
++            }
++            self.seen.push(frame);
++            Ok(bytes::Bytes::new())
++        }
++        async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _ask: bool) -> Result<()> {
++            Ok(())
++        }
++        async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
++            Ok(())
++        }
++        async fn finish(&mut self) {}
++    }
++    async fn twenty_lists_behind_a_slow_serve() {
++        let fx = Fixture::new(1);
++        let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
++        let mut rec = SlowFirst { store, seen: Vec::new() };
++        let (tx, mut rx) = asks::channel();
++        tx.send(Command::Frame(100)).await.expect("queue ask");
++        let reader = tokio::spawn(async move {
++            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
++            for k in 0..20u32 {
++                assert!(forward(Ok(Some(FodMsg::Want { order: vec![[k * 5, k * 5 + 4]] })), &tx).await.is_continue());
++            }
++        });
++        drive(&mut rec, &mut rx, Planner::new(101)).await.expect("drive");
++        reader.await.unwrap();
++        println!("PROBE written {:?}", rec.seen);
++        assert!(rec.seen.len() > 1 && rec.seen[1] >= 95, "first write after the slow serve is {:?}, from a stale list", rec.seen.get(1));
++        assert!(rec.seen[1..].iter().all(|&f| f >= 95), "a stale list was written from: {:?}", rec.seen);
++    }
++    #[tokio::test(flavor = "current_thread")]
++    async fn the_newest_list_follows_a_slow_serve() {
++        twenty_lists_behind_a_slow_serve().await;
++    }
++    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
++    async fn the_newest_list_follows_a_slow_serve_on_many_threads() {
++        for _ in 0..5 {
++            twenty_lists_behind_a_slow_serve().await;
++        }
++    }
++
+     /// A client's `frame_error` is ignored: the reader goes on and the loop is handed nothing.
+     /// `docs/WIRE.md` §FoD messages
+     #[tokio::test]
+     async fn a_clients_frame_error_is_ignored() {
+-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
++        let (tx, mut rx) = asks::channel();
+         let msg = FodMsg::FrameError { frame_index: 3, reason: "sent by a client".into() };
+         assert!(forward(Ok(Some(msg)), &tx).await.is_continue(), "a client's frame_error stopped the reader");
+-        assert!(rx.try_recv().is_err(), "a client's frame_error reached the loop as an ask");
++        assert!(rx.try_recv().is_none(), "a client's frame_error reached the loop as an ask");
+     }
+ 
+     /// **The loop's own line.** `Step::Serve`'s `next` reaches `serve`; a fill names one frame
+@@ -812,7 +867,7 @@ mod tests {
+             fills: 0,
+             drained: false,
+         };
+-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
++        let (tx, mut rx) = asks::channel();
+         for ask in [Command::Frame(0), Command::Frame(2), Command::Frame(3)] {
+             tx.try_send(ask).expect("queue ask");
+         }
+@@ -832,7 +887,7 @@ mod tests {
+             fills: 0,
+             drained: false,
+         };
+-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
++        let (tx, mut rx) = asks::channel();
+         tx.try_send(Command::Fill { from: 1, to: 3 }).expect("queue fill");
+         tx.try_send(Command::EndStream).expect("queue end");
+         drop(tx);
+@@ -846,7 +901,7 @@ mod tests {
+             fills: 0,
+             drained: false,
+         };
+-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
++        let (tx, mut rx) = asks::channel();
+         tx.try_send(Command::Fill { from: 1, to: 3 }).expect("queue fill");
+         drop(tx);
+         let plan = Planner::new(rec.store.frame_count());
+@@ -867,7 +922,7 @@ mod tests {
+         let fx = Fixture::new(2);
+         let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
+         let mut rec = LoopRecorder { store, seen: Vec::new(), fills: 0, drained: false };
+-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
++        let (tx, mut rx) = asks::channel();
+         tx.try_send(Command::Frame(0)).expect("queue ask");
+         tx.try_send(Command::Failed(anyhow!("a malformed message"))).expect("queue failure");
+         let plan = Planner::new(rec.store.frame_count());
+@@ -882,7 +937,7 @@ mod tests {
+         let fx = Fixture::new(4);
+         let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
+         let mut rec = LoopRecorder { store, seen: Vec::new(), fills: 0, drained: false };
+-        let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
++        let (tx, mut rx) = asks::channel();
+         tx.try_send(Command::Fill { from: 0, to: 3 }).expect("queue fill");
+         assert!(forward(Ok(None), &tx).await.is_break(), "the reader read on after the goodbye");
+         let plan = Planner::new(rec.store.frame_count());
