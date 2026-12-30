@@ -148,9 +148,9 @@ link's idle time over the cell's least among the six arms by more than 50 ms.
 **The link idle**, ms over the cell's least (`under-way-cells.txt`): S+w2MB and S never, but in three cells the list
 itself idles under every arm of it (r150, 50 kB OPEN-SCROLL, 51 to 225 ms). S+4f: on 50 kB frames, 69–378 ms on the
 gestures at r150 and c725, and on SMALL's 600 frames 2.1 s at c725 and c725q, 13.3 s at r150 (as today's asks: 0.8–11.7 s).
-S+1MB: after every frame over 1 MB, on every link, 0.2–0.6 s a visit at c725, 0.3–0.8 s at r40, 1.1–2.9 s at r150.
-S+rate: in 209 of 406 cells, 0.1–0.5 s a visit as is, and after the round trip rises 0.9–1.5 s on the 2 MB gestures at
-c725, 1.4–5.2 s at r40 and r150, 4.9–51 s on SMALL.
+S+1MB: after every frame over 1 MB, on every link, 0.2–0.6 s a visit at c725, 0.3–0.8 s at r40, 1.0–2.9 s at r150.
+S+rate: in 209 of 406 cells, 0.06–0.46 s a visit on the gestures as is (0.9 s on SMALL at r40), and after the round trip
+rises 0.9–1.3 s on the 2 MB gestures at c725, 1.4–5.2 s at r40 and r150, 4.9–51 s on SMALL.
 
 **Bytes under way at the last step** (MB, 2.1 MB frames, as is): c725 T 7.5, S 8.0, S+4f 7.5, S+1MB 1.3, S+w2MB 2.0, S+rate 5.3;
 c725q 7.5, 3.1, 3.1, 1.3, 2.0, 1.2. The rate-following limit overshoots: a whole frame enters on a round trip that still
@@ -160,30 +160,30 @@ reads the empty queue, and srtt learns of the queue a round trip late.
 c725 and c725q as S+w2MB, but at r40 and r150, where the controller's window is under 2 MB, 0.4–0.9 s slower on RUN, FLICK,
 JUMPS and BURST, 0.7–4.4 s after the drop: quinn holds the rest of the 2 MB unsent, ahead. L stays.
 
-**Not the limit's:** on TURN-CLOCK with 4.8 MB frames at r40 and r150 every list arm stops 1.9–2.0 s after today (r150 2 240
-against 320 ms; × 3 round trip 8 362 against 4 291): the reader steps every 215 ms, faster than a 1.9 s frame, the list's
+**Not the limit's:** on TURN-CLOCK with 4.8 MB frames at r40 and r150 the list stops a frame after today (r150 2 240 against
+320 ms under S, S+4f, S+w2MB and S+rate, 2 691 under S+1MB; with the round trip × 3, 8 362 against 4 291 under the first
+three, where S+1MB and S+rate, idling, reach 17 sooner): the reader steps every 215 ms, faster than a 1.9 s frame, the list's
 server chooses at the write the frame the reader is passing (22), and the reader turns back to 17, which today's page had
-asked in order seconds before (`under-way.jsonl`, writes, **read**). It is the finish rule's one frame, the same under every
-limit. Today does not finish 7 visits (T at 20 Mbit/s with the drop or 4.8 MB frames, BURST and JUMPS) within the model's
+asked in order seconds before (`under-way.jsonl`, writes, **read**). It is the finish rule's one frame, whatever the limit. Today does not finish 7 visits (T at 20 Mbit/s with the drop or 4.8 MB frames, BURST and JUMPS) within the model's
 60 s, nor S+1MB one; every other arm does.
 
 ## 5 · The predictions
 
 1. S+4f = S on 2 MB gestures: **held** at r40, r150 and c725q; **refuted** at c725, where four frames bind (8.4 MB against
-   quinn's 8) and give today's stops to the millisecond, under S's by 113–170 ms. Idle on 50 kB frames: **held** at r150,
+   quinn's 8) and give today's stops to the millisecond, under S's by 0–170 ms. Idle on 50 kB frames: **held** at r150,
    c725 and c725q, **refuted** at r40, where four 50 kB frames cover the round trip without the acknowledgement delay.
 2. S+1MB within 10 % of c725q's S: **refuted** by being under it (283, 259 against 401, 337), bought with an idle link;
    idle after every frame over 1 MB on every link and slower than S at r150: **held**.
 3. S+w2MB: 400, 337, 217 ms at c725 **held**; no cell at r40, r150 or c725q moved by over 5 % from S, in any condition or
-   size: **held** (0 of 300); no idle of its own: **held**.
+   size: **held** (0 of 290 cells); no idle of its own: **held**.
 4. S+rate within 10 % of S+w2MB at c725: **refuted** (590 and 464 against 400 and 337: the overshoot). Over a second idle
    after the round trip rises at c725: **held** on FLICK and BURST (1.07, 1.31 s), 0.92 s on JUMPS.
 5. The order at the drop on c725: **refuted**. FLICK: S+1MB 984 < S+w2MB 1 804 < S+rate 3 498 = S+4f 3 496 (today) < S 4 345.
 6. Loss nearer c725q: **refuted**. Cubic's cut empties the queue in some visits and not others: S's BURST falls to 413 ms
    while its FLICK rises to 1 320.
 7. Never behind today: S+w2MB **held** in kind, every one of its 12 cells behind today being a cell where S, L alone, is
-   too (SMALL by 23–47 ms, a 50 kB FLICK after the drop by 200 ms, the 4.8 MB turn of §4); S+rate **refuted** (23 cells,
-   11 its own); S+1MB not behind T at r150 (behind S there).
+   too (SMALL by 23–47 ms, a 50 kB FLICK after the drop by 200 ms, two jumps under loss by 7 and 33 ms, the 4.8 MB turn of §4); S+rate **refuted** (23 cells,
+   12 its own); S+1MB not behind T at r150 (behind S there).
 
 ## 6 · Verdict, with its scope
 
@@ -193,8 +193,8 @@ or `Connection::set_send_window` on a live connection), byte-exact, and it does 
 Cubic-like c725 it gives the short queue's stops (400, 337 ms against c725q's 401, 337; BURST 217 against 160), after a
 rate drop 1.8 s against today's 3.5 and L alone's 4.3, and it moves nothing where the controller keeps the queue short.
 What it gives up: **it is fixed**, so it keeps a link full only up to 2 MB ÷ (m + a), about 300 Mbit/s at a 51 ms round
-trip and 150 Mbit/s at 100 ms (**theory**, no such link in the model); and at a fifth of the rate its 2 MB wait 0.75 s more
-than the short queue's would after its controller adjusts (c725 drop: 1 541 against c725q's 1 260 ms on JUMPS). Under
+trip and 150 Mbit/s at 100 ms (**theory**, no such link in the model); and at a fifth of the rate its 2 MB are 0.75 s of waiting (**derived**), where a short-queue controller's window follows
+the rate down (c725 drop: 1 541 against c725q's 1 260 ms on JUMPS). Under
 loss it holds lost bytes until their copy is acknowledged (4.8 MB JUMPS at c725 with loss: 2 338 against L alone's 1 427,
 today's 4 706).
 
