@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-30 19:27 UTC
-heartbeat: 2026-12-30 20:16 UTC
+heartbeat: 2026-12-30 20:36 UTC
 by: ewLQUUwy
-outputs: claude/ordered-list 092d4aa5bd, PR 1101 (draft into claude/release-v0)
+outputs: claude/ordered-list 092d4aa5bd, PR 1101 (draft into claude/release-v0), not merged
 
 ## Plan
 
@@ -35,3 +35,13 @@ Checked by: cargo test, scripts/gate.sh --brief, mutants run by hand and listed.
 2026-12-30 19:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+Built, 12-30: LIST-DESIGN draft 3 on `claude/ordered-list` 092d4aa5bd, draft PR 1101 into `claude/release-v0`, not merged. Two switches, both off by default (off is today's wire): the page's `?list=1` (whole want as one `want`, `again` once) and the server's `--shallow-send-buffer` (L = 64 KiB of unsent stream bytes, asks too). Lab only: `--four-unacknowledged`, `--forget-acknowledged`. *Wider*/*whole series* keep today's asks; the WebSocket takes `want`, no shallow buffer there.
+Lines (git diff from release-v0): product code +286 −14, tests +420 −3, docs +45 −10, patches/build/scripts +77 −6.
+Tests: §9's model (`server/src/transport/list_model.rs`, random gestures vs the server's own `drive` loop, a pretend link that sends by rank, 12 seeds × again/acknowledged), all four promises + first written, first sent checked at every write. Each promise's mutant and the build's three faults (F1 bands, F2 deep buffer, F3 forgetting) put back one at a time: all caught (`docs/queue/ORDERED-LIST-BUILD/mutants.txt`). Also planner, WebTransport, raw-QUIC room and page tests, each mutated.
+Fixtures: the model's 60 frames of 20–200 kB, 8–100 Mbit/s, 10–310 ms RTT, no loss; loopback for the QUIC tests. Nothing timed; no claim on speed.
+Gate: `scripts/gate.sh` stops at its prerequisite here (no wasm-pack; not installed by rule); its server, client, budget, patch and type steps by hand pass (`manual-gate.log`). CI on 092d4aa5bd: lab, native, deploy, parts green; product red on two server tests outside the list (a port already in use; `raw_quic_sessions_count_as_established`), which pass 4 of 4 full local runs and 20 of 20 alone: a re-run is owed.
+Spec readings taken (4, with proposed lines) are in the status file: the faults' names, no server word (a `?list=1` page against an older server ends its session), D already named, a list past the series refused whole.
+Built to draft 3 as briefed; draft 4 (no `again`, a lost frame asked by `request_frame`), pushed during the row, is ORDERED-LIST-LEANER's, on this branch.
+Not tested: `--four-unacknowledged`.
+For the owner: the list and the shallow buffer now exist as two separate switches you can turn on for a visit or a server, so the trial can compare today, today with a shallow buffer, the list bounded at four frames, and the list with a shallow buffer. Nothing changes for anyone until a switch is turned on. The code holds the spec's promises in a simulated link, not yet on a real one; that is the trial's job.
