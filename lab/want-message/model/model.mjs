@@ -145,9 +145,11 @@ class Server {
   resume(f) {
     for (const s of this.quic.streams) if (s.frame === f && s.paused) (s.paused = false), (s.priority = 2 ** 30 - this.fifo++);
   }
-  /** `planner.rs` `next`: the asks in hand first, then the fill, then the walk. */
+  /** `planner.rs` `next`: the asks in hand first, then the fill, then the walk. Under §4 every message arrived is read
+   * first, so the newest list decides; the build took eight in hand. */
   next() {
-    while (this.inHand.length < CHANNEL && this.channel.length) this.inHand.push(this.channel.shift());
+    const inHand = this.rules.onMessage === "waits" ? Infinity : CHANNEL;
+    while (this.inHand.length < inHand && this.channel.length) this.inHand.push(this.channel.shift());
     for (;;) {
       if (!this.inHand.length) {
         if (this.fill) {
@@ -234,6 +236,7 @@ class Page {
     if (this.list) return this.sendWant(wire);
     const [head] = wire;
     if (head === undefined) return;
+    if (this.asksInFlight.size === 0) this.forgetEnded();
     if (this.wanted.size) {
       if (head === Math.min(...this.wanted)) return;
       for (const i of this.wanted) this.ended.add(i);
@@ -265,8 +268,16 @@ class Page {
     for (const i of again) this.againSent.add(i);
     this.send({ kind: "want", order: wire, again });
   }
+  /** `downloader.js` `forgetEnded`: an ended run's frames still on the wire lose their record, so they are asked again. */
+  forgetEnded() {
+    for (const i of this.ended) if (this.records.get(i) === "wire") this.records.delete(i);
+    this.ended.clear();
+  }
   land(i, bytes, t) {
     this.landed.push({ i, t, bytes });
+    // `downloader.js` `landed`: a frame with no record on the wire, a late copy of an ended run's, is dropped.
+    if (this.records.get(i) !== "wire") return;
+    if (this.asksInFlight.has(i)) this.forgetEnded();
     this.received.add(i);
     this.againSent.delete(i);
     this.wanted.delete(i);

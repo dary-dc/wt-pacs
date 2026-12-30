@@ -16,7 +16,12 @@ export const CELLS = {
   BURST: { path: Array.from({ length: 6 }, (_, b) => up(5 * b, 5 * b + 5)), gap: 30 },
   SMALL: { small: true, path: [599, ...Array.from({ length: 15 }, (_, k) => 598 - k)] },
   "OPEN-SCROLL": { open: true, path: [up(0, 8)], gap: 215 },
+  "SMALL-AT-ROWS": { small: true, atRows: true, path: [599, ...Array.from({ length: 15 }, (_, k) => 598 - k)] },
 };
+
+/** SMALL as the rows had it at the jump: ms after the dial and the congestion window (`fixed-tip-small.jsonl` medians), and
+ * 3 MB in flight at most, fitted at c725. docs/design/evidence/list-two-gains.md §6 */
+const SMALL_AT_ROWS = { r40: [1230, 265_000], r150: [1687, 985_000], c725: [1165, 7_200_000], c725q: [1165, 990_000] };
 
 /** The build, with each of its rules in turn set as the spec has it, then the spec whole. */
 export const ARMS = {
@@ -57,11 +62,12 @@ for (const link of pick(env.LINKS, LINKS))
       const c = CELLS[cell];
       const a = ARMS[arm];
       const fixture = c.small
-        ? { frames: 600, frameBytes: () => 50_000, budget: 819, fromDial: true, afterMs: 1000 }
+        ? { frames: 600, frameBytes: () => 50_000, budget: 819, fromDial: true, afterMs: c.atRows ? SMALL_AT_ROWS[link][0] : 1000 }
         : c.open
           ? { frames: N, frameBytes: padded, budget: 15, fromDial: true, afterMs: 300 }
           : { frames: N, frameBytes: padded, budget: 15, held: [...Array(15).keys()] };
-      const r = visit({ link: LINKS[link], rules: a.rules, list: a.list, path: c.path, gap: c.gap, ...fixture });
+      const at = c.atRows ? { ...LINKS[link], cwnd: SMALL_AT_ROWS[link][1], window: 3_000_000 } : LINKS[link];
+      const r = visit({ link: at, rules: a.rules, list: a.list, path: c.path, gap: c.gap, ...fixture });
       const stop = cell === "JUMPS" || cell === "BURST" ? r.waits.reduce((n, w) => n + w.wait, 0) / r.waits.length : c.small ? r.waits[0]?.wait : r.waits.at(-1)?.wait;
       // The rig reads a visit's landings a second after its last step is shown.
       const last = r.waits.at(-1);
