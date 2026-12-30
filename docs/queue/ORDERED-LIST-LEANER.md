@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-30 20:38 UTC
-heartbeat: 2026-12-30 21:04 UTC
+heartbeat: 2026-12-30 21:15 UTC
 by: ANJ9fcij
 outputs: claude/ordered-list 36a13101a6, PR 1101
 
 ## Resume
 
+2026-12-30 21:15 UTC: waiting on CI for 36a13101a6 on PR 1101; result drafted; next: ledger.py done
 2026-12-30 21:04 UTC: all steps pushed, branch at 36a13101a6; next: page's counts updated, CI on PR 1101 read, ledger.py done
 2026-12-30 20:58 UTC: step 2 pushed e744faf417 on claude/ordered-list (gate --quick stops at the prerequisites: no wasm-pack here, CI's run on PR 1101 to read); next: step 3 and lines counted, written into the ledger page
 2026-12-30 20:57 UTC: step 2 code pushed on claude/ordered-list 88a94d4d55; next: gate (scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/ORDERED-LIST-LEANER/gate.log), line doc, step 3 on the page
