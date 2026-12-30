@@ -1,6 +1,6 @@
 # 2026-12-30: the ordered list, its spec and what it lost
 
-Opened by the list's session at the owner's word. The spec is [`queue/LIST-DESIGN/page.md`](queue/LIST-DESIGN/page.md), draft 2; a row that finds it wrong says so and proposes the line, it does not edit the page.
+Opened by the list's session at the owner's word. The spec is [`queue/LIST-DESIGN/page.md`](queue/LIST-DESIGN/page.md), at its newest draft; a row that finds it wrong says so and proposes the line, it does not edit the page.
 The rules of [`queue-measure-2026-12-22.md`](queue-measure-2026-12-22.md) §Rules of this file and what it refers to hold here unchanged. The list is built on its own branch, off by default; nothing is merged and no default changes.
 
 Closes 2027-01-08 23:59 UTC.
@@ -28,8 +28,18 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-BUILD | 01-01 00:00 | LIST-FINISH-OR-CANCEL-FIX-REVIEW done | `claude/ordered-list` from `claude/release-v0`; draft PR into it | 12-31 23:59 |
 | ORDERED-LIST-LEANER | 01-01 00:00 | ORDERED-LIST-BUILD done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
 | ORDERED-LIST-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-BUILD done, ORDERED-LIST-LEANER done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
-| ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-TWO-GAINS-REVIEW done, LIST-TWO-GAINS-FIX-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
+| ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-TWO-GAINS-REVIEW done, LIST-TWO-GAINS-FIX-REVIEW done, ORDERED-LIST-LIMITS-BUILD-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
 | ORDERED-LIST-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-UNDER-WAY-LIMIT | 01-01 00:00 | — | `docs/queue/LIST-UNDER-WAY-LIMIT/page.md` on the ledger; the model on `claude/list-under-way-limit` from `claude/list-two-gains` | 12-31 23:59 |
+| LIST-UNDER-WAY-LIMIT-REVIEW | 01-01 00:00 | LIST-UNDER-WAY-LIMIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-MESSAGES-UNDER-OVERLOAD | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD/page.md` on the ledger; any model on `claude/list-messages-under-overload` from `claude/list-two-gains` | 12-31 23:59 |
+| LIST-MESSAGES-UNDER-OVERLOAD-REVIEW | 01-01 00:00 | LIST-MESSAGES-UNDER-OVERLOAD done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-ONLY-MESSAGE | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-ONLY-MESSAGE/page.md` on the ledger | 12-31 23:59 |
+| LIST-ONLY-MESSAGE-REVIEW | 01-01 00:00 | LIST-ONLY-MESSAGE done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| ORDERED-LIST-LIMITS-BUILD | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-UNDER-WAY-LIMIT-REVIEW done, LIST-MESSAGES-UNDER-OVERLOAD-REVIEW done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
+| ORDERED-LIST-LIMITS-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-LIMITS-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
+| WIDER-AND-WHOLE-REMOVAL-DRAFT | 01-01 00:00 | — | `claude/wider-and-whole-removal` from `claude/release-v0`, draft PR into it; the count in `docs/queue/WIDER-AND-WHOLE-REMOVAL-DRAFT/page.md` on the ledger | 12-31 23:59 |
+| WIDER-AND-WHOLE-REMOVAL-DRAFT-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL-DRAFT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH | 01-01 00:00 | — | `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-WORTH done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH-FIX (appended by WIDER-AND-WHOLE-WORTH-REVIEW, 12-30) | 12-30 19:45 | — | B1, m1, m2 of `docs/queue/WIDER-AND-WHOLE-WORTH-REVIEW/findings.md` in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 16:00 |
@@ -112,12 +122,51 @@ Ends with lines added and removed, product and test apart, and the plain-prose e
 ### ORDERED-LIST-TRIAL
 
 *Amended 2026-12-30 (the owner: no work on what the model answered).* Three arms, not four: today as deployed; today with the shallow QUIC send buffer; the list with it. The list alone, `again` against *acknowledged*, and the `cubic-restart` cells are dropped; everything on them below is void. `bbr-bound` throughout; c725 stays, since there the deployed controller's real queue decides whether the design wins (the model fixed that queue, it did not run the controller).
+*Amended again 2026-12-30 (the owner: the design must not depend on the congestion controller).* The design is the branch after ORDERED-LIST-LIMITS-BUILD. On c725, today and the design run also under `cubic-restart`, flick and jumps: a gain that is there under one controller only is reported as a failure of the design.
 
 
 *Question, one:* is the design, whole and in its two parts, faster than today for a reader, and slower anywhere? *Decides:* which of the two goes to the owner for adoption; a loss is named with its gesture and link. *Arms:* today as deployed (`8f4e57e66`, `--congestion bbr-bound --initial-window-bytes 240000`); the build with the shallow buffer alone; the list alone (four frames);
 both. Only in the cells noted: `again` against *acknowledged* (small frames, the link with a long network queue); today with `claude/fill-frames-twice-release` (the scroll during the fill); today and both under `cubic-restart` (that link's flick and jumps, against the earlier rows). *Cells:* those of `docs/design/evidence/list-under-cubic.md` §2 on `claude/list-under-cubic`, the opening, and a scroll during the opening
 fill. *Links:* r40, r150, c725, and one fast and steady (100 Mbit/s, 20 ms). *Plan.* Protocol with predictions from LIST-TWO-GAINS pushed before the first counted row; arms interleaved, seeded; every burst and stop reported apart, never only a cell's mean (a mean hid 9.4 s before). Report the wait at each stop, whether it was a paint from memory or a frame from the server, bytes sent for each
 byte needed, frames twice, frames that never came, the time the link was idle. *Rule:* §9's. A gain or loss is judged by the pairs' interval, and the visits a cell needs are set by a pilot, not by habit. *Limits to state:* fixtures, simulated links, no phone. Ends with the plain-prose explanation for the owner.
+
+### LIST-UNDER-WAY-LIMIT
+
+*The owner, 12-30:* the design must not depend on the congestion controller. Today's page holds itself to four asks not yet landed; the list has no limit on what is **under way** (written and not acknowledged: in the QUIC send buffer, in the network's queue or on the link). They ask for four frames under way to be looked at first.
+*Known (LIST-TWO-GAINS §7):* L limits only the unsent part, so where the controller fills a long network queue (Cubic on c725) L never binds and the list is one frame behind today. Four frames tie with today there and leave the link idle on small frames. quinn's send window at 2 MB gave the short queue's figures, but it is under one frame of the fixture.
+*Question, one:* which limit on what is under way gives the reader the wait of a short network queue and keeps the link full, whatever the controller and the frame's size, with the least code? *Decides:* the spec's §4, and what ORDERED-LIST-LIMITS-BUILD builds.
+*Plan.* (1) Theory first: how much must be under way for a full link, how much is only waiting, and what each candidate does at a jump, by frame size (50 KB, 0.25, 2 and 4.8 MB), rate and round trip. Candidates, none preferred: a count of frames; a count of bytes, fixed; bytes that follow the link's rate and shortest round trip; a limit the QUIC library already has; none, with L alone; any better one found.
+Say for each what the server must measure or remember, whether it can be done without a patch, what happens when the rate falls or the round trip changes, and whether it duplicates or fights the controller. Quote the specifications and the library's documentation. (2) Then LIST-TWO-GAINS's model with the survivors, predictions pushed first: its gestures and links, under a Cubic-like and a short queue, with
+the frame sizes above, plus a rate that drops to a fifth in the middle of a gesture and some loss. Report each stop's wait, the link's idle time and the bytes under way. (3) Name the simplest that is never behind today on a gesture and never idles the link; if none, say what each gives up. Ends with the plain-prose explanation for the owner, with one worked example of a jump under each.
+
+### LIST-MESSAGES-UNDER-OVERLOAD
+
+*The owner, 12-30:* today's page has at most four asks in flight, so a slow server or network gets no more of them. A list sent at every gesture could mean more messages than today just when the server or the network is overloaded, and sending fewer requests is one of the reasons for the list. Is it a real problem? If so, does a cap on lists in flight solve it without a cost, or is there something better?
+*Question, one:* under overload, what do the list's messages cost, against today's, and what is the least rule that keeps that harmless? *Decides:* the spec's §3 on when the page sends, and what ORDERED-LIST-LIMITS-BUILD builds.
+*Plan.* (1) Read on `claude/ordered-list` and `claude/release-v0`: when a message is sent in each (each want, each paint, merged or not), its bytes, and what the server does for one: parsing, state, disk, frame bytes started. Count messages and bytes for each gesture from the rows kept on `claude/list-under-cubic` and `claude/list-losses-traced`. Keep apart the *number of messages* and the *work each commits the server to*.
+(2) Theory, then a model or a loopback count where theory does not decide: a server short of CPU or disk; many sessions at once; a congested or lossy uplink, where messages share one reliable ordered stream and an old one lost holds back the newest; a long round trip. What waits behind what, and is a stale list ever acted on? (3) The ways, none preferred: nothing; one list in flight, the newest replacing the one that waits;
+a cap of more; at most one for each painted frame, or for a time; only when the list says something the server would act on; another carrier for the message (a datagram, a stream each) with what it costs when lost; any better one found. For each: the messages sent, the delay added at a jump on r40, r150 and c725, what it needs back from the server, its code. A way that needs a new message from the server is weighed as such.
+Ends "not a problem", with the numbers, or the one rule proposed; and the plain-prose explanation for the owner.
+
+### LIST-ONLY-MESSAGE
+
+*The owner, 12-30:* the list was proposed to simplify the messages and all the code behind them, in the client and the server. `request_frame` kept beside it for lost frames is not that. *Question, one:* can the list be the only message that asks for frames, and what is the simplest way for the cases it does not cover today?
+*Known (ORDERED-LIST-LEANER §1, §3):* the cases left are a frame whose bytes arrived and were lost on the page (a failed decode, a dead decoder, a refused kept copy, no store or a full one), an exact frame (`askExact`), and the WebSocket. The server keeps one bit a frame, since only it knows what is on its way.
+*Plan, reading and theory.* (1) How often each case can happen and what the reader sees if nothing is asked again. (2) The ways, none preferred, and more if found: `request_frame` stays; the server forgets a frame once it is acknowledged, or once the page says so in some form it already sends; the list says it; the page avoids the case (keeps the bytes until the frame is safe, decodes them again); a new connection, which forgets everything;
+the exact frame as an entry of the list, or as a frame number or address of its own. Per way: what is on the wire, what each side remembers, what can go wrong (a frame twice, a frame never), and the lines that go and come in the page, `ts/` and the server. (3) The end state for *nearby* and *on demand* with the simplest way: every message on the wire before and after, and the state each side holds, side by side.
+Nothing is built. Ends with one proposal, what it gives up, and the plain-prose explanation for the owner.
+
+### ORDERED-LIST-LIMITS-BUILD
+
+*Question, one:* does the branch hold the spec's promises with the limit on what is under way and the sending rule the two reviewed rows name? *Plan.* On `claude/ordered-list`, off by default as the rest: exactly what LIST-UNDER-WAY-LIMIT and LIST-MESSAGES-UNDER-OVERLOAD propose after their reviews, and no more; a row that ends "nothing needed" adds nothing. If one of them ends without one proposal, stop and say so.
+Tests: the model test checks the limit after every write, with frames of 50 KB to 4.8 MB, and that the link is never idle while the list has frames; each new test mutated. Lines added and removed, product and test apart. Not timed.
+
+### WIDER-AND-WHOLE-REMOVAL-DRAFT
+
+*The owner, 12-30:* not sure about removing *wider* and *whole series*; they doubt the 80 product lines counted (WIDER-AND-WHOLE-WORTH §1), since it should include everything about K, client and server. *Question, one:* what goes, truly, if both go? *Decides:* nothing by itself; the owner decides on this diff. **Never merged, never marked ready.**
+*Plan.* (1) Do it: on the branch, remove both settings and everything that exists only for keeping frames past the window, in the page, the transport, the server, the settings, telemetry, tests, page checks, `lab/`, docs. Follow each name to its last use, and then what only those uses kept alive; do not trust the earlier table. *Nearby*, *on demand* and the kept copies on the device behave as before: the tests left pass, and say which cover it.
+(2) Count from the diff, by area, product, test, lab and docs apart, and say where the earlier count was wrong. (3) Apart, on `claude/ordered-list`, reading only: if the list also became the only way for *nearby* and *on demand*, what more goes because these two are gone (the server's fill, `stream_frames`, `end_stream`), so the owner sees both figures. (4) What stops working for whom, in one list, from WIDER-AND-WHOLE-WORTH, lab rows that use them included.
+Ends with the plain-prose explanation for the owner.
 
 ### WIDER-AND-WHOLE-WORTH
 
