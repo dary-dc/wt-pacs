@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 21:56 UTC
-heartbeat: 2026-12-30 21:56 UTC
+heartbeat: 2026-12-30 22:00 UTC
 by: j2ZU1yzD
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind (§Reviews of `docs/queue-measure-2026-12-22.md`): this session (j2ZU1yzD)
 
 ## Resume
 
+2026-12-30 22:00 UTC: 22:10 UTC: plan pushed (ledger ea191a9055); on br 88cd87ac9: 30 client unit tests, server reports (12), comment budget pass; leftovers grepped (stale names in docs/client/design.md:160, adr/stream-shape.md:335). Next: mutants, count recompute, findings.md
 2026-12-30 21:56 UTC: claimed. Next: the brief.
 
 ## Result
