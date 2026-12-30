@@ -209,3 +209,13 @@ images in the server's memory, and at today's memory limit that blocks new image
 if each reader's connection may hold five to eight times the memory. The small buffer of the design already removes about
 three quarters of what a deep buffer would make a jump wait. So finishing stays. Whether slow links and large lossless images
 are common enough among your readers to revisit this is the one thing we cannot tell from here.
+
+## Proposed lines for `LIST-DESIGN/page.md` (not edited there)
+
+* **§8 item 1**, in place of its text: "Finish, pause or cancel: **finish** (decided 12-30, tested in
+  `list-finish-or-cancel.md`). Either other way saves 0.2–0.5 s a stop only for exact frames of ~2 MB and up at 20 Mbit/s
+  and under (model), and loses elsewhere: cancel 1.1 s when the reader turns back onto a cancelled frame, up to 1.64 bytes a
+  byte; pause 0.3–0.4 s on a run at the send window a session can hold."
+* **§8 item 2**, add: "L: 1.25 × the rate × (the wake and the read), and not under one `sendmsg` batch (35 kB): 64 kB to
+  100 Mbit/s; at 300 Mbit/s the next frame read ahead (47 kB) or ~250 kB cold. The server counts it (`unsent_stream_bytes`),
+  not quinn's send window. The shallow buffer takes 0.73–0.76 of a jump's gain over a deep one (model, 2 MB, 20 Mbit/s)."
