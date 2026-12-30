@@ -72,6 +72,7 @@ The workers read these in order, each until its closing time, and take the first
 12. `docs/queue-migration-2026-12-30.md`, closes 2027-01-08 23:59 UTC: a small lab test that shows a quinn connection migrating without `rebind` (the owner, 12-30), with its controls, and its review. Nothing merged, no device.
    LIST-ONLY-MESSAGE-FIX done 12-30: `docs/queue/LIST-ONLY-MESSAGE/page.md` corrected in place for B1 and m1–m3 of its review (the page keeps `landedHere` for `forget`; the exact decoder's loss; the transport contract and telemetry wrapper; `forget` as `again` restored under a rule); its blind review LIST-ONLY-MESSAGE-FIX-REVIEW is next.
    LIST-ONLY-MESSAGE-FIX-REVIEW done 12-30: holds; B1 and m1–m3 closed against the code at `36a13101a6`, nothing else on the page changed, no blocker; n1 (a line range one too wide) in `docs/queue/LIST-ONLY-MESSAGE-FIX-REVIEW/findings.md`. The proposal C′ waits on the owner.
+   LIST-MESSAGES-UNDER-OVERLOAD-FIX-REVIEW done 12-30: holds; B1 closed by `way.diff` (the newest list beside a full channel): the asserting probe fails on `36a13101a6` and on `probe.diff` alone (35 first), passes with the way (95 first, 18 of 18); five mutants killed, 225 tests pass; m1–m3 closed; n1, n2 (wording) in `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD-FIX-REVIEW/findings.md`. ORDERED-LIST-LIMITS-BUILD builds `way.diff`.
 
 A new queue file is added here, not to the workers' prompts.
 
