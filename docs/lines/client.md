@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-27 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-30 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md); the findings: [`evidence/`](../client/evidence/).
 
@@ -122,8 +122,8 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   (the exact frame on a dwell, recommended yes; r-m1: the owner's line to carry *T*d > 0.54 s);
   [`ask-model.md`](../client/evidence/ask-model.md) §7 (a protocol row only on the owner's yes).
 * **Telemetry**: does a kept *Don't send* win over `?telemetry=1`? (left as built)
-* **MODES-ONE-WINDOW**: blocked for the owner after two fix rounds (O1 timed from frame 0 shown with
-  the old offsets never reaches the keep part; `MODES-ONE-WINDOW-FIX-REVIEW.md` in the ledger).
+* **Wider and whole series**: removed whole on draft #1102 (12-30, never to merge), counted in the ledger's
+  `WIDER-AND-WHOLE-REMOVAL-DRAFT/page.md`; MODES-ONE-WINDOW's block (the keep part) goes with them.
 * **The device round** (to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files, not
   re-read): PHONE-LEVERS after RUNNER-AUTO-FIX-REVIEW's open blocker (amendment 17 of
   `claude/work-ledger:docs/queue-client-2026-11-14.md`). Cell 3's guard, before the
