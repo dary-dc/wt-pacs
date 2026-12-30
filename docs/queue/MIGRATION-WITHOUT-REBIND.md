@@ -4,6 +4,17 @@ heartbeat: 2026-12-30 22:19 UTC
 by: hx6hYv72
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: two namespaces, links `wifi`/`lte`, one Rust program (`server`, `client`) on quinn as the release locks it (quinn 0.11.11, quinn-proto 0.11.19 in `Cargo.lock`), five cases.
+1. `lab/migration/` as its own crate (own `[workspace]`, so the lab workspace and the gate are untouched), deps: quinn, rustls, rcgen, tokio, anyhow only.
+2. Server: accepts, counts handshakes, records each `remote_address()` change, one bi stream: sends numbered u32 messages each 10 ms, reads the client's; silent cases pause until acked (poll `stats().path` / `congestion window` not usable: use a quiet gap after the client stops reading → server waits for no bytes in flight via `Connection::stats()`), then sends again after the cut.
+3. Client: `--bind 0.0.0.0` or the `wifi` address, `--keep-alive`, `--send`; reconnect case dials again from the wildcard after close.
+4. The server process asserts the case's claim and prints one line per run; exit status per case.
+5. `run.sh`: makes namespaces per case (prefix by case and run), cuts `wifi` 2 s after the client connects, runs 5 x 5 side by side, prints the table; re-execs itself under `unshare` when not root.
+6. Mutants: the controls (bound address) and no keep-alive are the mutants the brief names; also try one with `rebind` added to see it still passes (a rebind is not needed, not forbidden) – noted only.
+Checked by: all 25 runs pass in ~1 min here; each case's assertion fails when its cause is swapped. README with the plain-prose explanation.
+
 ## Resume
 
 2026-12-30 22:19 UTC: claimed. Next: the brief.
