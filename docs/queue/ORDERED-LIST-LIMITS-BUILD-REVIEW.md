@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 23:19 UTC
-heartbeat: 2026-12-30 23:23 UTC
+heartbeat: 2026-12-30 23:32 UTC
 by: tZz5g1v3
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready for the trial: branch, commit" or fix rows (amendment 17's loop).
 
 ## Resume
 
+2026-12-30 23:32 UTC: 2026-12-30 23:32 UTC: findings and mutants pushed (3b811ded41); verdict ready for the trial. Next: ledger.py done.
 2026-12-30 23:23 UTC: 2026-12-30 23:23 UTC: (a)=way.diff exactly; lib 228 passed rerun; quinn-proto accounting read. Mutants M1-M8 running in /tmp/claude-0/wt.Ebdh. Next: CI read, findings.md, result.
 2026-12-30 23:21 UTC: 2026-12-30 23:21 UTC: plan pushed; (a) checked identical to way.diff; building 2b7c5af0da's lib tests in a scratch worktree. Next: rerun claims, read quinn-proto 0.11.19 send window accounting, redo mutants.
 2026-12-30 23:19 UTC: claimed. Next: the brief.
