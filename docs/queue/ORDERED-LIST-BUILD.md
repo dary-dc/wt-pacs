@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-30 19:27 UTC
-heartbeat: 2026-12-30 19:37 UTC
+heartbeat: 2026-12-30 19:42 UTC
 by: ewLQUUwy
-outputs: claude/ordered-list 72d4f1a143, no PR yet
+outputs: claude/ordered-list 00b8c6208c, no PR yet
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: cargo test, scripts/gate.sh --brief, mutants run by hand and listed.
 
 ## Resume
 
+2026-12-30 19:42 UTC: 2026-12-30 21:20 UTC: page built and pushed (claude/ordered-list 00b8c6208c): ?list=1 sends want with again; page test + 5 mutants caught; server model + QUIC tests + 11 mutants caught. Next: docs/WIRE.md §The list, glossary, server/README flags, line doc, gate, draft PR.
 2026-12-30 19:37 UTC: 2026-12-30 20:50 UTC: model test pushed (claude/ordered-list 72d4f1a143), 8 mutants all caught (list in the result). Next: planner unit tests, a QUIC test of want+again, switches-off test; then the page; then WIRE.md, glossary, line doc, gate, draft PR.
 2026-12-30 19:34 UTC: 2026-12-30 20:25 UTC: server built on claude/ordered-list a6df6e8ae5 (want message, planner list + written bits, --shallow-send-buffer, lab --four-unacknowledged/--forget-acknowledged, unsent-bytes patches); 214 server tests pass. Next: planner unit tests, then §9's model test in server.rs tests, then the page (client/transport/downloader.js from list-under-cubic's sendWant), WIRE.md, glossary.
 2026-12-30 19:28 UTC: 2026-12-30 19:45 UTC: plan pushed (c9021a2827); reading release-v0's transport and list-under-cubic's diff; branch claude/ordered-list local, nothing pushed. Next: the server loop of §4.
