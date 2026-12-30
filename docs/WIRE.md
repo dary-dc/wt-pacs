@@ -246,7 +246,7 @@ host. Fixtures, saturation and every cell: [`client/evidence/ask-during-a-fill.m
 
 Built 2026-12-30 to study, off by default: a page sends no `want` unless its visit says `?list=1`, and a server writes
 under no limit unless started with `--shallow-send-buffer`, so with both off the wire is today's. The spec is
-`docs/queue/LIST-DESIGN/page.md` on `claude/work-ledger`.
+`claude/work-ledger:docs/queue/LIST-DESIGN/page.md`.
 
 * **The page** sends its whole list as one `want` each time the reader moves, the window changes, a frame is needed
   again, or a new connection opens; never for a landing. A frame it received in this connection and wants once more
