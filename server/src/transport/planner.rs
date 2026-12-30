@@ -249,6 +249,35 @@ mod tests {
         Next::Tiles(names.to_vec())
     }
 
+    /// A list's ranges run either way, in its order, each frame once; past the series or longer than it, refused whole.
+    #[test]
+    fn a_list_is_its_ranges_in_order_once_and_refused_whole_past_the_series() {
+        assert_eq!(list_frames(&[[4, 6], [3, 1], [5, 5]], 10), Ok(vec![4, 5, 6, 3, 2, 1]));
+        assert_eq!(list_frames(&[[8, 10]], 10).unwrap_err().1, "frame index 10 out of range (10)");
+        assert_eq!(list_frames(&[[0, 9], [0, 0]], 10).unwrap_err().1, "list of 11 frames longer than the series (10)");
+    }
+
+    /// A list replaces the opening fill and is served in its order, passing every frame already written.
+    #[test]
+    fn a_list_replaces_the_fill_and_passes_what_was_written() {
+        let mut plan = Planner::new(10);
+        plan.push(Command::Fill { from: 0, to: 9 });
+        assert_eq!(frames_of(&served_n(&mut plan, 2)), vec![0, 1]);
+        plan.push(Command::List { order: vec![[3, 0]], again: vec![] });
+        assert_eq!(frames_of(&served(&mut plan)), vec![3, 2]);
+        plan.push(Command::List { order: vec![[1, 1], [5, 4]], again: vec![1] });
+        assert_eq!(frames_of(&served(&mut plan)), vec![1, 5, 4]);
+    }
+
+    fn served_n(plan: &mut Planner, n: usize) -> Vec<(u32, Next)> {
+        (0..n)
+            .map(|_| match plan.next(true, || None).unwrap() {
+                Step::Serve { frame, next } => (frame, next),
+                other => panic!("{other:?}"),
+            })
+            .collect()
+    }
+
     /// Two `RequestFrame`s in hand: the first is served with the second as upcoming.
     #[test]
     fn pipelined_asks_supply_the_upcoming_frames() {

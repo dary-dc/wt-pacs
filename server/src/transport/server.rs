@@ -994,6 +994,29 @@ mod tests {
         assert!(ended.is_ok(), "a stopped frame's stream ended the session as {ended:?}");
     }
 
+    /// **A `want` is served in its order, each frame once, and `again` sends a frame once more**, under the shallow
+    /// QUIC send buffer, which reads the library's unsent bytes. `docs/WIRE.md` §The list
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_want_is_served_in_its_order_once_and_again_sends_a_frame_once_more() {
+        let tuning = TransportTuning { shallow_send_buffer: true, ..TransportTuning::default() };
+        let ended = one_session(tuning, |connection| async move {
+            let (mut control, _recv) = open_control(&connection).await;
+            let want = |order: Vec<[u32; 2]>, again| fod::encode_fod_msg(&FodMsg::Want { order, again }).unwrap();
+            let mut frames = Frames(connection.clone());
+            let mut got = Vec::new();
+            for (msg, count) in [(want(vec![[3, 1]], vec![]), 3), (want(vec![[0, 2]], vec![2]), 2)] {
+                control.write_all(&msg).await.expect("want");
+                for _ in 0..count {
+                    let next = tokio::time::timeout(Duration::from_secs(10), frames.next()).await;
+                    got.push(next.expect("a listed frame was not served").0);
+                }
+            }
+            assert_eq!(got, vec![3, 2, 1, 0, 2]);
+        })
+        .await;
+        assert!(ended.is_ok(), "the list's session ended as {ended:?}");
+    }
+
     /// **A stop on a frame's stream mid-write declines that frame alone.** Frame 0 outgrows the
     /// client's stream window, so the server is still writing it when the client stops it: the fill
     /// goes on to frames 1 and 2, frame 0 asked again comes whole, and the close is a goodbye.
