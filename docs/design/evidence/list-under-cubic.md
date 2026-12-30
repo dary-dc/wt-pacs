@@ -202,6 +202,9 @@ unchanged), then round 1's c725, then rounds 2–5 (**so set 4's round 1 spans t
 | TURN-CLOCK | 4 / 4 / 1 608 (1 161–2 055) | 402 | 4 / 4 / 1 302 (1 300–1 304) | 326 | 4 / 5 / 5 (0 / 0 / 1) | 1.111 |
 | BURST | 2 195 / 2 196 / 1 767 | 0.805 | 2 214 / 2 214 / 1 768 | 0.799 | 282 / 282 / 319 (0 / 2 / 1) | 1.132 |
 
+*Read 2026-12-30 ([`list-losses-traced.md`](list-losses-traced.md) §1):* BURST's mean hides its third burst, L 9 382 and 9 493 ms
+against T's 486 and 596 at r40 and r150 in every visit; L's lower mean comes from the bursts after it, held.
+
 B ÷ T is 0.997–1.001 in every cell but TURN-CLOCK, where it is 1.125 (r40, r150) and 1.111 (c725): medians of 4.5 and 4 ms,
 or 5 and 4.5, on a step whose frame was already held, recorded in whole milliseconds. L's first picture is at most 14 ms
 later than T's in any cell (B's and L's within 19 ms either way), under every link's round trip. No visit re-dialled, missed a step, or
