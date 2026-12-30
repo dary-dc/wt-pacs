@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 22:00 UTC
-heartbeat: 2026-12-30 22:05 UTC
+heartbeat: 2026-12-30 22:06 UTC
 by: cSmnXXTM
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Findings in docs/queue/LIST-UNDER-WAY-LIMIT-FIX-REVIEW/findings.md on the ledger
 
 ## Resume
 
+2026-12-30 22:06 UTC: 22:35 counts recomputed (under-way-window.txt identical; own script agrees, stops, loss sums); mutants: holes-ignored 0/12 as page; free-at-prefix killed 13/13 (page says 7/13, its form not committed); reset clause never reached. Next: B2/m1-m3 wording, diff outside brief, findings
 2026-12-30 22:05 UTC: 22:20 quinn-proto 0.11.19 read: model count matches buffered(); 4 slices rerun byte for byte (2080 rows). Found: 40 identical stray N.args.jsonl (11 MB) committed in 45d0365a3. Next: under_way_window.py recompute, own idle counts, mutants
 2026-12-30 22:01 UTC: 22:05 plan pushed. Next: read diff fd01909a5..c07d78497, quinn-proto 0.11.19 source, rerun slices
 2026-12-30 22:00 UTC: claimed. Next: the brief.
