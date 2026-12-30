@@ -1,0 +1,180 @@
+Moves             FAIL | connection 1: 10.1.0.2:58834 -> 10.1.0.2:58834, client's 0..206 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:53388 -> 10.1.0.2:53388, client's 0..207 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:60885 -> 10.1.0.2:60885, client's 0..206 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:60080 -> 10.1.0.2:60080, client's 0..203 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:47652 -> 10.1.0.2:47652, client's 0..205 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Stays             pass | connection 1: 10.1.0.2:40156 -> 10.1.0.2:40156, client's 0..206 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:38754 -> 10.1.0.2:38754, client's 0..206 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:36071 -> 10.1.0.2:36071, client's 0..206 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:46462 -> 10.1.0.2:46462, client's 0..207 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:40189 -> 10.1.0.2:40189, client's 0..204 (0 after the move), timed out
+Reconnects        pass | connection 1: 10.1.0.2:53053 -> 10.1.0.2:53053, client's 0..206 (0 after the move), timed out | connection 2: 10.2.0.2:48177 -> 10.2.0.2:48177, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:50469 -> 10.1.0.2:50469, client's 0..206 (0 after the move), timed out | connection 2: 10.2.0.2:40307 -> 10.2.0.2:40307, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:58192 -> 10.1.0.2:58192, client's 0..207 (0 after the move), timed out | connection 2: 10.2.0.2:42538 -> 10.2.0.2:42538, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:36852 -> 10.1.0.2:36852, client's 0..204 (0 after the move), timed out | connection 2: 10.2.0.2:51873 -> 10.2.0.2:51873, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:34500 -> 10.1.0.2:34500, client's 0..205 (0 after the move), timed out | connection 2: 10.2.0.2:51859 -> 10.2.0.2:51859, client's 0..102 (102 after the move), closed by peer: 0
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:36329 -> 10.1.0.2:36329, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:32897 -> 10.1.0.2:32897, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:52979 -> 10.1.0.2:52979, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:41934 -> 10.1.0.2:41934, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:39989 -> 10.1.0.2:39989, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Silent            pass | connection 1: 10.1.0.2:51832 -> 10.1.0.2:51832, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:34994 -> 10.1.0.2:34994, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:52576 -> 10.1.0.2:52576, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:42172 -> 10.1.0.2:42172, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:58551 -> 10.1.0.2:58551, client's 0..1 (0 after the move), timed out
+Moves             FAIL | connection 1: 10.1.0.2:53245 -> 10.1.0.2:53245, client's 0..204 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:43748 -> 10.1.0.2:43748, client's 0..205 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:53850 -> 10.1.0.2:53850, client's 0..204 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:38433 -> 10.1.0.2:38433, client's 0..205 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:44790 -> 10.1.0.2:44790, client's 0..204 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Stays             pass | connection 1: 10.1.0.2:41960 -> 10.1.0.2:41960, client's 0..205 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:35056 -> 10.1.0.2:35056, client's 0..204 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:50102 -> 10.1.0.2:50102, client's 0..208 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:56606 -> 10.1.0.2:56606, client's 0..206 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:59539 -> 10.1.0.2:59539, client's 0..204 (0 after the move), timed out
+Reconnects        pass | connection 1: 10.1.0.2:50628 -> 10.1.0.2:50628, client's 0..205 (0 after the move), timed out | connection 2: 10.2.0.2:44583 -> 10.2.0.2:44583, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:49863 -> 10.1.0.2:49863, client's 0..203 (0 after the move), timed out | connection 2: 10.2.0.2:39030 -> 10.2.0.2:39030, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:52917 -> 10.1.0.2:52917, client's 0..203 (0 after the move), timed out | connection 2: 10.2.0.2:57511 -> 10.2.0.2:57511, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:39451 -> 10.1.0.2:39451, client's 0..207 (0 after the move), timed out | connection 2: 10.2.0.2:45753 -> 10.2.0.2:45753, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:58337 -> 10.1.0.2:58337, client's 0..207 (0 after the move), timed out | connection 2: 10.2.0.2:34171 -> 10.2.0.2:34171, client's 0..102 (102 after the move), closed by peer: 0
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:56496 -> 10.1.0.2:56496, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:58729 -> 10.1.0.2:58729, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:40503 -> 10.1.0.2:40503, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:50417 -> 10.1.0.2:50417, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:36750 -> 10.1.0.2:36750, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Silent            pass | connection 1: 10.1.0.2:53873 -> 10.1.0.2:53873, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:43005 -> 10.1.0.2:43005, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:41063 -> 10.1.0.2:41063, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:56184 -> 10.1.0.2:56184, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:35826 -> 10.1.0.2:35826, client's 0..1 (0 after the move), timed out
+Moves             FAIL | connection 1: 10.1.0.2:34536 -> 10.1.0.2:34536, client's 0..204 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:42167 -> 10.1.0.2:42167, client's 0..204 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:37192 -> 10.1.0.2:37192, client's 0..204 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:49356 -> 10.1.0.2:49356, client's 0..207 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:59095 -> 10.1.0.2:59095, client's 0..205 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Stays             pass | connection 1: 10.1.0.2:41420 -> 10.1.0.2:41420, client's 0..205 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:36225 -> 10.1.0.2:36225, client's 0..202 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:52161 -> 10.1.0.2:52161, client's 0..203 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:54969 -> 10.1.0.2:54969, client's 0..202 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:53914 -> 10.1.0.2:53914, client's 0..206 (0 after the move), timed out
+Reconnects        pass | connection 1: 10.1.0.2:36487 -> 10.1.0.2:36487, client's 0..203 (0 after the move), timed out | connection 2: 10.2.0.2:50654 -> 10.2.0.2:50654, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:40764 -> 10.1.0.2:40764, client's 0..202 (0 after the move), timed out | connection 2: 10.2.0.2:55440 -> 10.2.0.2:55440, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:59097 -> 10.1.0.2:59097, client's 0..204 (0 after the move), timed out | connection 2: 10.2.0.2:34272 -> 10.2.0.2:34272, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:56620 -> 10.1.0.2:56620, client's 0..205 (0 after the move), timed out | connection 2: 10.2.0.2:43200 -> 10.2.0.2:43200, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:55328 -> 10.1.0.2:55328, client's 0..207 (0 after the move), timed out | connection 2: 10.2.0.2:49717 -> 10.2.0.2:49717, client's 0..102 (102 after the move), closed by peer: 0
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:50732 -> 10.1.0.2:50732, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:50869 -> 10.1.0.2:50869, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:50558 -> 10.1.0.2:50558, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:34670 -> 10.1.0.2:34670, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:42709 -> 10.1.0.2:42709, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Silent            pass | connection 1: 10.1.0.2:40339 -> 10.1.0.2:40339, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:40216 -> 10.1.0.2:40216, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:51575 -> 10.1.0.2:51575, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:53052 -> 10.1.0.2:53052, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:53205 -> 10.1.0.2:53205, client's 0..1 (0 after the move), timed out
+Moves             FAIL | connection 1: 10.1.0.2:47474 -> 10.1.0.2:47474, client's 0..203 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:55986 -> 10.1.0.2:55986, client's 0..207 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:52280 -> 10.1.0.2:52280, client's 0..203 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:56897 -> 10.1.0.2:56897, client's 0..203 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Moves             FAIL | connection 1: 10.1.0.2:39006 -> 10.1.0.2:39006, client's 0..205 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Stays             pass | connection 1: 10.1.0.2:52204 -> 10.1.0.2:52204, client's 0..206 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:55695 -> 10.1.0.2:55695, client's 0..204 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:43546 -> 10.1.0.2:43546, client's 0..207 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:48638 -> 10.1.0.2:48638, client's 0..205 (0 after the move), timed out
+Stays             pass | connection 1: 10.1.0.2:37440 -> 10.1.0.2:37440, client's 0..206 (0 after the move), timed out
+Reconnects        pass | connection 1: 10.1.0.2:50319 -> 10.1.0.2:50319, client's 0..203 (0 after the move), timed out | connection 2: 10.2.0.2:57384 -> 10.2.0.2:57384, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:43092 -> 10.1.0.2:43092, client's 0..206 (0 after the move), timed out | connection 2: 10.2.0.2:41090 -> 10.2.0.2:41090, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:49565 -> 10.1.0.2:49565, client's 0..204 (0 after the move), timed out | connection 2: 10.2.0.2:40863 -> 10.2.0.2:40863, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:45271 -> 10.1.0.2:45271, client's 0..205 (0 after the move), timed out | connection 2: 10.2.0.2:57655 -> 10.2.0.2:57655, client's 0..102 (102 after the move), closed by peer: 0
+Reconnects        pass | connection 1: 10.1.0.2:47741 -> 10.1.0.2:47741, client's 0..207 (0 after the move), timed out | connection 2: 10.2.0.2:58009 -> 10.2.0.2:58009, client's 0..102 (102 after the move), closed by peer: 0
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:39886 -> 10.1.0.2:39886, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:47631 -> 10.1.0.2:47631, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:45565 -> 10.1.0.2:45565, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:60673 -> 10.1.0.2:60673, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+SilentKeepAlive   FAIL | connection 1: 10.1.0.2:54256 -> 10.1.0.2:54256, client's 0..1 (0 after the move), timed out
+  expected Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: true, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything }
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut }
+Silent            pass | connection 1: 10.1.0.2:49379 -> 10.1.0.2:49379, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:43476 -> 10.1.0.2:43476, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:36063 -> 10.1.0.2:36063, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:35273 -> 10.1.0.2:35273, client's 0..1 (0 after the move), timed out
+Silent            pass | connection 1: 10.1.0.2:42980 -> 10.1.0.2:42980, client's 0..1 (0 after the move), timed out
