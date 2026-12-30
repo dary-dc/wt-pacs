@@ -1,0 +1,302 @@
+// A pretend link and a server loop written from the rules, under the page's real want code (`client/view/controller.js`
+// and `store.js`), the downloader's want path written from `client/transport/downloader.js`. A stand-in: it gives the
+// order frames land in, not a reader's time. docs/design/evidence/list-losses-traced.md §2
+const clock = { t: 0 };
+Object.defineProperty(globalThis, "performance", { value: { timeOrigin: 0, now: () => clock.t }, configurable: true });
+const { Controller } = await import("../../../client/view/controller.js");
+
+export const PACKET = 1452;
+/** quinn-proto 0.11.19's default `send_window`: 8 × 1.25 MB written and not yet acknowledged. */
+export const SEND_WINDOW = 10_000_000;
+const ASK_DEPTH = 4;
+const CHANNEL = 8;
+
+/** The three links of the rows: rate in bytes a ms, one-way delay in ms, and the congestion window and smoothed round trip
+ * (ms) the server read at a gesture's visit's end (the rows' medians), which a gesture starts from; `window`, the bytes
+ * written and not yet acknowledged past which a write waits, fitted to the rows' landing orders (quinn's own is 10 MB; the
+ * page's flow-control credit is not read): list-losses-traced.md §2. */
+export const LINKS = {
+  r40: { rate: 2500, oneWay: 20, cwnd: 290_000, srtt: 110, window: 6_000_000 },
+  r150: { rate: 2500, oneWay: 75, cwnd: 530_000, srtt: 210, window: 6_000_000 },
+  c725: { rate: 12_875, oneWay: 13, cwnd: 11_000_000, srtt: 555, window: 8_000_000 },
+};
+
+/**
+ * The server's rules, each as the build had it or as §4 of the spec has it:
+ * `rank` "bands" (each list above every earlier one) or "fifo" (each stream one below the last);
+ * `onMessage` "begins" (a message ends the bound's wait and a frame is begun) or "waits" (the bound is read again);
+ * `limit` "cwnd" (unsent under the congestion window) or a number of bytes;
+ * `twice` "timer" (a delivery is forgotten one round trip after the next list) or "again" (a bit per frame, cleared by `again`).
+ */
+export const BUILD = { rank: "bands", onMessage: "begins", limit: "cwnd", twice: "timer" };
+export const SPEC = { rank: "fifo", onMessage: "waits", limit: 64_000, twice: "again" };
+
+class Quic {
+  constructor(link) {
+    Object.assign(this, { link, cwnd: link.startCwnd ?? link.cwnd, streams: [], inFlight: 0, written: 0, acked: 0, wire: [], acks: [], lastDeparture: 0, srtt: link.srtt ?? 2 * link.oneWay, seq: 0, tokens: 0 });
+  }
+  unsent() {
+    return this.streams.reduce((n, s) => n + s.written - s.sent, 0);
+  }
+  room() {
+    return (this.link.window ?? SEND_WINDOW) - (this.written - this.acked);
+  }
+  open(frame, size, priority) {
+    const s = { id: this.seq++, frame, size, priority, written: 0, sent: 0, acked: 0, rttAtWrite: this.srtt };
+    this.streams.push(s);
+    return s;
+  }
+  write(s, bytes) {
+    const n = Math.min(bytes, s.size - s.written, this.room());
+    s.written += n;
+    this.written += n;
+    return n;
+  }
+  /** Highest priority first, the older stream first at a tie; paced as quinn paces, 5/4 of the window a round trip. */
+  send(t) {
+    const rate = (1.25 * this.cwnd) / this.srtt;
+    this.tokens = Math.min(this.tokens + rate, Math.max(10 * PACKET, 2 * rate));
+    while (this.inFlight < this.cwnd && this.tokens >= PACKET) {
+      let s = null;
+      for (const c of this.streams) if (c.sent < c.written && (!s || c.priority > s.priority)) s = c;
+      if (!s) return;
+      const n = Math.min(PACKET, s.written - s.sent);
+      s.sent += n;
+      this.inFlight += n;
+      this.tokens -= n;
+      this.lastDeparture = Math.max(t, this.lastDeparture) + n / this.link.rate;
+      this.wire.push({ s, n, sentAt: t, at: this.lastDeparture + this.link.oneWay });
+    }
+  }
+}
+
+/** The build's planner (`planner.rs` `walk_step`, `open_frames.rs`) or the spec's §4, and today's fill and asks. */
+class Server {
+  constructor(quic, rules, frameBytes) {
+    Object.assign(this, { quic, rules, frameBytes, channel: [], inHand: [], walk: [], wants: 0, place: 0, fifo: 0, fill: null, asks: 0, fills: 0 });
+    this.open = new Set();
+    this.delivered = new Map();
+    this.writtenOnce = new Set();
+    this.writing = null;
+    this.sleepUntil = 0;
+    this.log = [];
+  }
+  listed() {
+    return this.wants > 0;
+  }
+  bound() {
+    const limit = this.rules.limit === "cwnd" ? this.quic.cwnd : this.rules.limit;
+    return this.quic.unsent() >= limit;
+  }
+  skip(f) {
+    if (this.rules.twice === "again") return this.writtenOnce.has(f);
+    return this.open.has(f) || this.delivered.has(f);
+  }
+  take(msg) {
+    if (msg.kind === "want") {
+      if (this.rules.twice === "timer") for (const [f, at] of this.delivered) if (this.t - at.t >= at.rtt) this.delivered.delete(f);
+      for (const f of msg.again ?? []) this.writtenOnce.delete(f);
+      this.wants += 1;
+      this.place = 0;
+      this.walk = [...msg.order];
+      this.fill = null;
+    } else if (msg.kind === "fill") {
+      this.fill = { next: msg.from, to: msg.to, served: new Set() };
+    } else if (msg.kind === "ask") {
+      this.fill = null;
+      return msg.frame;
+    }
+    return null;
+  }
+  /** `planner.rs` `next`: the asks in hand first, then the fill, then the walk. */
+  next() {
+    while (this.inHand.length < CHANNEL && this.channel.length) this.inHand.push(this.channel.shift());
+    for (;;) {
+      if (!this.inHand.length) {
+        if (this.fill) {
+          while (this.fill.next <= this.fill.to && this.fill.served.has(this.fill.next)) this.fill.next++;
+          if (this.fill.next <= this.fill.to) return { frame: this.fill.next++, priority: -this.fills++ };
+          this.fill = null;
+        }
+        while (this.walk.length) {
+          const f = this.walk.shift();
+          const place = this.place++;
+          if (this.skip(f)) continue;
+          return { frame: f, priority: this.rules.rank === "bands" ? this.wants * 1024 - Math.min(place, 1023) : 2 ** 30 - this.fifo++ };
+        }
+      }
+      const msg = this.inHand.shift();
+      if (!msg) return null;
+      const asked = this.take(msg);
+      if (asked !== null) return { frame: asked, priority: 2 ** 31 - 1 - this.asks++ };
+    }
+  }
+  /** One turn of `server.rs` `steps`, as far as it goes at time `t`. */
+  run(t) {
+    this.t = t;
+    for (;;) {
+      if (this.writing) {
+        const s = this.writing;
+        this.quic.write(s, s.size - s.written);
+        if (s.written < s.size) return;
+        this.writing = null;
+      }
+      if (t < this.sleepUntil) return;
+      if (this.listed() && this.bound()) {
+        if (!this.channel.length) return void (this.sleepUntil = t + 1);
+        this.inHand.push(this.channel.shift());
+        if (this.rules.onMessage === "waits") continue;
+      }
+      const step = this.next();
+      if (!step) {
+        if (!this.channel.length) return;
+        this.inHand.push(this.channel.shift());
+        continue;
+      }
+      if (this.fill) this.fill.served.add(step.frame);
+      this.open.add(step.frame);
+      this.writtenOnce.add(step.frame);
+      this.writing = this.quic.open(step.frame, this.frameBytes(step.frame), step.priority);
+      this.log.push({ t, frame: step.frame, ahead: this.quic.unsent() });
+    }
+  }
+  deliver(s, t) {
+    this.open.delete(s.frame);
+    this.delivered.set(s.frame, { t, rtt: s.rttAtWrite });
+  }
+}
+
+/**
+ * The page: the product's controller and store, and the downloader's two paths, the list's `sendWant` and today's asks and
+ * runs (`serveWant`), written from `downloader.js` without its cache, decoders or survival.
+ */
+class Page {
+  constructor({ frames, budget, list, send, t }) {
+    Object.assign(this, { list, send, records: new Map(), wanted: new Set(), ended: new Set(), asksInFlight: new Set(), listSent: [], received: new Set(), landed: [], shown: [] });
+    this.order = [];
+    const meta = { frameCount: frames, width: 1, height: 1, bitsStored: 16 };
+    this.controller = new Controller({ meta, decode: Infinity, budget, paint: async () => ({ drawn: clock.t }), emit: (type, e) => type === "shown" && this.shown.push({ i: e.i, t: clock.t }), size: () => ({}) });
+    this.controller.store.link({ want: (misses, decoded) => this.setWant(misses, decoded) }, []);
+    void t;
+  }
+  setWant(misses, decoded) {
+    this.order = misses.slice(0, decoded);
+    this.serveWant();
+  }
+  held(i) {
+    return this.records.has(i) && this.records.get(i) !== "wire";
+  }
+  serveWant() {
+    const wire = this.order.filter((i) => !this.held(i) && !this.controller.store.has(i));
+    if (this.list) return this.sendWant(wire);
+    const [head] = wire;
+    if (head === undefined) return;
+    if (this.wanted.size) {
+      if (head === Math.min(...this.wanted)) return;
+      for (const i of this.wanted) this.ended.add(i);
+      this.wanted.clear();
+    }
+    if (this.ended.delete(head)) this.records.delete(head);
+    const unsent = wire.filter((i) => !this.records.has(i));
+    let inRun = 1;
+    while (unsent[inRun] === unsent[inRun - 1] + 1) inRun++;
+    const owed = this.asksInFlight.size;
+    if (owed === 0 && this.ended.size === 0 && unsent[0] === head && inRun >= ASK_DEPTH) {
+      for (const i of unsent.slice(0, inRun)) (this.records.set(i, "wire"), this.wanted.add(i));
+      return this.send({ kind: "fill", from: unsent[0], to: unsent[inRun - 1] });
+    }
+    for (const i of unsent.slice(0, Math.max(0, ASK_DEPTH - owed))) {
+      this.records.set(i, "wire");
+      this.asksInFlight.add(i);
+      this.send({ kind: "ask", frame: i });
+    }
+  }
+  /** `downloader.js` `sendWant`: the want's frames not held, whenever they change but by landing. */
+  sendWant(wire) {
+    const owed = this.listSent.filter((i) => this.wanted.has(i));
+    if (owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
+    for (const i of this.wanted) if (!wire.includes(i)) this.wanted.delete(i);
+    for (const i of wire) (this.records.has(i) || this.records.set(i, "wire"), this.wanted.add(i));
+    this.listSent = wire;
+    const again = wire.filter((i) => this.received.has(i));
+    this.send({ kind: "want", order: wire, again });
+  }
+  land(i, bytes, t) {
+    this.landed.push({ i, t, bytes });
+    this.received.add(i);
+    this.wanted.delete(i);
+    this.asksInFlight.delete(i);
+    this.ended.delete(i);
+    this.records.delete(i);
+    this.controller.take({ frameIndex: i, info: { exact: true }, ack: () => {} });
+    this.serveWant();
+  }
+}
+
+/**
+ * One visit. `path` as the rig's cells have it (`lab/want-message/run.mjs` CELLS): a step is a frame or a burst of frames
+ * `gap` ms apart, the next step `dwell` ms after the last one's frame is held. `held` frames are in the store at the start
+ * and the link idle, its window `link.cwnd`; `fromDial` starts at the dial instead, from 10 packets, the path `afterMs` later.
+ */
+export function visit({ link, rules, list, frames, frameBytes, budget, held = [], path, gap = 0, dwell = 100, afterMs = 0, fromDial = false, untilMs = 60_000 }) {
+  clock.t = 0;
+  const quic = new Quic(fromDial ? { ...link, startCwnd: 10 * PACKET, srtt: 2 * link.oneWay } : link);
+  const server = new Server(quic, rules, frameBytes);
+  const up = [];
+  let lists = 0;
+  const page = new Page({ frames, budget, list, send: (m) => (up.push({ ...m, at: clock.t + link.oneWay }), (lists += m.kind === "want"), 0) });
+  for (const i of held) page.controller.take({ frameIndex: i, info: { exact: true }, ack: () => {} });
+  page.landed.length = 0;
+  for (const i of held) page.received.add(i);
+  if (list && !fromDial) server.wants = 1;
+  for (const i of held) (server.writtenOnce.add(i), server.delivered.set(i, { t: -3000, rtt: 2 * link.oneWay }));
+  if (fromDial) page.controller.show(0);
+  const steps = path.map((s) => [s].flat());
+  const waits = [];
+  let next = { at: afterMs, step: 0, k: 0 };
+  let waiting = null;
+  let arrivedBytes = 0;
+  for (let t = 0; t <= untilMs; t++) {
+    clock.t = t;
+    while (quic.wire.length && quic.wire[0].at <= t) {
+      const p = quic.wire.shift();
+      p.s.arrived = (p.s.arrived ?? 0) + p.n;
+      arrivedBytes += p.n;
+      quic.acks.push({ p, at: t + link.oneWay });
+      if (p.s.arrived === p.s.size) page.land(p.s.frame, p.s.size, t);
+    }
+    while (quic.acks.length && quic.acks[0].at <= t) {
+      const { p } = quic.acks.shift();
+      quic.inFlight -= p.n;
+      quic.acked += p.n;
+      p.s.acked += p.n;
+      quic.srtt = 0.875 * quic.srtt + 0.125 * (t - p.sentAt);
+      if (quic.cwnd < link.cwnd) quic.cwnd = Math.min(link.cwnd, quic.cwnd + p.n);
+      if (p.s.acked === p.s.size) {
+        server.deliver(p.s, t);
+        quic.streams.splice(quic.streams.indexOf(p.s), 1);
+      }
+    }
+    while (up.length && up[0].at <= t) server.channel.push(up.shift());
+    if (waiting && page.controller.store.has(waiting.i)) {
+      waits.push({ ...waiting, wait: t - waiting.at });
+      next = waiting.step + 1 < steps.length ? { at: t + dwell, step: waiting.step + 1, k: 0 } : null;
+      waiting = null;
+    }
+    if (next && t >= next.at) {
+      const burst = steps[next.step];
+      page.controller.show(burst[next.k]);
+      if (next.k + 1 < burst.length) next = { ...next, at: t + gap, k: next.k + 1 };
+      else {
+        waiting = { i: burst[next.k], at: t, step: next.step };
+        next = null;
+        if (page.controller.store.has(waiting.i)) (waits.push({ ...waiting, wait: 0 }), (next = waiting.step + 1 < steps.length ? { at: t + dwell, step: waiting.step + 1, k: 0 } : null), (waiting = null));
+      }
+    }
+    server.run(t);
+    quic.send(t);
+    if (!next && !waiting && !quic.wire.length && !quic.streams.length && !server.writing && t > afterMs) break;
+  }
+  const neededBytes = [...new Set(page.landed.map((f) => f.i))].reduce((n, i) => n + frameBytes(i), 0);
+  return { landed: page.landed, waits, writes: server.log, lists, bytesPerByteNeeded: arrivedBytes / neededBytes };
+}

@@ -1,0 +1,58 @@
+// The model's visits, each cell of the rig on each link, by arm: today, the build, the build with one rule changed, the
+// spec. docs/design/evidence/list-losses-traced.md §2
+//
+//   node lab/want-message/model/run.mjs [ARMS=T,L,...] [CELLS=TURN-CLOCK,...] [LINKS=r40,...] > rows.jsonl
+import { readFileSync } from "node:fs";
+import { BUILD, LINKS, SPEC, visit } from "./model.mjs";
+
+const N = 50;
+const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
+export const CELLS = {
+  NORMAL: { path: up(0, 12) },
+  RUN: { path: [up(0, 24)], gap: 215 },
+  FLICK: { path: [up(0, 24)], gap: 16 },
+  JUMPS: { path: [30, 25, 35] },
+  "TURN-CLOCK": { path: [[...up(0, 24), ...up(16, 23).reverse()]], gap: 215 },
+  BURST: { path: Array.from({ length: 6 }, (_, b) => up(5 * b, 5 * b + 5)), gap: 30 },
+  SMALL: { small: true, path: [599, ...Array.from({ length: 15 }, (_, k) => 598 - k)] },
+};
+
+/** The build, with each of its rules in turn set as the spec has it, then the spec whole. */
+export const ARMS = {
+  T: { list: false, rules: BUILD },
+  L: { list: true, rules: BUILD },
+  "L+fifo": { list: true, rules: { ...BUILD, rank: "fifo" } },
+  "L+waits": { list: true, rules: { ...BUILD, onMessage: "waits" } },
+  "L+shallow": { list: true, rules: { ...BUILD, limit: SPEC.limit } },
+  "L+again": { list: true, rules: { ...BUILD, twice: "again" } },
+  S: { list: true, rules: SPEC },
+};
+
+/** `dbts_b1`'s padded sizes as the rows' landings give them. */
+function sizes() {
+  const rows = readFileSync(new URL("../rows/fixed-tip-gestures.jsonl", import.meta.url), "utf8").trim().split("\n").map(JSON.parse);
+  const bytes = new Map();
+  for (const r of rows) for (const f of r.landed) if (f.bytes) bytes.set(f.i, f.bytes);
+  return (i) => bytes.get(i) ?? 2_140_000;
+}
+
+const env = Object.fromEntries(process.argv.slice(2).map((a) => a.split("=")));
+const pick = (v, all) => (v ? v.split(",") : Object.keys(all));
+const padded = sizes();
+if (env.WINDOW) for (const l of Object.values(LINKS)) l.window = +env.WINDOW;
+for (const link of pick(env.LINKS, LINKS))
+  for (const cell of pick(env.CELLS, CELLS))
+    for (const arm of pick(env.ARMS, ARMS)) {
+      const c = CELLS[cell];
+      const a = ARMS[arm];
+      const fixture = c.small
+        ? { frames: 600, frameBytes: () => 50_000, budget: 819, fromDial: true, afterMs: 1000 }
+        : { frames: N, frameBytes: padded, budget: 15, held: [...Array(15).keys()] };
+      const r = visit({ link: LINKS[link], rules: a.rules, list: a.list, path: c.path, gap: c.gap, ...fixture });
+      const stop = cell === "JUMPS" || cell === "BURST" ? r.waits.reduce((n, w) => n + w.wait, 0) / r.waits.length : r.waits.at(-1)?.wait;
+      // The rig reads a visit's landings a second after its last step is shown.
+      const last = r.waits.at(-1);
+      const end = last ? last.at + last.wait + 1000 : Infinity;
+      const landed = r.landed.filter((f) => c.small || f.t <= end).map((f) => [f.i, f.t]);
+      console.log(JSON.stringify({ link, cell, arm, stop, waits: r.waits.map((w) => [w.i, w.at, w.wait]), lists: r.lists, bytesPerByteNeeded: +r.bytesPerByteNeeded.toFixed(3), landed, writes: r.writes.map((w) => [w.frame, w.t]) }));
+    }
