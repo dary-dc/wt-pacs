@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-30 22:33 UTC
-heartbeat: 2026-12-30 22:49 UTC
+heartbeat: 2026-12-30 23:05 UTC
 by: 4cRHR1nz
 outputs: claude/ordered-list 2b7c5af0da, PR 1101
 
@@ -21,3 +21,10 @@ Checked by: `cargo test --lib` (and `--features lab-levers`), the gate's repo st
 2026-12-30 22:33 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: both reviewed proposals built on `claude/ordered-list` (PR 1101, draft), off by default, nothing more: `8d7b79a5be` (LIST-MESSAGES-UNDER-OVERLOAD's `way.diff` as reviewed: `asks.rs`, a list never waits behind the session's channel) and `2554dd1197` (LIST-UNDER-WAY-LIMIT: under `--shallow-send-buffer` quinn's send window is 2 MiB, `UNDER_WAY`, unless the lab's `--send-window-bytes` sets another, and each frame's body goes to quinn in 64 KiB `Bytes::slice` pieces); docs `WIRE.md` §The list, glossary, line doc at `2b7c5af0da`.
+Tests: `list_model.rs` now counts the window as quinn-proto 0.11.19 does (a chunk taken up to the window's room, freed a round trip after its last byte, acknowledged whole), checks under way ≤ window after every chunk written and that the link never idles while a frame waits on the window, with frames of 50 kB, 250 kB, 2.1 and 4.8 MB, on links the window fills (rate × round trip + 64 KiB ≤ 2 MiB); new unit tests for the window setting and the pieces.
+Mutants (measured, each alone, reverted; `mutants.log`): body written whole, the window ignored, no window under the shallow buffer, 1 MiB pieces, links past the window's ceiling: each fails; the model's acknowledgements never freeing hangs the test (killed by hand).
+Lines (from `a974573ffc`): product +130 −19 (`way.diff` about 100 of them), test +242 −35, docs +14 −3.
+Checked (measured, one cloud container): `cargo test --lib` 228 passed, `--features lab-levers` 253; comment budget, line doc 12 286 bytes, personal paths, quinn patches by hand. `scripts/gate.sh` stopped here at its WASM prerequisite (`gate.log`; links' 3 unresolved are the base's); CI on `2b7c5af0da` all green (gate product, lab, native, deploy; read). Not timed; no QUIC, disk or browser in the model.
+For the owner: the ordered list now has both limits the two studies settled on. The server's newest list can no longer wait behind older messages, and under the list switch the server keeps at most 2 MiB unacknowledged on the network, handing each image over in 64 KiB pieces so the link stays busy. The test of the server's real loop shows those two promises hold on every link the 2 MiB fills, for images from 50 kB to 4.8 MB. The size, 2 or 4 MiB, is still yours to choose after the trial; the trial can set 4 MiB with `--send-window-bytes`.
