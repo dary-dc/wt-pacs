@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-30 22:19 UTC
-heartbeat: 2026-12-30 22:25 UTC
+heartbeat: 2026-12-30 22:31 UTC
 by: hx6hYv72
-outputs: (none yet)
+outputs: claude/migration-without-rebind b68966226e
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: all 25 runs pass in ~1 min here; each case's assertion fails when it
 
 ## Resume
 
+2026-12-30 22:31 UTC: 22:31: lab/migration complete at b68966226e (25/25, mutants recorded in README). Next: docs corrected in place (native quic-part-levers §1.6, native design §2, app decision 'migration' row, app README), line doc, gate, draft PR.
 2026-12-30 22:25 UTC: 22:25: lab/migration pushed (program, run.sh), 25/25 pass in 9 s here. Next: mutants, README, line doc, PR. cd lab/migration && cargo build && ./run.sh
 2026-12-30 22:19 UTC: claimed. Next: the brief.
 
