@@ -11,6 +11,8 @@ Closes 2026-12-31 23:59 UTC. (Not later: `due.py` reads a row's `12-30` in the c
 | --- | --- | --- | --- | --- |
 | LIST-LOSSES-TRACED | 12-30 15:00 | — | `docs/queue/LIST-LOSSES-TRACED/page.md` on the ledger; the model on `claude/list-losses-traced` from `claude/list-under-cubic` | 12-31 12:00 |
 | LIST-LOSSES-TRACED-REVIEW | 12-30 15:00 | LIST-LOSSES-TRACED done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 20:00 |
+| LIST-LOSSES-TRACED-FIX (appended by LIST-LOSSES-TRACED-REVIEW, 12-30) | 12-30 18:00 | — | B1 and m1–m4 of `docs/queue/LIST-LOSSES-TRACED-REVIEW/findings.md` on `claude/list-losses-traced`, PR 1098 updated; the ledger page copied again | 12-31 16:00 |
+| LIST-LOSSES-TRACED-FIX-REVIEW (appended by LIST-LOSSES-TRACED-REVIEW, 12-30) | 12-30 18:00 | LIST-LOSSES-TRACED-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | LIST-FINISH-OR-CANCEL | 12-30 15:00 | LIST-LOSSES-TRACED done | `docs/queue/LIST-FINISH-OR-CANCEL/page.md` on the ledger; the model's arms on `claude/list-finish-or-cancel` from `claude/list-losses-traced` | 12-31 20:00 |
 | LIST-FINISH-OR-CANCEL-REVIEW | 12-30 15:00 | LIST-FINISH-OR-CANCEL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:00 |
 
@@ -29,6 +31,14 @@ it proves nothing: say where it does not. Predictions pushed before it is run. T
 (3) The page: one table, case by rule, the loss gone or not; then what remains under the spec, by gesture and link, in frames ahead and in time *derived*. The gestures where the list won are run too: a rule that loses them is named.
 *Limits to state:* `dbts_b1` padded and 600 small frames, three simulated links, `cubic-restart` and not the deployed `bbr-bound`, no loss, no phone. No time from the model is a reader's.
 Ends with the plain-prose explanation for the owner.
+
+### LIST-LOSSES-TRACED-FIX (appended by LIST-LOSSES-TRACED-REVIEW, 12-30)
+
+*Plan.* Decided: nothing is rerun; the page's claims are scoped to what was shown. Simplest first: (1) §4 gains SMALL's row from `arms.txt` (r40 T 139, L 136, L+fifo 262, S 162; r150 T 236, L 232, L+fifo 444, S 264; c725 all 625) with the rows' medians beside it and the line that the model does not give today's SMALL (`check.txt` has none); (2) §5's "No stop under S is slower than today's", "none lost under S against today", the Result and the owner's prose scoped to the six gesture cells, and the list's SMALL wins (r40 126 against 1 160 ms; bytes 1.000–1.001 against 1.074–1.078 at r40 and r150) said not shown under S; (3) §4 names the second change after the predictions (SMALL's stop, the first step, as `under_cubic.py` `measure`); (4) m1–m4. Ruled out: making the model's SMALL match today's — only if (1)–(4) cannot be written without it. Checked by: the fix review recomputing each added number from `arms.txt` and the rows. Ends with the plain-prose explanation for the owner.
+
+### LIST-LOSSES-TRACED-FIX-REVIEW (appended by LIST-LOSSES-TRACED-REVIEW, 12-30)
+
+Blind, §Reviews: B1 and m1–m4 closed by the findings' words, each added number recomputed, nothing else changed. Ends "holds" or, the second round, blocked for the owner.
 
 ### LIST-FINISH-OR-CANCEL
 
