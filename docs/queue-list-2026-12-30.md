@@ -32,8 +32,8 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-UNDER-WAY-LIMIT | 01-01 00:00 | — | `docs/queue/LIST-UNDER-WAY-LIMIT/page.md` on the ledger; the model on `claude/list-under-way-limit` from `claude/list-two-gains` | 12-31 23:59 |
 | LIST-UNDER-WAY-LIMIT-REVIEW | 01-01 00:00 | LIST-UNDER-WAY-LIMIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
-| LIST-UNDER-WAY-LIMIT-FIX (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30) | 12-30 22:00 | — | B1 and m1–m3 of `docs/queue/LIST-UNDER-WAY-LIMIT-REVIEW/findings.md` on `claude/list-under-way-limit`, PR 1103 updated; the ledger page copied again | 12-31 16:00 |
-| LIST-UNDER-WAY-LIMIT-FIX-REVIEW (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30) | 12-30 22:00 | LIST-UNDER-WAY-LIMIT-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
+| LIST-UNDER-WAY-LIMIT-FIX (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30) | 12-30 21:38 | — | B1 and m1–m3 of `docs/queue/LIST-UNDER-WAY-LIMIT-REVIEW/findings.md` on `claude/list-under-way-limit`, PR 1103 updated; the ledger page copied again | 12-31 16:00 |
+| LIST-UNDER-WAY-LIMIT-FIX-REVIEW (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30) | 12-30 21:38 | LIST-UNDER-WAY-LIMIT-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | LIST-MESSAGES-UNDER-OVERLOAD | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD/page.md` on the ledger; any model on `claude/list-messages-under-overload` from `claude/list-two-gains` | 12-31 23:59 |
 | LIST-MESSAGES-UNDER-OVERLOAD-REVIEW | 01-01 00:00 | LIST-MESSAGES-UNDER-OVERLOAD done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-ONLY-MESSAGE | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-ONLY-MESSAGE/page.md` on the ledger | 12-31 23:59 |
