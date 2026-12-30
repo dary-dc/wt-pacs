@@ -1,0 +1,32 @@
+diff --git a/lab/want-message/model/model.mjs b/lab/want-message/model/model.mjs
+index 2aeb34874f..86ab5d8627 100644
+--- a/lab/want-message/model/model.mjs
++++ b/lab/want-message/model/model.mjs
+@@ -124,6 +124,14 @@ class Server {
+     if (!this.rules.stale || this.rules.stale === "finish") return;
+     for (const s of [...this.quic.streams]) {
+       if (s.reset || s.frame === order[0] || s.sent === s.size) continue;
++      if (this.rules.stale === "cancel-unlisted" && order.includes(s.frame)) continue;
++      if (this.rules.stale === "pause-capped") {
++        const held = this.quic.streams.reduce((n, o) => n + (o.paused ? o.size - o.sent : 0), 0);
++        if (held + s.size - s.sent > +(process.env.CAP ?? 2_000_000)) continue;
++        s.paused = true;
++        s.priority = -(2 ** 29) - this.paused++;
++        continue;
++      }
+       if (this.rules.stale === "pause" || (this.rules.stale === "pause-listed" && order.includes(s.frame))) {
+         s.paused = true;
+         s.priority = -(2 ** 29) - this.paused++;
+diff --git a/lab/want-message/model/run.mjs b/lab/want-message/model/run.mjs
+index e3707c898c..3f7f819a36 100644
+--- a/lab/want-message/model/run.mjs
++++ b/lab/want-message/model/run.mjs
+@@ -28,6 +28,8 @@ export const ARMS = {
+   S: { list: true, rules: SPEC },
+   "S+pause": { list: true, rules: { ...SPEC, stale: "pause" } },
+   "S+cancel": { list: true, rules: { ...SPEC, stale: "cancel" } },
++  "S+cancel-unlisted": { list: true, rules: { ...SPEC, stale: "cancel-unlisted" } },
++  "S+pause-capped": { list: true, rules: { ...SPEC, stale: "pause-capped" } },
+   "S+pause-listed": { list: true, rules: { ...SPEC, stale: "pause-listed" } },
+   "S+deep": { list: true, rules: { ...SPEC, limit: SEND_WINDOW } },
+   "S+deep+cancel": { list: true, rules: { ...SPEC, limit: SEND_WINDOW, stale: "cancel" } },

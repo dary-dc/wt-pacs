@@ -15,6 +15,8 @@ Closes 2026-12-31 23:59 UTC. (Not later: `due.py` reads a row's `12-30` in the c
 | LIST-LOSSES-TRACED-FIX-REVIEW (appended by LIST-LOSSES-TRACED-REVIEW, 12-30) | 12-30 18:00 | LIST-LOSSES-TRACED-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | LIST-FINISH-OR-CANCEL | 12-30 15:00 | LIST-LOSSES-TRACED done | `docs/queue/LIST-FINISH-OR-CANCEL/page.md` on the ledger; the model's arms on `claude/list-finish-or-cancel` from `claude/list-losses-traced` | 12-31 20:00 |
 | LIST-FINISH-OR-CANCEL-REVIEW | 12-30 15:00 | LIST-FINISH-OR-CANCEL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:00 |
+| LIST-FINISH-OR-CANCEL-FIX (appended by LIST-FINISH-OR-CANCEL-REVIEW, 12-30) | 12-30 18:00 | — | B1 and m1–m5 of `docs/queue/LIST-FINISH-OR-CANCEL-REVIEW/findings.md` on `claude/list-finish-or-cancel`, PR 1099 updated; the ledger page copied again | 12-31 16:00 |
+| LIST-FINISH-OR-CANCEL-FIX-REVIEW (appended by LIST-FINISH-OR-CANCEL-REVIEW, 12-30) | 12-30 18:00 | LIST-FINISH-OR-CANCEL-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 
 ## Briefs
 
@@ -49,3 +51,11 @@ Blind, §Reviews: B1 and m1–m4 closed by the findings' words, each added numbe
 version we carry). Frame sizes from the series the repository names, lossy and exact; rates 5, 20, 100, 300 Mbit/s. (2) L: the least that keeps the link full, by the time to refill (wake, disk read cold and warm from the numbers in `docs/adr/disk-access.md`), and what the congestion window's growth asks of it;
 whether the server must count the buffer itself (`quinn-proto-0.11.19-unsent-stream-bytes.patch`) or quinn's own send window can hold it, the simpler named. (3) The model of LIST-LOSSES-TRACED with the three as arms, all gestures. (4) Only if theory and model leave the choice open: a pre-registered trial on
 the server, written and not run. Whether a shallow buffer alone takes most of the gain is answered with a share, not a word. Limits as above. Ends with the plain-prose explanation for the owner.
+
+### LIST-FINISH-OR-CANCEL-FIX (appended by LIST-FINISH-OR-CANCEL-REVIEW, 12-30)
+
+*Plan.* Decided: nothing already run is rerun; the 0.5 MB rows stand as pushed. Simplest first: (1) §5 states how §3's rule reads "no other cell", per frame size or across sizes, with the reason; per size, the case that pays is named (pause, 0.5 MB, r40 FLICK −221 and JUMPS −122 ms, no 0.5 MB cell slower, 1.000 bytes a byte, held 4.40–6.00 MB against 0.85–1.09) and the verdict changes accordingly, or says why that memory or a size-gated pause's code makes it not worth it; across sizes, it says a pause gated on frame size was not tried and what it would need (a mixed-size fixture); the Result, the owner's prose ("under a fifth" is false at 0.221 s) and the proposed §8 lines follow; (2) m1–m5, m4's two arms cited as the reviewer's, not pre-registered, or rerun from `review-arms.patch` and committed with their rows. Ruled out: a new pre-registered model run, unless (1) cannot be written without one; then its predictions are pushed first. Checked by: the fix review recomputing each added number from the `.txt` and rows. Ends with the plain-prose explanation for the owner.
+
+### LIST-FINISH-OR-CANCEL-FIX-REVIEW (appended by LIST-FINISH-OR-CANCEL-REVIEW, 12-30)
+
+Blind, §Reviews: B1 and m1–m5 closed by the findings' words, each added number recomputed, nothing else changed. Ends "holds" or, the second round, blocked for the owner.
