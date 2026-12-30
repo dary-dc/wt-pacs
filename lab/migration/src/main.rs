@@ -20,6 +20,9 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(3);
 const KEEP_ALIVE: Duration = Duration::from_millis(1500);
 // run.sh takes wifi away 2 s after the client connects: the silent server is quiet across it.
 const SILENT_SERVER_QUIET: std::ops::Range<Duration> = Duration::from_secs(1)..Duration::from_secs(3);
+// A silent client's first keep-alive, less a margin that still clears an owed ACK's move: README.md §Timeouts.
+const KEEP_ALIVE_DUE: Duration =
+    SILENT_SERVER_QUIET.start.saturating_add(KEEP_ALIVE).saturating_sub(Duration::from_millis(100));
 const SENT_AFTER_THE_MOVE: u32 = 100;
 const NO_MOVE_BY: Duration = Duration::from_secs(10);
 const READ_EVERYTHING: VarInt = VarInt::from_u32(0);
@@ -56,14 +59,22 @@ impl Case {
     }
 
     fn expected(self) -> Facts {
-        let (handshakes, new_address, client_sent_after_the_move, ended) = match self {
-            Case::Moves => (1, true, true, Ended::ClientReadEverything),
-            Case::Stays => (1, false, false, Ended::TimedOut),
-            Case::Reconnects => (2, true, true, Ended::ClientReadEverything),
-            Case::SilentKeepAlive => (1, true, false, Ended::ClientReadEverything),
-            Case::Silent => (1, false, false, Ended::TimedOut),
+        let (handshakes, new_address, moved_by_keep_alive, client_sent_after_the_move, ended) = match self {
+            Case::Moves => (1, true, false, true, Ended::ClientReadEverything),
+            Case::Stays => (1, false, false, false, Ended::TimedOut),
+            Case::Reconnects => (2, true, false, true, Ended::ClientReadEverything),
+            Case::SilentKeepAlive => (1, true, true, false, Ended::ClientReadEverything),
+            Case::Silent => (1, false, false, false, Ended::TimedOut),
         };
-        Facts { handshakes, new_address, client_sent_after_the_move, in_order: true, ended }
+        Facts {
+            handshakes,
+            new_address,
+            same_port: true,
+            moved_by_keep_alive,
+            client_sent_after_the_move,
+            in_order: true,
+            ended,
+        }
     }
 }
 
@@ -78,6 +89,8 @@ enum Ended {
 struct Facts {
     handshakes: usize,
     new_address: bool,
+    same_port: bool,
+    moved_by_keep_alive: bool,
     client_sent_after_the_move: bool,
     in_order: bool,
     ended: Ended,
@@ -102,7 +115,6 @@ struct Seen {
     moved_after: Option<Duration>,
     client: Numbers,
     client_after_the_move: u32,
-    sent: u32,
     end: ConnectionError,
 }
 
@@ -152,7 +164,7 @@ async fn server(case: Case) -> Result<()> {
         if let (Some(after), true) = (s.moved_after, s.last != s.from) {
             print!(" at {:.2} s", after.as_secs_f64());
         }
-        print!(", client's 0..{} ({} after the move), server's 0..{}, {}", s.client.next, s.client_after_the_move, s.sent, s.end);
+        print!(", client's 0..{} ({} after the move), {}", s.client.next, s.client_after_the_move, s.end);
     }
     println!();
     if !pass {
@@ -167,6 +179,8 @@ fn facts(seen: &[Seen]) -> Result<Facts> {
     Ok(Facts {
         handshakes: seen.len(),
         new_address: seen.iter().any(|s| s.last != seen[0].from),
+        same_port: seen.iter().all(|s| s.last.port() == s.from.port()),
+        moved_by_keep_alive: last.moved_after.is_some_and(|after| after >= KEEP_ALIVE_DUE),
         client_sent_after_the_move: last.client_after_the_move > 0,
         in_order: seen.iter().all(|s| !s.client.skipped_or_restarted),
         ended: match &last.end {
@@ -214,7 +228,7 @@ async fn serve(connection: Connection, first: SocketAddr, case: Case) -> Result<
     let end = connection.closed().await;
     let (client, client_after_the_move) = reading.await?;
     let last = connection.remote_address();
-    Ok(Seen { from, last, moved_after, client, client_after_the_move, sent, end })
+    Ok(Seen { from, last, moved_after, client, client_after_the_move, end })
 }
 
 async fn read_from_client(mut recv: RecvStream, connection: Connection, first: SocketAddr) -> (Numbers, u32) {
@@ -237,17 +251,15 @@ async fn client(case: Case) -> Result<()> {
     config.transport_config(transport(case == Case::SilentKeepAlive));
 
     let bind = if case.client_bound_to_wifi() { CLIENT_ON_WIFI } else { Ipv4Addr::UNSPECIFIED };
-    let ended = exchange(bind, &config, case).await?;
-    println!("ended: {ended}");
+    exchange(bind, &config, case).await?;
     if case == Case::Reconnects {
-        let ended = exchange(Ipv4Addr::UNSPECIFIED, &config, case).await?;
-        println!("ended: {ended}");
+        exchange(Ipv4Addr::UNSPECIFIED, &config, case).await?;
     }
     Ok(())
 }
 
 /// One connection: sends a number each 10 ms (only 0 when silent), reads the server's to their end.
-async fn exchange(bind: Ipv4Addr, config: &ClientConfig, case: Case) -> Result<ConnectionError> {
+async fn exchange(bind: Ipv4Addr, config: &ClientConfig, case: Case) -> Result<()> {
     let mut endpoint = Endpoint::client(SocketAddr::new(bind.into(), 0))?;
     endpoint.set_default_client_config(config.clone());
     let connection = endpoint.connect(SERVER, &SERVER.ip().to_string())?.await?;
@@ -282,5 +294,6 @@ async fn exchange(bind: Ipv4Addr, config: &ClientConfig, case: Case) -> Result<C
         connection.close(code, b"");
         endpoint.wait_idle().await;
     }
-    Ok(connection.closed().await)
+    connection.closed().await;
+    Ok(())
 }

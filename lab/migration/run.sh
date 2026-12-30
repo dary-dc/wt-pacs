@@ -17,6 +17,11 @@ RUNS="${RUNS:-5}"
 CASES=("$@")
 OUT="$(mktemp -d)"
 
+within_10s() {
+  for ((i = 0; i < 200; i++)); do "$@" && return; sleep 0.05; done
+  return 1
+}
+
 one_run() {
   local case=$1 client=mig-$1-$2-c server=mig-$1-$2-s dir=$OUT/$1-$2
   mkdir -p "$dir"
@@ -37,11 +42,13 @@ one_run() {
 
   (cd "$dir" && ip netns exec "$server" "$BIN" server "$case" >server.txt 2>&1) &
   local server_pid=$!
-  until [[ -s $dir/cert.der ]]; do sleep 0.05; done
-  (cd "$dir" && ip netns exec "$client" "$BIN" client "$case" >client.txt 2>&1) &
-  until grep -qs connected "$dir/client.txt"; do sleep 0.05; done
-  sleep 2
-  ip -n "$client" link del wifi
+  if within_10s test -s "$dir/cert.der"; then
+    (cd "$dir" && ip netns exec "$client" "$BIN" client "$case" >client.txt 2>&1) &
+    if within_10s grep -qs connected "$dir/client.txt"; then
+      sleep 2
+      ip -n "$client" link del wifi
+    fi
+  fi
   wait "$server_pid" && echo pass >"$dir/verdict" || echo fail >"$dir/verdict"
   wait
   ip netns del "$client"
