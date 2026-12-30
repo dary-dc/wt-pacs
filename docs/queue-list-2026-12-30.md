@@ -29,6 +29,8 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH | 01-01 00:00 | — | `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-WORTH done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| WIDER-AND-WHOLE-WORTH-FIX (appended by WIDER-AND-WHOLE-WORTH-REVIEW, 12-30) | 12-30 19:45 | — | B1, m1, m2 of `docs/queue/WIDER-AND-WHOLE-WORTH-REVIEW/findings.md` in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 16:00 |
+| WIDER-AND-WHOLE-WORTH-FIX-REVIEW (appended by WIDER-AND-WHOLE-WORTH-REVIEW, 12-30) | 12-30 19:45 | WIDER-AND-WHOLE-WORTH-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 22:00 |
 
 ## Briefs
 
@@ -101,3 +103,18 @@ byte needed, frames twice, frames that never came, the time the link was idle. *
 *Plan, theory and reading only.* (1) What they do today, in code: files, lines, tests and special cases that exist only for them, and what the ordered list would need to carry them (a longer list in ranges, the window first). (2) For: a fast and steady link (what fetching ahead gives there, for the reader and for the server's work and disk); a playback loop over a series longer than the window
 (does *nearby* fetch each frame again every loop, or does a kept copy serve it: read the code); a link that drops; a second visit; going back to a place left. Each with its wait or bytes *derived* and how common it is, or "not known". (3) Against: bytes for frames never seen, the server's load, the device's storage and battery, mobile data, code. (4) What other viewers do, by their documentation, quoted. (5) The
 simplest form that keeps each benefit found, a bigger window included. Ends with the options side by side and the plain-prose explanation for the owner.
+
+### WIDER-AND-WHOLE-WORTH-FIX
+
+*Plan, reading only.* Decided: the page's options and recommendation stay; only what B1, m1 and m2 of
+`docs/queue/WIDER-AND-WHOLE-WORTH-REVIEW/findings.md` name changes, corrected in place with a dated note. (1) B1: §5 (b),
+the options table's fourth row and §6 say that the one-way K passes only under `cubic-restart`, that under today's `bbr`
+it cost the still jump +97 ms (keep-ahead-depth §9.1), and give scroll and silence apart (§9.1, §9.2.1). (2) m1: J3's
+earlier jump and J2's LOSS cost (ask-model §12.14) in §2 and §3. (3) m2: the cache outlives a visit on disk only, and
+stops at 256 MiB in memory. Checked by: each changed figure quoted with its section; nothing else on the page moves
+(a diff of the page shows only these).
+
+### WIDER-AND-WHOLE-WORTH-FIX-REVIEW
+
+Blind, §Reviews: each of B1, m1, m2 closed against its source, nothing else on the page changed. Ends "holds" or blocked
+for the owner.
