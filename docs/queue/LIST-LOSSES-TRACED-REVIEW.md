@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 17:39 UTC
-heartbeat: 2026-12-30 17:39 UTC
+heartbeat: 2026-12-30 17:41 UTC
 by: vijNxqv4
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "holds" or blocker fix rows (queue-2026-11-24 fix loop); minors listed, no 
 
 ## Resume
 
+2026-12-30 17:41 UTC: 17:55 UTC: losses.py, run.mjs, compare.py, arms.py rerun at bf0ae817b: arms.jsonl, check.txt, arms.txt byte-identical; candidate B1: SMALL left out of §4/§5 though run (S over T in the model; list's r40 SMALL win unaddressed). Next: code citations, spec §4 against SPEC rules, then findings.
 2026-12-30 17:39 UTC: claimed. Next: the brief.
 
 ## Result
