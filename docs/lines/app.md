@@ -11,7 +11,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 ## In flight
 
 * **A connection that moves without `rebind`** (2026-12-30): [`../../lab/migration/README.md`](../../lab/migration/README.md),
-  five cases on an emulated switch, 25 of 25, behaviour only; draft PR 1104 into `claude/release-v0`, its blind review queued.
+  five cases on an emulated switch, 25 of 25, behaviour only; draft PR 1104 into `claude/release-v0`. Its blind review
+  found two causes removable without a failure; fixed 2026-12-30 (each connection keeps its port; the silent move is the
+  keep-alive's), the rebind and pause-dropped mutants now fail; the fix's blind review queued.
   The gate here stopped at its prerequisites (the WASM client unbuilt in the container); CI on the PR is the gate's run.
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
