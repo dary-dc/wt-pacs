@@ -208,8 +208,8 @@ pub fn list_frames(order: &[[u32; 2]], frames: u32) -> Result<Vec<u32>, (u32, St
     let mut seen = vec![false; frames as usize];
     let mut list = Vec::with_capacity(length as usize);
     for &[a, b] in order {
-        let run: Box<dyn Iterator<Item = u32>> = if a <= b { Box::new(a..=b) } else { Box::new((b..=a).rev()) };
-        for f in run {
+        for k in 0..=a.abs_diff(b) {
+            let f = if a <= b { a + k } else { a - k };
             if !std::mem::replace(&mut seen[f as usize], true) {
                 list.push(f);
             }
@@ -241,8 +241,8 @@ mod tests {
     #[test]
     fn a_list_is_its_ranges_in_order_once_and_refused_whole_past_the_series() {
         assert_eq!(list_frames(&[[4, 6], [3, 1], [5, 5]], 10), Ok(vec![4, 5, 6, 3, 2, 1]));
-        assert_eq!(list_frames(&[[8, 10]], 10).unwrap_err().1, "frame index 10 out of range (10)");
-        assert_eq!(list_frames(&[[0, 9], [0, 0]], 10).unwrap_err().1, "list of 11 frames longer than the series (10)");
+        assert_eq!(list_frames(&[[8, 10]], 10), Err((10, "frame index 10 out of range (10)".into())));
+        assert_eq!(list_frames(&[[2, 9], [3, 0]], 10), Err((2, "list of 12 frames longer than the series (10)".into())));
     }
 
     /// A list replaces the opening fill and is served in its order, passing every frame already written.

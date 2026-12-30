@@ -258,8 +258,8 @@ under no limit unless started with `--shallow-send-buffer`, so with both off the
   writes, asked, filled or listed. A message replaces the list; nothing is written because of a list. A
   `request_frame` is answered whatever the bits say, so a frame lost on the page costs one ask, as before the list.
   It writes the list's first frame whose bit is clear, whole, naming the next as a fill does. A
-  list naming a frame past the series, or longer than the series, is refused whole with one `frame_error` at its first
-  frame (`list of N frames longer than the series (M)` for the second).
+  list naming a frame past the series, or longer than the series, is refused whole with one `frame_error`: at the
+  frame past the series, or at the list's first frame with `list of N frames longer than the series (M)`.
 * **First written, first sent.** A listed frame's stream ranks one below the last frame written, as a fill's does
   (`link.rs` `fill_priority`): the last frame of an old list ends before the new list's first begins.
 * **The shallow QUIC send buffer** (`--shallow-send-buffer`, with asks too): another frame is written only while the
