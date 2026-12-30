@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-30 21:12 UTC
-heartbeat: 2026-12-30 21:26 UTC
+heartbeat: 2026-12-30 21:29 UTC
 by: YKDaCQCV
-outputs: claude/wider-and-whole-removal 6fd972e5d1
+outputs: claude/wider-and-whole-removal 6fd972e5d1, PR 1102
 
 ## Resume
 
+2026-12-30 21:29 UTC: 6fd972e5d1 pushed, draft PR 1102 into claude/release-v0; gate's prerequisites and browser steps not runnable here (no WASM build, no decoder vendor), CI on PR 1102 is the check; next: page.md with the count, (3) and (4)
 2026-12-30 21:26 UTC: 6fd972e5d1: unit tests, budget, links pass (links' 3 unresolved are the base's); gate's prerequisite refused: no WASM client build (wasm32 target and wasm-pack not installed, not installed here); next: browser steps by hand, page.md
 2026-12-30 21:20 UTC: 1f78555775: client, lab, docs done; next: gate (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/WIDER-AND-WHOLE-REMOVAL-DRAFT/gate.log), then the count and page.md
 2026-12-30 21:17 UTC: e1c02b81f: client/ and server reports range done, unit tests pass; next: lab/ users of wider/keepMs, docs, gate, page.md count
