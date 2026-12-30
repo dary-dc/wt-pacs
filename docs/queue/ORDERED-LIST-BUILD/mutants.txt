@@ -1,0 +1,13 @@
+Mutants of the model test (cargo test -p series-server list_model), each applied alone, then reverted; all caught:
+order (list_step takes the last unwritten): both tests fail, "wrote 19, the newest list's first unwritten is Some(14)"
+full link (room poll 20 ms, not 1): both fail, "the link sat idle 4.0 ms with 15 to write"
+once (list_step ignores the written bit): both fail, "wrote 7, the newest list's first unwritten is None"
+shallow (the loop skips the room check): both fail, "3 written over 83757 bytes not yet sent"
+F1 the build's bands (each fill frame ranked above the last): both fail, "1 ranks 1, not under the last written's 0"
+F3 the build's forgetting (every bit cleared at each list): both fail, "wrote 16, the newest list's first unwritten is Some(17)"
+again ignored: both fail; acknowledgements ignored: the acknowledged-way test fails, the again test passes (as it should)
+WebTransport test (a_want_is_served_once_and_again_sends_a_frame_once_more): again ignored, written bit ignored, L = 0: each fails.
+Raw-QUIC room test (under_the_shallow_buffer_a_frame_waiting_unsent_leaves_no_room): room ignoring the switch, room always shallow: each fails.
+Planner: dedupe off fails a_list_is_its_ranges_in_order_once_and_refused_whole_past_the_series.
+Page (downloader.test.mjs, aListGoesInPlaceOfAsks): same-want check removed, again empty, again not once, listed without list, ranges not descending: each fails.
+Not tested: --four-unacknowledged (lab only; its room on loopback acknowledges too fast to hold a test).
