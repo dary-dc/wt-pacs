@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 22:19 UTC
-heartbeat: 2026-12-30 22:43 UTC
+heartbeat: 2026-12-30 22:52 UTC
 by: hx6hYv72
 outputs: claude/migration-without-rebind 18be98800f, PR 1104
 
@@ -17,6 +17,7 @@ Checked by: all 25 runs pass in ~1 min here; each case's assertion fails when it
 
 ## Resume
 
+2026-12-30 22:52 UTC: 22:52: CI gate (lab), deploy, parts green on 18be98800f; gate (product) still running. Next: ledger.py done.
 2026-12-30 22:43 UTC: 22:43: waiting on CI for PR 1104 (18be98800f); result drafted. Next: ledger.py done.
 2026-12-30 22:32 UTC: 22:32: PR 1104 draft, branch at 18be98800f; local gate stopped at prerequisites (WASM client unbuilt; installing its tools not done); reading CI on the PR next, then done.
 2026-12-30 22:31 UTC: 22:31: lab/migration complete at b68966226e (25/25, mutants recorded in README). Next: docs corrected in place (native quic-part-levers §1.6, native design §2, app decision 'migration' row, app README), line doc, gate, draft PR.
