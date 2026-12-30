@@ -157,6 +157,7 @@ mod tests {
             "--advise-tile-names",
             "--send-window-bytes", "1", "--initial-rtt-ms", "5",
             "--packet-threshold", "6", "--time-threshold", "1.25", "--peer-ack-every", "10",
+            "--four-unacknowledged", "--forget-acknowledged",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -169,6 +170,8 @@ mod tests {
             packet_threshold: Some(6),
             time_threshold: Some(1.25),
             peer_ack_every: Some(10),
+            four_unacknowledged: true,
+            forget_acknowledged: true,
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);
