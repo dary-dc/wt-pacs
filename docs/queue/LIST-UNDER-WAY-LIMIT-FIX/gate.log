@@ -1,0 +1,27 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== by hand at 45d0365a33, 2026-12-30T21:55:34Z: the gate stops at its prerequisites (no WASM build in this container); the repo steps
+-- scripts/comment_budget.sh
+comment budget ok
+exit 0
+-- scripts/unset_settings.sh
+server flag --bound-asks: set by no product file, deploy file or owner
+server flag --list-default: set by no product file, deploy file or owner
+exit 1
+-- python3 scripts/check_links.py
+PATH docs/design/evidence/list-under-cubic.md:3: `docs/queue/LIST-PROPOSAL/page.md`
+PATH docs/design/evidence/list-under-cubic.md:112: `docs/queue/LIST-IN-THE-PRODUCT-BRANCH-REVIEW/findings.md`
+checked 604 files, 5859 links, 7286 backticked paths (474 named beside their commit or removal); 6 unresolved
+exit 1
+-- python3 scripts/check_links_test.py
+Ran 4 tests in 0.004s
+
+OK
+exit 0
+-- scripts/check_personal_paths.sh
+no personal path
+exit 0
+docs/lines/transport.md is 12331 bytes, over 12 288
+-- line docs size checked
+-- line doc reverted to its 12 288 bytes at c07d784972; the link and settings failures above are the base's (fd01909a5: the same 6 unresolved, the same 2 flags)
