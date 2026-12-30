@@ -1,0 +1,41 @@
+# 2026-12-30: the ordered list, its spec and what it lost
+
+Opened by the list's session at the owner's word. The spec is [`queue/LIST-DESIGN/page.md`](queue/LIST-DESIGN/page.md), draft 2; a row that finds it wrong says so and proposes the line, it does not edit the page.
+The rules of [`queue-measure-2026-12-22.md`](queue-measure-2026-12-22.md) §Rules of this file and what it refers to hold here unchanged. No row builds the list in the product.
+
+Closes 2026-12-31 23:59 UTC. (Not later: `due.py` reads a row's `12-30` in the current year, so in January it would wait eleven months. A row left over is moved to a new file.)
+
+## Rows
+
+| row | not before | needs | output | latest |
+| --- | --- | --- | --- | --- |
+| LIST-LOSSES-TRACED | 12-30 15:00 | — | `docs/queue/LIST-LOSSES-TRACED/page.md` on the ledger; the model on `claude/list-losses-traced` from `claude/list-under-cubic` | 12-31 12:00 |
+| LIST-LOSSES-TRACED-REVIEW | 12-30 15:00 | LIST-LOSSES-TRACED done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 20:00 |
+| LIST-FINISH-OR-CANCEL | 12-30 15:00 | LIST-LOSSES-TRACED done | `docs/queue/LIST-FINISH-OR-CANCEL/page.md` on the ledger; the model's arms on `claude/list-finish-or-cancel` from `claude/list-losses-traced` | 12-31 20:00 |
+| LIST-FINISH-OR-CANCEL-REVIEW | 12-30 15:00 | LIST-FINISH-OR-CANCEL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:00 |
+
+## Briefs
+
+### LIST-LOSSES-TRACED
+
+*Found (derived, 12-30, by the list's session):* the causes in `LIST-DESIGN/page.md` §7, from the landing order alone. The burst and the bytes sent twice are not explained.
+*Question, one:* in each case where the built list was worse than today, which of its rules caused it, and does any loss remain under the spec's rules?
+*Decides:* a loss that remains is the design's own, and the owner hears it before anything is built; one that goes is the build's.
+*Plan, simplest first.*
+(1) Rows only, nothing run: every kept visit of every cell where L is over T in `fixed-tip-gestures.jsonl` and `fixed-tip-small.jsonl` at `b16e123c4` (TURN-CLOCK r40 and r150; FLICK, JUMPS, BURST at c725; the bytes twice of SMALL c725 and of the three gesture visits):
+the frames ahead of the stop's frame, and why each was, by the code (`server.rs` `steps`, `link.rs` `walk_priority` and `begin_after`, `planner.rs` `walk_step`, `open_frames.rs`). Correct §7's causes where they are wrong. Say which cells lost visits to VOID.
+(2) A model: the page's real want code (`client/view/controller.js`, `store.js`, the downloader's `sendWant`) with a pretend link (rate, round trip, buffer) and a server loop written from the rules. **It must first give the landing orders of the rows** for today and for the build, or
+it proves nothing: say where it does not. Predictions pushed before it is run. Then the build with one rule changed at a time: ranks first written first sent; begin only under the limit after a message; a shallow limit; `again` for the timer. Then the spec's §4 whole.
+(3) The page: one table, case by rule, the loss gone or not; then what remains under the spec, by gesture and link, in frames ahead and in time *derived*. The gestures where the list won are run too: a rule that loses them is named.
+*Limits to state:* `dbts_b1` padded and 600 small frames, three simulated links, `cubic-restart` and not the deployed `bbr-bound`, no loss, no phone. No time from the model is a reader's.
+Ends with the plain-prose explanation for the owner.
+
+### LIST-FINISH-OR-CANCEL
+
+*Decided by the owner, 12-30, to be tested:* a frame written is finished even if the reader has left it, since a shallow buffer should make that short, and a cancel wastes a disk read, a copy and the bytes sent.
+*Question, one:* is there a link, a frame size and a gesture where pausing or cancelling saves the reader enough to be worth its code?
+*Decides:* finish stays the rule; or pause, or cancel, replaces it, named with the case that pays and how common it is.
+*Plan.* (1) Theory: the wait after a jump under each, from rate, round trip, frame size and L; then what each costs: server memory, disk read again, bytes sent for nothing when the reader comes back, code (what a reset or a changed rank needs of quinn, by its source at the
+version we carry). Frame sizes from the series the repository names, lossy and exact; rates 5, 20, 100, 300 Mbit/s. (2) L: the least that keeps the link full, by the time to refill (wake, disk read cold and warm from the numbers in `docs/adr/disk-access.md`), and what the congestion window's growth asks of it;
+whether the server must count the buffer itself (`quinn-proto-0.11.19-unsent-stream-bytes.patch`) or quinn's own send window can hold it, the simpler named. (3) The model of LIST-LOSSES-TRACED with the three as arms, all gestures. (4) Only if theory and model leave the choice open: a pre-registered trial on
+the server, written and not run. Whether a shallow buffer alone takes most of the gain is answered with a share, not a word. Limits as above. Ends with the plain-prose explanation for the owner.

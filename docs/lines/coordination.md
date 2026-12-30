@@ -68,6 +68,7 @@ The workers read these in order, each until its closing time, and take the first
    PHONE-PLAN-NATIVE done 12-24: `docs/queue/PHONE-PLAN-NATIVE/page.md`, nothing run: the 12-23 order rewritten for the native direction, long sittings A (the page in an app, Wi-Fi), B (the network change, cell S's *nearby* repaired with frames owed at the loss), C, then the browser-only R and V; H and sitting 6 dropped; about 6.7 GB for A–C; five build rows and their reviews appended.
    PHONE-PLAN-NATIVE-REVIEW done 12-24: two blockers, B1 (the repaired cell's `t` ≤ 0.67 s lets the window land before the loss in 9 of 10 of cell S's opens, and its check reads the command, not the loss) and B2 (A3 has no bound that rules a route out and voids a kill); M1–M5; PHONE-PLAN-NATIVE-FIX and its review appended, three build briefs amended: `docs/queue/PHONE-PLAN-NATIVE-REVIEW/findings.md`.
    PHONE-PLAN-NATIVE-FIX-REVIEW done 12-24: one blocker, B1 (the void rule `held = window` counts frames decoded, not arrived; the page restates a design other than PHONE-SWITCH-FRAMES-OWED's pushed one), M1, m1–m3; the rest closed and the totals hold; PHONE-PLAN-NATIVE-FIX-2 and its review appended: `docs/queue/PHONE-PLAN-NATIVE-FIX-REVIEW/findings.md`.
+11. `docs/queue-list-2026-12-30.md`, closes 2026-12-31 23:59 UTC: the ordered list only, by its own session (the owner, 12-30): the spec is `docs/queue/LIST-DESIGN/page.md`, draft 2; what the built list lost and why, then whether a frame written is finished or cancelled. Theory and a model; nothing built in the product.
 
 A new queue file is added here, not to the workers' prompts.
 
@@ -92,6 +93,12 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 (D at :15, B at :25, E at :35, C at :45) and the coordination check: each idle firing re-reads the queue files, so four are
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
+
+## Resume 2026-12-30, 15:00 UTC (the ordered list has its own session)
+
+* **The owner, 12-30:** one downloader is done and no longer a goal. A session works on the ordered list alone until its design is settled; the rest of the coordination continues in another after it. Start at `docs/queue/LIST-DESIGN/page.md`, draft 2, then queue file 11.
+* **Frames sent twice during a fill:** the owner expects the list to solve it; its spec carries it as a promise (§2, *once*). A fix for today's messages is built, unreviewed and without a PR: `claude/fill-frames-twice-release`.
+* **Both deploys are live** at `8f4e57e66`. Reviewed and not merged into `claude/release-v0`: PRs 1075, 1087, 1088, 1089, 1091; three conflict with the others, in documents.
 
 ## Resume 2026-12-28, 01:15 UTC (the release merged; its deploy under proof)
 
