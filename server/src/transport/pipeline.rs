@@ -45,6 +45,23 @@ pub(crate) trait FramePipeline: Send {
     async fn exact_write_ended(&mut self) {
         std::future::pending().await
     }
+
+    /// `Link::room`.
+    fn room(&mut self) -> bool {
+        true
+    }
+
+    /// Polled, as the QUIC library tells nothing when its send buffer drains.
+    async fn room_opened(&mut self) {
+        while !self.room() {
+            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        }
+    }
+
+    /// `Link::acknowledged`.
+    fn acknowledged(&mut self) -> Vec<u32> {
+        Vec::new()
+    }
 }
 
 pub(crate) struct ProductPipeline {
@@ -154,6 +171,14 @@ impl FramePipeline for ProductPipeline {
 
     async fn finish(&mut self) {
         self.link.finish().await;
+    }
+
+    fn room(&mut self) -> bool {
+        self.link.room()
+    }
+
+    fn acknowledged(&mut self) -> Vec<u32> {
+        self.link.acknowledged()
     }
 
     fn exact_room(&mut self) -> bool {
@@ -285,6 +310,14 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
 
     async fn exact_write_ended(&mut self) {
         self.inner.exact_write_ended().await
+    }
+
+    fn room(&mut self) -> bool {
+        self.inner.room()
+    }
+
+    fn acknowledged(&mut self) -> Vec<u32> {
+        self.inner.acknowledged()
     }
 }
 

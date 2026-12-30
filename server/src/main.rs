@@ -100,6 +100,7 @@ mod tests {
             "--keep-alive-interval-ms", "3",
             "--congestion", "bbr",
             "--initial-window-bytes", "4",
+            "--shallow-send-buffer",
         ];
         let tuning = TransportTuning {
             send_window: None,
@@ -112,6 +113,7 @@ mod tests {
             packet_threshold: None,
             time_threshold: None,
             peer_ack_every: None,
+            shallow_send_buffer: true,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -126,6 +128,7 @@ mod tests {
             &["--advise-tile-names"],
             &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"],
             &["--packet-threshold", "6"], &["--time-threshold", "1.25"],
+            &["--four-unacknowledged"], &["--forget-acknowledged"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");

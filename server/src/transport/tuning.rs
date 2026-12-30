@@ -88,7 +88,13 @@ pub struct TransportTuning {
     /// Lab only: set by `--peer-ack-every`, a flag of the `lab-levers` build.
     #[arg(skip)]
     pub peer_ack_every: Option<u64>,
+    /// Another frame is written only while the QUIC send buffer holds under `SHALLOW_SEND_BUFFER` bytes. docs/WIRE.md §The list
+    #[arg(long, default_value_t = false)]
+    pub shallow_send_buffer: bool,
 }
+
+/// L: bytes written and not yet sent, all frames together, under which another frame is written. docs/WIRE.md §The list
+pub const SHALLOW_SEND_BUFFER: u64 = 64 * 1024;
 
 #[cfg(test)]
 impl Default for TransportTuning {
@@ -104,6 +110,7 @@ impl Default for TransportTuning {
             packet_threshold: None,
             time_threshold: None,
             peer_ack_every: None,
+            shallow_send_buffer: false,
         }
     }
 }
@@ -167,6 +174,9 @@ impl TransportTuning {
         }
         if let Some(v) = self.time_threshold {
             parts.push(format!("time_threshold={v}"));
+        }
+        if self.shallow_send_buffer {
+            parts.push("shallow_send_buffer".into());
         }
         if !matches!(self.congestion, Congestion::Cubic) {
             parts.push(format!("congestion={}", self.congestion.as_str()));
@@ -236,6 +246,7 @@ mod tests {
             packet_threshold: Some(6),
             time_threshold: Some(1.25),
             peer_ack_every: Some(10),
+            shallow_send_buffer: true,
         };
         t.to_transport_config().expect("builds");
     }
@@ -255,6 +266,7 @@ mod tests {
             (TransportTuning { segmentation_offload: false, ..stock() }, "segmentation_offload=false"),
             (TransportTuning { packet_threshold: Some(6), ..stock() }, "packet_threshold=6"),
             (TransportTuning { time_threshold: Some(1.25), ..stock() }, "time_threshold=1.25"),
+            (TransportTuning { shallow_send_buffer: true, ..stock() }, "shallow_send_buffer"),
         ] {
             assert!(t.describe().contains(want), "{} lacks {want}", t.describe());
             t.to_transport_config().expect("builds");

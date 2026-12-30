@@ -212,6 +212,7 @@ pub(super) struct Sessions {
     pub(super) origins: Origins,
     pub(super) reports: Option<Reports>,
     pub(super) websocket_behind_proxy: bool,
+    shallow_send_buffer: bool,
     #[cfg(feature = "lab-levers")]
     pub(super) lab: SessionLevers,
     #[cfg(feature = "telemetry")]
@@ -232,6 +233,7 @@ impl Sessions {
             origins: Origins::new(&config.allow_origins),
             reports: config.reports.clone().map(Reports::new),
             websocket_behind_proxy: config.websocket_behind_proxy,
+            shallow_send_buffer: config.tuning.shallow_send_buffer,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -243,6 +245,7 @@ impl Sessions {
     }
 
     pub(super) fn pipeline(&self, store: Arc<FrameStore>, exact: Option<Arc<FrameStore>>, link: Link) -> ProductPipeline {
+        let link = link.shallow(self.shallow_send_buffer);
         #[cfg(feature = "lab-levers")]
         let link = link.with_levers(self.lab.link(&store));
         let pipeline = ProductPipeline::new(store, link, self.read_mode).with_exact(exact);
@@ -570,6 +573,19 @@ pub(super) async fn drive<P: FramePipeline>(
 
 async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Command>, mut plan: Planner) -> Result<()> {
     loop {
+        for frame in pipeline.acknowledged() {
+            plan.acknowledged(frame);
+        }
+        if !pipeline.room() {
+            tokio::select! {
+                ask = asks.recv() => match ask {
+                    Some(ask) => plan.push(ask),
+                    None => return Ok(()),
+                },
+                () = pipeline.room_opened() => {}
+            }
+            continue;
+        }
         match plan.next(pipeline.exact_room(), || asks.try_recv().ok())? {
             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
             Step::Refuse { frame, reason } => pipeline.refuse(frame, reason).await?,
@@ -596,6 +612,7 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Comma
         Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
         Ok(Some(FodMsg::EndStream)) => Command::EndStream,
+        Ok(Some(FodMsg::Want { order, again })) => Command::List { order, again },
         Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
         Ok(None) => Command::EndSession,
         Err(err) => Command::Failed(err),
@@ -927,6 +944,7 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
+            shallow_send_buffer: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -2571,6 +2589,7 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
+            shallow_send_buffer: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
@@ -2702,6 +2721,7 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
+            shallow_send_buffer: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(|| None),

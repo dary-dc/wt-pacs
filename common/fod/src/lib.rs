@@ -18,6 +18,12 @@ pub enum FodMsg {
         to: u32,
     },
     EndStream,
+    /// The page's list: the frames it wants, as inclusive ranges in its order. `docs/WIRE.md` §The list
+    Want {
+        order: Vec<[u32; 2]>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        again: Vec<u32>,
+    },
     FrameError {
         frame_index: u32,
         #[serde(default)]
@@ -25,7 +31,7 @@ pub enum FodMsg {
     },
 }
 
-/// Largest FoD message either side will read; a client's longest is 56 B. `docs/WIRE.md` §FoD messages
+/// Largest FoD message either side will read; a client's longest is a `want`, at most 24 B a range. `docs/WIRE.md` §FoD messages
 pub const MAX_FOD_LEN: usize = 64 * 1024;
 
 /// The wire-supplied length is checked before a single byte is allocated for it.
@@ -89,6 +95,16 @@ mod tests {
             check_fod_len(u32::MAX as usize).is_err(),
             "a 4 GB length prefix is refused"
         );
+    }
+
+    /// A list on the wire is its ranges as pairs, with `again` only when it names a frame.
+    #[test]
+    fn want_is_its_ranges_as_pairs_and_again_only_when_named() {
+        let msg = FodMsg::Want { order: vec![[24, 34], [23, 20]], again: vec![] };
+        assert_eq!(&encode_fod_msg(&msg).unwrap()[4..], br#"{"op":"want","order":[[24,34],[23,20]]}"#);
+        let again = FodMsg::Want { order: vec![[3, 3]], again: vec![3] };
+        assert_eq!(&encode_fod_msg(&again).unwrap()[4..], br#"{"op":"want","order":[[3,3]],"again":[3]}"#);
+        assert_eq!(decode_fod_body(br#"{"op":"want","order":[[3,3]],"again":[3]}"#).unwrap(), again);
     }
 
     #[test]
