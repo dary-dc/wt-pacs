@@ -15,6 +15,7 @@ export const CELLS = {
   "TURN-CLOCK": { path: [[...up(0, 24), ...up(16, 23).reverse()]], gap: 215 },
   BURST: { path: Array.from({ length: 6 }, (_, b) => up(5 * b, 5 * b + 5)), gap: 30 },
   SMALL: { small: true, path: [599, ...Array.from({ length: 15 }, (_, k) => 598 - k)] },
+  "OPEN-SCROLL": { open: true, path: [up(0, 8)], gap: 215 },
 };
 
 /** The build, with each of its rules in turn set as the spec has it, then the spec whole. */
@@ -31,6 +32,10 @@ export const ARMS = {
   "S+pause-listed": { list: true, rules: { ...SPEC, stale: "pause-listed" } },
   "S+deep": { list: true, rules: { ...SPEC, limit: SEND_WINDOW } },
   "S+deep+cancel": { list: true, rules: { ...SPEC, limit: SEND_WINDOW, stale: "cancel" } },
+  "T+shallow": { list: false, rules: { ...BUILD, limit: SPEC.limit, onMessage: "waits" } },
+  "list+4": { list: true, rules: { ...SPEC, limit: { frames: 4 } } },
+  "S+acked": { list: true, rules: { ...SPEC, twice: "acked" } },
+  "list+4+acked": { list: true, rules: { ...SPEC, limit: { frames: 4 }, twice: "acked" } },
 };
 
 /** `dbts_b1`'s padded sizes as the rows' landings give them. */
@@ -45,6 +50,7 @@ const env = Object.fromEntries(process.argv.slice(2).map((a) => a.split("=")));
 const pick = (v, all) => (v ? v.split(",") : Object.keys(all));
 const padded = env.FRAME ? () => +env.FRAME : sizes();
 if (env.WINDOW) for (const l of Object.values(LINKS)) l.window = +env.WINDOW;
+for (const k of ["seen", "ackDelay"]) if (env[k.toUpperCase()]) for (const l of Object.values(LINKS)) l[k] = +env[k.toUpperCase()];
 for (const link of pick(env.LINKS, LINKS))
   for (const cell of pick(env.CELLS, CELLS))
     for (const arm of pick(env.ARMS, ARMS)) {
@@ -52,12 +58,14 @@ for (const link of pick(env.LINKS, LINKS))
       const a = ARMS[arm];
       const fixture = c.small
         ? { frames: 600, frameBytes: () => 50_000, budget: 819, fromDial: true, afterMs: 1000 }
-        : { frames: N, frameBytes: padded, budget: 15, held: [...Array(15).keys()] };
+        : c.open
+          ? { frames: N, frameBytes: padded, budget: 15, fromDial: true, afterMs: 300 }
+          : { frames: N, frameBytes: padded, budget: 15, held: [...Array(15).keys()] };
       const r = visit({ link: LINKS[link], rules: a.rules, list: a.list, path: c.path, gap: c.gap, ...fixture });
       const stop = cell === "JUMPS" || cell === "BURST" ? r.waits.reduce((n, w) => n + w.wait, 0) / r.waits.length : c.small ? r.waits[0]?.wait : r.waits.at(-1)?.wait;
       // The rig reads a visit's landings a second after its last step is shown.
       const last = r.waits.at(-1);
       const end = last ? last.at + last.wait + 1000 : Infinity;
-      const landed = r.landed.filter((f) => c.small || f.t <= end).map((f) => [f.i, f.t]);
-      console.log(JSON.stringify({ link, cell, arm, stop, waits: r.waits.map((w) => [w.i, w.at, w.wait]), lists: r.lists, bytesPerByteNeeded: +r.bytesPerByteNeeded.toFixed(3), idleMs: r.idleMs, twice: r.twice, cancels: r.cancels, resetBytes: r.resetBytes, peakHeld: r.peakHeld, frame: env.FRAME ? +env.FRAME : null, mostUnsentAtWrite: Math.max(0, ...r.writes.map((w) => w.unsent)), landed, writes: r.writes.map((w) => [w.frame, w.t]) }));
+      const landed = r.landed.filter((f) => c.small || c.open || f.t <= end).map((f) => [f.i, f.t]);
+      console.log(JSON.stringify({ link, cell, arm, stop, waits: r.waits.map((w) => [w.i, w.at, w.wait]), lists: r.lists, bytesPerByteNeeded: +r.bytesPerByteNeeded.toFixed(3), idleMs: r.idleMs, twice: r.twice, cancels: r.cancels, resetBytes: r.resetBytes, peakHeld: r.peakHeld, stuck: r.stuck, seen: LINKS[link].seen ?? 0, ackDelay: LINKS[link].ackDelay ?? 0, frame: env.FRAME ? +env.FRAME : null, mostUnsentAtWrite: Math.max(0, ...r.writes.map((w) => w.unsent)), landed, writes: r.writes.map((w) => [w.frame, w.t]) }));
     }
