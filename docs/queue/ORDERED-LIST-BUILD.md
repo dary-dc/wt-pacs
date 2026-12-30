@@ -4,6 +4,17 @@ heartbeat: 2026-12-30 19:27 UTC
 by: ewLQUUwy
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: LIST-DESIGN/page.md draft 3 as written; branch `claude/ordered-list` from `claude/release-v0`; two switches, both off by default, off = today's bytes on the wire.
+1. Read release-v0's transport (server.rs, link.rs, pipeline.rs) and list-under-cubic's diff; take only the `want` message, the switch and the unsent-bytes count (quinn-proto patch).
+2. Simplest server loop of §4: newest list, one written bit a frame, `again` clears bits; write the first clear frame whole while unsent < L. No bands, no delivery timer, no cwnd wait.
+3. Shallow buffer switch: the same unsent < L gate on today's asks path.
+4. Lab levers: bound = four frames written and not acknowledged; the acknowledged way of §4 beside `again`.
+5. Tests: §9 model test (random gestures, pretend link with clock, four promises asserted after each write), each promise's mutant, the build's three faults put back one at a time; switches off = today's messages unchanged.
+6. WebSocket: the list if simple there, else today's requests, said so. WIRE.md and glossary.md.
+Checked by: cargo test, scripts/gate.sh --brief, mutants run by hand and listed. Unclear spec: stop, note the proposed line here, take the simplest reading.
+
 ## Resume
 
 2026-12-30 19:27 UTC: claimed. Next: the brief.
