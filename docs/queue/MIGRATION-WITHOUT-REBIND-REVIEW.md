@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 23:20 UTC
-heartbeat: 2026-12-30 23:23 UTC
+heartbeat: 2026-12-30 23:24 UTC
 by: K1RxnVJM
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "holds", or appends one fix row and its review to the queue file.
 
 ## Resume
 
+2026-12-30 23:24 UTC: 23:50: 25/25 pass as written; source claims checked (quinn-proto 0.11.19, quinn 0.11.11, quinn-udp 0.5.16): all hold. Next: mutants built from a scratch copy, run with BIN=… ./run.sh.
 2026-12-30 23:23 UTC: 23:40: run.sh as written 25/25 pass at 18be98800f (iproute2 installed in the container). Next: mutants in /tmp/mig scratch, source check in ~/.cargo/registry quinn-proto-0.11.19.
 2026-12-30 23:20 UTC: claimed. Next: the brief.
 
