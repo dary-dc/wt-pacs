@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-30 21:50 UTC
-heartbeat: 2026-12-30 21:59 UTC
+heartbeat: 2026-12-30 22:00 UTC
 by: HH2Pbpnz
 outputs: (none yet)
 
 ## Resume
 
+2026-12-30 22:00 UTC: all fixes and line doc pushed (cbc42b672a); gate stops at its WASM prerequisite (no wasm-pack); next read CI on PR 1101, then done
 2026-12-30 21:59 UTC: B1-B3, m1-m4 pushed (65ca9c80e0); next lab-levers suite, gate.sh --brief, CI on PR 1101, line doc
 2026-12-30 21:58 UTC: B1-B3, m1, m2 tests pushed (eaee7776c0), all seven mutants caught; next m3 WIRE.md words, m4 list_frames loop
 2026-12-30 21:53 UTC: B1 and B2 tests pushed (e1092c3a2c), each mutant caught; next B3, m1, m2 page tests in client/transport/downloader.test.mjs
