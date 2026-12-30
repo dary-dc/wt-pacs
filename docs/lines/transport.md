@@ -34,9 +34,9 @@ WebTransport wire whose open choices are each decided by evidence on a real link
  same envelopes over TCP takes over after a failed dial (a day a host) or a silent session (the page). A session silent for 3 s while owed frames is re-dialled.
 ```
 
-Sources: [transport/design](../transport/design.md) §What it is, §Rules; [design/wire](../design/wire.md)
+Sources: the design's §What it is, §Rules; [design/wire](../design/wire.md)
 §1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
-[transport/design](../transport/design.md) §Decided. A dial deadline that doubles up to 120 s
+the design's §Decided. A dial deadline that doubles up to 120 s
 (`claude/release-2026-12-07`, in the release): [ARCHITECTURE](../ARCHITECTURE.md) §Re-dial and re-issue.
 
 **The lab host** (since 2026-12-08, [design/lab-host](../design/lab-host.md)): one small VM, rootful Docker, its ceiling
@@ -86,12 +86,12 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The stacks compared** (PR 403): H3 and H2 `fetch` answer an ask during a fill faster (**measured**, `stacks.md` §6). Next: a decision page.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
+* **The lab host's results not read**: the `-stats` path rows; `lab/host/arms.sh` (not run).
 * **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list; [run](../design/evidence/list-under-cubic.md),
   #1041). Models: [losses](../design/evidence/list-losses-traced.md);
-  [finish](../design/evidence/list-finish-or-cancel.md) stays; [two gains](../design/evidence/list-two-gains.md) together, `again` (fixed 12-30, PR 1100).
+  [finish](../design/evidence/list-finish-or-cancel.md) stays; [two gains](../design/evidence/list-two-gains.md) together, `again` (PR 1100); [under way](../design/evidence/list-under-way-limit.md): quinn's window.
 
-* **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
+* **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why 5 of 13 blackout starts hang.
 
 ## PRs
 
@@ -140,5 +140,5 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [adr/transport-idle-sessions](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [design/lab-host](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10: its card
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10, on `claude/work-ledger`: card
 `claude/work-ledger:docs/phone-rows/run-card-2026-12.md`, its rows `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.

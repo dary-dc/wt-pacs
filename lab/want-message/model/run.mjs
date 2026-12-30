@@ -1,11 +1,12 @@
 // The model's visits, each cell of the rig on each link, by arm: today, the build, the build with one rule changed, the
 // spec. docs/design/evidence/list-losses-traced.md §2
 //
-//   node lab/want-message/model/run.mjs [ARMS=T,L,...] [CELLS=TURN-CLOCK,...] [LINKS=r40,...] [FRAME=bytes] > rows.jsonl
+//   node lab/want-message/model/run.mjs [ARMS=T,L,...] [CELLS=TURN-CLOCK,...] [LINKS=r40,...] [FRAME=bytes] [COND=drop|rtt|loss] > rows.jsonl
 import { readFileSync } from "node:fs";
 import { BUILD, LINKS, SEND_WINDOW, SPEC, visit } from "./model.mjs";
 
 const N = 50;
+const PIECE = 64_000;
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 export const CELLS = {
   NORMAL: { path: up(0, 12) },
@@ -41,7 +42,31 @@ export const ARMS = {
   "list+4": { list: true, rules: { ...SPEC, limit: { frames: 4 } } },
   "S+acked": { list: true, rules: { ...SPEC, twice: "acked" } },
   "list+4+acked": { list: true, rules: { ...SPEC, limit: { frames: 4 }, twice: "acked" } },
+  "S+4f": { list: true, rules: { ...SPEC, limit: { unsent: SPEC.limit, frames: 4 } } },
+  "S+1MB": { list: true, rules: { ...SPEC, limit: { unsent: SPEC.limit, bytes: 1_000_000 } } },
+  "S+w2MB": { list: true, rules: SPEC, window: 2_000_000 },
+  "S+w4MB": { list: true, rules: SPEC, window: 4_000_000 },
+  "w2MB": { list: true, rules: { ...SPEC, limit: SEND_WINDOW }, window: 2_000_000 },
+  "S+rate": { list: true, rules: { ...SPEC, limit: { unsent: SPEC.limit, rate: 2 } } },
+  ...windows(),
 };
+
+/** The send window's size scan, docs/design/evidence/list-under-way-limit.md §7: byte for byte (`w`), as quinn-proto
+ * 0.11.19 counts it with each frame one write (`q`), and so with the frame in pieces of `PIECE` bytes (`p`). */
+function windows() {
+  const arms = {};
+  for (const mb of [0.5, 0.75, 1, 2, 4]) {
+    const window = mb * 1_000_000;
+    if (mb < 2) arms[`S+w${mb}MB`] = { list: true, rules: SPEC, window };
+    arms[`S+q${mb}MB`] = { list: true, rules: SPEC, window, count: "segments" };
+    arms[`S+p${mb}MB`] = { list: true, rules: SPEC, window, count: "segments", piece: PIECE };
+  }
+  return arms;
+}
+
+/** The conditions of docs/design/evidence/list-under-way-limit.md §2: 0.5 % loss, the window cut on the Cubic-like c725. */
+const LOSS = { loss: 0.005 };
+const CONTROLLER = { c725: { cubic: true }, c725q: { follows: true } };
 
 /** `dbts_b1`'s padded sizes as the rows' landings give them. */
 function sizes() {
@@ -66,12 +91,13 @@ for (const link of pick(env.LINKS, LINKS))
         : c.open
           ? { frames: N, frameBytes: padded, budget: 15, fromDial: true, afterMs: 300 }
           : { frames: N, frameBytes: padded, budget: 15, held: [...Array(15).keys()] };
-      const at = c.atRows ? { ...LINKS[link], cwnd: SMALL_AT_ROWS[link][1], window: 3_000_000 } : LINKS[link];
-      const r = visit({ link: at, rules: a.rules, list: a.list, path: c.path, gap: c.gap, ...fixture });
+      const at = { ...(c.atRows ? { ...LINKS[link], cwnd: SMALL_AT_ROWS[link][1], window: 3_000_000 } : LINKS[link]), ...CONTROLLER[link], ...(env.COND === "loss" && LOSS), ...(a.window && { window: a.window }), ...(a.count && { count: a.count }), ...(a.piece && { piece: a.piece }) };
+      const change = env.COND === "drop" || env.COND === "rtt" ? env.COND : null;
+      const r = visit({ link: at, rules: a.rules, list: a.list, path: c.path, gap: c.gap, change, ...fixture });
       const stop = cell === "JUMPS" || cell === "BURST" ? r.waits.reduce((n, w) => n + w.wait, 0) / r.waits.length : c.small ? r.waits[0]?.wait : r.waits.at(-1)?.wait;
       // The rig reads a visit's landings a second after its last step is shown.
       const last = r.waits.at(-1);
       const end = last ? last.at + last.wait + 1000 : Infinity;
       const landed = r.landed.filter((f) => c.small || c.open || f.t <= end).map((f) => [f.i, f.t]);
-      console.log(JSON.stringify({ link, cell, arm, stop, waits: r.waits.map((w) => [w.i, w.at, w.wait]), lists: r.lists, bytesPerByteNeeded: +r.bytesPerByteNeeded.toFixed(3), idleMs: r.idleMs, twice: r.twice, cancels: r.cancels, resetBytes: r.resetBytes, peakHeld: r.peakHeld, stuck: r.stuck, seen: LINKS[link].seen ?? 0, ackDelay: LINKS[link].ackDelay ?? 0, frame: env.FRAME ? +env.FRAME : null, mostUnsentAtWrite: Math.max(0, ...r.writes.map((w) => w.unsent)), landed, writes: r.writes.map((w) => [w.frame, w.t]) }));
+      console.log(JSON.stringify({ link, cell, arm, stop, waits: r.waits.map((w) => [w.i, w.at, w.wait]), lists: r.lists, bytesPerByteNeeded: +r.bytesPerByteNeeded.toFixed(3), idleMs: r.idleMs, linkIdleMs: r.linkIdleMs, underWayAtStop: r.underWayAtStop, cond: env.COND ?? "base", lastLanded: r.landed.at(-1)?.t ?? null, twice: r.twice, cancels: r.cancels, resetBytes: r.resetBytes, peakHeld: r.peakHeld, stuck: r.stuck, seen: LINKS[link].seen ?? 0, ackDelay: LINKS[link].ackDelay ?? 0, frame: env.FRAME ? +env.FRAME : null, mostUnsentAtWrite: Math.max(0, ...r.writes.map((w) => w.unsent)), landed, writes: r.writes.map((w) => [w.frame, w.t]) }));
     }
