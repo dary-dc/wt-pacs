@@ -20,9 +20,8 @@ const IDLE_TIMEOUT: Duration = Duration::from_secs(3);
 const KEEP_ALIVE: Duration = Duration::from_millis(1500);
 // run.sh takes wifi away 2 s after the client connects: the silent server is quiet across it.
 const SILENT_SERVER_QUIET: std::ops::Range<Duration> = Duration::from_secs(1)..Duration::from_secs(3);
-// A silent client's first keep-alive, less a margin that still clears an owed ACK's move: README.md §Timeouts.
-const KEEP_ALIVE_DUE: Duration =
-    SILENT_SERVER_QUIET.start.saturating_add(KEEP_ALIVE).saturating_sub(Duration::from_millis(100));
+// A silent client's keep-alive leaves KEEP_ALIVE after the last packet it received: README.md §Timeouts.
+const KEEP_ALIVE_LESS_A_MARGIN: Duration = KEEP_ALIVE.saturating_sub(Duration::from_millis(100));
 const SENT_AFTER_THE_MOVE: u32 = 100;
 const NO_MOVE_BY: Duration = Duration::from_secs(10);
 const READ_EVERYTHING: VarInt = VarInt::from_u32(0);
@@ -59,7 +58,7 @@ impl Case {
     }
 
     fn expected(self) -> Facts {
-        let (handshakes, new_address, moved_by_keep_alive, client_sent_after_the_move, ended) = match self {
+        let (handshakes, new_address, quiet_until_the_keep_alive, client_sent_after_the_move, ended) = match self {
             Case::Moves => (1, true, false, true, Ended::ClientReadEverything),
             Case::Stays => (1, false, false, false, Ended::TimedOut),
             Case::Reconnects => (2, true, false, true, Ended::ClientReadEverything),
@@ -70,7 +69,7 @@ impl Case {
             handshakes,
             new_address,
             same_port: true,
-            moved_by_keep_alive,
+            quiet_until_the_keep_alive,
             client_sent_after_the_move,
             in_order: true,
             ended,
@@ -90,7 +89,7 @@ struct Facts {
     handshakes: usize,
     new_address: bool,
     same_port: bool,
-    moved_by_keep_alive: bool,
+    quiet_until_the_keep_alive: bool,
     client_sent_after_the_move: bool,
     in_order: bool,
     ended: Ended,
@@ -113,6 +112,7 @@ struct Seen {
     from: SocketAddr,
     last: SocketAddr,
     moved_after: Option<Duration>,
+    last_sent_before_the_move: Duration,
     client: Numbers,
     client_after_the_move: u32,
     end: ConnectionError,
@@ -180,7 +180,9 @@ fn facts(seen: &[Seen]) -> Result<Facts> {
         handshakes: seen.len(),
         new_address: seen.iter().any(|s| s.last != seen[0].from),
         same_port: seen.iter().all(|s| s.last.port() == s.from.port()),
-        moved_by_keep_alive: last.moved_after.is_some_and(|after| after >= KEEP_ALIVE_DUE),
+        quiet_until_the_keep_alive: last
+            .moved_after
+            .is_some_and(|after| after >= last.last_sent_before_the_move + KEEP_ALIVE_LESS_A_MARGIN),
         client_sent_after_the_move: last.client_after_the_move > 0,
         in_order: seen.iter().all(|s| !s.client.skipped_or_restarted),
         ended: match &last.end {
@@ -199,6 +201,7 @@ async fn serve(connection: Connection, first: SocketAddr, case: Case) -> Result<
     let reading = tokio::spawn(read_from_client(recv, connection.clone(), first));
     let mut ticks = tokio::time::interval(EVERY);
     let mut moved_after = None;
+    let mut last_sent_before_the_move = Duration::ZERO;
     let mut sent: u32 = 0;
     let mut sent_after_the_move = 0;
     loop {
@@ -224,11 +227,14 @@ async fn serve(connection: Connection, first: SocketAddr, case: Case) -> Result<
             break;
         }
         sent += 1;
+        if moved_after.is_none() {
+            last_sent_before_the_move = start.elapsed();
+        }
     }
     let end = connection.closed().await;
     let (client, client_after_the_move) = reading.await?;
     let last = connection.remote_address();
-    Ok(Seen { from, last, moved_after, client, client_after_the_move, end })
+    Ok(Seen { from, last, moved_after, last_sent_before_the_move, client, client_after_the_move, end })
 }
 
 async fn read_from_client(mut recv: RecvStream, connection: Connection, first: SocketAddr) -> (Numbers, u32) {

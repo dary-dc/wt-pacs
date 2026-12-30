@@ -32,8 +32,11 @@ restarted. The server gives up at 10 s with code 2.
 | `moves` | wildcard address, both sides sending | 1 handshake, a new client address, the client's numbers in order and some after the move, closed with 0 (the client read the server's in order through the 100 after the move) |
 | `stays` (control) | bound to its `wifi` address | 1 handshake, no new address, timed out |
 | `reconnects` (control) | bound to `wifi`; once that connection times out, dials again from the wildcard | 2 handshakes, the second from a new address, each connection's numbers from 0, closed with 0 |
-| `silent-keep-alive` | wildcard, writes only its 0; keep-alive 1.5 s; the server quiet from 1 s to 3 s | 1 handshake, a new address, closed with 0 |
+| `silent-keep-alive` | wildcard, writes only its 0; keep-alive 1.5 s; the server quiet from 1 s to 3 s | 1 handshake, a new address no sooner than 1.4 s after the server's last number before it, closed with 0 |
 | `silent` | the same, no keep-alive (quinn's default) | 1 handshake, no new address, timed out |
+
+In every case, too, each connection keeps its port: its client's port at the end is its port at the handshake
+(`same_port`), so a move made by a new socket, as `Endpoint::rebind` makes it, fails `moves`.
 
 Three facts read together are the proof of a move: one handshake, a new client address, and one stream whose numbers
 neither skip nor restart both ways. A new address alone could be a reconnect; a finished transfer could be a quiet
@@ -43,6 +46,12 @@ one. The server counts every connection it accepts until 2 s pass with none, so 
 keep-alive is 1.5 s, under it and late enough that the first one leaves after the cut. The server's quiet second
 before the cut lets every packet be acknowledged, so the client owes nothing when `wifi` goes: without it, whether
 the client still owes an ACK at the cut decides whether it sends at once (below, *the pause removed*).
+`silent-keep-alive` asserts the move was the keep-alive's (`quiet_until_the_keep_alive`): it came no sooner than the
+keep-alive less 100 ms (1.4 s) after the server's last number before it. The keep-alive leaves 1.5 s after the last
+packet the client received: 1.4 s sits about 100 ms under its moves (at 2.50–2.53 s, the last number at about 1.0 s) and far above an owed ACK's,
+which leaves within about 0.1 s of the cut, while the server is still sending (*measured*, below).
+The threshold counts from what the server did, not from the quiet second's constant: emptied, that constant would move
+a threshold built on it, and an ACK's move would pass.
 
 **Packet numbers** are left out: quinn gives them only through its `qlog` feature, and the handshake count and the
 stream's numbers already separate a move from a reconnect.
@@ -66,17 +75,18 @@ stream's numbers already separate a move from a reconnect.
 ## Results (*measured*, 2026-12-30)
 
 Fixture: one cloud container (Linux 6.18, 4 cores), veth with no loss and no delay, IPv4 only, all 25 runs at once.
-Raw output: [`rows/2026-12-30.txt`](rows/2026-12-30.txt); earlier runs the same day gave the same.
+Raw output: [`rows/2026-12-30.txt`](rows/2026-12-30.txt), the run after `same_port` and `quiet_until_the_keep_alive`
+were asserted; four more suites the same hour (100 runs) passed too, their `silent-keep-alive` moves at 2.50–2.53 s.
 
 | case | runs | what the server saw |
 | --- | --- | --- |
-| `moves` | 5 of 5 pass | the same port on the new address (e.g. `10.1.0.2:33340 -> 10.2.0.2:33340`), 2.03–2.05 s after the handshake; 100–101 of the client's numbers after it |
+| `moves` | 5 of 5 pass | the same port on the new address (e.g. `10.1.0.2:38628 -> 10.2.0.2:38628`), 2.02–2.08 s after the handshake; 101–102 of the client's numbers after it |
 | `stays` | 5 of 5 pass | no new address; timed out |
 | `reconnects` | 5 of 5 pass | the first connection timed out; a second from `10.2.0.2`, a new port, its numbers from 0 |
 | `silent-keep-alive` | 5 of 5 pass | the move 2.50–2.52 s after the handshake: the last packet received at about 1.0 s plus the 1.5 s keep-alive |
 | `silent` | 5 of 5 pass | no new address; timed out |
 
-Each case's cause removed (*measured*, the same fixture, 2 or 3 runs each):
+Each case's cause removed (*measured*, the same fixture, 2 or 3 runs each; the last two rows 5 and 20, in the rows file):
 
 | change | result |
 | --- | --- |
@@ -85,6 +95,8 @@ Each case's cause removed (*measured*, the same fixture, 2 or 3 runs each):
 | the server skips one number after the move | `moves` fails: the client closes with 1 |
 | the client skips its number 250 | `moves` fails: the client's numbers out of order |
 | `Endpoint::rebind` to a new wildcard socket 2.5 s in | `stays` fails: it moves, from a **new port** (`10.1.0.2:55991 -> 10.2.0.2:35318`) |
+| the same rebind | `moves` fails 5 of 5: a new port, `same_port` false (`stays` fails 5 of 5 as above) |
+| the server's quiet second removed | `silent-keep-alive` fails 20 of 20, `quiet_until_the_keep_alive` false: 9 moved at 2.04–2.09 s, by an owed ACK; 11 by the keep-alive at 3.51–3.56 s, the server sending into the lost link until then |
 
 The two controls are the mutants of `moves` (the address bound; the reconnect), and `silent` is `silent-keep-alive`
 with the keep-alive removed.
@@ -100,19 +112,18 @@ and a NAT between client and server.
 `run.sh` prints one line per run:
 
 ```
-Moves             pass | connection 1: 10.1.0.2:33340 -> 10.2.0.2:33340 at 2.04 s, client's 0..306 (101 after the move), server's 0..304, closed by peer: 0
+Moves             pass | connection 1: 10.1.0.2:38628 -> 10.2.0.2:38628 at 2.02 s, client's 0..304 (101 after the move), closed by peer: 0
 ```
 
 * `Moves pass`: the case, and whether everything the server checked matched what the case must show.
 * `connection 1`: one handshake. A reconnect prints a `connection 2`.
-* `10.1.0.2:33340 -> 10.2.0.2:33340`: the client's address at the handshake and at the end. The address changed and the
+* `10.1.0.2:38628 -> 10.2.0.2:38628`: the client's address at the handshake and at the end. The address changed and the
   port did not: the same socket, its packets now leaving over the other link. Without the arrow's two sides differing,
   nothing moved.
-* `at 2.04 s`: when the server first saw the new address, counted from the handshake (the link went at about 2 s).
-* `client's 0..306 (101 after the move)`: the server read the client's numbers 0 to 305, in order, 101 of them after
+* `at 2.02 s`: when the server first saw the new address, counted from the handshake (the link went at about 2 s).
+* `client's 0..304 (101 after the move)`: the server read the client's numbers 0 to 303, in order, 101 of them after
   the move.
-* `server's 0..304`: the server wrote numbers 0 to 303; the client read them all in order to the end.
-* `closed by peer: 0`: the client closed with 0, "I read everything in order". `timed out` means the connection died
+* `closed by peer: 0`: the client closed with 0, "I read all of the server's numbers in order, to their end". `timed out` means the connection died
   for silence.
 
 A failing run adds two lines, `expected` and `saw`, the facts the case asks for and those it got.
