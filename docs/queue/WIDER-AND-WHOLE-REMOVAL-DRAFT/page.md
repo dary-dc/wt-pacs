@@ -78,7 +78,7 @@ pass on the branch (node 22, this container) and cover them:
 **Not run here.** The gate stops at its prerequisite step: this container has no WASM client build and no decoder
 vendor, and the worker installs nothing. So `run_check.sh` (the page check, the strip under both presets),
 `run_browser.sh` (the downloader in Chromium), `series-check`, `level-check` and the rest of the gate are left to
-CI's gate on PR 1102. `gate.log` here holds the refused prerequisite.
+CI's gate on PR 1102, which passed whole at `88cd87ac9` (product, lab, native, deploy; run 52843922110). `gate.log` here holds this container's refused prerequisite.
 
 Lab: I edited only the tools that run against today's client:
 
@@ -163,8 +163,8 @@ merged, so you can look at the diff.
   that moves accepts the visit report's new version number, because one field of the report goes.
 * **Tests** lose about 240 lines. The page checks, the lab tools and the docs only shift.
 * **The two settings that stay** (*nearby*, *on demand*) and the copy of every frame already seen on the device
-  behave as before. Every unit test that covers them passes here. The browser checks could not run in this container
-  and will run in CI on the draft PR.
+  behave as before. Every unit test that covers them passes here. The browser checks could not run in this container;
+  CI ran the whole gate on the draft PR and it passed.
 
 There is a second, bigger step this removal makes possible. The new ordered list could become the only way the page
 downloads, and the server's separate "download a range" path and its "stop" message could then go too: about 240
