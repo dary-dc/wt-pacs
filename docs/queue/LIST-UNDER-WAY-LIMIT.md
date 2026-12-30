@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-30 21:10 UTC
-heartbeat: 2026-12-30 21:18 UTC
+heartbeat: 2026-12-30 21:23 UTC
 by: rpd46opR
-outputs: claude/list-under-way-limit, 0cef06e49
+outputs: claude/list-under-way-limit, ee3bf954e4
 
 ## Plan
 
@@ -13,6 +13,7 @@ The brief's own plan, made concrete. Decides the spec's §4 step 2 (the limit on
 
 ## Resume
 
+2026-12-30 21:23 UTC: 2026-12-30 22:15 UTC: model changes and the grid pushed (under-way.jsonl, 2436 visits, under_way.py). Next: read the rows, §3-§6 of docs/design/evidence/list-under-way-limit.md, the verdict, then the line doc and the ledger page.
 2026-12-30 21:18 UTC: 2026-12-30 21:45 UTC: theory and predictions pushed (claude/list-under-way-limit 0cef06e49). Next: the model's changes in lab/want-message/model (limits unsent+frames/bytes/rate, link idle, drop/rtt/loss conditions), then run.mjs ARMS=T,S,S+4f,S+1MB,S+w2MB,S+rate over sizes and conditions into under-way.jsonl.
 2026-12-30 21:10 UTC: claimed. Next: the brief.
 
