@@ -1,8 +1,8 @@
-<!-- The evidence file docs/design/evidence/list-two-gains.md on claude/list-two-gains at 8912d8c77, copied here as the row's page; its relative links resolve on that branch. -->
+<!-- The evidence file docs/design/evidence/list-two-gains.md on claude/list-two-gains at 51e380da1, copied here as the row's page; its relative links resolve on that branch. -->
 
 # The list and the shallow buffer, each without the other
 
-*Question:* what does each of the two gains of `docs/queue/LIST-DESIGN/page.md` (draft 3, `claude/work-ledger`) §5 give
+*Question:* what does each of the two gains of `docs/queue/LIST-DESIGN/page.md` (draft 3, `claude/work-ledger` `523bca257`) §5 give
 without the other, by gesture and link? *Decides:* whether they go in together or apart, and which bound the list needs.
 Then the two ways of §4 to write a frame again, *acknowledged* and `again`. Written 2026-12-30 on `claude/list-two-gains`
 (from `claude/list-finish-or-cancel` `b309ed7152`). Labels: **read** (code, rows), **sourced** (quoted), **theory**,
@@ -31,7 +31,7 @@ code, written before any run of this page:
   one by one: **the fill**, a run written whole when nothing is owed. There the shallow buffer writes one frame ahead of
   the link instead of the send window's three to four, so a scroll during the opening fill passes fewer written frames,
   and fewer are asked again while their fill copy is on its way (today's double send,
-  [`fill-frame-asked-in-the-page.md`](../../transport/evidence/fill-frame-asked-in-the-page.md) on `claude/fill-frames-twice-release`).
+  `docs/transport/evidence/fill-frame-asked-in-the-page.md` on `claude/fill-frames-twice-release` `ee46156fe`).
 * **list+4.** At most four frames written and not acknowledged: at a stop those are ahead, as T's four owed asks are.
   The server writes the next when an acknowledgement frees a place; T's page asks the next when a frame lands, and that
   ask reaches the server when the acknowledgement does (both one way after the landing). Both take the first frames of the
@@ -47,7 +47,7 @@ code, written before any run of this page:
   everything written is in flight at once and L never binds ([`list-losses-traced.md`](list-losses-traced.md) §4): ahead is
   the send window, about four frames, one more than T's.
 * **With the network queue short, as `bbr-bound` keeps it** (bottleneck queue p50 51 ms, p99 55, on the `deep` 725 ms link,
-  **measured**, `docs/queue/CONTROLLERS-SAME-START/page.md` on `claude/work-ledger`): the window is about rate × (26 + 51) ms,
+  **measured**, `docs/queue/CONTROLLERS-SAME-START/page.md` on `claude/work-ledger` `c4b418846`): the window is about rate × (26 + 51) ms,
   0.99 MB at 103 Mbit/s. T, T+shallow and list+4 keep their four frames ahead (quinn queues the rest in its buffer, in
   order); S keeps the frame being written and under 1 MB in flight, about 1.5 frames. The frame c725 lost under S goes.
 
@@ -87,9 +87,220 @@ dial, the reader steps 1, 2, … 8 every 215 ms from 300 ms, 2 MB frames, nothin
    frames twice on FLICK and BURST (lists every 16 or 30 ms) and `again` none; neither leaves a frame never sent in these
    gestures, whose page names every frame it lost in `again`.
 
-## 3 · The model's changes for this page (before any run)
+## 3 · The model's changes for this page
+
+*Before any run* (`22aa3cf01`, after the predictions' `8912d8c77`):
 
 In `lab/want-message/model/`: the limit may count frames written and not acknowledged (`limit: { frames: 4 }`); the
 limit may hold today's asks too (`T+shallow`); a rule `twice: "acked"` (a frame skipped while in quinn, forgotten once
 acknowledged whole); a link may delay each acknowledgement (`ackDelay`) and the page's sight of a landed frame (`seen`);
 the link `c725q`; the cell `OPEN-SCROLL`.
+
+*After the predictions, each found in the first run and named here; none moves a figure of T or S that an earlier page
+gives* (the regression: `arms.jsonl` and `finish-rows.jsonl`, 231 visits, rerun and compared):
+
+1. **The server reads every message arrived before it writes** (`model.mjs` `next`), under §4's rules. It took eight in
+   hand, as the build's planner: after a write that waited on the send window it wrote from a list already replaced
+   (list+4 at r40 FLICK wrote 23 before 24). Moves only S+deep's FLICK at r40 and r150 (4 976 → 4 097, 5 086 → 3 334),
+   corrected in place in [`list-finish-or-cancel.md`](list-finish-or-cancel.md) §4.
+2. **The page's `forgetEnded`** (`client/transport/downloader.js`, `landed`): an ended run's frames still on the wire lose
+   their record and are asked again, and a late copy with no record is dropped. The model's page kept the record, so today
+   never sent a frame twice in it. Found by step (3) (§6); moves only SMALL's frames twice under T and T+shallow.
+3. **SMALL-AT-ROWS**, SMALL timed and windowed as the rows were at the jump (§6).
+4. **`acked` reads what is in quinn when the list arrives** (`inQuic`). First written as "skipped while in quinn" judged at
+   the write, it sent a frame again whenever the newest list, sent before the frame landed, was still being walked after
+   the frame's acknowledgement: 79 to 444 frames twice over the grid of §5 (`again`'s own 10 included), where the spec's words ("a list naming it")
+   mean a list arriving after the acknowledgement. Judged at the loop's read of the message, 19 to 119. The run at write
+   time is kept out of the repository (not the rule); the server would have to note what is in quinn as each list arrives.
+
+## 4 · Results (model, 2026-12-30)
+
+`node lab/want-message/model/run.mjs ARMS=T,T+shallow,list+4,S,S+deep,L LINKS=r40,r150,c725,c725q`, read by `two_gains.py`
+into [`two-gains.txt`](../../../lab/want-message/model/two-gains.txt) (raw: `two-gains.jsonl`), at `be92a6ed4`. One visit a
+cell and arm: the model has no randomness. **Model** throughout: an order and what is ahead; a frame's time is **derived**
+(2.15 MB: 0.86 s at r40 and r150, 0.17 s at c725 and c725q).
+
+The stop, ms (JUMPS and BURST their means; SMALL the jump; a held frame 0). NORMAL and TURN-CLOCK are held in every arm and
+link, RUN at c725 and c725q, and OPEN-SCROLL at c725 and c725q (the opening lands before the scroll):
+
+| link, cell | T | T+shallow | list+4 | S | *list, unbounded* |
+| --- | --- | --- | --- | --- | --- |
+| r40 RUN | 3 813 | 3 813 | 3 813 | **1 189** | 3 813 |
+| r40 FLICK | 4 097 | 4 097 | 4 097 | **1 482** | 4 097 |
+| r40 JUMPS | 3 145 | 3 145 | 2 561 | **1 397** | 2 561 |
+| r40 BURST | 2 153 | 2 153 | 1 861 | **842** | 1 861 |
+| r40 OPEN-SCROLL | 3 672 | 4 245 | 3 414 | **1 724** | 3 414 |
+| r150 RUN | 3 923 | 3 923 | 3 923 | **1 299** | 3 923 |
+| r150 FLICK | 4 207 | 4 207 | 3 334 | **1 592** | 3 334 |
+| r150 JUMPS | 3 182 | 3 182 | 2 598 | **1 434** | 2 598 |
+| r150 BURST | 2 171 | 2 171 | 1 880 | **860** | 1 880 |
+| r150 OPEN-SCROLL | 3 524 | 3 993 | 4 022 | **1 479** | 4 022 |
+| c725 FLICK | **739** | **739** | **739** | 909 | 909 |
+| c725 JUMPS | **563** | **563** | **563** | 676 | 676 |
+| c725 BURST | 274 | 274 | 274 | 274 | 274 |
+| c725q FLICK | 739 | 739 | 739 | **401** | 909 |
+| c725q JUMPS | 563 | 563 | 563 | **337** | 676 |
+| c725q BURST | 274 | 274 | 274 | **160** | 274 |
+
+**Frames sent twice** (frames landed twice; bytes sent for each byte needed): OPEN-SCROLL under T 3 at r40 (1.156) and 2
+at r150 (1.104), under every other arm 0 (1.000). SMALL under T 115, 110, 0 and 141 at r40, r150, c725, c725q (1.18–1.24;
+at the rows' timing 55, 41, 0, 41: 1.07–1.09), under T+shallow 2 (1.003), under the list's arms 0. The 2 MB gestures: none
+in any arm but c725 and c725q TURN-CLOCK's 5 (frames let go and wanted back, in every arm alike).
+
+**The link idle with a frame to write** (promise 2): list+4 only, on SMALL (r40 7.7 s, r150 19.8 s, c725 4.4 s) and at c725
+on the 2 MB gestures (0.9–1.8 s). All 600 small frames land at 12.1 s under list+4 and S at r40, but at 26.1 against
+12.7 s at r150 and 4.6 against 2.5 s at c725: four 50 kB frames are under what those links hold in flight.
+
+**Why list+4 is faster than T where it is** (the writes, `two-gains.jsonl`): at r40 and r150 the four-frame bound never
+binds, since quinn's send window (6 MB fitted, under three frames) holds the writes first, as it holds T's; list+4 equals
+the unbounded list there on every 2 MB cell. What differs is when a frame is chosen. T's page commits each ask when a frame lands (JUMPS r40:
+28 asked at 906 ms, its write waiting on the send window until 1 140), and an ask is not withdrawn; the list's server
+chooses at the write, from the newest list (25 at 1 140, the jump having come at 1 006). Where nothing waits on the send
+window, the two choose at the same moment and give the same stops (RUN, r40 FLICK, all of c725).
+
+**The predictions.** 1 (list+4 = T within one frame): **held** on 17 of the 18 cells (six gestures, three links); **refuted** at r150 FLICK, where list+4
+is 873 ms faster, one frame and 13 ms; list+4 is slower than T on no 2 MB gesture. 2 (T+shallow = T): **held** to the
+millisecond on every gesture; fewer twice on OPEN-SCROLL **held** (0); not predicted, its OPEN-SCROLL stop is 573 and 469
+ms later than T's (with no fill frame written ahead, the page's asks are all the link carries, and at r40 they put 7
+before 8). 3 (today's double send shown, none in the list's arms): **held** at r40 and r150; at c725 and c725q nothing is
+twice, the opening having landed before the scroll. 4 (S under list+4 by a frame at r40 and r150; over it at c725 by up
+to one; under T and list+4 at c725q by one): **held** in every cell named (c725 FLICK 170 ms, JUMPS 113; c725q 338 and 226,
+two and 1.3 frames). 5 (list+4 idle on SMALL at r150 and c725): **held**, and at r40 too, and at c725 on the gestures.
+
+*After the predictions, not one of them:* S with quinn's send window at 2 and 4 MB (`WINDOW=`, [`send-window-S.txt`](../../../lab/want-message/model/send-window-S.txt)):
+at c725 under Cubic, 2 MB gives FLICK 400, JUMPS 337, BURST 217 ms (T 739, 563, 274), what c725q gives, and 4 MB 569,
+450, 274; r40, r150 and c725q do not move, and no arm leaves the link idle or slows SMALL's 600 frames.
+
+## 5 · Acknowledged or `again` (§4 of the spec)
+
+**When the browser acknowledges a frame (sourced,** quiche `main`, fetched 2026-12-30, `quic_received_packet_manager.cc`
+`MaybeUpdateAckTimeout`, on each packet received**):** "if (num_retransmittable_packets_received_since_last_ack_sent_ >=
+ack_frequency_) { ack_timeout_ = now;" with `kDefaultRetransmittablePacketsBeforeAck = 2`, and after 100 packets
+(`kMinReceivedBeforeAckDecimation = 100`) every 10 (`quic_max_retransmittable_packets_before_ack`, 10) or after "the
+minimum of the ack decimation delay or the delayed ack time" (`std::min(local_max_ack_delay_, rtt_stats.min_rtt() *
+ack_decimation_delay_)`, 25 ms and 0.25). The acknowledgement is decided as the packet is received, in the network
+stack; nothing in it waits for the page to read the stream.
+**When the server learns it (sourced,** quinn 0.11.11 `SendStream::stopped`, the server's `link.rs` `write_frame`
+caller**):** "Yields `None` if the local side finish()es the stream and then the peer acknowledges receipt of all stream
+data (although not necessarily the processing of it)". quinn-proto 0.11.19 `streams/state.rs` raises
+`StreamEvent::Finished` when the stream's last range is acknowledged.
+**When the page's code sees it:** after the browser hands the stream's bytes to the page and its frame-session reads them;
+**not measured**, and later while the page's thread decodes or paints (**theory**).
+
+So the page sees a frame up to the acknowledgement's delay before the server learns of it, or after: the *seen* lag is the
+page's, the *ack* delay the browser's, 0 to 25 ms. A list the page sends between the acknowledgement and its own sight
+still names the frame and reaches the server after the acknowledgement: under *acknowledged* that list writes it again.
+
+**Model** (`run.mjs ARMS=S,S+acked,list+4,list+4+acked SEEN=0|10|50 ACKDELAY=0|25`, read by `acked.py` into
+[`acked.txt`](../../../lab/want-message/model/acked.txt)); frames landed twice over every cell and the four links, `again`'s
+own 10 (c725 and c725q TURN-CLOCK, frames let go and named in `again`) in each:
+
+| page's sight after landing, browser's acknowledgement after landing | S, `again` | S, acknowledged | list+4, `again` | list+4, acknowledged |
+| --- | --- | --- | --- | --- |
+| 0, 0 or 25 ms | 10 | 10 | 10 | 10 |
+| 10 ms, 25 ms | 10 | 10 | 10 | 10 |
+| 10 ms, 0 | 10 | 26 | 10 | 23 |
+| 50 ms, 25 ms | 10 | 45 | 10 | 33 |
+| 50 ms, 0 | 10 | 105 | 10 | 75 |
+
+The frames twice fall on NORMAL, the opening scroll, SMALL, and at 50 ms RUN, BURST and TURN-CLOCK; never on FLICK, whose
+lists all leave before its frames land (prediction 6 **held** in kind, **refuted** in its cells). They cost time where
+the second copy is ahead of a wanted frame: c725 BURST 282 → 366 ms, c725q OPEN-SCROLL 0 → 189 ms (S, 50 ms, 0). **No
+frame failed to come** in any visit under either rule: the model's page names every frame it lost in `again`, and no
+gesture here wants a frame back within a round trip of its landing.
+
+**The better: `again`.** It sends no frame twice whatever the page's lag; it costs the server one bit a frame and the page
+one field; its failure, a frame never sent, is the page's own omission, which its retry timer names again. *Acknowledged*
+sends frames twice in proportion to how late the page sees a frame against the browser's acknowledgement, which neither
+the page nor the server controls, and it needs the server to note what is in quinn as each list arrives (§3, 4), or it
+sends more. It also leaves a list that wants a frame back before its acknowledgement unserved until the next list (§4 of
+the spec), not seen here.
+
+## 6 · SMALL: what the model lacked
+
+The rows (**measured**, `fixed-tip-small.jsonl`, medians): the jump came 1 230, 1 687 and 1 165 ms after the first frame
+was asked (r40, r150, c725) with 50, 27 and 244 frames landed; the congestion window then was 265 kB, 985 kB and 7.2 MB
+(the server's `asks` rows, T); ahead of 599 were 6 or 57 frames at r40 (T's two modes; L 6), 32 at r150 and 61 at c725
+in both arms, all from the opening, in order. T's bytes twice are the opening's frames asked again after the jump.
+
+What the model lacked, and with each added (SMALL-AT-ROWS, T and L):
+
+| | r40 | r150 | c725 |
+| --- | --- | --- | --- |
+| rows: jump T, L ms; bytes T, L | 1 160 (126–1 174), 126; 1.078, 1.001 | 588, 587; 1.074, 1.000 | 240, 240; 1.000, 1.072 |
+| model as LIST-LOSSES-TRACED ran it | 139, 136; 1.000, 1.000 | 236, 232; 1.000, 1.000 | 625, 625; 1.000, 1.000 |
+| + `forgetEnded`, the rows' time and window, 3 MB in flight | 139, 126; 1.092, 1.000 | 432, 414; 1.068, 1.000 | **239, 239**; 1.000, 1.000 |
+
+1. **`forgetEnded`** (§3, 2): without it today never asks an ended frame again. With it today's bytes twice are r40 1.09
+   and r150 1.07 against the rows' 1.08 and 1.07.
+2. **The jump's time and the window at it**: the model jumped at 1 000 ms with its own slow start to the gestures'
+   visit-end window (r150 530 kB against the rows' 985 kB at the jump; c725 11 MB against 7.2).
+3. **What may be in flight at the opening**: at c725 the rows' 61 frames ahead (3 MB) need the model's in-flight cap at
+   3 MB, where the gestures fitted 8 (`list-losses-traced.md` §2). A cap that grows through a connection fits both; the
+   page's flow-control credit, which Chromium raises as the connection runs, is one candidate, **not read**.
+
+With the three, the model gives c725's jump in both arms and its 61 frames ahead, r40 L's 126 ms and T's fast mode, and
+today's bytes twice at r40 and r150. It still lacks **r40 T's slow mode** (57 ahead, 1.16 s: an ask read late, the
+server's loop waiting on a write, not given), **r150's jump** (432 against 588: 20 frames ahead against 32), and **c725
+L's 1.072** (the build's timer, `list-losses-traced.md` §1, not tried). In SMALL-AT-ROWS the four arms keep §4's order:
+T+shallow sends 2 frames twice where T sends 41 to 55; list+4 jumps fastest (30–176 ms) with the link idle 4.4–22 s; S
+within 25 ms of T's jump.
+
+## 7 · Verdict, with its scope
+
+**Each without the other (model):**
+
+* **The list alone** (list+4) is never slower than today on a 2 MB gesture, on any link, and faster by 0.3 to 0.9 s on
+  JUMPS, BURST and r150 FLICK, where today's page commits an ask that the list's server would choose later. The owner's
+  prediction holds as "the same or better". Its four-frame bound leaves the link idle on small frames: 600 small frames
+  take twice S's time at r150 and c725.
+* **The shallow buffer alone** (T+shallow) gives today nothing in time on any gesture (the page already holds its asks to
+  four), and costs 0.5 s on a scroll during the opening fill. Its own gain is bytes: today's opening frames sent twice
+  fall from 2–3 frames to none on that scroll and, on small frames, from 41–141 to 2 wherever today sends any.
+* **Together** (S) they give the time: 1.3 to 2.6 s off today's stop on RUN, FLICK, JUMPS and BURST at r40 and r150, and
+  0.1 to 0.3 s at c725q, with none sent twice.
+
+**So they go in together.** The time is the shallow buffer's, but only through the list: with asks, the page already
+bounds what is ahead. **The bound the list needs** is L on quinn's unsent bytes where the controller keeps the network
+queue short (r40, r150, c725q, the queue `bbr-bound` keeps); where the controller floods it (Cubic on c725), L never binds
+and what is ahead is quinn's send window, so the list needs that window lowered too: 2 MB took c725 to c725q's figures
+and changed nothing elsewhere (after the predictions). A four-frame bound is not it: it idles the link on small frames.
+**The way to write a frame again:** `again` (§5).
+
+*Scope:* the model of `list-losses-traced.md` §2 with §3's changes, one visit a cell; `dbts_b1` padded to 2.08–2.20 MB
+and 600 frames of 50 kB; r40 and r150 at 20 Mbit/s, c725 at 103 Mbit/s under a fixed 11 MB window standing for Cubic, and
+c725q the same link with a fixed 0.99 MB window standing for `bbr-bound`'s 51 ms queue, not its dynamics; quinn's send
+window fitted (6 and 8 MB; SMALL-AT-ROWS 3); no loss, no disk or decode time, no phone; the page's sight of a frame not
+measured. No time here is a reader's. A send window under one frame (4.81 MB `ffdm_d` against 2 MB) was not modelled.
+
+## For the owner, in plain words
+
+We asked what each of the two changes does without the other. Sending the ordered list on its own, with no more images
+in flight than today, is never slower than today in the simulation and sometimes faster, because the server picks the
+next image at the last moment from what the reader wants now; but on series of many small images it leaves the
+connection idle and loads them about twice as slowly as the full design. Keeping the server's send buffer small, with
+today's requests, changes no wait at all, because today's viewer already never has more than four images requested; its
+only gain there is that the images sent at the start of a series are no longer sent twice when the reader scrolls early.
+Together, the two take one to two and a half seconds off a fast scroll or a jump on the slow test links, and a tenth to
+a third of a second on the fast cellular link when the network queue is kept short, as the deployed congestion control
+keeps it. They should go in together. With the older congestion control that floods the network queue, the small buffer
+does not hold back what the network library sends, so the library's own send window must also be lowered (2 MB did it in
+the simulation). For writing an image a second time, the page saying so explicitly ("again") is better than the server
+guessing from the browser's acknowledgements: the browser acknowledges an image before the page's code has seen it, so a
+request sent in between makes the server send the image again, by tens of images when the page is busy. All of this is a
+simulation; the trial on the real viewer is what decides.
+
+## Proposed lines for `LIST-DESIGN/page.md` (not edited there)
+
+* **§5, after "The owner's prediction (theory)":** "*Model (LIST-TWO-GAINS):* the list alone, four frames unacknowledged,
+  is the same as today or faster (0.3–0.9 s on jumps and bursts at 20 Mbit/s), never slower on a 2 MB gesture; on small
+  frames it idles the link. The shallow buffer alone changes no wait (today's page holds its asks to four) and only stops
+  today's opening frames being sent twice. Together they give the time: they go in together."
+* **§5, "They are not independent":** "that priority alone made a flick 0.9 s slower" is the build with first written
+  first sent and its other rules (`L+fifo`); under §4's other rules with the deep buffer the flick is today's at r40 and
+  0.9 s faster at r150.
+* **§4, the two ways:** "`again`, decided by the model (LIST-TWO-GAINS §5): *acknowledged* sends a frame twice whenever
+  the page sees it later than the browser acknowledges it (quiche acknowledges on receipt), 13 to 95 frames over the
+  model's cells at a 10 to 50 ms lag; `again` none."
+* **§4, after L:** "Under a controller that floods the network queue (Cubic), L does not bind; quinn's send window bounds
+  what is ahead, and 2 MB kept it to the short queue's figures in the model."

@@ -1,0 +1,11 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== by hand, 2026-12-30, the gate having stopped at its prerequisites (wasm-pack not in this container; not installed): the repo and lab steps that read this change
+comment budget ok
+line docs within 12 288 bytes
+checked 603 files, 5842 links, 7277 backticked paths (473 named beside their commit or removal); 6 unresolved
+(the same 6 unresolved as claude/list-finish-or-cancel b309ed7152)
+lab/want-message/under_cubic_test.py ok
+no personal path
