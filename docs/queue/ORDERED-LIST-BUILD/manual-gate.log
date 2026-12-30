@@ -1,0 +1,72 @@
+== cargo test -p series-server --quiet
+ok
+== cargo test -p series-server --features telemetry --quiet
+ok
+== cargo check -p series-server --no-default-features --all-targets --quiet
+ok
+== cargo test -p series-server --features lab-levers --quiet
+FAIL
+error: could not compile `series-server` (bin "series-server" test) due to 1 previous error
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> server/src/media/frame_store.rs:143:35
+    |
+143 |             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |                                   ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+143 -             if self.failing_reads.fetch_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+143 +             if self.failing_reads.try_update(Ordering::SeqCst, Ordering::SeqCst, fail).is_ok() {
+    |
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> server/src/transport/server.rs:3713:41
+     |
+3713 |         wire_test(frames, |mut control, mut media| async move {
+     |                                         ----^^^^^
+     |                                         |
+     |                                         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+== cargo check -p series-server --features lab-frame-cache --all-targets --quiet
+ok
+== cargo test -p fod -p frame-envelope -p series-bundle --quiet
+ok
+== cargo test -p carrier --quiet
+ok
+== cargo test -p server-telemetry --quiet
+ok
+== bash -c cd lab && cargo test --locked -p window-harness -p disk-access-bench --quiet
+ok
+== cargo check -p native-client --all-targets --quiet
+ok
+== node client/transport/ts/test/run.mjs
+ok
+== node client/transport/downloader.test.mjs
+ok
+== node client/transport/ask-order.test.mjs
+ok
+== node client/transport/consumer.test.mjs
+ok
+== node client/transport/cache.test.mjs
+ok
+== node client/view/controller.test.mjs
+ok
+== node client/view/view.test.mjs
+ok
+== bash scripts/comment_budget.sh
+ok
+== bash scripts/patch_crate_test.sh
+ok
+== bash -c cd client/transport/ts && npx tsc -p tsconfig.check.json --noEmit
+ok
+== rerun after 49cc423fb6: cargo test -p series-server --features lab-levers --quiet
+test result: ok. 246 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 19.51s
