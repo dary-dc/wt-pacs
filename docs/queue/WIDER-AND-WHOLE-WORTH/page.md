@@ -106,7 +106,7 @@ ahead is not in the pages quoted.
 
 * Loop, second visit, return: kept by the cache under *nearby* already; nothing to keep.
 * Scroll past W and a short silence (the one measured benefit): any of (a) a **bigger window**: decoded frames cost
-  ≈ 37× their coded bytes on `dbts_b1` (17.0 MB against 0.463 MB, derived), so 10 s of link held decoded is 600 MB of
+  ≈ 37× their coded bytes on `dbts_b1` (17.0 MB against 0.463 MB, derived), so the 35 frames past W that 10 s of link fetches at 20 Mbit/s would be ≈ 600 MB of decoded
   memory a phone does not have (`memory-window-by-device.md`): it buys the scroll only on a computer; (b) a **short keep
   part in the default**, the one-way K of keep-ahead-depth §9.2.1 (2 s of link once two steps agree; −800 ms on the
   scroll, no jump cost under `cubic-restart`, proposed to the owner there), as one number of the list, not a preset;

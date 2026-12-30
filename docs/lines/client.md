@@ -9,6 +9,7 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2026-12-30 (WIDER-AND-WHOLE-WORTH, [`page`](../queue/WIDER-AND-WHOLE-WORTH/page.md), theory and reading at `claude/release-v0` `8f4e57e66`): every preset already keeps each decoded frame in the cache, so *wider* and *whole series* add only frames not yet seen, and only where n > W (`dbts_b1` alone among fixtures); options side by side for the owner; review WIDER-AND-WHOLE-WORTH-REVIEW owed.
 * 2026-12-21 (PHONE-NETWORK-2026-12-21, `docs/queue/PHONE-NETWORK-2026-12-21.md`, data only): the 12-10 migration cell
   repeated on the phone (Chrome 159, the lab host, 8 rounds): every switch `died`, one re-dial each; the reader's longest
   wait to mobile data median 1 699 ms (12-10: 1 697), back to Wi-Fi 447 ms (12-10: 459). Three harness faults met and
