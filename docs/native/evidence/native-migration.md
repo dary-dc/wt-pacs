@@ -83,8 +83,18 @@ built file the lines past each are shifted (*corrected 2026-12-22*: it named `:2
   `remote_may_migrate` is `false` for a client, `:3825–3829`).
 * The client socket is unconnected and the client sets no source address: `local_ip: None` at `connect`
   (`quinn-proto/src/endpoint.rs:384`), passed as `src_ip` on every transmit (`connection/mod.rs:1015`). So the kernel
-  picks the source address per datagram from the route in force (*theory*, Linux routing; on Android the route also
+  picks the source address per datagram from the route in force (*source* for IPv4, below; on Android the route also
   depends on netd's rules, §3).
+* **Why the socket being unconnected matters** (*source*, Linux v7.4, IPv4, read 2026-12-30; it was *theory* here until
+  then). A send starts from the address stored in the socket (`ipcm_init_sk`, `include/net/ip.h:110`:
+  "`ipcm->addr = inet->inet_saddr;`") and gives it to the route lookup (`udp_sendmsg`, `net/ipv4/udp.c:1406`,
+  `:1453–1460`); left at 0, as a wildcard bind leaves it, the route's own source is used (`:1481`). `connect()` ends
+  that: `__ip4_datagram_connect` stores the source its route chose (`net/ipv4/datagram.c:68–69`: "`if
+  (!inet->inet_saddr) inet->inet_saddr = fl4->saddr;`"), and every later send keeps it. So quinn's one socket can leave from
+  a new address when the route changes, and a connected socket cannot: its client must open another, as Chromium does
+  ([`../../transport/evidence/connection-migration.md`](../../transport/evidence/connection-migration.md) §6.2). A move
+  made this way is not told to quinn: `local_address_changed()` does not run, so the connection ID is not changed and no
+  PING is queued (*derived*). Not read: the IPv6 send path, and the older kernels phones run.
 * **Send errors are hidden.** quinn's runtimes call `UdpSocketState::send` (`quinn/src/runtime/tokio.rs:67`), which
   returns `Ok(())` for every error but `WouldBlock` (`EMSGSIZE` too, unlogged, `:209–212`): "UDP transmission errors are
   considered non-fatal … Thus, logging is most likely the only thing you can do with these errors."

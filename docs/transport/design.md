@@ -216,8 +216,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   A WebRTC data channel, its ICE restarted at each change, kept its association and every byte at 20 of 20 emulated
   switches where WebTransport re-dialled at each, its frame across a drop waiting longer than the re-dial's (behaviour
   only, 2026-12-23: [`evidence/data-channel-switch.md`](evidence/data-channel-switch.md)); a phone cell decides it.
-  What a move would keep, by mechanism and stack, that this server's dual-stack quinn keeps no window on a port-only
-  change, and that on the release's ranked streams a move only delays a frame or sends one twice (*derived*):
+  What a move would keep, by mechanism and stack, that this server keeps the window on a port-only change for an IPv4
+  client and not for an IPv6 one (*corrected 2026-12-30*, it said for none: §Decided), and that on the release's ranked streams a move only delays a frame or sends one twice (*derived*):
   [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md) (§5 at `aa8e4958e`).
   0-RTT cannot shorten the cold re-dial (no session cache in Chromium's client; draft-17 keeps the CONNECT out of 0-RTT). For
   a native reconnect it saves one round trip when the answer fits the unvalidated `3×` budget or the client holds an
