@@ -157,7 +157,7 @@ class Server {
       this.open.add(step.frame);
       this.writtenOnce.add(step.frame);
       this.writing = this.quic.open(step.frame, this.frameBytes(step.frame), step.priority);
-      this.log.push({ t, frame: step.frame, ahead: this.quic.unsent() });
+      this.log.push({ t, frame: step.frame, unsent: this.quic.unsent() });
     }
   }
   deliver(s, t) {
@@ -172,7 +172,7 @@ class Server {
  */
 class Page {
   constructor({ frames, budget, list, send, t }) {
-    Object.assign(this, { list, send, records: new Map(), wanted: new Set(), ended: new Set(), asksInFlight: new Set(), listSent: [], received: new Set(), landed: [], shown: [] });
+    Object.assign(this, { list, send, records: new Map(), wanted: new Set(), ended: new Set(), asksInFlight: new Set(), listSent: [], received: new Set(), againSent: new Set(), landed: [], shown: [] });
     this.order = [];
     const meta = { frameCount: frames, width: 1, height: 1, bitsStored: 16 };
     this.controller = new Controller({ meta, decode: Infinity, budget, paint: async () => ({ drawn: clock.t }), emit: (type, e) => type === "shown" && this.shown.push({ i: e.i, t: clock.t }), size: () => ({}) });
@@ -218,12 +218,14 @@ class Page {
     for (const i of this.wanted) if (!wire.includes(i)) this.wanted.delete(i);
     for (const i of wire) (this.records.has(i) || this.records.set(i, "wire"), this.wanted.add(i));
     this.listSent = wire;
-    const again = wire.filter((i) => this.received.has(i));
+    const again = wire.filter((i) => this.received.has(i) && !this.againSent.has(i));
+    for (const i of again) this.againSent.add(i);
     this.send({ kind: "want", order: wire, again });
   }
   land(i, bytes, t) {
     this.landed.push({ i, t, bytes });
     this.received.add(i);
+    this.againSent.delete(i);
     this.wanted.delete(i);
     this.asksInFlight.delete(i);
     this.ended.delete(i);
@@ -256,6 +258,7 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
   let next = { at: afterMs, step: 0, k: 0 };
   let waiting = null;
   let arrivedBytes = 0;
+  let idleMs = 0;
   for (let t = 0; t <= untilMs; t++) {
     clock.t = t;
     while (quic.wire.length && quic.wire[0].at <= t) {
@@ -295,8 +298,10 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
     }
     server.run(t);
     quic.send(t);
+    if (server.listed() && quic.inFlight < quic.cwnd && quic.unsent() === 0 && server.walk.some((f) => !server.skip(f))) idleMs++;
     if (!next && !waiting && !quic.wire.length && !quic.streams.length && !server.writing && t > afterMs) break;
   }
   const neededBytes = [...new Set(page.landed.map((f) => f.i))].reduce((n, i) => n + frameBytes(i), 0);
-  return { landed: page.landed, waits, writes: server.log, lists, bytesPerByteNeeded: arrivedBytes / neededBytes };
+  const twice = page.landed.length - new Set(page.landed.map((f) => f.i)).size;
+  return { landed: page.landed, waits, writes: server.log, lists, bytesPerByteNeeded: arrivedBytes / neededBytes, idleMs, twice };
 }

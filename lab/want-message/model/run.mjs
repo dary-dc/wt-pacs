@@ -54,5 +54,5 @@ for (const link of pick(env.LINKS, LINKS))
       const last = r.waits.at(-1);
       const end = last ? last.at + last.wait + 1000 : Infinity;
       const landed = r.landed.filter((f) => c.small || f.t <= end).map((f) => [f.i, f.t]);
-      console.log(JSON.stringify({ link, cell, arm, stop, waits: r.waits.map((w) => [w.i, w.at, w.wait]), lists: r.lists, bytesPerByteNeeded: +r.bytesPerByteNeeded.toFixed(3), landed, writes: r.writes.map((w) => [w.frame, w.t]) }));
+      console.log(JSON.stringify({ link, cell, arm, stop, waits: r.waits.map((w) => [w.i, w.at, w.wait]), lists: r.lists, bytesPerByteNeeded: +r.bytesPerByteNeeded.toFixed(3), idleMs: r.idleMs, twice: r.twice, mostUnsentAtWrite: Math.max(0, ...r.writes.map((w) => w.unsent)), landed, writes: r.writes.map((w) => [w.frame, w.t]) }));
     }
