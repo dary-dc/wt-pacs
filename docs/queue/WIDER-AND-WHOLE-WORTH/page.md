@@ -4,6 +4,9 @@ Written 2026-12-30 by WIDER-AND-WHOLE-WORTH, theory and reading only: no run. Co
 `8f4e57e66`; the ordered list's spec at `docs/queue/LIST-DESIGN/page.md` (draft 3) on the ledger.
 Labels: **read** (in code), **measured** (cited rows, another row's), **derived** (arithmetic on read or measured
 figures), **theory**, **not known**. *Decides:* keep both, keep one, or remove; the owner's.
+*Corrected 2026-12-30 by WIDER-AND-WHOLE-WORTH-FIX, from WIDER-AND-WHOLE-WORTH-REVIEW's findings: B1 (§5 (b), its
+table's fourth row, §6: the one-way K's pass is `cubic-restart`'s only), m1 (J3 and J2 in §2, §3), m2 (§1, §6: the
+cache outlives a visit on disk only). Options and recommendation unchanged.*
 
 ## 0 · The answer, short
 
@@ -26,7 +29,8 @@ coded. *Wider* is `keepMs: 10_000`, *whole series* `Infinity`; *nearby* and *on 
 * **The cache is not theirs.** `downloader.js` `keep()` writes every frame whose decode did not fail
   (`exact === true || "unchecked"`) whatever the preset; `serveKept()` reads a wanted frame from the cache before the
   wire; `controller.js` `want()`: "a frame let go is asked again, and the downloader reads it from its cache". The cache
-  (`cache.js`) is keyed by the series' URL and identity, survives the visit, and evicts nothing.
+  (`cache.js`) is keyed by the series' URL and identity, survives the visit on disk (OPFS) only, and evicts nothing;
+  where OPFS refuses it is memory, gone with the page, and keeps nothing past `MEMORY_BYTES`, 256 MiB (`remember`).
 * **Code only they use** (read; lines counted at the commit above):
 
 | where | what | lines |
@@ -61,6 +65,7 @@ Fixture figures from `dbts_b1-q8-g8` (2560 × 3328, n 50, W 15, groups of 8, 0.4
 | fast, steady link (100 Mbit/s) | frames past W on the device before the reader asks | **derived**: a frame is 37 ms of link, a group 0.30 s; scroll (3 a s) and cine (15 a s) do not outrun it, so the wait saved is ≈ 0, and software decode, not the link, bounds the cine (keep-ahead-depth §2). For the server: the same frames read and sent, earlier, where the reader goes on to see them; more where not (§3) | not known |
 | 20 Mbit/s, scroll past W | the next group already here | **measured** −960 ms (*wider*) on a 49-step scroll, N 4 556 ms; a floor, the host decode-bound | volumes with n > W: DBT, long thin-slice CT; share not known |
 | a link that drops, 1.7 s / 3 s | frames ahead held coded | **measured** −364 / −1 244 ms (*wider*); D alone hides less than theory at groups of 8 (§6 there) | not known |
+| a jump inside the keep part's reach (J3, 20 at 2 s) | the frame jumped to already held | **measured** ×0.73 on LTE (1 060 → 772 ms, −0.29 s), ×0.57 on LOSS (3 558 → 2 043 ms, −1.5 s); CLEAN ×1.09, decode-bound (ask-model §12.14) | not known |
 | a long loss (minutes) | *whole series*: every frame, once the fill ends | **derived**: the reader keeps reading the whole series; *wider* holds 10 s of link (16 MB at 20 Mbit/s, the whole of `dbts_b1`; 25 MB, 12 frames of a several-GB series) | not known |
 | playback loop over n > W | nothing: the loop's frames past the window are read from the cache under *nearby* too (**read**, §1); the kept copy serves it, the link is not asked again | 0 bytes saved; wait bounded by decode | cine clips: W ≥ n on every fixture, so not even reached |
 | a second visit | only frames ahead never seen on the first; seen ones are on disk under every preset | **derived**: 0.19 s of link a such frame at 20 Mbit/s | not known |
@@ -74,7 +79,8 @@ Fixture figures from `dbts_b1-q8-g8` (2560 × 3328, n 50, W 15, groups of 8, 0.4
   (**theory**, keep-ahead-depth §2's table). Against the standing rule "a frame should be sent once" it is sent once,
   but needed perhaps never.
 * **The reader's jump.** +98 ms (*wider*) on a far jump while it keeps, past the 50 ms rule; ×3.5 on LTE and ×4.6 on
-  LOSS for the jump just after the window filled (**measured**, §6 there; ask-model §12.14). The cause is the standing
+  LOSS for the jump just after the window filled (J1), and ×1.41 on LOSS (847 → 1 196 ms) for the same jump at 15 s
+  (J2) (**measured**, §6 there; ask-model §12.14). The cause is the standing
   network queue the keep part fills; the list's shallow send buffer does not shorten the network queue (LIST-DESIGN §1).
 * **The server's load.** Packets a visit ×1.30 to ×1.94 (**measured**, §12.14, relay packets, a proxy). Reads from its
   store for frames never shown: as the bytes above.
@@ -108,8 +114,11 @@ ahead is not in the pages quoted.
 * Scroll past W and a short silence (the one measured benefit): any of (a) a **bigger window**: decoded frames cost
   ≈ 37× their coded bytes on `dbts_b1` (17.0 MB against 0.463 MB, derived), so the 35 frames past W that 10 s of link fetches at 20 Mbit/s would be ≈ 600 MB of decoded
   memory a phone does not have (`memory-window-by-device.md`): it buys the scroll only on a computer; (b) a **short keep
-  part in the default**, the one-way K of keep-ahead-depth §9.2.1 (2 s of link once two steps agree; −800 ms on the
-  scroll, no jump cost under `cubic-restart`, proposed to the owner there), as one number of the list, not a preset;
+  part in the default**, the one-way K of keep-ahead-depth §9.2.1 (2 s of link once two steps agree), as one number of
+  the list, not a preset. It passes only under `cubic-restart`: −800 ms on the scroll, −75 ms on the 1.7 s silence
+  (a 53 ms floor), no cost on either jump (§9.2.1), proposed to the owner there scoped to that controller. Under
+  today's `bbr` (`tuning.rs`'s default; the transport's open question T1) the same arm removed 723 ms on the scroll and
+  966 ms on the silence and cost the still jump +97 ms, as *wider* does (§9.1): it failed;
   (c) nothing, accepting the wait on volumes larger than their window.
 * A long loss: only *whole series* keeps it, a reader taking a study offline; nobody has asked (the owner, 12-30).
 
@@ -118,7 +127,7 @@ ahead is not in the pages quoted.
 | keep both | as today | D then keep ranges, a stop rule, a page-side bound | −0.4 to −1.3 s (measured) | kept (whole series) | up to the series | +98 ms, ×3.5 just after the fill (measured) |
 | keep *wider* only | −1 preset row, −1 test | as above | as above | 10 s of link | ≤ 10 s of link | as above |
 | remove both | −≈ 80 / −≈ 230 lines | at most D, as specified | the wait stays (n > W only) | none | none | today's |
-| remove both, one-way K in the default | most of the keep part stays, under one number | D then one bounded range | −0.8 s (measured, `cubic-restart` only) | 2 s of link | ≤ 3.7 MB on `dbts_b1` (measured) | no cost (measured, one link) |
+| remove both, one-way K in the default | most of the keep part stays, under one number | D then one bounded range | `cubic-restart`: −800 / −75 ms; today's `bbr`: −723 / −966 ms (measured) | 2 s of link | ≤ 3.7 MB on `dbts_b1` (measured) | `cubic-restart`: no cost; today's `bbr`: +97 ms on the still jump (measured, one link) |
 
 **Scope.** One series larger than its window (`dbts_b1-q8-g8`), one link at 20 Mbit/s and the 12-02 relay links, a
 4-vCPU cloud container with software decode, headless Chromium; no phone, no radio, no reader data. Every "how common"
@@ -128,11 +137,14 @@ is not known; READERS-DEVICES is the row that would know. Nothing here was run.
 
 The two settings download frames you have not reached yet and keep them on the phone. Everything you have already
 seen is kept on the phone under every setting, so looping a clip, going back, or opening the same series again never
-downloads twice, with or without them. What they add is only "ahead of you": it matters only for series too big for
+downloads twice, with or without them, where the browser lets the page keep files; where it does not, the copy lives in
+memory, at most 256 MiB, and is gone when the page closes. What they add is only "ahead of you": it matters only for series too big for
 the phone's memory, which among our test series is one tomosynthesis volume. There, *wider* made scrolling and a short
 network drop about a second smoother, and made a jump to a far slice about a tenth of a second slower; *whole series*
 adds the ability to keep reading through a long outage, at the price of downloading the whole series even if you look
 at three slices. *Whole series* has no benefit we can point to that a reader asked for; *wider*'s one benefit could be
-kept as a small, fixed amount of fetching ahead inside the default, which the earlier depth study already proposed.
+kept as a small, fixed amount of fetching ahead inside the default, which the earlier depth study already proposed,
+but only together with a change to how the server paces its sending, itself an open question; with today's pacing that
+small look-ahead also made a far jump about a tenth of a second slower, as *wider* does.
 Removing both saves about 80 lines of the downloader, about 230 lines of tests and lets the new ordered list stay as
 simple as its spec. The choice is yours: keep both, keep *wider*, remove both, or fold a small look-ahead into the default.
