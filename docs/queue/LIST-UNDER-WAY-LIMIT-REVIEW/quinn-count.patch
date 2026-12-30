@@ -1,0 +1,21 @@
+--- model.mjs	2026-12-30 21:33:57.653114728 +0000
++++ model-q.mjs	2026-12-30 21:40:01.147230545 +0000
+@@ -56,7 +56,9 @@
+     if (s.acked === s.sent) this.streams.splice(this.streams.indexOf(s), 1);
+   }
+   room() {
+-    return (this.link.window ?? SEND_WINDOW) - (this.written - this.acked);
++    // quinn-proto 0.11.19: a written segment counts until it is acknowledged whole (send_buffer.rs `buffered`).
++    const kept = this.streams.reduce((n, s) => n + s.written - Math.max(0, ...(s.segs ?? []).filter((e) => e <= s.acked)), 0);
++    return (this.link.window ?? SEND_WINDOW) - kept;
+   }
+   open(frame, size, priority) {
+     const s = { id: this.seq++, frame, size, priority, written: 0, sent: 0, acked: 0, rttAtWrite: this.srtt };
+@@ -67,6 +69,7 @@
+     const n = Math.min(bytes, s.size - s.written, this.room());
+     s.written += n;
+     this.written += n;
++    if (n > 0) (s.segs ??= []).push(s.written);
+     return n;
+   }
+   /** Highest priority first, the older stream first at a tie; paced as quinn paces, 5/4 of the window a round trip. */
