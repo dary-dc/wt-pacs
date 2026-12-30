@@ -23,9 +23,11 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-FINISH-OR-CANCEL-FIX-REVIEW (appended by LIST-FINISH-OR-CANCEL-REVIEW, 12-30) | 12-30 18:00 | LIST-FINISH-OR-CANCEL-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | LIST-TWO-GAINS | 01-01 00:00 | LIST-LOSSES-TRACED-FIX-REVIEW done | `docs/queue/LIST-TWO-GAINS/page.md` on the ledger; the model on `claude/list-two-gains` from `claude/list-finish-or-cancel` | 12-31 23:59 |
 | LIST-TWO-GAINS-REVIEW | 01-01 00:00 | LIST-TWO-GAINS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-TWO-GAINS-FIX (appended by LIST-TWO-GAINS-REVIEW, 12-30) | 12-30 20:20 | — | B1 and m1–m4 of `docs/queue/LIST-TWO-GAINS-REVIEW/findings.md` on `claude/list-two-gains`, PR 1100 updated; the ledger page copied again | 12-31 16:00 |
+| LIST-TWO-GAINS-FIX-REVIEW (appended by LIST-TWO-GAINS-REVIEW, 12-30) | 12-30 20:20 | LIST-TWO-GAINS-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | ORDERED-LIST-BUILD | 01-01 00:00 | LIST-FINISH-OR-CANCEL-FIX-REVIEW done | `claude/ordered-list` from `claude/release-v0`; draft PR into it | 12-31 23:59 |
 | ORDERED-LIST-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
-| ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-TWO-GAINS-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
+| ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-TWO-GAINS-REVIEW done, LIST-TWO-GAINS-FIX-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
 | ORDERED-LIST-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH | 01-01 00:00 | — | `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-WORTH done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
@@ -82,6 +84,14 @@ Blind, §Reviews: B1 and m1–m5 closed by the findings' words, each added numbe
 (its measured queue: `docs/queue/CONTROLLERS-SAME-START/page.md`), to see whether c725's lost frame stays. (3) SMALL: find why the model gives neither arm of the rows, or say what it lacks. (4) The two ways of §4, *acknowledged* and `again`, in both the usual order and a list that crosses a delivery: frames sent twice, frames that never come;
 by Chromium's and quinn's source, when a frame is acknowledged against when the page's code sees it. Name the better and why.
 Limits as LIST-LOSSES-TRACED's. Ends with the plain-prose explanation for the owner.
+
+### LIST-TWO-GAINS-FIX (appended by LIST-TWO-GAINS-REVIEW, 12-30)
+
+*Plan.* Decided: words and two old pages; no run is owed and none already run is rerun but to commit rows. Simplest first: (1) B1: where the list alone is slower than today (r150 OPEN-SCROLL, +498 ms) and why, from the rows, in the Result, §7, the owner's prose and the proposed `LIST-DESIGN` §5 line; say whether it moves "they go in together"; (2) m1: `list-losses-traced.md` §2 and §5's lines on frames twice corrected in place (`docs/adr/disk-access.md` §2's form), §3's "none moves a figure" corrected, the tip's rows for the corrected `list-finish-or-cancel.md` cells committed or their command named beside them; (3) m2: the 2 MB window named as under one frame of the fixture, BURST's figure given; (4) m3: §3, 4's two ranges labelled or dropped; (5) m4: the opening frame's late landing under T+shallow named, and from `planner.rs` `next` whether today's server would do it. Checked by: each number recomputed from the committed rows; the gate's repo steps by hand where its prerequisites stop it.
+
+### LIST-TWO-GAINS-FIX-REVIEW (appended by LIST-TWO-GAINS-REVIEW, 12-30)
+
+Blind, §Reviews: B1 and m1–m4 closed by the findings' words, each added number recomputed, nothing else changed. Ends "holds" or, the second round, blocked for the owner.
 
 ### ORDERED-LIST-BUILD
 
