@@ -4,14 +4,13 @@
 use crate::media::frame_store::FrameStore;
 use crate::transport::link::Media;
 use crate::transport::pipeline::FramePipeline;
-use crate::transport::planner::{Command, Next, Planner, ASKS_AHEAD};
+use crate::transport::planner::{Command, Next, Planner};
 use crate::transport::server::drive;
 use crate::transport::tuning::SHALLOW_SEND_BUFFER;
 use anyhow::Result;
 use bytes::Bytes;
 use std::collections::{BTreeMap, HashSet};
 use std::sync::{Arc, Mutex};
-use tokio::sync::mpsc;
 use tokio::time::{Duration, Instant};
 
 const FRAMES: u32 = 60;
@@ -218,7 +217,7 @@ async fn visit(seed: u64, gestures: u32) -> World {
         broken: Vec::new(),
     }));
     let link = PretendLink { store, world: Arc::clone(&world), media: Media::default(), shallow: true };
-    let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
+    let (tx, mut rx) = crate::transport::asks::channel();
     let server = tokio::spawn(async move {
         let mut link = link;
         drive(&mut link, &mut rx, Planner::new(FRAMES)).await

@@ -90,13 +90,16 @@ impl Planner {
     /// An exact ask counts apart from `ASKS_AHEAD` and is held once per frame, so view asks behind any number of them are read.
     pub fn push(&mut self, ask: Command) {
         let held = self.is_exact(&ask) && self.in_hand.iter().any(|a| matches!((a, &ask), (Command::Frame(f), Command::Frame(g)) if f == g));
+        if matches!(ask, Command::List { .. }) {
+            self.in_hand.retain(|a| !matches!(a, Command::List { .. }));
+        }
         if !held {
             self.in_hand.push_back(ask);
         }
     }
 
     fn asks_ahead(&self) -> usize {
-        self.in_hand.iter().filter(|a| !self.is_exact(a)).count()
+        self.in_hand.iter().filter(|a| !self.is_exact(a) && !matches!(a, Command::List { .. })).count()
     }
 
     #[cfg(test)]
@@ -583,5 +586,47 @@ mod tests {
         let mut plan = Planner::new(2);
         plan.push(Command::Failed(anyhow::anyhow!("control broke")));
         assert!(plan.next(true, || None).is_err(), "reader error was swallowed");
+    }
+}
+
+#[cfg(test)]
+mod overload_probe {
+    use super::*;
+
+    /// Twenty lists waiting when the loop decides (a serve slower than their gaps): which list does the next write come from?
+    #[test]
+    fn twenty_lists_waiting() {
+        let mut plan = Planner::new(100);
+        let mut waiting: std::collections::VecDeque<Command> =
+            (0..20u32).map(|k| Command::List { order: vec![[k * 5, k * 5 + 4]] }).collect();
+        let mut served = Vec::new();
+        for _ in 0..3 {
+            if let Step::Serve { frame, .. } = plan.next(true, || waiting.pop_front()).unwrap() {
+                served.push(frame);
+            }
+        }
+        println!("PROBE served {served:?}; the newest list starts at 95; {} lists still unread", waiting.len());
+    }
+}
+
+#[cfg(test)]
+mod overload_cost {
+    use super::*;
+
+    /// The server's work for one list, decoded and expanded, timed on this container.
+    #[test]
+    #[ignore]
+    fn one_list_costs() {
+        let body = br#"{"op":"want","order":[[24,34],[23,20],[600,610],[1200,1190],[1999,1999]]}"#;
+        let n = 200_000;
+        let t = std::time::Instant::now();
+        let mut total = 0usize;
+        for _ in 0..n {
+            let msg = fod::decode_fod_body(body).unwrap();
+            if let fod::FodMsg::Want { order } = msg {
+                total += list_frames(&order, 2000).unwrap().len();
+            }
+        }
+        println!("PROBE {:.2} us a list ({} frames each, series 2000)", t.elapsed().as_secs_f64() * 1e6 / n as f64, total / n);
     }
 }

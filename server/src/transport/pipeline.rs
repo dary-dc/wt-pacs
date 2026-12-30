@@ -414,7 +414,7 @@ mod tests {
         let (path, rec) = recorder("refused-row", 4);
         let (tx, rows) = std::sync::mpsc::sync_channel(64);
         let mut recorded = RecordedPipeline::new(rec, Tap::new(1, Some(tx), &Live::default()));
-        let (asks_tx, mut asks) = tokio::sync::mpsc::channel(ASKS_AHEAD);
+        let (asks_tx, mut asks) = crate::transport::asks::channel();
         asks_tx.try_send(Command::Frame(1)).expect("queue ask");
         asks_tx.try_send(Command::Fill { from: 6, to: 9 }).expect("queue fill");
         asks_tx.try_send(Command::Frame(99)).expect("queue ask");
