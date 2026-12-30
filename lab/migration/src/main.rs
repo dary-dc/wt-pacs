@@ -21,8 +21,10 @@ const KEEP_ALIVE: Duration = Duration::from_millis(1500);
 // run.sh takes wifi away 2 s after the client connects: the silent server is quiet across it.
 const SILENT_SERVER_QUIET: std::ops::Range<Duration> = Duration::from_secs(1)..Duration::from_secs(3);
 const SENT_AFTER_THE_MOVE: u32 = 100;
+const NO_MOVE_BY: Duration = Duration::from_secs(10);
 const READ_EVERYTHING: VarInt = VarInt::from_u32(0);
 const READ_A_GAP: VarInt = VarInt::from_u32(1);
+const NEVER_MOVED: VarInt = VarInt::from_u32(2);
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Case {
@@ -154,7 +156,8 @@ async fn server(case: Case) -> Result<()> {
     }
     println!();
     if !pass {
-        bail!("expected {:?}, saw {facts:?}", case.expected());
+        println!("  expected {:?}\n  saw      {facts:?}", case.expected());
+        std::process::exit(1);
     }
     Ok(())
 }
@@ -174,7 +177,7 @@ fn facts(seen: &[Seen]) -> Result<Facts> {
     })
 }
 
-/// Sends a number each 10 ms until 100 have left after the client's address differs from `first`.
+/// Sends a number each 10 ms until 100 have left after the client's address differs from `first`, or 10 s pass.
 async fn serve(connection: Connection, first: SocketAddr, case: Case) -> Result<Seen> {
     let from = connection.remote_address();
     let start = Instant::now();
@@ -188,6 +191,10 @@ async fn serve(connection: Connection, first: SocketAddr, case: Case) -> Result<
         ticks.tick().await;
         if connection.remote_address() != first {
             moved_after.get_or_insert(start.elapsed());
+        }
+        if start.elapsed() > NO_MOVE_BY {
+            connection.close(NEVER_MOVED, b"");
+            break;
         }
         if case.client_silent() && SILENT_SERVER_QUIET.contains(&start.elapsed()) {
             continue;

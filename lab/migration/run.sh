@@ -6,14 +6,15 @@ set -euo pipefail
 if [[ $(id -u) != 0 ]]; then
   exec unshare --user --map-root-user --net --mount --pid --fork --mount-proc "$0" "$@"
 fi
+# ip netns keeps its names under /run/netns, which a user namespace cannot write.
 if [[ ! -w /run ]]; then
   mount -t tmpfs tmpfs /run
 fi
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BIN="${BIN:-$HERE/../../target/debug/migration}"
 RUNS="${RUNS:-5}"
-CASES=("${@:-moves stays reconnects silent-keep-alive silent}")
-read -ra CASES <<<"${CASES[*]}"
+[[ $# -gt 0 ]] || set -- moves stays reconnects silent-keep-alive silent
+CASES=("$@")
 OUT="$(mktemp -d)"
 
 one_run() {
@@ -55,7 +56,7 @@ wait
 failed=0
 for case in "${CASES[@]}"; do
   for ((run = 1; run <= RUNS; run++)); do
-    tail -n 1 "$OUT/$case-$run/server.txt"
+    cat "$OUT/$case-$run/server.txt"
     grep -q pass "$OUT/$case-$run/verdict" || failed=1
   done
 done
