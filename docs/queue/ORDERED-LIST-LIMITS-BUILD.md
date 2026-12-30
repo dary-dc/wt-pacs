@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-30 22:33 UTC
-heartbeat: 2026-12-30 22:33 UTC
+heartbeat: 2026-12-30 22:36 UTC
 by: 4cRHR1nz
-outputs: (none yet)
+outputs: claude/ordered-list 8d7b79a5be, PR 1101
 
 ## Plan
 
@@ -15,6 +15,7 @@ Checked by: `cargo test --lib` (and `--features lab-levers`), the gate's repo st
 
 ## Resume
 
+2026-12-30 22:36 UTC: (a) way.diff built on claude/ordered-list 8d7b79a5be (226 lib tests pass). Next: (b) the send window under shallow (tuning.rs) and 64 kB pieces (link.rs write_frame), then the model test's under-way count.
 2026-12-30 22:33 UTC: claimed. Next: the brief.
 
 ## Result
