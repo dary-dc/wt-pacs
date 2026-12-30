@@ -89,7 +89,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab host's results not read**: the `-stats` path rows; `lab/host/arms.sh` (not run).
 * **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list; [run](../design/evidence/list-under-cubic.md),
   #1041). Models: [losses](../design/evidence/list-losses-traced.md);
-  [finish](../design/evidence/list-finish-or-cancel.md) stays; [two gains](../design/evidence/list-two-gains.md) together, `again` (PR 1100); [under way](../design/evidence/list-under-way-limit.md): quinn's window, the frame in 64 kB pieces, 2 or 4 MB open.
+  [finish](../design/evidence/list-finish-or-cancel.md) stays; [two gains](../design/evidence/list-two-gains.md) together, `again` (PR 1100); [under way](../design/evidence/list-under-way-limit.md): quinn's window.
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why 5 of 13 blackout starts hang.
 
