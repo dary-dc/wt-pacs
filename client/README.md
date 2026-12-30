@@ -267,9 +267,7 @@ series has a directory of its own, and it keeps entries as it keeps any frame, o
 entry F + *i*, the whole codestream after the join, its digest checked. A revisit reads both and asks nothing; a
 prefix read from the cache is kept for the session as one from the wire, so a rest the wire still owes joins it. Each
 prefix is on disk twice, alone and inside its whole: about 27 % more than the exact series' coded bytes (*derived*
-from the prefix share above). A preset with a keep part (wider, whole series; §The viewer, *Data usage*) under a level series is refused by name: its keep part, which stores
-frames ahead coded and undecoded, is not built for a series of two parts; where the level does not apply, the exact
-series runs under it as any series does.
+from the prefix share above).
 
 *Deliveries, timed* (2026-12-02, *measured*; rows `claude/work-ledger:docs/queue/FIT-SWITCH/time-rows.jsonl`, by
 `lab/resolution-preview/time.mjs`). `view` (Q 8 G 8, depth cut on `dbts_a1` and `dbts_c1`) against `level`, six rounds
@@ -652,17 +650,17 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   and Android's WebView names Chrome. Its button hides it for good in that browser. On the viewer
   its height comes off the picture's top before the view is sized (`viewer/screen.js` `noticeOn`; the engine by
   `viewer/telemetry.js` `browserOf`, which takes an iPad asking for a computer's pages, a Mac with a touch screen, for iOS).
-* **Data usage.** A setting on the series list, *data usage*, beside its other options, chooses one of four presets in
-  order of data used: *on demand* (only the frame looked at), *nearby* (the default: the frames around the reader that
-  fit in memory), *wider* (also ten seconds of the link further on, kept coded on the device) and *whole series* (every
-  frame kept coded). It is chosen before a series opens, so nothing reloads, and an open viewer's preset never changes
+* **Data usage.** A setting on the series list, *data usage*, beside its other options, chooses one of two presets in
+  order of data used: *on demand* (only the frame looked at) and *nearby* (the default: the frames around the reader that
+  fit in memory); *wider* and *whole series*, which also kept frames past memory coded on the device, are removed on
+  `claude/wider-and-whole-removal` (a draft, 2026-12-30), and a choice saved under them opens the default. It is chosen before a series opens, so nothing reloads, and an open viewer's preset never changes
   (moved off the viewer's bar 2026-12-18). The choice is kept by the browser, and every series opened after it runs
   under it; a host of one series has no list, so there the setting is `?preset=` alone. `?preset=<name>` overrides
   the kept choice; a link with `?fill=` or `?window=` is refused by name (*corrected 2026-12-22*: until then `?fill=0` and
   `?window=v0` were the lab scripts' aliases of on demand and wider, and a link without the alias's value opened the
   default). A choice saved under the names before 2026-12-16,
-  *window* and *read-ahead*, opens the default. The view worker sees only the preset's two
-  numbers, frames decoded and ms of the link kept ahead (`view/presets.js`; [`docs/client/evidence/ask-model.md`](../docs/client/evidence/ask-model.md) §14;
+  *window* and *read-ahead*, opens the default. The view worker sees only the preset's one
+  number, the frames decoded (`view/presets.js`; [`docs/client/evidence/ask-model.md`](../docs/client/evidence/ask-model.md) §14;
   *built 2026-12-11*, VIEW-DK-BUILD; `view/presets.test.mjs` holds each preset's asks to the release's under its old switch).
 * **Several series.** `?series=<id>` opens one of the series a host serves by **series id**: the head fetches
   `/series/<id>/metadata` and `/wt/<id>/dev-transport.json` in place of the host's one series, so a page without
@@ -786,7 +784,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   *Send* sends it, kept, and shows no panel); the bar's *telemetry* box only once the host answers that it keeps reports, and
   where it keeps none the panel alone, nothing sent after its answer (`viewer/telemetry-check.mjs`). Polled once a second while on (`view.telemetry()`, to the controller
   in the view worker). The window: how many frames lie decoded in a row ahead of the reader, in the reading direction,
-  and how many behind (under *wider* the frames kept coded ahead are not in it: they are the cache's); the mean
+  and how many behind; the mean
   wire, decode (by kind: the view's frame, a level picture, an exact frame, each only once decoded) and paint times, a frame's wire time from its ask or from any frame's last byte,
   the later (stamped `wireMs` by the downloader); the network: the frames' coded bytes in over the last second (the
   downloader's `arrivals`, no envelope) as Mbit/s, *idle* when none came, and all of them so far as MB; and, where the
@@ -812,7 +810,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   each drop. The page asks once a displayed frame (`requestAnimationFrame`), the next ask after the last answer, and
   redraws only on a change. Not counted as kept: a frame whose write to disk failed after the memory store too was
   full (it never shows kept, but the strip cannot see it leave); a frame withheld after a failed decode shows *not asked for*. The exact series of a pair is not on it. Works with
-  `?preset=wider` and every `?delivery=` (a level series' level picture and whole are their frame's). Timed:
+  every preset and every `?delivery=` (a level series' level picture and whole are their frame's). Timed:
   `lab/window-strip/time.mjs` ([`docs/lines/client.md`](../docs/lines/client.md), *The window strip*).
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying

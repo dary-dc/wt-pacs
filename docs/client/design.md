@@ -150,7 +150,7 @@ Three edges the release ships with, documented and not fixed (the owner, 2026-12
   `claude/work-ledger:docs/queue/PAINT-EDGE-ROW.md`). The fix, a quad a pixel larger trimmed by a scissor, is on
   `claude/paint-edge-row` (PR 506) and `claude/snapped-quad` (PR 508), not merged; `client/paint/paint-worker.js`
   is the parent's on this branch (*derived*, `git diff`).
-* **A partial last group not asked ahead.** Under *nearby*, *wider* and *whole series*, with groups of `g` frames,
+* **A partial last group not asked ahead.** Under *nearby*, with groups of `g` frames,
   when the memory window holds the whole series but not that many whole groups (`b ≥ n` and
   `max(2, ⌊b/g⌋) < ⌈n/g⌉`), the frames of the last, partial group are neither decoded nor kept at frame 0: they are
   fetched only once the reader comes near them, so a step there waits on the link. Run on this branch's
@@ -327,7 +327,9 @@ more and costs no jump over 50 ms. *Evidence (measured, one series and link, 202
 a scroll, a silence and a return, and costs a far jump while it keeps about 80 ms; K only one way (2 s, after two steps the
 same way) removes 0.8 s on a scroll at no cost to either jump under `cubic-restart`, so it is proposed to the owner as
 the default, its MB beside it, scoped to that controller (T1); under `bbr` K = 0 stands
-([`keep-ahead-depth.md`](evidence/keep-ahead-depth.md) §8, §9.2.1).
+([`keep-ahead-depth.md`](evidence/keep-ahead-depth.md) §8, §9.2.1). On `claude/wider-and-whole-removal` (2026-12-30, a
+draft, not merged) K is gone: *wider*, *whole series* and every line only they kept alive, removed and counted for the
+owner, who decides on that diff.
 
 **On demand past the decoder's rate** (§Known limits; the owner, 2026-12-18: documented now, designed later). Options,
 each *theory*, nothing run: (a) a late frame painted when it is nearer the reader's position than the one shown, so a

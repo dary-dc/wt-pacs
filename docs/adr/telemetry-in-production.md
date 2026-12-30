@@ -311,14 +311,14 @@ of the page's clock, `null` where not reached or not counted (never 0):
 
 | field | unit | the question it answers |
 | --- | --- | --- |
-| `schema` | integer | which table reads the line: 7; a line of 6 (to 2026-12-25) has steps of three, without `where`; a line of 5 (2026-12-24) has none of `breaks`, `breaksLeftOut`; a line of 4 (to 2026-12-24) has no `memory` either; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
+| `schema` | integer | which table reads the line: 8; a line of 7 (to 2026-12-30, and on every branch without `claude/wider-and-whole-removal`) also has `view.cachedAhead`, and `.preset` may be `wider` or `whole-series`; a line of 6 (to 2026-12-25) has steps of three, without `where`; a line of 5 (2026-12-24) has none of `breaks`, `breaksLeftOut`; a line of 4 (to 2026-12-24) has no `memory` either; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
 | `from` | `user`/`team`/`automated` | who the visit is from: `automated` where a WebDriver drives the browser (`navigator.webdriver`), `team` on a device marked once by `?team=1` (kept in `localStorage` as `wt-pacs.team`, unmarked by `?team=0`), else `user`; second in the line, so the receiver reads it; an automated visit is not kept |
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
 | `by` | `user`/`address`/null | who turned it on: a person's choice or `?telemetry=1` (a lab run); null in a download while off |
 | `openMs` | ms since the page's module ran | how long the visit had lasted |
 | `series.frames`, `.codec` | count, `htj2k`/`av1` | how big a series, which decoder; never its name or UID, but on a host of several series these and `delivery` can tell which one a visit opened |
-| `series.delivery`, `.client`, `.preset` | `view`/`exact`/`level`, `ts`/`wasm`/`ws`, `on-demand`/`nearby`/`wider`/`whole-series` | which path the visit took (`window` and `read-ahead` before 2026-12-16); `.preset` replaced `.fill` (boolean) and `.window` (`release`/`v0`) on 2026-12-11 under the same schema 2 (VIEW-DK-BUILD), kept in schema 3 |
+| `series.delivery`, `.client`, `.preset` | `view`/`exact`/`level`, `ts`/`wasm`/`ws`, `on-demand`/`nearby` | which path the visit took (`window` and `read-ahead` before 2026-12-16); `.preset` replaced `.fill` (boolean) and `.window` (`release`/`v0`) on 2026-12-11 under the same schema 2 (VIEW-DK-BUILD), kept in schema 3 |
 | `series.fillFrames` | frames | how many frames the fill holds at once, null under `on-demand`: equal to `series.frames`, the visit loads the whole series and `fillMs` and `allViewableMs` are its times; smaller, the page loads by where the reader is, `fillMs` is the window's, and `allViewableMs` comes only from a reader who walked every slice |
 | `firstPictureMs` | ms from the dial's issue | how fast the first picture came, whatever it is: the view, a resolution preview or an exact frame |
 | `firstExactMs` | ms from the dial's issue | how fast the first exact frame came: on the view's delivery, the first *Lossless* press's, null without one; on the exact and level deliveries, the first whole exact frame (the status line's is the first exact or resolution preview) |
@@ -331,7 +331,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `view.at` | ms since the page's module ran | how old the counts below are |
 | `view.held`, `.window`, `.decodedAhead` | frames | how much of the window was ready |
 | `view.decodedBehind` | frames | how many frames in a row behind the reader, against the reading direction, were decoded: what a turn finds ready |
-| `view.cached`, `.cachedAhead`, `.fromCache` | frames | what the device's store kept and served |
+| `view.cached`, `.fromCache` | frames | what the device's store kept and served |
 | `view.cacheQueuePeak` | bytes | the most coded bytes ever waiting for their write to the device's store: how near the store's writes came to the memory beside the view (`docs/client/evidence/ask-model.md` §12.12) |
 | `view.downloadMs`, `.paintMs` | mean ms a frame | where a frame's time went |
 | `view.decodeMs.view`, `.level`, `.exact` | mean ms a frame of that kind, null where none | a decode by kind: the AV1 view's frame, a resolution preview's level picture, an exact frame (the exact series' or one asked on request) |
