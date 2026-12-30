@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 21:33 UTC
-heartbeat: 2026-12-30 21:34 UTC
+heartbeat: 2026-12-30 21:37 UTC
 by: Qgf7gisJ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "holds" or fix rows (+ their reviews) appended to docs/queue-list-2026-12-3
 
 ## Resume
 
+2026-12-30 21:37 UTC: 22:00 UTC: rows reproduced byte for byte (2842/2842), under-way.txt and -cells.txt recomputed identical, P3/P7 counts checked, mutants of the window and 1 MB limits change the rows. Found: window size not scanned; at a=0 1 MB ties or beats 2 MB, at a=25 ms 1 MB idles 16 cells (c725 rtt x3), 2 MB none. Next: findings.md, fix rows
 2026-12-30 21:34 UTC: 21:45 UTC: plan pushed; read page, model diff; predictions precede rows (0cef06e49 < 98a30f45b < ee3bf954e), §1-2 unchanged since. Next: recompute under_way.py, regenerate cells with run.mjs, a 1 MB window arm, then findings.md
 2026-12-30 21:33 UTC: claimed. Next: the brief.
 
