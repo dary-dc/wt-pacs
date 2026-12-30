@@ -1,91 +1,93 @@
-(0, 0) {'S': 10, 'S+acked': 10, 'list+4': 10, 'list+4+acked': 10} stuck []
-(0, 25) {'S': 10, 'S+acked': 10, 'list+4': 10, 'list+4+acked': 10} stuck []
-(10, 0) {'S': 10, 'S+acked': 26, 'list+4': 10, 'list+4+acked': 23} stuck []
-(10, 25) {'S': 10, 'S+acked': 10, 'list+4': 10, 'list+4+acked': 10} stuck []
-(50, 0) {'S': 10, 'S+acked': 105, 'list+4': 10, 'list+4+acked': 75} stuck []
-(50, 25) {'S': 10, 'S+acked': 45, 'list+4': 10, 'list+4+acked': 33} stuck []
-   10 0 r40 SMALL-AT-ROWS S+acked stop 162 -> 162 twice 0 -> 1
-   10 0 r40 SMALL-AT-ROWS list+4+acked stop 102 -> 102 twice 0 -> 1
-   10 0 r150 SMALL-AT-ROWS S+acked stop 467 -> 467 twice 0 -> 1
-   10 0 c725 NORMAL S+acked stop 0 -> 0 twice 0 -> 1
-   10 0 c725 NORMAL list+4+acked stop 0 -> 0 twice 0 -> 1
-   10 0 c725 SMALL S+acked stop 635 -> 635 twice 0 -> 3
-   10 0 c725 SMALL list+4+acked stop 48 -> 48 twice 0 -> 2
-   10 0 c725 OPEN-SCROLL S+acked stop 0 -> 0 twice 0 -> 1
-   10 0 c725 OPEN-SCROLL list+4+acked stop 0 -> 0 twice 0 -> 1
-   10 0 c725 SMALL-AT-ROWS S+acked stop 249 -> 249 twice 0 -> 2
-   10 0 c725 SMALL-AT-ROWS list+4+acked stop 40 -> 40 twice 0 -> 2
-   10 0 c725q NORMAL S+acked stop 0 -> 0 twice 0 -> 1
-   10 0 c725q NORMAL list+4+acked stop 0 -> 0 twice 0 -> 1
-   10 0 c725q SMALL S+acked stop 95 -> 95 twice 0 -> 3
-   10 0 c725q SMALL list+4+acked stop 48 -> 48 twice 0 -> 2
-   10 0 c725q OPEN-SCROLL S+acked stop 0 -> 0 twice 0 -> 1
-   10 0 c725q OPEN-SCROLL list+4+acked stop 0 -> 0 twice 0 -> 1
-   10 0 c725q SMALL-AT-ROWS S+acked stop 97 -> 97 twice 0 -> 2
-   10 0 c725q SMALL-AT-ROWS list+4+acked stop 40 -> 40 twice 0 -> 2
-   50 0 r40 SMALL S+acked stop 212 -> 212 twice 0 -> 2
-   50 0 r40 SMALL list+4+acked stop 132 -> 132 twice 0 -> 2
-   50 0 r40 SMALL-AT-ROWS S+acked stop 202 -> 202 twice 0 -> 3
-   50 0 r40 SMALL-AT-ROWS list+4+acked stop 142 -> 142 twice 0 -> 3
-   50 0 r150 RUN list+4+acked stop 3973 -> 3969 twice 0 -> 2
-   50 0 r150 TURN-CLOCK list+4+acked stop 0 -> 0 twice 0 -> 2
-   50 0 r150 SMALL S+acked stop 314 -> 314 twice 0 -> 2
-   50 0 r150 SMALL list+4+acked stop 233 -> 233 twice 0 -> 1
-   50 0 r150 SMALL-AT-ROWS S+acked stop 507 -> 507 twice 0 -> 3
-   50 0 r150 SMALL-AT-ROWS list+4+acked stop 226 -> 226 twice 0 -> 1
-   50 0 c725 NORMAL S+acked stop 0 -> 0 twice 0 -> 2
-   50 0 c725 NORMAL list+4+acked stop 0 -> 0 twice 0 -> 2
-   50 0 c725 RUN S+acked stop 0 -> 0 twice 0 -> 4
-   50 0 c725 RUN list+4+acked stop 0 -> 0 twice 0 -> 4
-   50 0 c725 TURN-CLOCK S+acked stop 0 -> 0 twice 5 -> 10
-   50 0 c725 TURN-CLOCK list+4+acked stop 0 -> 0 twice 5 -> 10
-   50 0 c725 BURST S+acked stop 282 -> 366 twice 0 -> 3
-   50 0 c725 SMALL S+acked stop 675 -> 675 twice 0 -> 13
-   50 0 c725 SMALL list+4+acked stop 88 -> 88 twice 0 -> 7
-   50 0 c725 OPEN-SCROLL S+acked stop 0 -> 24 twice 0 -> 3
-   50 0 c725 OPEN-SCROLL list+4+acked stop 0 -> 24 twice 0 -> 2
-   50 0 c725 SMALL-AT-ROWS S+acked stop 289 -> 289 twice 0 -> 13
-   50 0 c725 SMALL-AT-ROWS list+4+acked stop 80 -> 80 twice 0 -> 7
-   50 0 c725q NORMAL S+acked stop 0 -> 0 twice 0 -> 2
-   50 0 c725q NORMAL list+4+acked stop 0 -> 0 twice 0 -> 2
-   50 0 c725q RUN S+acked stop 0 -> 0 twice 0 -> 4
-   50 0 c725q RUN list+4+acked stop 0 -> 0 twice 0 -> 4
-   50 0 c725q TURN-CLOCK S+acked stop 0 -> 0 twice 5 -> 11
-   50 0 c725q TURN-CLOCK list+4+acked stop 0 -> 0 twice 5 -> 10
-   50 0 c725q BURST S+acked stop 225 -> 225 twice 0 -> 1
-   50 0 c725q SMALL S+acked stop 135 -> 135 twice 0 -> 13
-   50 0 c725q SMALL list+4+acked stop 88 -> 88 twice 0 -> 7
-   50 0 c725q OPEN-SCROLL S+acked stop 0 -> 189 twice 0 -> 3
-   50 0 c725q OPEN-SCROLL list+4+acked stop 0 -> 24 twice 0 -> 2
-   50 0 c725q SMALL-AT-ROWS S+acked stop 137 -> 137 twice 0 -> 13
-   50 0 c725q SMALL-AT-ROWS list+4+acked stop 80 -> 80 twice 0 -> 7
-   50 25 r40 SMALL S+acked stop 186 -> 186 twice 0 -> 1
-   50 25 r40 SMALL list+4+acked stop 133 -> 133 twice 0 -> 2
-   50 25 r40 SMALL-AT-ROWS S+acked stop 176 -> 176 twice 0 -> 1
-   50 25 r40 SMALL-AT-ROWS list+4+acked stop 113 -> 113 twice 0 -> 1
-   50 25 r150 RUN list+4+acked stop 3975 -> 3971 twice 0 -> 2
-   50 25 r150 TURN-CLOCK list+4+acked stop 0 -> 0 twice 0 -> 2
-   50 25 r150 SMALL S+acked stop 249 -> 249 twice 0 -> 1
-   50 25 r150 SMALL list+4+acked stop 249 -> 249 twice 0 -> 1
-   50 25 r150 SMALL-AT-ROWS S+acked stop 482 -> 482 twice 0 -> 2
-   50 25 r150 SMALL-AT-ROWS list+4+acked stop 256 -> 256 twice 0 -> 1
-   50 25 c725 NORMAL S+acked stop 0 -> 0 twice 0 -> 1
-   50 25 c725 NORMAL list+4+acked stop 0 -> 0 twice 0 -> 1
-   50 25 c725 TURN-CLOCK S+acked stop 0 -> 0 twice 5 -> 6
-   50 25 c725 TURN-CLOCK list+4+acked stop 0 -> 0 twice 5 -> 6
-   50 25 c725 SMALL S+acked stop 651 -> 651 twice 0 -> 6
-   50 25 c725 SMALL list+4+acked stop 86 -> 86 twice 0 -> 2
-   50 25 c725 OPEN-SCROLL S+acked stop 3 -> 3 twice 0 -> 1
-   50 25 c725 OPEN-SCROLL list+4+acked stop 3 -> 3 twice 0 -> 1
-   50 25 c725 SMALL-AT-ROWS S+acked stop 265 -> 265 twice 0 -> 6
-   50 25 c725 SMALL-AT-ROWS list+4+acked stop 86 -> 86 twice 0 -> 2
-   50 25 c725q NORMAL S+acked stop 0 -> 0 twice 0 -> 1
-   50 25 c725q NORMAL list+4+acked stop 0 -> 0 twice 0 -> 1
-   50 25 c725q TURN-CLOCK S+acked stop 0 -> 0 twice 5 -> 6
-   50 25 c725q TURN-CLOCK list+4+acked stop 0 -> 0 twice 5 -> 6
-   50 25 c725q SMALL S+acked stop 111 -> 111 twice 0 -> 6
-   50 25 c725q SMALL list+4+acked stop 86 -> 86 twice 0 -> 2
-   50 25 c725q OPEN-SCROLL S+acked stop 3 -> 3 twice 0 -> 1
-   50 25 c725q OPEN-SCROLL list+4+acked stop 3 -> 3 twice 0 -> 1
-   50 25 c725q SMALL-AT-ROWS S+acked stop 113 -> 113 twice 0 -> 6
-   50 25 c725q SMALL-AT-ROWS list+4+acked stop 86 -> 86 twice 0 -> 2
+(seen ms, ack delay ms) frames landed twice, all cells and links, by arm | visits with a frame never come
+(0, 0) {'S': 10, 'S+acked': 10, 'list+4': 10, 'list+4+acked': 10} | never come: none
+(0, 25) {'S': 10, 'S+acked': 10, 'list+4': 10, 'list+4+acked': 10} | never come: none
+(10, 0) {'S': 10, 'S+acked': 26, 'list+4': 10, 'list+4+acked': 23} | never come: none
+(10, 25) {'S': 10, 'S+acked': 10, 'list+4': 10, 'list+4+acked': 10} | never come: none
+(50, 0) {'S': 10, 'S+acked': 105, 'list+4': 10, 'list+4+acked': 75} | never come: none
+(50, 25) {'S': 10, 'S+acked': 45, 'list+4': 10, 'list+4+acked': 33} | never come: none
+seen ackDelay link cell arm | stop: again -> acked | twice: again -> acked
+10 0 r40 SMALL-AT-ROWS S+acked | 162 -> 162 | 0 -> 1
+10 0 r40 SMALL-AT-ROWS list+4+acked | 102 -> 102 | 0 -> 1
+10 0 r150 SMALL-AT-ROWS S+acked | 467 -> 467 | 0 -> 1
+10 0 c725 NORMAL S+acked | 0 -> 0 | 0 -> 1
+10 0 c725 NORMAL list+4+acked | 0 -> 0 | 0 -> 1
+10 0 c725 SMALL S+acked | 635 -> 635 | 0 -> 3
+10 0 c725 SMALL list+4+acked | 48 -> 48 | 0 -> 2
+10 0 c725 OPEN-SCROLL S+acked | 0 -> 0 | 0 -> 1
+10 0 c725 OPEN-SCROLL list+4+acked | 0 -> 0 | 0 -> 1
+10 0 c725 SMALL-AT-ROWS S+acked | 249 -> 249 | 0 -> 2
+10 0 c725 SMALL-AT-ROWS list+4+acked | 40 -> 40 | 0 -> 2
+10 0 c725q NORMAL S+acked | 0 -> 0 | 0 -> 1
+10 0 c725q NORMAL list+4+acked | 0 -> 0 | 0 -> 1
+10 0 c725q SMALL S+acked | 95 -> 95 | 0 -> 3
+10 0 c725q SMALL list+4+acked | 48 -> 48 | 0 -> 2
+10 0 c725q OPEN-SCROLL S+acked | 0 -> 0 | 0 -> 1
+10 0 c725q OPEN-SCROLL list+4+acked | 0 -> 0 | 0 -> 1
+10 0 c725q SMALL-AT-ROWS S+acked | 97 -> 97 | 0 -> 2
+10 0 c725q SMALL-AT-ROWS list+4+acked | 40 -> 40 | 0 -> 2
+50 0 r40 SMALL S+acked | 212 -> 212 | 0 -> 2
+50 0 r40 SMALL list+4+acked | 132 -> 132 | 0 -> 2
+50 0 r40 SMALL-AT-ROWS S+acked | 202 -> 202 | 0 -> 3
+50 0 r40 SMALL-AT-ROWS list+4+acked | 142 -> 142 | 0 -> 3
+50 0 r150 RUN list+4+acked | 3973 -> 3969 | 0 -> 2
+50 0 r150 TURN-CLOCK list+4+acked | 0 -> 0 | 0 -> 2
+50 0 r150 SMALL S+acked | 314 -> 314 | 0 -> 2
+50 0 r150 SMALL list+4+acked | 233 -> 233 | 0 -> 1
+50 0 r150 SMALL-AT-ROWS S+acked | 507 -> 507 | 0 -> 3
+50 0 r150 SMALL-AT-ROWS list+4+acked | 226 -> 226 | 0 -> 1
+50 0 c725 NORMAL S+acked | 0 -> 0 | 0 -> 2
+50 0 c725 NORMAL list+4+acked | 0 -> 0 | 0 -> 2
+50 0 c725 RUN S+acked | 0 -> 0 | 0 -> 4
+50 0 c725 RUN list+4+acked | 0 -> 0 | 0 -> 4
+50 0 c725 TURN-CLOCK S+acked | 0 -> 0 | 5 -> 10
+50 0 c725 TURN-CLOCK list+4+acked | 0 -> 0 | 5 -> 10
+50 0 c725 BURST S+acked | 282 -> 366 | 0 -> 3
+50 0 c725 SMALL S+acked | 675 -> 675 | 0 -> 13
+50 0 c725 SMALL list+4+acked | 88 -> 88 | 0 -> 7
+50 0 c725 OPEN-SCROLL S+acked | 0 -> 24 | 0 -> 3
+50 0 c725 OPEN-SCROLL list+4+acked | 0 -> 24 | 0 -> 2
+50 0 c725 SMALL-AT-ROWS S+acked | 289 -> 289 | 0 -> 13
+50 0 c725 SMALL-AT-ROWS list+4+acked | 80 -> 80 | 0 -> 7
+50 0 c725q NORMAL S+acked | 0 -> 0 | 0 -> 2
+50 0 c725q NORMAL list+4+acked | 0 -> 0 | 0 -> 2
+50 0 c725q RUN S+acked | 0 -> 0 | 0 -> 4
+50 0 c725q RUN list+4+acked | 0 -> 0 | 0 -> 4
+50 0 c725q TURN-CLOCK S+acked | 0 -> 0 | 5 -> 11
+50 0 c725q TURN-CLOCK list+4+acked | 0 -> 0 | 5 -> 10
+50 0 c725q BURST S+acked | 225 -> 225 | 0 -> 1
+50 0 c725q SMALL S+acked | 135 -> 135 | 0 -> 13
+50 0 c725q SMALL list+4+acked | 88 -> 88 | 0 -> 7
+50 0 c725q OPEN-SCROLL S+acked | 0 -> 189 | 0 -> 3
+50 0 c725q OPEN-SCROLL list+4+acked | 0 -> 24 | 0 -> 2
+50 0 c725q SMALL-AT-ROWS S+acked | 137 -> 137 | 0 -> 13
+50 0 c725q SMALL-AT-ROWS list+4+acked | 80 -> 80 | 0 -> 7
+50 25 r40 SMALL S+acked | 186 -> 186 | 0 -> 1
+50 25 r40 SMALL list+4+acked | 133 -> 133 | 0 -> 2
+50 25 r40 SMALL-AT-ROWS S+acked | 176 -> 176 | 0 -> 1
+50 25 r40 SMALL-AT-ROWS list+4+acked | 113 -> 113 | 0 -> 1
+50 25 r150 RUN list+4+acked | 3975 -> 3971 | 0 -> 2
+50 25 r150 TURN-CLOCK list+4+acked | 0 -> 0 | 0 -> 2
+50 25 r150 SMALL S+acked | 249 -> 249 | 0 -> 1
+50 25 r150 SMALL list+4+acked | 249 -> 249 | 0 -> 1
+50 25 r150 SMALL-AT-ROWS S+acked | 482 -> 482 | 0 -> 2
+50 25 r150 SMALL-AT-ROWS list+4+acked | 256 -> 256 | 0 -> 1
+50 25 c725 NORMAL S+acked | 0 -> 0 | 0 -> 1
+50 25 c725 NORMAL list+4+acked | 0 -> 0 | 0 -> 1
+50 25 c725 TURN-CLOCK S+acked | 0 -> 0 | 5 -> 6
+50 25 c725 TURN-CLOCK list+4+acked | 0 -> 0 | 5 -> 6
+50 25 c725 SMALL S+acked | 651 -> 651 | 0 -> 6
+50 25 c725 SMALL list+4+acked | 86 -> 86 | 0 -> 2
+50 25 c725 OPEN-SCROLL S+acked | 3 -> 3 | 0 -> 1
+50 25 c725 OPEN-SCROLL list+4+acked | 3 -> 3 | 0 -> 1
+50 25 c725 SMALL-AT-ROWS S+acked | 265 -> 265 | 0 -> 6
+50 25 c725 SMALL-AT-ROWS list+4+acked | 86 -> 86 | 0 -> 2
+50 25 c725q NORMAL S+acked | 0 -> 0 | 0 -> 1
+50 25 c725q NORMAL list+4+acked | 0 -> 0 | 0 -> 1
+50 25 c725q TURN-CLOCK S+acked | 0 -> 0 | 5 -> 6
+50 25 c725q TURN-CLOCK list+4+acked | 0 -> 0 | 5 -> 6
+50 25 c725q SMALL S+acked | 111 -> 111 | 0 -> 6
+50 25 c725q SMALL list+4+acked | 86 -> 86 | 0 -> 2
+50 25 c725q OPEN-SCROLL S+acked | 3 -> 3 | 0 -> 1
+50 25 c725q OPEN-SCROLL list+4+acked | 3 -> 3 | 0 -> 1
+50 25 c725q SMALL-AT-ROWS S+acked | 113 -> 113 | 0 -> 6
+50 25 c725q SMALL-AT-ROWS list+4+acked | 86 -> 86 | 0 -> 2
