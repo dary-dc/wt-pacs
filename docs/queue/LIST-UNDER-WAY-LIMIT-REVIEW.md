@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 21:33 UTC
-heartbeat: 2026-12-30 21:33 UTC
+heartbeat: 2026-12-30 21:34 UTC
 by: Qgf7gisJ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "holds" or fix rows (+ their reviews) appended to docs/queue-list-2026-12-3
 
 ## Resume
 
+2026-12-30 21:34 UTC: 21:45 UTC: plan pushed; read page, model diff; predictions precede rows (0cef06e49 < 98a30f45b < ee3bf954e), §1-2 unchanged since. Next: recompute under_way.py, regenerate cells with run.mjs, a 1 MB window arm, then findings.md
 2026-12-30 21:33 UTC: claimed. Next: the brief.
 
 ## Result
