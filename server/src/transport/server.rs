@@ -1471,6 +1471,36 @@ mod tests {
     }
 
     /// A raw QUIC server behind a [`GatedSocket`], filling a stream to a quinn client that has read 2 MiB of it.
+    /// **Under the shallow buffer there is no room while a frame waits unsent, and room once it is sent**: a 1 MB frame,
+    /// under the peer's stream window, is taken whole at once and sent over the first round trips, past L; only
+    /// `--shallow-send-buffer` reads that. `docs/WIRE.md` §The list
+    #[tokio::test]
+    async fn under_the_shallow_buffer_a_frame_waiting_unsent_leaves_no_room() {
+        let fx = Fixture::new(1);
+        let config = ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), ..fx.config() };
+        let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+        let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+        let port = endpoint.local_addr().expect("bound").port();
+        let accepted = tokio::spawn(async move { endpoint.accept().await.expect("incoming").await.expect("handshake") });
+        let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&client, &fx, SocketAddr::new(LOOPBACK_V4, port)).await.expect("raw QUIC");
+        let server = accepted.await.expect("accept task");
+        tokio::spawn(async move {
+            while let Ok(mut uni) = connection.accept_uni().await {
+                let _ = uni.read_to_end(usize::MAX).await;
+            }
+        });
+        for shallow in [false, true] {
+            let mut link = Link::quic(QuicSession::Raw(server.clone()), ControlStream::Gone, None).shallow(shallow);
+            assert!(link.room(), "no room before any frame");
+            link.send_frame(0, bytes::Bytes::from(vec![0u8; 1_000_000]), false).await.expect("written");
+            assert_eq!(link.room(), !shallow, "room with shallow {shallow} and {} bytes unsent", server.unsent_stream_bytes());
+            tokio::time::timeout(Duration::from_secs(5), async { while !link.room() || server.unsent_stream_bytes() > 0 { tokio::time::sleep(Duration::from_millis(1)).await } })
+                .await
+                .expect("no room once the frame was sent");
+        }
+    }
+
     async fn gated_fill() -> (Arc<GatedSocket>, quinn::Endpoint, quinn::Connection, quinn::Connection) {
         let fx = Fixture::new(1);
         let config = ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), ..fx.config() };
