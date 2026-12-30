@@ -607,21 +607,22 @@ function fillHandlers(from, to) {
 /** The list in place of asks and runs: under `?list=1` only, and not beside a keep part, fetched a group a run and timed by its runs. docs/WIRE.md §The list */
 const listed = () => cfg.list === true && !(cfg.keepMs > 0) && session !== null && !session.stats().closed;
 let listSent = { session: null, frames: [] };
-/** Frames landed in this connection: the server writes one again only when `again` names it. */
+/** Frames landed in this connection: a list never makes the server write one again, so one wanted back is asked by name. */
 let landedHere = { session: null, frames: new Set() };
 
-/** The want's frames not held, in its order, as one `want` whenever they change but by landing. */
+/** The want's frames not held, in its order, as one `want` whenever they change but by landing; those landed here, by `request_frame`. */
 function sendList(wire) {
+  if (landedHere.session === session) for (const i of wire) if (landedHere.frames.delete(i)) askFor(session, i);
+  const list = wire.filter((i) => records.get(i)?.priority !== "ask");
   const owed = listSent.session === session ? listSent.frames.filter((i) => wanted.has(i)) : [];
-  if (owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
-  const again = landedHere.session === session ? wire.filter((i) => landedHere.frames.delete(i)) : [];
+  if (owed.length === list.length && owed.every((i, k) => i === list[k])) return;
   // A frame dropped keeps its record: the server finishes what it has written, and it lands if it comes.
-  for (const i of wanted) if (!wire.includes(i)) wanted.delete(i);
-  for (const i of wire) if (!records.has(i)) record(i, "fill", now());
-  for (const i of wire) wanted.add(i);
-  listSent = { session, frames: wire };
+  for (const i of wanted) if (!list.includes(i)) wanted.delete(i);
+  for (const i of list) if (!records.has(i)) record(i, "fill", now());
+  for (const i of list) wanted.add(i);
+  listSent = { session, frames: list };
   const ep = epoch;
-  session.want(ranges(wire), again, (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
+  session.want(ranges(list), (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
   watch();
 }
 

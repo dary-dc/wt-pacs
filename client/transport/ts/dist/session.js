@@ -203,14 +203,14 @@ var FrameSession = class {
     return askMs;
   }
   /** The list, pushed as a fill is, on the wire as `want`; it replaces the last fill or list. docs/WIRE.md §The list */
-  want(order, again, onFrame, onError = () => {
+  want(order, onFrame, onError = () => {
   }) {
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
     const pending = /* @__PURE__ */ new Set();
     for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
     this.arm(pending, onFrame, onError);
     this.fill.takesAny = true;
-    this.sendFod(again.length ? { op: "want", order, again } : { op: "want", order }).catch(() => {
+    this.sendFod({ op: "want", order }).catch(() => {
     });
   }
   async endStream() {

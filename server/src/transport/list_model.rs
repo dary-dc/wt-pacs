@@ -46,12 +46,12 @@ struct World {
     queue: Vec<Queued>,
     empty_since: f64,
     landed: Vec<(f64, u32)>,
-    acks: Vec<(f64, u32)>,
-    ack_way: bool,
     newest: Option<Vec<u32>>,
-    /// Since when the newest list may have had a frame to write: its arrival or the last acknowledgement taken.
+    /// Since when the newest list may have had a frame to write: its arrival.
     writable_since: f64,
     written: HashSet<u32>,
+    /// Asked by name and not yet written: each is written once, whatever the list says.
+    asked: HashSet<u32>,
     last_rank: i32,
     writes: u32,
     broken: Vec<String>,
@@ -80,7 +80,6 @@ impl World {
             if self.queue[at].left <= 0.0 {
                 let frame = self.queue.remove(at).frame;
                 self.landed.push((self.sent_until + self.rtt / 2.0, frame));
-                self.acks.push((self.sent_until + self.rtt, frame));
                 if self.queue.is_empty() {
                     self.empty_since = self.sent_until;
                 }
@@ -88,10 +87,19 @@ impl World {
         }
     }
 
-    /// Promises 1 to 4 and first written, first sent, checked as the loop hands over `frame`.
-    fn check_write(&mut self, frame: u32, rank: i32, shallow: bool) {
+    /// Promises 1 to 4 and first written, first sent, checked as the loop hands over `frame`; a frame asked by name is
+    /// checked only to be written once for its ask.
+    fn check_write(&mut self, frame: u32, rank: i32, ask: bool, shallow: bool) {
         self.advance();
         let now = self.now();
+        if ask {
+            if !self.asked.remove(&frame) {
+                self.broken.push(format!("{now:.0} ms: {frame} written as an ask nobody made"));
+            }
+            self.written.insert(frame);
+            self.writes += 1;
+            return;
+        }
         if let Some(list) = &self.newest {
             let first = list.iter().copied().find(|f| !self.written.contains(f));
             if first != Some(frame) {
@@ -106,7 +114,7 @@ impl World {
             self.broken.push(format!("{now:.0} ms: {frame} ranks {rank}, not under the last written's {}", self.last_rank));
         }
         if !self.written.insert(frame) {
-            self.broken.push(format!("{now:.0} ms: {frame} written twice with no again"));
+            self.broken.push(format!("{now:.0} ms: {frame} written twice by lists"));
         }
         if shallow && self.queued() >= L {
             self.broken.push(format!("{now:.0} ms: {frame} written over {:.0} bytes not yet sent", self.queued()));
@@ -139,7 +147,7 @@ impl FramePipeline for PretendLink {
     async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()> {
         let rank = self.media.rank(frame, ask);
         let mut world = self.world.lock().unwrap();
-        world.check_write(frame, rank, self.shallow);
+        world.check_write(frame, rank, ask, self.shallow);
         world.queue.push(Queued { rank, frame, left: body.len() as f64 });
         Ok(())
     }
@@ -154,25 +162,6 @@ impl FramePipeline for PretendLink {
         let mut world = self.world.lock().unwrap();
         world.advance();
         !self.shallow || world.queued() < L
-    }
-
-    fn acknowledged(&mut self) -> Vec<u32> {
-        let mut world = self.world.lock().unwrap();
-        world.advance();
-        let now = world.now();
-        let (done, waiting) = world.acks.drain(..).partition(|&(at, _)| at <= now);
-        world.acks = waiting;
-        if !world.ack_way {
-            return Vec::new();
-        }
-        let done: Vec<u32> = done.into_iter().map(|(_, f)| f).collect();
-        for f in &done {
-            world.written.remove(f);
-        }
-        if !done.is_empty() {
-            world.writable_since = now;
-        }
-        done
     }
 }
 
@@ -195,10 +184,11 @@ fn ranges(frames: &[u32]) -> Vec<[u32; 2]> {
     out
 }
 
-/// One visit: an opening fill, then `gestures` moves, each sending the whole list, `again` for frames let go and wanted back.
-async fn visit(seed: u64, ack_way: bool, gestures: u32) -> World {
+/// One visit with no store: an opening fill, then `gestures` moves, each sending the whole list and asking by name, once,
+/// each frame let go and wanted back.
+async fn visit(seed: u64, gestures: u32) -> World {
     let mut rng = Rng(seed * 2 + 1);
-    let dir = std::env::temp_dir().join(format!("wtpacs-list-model-{}-{seed}-{ack_way}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("wtpacs-list-model-{}-{seed}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("s.sbnd");
     let bodies = vec![vec![0u8; 4]; FRAMES as usize];
@@ -214,11 +204,10 @@ async fn visit(seed: u64, ack_way: bool, gestures: u32) -> World {
         queue: Vec::new(),
         empty_since: 0.0,
         landed: Vec::new(),
-        acks: Vec::new(),
-        ack_way,
         newest: None,
         writable_since: 0.0,
         written: HashSet::new(),
+        asked: HashSet::new(),
         last_rank: i32::MAX,
         writes: 0,
         broken: Vec::new(),
@@ -230,7 +219,7 @@ async fn visit(seed: u64, ack_way: bool, gestures: u32) -> World {
         drive(&mut link, &mut rx, Planner::new(FRAMES)).await
     });
     tx.send(Command::Fill { from: 0, to: FRAMES - 1 }).await.unwrap();
-    let (mut at, mut held, mut received, mut asked_again) = (0u32, HashSet::new(), HashSet::new(), HashSet::new());
+    let (mut at, mut held, mut received, mut asking) = (0u32, HashSet::new(), HashSet::new(), HashSet::new());
     for _ in 0..gestures {
         tokio::time::sleep(Duration::from_millis(rng.below(150))).await;
         at = match rng.below(20) {
@@ -240,7 +229,7 @@ async fn visit(seed: u64, ack_way: bool, gestures: u32) -> World {
             _ => (at + 5).min(FRAMES - 1),
         };
         let mut list = Vec::new();
-        let mut again = Vec::new();
+        let mut ask = Vec::new();
         {
             let mut w = world.lock().unwrap();
             w.advance();
@@ -250,21 +239,28 @@ async fn visit(seed: u64, ack_way: bool, gestures: u32) -> World {
             for (_, f) in landed {
                 held.insert(f);
                 received.insert(f);
-                asked_again.remove(&f);
+                asking.remove(&f);
             }
             let wanted = window(at);
             held.retain(|f| wanted.contains(f));
             for f in wanted.into_iter().filter(|f| !held.contains(f)) {
-                if received.contains(&f) && asked_again.insert(f) {
-                    again.push(f);
-                    w.written.remove(&f);
+                if !received.contains(&f) {
+                    list.push(f);
+                } else if asking.insert(f) {
+                    ask.push(f);
+                    w.asked.insert(f);
                 }
-                list.push(f);
             }
-            w.newest = Some(list.clone());
-            w.writable_since = now;
         }
-        tx.send(Command::List { order: ranges(&list), again }).await.unwrap();
+        for f in ask {
+            tx.send(Command::Frame(f)).await.unwrap();
+        }
+        {
+            let mut w = world.lock().unwrap();
+            w.newest = Some(list.clone());
+            w.writable_since = w.now();
+        }
+        tx.send(Command::List { order: ranges(&list) }).await.unwrap();
     }
     tokio::time::sleep(Duration::from_secs(5)).await;
     tx.send(Command::EndSession).await.unwrap();
@@ -277,22 +273,14 @@ fn report(world: &World, seed: u64) -> String {
     format!("seed {seed}, {} writes, {} broken: {first:?}", world.writes, world.broken.len())
 }
 
-/// Under the shallow buffer and `again`, every write is the newest list's first unwritten frame, ranked under every
-/// earlier write, onto a link idle no longer than the loop's poll, never twice without `again`, never over L.
+/// Under the shallow buffer, every list write is the newest list's first unwritten frame, ranked under every earlier
+/// list write, onto a link idle no longer than the loop's poll, never twice, never over L; every frame asked by name is
+/// written once for its ask, and nothing else is.
 #[tokio::test(start_paused = true)]
-async fn every_write_keeps_the_four_promises_under_again() {
+async fn every_write_keeps_the_four_promises_and_each_ask_by_name_comes_once() {
     for seed in 0..12 {
-        let world = visit(seed, false, 200).await;
-        assert!(world.broken.is_empty() && world.writes > 50, "{}", report(&world, seed));
-    }
-}
-
-/// The same with the acknowledged way: a frame acknowledged whole is the list's to send again.
-#[tokio::test(start_paused = true)]
-async fn every_write_keeps_the_four_promises_under_the_acknowledged_way() {
-    for seed in 0..12 {
-        let world = visit(seed, true, 200).await;
-        assert!(world.broken.is_empty() && world.writes > 50, "{}", report(&world, seed));
+        let world = visit(seed, 200).await;
+        assert!(world.broken.is_empty() && world.writes > 50 && world.asked.is_empty(), "{}, asked unwritten {:?}", report(&world, seed), world.asked);
     }
 }
 

@@ -51,7 +51,7 @@ name (its error reads "unknown variant `end_session`"), a malformed message, so 
 | --- | --- | --- |
 | `{"op":"request_frame","frame":N}` | client → server | one `Command::Frame`; served with any asks already in hand named as upcoming |
 | `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`, both ends required. Recited until done, until `end_stream`, or until any other message arrives (§An ask during a fill). *Corrected 2026-12-22:* either end could be omitted (`from` → 0, `to` → the last frame); no client sent that form, and one without an end is now refused by name (its error reads "missing field `to`"), a malformed message |
-| `{"op":"want","order":[[A,B],…],"again":[N,…]}` | client → server | the page's list: inclusive ranges, either way, in its order; replaces the last list and any fill. `again`, left out when empty, names frames to write once more (§The list) |
+| `{"op":"want","order":[[A,B],…]}` | client → server | the page's list: inclusive ranges, either way, in its order; replaces the last list and any fill (§The list) |
 | `{"op":"end_stream"}` | client → server | ends a running fill at the next frame boundary; the session goes on. Without a fill, nothing |
 | `{"op":"frame_error","frame_index":N,"reason":"…"}` | server → client | a refusal. Ignored if a client sends one |
 
@@ -248,14 +248,16 @@ Built 2026-12-30 to study, off by default: a page sends no `want` unless its vis
 under no limit unless started with `--shallow-send-buffer`, so with both off the wire is today's. The spec is
 `claude/work-ledger:docs/queue/LIST-DESIGN/page.md`.
 
-* **The page** sends its whole list as one `want` each time the reader moves, the window changes, a frame is needed
-  again, or a new connection opens; never for a landing. A frame it received in this connection and wants once more
-  (let go and wanted back, or its decode failed) is named in `again`, in one message only. It takes any frame that
-  comes, listed or not. A *wider* or *whole series* visit keeps today's asks and runs (its keep part is timed by its
+* **The page** sends its whole list as one `want` each time the reader moves, the window changes, or a new connection
+  opens; never for a landing. A frame it received in this connection and wants once more (let go with no kept copy and
+  wanted back, or its decode failed) is asked by name with `request_frame`, once, and left out of the list while it is
+  owed; so are the frames a lost decoder or a refused kept copy sends to the wire. It takes any frame that comes,
+  listed or not. A *wider* or *whole series* visit keeps today's asks and runs (its keep part is timed by its
   runs). The opening stays the dial's `?ask=fill:A-B` (§The opening ask); the first list replaces it.
 * **The server** keeps the newest list and one bit a frame, *written in this connection*, set for every frame it
-  writes, asked, filled or listed. A message replaces the list and clears the bits `again` names; nothing is written
-  because of a message. It writes the list's first frame whose bit is clear, whole, naming the next as a fill does. A
+  writes, asked, filled or listed. A message replaces the list; nothing is written because of a list. A
+  `request_frame` is answered whatever the bits say, so a frame lost on the page costs one ask, as before the list.
+  It writes the list's first frame whose bit is clear, whole, naming the next as a fill does. A
   list naming a frame past the series, or longer than the series, is refused whole with one `frame_error` at its first
   frame (`list of N frames longer than the series (M)` for the second).
 * **First written, first sent.** A listed frame's stream ranks one below the last frame written, as a fill's does
@@ -264,9 +266,10 @@ under no limit unless started with `--shallow-send-buffer`, so with both off the
   connection's stream bytes written and not yet sent are under L, 64 KiB (`patches/quinn*-unsent-stream-bytes.patch`),
   read every millisecond while waiting; a message arriving is taken in the meantime. So at a jump up to one frame and L
   are ahead of the new frame. What the network queue holds is the controller's.
-* **Lab only** (`lab-levers`): `--four-unacknowledged` writes another frame only while fewer than four are written and
-  not acknowledged, as a page's four asks allow; `--forget-acknowledged` clears a frame's bit once it is acknowledged
-  whole, the other way of §4 of the spec, beside `again`.
+* **Removed 2026-12-30:** `again`, a field of `want` naming frames to write once more, and two lab flags,
+  `--four-unacknowledged` (the list alone, at four frames) and `--forget-acknowledged` (a frame acknowledged whole was
+  the list's to send again): `request_frame` already says what `again` said, and the spec's model answered both flags
+  (`claude/work-ledger:docs/queue/ORDERED-LIST-LEANER/page.md`).
 * **The WebSocket** takes the same `want` and keeps the same bits; the shallow buffer does not apply there, as TCP's
   send buffer is not read.
 

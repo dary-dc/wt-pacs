@@ -57,11 +57,6 @@ pub(crate) trait FramePipeline: Send {
             tokio::time::sleep(std::time::Duration::from_millis(1)).await;
         }
     }
-
-    /// `Link::acknowledged`.
-    fn acknowledged(&mut self) -> Vec<u32> {
-        Vec::new()
-    }
 }
 
 pub(crate) struct ProductPipeline {
@@ -175,10 +170,6 @@ impl FramePipeline for ProductPipeline {
 
     fn room(&mut self) -> bool {
         self.link.room()
-    }
-
-    fn acknowledged(&mut self) -> Vec<u32> {
-        self.link.acknowledged()
     }
 
     fn exact_room(&mut self) -> bool {
@@ -314,10 +305,6 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
 
     fn room(&mut self) -> bool {
         self.inner.room()
-    }
-
-    fn acknowledged(&mut self) -> Vec<u32> {
-        self.inner.acknowledged()
     }
 }
 

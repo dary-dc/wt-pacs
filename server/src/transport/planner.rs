@@ -11,8 +11,8 @@ pub const ASKS_AHEAD: usize = 8;
 pub enum Command {
     Frame(u32),
     Fill { from: u32, to: u32 },
-    /// The page's newest list and the frames it needs again. `docs/WIRE.md` §The list
-    List { order: Vec<[u32; 2]>, again: Vec<u32> },
+    /// The page's newest list. `docs/WIRE.md` §The list
+    List { order: Vec<[u32; 2]> },
     EndStream,
     EndSession,
     Failed(anyhow::Error),
@@ -58,7 +58,7 @@ pub struct Planner {
     in_hand: VecDeque<Command>,
     fill: Option<Fill>,
     list: Vec<u32>,
-    /// Every frame served in this connection, whatever asked it; a list skips these.
+    /// Every frame served in this connection, whatever asked it; a list skips these, a `request_frame` does not.
     written: Vec<bool>,
     frames: u32,
     exact_from: Option<u32>,
@@ -114,13 +114,6 @@ impl Planner {
         Ok(step)
     }
 
-    /// The acknowledged way: once acknowledged whole, a frame is the list's to send again. Lab only.
-    pub fn acknowledged(&mut self, frame: u32) {
-        if let Some(bit) = self.written.get_mut(frame as usize) {
-            *bit = false;
-        }
-    }
-
     fn decide(&mut self, exact_room: bool, mut poll: impl FnMut() -> Option<Command>) -> Result<Step> {
         while self.asks_ahead() < ASKS_AHEAD {
             let Some(ask) = poll() else { break };
@@ -145,15 +138,10 @@ impl Planner {
                     }
                     Err(reason) => return Ok(Step::Refuse { frame: from, reason }),
                 },
-                Command::List { order, again } => {
-                    for f in again {
-                        self.acknowledged(f);
-                    }
-                    match list_frames(&order, self.frames) {
-                        Ok(list) => self.list = list,
-                        Err((frame, reason)) => return Ok(Step::Refuse { frame, reason }),
-                    }
-                }
+                Command::List { order } => match list_frames(&order, self.frames) {
+                    Ok(list) => self.list = list,
+                    Err((frame, reason)) => return Ok(Step::Refuse { frame, reason }),
+                },
                 Command::Frame(frame) => {
                     if let Err(reason) = frame_in_range(frame, self.frames) {
                         return Ok(Step::Refuse { frame, reason });
@@ -263,10 +251,23 @@ mod tests {
         let mut plan = Planner::new(10);
         plan.push(Command::Fill { from: 0, to: 9 });
         assert_eq!(frames_of(&served_n(&mut plan, 2)), vec![0, 1]);
-        plan.push(Command::List { order: vec![[3, 0]], again: vec![] });
+        plan.push(Command::List { order: vec![[3, 0]] });
         assert_eq!(frames_of(&served(&mut plan)), vec![3, 2]);
-        plan.push(Command::List { order: vec![[1, 1], [5, 4]], again: vec![1] });
-        assert_eq!(frames_of(&served(&mut plan)), vec![1, 5, 4]);
+        plan.push(Command::List { order: vec![[1, 1], [5, 4]] });
+        assert_eq!(frames_of(&served(&mut plan)), vec![5, 4]);
+    }
+
+    /// A frame asked by name is served once more though written, whatever the list says, and the list does not write it a third time.
+    #[test]
+    fn a_frame_asked_by_name_comes_once_whatever_the_list_says() {
+        for listed in [false, true] {
+            let mut plan = Planner::new(10);
+            plan.push(Command::List { order: vec![[0, 2]] });
+            assert_eq!(frames_of(&served(&mut plan)), vec![0, 1, 2]);
+            plan.push(Command::Frame(1));
+            plan.push(Command::List { order: if listed { vec![[1, 1], [3, 3]] } else { vec![[3, 3]] } });
+            assert_eq!(frames_of(&served(&mut plan)), vec![1, 3], "listed {listed}");
+        }
     }
 
     fn served_n(plan: &mut Planner, n: usize) -> Vec<(u32, Next)> {

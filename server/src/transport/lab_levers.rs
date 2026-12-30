@@ -42,13 +42,6 @@ pub struct LabLevers {
     /// docs/native/evidence/computer-receive-cost.md
     #[arg(long, value_name = "PACKETS", value_parser = clap::value_parser!(u64).range(1..))]
     pub peer_ack_every: Option<u64>,
-    /// Lab only: another frame is written only while fewer than four are written and not acknowledged, as a page's
-    /// four asks allow. docs/WIRE.md §The list
-    #[arg(long, default_value_t = false)]
-    pub four_unacknowledged: bool,
-    /// Lab only: a frame acknowledged whole is the list's to send again, beside `again`. docs/WIRE.md §The list
-    #[arg(long, default_value_t = false)]
-    pub forget_acknowledged: bool,
 }
 
 impl Default for LabLevers {
@@ -64,8 +57,6 @@ impl Default for LabLevers {
             packet_threshold: None,
             time_threshold: None,
             peer_ack_every: None,
-            four_unacknowledged: false,
-            forget_acknowledged: false,
         }
     }
 }
@@ -84,8 +75,6 @@ impl LabLevers {
             sessions.lab.cwnd_follows = true;
         }
         sessions.lab.advise_tile_names = self.advise_tile_names;
-        sessions.lab.four_unacknowledged = self.four_unacknowledged;
-        sessions.lab.forget_acknowledged = self.forget_acknowledged;
         sessions
     }
 
@@ -102,8 +91,6 @@ impl LabLevers {
 pub(crate) struct SessionLevers {
     pub(crate) advise_tile_names: bool,
     pub(crate) cwnd_follows: bool,
-    four_unacknowledged: bool,
-    forget_acknowledged: bool,
 }
 
 impl SessionLevers {
@@ -113,11 +100,7 @@ impl SessionLevers {
     }
 
     pub(crate) fn link(&self, store: &FrameStore) -> LinkLevers {
-        LinkLevers {
-            cwnd_ahead: self.cwnd_ahead(store),
-            four_unacknowledged: self.four_unacknowledged,
-            forget_acknowledged: self.forget_acknowledged,
-        }
+        LinkLevers { cwnd_ahead: self.cwnd_ahead(store) }
     }
 }
 
@@ -126,8 +109,6 @@ impl SessionLevers {
 pub(crate) struct LinkLevers {
     /// The send window is set to cwnd + this before each frame.
     cwnd_ahead: Option<u64>,
-    pub(crate) four_unacknowledged: bool,
-    pub(crate) forget_acknowledged: bool,
 }
 
 impl LinkLevers {
@@ -146,12 +127,6 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     if lab.hold_sessions {
         warn!("--hold-sessions: no session is answered; this is a lab flag, not a deployment one");
-    }
-    if lab.four_unacknowledged {
-        warn!("--four-unacknowledged: a lab flag, not a deployment one");
-    }
-    if lab.forget_acknowledged {
-        warn!("--forget-acknowledged: a lab flag, not a deployment one");
     }
     if lab.advise_tile_names {
         warn!("--advise-tile-names: tile names past the slots are advised; this is a lab flag, not a deployment one");

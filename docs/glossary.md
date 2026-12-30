@@ -28,7 +28,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | ask | a request for one frame, `request_frame`, served next |
 | fill | frames the server pushes in index order, `stream_frames`; on the wire one contiguous **run** at a time |
 | the list | the **memory window**'s frames the page has not received, in the order it wants them, sent whole as one `want` each time it changes but by a landing; the newest replaces the last. Off unless the visit says `?list=1` ([`WIRE.md`](WIRE.md) §The list) |
-| written | of a frame: given whole to the QUIC library (or the WebSocket), which cannot take it back; under the list a frame is written once a connection unless the page names it in `again` |
+| written | of a frame: given whole to the QUIC library (or the WebSocket), which cannot take it back; under the list a frame is written once a connection unless the page asks it by name (`request_frame`) |
 | QUIC send buffer | on the server, bytes written and not yet sent on the network, all frames together; **shallow** under `--shallow-send-buffer`, where another frame is written only while it holds under **L**, 64 KiB ([`WIRE.md`](WIRE.md) §The list) |
 | network queue | bytes sent and waiting in the network at its slowest link; only the congestion controller shortens it, not L |
 | the opening ask | an ask or a fill carried in the session URL, served behind the accept |

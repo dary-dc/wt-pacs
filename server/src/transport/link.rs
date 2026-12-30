@@ -49,11 +49,9 @@ pub(crate) enum QuicSend {
 /// A uni stream a frame, every ask's ranked above every fill's. `docs/adr/stream-shape.md`.
 #[derive(Default)]
 pub(crate) struct Media {
-    /// Each frame's stream until acknowledged whole, yielding its frame.
-    acks: JoinSet<u32>,
-    acknowledged: Vec<u32>,
+    acks: JoinSet<()>,
     /// Exact asks' writes until acknowledged, counted apart from `acks`; the planner keeps them to `ASKS_AHEAD` (`Link::exact_room`).
-    exact_writes: JoinSet<u32>,
+    exact_writes: JoinSet<()>,
     fills: u32,
     asks: u32,
     /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
@@ -87,33 +85,13 @@ impl Link {
         self
     }
 
-    /// Room for another frame: the QUIC send buffer under L when shallow, and, lab only, under four frames unacknowledged.
-    /// A WebSocket's send buffer is TCP's, which is not read. docs/WIRE.md §The list
-    pub(crate) fn room(&mut self) -> bool {
+    /// Room for another frame: the QUIC send buffer under L when shallow. A WebSocket's send buffer is TCP's, which is
+    /// not read. docs/WIRE.md §The list
+    pub(crate) fn room(&self) -> bool {
         match self {
-            Self::Quic { media, connection, shallow, #[cfg(feature = "lab-levers")] lab, .. } => {
-                media.reap();
-                #[cfg(feature = "lab-levers")]
-                if lab.four_unacknowledged && media.acks.len() >= 4 {
-                    return false;
-                }
-                !*shallow || connection.quic().unsent_stream_bytes() < SHALLOW_SEND_BUFFER
-            }
+            Self::Quic { connection, shallow, .. } => !*shallow || connection.quic().unsent_stream_bytes() < SHALLOW_SEND_BUFFER,
             _ => true,
         }
-    }
-
-    /// Frames acknowledged whole since the last call, under `--forget-acknowledged` only.
-    pub(crate) fn acknowledged(&mut self) -> Vec<u32> {
-        let Self::Quic { media, #[cfg(feature = "lab-levers")] lab, .. } = self else { return Vec::new() };
-        media.reap();
-        let acknowledged = std::mem::take(&mut media.acknowledged);
-        #[cfg(feature = "lab-levers")]
-        if lab.forget_acknowledged {
-            return acknowledged;
-        }
-        drop(acknowledged);
-        Vec::new()
     }
 
     #[cfg(feature = "lab-levers")]
@@ -151,7 +129,7 @@ impl Link {
     pub(crate) fn exact_room(&mut self) -> bool {
         match self {
             Self::Quic { media, .. } => {
-                media.reap();
+                while media.exact_writes.try_join_next().is_some() {}
                 media.exact_writes.len() < ASKS_AHEAD
             }
             _ => true,
@@ -197,15 +175,6 @@ impl Link {
 }
 
 impl Media {
-    /// Moves what has been acknowledged to `acknowledged`, which `Link::acknowledged` empties at every step.
-    fn reap(&mut self) {
-        while let Some(done) = self.acks.try_join_next().or_else(|| self.exact_writes.try_join_next()) {
-            if let Ok(frame) = done {
-                self.acknowledged.push(frame);
-            }
-        }
-    }
-
     /// The stream's priority; quinn moves its header, already queued at 0, to it.
     /// `docs/transport/evidence/ask-behind-fill-headers.md`.
     pub(crate) fn rank(&mut self, idx: u32, ask: bool) -> i32 {
@@ -229,9 +198,9 @@ impl Media {
                     let _ = uni.quic().finish();
                     let _ = uni.quic().stopped().await;
                 }
-                idx
             });
-            self.reap();
+            while self.exact_writes.try_join_next().is_some() {}
+            while self.acks.try_join_next().is_some() {}
             return Ok(());
         }
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
@@ -243,9 +212,8 @@ impl Media {
         self.acks.spawn(async move {
             let _ = uni.quic().finish();
             let _ = uni.quic().stopped().await;
-            idx
         });
-        self.reap();
+        while self.acks.try_join_next().is_some() {}
         Ok(())
     }
 }
