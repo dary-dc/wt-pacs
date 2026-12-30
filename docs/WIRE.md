@@ -265,7 +265,17 @@ under no limit unless started with `--shallow-send-buffer`, so with both off the
 * **The shallow QUIC send buffer** (`--shallow-send-buffer`, with asks too): another frame is written only while the
   connection's stream bytes written and not yet sent are under L, 64 KiB (`patches/quinn*-unsent-stream-bytes.patch`),
   read every millisecond while waiting; a message arriving is taken in the meantime. So at a jump up to one frame and L
-  are ahead of the new frame. What the network queue holds is the controller's.
+  are ahead of the new frame.
+* **What is under way** (with the shallow buffer): bytes written and not yet acknowledged, held to quinn's send window,
+  2 MiB (`tuning.rs` `UNDER_WAY`; the lab's `--send-window-bytes` sets another). quinn frees a written chunk only once it
+  is acknowledged whole, so each frame's body is handed over in 64 KiB pieces (`link.rs` `pieces`): a frame begins when
+  there is room and finishes as acknowledgements free each piece. So under a controller that fills a long network
+  queue, the window, not the controller, bounds what is ahead of a new frame. The size, 2 or 4 MiB, is open until a link
+  over 103 Mbit/s and the CPU per MB are run (`claude/work-ledger:docs/queue/LIST-UNDER-WAY-LIMIT/page.md` §6).
+* **A list never waits** behind the session's asks: a list that finds the reader's channel full waits beside it,
+  replacing one already there, and an ask read after it goes in behind it, so their order is kept; the planner reads
+  lists without counting them among its asks ahead (`asks.rs`,
+  `claude/work-ledger:docs/queue/LIST-MESSAGES-UNDER-OVERLOAD/page.md` §5).
 * **Removed 2026-12-30:** `again`, a field of `want` naming frames to write once more, and two lab flags,
   `--four-unacknowledged` (the list alone, at four frames) and `--forget-acknowledged` (a frame acknowledged whole was
   the list's to send again): `request_frame` already says what `again` said, and the spec's model answered both flags

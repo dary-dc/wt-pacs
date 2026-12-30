@@ -2,11 +2,11 @@
 //! with a clock, every promise of `docs/WIRE.md` §The list checked at each write.
 
 use crate::media::frame_store::FrameStore;
-use crate::transport::link::Media;
+use crate::transport::link::{pieces, Media};
 use crate::transport::pipeline::FramePipeline;
 use crate::transport::planner::{Command, Next, Planner};
 use crate::transport::server::drive;
-use crate::transport::tuning::SHALLOW_SEND_BUFFER;
+use crate::transport::tuning::{TransportTuning, PIECE, SHALLOW_SEND_BUFFER};
 use anyhow::Result;
 use bytes::Bytes;
 use std::collections::{BTreeMap, HashSet};
@@ -29,10 +29,13 @@ impl Rng {
     }
 }
 
+/// One chunk quinn holds as written: freed from the send window once acknowledged whole.
 struct Queued {
     rank: i32,
     frame: u32,
     left: f64,
+    size: f64,
+    last_of_frame: bool,
 }
 
 /// The pretend link and the page's view of it; times in ms from the start.
@@ -43,6 +46,10 @@ struct World {
     rtt: f64,
     sent_until: f64,
     queue: Vec<Queued>,
+    /// quinn's send window, and what it counts: bytes written and not yet acknowledged.
+    window: f64,
+    under_way: f64,
+    acks: Vec<(f64, f64)>,
     empty_since: f64,
     landed: Vec<(f64, u32)>,
     newest: Option<Vec<u32>>,
@@ -67,24 +74,49 @@ impl World {
         self.queue.iter().map(|q| q.left).sum()
     }
 
-    /// Sends what the link could since the last look, the highest rank first, as QUIC does.
+    /// Sends what the link could since the last look, the highest rank first and a rank's chunks in order, as QUIC does;
+    /// frees each chunk from the window a round trip after its last byte is sent.
     fn advance(&mut self) {
         let now = self.now();
         while self.sent_until < now {
-            let Some(at) = (0..self.queue.len()).max_by_key(|&i| self.queue[i].rank) else {
+            let Some(at) = (0..self.queue.len()).max_by_key(|&i| (self.queue[i].rank, std::cmp::Reverse(i))) else {
                 self.sent_until = now;
-                return;
+                break;
             };
             let take = self.queue[at].left.min((now - self.sent_until) * self.rate);
             self.queue[at].left -= take;
             self.sent_until += take / self.rate;
             if self.queue[at].left <= 0.0 {
-                let frame = self.queue.remove(at).frame;
-                self.landed.push((self.sent_until + self.rtt / 2.0, frame));
+                let sent = self.queue.remove(at);
+                self.acks.push((self.sent_until + self.rtt, sent.size));
+                if sent.last_of_frame {
+                    self.landed.push((self.sent_until + self.rtt / 2.0, sent.frame));
+                }
                 if self.queue.is_empty() {
                     self.empty_since = self.sent_until;
                 }
             }
+        }
+        let freed: f64 = self.acks.iter().filter(|&&(t, _)| t <= now).map(|&(_, b)| b).sum();
+        self.acks.retain(|&(t, _)| t > now);
+        self.under_way -= freed;
+    }
+
+    /// Takes what of a chunk the window has room for, as quinn's `write_limit` does, and checks the window after the write
+    /// and the link while the rest waits.
+    fn write_chunk(&mut self, frame: u32, rank: i32, left: &mut f64, last_of_frame: bool) {
+        self.advance();
+        let take = left.min(self.window - self.under_way);
+        if take > 0.0 {
+            *left -= take;
+            self.under_way += take;
+            self.queue.push(Queued { rank, frame, left: take, size: take, last_of_frame: last_of_frame && *left == 0.0 });
+            if self.under_way > self.window {
+                self.broken.push(format!("{:.0} ms: {frame} put {:.0} bytes under way, over the window", self.now(), self.under_way));
+            }
+        } else if self.queue.is_empty() && self.now() - self.empty_since > 2.0 {
+            let idle = self.now() - self.empty_since;
+            self.broken.push(format!("{:.0} ms: the link sat idle {idle:.1} ms with {frame} waiting on the window", self.now()));
         }
     }
 
@@ -132,11 +164,12 @@ struct PretendLink {
     world: Arc<Mutex<World>>,
     media: Media,
     shallow: bool,
+    /// The visit's smallest frame; each is up to a fifth larger.
+    frame_size: usize,
 }
 
-fn frame_bytes(frame: u32) -> usize {
-    20_000 + (frame as usize * 7_919) % 180_000
-}
+/// The frame sizes the list's model rows ran, 50 kB to 4.8 MB.
+const FRAME_SIZES: [usize; 4] = [50_000, 250_000, 2_100_000, 4_800_000];
 
 impl FramePipeline for PretendLink {
     fn store(&self) -> &Arc<FrameStore> {
@@ -144,14 +177,23 @@ impl FramePipeline for PretendLink {
     }
 
     async fn read(&mut self, frame: u32, _next: &Next) -> Result<Bytes> {
-        Ok(Bytes::from(vec![0; frame_bytes(frame)]))
+        Ok(Bytes::from(vec![0; self.frame_size + (frame as usize * 7_919) % (self.frame_size / 5)]))
     }
 
     async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()> {
         let rank = self.media.rank(frame, ask);
-        let mut world = self.world.lock().unwrap();
-        world.check_write(frame, rank, ask, self.shallow);
-        world.queue.push(Queued { rank, frame, left: body.len() as f64 });
+        self.world.lock().unwrap().check_write(frame, rank, ask, self.shallow);
+        let chunks = pieces(Bytes::new(), &body, self.shallow);
+        let count = chunks.len();
+        for (i, chunk) in chunks.into_iter().enumerate().skip(1) {
+            let mut left = chunk.len() as f64;
+            while left > 0.0 {
+                self.world.lock().unwrap().write_chunk(frame, rank, &mut left, i + 1 == count);
+                if left > 0.0 {
+                    tokio::time::sleep(Duration::from_millis(1)).await;
+                }
+            }
+        }
         Ok(())
     }
 
@@ -189,7 +231,7 @@ fn ranges(frames: &[u32]) -> Vec<[u32; 2]> {
 
 /// One visit with no store: an opening fill, then `gestures` moves, each sending the whole list and asking by name, once,
 /// each frame let go and wanted back.
-async fn visit(seed: u64, gestures: u32) -> World {
+async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
     let mut rng = Rng(seed * 2 + 1);
     let dir = std::env::temp_dir().join(format!("wtpacs-list-model-{}-{seed}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -199,12 +241,17 @@ async fn visit(seed: u64, gestures: u32) -> World {
     series_bundle::write_bundle(&path, format!("{{\"frameCount\":{FRAMES}}}").as_bytes(), &refs).unwrap();
     let store = Arc::new(FrameStore::open(&path).unwrap());
     std::fs::remove_dir_all(&dir).ok();
+    let send_window = TransportTuning { shallow_send_buffer: true, ..TransportTuning::default() }.send_window().unwrap() as f64;
+    let rtt = 10.0 + rng.below(300) as f64;
     let world = Arc::new(Mutex::new(World {
         start: Instant::now(),
-        rate: 1_000.0 + rng.below(11_500) as f64,
-        rtt: 10.0 + rng.below(300) as f64,
+        rate: (1_000.0 + rng.below(11_500) as f64).min((send_window - PIECE as f64) / rtt),
+        rtt,
         sent_until: 0.0,
         queue: Vec::new(),
+        window: send_window,
+        under_way: 0.0,
+        acks: Vec::new(),
         empty_since: 0.0,
         landed: Vec::new(),
         newest: None,
@@ -216,7 +263,7 @@ async fn visit(seed: u64, gestures: u32) -> World {
         writes: 0,
         broken: Vec::new(),
     }));
-    let link = PretendLink { store, world: Arc::clone(&world), media: Media::default(), shallow: true };
+    let link = PretendLink { store, world: Arc::clone(&world), media: Media::default(), shallow: true, frame_size };
     let (tx, mut rx) = crate::transport::asks::channel();
     let server = tokio::spawn(async move {
         let mut link = link;
@@ -277,14 +324,23 @@ fn report(world: &World, seed: u64) -> String {
     format!("seed {seed}, {} writes, {} broken: {first:?}", world.writes, world.broken.len())
 }
 
-/// Under the shallow buffer, every list write is the newest list's first unwritten frame, ranked under every earlier
-/// list write, onto a link idle no longer than the loop's poll, never twice, never over L; every frame asked by name is
-/// written once for its ask, and nothing else is.
+/// Under the shallow buffer, with frames of 50 kB to 4.8 MB, every list write is the newest list's first unwritten frame,
+/// ranked under every earlier list write, onto a link idle no longer than the loop's poll, never twice, never over L;
+/// after every chunk written, what is under way is within quinn's send window, counted as quinn counts it, and the link
+/// never sits idle while a frame waits on the window, on every link the window fills (rate × round trip + `PIECE` within
+/// it); every frame asked by name is written once for its ask, and nothing else is.
 #[tokio::test(start_paused = true)]
 async fn every_write_keeps_the_four_promises_and_each_ask_by_name_comes_once() {
-    for seed in 0..12 {
-        let world = visit(seed, 200).await;
-        assert!(world.broken.is_empty() && world.writes > 50 && world.asked.is_empty(), "{}, asked unwritten {:?}", report(&world, seed), world.asked);
+    for seed in 0..16 {
+        let size = FRAME_SIZES[seed as usize % FRAME_SIZES.len()];
+        let world = visit(seed, 200, size).await;
+        let enough = if size < 1_000_000 { 50 } else { 5 };
+        assert!(
+            world.broken.is_empty() && world.writes > enough && world.asked.is_empty(),
+            "{size} B frames, {}, asked unwritten {:?}",
+            report(&world, seed),
+            world.asked
+        );
     }
 }
 

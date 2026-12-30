@@ -2,7 +2,7 @@
 //! codestream handed to quinn whole and uncopied. `docs/adr/disk-access.md`.
 
 use crate::transport::planner::ASKS_AHEAD;
-use crate::transport::tuning::SHALLOW_SEND_BUFFER;
+use crate::transport::tuning::{PIECE, SHALLOW_SEND_BUFFER};
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
 #[cfg(feature = "lab-levers")]
@@ -107,14 +107,14 @@ impl Link {
     pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes, ask: bool) -> Result<()> {
         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
         match self {
-            Self::Quic { media, connection, #[cfg(feature = "lab-levers")] lab, .. } => {
+            Self::Quic { media, connection, shallow, #[cfg(feature = "lab-levers")] lab, .. } => {
                 if ask && tracing::enabled!(Level::DEBUG) {
                     let path = connection.quic().stats().path;
                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
                 }
                 #[cfg(feature = "lab-levers")]
                 lab.before_send(connection.quic());
-                let sent = media.send(connection, idx, head, body, ask).await;
+                let sent = media.send(connection, idx, head, body, ask, *shallow).await;
                 #[cfg(test)]
                 written::note(connection.quic().remote_address(), idx, ask);
                 sent
@@ -186,7 +186,7 @@ impl Media {
         }
     }
 
-    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, ask: bool) -> Result<()> {
+    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, ask: bool, shallow: bool) -> Result<()> {
         let mut uni = connection.open_uni().await?;
         let priority = self.rank(idx, ask);
         let _ = uni.quic().set_priority(priority);
@@ -194,7 +194,7 @@ impl Media {
         if let (true, Some(n)) = (ask, self.exact_from) {
             let writes = if idx >= n { &mut self.exact_writes } else { &mut self.acks };
             writes.spawn(async move {
-                if let Ok(None) = write_frame(uni.quic(), head, body).await {
+                if let Ok(None) = write_frame(uni.quic(), head, body, shallow).await {
                     let _ = uni.quic().finish();
                     let _ = uni.quic().stopped().await;
                 }
@@ -204,7 +204,7 @@ impl Media {
             return Ok(());
         }
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
-        let stopped = write_frame(uni.quic(), head, body).await?;
+        let stopped = write_frame(uni.quic(), head, body, shallow).await?;
         if let Some(code) = stopped {
             debug!(%code, "frame's stream stopped by the peer");
             return Ok(());
@@ -289,12 +289,20 @@ fn take_exact_priority(exacts: &mut u32) -> i32 {
 }
 
 /// The peer's stop code, if it stopped this stream.
-async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes) -> Result<Option<quinn::VarInt>> {
-    match uni.write_all_chunks(&mut [head, body]).await {
+async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes, shallow: bool) -> Result<Option<quinn::VarInt>> {
+    match uni.write_all_chunks(&mut pieces(head, &body, shallow)).await {
         Ok(_) => Ok(None),
         Err(quinn::WriteError::Stopped(code)) => Ok(Some(code)),
         Err(err) => Err(err).context("write frame"),
     }
+}
+
+/// The head, then the body whole, or under the shallow buffer as `Bytes::slice`s of `PIECE` bytes at most: quinn frees a
+/// written chunk from the send window only once it is acknowledged whole.
+pub(crate) fn pieces(head: Bytes, body: &Bytes, shallow: bool) -> Vec<Bytes> {
+    let piece = if shallow { PIECE } else { body.len().max(1) };
+    let bodies = (0..body.len()).step_by(piece).map(|at| body.slice(at..body.len().min(at + piece)));
+    std::iter::once(head).chain(bodies).collect()
 }
 
 /// Each frame a session has handed to QUIC, by the peer's address: what a test waits on before it lets the
@@ -391,5 +399,17 @@ mod tests {
         assert!(late.rank(5, true) > late.rank(0, false), "a late exact ask fell to the fill's ranks");
         let mut release = Media::default();
         assert_eq!(release.rank(0, false), 0, "without an exact file the fill's ranks moved");
+    }
+
+    /// Under the shallow buffer a body goes to quinn as pieces of `PIECE` bytes at most, in order and whole, after the
+    /// head; without it, in one.
+    #[test]
+    fn a_body_is_handed_over_in_pieces_of_at_most_a_piece_in_order() {
+        let body = Bytes::from((0..PIECE * 2 + 5).map(|i| i as u8).collect::<Vec<_>>());
+        let chunks = pieces(Bytes::from_static(b"head"), &body, true);
+        assert_eq!(&chunks[0][..], b"head");
+        assert_eq!(chunks[1..].iter().map(Bytes::len).collect::<Vec<_>>(), [PIECE, PIECE, 5]);
+        assert_eq!(chunks[1..].concat(), body.to_vec());
+        assert_eq!(pieces(Bytes::new(), &body, false).len(), 2);
     }
 }

@@ -96,6 +96,13 @@ pub struct TransportTuning {
 /// L: bytes written and not yet sent, all frames together, under which another frame is written. docs/WIRE.md §The list
 pub const SHALLOW_SEND_BUFFER: u64 = 64 * 1024;
 
+/// Under the shallow buffer, quinn's send window: bytes written and not yet acknowledged, all streams together. docs/WIRE.md §The list
+pub const UNDER_WAY: u64 = 2 * 1024 * 1024;
+
+/// Under the shallow buffer, a frame's body is handed to quinn in pieces of this many bytes, each freed from the window
+/// once acknowledged whole. docs/WIRE.md §The list
+pub const PIECE: usize = 64 * 1024;
+
 #[cfg(test)]
 impl Default for TransportTuning {
     fn default() -> Self {
@@ -116,10 +123,14 @@ impl Default for TransportTuning {
 }
 
 impl TransportTuning {
+    pub(crate) fn send_window(&self) -> Option<u64> {
+        self.send_window.or(self.shallow_send_buffer.then_some(UNDER_WAY))
+    }
+
     pub fn to_transport_config(&self) -> Result<TransportConfig> {
         let mut tc = TransportConfig::default();
 
-        if let Some(v) = self.send_window {
+        if let Some(v) = self.send_window() {
             tc.send_window(v);
         }
         if let Some(ms) = self.max_idle_timeout_ms {
@@ -154,7 +165,7 @@ impl TransportTuning {
 
     pub fn describe(&self) -> String {
         let mut parts = Vec::new();
-        if let Some(v) = self.send_window {
+        if let Some(v) = self.send_window() {
             parts.push(format!("send_window={v}"));
         }
         if let Some(v) = self.max_idle_timeout_ms {
@@ -271,6 +282,17 @@ mod tests {
             assert!(t.describe().contains(want), "{} lacks {want}", t.describe());
             t.to_transport_config().expect("builds");
         }
+    }
+
+    /// Under the shallow buffer quinn's send window is `UNDER_WAY` unless the lab's `--send-window-bytes` sets it, and the
+    /// banner names it; without the shallow buffer it is quinn's own.
+    #[test]
+    fn the_shallow_buffer_holds_what_is_under_way_to_its_window() {
+        let shallow = TransportTuning { shallow_send_buffer: true, ..stock() };
+        assert_eq!(shallow.send_window(), Some(UNDER_WAY));
+        assert!(shallow.describe().contains(&format!("send_window={UNDER_WAY}")));
+        assert_eq!(TransportTuning { send_window: Some(4 << 20), ..shallow }.send_window(), Some(4 << 20));
+        assert_eq!(stock().send_window(), None);
     }
 
     /// An idle timeout quinn cannot encode stops the server at start rather than being dropped.
