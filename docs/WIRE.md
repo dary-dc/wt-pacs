@@ -19,7 +19,7 @@ FoD names the control messages: the client's asks and the server's refusals. On 
 each message is `[4B LE len][JSON]` — little-endian, unlike the envelope — tagged by `op`
 (`common/fod`, `client/transport/ts/wire.ts`). The server refuses a length of 0 or over 64 KiB
 (`MAX_FOD_LEN`) before allocating it; a message it cannot read ends the session. A client's longest message
-is 56 B, `stream_frames` with both ends at `u32::MAX`. *Corrected 2026-10-16:* the cap was 4 MiB.
+is a `want`, at most 24 B a range. *Corrected 2026-10-16:* the cap was 4 MiB.
 
 **A goodbye is not an error.** A session ends with the client closing
 it, a FIN on the control stream between messages, a stop on the control stream (`STOP_SENDING`, as
@@ -51,6 +51,7 @@ name (its error reads "unknown variant `end_session`"), a malformed message, so 
 | --- | --- | --- |
 | `{"op":"request_frame","frame":N}` | client → server | one `Command::Frame`; served with any asks already in hand named as upcoming |
 | `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`, both ends required. Recited until done, until `end_stream`, or until any other message arrives (§An ask during a fill). *Corrected 2026-12-22:* either end could be omitted (`from` → 0, `to` → the last frame); no client sent that form, and one without an end is now refused by name (its error reads "missing field `to`"), a malformed message |
+| `{"op":"want","order":[[A,B],…],"again":[N,…]}` | client → server | the page's list: inclusive ranges, either way, in its order; replaces the last list and any fill. `again`, left out when empty, names frames to write once more (§The list) |
 | `{"op":"end_stream"}` | client → server | ends a running fill at the next frame boundary; the session goes on. Without a fill, nothing |
 | `{"op":"frame_error","frame_index":N,"reason":"…"}` | server → client | a refusal. Ignored if a client sends one |
 
@@ -240,6 +241,34 @@ in 25 of 28 cells, at a fill +45 ms (strict +54) at 103 Mbit/s / 92 ms FIFO 20 a
 the window alone gave the same asks, so the gain is the window's. A rerun beside an ask stream of its own kept the
 queue with the window as the candidate, its one fill cost +31 ms at 103/92 CoDel, the strict reading undecided on that
 host. Fixtures, saturation and every cell: [`client/evidence/ask-during-a-fill.md`](client/evidence/ask-during-a-fill.md).
+
+## The list
+
+Built 2026-12-30 to study, off by default: a page sends no `want` unless its visit says `?list=1`, and a server writes
+under no limit unless started with `--shallow-send-buffer`, so with both off the wire is today's. The spec is
+`docs/queue/LIST-DESIGN/page.md` on `claude/work-ledger`.
+
+* **The page** sends its whole list as one `want` each time the reader moves, the window changes, a frame is needed
+  again, or a new connection opens; never for a landing. A frame it received in this connection and wants once more
+  (let go and wanted back, or its decode failed) is named in `again`, in one message only. It takes any frame that
+  comes, listed or not. A *wider* or *whole series* visit keeps today's asks and runs (its keep part is timed by its
+  runs). The opening stays the dial's `?ask=fill:A-B` (§The opening ask); the first list replaces it.
+* **The server** keeps the newest list and one bit a frame, *written in this connection*, set for every frame it
+  writes, asked, filled or listed. A message replaces the list and clears the bits `again` names; nothing is written
+  because of a message. It writes the list's first frame whose bit is clear, whole, naming the next as a fill does. A
+  list naming a frame past the series, or longer than the series, is refused whole with one `frame_error` at its first
+  frame (`list of N frames longer than the series (M)` for the second).
+* **First written, first sent.** A listed frame's stream ranks one below the last frame written, as a fill's does
+  (`link.rs` `fill_priority`): the last frame of an old list ends before the new list's first begins.
+* **The shallow QUIC send buffer** (`--shallow-send-buffer`, with asks too): another frame is written only while the
+  connection's stream bytes written and not yet sent are under L, 64 KiB (`patches/quinn*-unsent-stream-bytes.patch`),
+  read every millisecond while waiting; a message arriving is taken in the meantime. So at a jump up to one frame and L
+  are ahead of the new frame. What the network queue holds is the controller's.
+* **Lab only** (`lab-levers`): `--four-unacknowledged` writes another frame only while fewer than four are written and
+  not acknowledged, as a page's four asks allow; `--forget-acknowledged` clears a frame's bit once it is acknowledged
+  whole, the other way of §4 of the spec, beside `again`.
+* **The WebSocket** takes the same `want` and keeps the same bits; the shallow buffer does not apply there, as TCP's
+  send buffer is not read.
 
 ## The opening ask
 
