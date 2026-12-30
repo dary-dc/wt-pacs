@@ -52,7 +52,7 @@ CT only at 5; small frames never. At 300 Mbit/s nothing reaches it.
 | --- | --- | --- | --- | --- |
 | finish | the frame until acknowledged, as today | none | none | none new |
 | pause | each paused frame's unsent bytes stay in quinn and its pooled buffer (`media/frame_pool.rs`), up to *F* each, against the 10 MB send window: four paused 2.15 MB frames hold most of it, and a write past it waits | none | none; a frame the reader never returns to is still sent, later | `set_priority` on a queued stream, which stock 0.11.19 only stores (`stream.priority = priority;`) — moved by the carried `quinn-proto-0.11.19-requeue-on-priority.patch`; the limit must leave paused bytes out, and quinn gives only the connection's total (`unsent_stream_bytes`, the carried patch), so a per-stream count is a new patch; a resume step in the walk; and it undoes "no rank changed afterwards" (spec §4) |
-| cancel | freed at once | the frame from the start: warm 48.4–60.9 µs a frame; cold, 2.15 MB at the workstation's ~840 MB/s is ≈ 2.6 ms (**derived**), 1.5–4.2 ms the cold gaps on mmap (`disk-access.md`) | what was sent of it, *F*/2 on average where the server holds the queue | stock quinn: `SendStream::reset`, "Restore the portion of the send window consumed by the data that we aren't about to send"; the server clears the bit; **the page has no path for a reset stream**: its read throws and `session.ts` `pumpFramedStream` drops it without a word, the frame's waiter neither delivered nor failed until its timeout; the page must learn the frame is to be wanted again |
+| cancel | freed at once | the frame from the start: warm 48.4–60.9 µs a frame; cold, 2.15 MB at the workstation's ~840 MB/s is ≈ 2.6 ms (**derived**), 1.5–4.2 ms the cold gaps on mmap (`disk-access.md`) | what was sent of it, *F*/2 on average where the server holds the queue | either the page's stop (`STOP_SENDING`), which the wire already has and the server already obeys (`link.rs` `write_frame`, "The server drops the rest of that frame", `docs/WIRE.md`), at half a round trip more sent; or the server's `SendStream::reset` in stock quinn, "Restore the portion of the send window consumed by the data that we aren't about to send"; the server clears the bit; **the page has no path for a reset stream**: its read throws and `session.ts` `pumpFramedStream` drops it without a word, the frame's waiter neither delivered nor failed until its timeout; the page must learn the frame is to be wanted again |
 
 ## 2 · L: the least that keeps the link full
 
@@ -112,3 +112,100 @@ let a write happen, pause and cancel gave 1 381; that was a fault of the new rul
 in the model or theory, it saves ≥ 100 ms on the mean stop of a gesture on a link and frame size the repository serves, and
 costs no other cell over 20 ms; between the two, the one with fewer bytes for each byte needed and less code. If the model
 leaves pause against cancel open, step 4 of the brief: a trial on the server, written, not run.
+
+## 4 · Results (model, 2026-12-30)
+
+Run at `3df52648f`, the predictions' commit: `node lab/want-message/model/run.mjs ARMS=T,S,S+pause,S+cancel,S+deep,S+deep+cancel
+[FRAME=500000|164000]`, read by `finish.py` into [`finish-rows.txt`](../../../lab/want-message/model/finish-rows.txt),
+[`finish-500k.txt`](../../../lab/want-message/model/finish-500k.txt), [`finish-164k.txt`](../../../lab/want-message/model/finish-164k.txt)
+(raw: the `.jsonl` beside them). One visit a cell and arm; the model has no randomness. **Model** throughout.
+
+The stop, ms (JUMPS and BURST their means; a held frame 0), at the rows' 2.08–2.20 MB frames:
+
+| link, cell | T | S (finish) | pause | cancel | S+deep | S+deep+cancel |
+| --- | --- | --- | --- | --- | --- | --- |
+| r40 JUMPS | 3 145 | 1 397 | **958** | **958** | 2 561 | 1 038 |
+| r150 JUMPS | 3 182 | 1 434 | **1 059** | **1 059** | 2 598 | 1 139 |
+| r40 FLICK | 4 097 | 1 482 | 1 814 | **990** | 4 976 | 1 276 |
+| r150 FLICK | 4 207 | 1 592 | **1 146** | **1 086** | 5 086 | 1 146 |
+| r40 RUN | 3 813 | 1 189 | 1 529 | **990** | 3 813 | 1 126 |
+| r150 RUN | 3 923 | 1 299 | 1 735 | **1 086** | 3 923 | 1 271 |
+| r40 BURST | 2 153 | 842 | 897 | **572** | 1 861 | 629 |
+| r150 BURST | 2 171 | 860 | 932 | **638** | 1 880 | 712 |
+| r40 TURN-CLOCK | 0 | 0 | 0 | 0 | 0 | 0 |
+| r150 TURN-CLOCK | 0 | 0 | 0 | **1 081** | 0 | 1 502 |
+| c725 JUMPS | 563 | 676 | 676 | 675 | 676 | 675 |
+| c725 FLICK | 739 | 909 | 909 | 907 | 909 | 907 |
+| c725 BURST | 274 | 274 | 274 | **414** | 274 | 414 |
+
+NORMAL and, at c725, RUN and TURN-CLOCK are held frames in every arm; SMALL (50 kB frames) moves under 30 ms in any arm
+but S+deep. Bytes sent for each byte needed: S and pause 1.000 on every r40 and r150 cell; cancel 1.03–1.16 on JUMPS, FLICK,
+RUN, BURST, **1.47 and 1.64** on TURN-CLOCK r40 and r150, 1.10–1.32 at c725 (S's own 1.18 on c725 TURN-CLOCK is the frames
+let go and named in `again`, as in `list-losses-traced.md` §4). Most held, written and unacknowledged: S 2.5–2.8 MB at r40
+and r150, cancel the same, **pause 5.6–6.0, the whole fitted send window**; 8 MB (the window) in every arm at c725.
+
+At 0.5 MB, JUMPS: S 413 and 450, pause and cancel 291 and 392 (−122, −58 ms); FLICK r40 536 → 315 (−221), r150 446 → 411;
+BURST −32 and −69; c725 every arm alike. At 164 kB the most saved is 80 ms (FLICK r40, 261 → 181), JUMPS −31 and −54, and
+cancel costs BURST +56 and +116 ms (1.33 and 1.45 bytes a byte).
+
+**The predictions.** 1: JUMPS −439 and −375 ms, **held**; "no slower than S by more than 20 ms" and "pause and cancel the
+same" **refuted**: pause is slower on RUN (+340, +436), FLICK r40 (+332) and BURST (+55, +72); cancel on TURN-CLOCK r150
+(+1 081). 2 (c725 within 20 ms): **refuted** for cancel on BURST (+140); held elsewhere. 3: S and pause 1.000, **held**;
+cancel under 1.15, **refuted** (1.64). 4: S+deep +1 164 ms on JUMPS at both, **held**; the share 0.73 (r40) and 0.76 (r150),
+**held**; c725 S+deep = S, **held**. 5: **held** (−122 and −58 at 0.5 MB; −31 and −54 at 164 kB). 6: **held**.
+
+**Why each loses (model, read from its writes).** Pause: the paused frames stay written and unacknowledged, so they fill
+quinn's send window (6.0 MB held of 6.0) and the next write waits in it; with the window at 20 MB, pause's RUN is 990 and
+1 086, FLICK 990 and 1 086, BURST 693 and 727 (all under S), holding 12–20 MB. Cancel: at TURN-CLOCK r150 the reader turns
+back onto a frame cancelled as it was passed, now sent again whole (17 cancels, 1.64 bytes a byte); at c725 the cancelled
+frames' bytes had already left into the 725 ms queue, so the cancel saves nothing and the frame is sent again.
+
+**The loser re-checked once for its implementation** (not pre-registered, labelled): *pause what the new list names,
+cancel what it does not* ([`recheck-rows.jsonl`](../../../lab/want-message/model/recheck-rows.jsonl)): JUMPS as pause,
+TURN-CLOCK 0 and c725 BURST 274 (cancel's two losses gone), but RUN still 1 529 and 1 734: the listed frames paused still
+fill the window. Pause loses to the send window, not to its code.
+
+A measured neighbour on the product, other fixtures: stopping the fill's streams at the exact frame's press (`STOP_SENDING`)
+sent 4.2–4.6 MB twice on two links and was faster in one cell (`docs/client/evidence/exact-frame-behind-the-fill.md`).
+
+## 5 · Verdict, with its scope
+
+**Finish stays the rule** (by §3's rule, fixed before the run). The case that pays exists: exact frames of about 2 MB and up
+on links of 20 Mbit/s and under, where the server holds the queue, on a jump, a flick, a run or a burst: 0.2–0.5 s a stop
+(model), 0.43 s on average (theory, 2.15 MB at 20 Mbit/s), 0.96 s for a 4.8 MB mammogram. But neither way takes it without
+a loss elsewhere over the rule's 20 ms: cancel costs 1.1 s when the reader turns back onto a frame it cancelled, and up to
+1.64 bytes sent for each byte needed; pause costs 0.3–0.4 s on a run and a flick at the send window the server can hold, and
+pays only with ×5–8 the memory a session holds (12–20 MB). At 0.5 MB the most either saves is 0.22 s (a flick at 20 Mbit/s),
+at 164 kB 80 ms, at 100 Mbit/s and over nothing past 0.2 s even in theory (4.8 MB) and nothing at all where the network
+holds the queue (c725: everything written is already in flight).
+
+**The shallow buffer alone takes about three quarters of the gain**: of the jump's wait that the deep buffer adds over pause
+or cancel, L = 64 kB removes 0.73 (r40) and 0.76 (r150), 1.16 s of 1.60 and 1.54. The last quarter, 0.38–0.44 s, is the frame
+in progress, the price of finishing at 20 Mbit/s with 2 MB frames.
+
+How common that case is: **not known**. The repository has no census of readers' links or of which series are served
+exact; the rows' links are three simulated ones. Theory and model leave no choice open between pause and cancel (both
+fail the rule), so no trial is written (the brief's step 4).
+
+## 6 · Scope
+
+The model of `list-losses-traced.md` §2, unchanged for T and S (42 of 42 cells identical), with its limits: one visit a cell,
+no loss, no disk or decode time, the window and round trip fixed from the rows, the send window fitted (6 MB r40 and r150,
+8 MB c725); `dbts_b1`'s 50 frames padded to 2.08–2.20 MB, and the same path at constant 0.5 MB and 164 kB (frame sizes, not
+those series' gestures), 600 frames of 50 000 B for SMALL; three simulated links (20 Mbit/s with 40 and 150 ms, 103 Mbit/s
+with a 725 ms buffer), `cubic-restart`'s window and not the deployed `bbr-bound`; 5 and 300 Mbit/s in theory only. The
+lossy size is derived, no lossy series being served. No time from the model is a reader's. A cancel on a link with loss,
+where a cancelled frame's retransmissions also stop, is not modelled.
+
+## For the owner, in plain words
+
+You decided that an image already being sent finishes even if the reader has moved on, and asked whether stopping or
+pausing it would ever be worth the code. In a simulation of the written design, it would only matter for large lossless
+images (about 2 MB and up, the tomosynthesis and mammography slices) on slow links (20 Mbit/s and under): there, jumping,
+flicking or scrolling fast would wait about a quarter to half a second less. Everywhere else the gain is under a fifth of a
+second, and on a fast link nothing. But each way of getting that gain loses somewhere else: cancelling throws away the half
+sent image, so turning back onto it waited over a second more and sent up to 64 % more data; pausing keeps the half sent
+images in the server's memory, and at today's memory limit that blocks new images, so a fast scroll got slower; it only wins
+if each reader's connection may hold five to eight times the memory. The small buffer of the design already removes about
+three quarters of what a deep buffer would make a jump wait. So finishing stays. Whether slow links and large lossless images
+are common enough among your readers to revisit this is the one thing we cannot tell from here.

@@ -29,7 +29,7 @@ export const LINKS = {
  * `twice` "timer" (a delivery is forgotten one round trip after the next list) or "again" (a bit per frame, cleared by `again`);
  * `stale`, a frame written and not all sent when a list arrives that does not open with it: "finish" (the spec), "pause"
  * (ranked under every write until the walk reaches it again, its unsent bytes outside the limit) or "cancel" (reset, its bit
- * cleared). docs/design/evidence/list-finish-or-cancel.md §2
+ * cleared), or "pause-listed" (paused if the new list names it, else cancelled). docs/design/evidence/list-finish-or-cancel.md §3
  */
 export const BUILD = { rank: "bands", onMessage: "begins", limit: "cwnd", twice: "timer" };
 export const SPEC = { rank: "fifo", onMessage: "waits", limit: 64_000, twice: "again", stale: "finish" };
@@ -111,7 +111,7 @@ class Server {
       this.place = 0;
       this.walk = [...msg.order];
       this.fill = null;
-      this.stale(msg.order[0]);
+      this.stale(msg.order);
     } else if (msg.kind === "fill") {
       this.fill = { next: msg.from, to: msg.to, served: new Set() };
     } else if (msg.kind === "ask") {
@@ -120,11 +120,11 @@ class Server {
     }
     return null;
   }
-  stale(head) {
+  stale(order) {
     if (!this.rules.stale || this.rules.stale === "finish") return;
     for (const s of [...this.quic.streams]) {
-      if (s.reset || s.frame === head || s.sent === s.size) continue;
-      if (this.rules.stale === "pause") {
+      if (s.reset || s.frame === order[0] || s.sent === s.size) continue;
+      if (this.rules.stale === "pause" || (this.rules.stale === "pause-listed" && order.includes(s.frame))) {
         s.paused = true;
         s.priority = -(2 ** 29) - this.paused++;
         continue;

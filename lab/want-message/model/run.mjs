@@ -28,6 +28,7 @@ export const ARMS = {
   S: { list: true, rules: SPEC },
   "S+pause": { list: true, rules: { ...SPEC, stale: "pause" } },
   "S+cancel": { list: true, rules: { ...SPEC, stale: "cancel" } },
+  "S+pause-listed": { list: true, rules: { ...SPEC, stale: "pause-listed" } },
   "S+deep": { list: true, rules: { ...SPEC, limit: SEND_WINDOW } },
   "S+deep+cancel": { list: true, rules: { ...SPEC, limit: SEND_WINDOW, stale: "cancel" } },
 };
