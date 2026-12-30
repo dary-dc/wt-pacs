@@ -1,0 +1,13 @@
+# ORDERED-LIST-BUILD-FIX-REVIEW, 2026-12-30, claude/ordered-list at a974573ffc; each mutant applied alone, its test run, reverted (git checkout).
+# Page: node client/transport/ts/test/run.mjs (after build.sh) or node client/transport/downloader.test.mjs. Server: cargo test -p series-server bytes_sent_and_awaiting.
+P1 frame-session.ts `fill && (owed || fill.takesAny)` -> `fill && owed`: run.mjs exit 1, FAIL: a frame the newest list does not name is taken by it ()
+S1 patches/quinn-proto-0.11.19-unsent-stream-bytes.patch unsent_len `self.offset - self.unsent` -> `self.offset` (built send_buffer.rs checked to carry it): FAILED, panicked at server.rs:1513
+P2 downloader.js adopt's `if (listed()) serveWant();` removed: exit 1, FAIL a re-dial is sent the whole list (2 dials, lists [[[40,42]]])
+P3 sendList's guard `if (landedHere.session === session)` removed: exit 1, FAIL a frame landed on the old connection is listed on the new, not asked by name (asks 40)
+P4a arrived()'s `if (landedHere.session !== session) landedHere = {...}` line removed: exit 1, FAIL a landed frame wanted back is asked by name once and listed never (an earlier test, not the fix's)
+P4b ... -> `if (landedHere.session === null) landedHere = { session, frames: new Set() };` (first connection's set kept for ever): exit 0, SURVIVED
+P4c ... -> `landedHere.session = session;` (the set carried across connections): exit 0, SURVIVED
+P4d ... -> `if (landedHere.session === null) landedHere.session = session;`: exit 0, SURVIVED
+P5 listed() `!(cfg.keepMs > 0) &&` removed: exit 1, FAIL beside a keep part, today's asks (, lists [[[40,41],[39,39],[42,42]]])
+P6 sendList's `for (const i of wanted) if (!list.includes(i)) wanted.delete(i);` removed: exit 1, FAIL a frame dropped from the list is not waited for (5 dials)
+After revert: S1's test 5 of 5 pass; series-server 222 passed, --features lab-levers 247 passed; run.mjs and downloader.test.mjs all pass; dist/session.js at its pin.
