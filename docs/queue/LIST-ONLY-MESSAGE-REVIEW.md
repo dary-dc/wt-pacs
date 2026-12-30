@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 21:48 UTC
-heartbeat: 2026-12-30 21:48 UTC
+heartbeat: 2026-12-30 21:52 UTC
 by: FSi1aDD7
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "holds" or fix rows (a fix row and its review appended to the queue file). 
 
 ## Resume
 
+2026-12-30 21:52 UTC: 2026-12-30 21:51 UTC: read the page and checked it at claude/ordered-list 36a13101a6; one blocker (the page's state under C/C′ drops landedHere) and three minors found; next: write docs/queue/LIST-ONLY-MESSAGE-REVIEW/findings.md, append the fix row and its review, ledger.py done
 2026-12-30 21:48 UTC: claimed. Next: the brief.
 
 ## Result
