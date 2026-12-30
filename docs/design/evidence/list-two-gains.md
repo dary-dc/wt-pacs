@@ -1,6 +1,6 @@
 # The list and the shallow buffer, each without the other
 
-*Question:* what does each of the two gains of `docs/queue/LIST-DESIGN/page.md` (draft 3, `claude/work-ledger`) §5 give
+*Question:* what does each of the two gains of `docs/queue/LIST-DESIGN/page.md` (draft 3, `claude/work-ledger` `523bca257`) §5 give
 without the other, by gesture and link? *Decides:* whether they go in together or apart, and which bound the list needs.
 Then the two ways of §4 to write a frame again, *acknowledged* and `again`. Written 2026-12-30 on `claude/list-two-gains`
 (from `claude/list-finish-or-cancel` `b309ed7152`). Labels: **read** (code, rows), **sourced** (quoted), **theory**,
@@ -29,7 +29,7 @@ code, written before any run of this page:
   one by one: **the fill**, a run written whole when nothing is owed. There the shallow buffer writes one frame ahead of
   the link instead of the send window's three to four, so a scroll during the opening fill passes fewer written frames,
   and fewer are asked again while their fill copy is on its way (today's double send,
-  [`fill-frame-asked-in-the-page.md`](../../transport/evidence/fill-frame-asked-in-the-page.md) on `claude/fill-frames-twice-release`).
+  `docs/transport/evidence/fill-frame-asked-in-the-page.md` on `claude/fill-frames-twice-release` `ee46156fe`).
 * **list+4.** At most four frames written and not acknowledged: at a stop those are ahead, as T's four owed asks are.
   The server writes the next when an acknowledgement frees a place; T's page asks the next when a frame lands, and that
   ask reaches the server when the acknowledgement does (both one way after the landing). Both take the first frames of the
@@ -45,7 +45,7 @@ code, written before any run of this page:
   everything written is in flight at once and L never binds ([`list-losses-traced.md`](list-losses-traced.md) §4): ahead is
   the send window, about four frames, one more than T's.
 * **With the network queue short, as `bbr-bound` keeps it** (bottleneck queue p50 51 ms, p99 55, on the `deep` 725 ms link,
-  **measured**, `docs/queue/CONTROLLERS-SAME-START/page.md` on `claude/work-ledger`): the window is about rate × (26 + 51) ms,
+  **measured**, `docs/queue/CONTROLLERS-SAME-START/page.md` on `claude/work-ledger` `c4b418846`): the window is about rate × (26 + 51) ms,
   0.99 MB at 103 Mbit/s. T, T+shallow and list+4 keep their four frames ahead (quinn queues the rest in its buffer, in
   order); S keeps the frame being written and under 1 MB in flight, about 1.5 frames. The frame c725 lost under S goes.
 
