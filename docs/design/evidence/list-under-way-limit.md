@@ -161,8 +161,8 @@ c725 and c725q as S+w2MB, but at r40 and r150, where the controller's window is 
 JUMPS and BURST, 0.7–4.4 s after the drop: quinn holds the rest of the 2 MB unsent, ahead. L stays.
 
 **The window at 4 MB** (`S+w4MB`, after the counted run, the same grid, rows appended to `under-way.jsonl`, read against
-the six arms' least idle): never idle of its own, behind today in the same 12 cells as S+w2MB but one (loss, 250 kB c725
-JUMPS +55 ms, as S), no cell off c725 moved from S. At c725, 2.1 MB frames: FLICK / JUMPS / BURST 569 / 450 / 274 ms as is
+the six arms' least idle): never idle of its own, behind today in the same 12 cells as S+w2MB, each
+one where S is too, no cell off c725 moved from S. At c725, 2.1 MB frames: FLICK / JUMPS / BURST 569 / 450 / 274 ms as is
 (2 MB: 400 / 337 / 217; today 739 / 563 / 274), 2 648 / 1 822 / 1 448 after the drop (2 MB: 1 804 / 1 541 / 1 165). With
 4.8 MB frames and loss, 4 MB is the better (JUMPS 805 against 2 338 ms): the 2 MB window holds lost bytes inside half a frame.
 
@@ -200,9 +200,9 @@ Cubic-like c725 it gives the short queue's stops (400, 337 ms against c725q's 40
 rate drop 1.8 s against today's 3.5 and L alone's 4.3, and it moves nothing where the controller keeps the queue short.
 What it gives up: **it is fixed**, so it keeps a link full only up to 2 MB ÷ (m + a) (**theory**, no such link in the
 model). The field's rates put that inside the fast tail: cellular p90 309 Mbit/s with idle round trips of 17 · 26 · 52 ms,
-Wi-Fi p90 468 at 5 · 10 · 26 ms (**sourced**, [`../../transport/link-conditions.md`](../../transport/link-conditions.md), the
-table of §1). At 309 Mbit/s 2 MB is full only while m + a ≤ 52 ms, 4 MB to 104 ms; at 468, 34 and 68 ms (**derived**). It is
-the caution that withdrew a fixed 768 KB window for fills (`link-conditions.md` §5: "as a fixed window it would cost
+Wi-Fi p90 468 at 5 · 10 · 26 ms (**sourced**, [`../../transport/link-conditions.md`](../../transport/link-conditions.md)
+§Link profiles). At 309 Mbit/s 2 MB is full only while m + a ≤ 52 ms, 4 MB to 104 ms; at 468, 34 and 68 ms (**derived**). It is
+the caution that withdrew a fixed 768 KB window for fills (`link-conditions.md` §Verdicts that rest on the band, item 5: "as a fixed window it would cost
 fills"), at 2.6 to 5 times that size. **So the window's size is the one number left open:** 2 MB gives the short queue's
 stops on the model's links; 4 MB gives up about a third of that gain at c725 (JUMPS 450 against 337, today 563) and
 covers the field's cellular p90 to a 100 ms round trip. A link over 103 Mbit/s decides it; and at a fifth of the rate its 2 MB are 0.75 s of waiting (**derived**), where a short-queue controller's window follows
