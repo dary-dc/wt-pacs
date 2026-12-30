@@ -23,8 +23,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-FINISH-OR-CANCEL-FIX-REVIEW (appended by LIST-FINISH-OR-CANCEL-REVIEW, 12-30) | 12-30 18:00 | LIST-FINISH-OR-CANCEL-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | LIST-TWO-GAINS | 01-01 00:00 | LIST-LOSSES-TRACED-FIX-REVIEW done | `docs/queue/LIST-TWO-GAINS/page.md` on the ledger; the model on `claude/list-two-gains` from `claude/list-finish-or-cancel` | 12-31 23:59 |
 | LIST-TWO-GAINS-REVIEW | 01-01 00:00 | LIST-TWO-GAINS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
-| LIST-TWO-GAINS-FIX (appended by LIST-TWO-GAINS-REVIEW, 12-30) | 12-30 20:20 | — | B1 and m1–m4 of `docs/queue/LIST-TWO-GAINS-REVIEW/findings.md` on `claude/list-two-gains`, PR 1100 updated; the ledger page copied again | 12-31 16:00 |
-| LIST-TWO-GAINS-FIX-REVIEW (appended by LIST-TWO-GAINS-REVIEW, 12-30) | 12-30 20:20 | LIST-TWO-GAINS-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
+| LIST-TWO-GAINS-FIX (appended by LIST-TWO-GAINS-REVIEW, 12-30) | 12-30 19:50 | — | B1 and m1–m4 of `docs/queue/LIST-TWO-GAINS-REVIEW/findings.md` on `claude/list-two-gains`, PR 1100 updated; the ledger page copied again | 12-31 16:00 |
+| LIST-TWO-GAINS-FIX-REVIEW (appended by LIST-TWO-GAINS-REVIEW, 12-30) | 12-30 19:50 | LIST-TWO-GAINS-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | ORDERED-LIST-BUILD | 01-01 00:00 | LIST-FINISH-OR-CANCEL-FIX-REVIEW done | `claude/ordered-list` from `claude/release-v0`; draft PR into it | 12-31 23:59 |
 | ORDERED-LIST-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, LIST-TWO-GAINS-REVIEW done, LIST-TWO-GAINS-FIX-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
