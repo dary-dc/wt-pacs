@@ -27,8 +27,10 @@ export const LINKS = {
  * The server's rules, each as the build had it or as §4 of the spec has it:
  * `rank` "bands" (each list above every earlier one) or "fifo" (each stream one below the last);
  * `onMessage` "begins" (a message ends the bound's wait and a frame is begun) or "waits" (the bound is read again);
- * `limit` "cwnd" (unsent under the congestion window), a number of bytes, or `{ frames }` written and not acknowledged whole;
- * any limit but "cwnd" holds today's asks and fill too;
+ * `limit` "cwnd" (unsent under the congestion window), a number of bytes, or an object whose every part must hold: `unsent`
+ * bytes, `frames` written and not acknowledged whole, `bytes` the sizes of those frames, or `rate`, bytes written and not
+ * acknowledged under `rate` × in flight / srtt × min_rtt (docs/design/evidence/list-under-way-limit.md §1); any limit but
+ * "cwnd" holds today's asks and fill too;
  * `twice` "timer" (a delivery is forgotten one round trip after the next list), "again" (a bit per frame, cleared by `again`)
  * or "acked" (skipped while in quinn, forgotten once acknowledged whole);
  * `stale`, a frame written and not all sent when a list arrives that does not open with it: "finish" (the spec), "pause"
@@ -39,8 +41,8 @@ export const BUILD = { rank: "bands", onMessage: "begins", limit: "cwnd", twice:
 export const SPEC = { rank: "fifo", onMessage: "waits", limit: 64_000, twice: "again", stale: "finish" };
 
 class Quic {
-  constructor(link) {
-    Object.assign(this, { link, cwnd: link.startCwnd ?? link.cwnd, streams: [], inFlight: 0, written: 0, acked: 0, wire: [], acks: [], lastDeparture: 0, srtt: link.srtt ?? 2 * link.oneWay, seq: 0, tokens: 0, resetSent: 0 });
+  constructor(link, start = {}) {
+    Object.assign(this, { link, cwnd: start.cwnd ?? link.cwnd, ssthresh: link.cwnd, streams: [], inFlight: 0, written: 0, acked: 0, wire: [], acks: [], lost: [], lastDeparture: 0, lastCut: -Infinity, srtt: start.srtt ?? link.srtt ?? 2 * link.oneWay, minRtt: 2 * link.oneWay, seq: 0, packets: 0, tokens: 0, resetSent: 0 });
   }
   unsent(ahead = false) {
     return this.streams.reduce((n, s) => n + (ahead && s.paused ? 0 : s.written - s.sent), 0);
@@ -80,7 +82,7 @@ class Quic {
       this.inFlight += n;
       this.tokens -= n;
       this.lastDeparture = Math.max(t, this.lastDeparture) + n / this.link.rate;
-      this.wire.push({ s, n, sentAt: t, at: this.lastDeparture + this.link.oneWay });
+      this.wire.push({ s, n, k: this.packets++, sentAt: t, at: this.lastDeparture + this.link.oneWay });
     }
   }
 }
@@ -101,8 +103,12 @@ class Server {
   }
   bound() {
     const { limit } = this.rules;
-    if (limit.frames) return this.quic.streams.length >= limit.frames;
-    return this.quic.unsent(true) >= (limit === "cwnd" ? this.quic.cwnd : limit);
+    const q = this.quic;
+    if (typeof limit !== "object") return q.unsent(true) >= (limit === "cwnd" ? q.cwnd : limit);
+    return (limit.unsent !== undefined && q.unsent(true) >= limit.unsent)
+      || (limit.frames !== undefined && q.streams.length >= limit.frames)
+      || (limit.bytes !== undefined && q.streams.reduce((n, s) => n + s.size, 0) >= limit.bytes)
+      || (limit.rate !== undefined && q.written - q.acked >= Math.max((limit.rate * q.inFlight * q.minRtt) / q.srtt, limit.unsent ?? 0));
   }
   skip(f) {
     if (this.rules.twice === "again") return this.writtenOnce.has(f);
@@ -289,14 +295,26 @@ class Page {
   }
 }
 
+/** A packet's share for loss, from its order on the link alone. */
+function lost(k) {
+  let x = Math.imul(k ^ (k >>> 16), 0x45d9f3b);
+  x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+  return ((x ^ (x >>> 16)) >>> 0) / 2 ** 32;
+}
+
 /**
  * One visit. `path` as the rig's cells have it (`lab/want-message/run.mjs` CELLS): a step is a frame or a burst of frames
  * `gap` ms apart, the next step `dwell` ms after the last one's frame is held. `held` frames are in the store at the start
  * and the link idle, its window `link.cwnd`; `fromDial` starts at the dial instead, from 10 packets, the path `afterMs` later.
+ * `change` acts at the path's middle shown step: "drop", the rate to a fifth (a link that `follows` takes its window down
+ * with it ten round trips later, as a short-queue controller does); "rtt", the one-way delay × 3. `link.loss` loses that
+ * share of packets, the same packets by their order in every arm, found a round trip and an eighth later; a `cubic` link
+ * cuts its window to 0.7 at most once a round trip and grows back one packet a window.
  */
-export function visit({ link, rules, list, frames, frameBytes, budget, held = [], path, gap = 0, dwell = 100, afterMs = 0, fromDial = false, untilMs = 60_000 }) {
+export function visit({ link: given, rules, list, frames, frameBytes, budget, held = [], path, gap = 0, dwell = 100, afterMs = 0, fromDial = false, untilMs = 60_000, change = null }) {
   clock.t = 0;
-  const quic = new Quic(fromDial ? { ...link, startCwnd: 10 * PACKET, srtt: 2 * link.oneWay } : link);
+  const link = { ...given };
+  const quic = new Quic(link, fromDial ? { cwnd: 10 * PACKET, srtt: 2 * link.oneWay } : {});
   const server = new Server(quic, rules, frameBytes);
   const up = [];
   let lists = 0;
@@ -314,11 +332,20 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
   let arrivedBytes = 0;
   let idleMs = 0;
   let peakHeld = 0;
+  let linkIdleMs = 0;
+  let underWayAtStop = null;
+  let shows = 0;
+  let follow = null;
+  const showsInAll = steps.flat().length;
   const seen = [];
   for (let t = 0; t <= untilMs; t++) {
     clock.t = t;
     while (quic.wire.length && quic.wire[0].at <= t) {
       const p = quic.wire.shift();
+      if (link.loss && lost(p.k) < link.loss) {
+        quic.lost.push({ p, at: t + link.oneWay + quic.srtt / 8 });
+        continue;
+      }
       p.s.arrived = (p.s.arrived ?? 0) + p.n;
       arrivedBytes += p.n;
       quic.acks.push({ p, at: t + (link.ackDelay ?? 0) + link.oneWay });
@@ -328,13 +355,21 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
       const { s } = seen.shift();
       page.land(s.frame, s.size, t);
     }
+    for (const l of quic.lost.filter((l) => l.at <= t)) {
+      quic.lost.splice(quic.lost.indexOf(l), 1);
+      quic.inFlight -= l.p.n;
+      l.p.s.sent -= l.p.n;
+      if (link.cubic && t - quic.lastCut > quic.srtt) (quic.cwnd = quic.ssthresh = Math.max(0.7 * quic.cwnd, 2 * PACKET)), (quic.lastCut = t);
+    }
+    if (follow !== null && t >= follow) (link.cwnd /= 5), (quic.cwnd = Math.min(quic.cwnd, link.cwnd)), (follow = null);
     while (quic.acks.length && quic.acks[0].at <= t) {
       const { p } = quic.acks.shift();
       quic.inFlight -= p.n;
       quic.acked += p.n;
       p.s.acked += p.n;
       quic.srtt = 0.875 * quic.srtt + 0.125 * (t - p.sentAt);
-      if (quic.cwnd < link.cwnd) quic.cwnd = Math.min(link.cwnd, quic.cwnd + p.n);
+      quic.minRtt = Math.min(quic.minRtt, t - p.sentAt);
+      if (quic.cwnd < link.cwnd) quic.cwnd = Math.min(link.cwnd, quic.cwnd + (quic.cwnd < quic.ssthresh ? p.n : (p.n * PACKET) / quic.cwnd));
       if (p.s.acked === p.s.size || (p.s.reset && p.s.acked === p.s.sent)) {
         server.deliver(p.s, t);
         quic.streams.splice(quic.streams.indexOf(p.s), 1);
@@ -349,11 +384,17 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
     }
     if (next && t >= next.at) {
       const burst = steps[next.step];
+      if (change && shows === Math.floor(showsInAll / 2)) {
+        if (change === "drop") (link.rate /= 5), link.follows && (follow = t + 10 * quic.srtt);
+        if (change === "rtt") link.oneWay *= 3;
+      }
+      shows++;
       page.controller.show(burst[next.k]);
       if (next.k + 1 < burst.length) next = { ...next, at: t + gap, k: next.k + 1 };
       else {
         waiting = { i: burst[next.k], at: t, step: next.step };
         next = null;
+        if (waiting.step === steps.length - 1) underWayAtStop = quic.written - quic.acked;
         if (page.controller.store.has(waiting.i)) (waits.push({ ...waiting, wait: 0 }), (next = waiting.step + 1 < steps.length ? { at: t + dwell, step: waiting.step + 1, k: 0 } : null), (waiting = null));
       }
     }
@@ -362,9 +403,11 @@ export function visit({ link, rules, list, frames, frameBytes, budget, held = []
     peakHeld = Math.max(peakHeld, quic.written - quic.acked);
     // Promise 2: the buffer empty while the list has a frame to write and the send window room for it.
     if (server.listed() && quic.unsent() === 0 && quic.room() > 0 && server.walk.some((f) => !server.skip(f))) idleMs++;
-    if (!next && !waiting && !seen.length && !quic.wire.length && !quic.streams.length && !server.writing && t > afterMs) break;
+    // The link idle, nothing in quinn to send, while the page wants a frame not under way or the server holds one's rest.
+    if (quic.lastDeparture <= t && quic.unsent() === 0 && (server.writing || page.order.some((i) => !page.controller.store.has(i) && !quic.streams.some((s) => s.frame === i)))) linkIdleMs++;
+    if (!next && !waiting && !seen.length && !quic.wire.length && !quic.lost.length && !quic.streams.length && !server.writing && t > afterMs) break;
   }
   const neededBytes = [...new Set(page.landed.map((f) => f.i))].reduce((n, i) => n + frameBytes(i), 0);
   const twice = page.landed.length - new Set(page.landed.map((f) => f.i)).size;
-  return { landed: page.landed, waits, writes: server.log, lists, bytesPerByteNeeded: arrivedBytes / neededBytes, idleMs, twice, cancels: server.cancels, resetBytes: quic.resetSent, peakHeld, stuck: waiting?.i ?? null };
+  return { landed: page.landed, waits, writes: server.log, lists, bytesPerByteNeeded: arrivedBytes / neededBytes, idleMs, linkIdleMs, underWayAtStop, twice, cancels: server.cancels, resetBytes: quic.resetSent, peakHeld, stuck: waiting?.i ?? null };
 }
