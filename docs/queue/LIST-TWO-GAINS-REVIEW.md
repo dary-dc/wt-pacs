@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-30 19:46 UTC
-heartbeat: 2026-12-30 19:46 UTC
+heartbeat: 2026-12-30 19:50 UTC
 by: 3HS4QLAN
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "holds" or fix rows (and their reviews) appended to `docs/queue-list-2026-1
 
 ## Resume
 
+2026-12-30 19:50 UTC: 20:10 UTC: rows rerun at 51e380da1 (two-gains, acked, send-window: identical); quotes checked (quinn 0.11.11, quiche main); mutants of message read and forgetEnded killed. Found: r150 OPEN-SCROLL list+4 498 ms slower than T against 'never slower'; old pages' T SMALL twice not corrected. Next: gate at tip, findings.md, fix rows.
 2026-12-30 19:46 UTC: claimed. Next: the brief.
 
 ## Result
