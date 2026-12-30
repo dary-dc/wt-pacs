@@ -88,7 +88,6 @@ export class FrameStore {
     this.#owed = this.#owed.filter((k) => k !== i);
   }
 
-  /** Resolves once frame `i` is here or has failed. */
   arrival(i) {
     if (this.#frames.has(i)) return Promise.resolve();
     if (!this.#waiting.has(i)) this.#waiting.set(i, Promise.withResolvers());

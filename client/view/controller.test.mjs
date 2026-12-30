@@ -1297,7 +1297,7 @@ test("the telemetry counts what arrived and what is held ahead", async () => {
 test("the telemetry times every slice viewable and every slice exact, and each kind's decode", async () => {
   const { c } = rig({ frames: 3, level: 1 });
   c.issuedAt = 1000;
-  c.client.telemetry = async () => ({ link: null, arrivals: undefined, cached: { ahead: 0, decoded: 0 } });
+  c.client.telemetry = async () => ({ link: null, arrivals: undefined, cached: { frames: 0 } });
   const timed = (k, route, exact, ms) => ({ frameIndex: k, info: { ...frame(k).info, route, exact, stamps: { decodeStart: 0, decodeEnd: ms } } });
   c.take(timed(0, "htj2k-level", "unchecked", 2));
   c.take(timed(1, "htj2k-level", "unchecked", 4));

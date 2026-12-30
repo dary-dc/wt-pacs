@@ -319,7 +319,6 @@ export class Controller {
     return this.#level ? this.#n + i : i;
   }
 
-  /** The order around the reader, as far as it is decoded. */
   #order() {
     const order = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#turned ? this.#heldGroups : new Set());
     return order.slice(0, decodedCount(order, this.#decode, this.#group));

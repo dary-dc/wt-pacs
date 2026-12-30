@@ -86,7 +86,6 @@ let quietNow = null;
 const regrouped = new Set();
 /** Entries from `from` are the view's exact frames, asked beside the want on a decoder of their own. docs/client/evidence/exact-frames-as-further-indexes.md */
 let exact = null;
-/** Every frame arrived. */
 const arrivals = { bytes: 0, frames: 0 };
 
 /** Ends the wait after a failed dial: a network to dial on has arrived. */
