@@ -1499,7 +1499,39 @@ mod tests {
         }
     }
 
+    /// **Bytes sent and not yet acknowledged are not unsent**: with every ACK to the server dropped, a 4 kB write,
+    /// under the initial congestion window, reads 0 unsent once sent, though none of it can be acknowledged.
+    /// `docs/WIRE.md` §The list
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn bytes_sent_and_awaiting_their_acknowledgement_are_not_unsent() {
+        let (gate, _client, connection, server, _endpoint) = gated_connection().await;
+        gate.set(Gate::RecvDropped);
+        let mut send = server.open_uni().await.expect("open uni");
+        send.write_all(&[0u8; 4000]).await.expect("written");
+        tokio::time::timeout(Duration::from_secs(2), async { while server.unsent_stream_bytes() > 0 { tokio::time::sleep(Duration::from_millis(1)).await } })
+            .await
+            .unwrap_or_else(|_| panic!("{} bytes sent and unacknowledged read as unsent", server.unsent_stream_bytes()));
+        connection.close(0u32.into(), b"done");
+    }
+
     async fn gated_fill() -> (Arc<GatedSocket>, quinn::Endpoint, quinn::Connection, quinn::Connection) {
+        let (gate, client, connection, server, endpoint) = gated_connection().await;
+        let sender = server.clone();
+        tokio::spawn(async move {
+            let _endpoint = endpoint;
+            let mut send = sender.open_uni().await.expect("open uni");
+            let _ = send.write_all(&vec![0u8; 1 << 30]).await;
+        });
+        let mut recv = connection.accept_uni().await.expect("accept uni");
+        let mut read = 0;
+        while read < 2 << 20 {
+            read += recv.read_chunk(1 << 16, true).await.expect("read").expect("open").bytes.len();
+        }
+        tokio::spawn(async move { while let Ok(Some(_)) = recv.read_chunk(1 << 16, true).await {} });
+        (gate, client, connection, server)
+    }
+
+    async fn gated_connection() -> (Arc<GatedSocket>, quinn::Endpoint, quinn::Connection, quinn::Connection, quinn::Endpoint) {
         let fx = Fixture::new(1);
         let config = ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
@@ -1515,19 +1547,7 @@ mod tests {
         let client = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
         let connection = dial_raw_from(&client, &fx, SocketAddr::new(LOOPBACK_V4, port)).await.expect("raw QUIC");
         let (endpoint, server) = accepted.await.expect("accept task");
-        let sender = server.clone();
-        tokio::spawn(async move {
-            let _endpoint = endpoint;
-            let mut send = sender.open_uni().await.expect("open uni");
-            let _ = send.write_all(&vec![0u8; 1 << 30]).await;
-        });
-        let mut recv = connection.accept_uni().await.expect("accept uni");
-        let mut read = 0;
-        while read < 2 << 20 {
-            read += recv.read_chunk(1 << 16, true).await.expect("read").expect("open").bytes.len();
-        }
-        tokio::spawn(async move { while let Ok(Some(_)) = recv.read_chunk(1 << 16, true).await {} });
-        (gate, client, connection, server)
+        (gate, client, connection, server, endpoint)
     }
 
     async fn highest_rtt(connection: &quinn::Connection, over: Duration) -> Duration {
