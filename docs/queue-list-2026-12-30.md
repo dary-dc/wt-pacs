@@ -38,11 +38,13 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-UNDER-WAY-LIMIT-FIX-REVIEW (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30) | 12-30 21:38 | LIST-UNDER-WAY-LIMIT-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | LIST-MESSAGES-UNDER-OVERLOAD | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD/page.md` on the ledger; any model on `claude/list-messages-under-overload` from `claude/list-two-gains` | 12-31 23:59 |
 | LIST-MESSAGES-UNDER-OVERLOAD-REVIEW | 01-01 00:00 | LIST-MESSAGES-UNDER-OVERLOAD done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-MESSAGES-UNDER-OVERLOAD-FIX (appended by LIST-MESSAGES-UNDER-OVERLOAD-REVIEW, 12-30) | 12-30 22:00 | — | B1 and m1–m3 of `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD-REVIEW/findings.md` in `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD/page.md` on the ledger, the probe with it | 12-31 16:00 |
+| LIST-MESSAGES-UNDER-OVERLOAD-FIX-REVIEW (appended by LIST-MESSAGES-UNDER-OVERLOAD-REVIEW, 12-30) | 12-30 22:00 | LIST-MESSAGES-UNDER-OVERLOAD-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 22:00 |
 | LIST-ONLY-MESSAGE | 01-01 00:00 | ORDERED-LIST-LEANER done | `docs/queue/LIST-ONLY-MESSAGE/page.md` on the ledger | 12-31 23:59 |
 | LIST-ONLY-MESSAGE-REVIEW | 01-01 00:00 | LIST-ONLY-MESSAGE done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | LIST-ONLY-MESSAGE-FIX (appended by LIST-ONLY-MESSAGE-REVIEW, 12-30) | 12-30 21:52 | — | B1 and m1–m3 of `docs/queue/LIST-ONLY-MESSAGE-REVIEW/findings.md` in `docs/queue/LIST-ONLY-MESSAGE/page.md` on the ledger | 12-31 16:00 |
 | LIST-ONLY-MESSAGE-FIX-REVIEW (appended by LIST-ONLY-MESSAGE-REVIEW, 12-30) | 12-30 21:52 | LIST-ONLY-MESSAGE-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 22:00 |
-| ORDERED-LIST-LIMITS-BUILD | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, ORDERED-LIST-BUILD-FIX-REVIEW done, LIST-UNDER-WAY-LIMIT-REVIEW done, LIST-UNDER-WAY-LIMIT-FIX-REVIEW done, LIST-MESSAGES-UNDER-OVERLOAD-REVIEW done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
+| ORDERED-LIST-LIMITS-BUILD | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, ORDERED-LIST-BUILD-FIX-REVIEW done, LIST-UNDER-WAY-LIMIT-REVIEW done, LIST-UNDER-WAY-LIMIT-FIX-REVIEW done, LIST-MESSAGES-UNDER-OVERLOAD-REVIEW done, LIST-MESSAGES-UNDER-OVERLOAD-FIX-REVIEW done | `claude/ordered-list`, in place; PR 1101 | 12-31 23:59 |
 | ORDERED-LIST-LIMITS-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-LIMITS-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-DRAFT | 01-01 00:00 | — | `claude/wider-and-whole-removal` from `claude/release-v0`, draft PR into it; the count in `docs/queue/WIDER-AND-WHOLE-REMOVAL-DRAFT/page.md` on the ledger | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-DRAFT-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL-DRAFT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
@@ -169,6 +171,14 @@ Blind, §Reviews: B1, B2 and m1–m3 closed by the findings' words, the count re
 (2) Theory, then a model or a loopback count where theory does not decide: a server short of CPU or disk; many sessions at once; a congested or lossy uplink, where messages share one reliable ordered stream and an old one lost holds back the newest; a long round trip. What waits behind what, and is a stale list ever acted on? (3) The ways, none preferred: nothing; one list in flight, the newest replacing the one that waits;
 a cap of more; at most one for each painted frame, or for a time; only when the list says something the server would act on; another carrier for the message (a datagram, a stream each) with what it costs when lost; any better one found. For each: the messages sent, the delay added at a jump on r40, r150 and c725, what it needs back from the server, its code. A way that needs a new message from the server is weighed as such.
 Ends "not a problem", with the numbers, or the one rule proposed; and the plain-prose explanation for the owner.
+
+### LIST-MESSAGES-UNDER-OVERLOAD-FIX (appended by LIST-MESSAGES-UNDER-OVERLOAD-REVIEW, 12-30)
+
+*Plan.* The page's verdict on the page side stands. Its rule for the server does not reach the newest list through the server's own channel. B1 of `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD-REVIEW/findings.md`: with `probe.diff` applied, `channel-probe.diff` still writes frame 35 first. Decided: the rule has to get the newest list to the planner whatever waits ahead of it. Simplest first: (a) the reader task keeps lists out of the bounded channel, in a slot of one that replaces itself, with their order against the asks kept; (b) the reader replaces a list still waiting in the channel, rather than blocking behind it; (c) a larger channel, only to rule it out. A way is ruled out if it reorders a list against a `Fill` or a `Frame` read after it, or if it needs a new message on the wire. Checked by: `channel-probe.diff` made to assert that the first write after the slow serve is 95 or later; it must fail on `36a13101a6` and on `probe.diff` alone, and pass with the way chosen (a probe on a scratch tree, as the page's). `cargo test --lib` passes. Then §3, §4's last row, §5's spec text and build line, and the owner's paragraph state the rule that holds, corrected in place with a dated note. Also m1 to m3. No branch or PR: ORDERED-LIST-LIMITS-BUILD builds it.
+
+### LIST-MESSAGES-UNDER-OVERLOAD-FIX-REVIEW (appended by LIST-MESSAGES-UNDER-OVERLOAD-REVIEW, 12-30)
+
+Blind, §Reviews: B1 and m1–m3 closed by the findings' words, the asserting probe rerun on the way chosen and on its two mutants (`36a13101a6`, and `probe.diff` alone), nothing else on the page changed. Ends "holds" or, the second round, blocked for the owner.
 
 ### LIST-ONLY-MESSAGE
 
