@@ -34,9 +34,9 @@ WebTransport wire whose open choices are each decided by evidence on a real link
  same envelopes over TCP takes over after a failed dial (a day a host) or a silent session (the page). A session silent for 3 s while owed frames is re-dialled.
 ```
 
-Sources: [transport/design](../transport/design.md) §What it is, §Rules; [design/wire](../design/wire.md)
+Sources: the design's §What it is, §Rules; [design/wire](../design/wire.md)
 §1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
-[transport/design](../transport/design.md) §Decided. A dial deadline that doubles up to 120 s
+the design's §Decided. A dial deadline that doubles up to 120 s
 (`claude/release-2026-12-07`, in the release): [ARCHITECTURE](../ARCHITECTURE.md) §Re-dial and re-issue.
 
 **The lab host** (since 2026-12-08, [design/lab-host](../design/lab-host.md)): one small VM, rootful Docker, its ceiling
@@ -141,4 +141,4 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [design/lab-host](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
 `claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10, on `claude/work-ledger`: card
-`docs/phone-rows/run-card-2026-12.md`, rows `docs/phone-rows/raw/2026-12-10/sitting-cellular/`, record `docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+`claude/work-ledger:docs/phone-rows/run-card-2026-12.md`, its rows `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
