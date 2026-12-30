@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-27 (the list); 12-26 (#959, gathers 11 to 13, #975); 12-22 to 12-25 (#624 to #869); the rest
+Last verified 2026-12-30 (the list); 12-26 (#959, gathers 11 to 13, #975); 12-22 to 12-25 (#624 to #869); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [transport/design](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -88,9 +88,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
-* **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list). On the fixed rank, `cubic-restart`: off on
-  every link (TURN-CLOCK 1.3–1.6 s, today 4 ms); the bound fails step 1 by 0.5 ms
-  ([evidence](../design/evidence/list-under-cubic.md), #1041). Owed: its fix's review; the owner decides.
+* **The list in the product**, off (§PRs, [`WIRE.md`](../WIRE.md) §The list; [run](../design/evidence/list-under-cubic.md),
+  #1041). Its losses traced to two rules of the build ([model](../design/evidence/list-losses-traced.md), #1098; the spec's
+  gains scoped to the six gesture cells, SMALL's not shown, 12-30). Owed: the fix's review, then the owner.
 
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why blackouts hang 5 of 13 starts silently.
 
