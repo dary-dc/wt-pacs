@@ -1,0 +1,10 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== by hand at 6b5bc3e41 (the gate stops at its prerequisites: no transport_wasm_bg.wasm, no wasm-pack in this container; CI's run is read after the push)
+comment budget ok
+line docs within 12 288 bytes (transport.md 12 285)
+check_links: 603 files, 6 unresolved (the parent's 6, list-under-cubic.md's ledger paths)
+no personal path
+model rerun: finish-rerun.jsonl reproduced byte for byte by its command
