@@ -18,7 +18,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **What decides whether it goes on, and how soon** (2026-12-31): [`../transport/evidence/migration-by-the-system.md`](../transport/evidence/migration-by-the-system.md),
   the README's second table on `claude/migration-what-decides-it` (PR 1104 merged in), draft PR 1105 into `claude/release-v0`;
   six cases 30 of 30, the receive-only shares, one mutant per case, qlog packet numbers; `moves-ipv6` owed a host with
-  IPv6. Its blind review queued.
+  IPv6. Its blind review held two blockers, fixed in place 2026-12-31: TCP's refusal at its kernel source (page §4, with the
+  address-kept rows) and the 15 s ping's derived wait in `../native/design.md`; the fix's blind review queued.
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
 `claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.
