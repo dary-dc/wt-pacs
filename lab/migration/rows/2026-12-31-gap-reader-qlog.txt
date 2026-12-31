@@ -1,0 +1,20 @@
+# 2026-12-31, one gap-reader run built with --features qlog: BIN=<qlog build> RUNS=1 ./run.sh gap-reader
+GapReader         pass | connection 1: 10.1.0.2:39381 -> 10.2.0.2:39381 at 4.60 s, client's 0..1 (0 after the move), closed by peer: 2548973 (code 0) | moved 2553 ms after the cut | moved 517 ms after the return | longest silence 2.548973s
+the client's 1-RTT packets sent from 2.0 s to its move (ms on the client's qlog clock, packet number, length):
+  2009.9 113 36
+  2030.2 114 36
+  2050.0 115 36
+  2086.6 116 37
+  3587.6 117 40
+  3621.1 118 40
+  3621.1 119 30
+  3686.8 120 40
+  3686.8 121 30
+  3817.7 122 40
+  3817.7 123 30
+  4077.5 124 40
+  4077.5 125 30
+  4594.8 126 40
+  4594.8 127 30
+  4596.9 128 1200
+  4597.2 129 54
