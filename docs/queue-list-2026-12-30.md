@@ -60,6 +60,8 @@ Closes 2027-01-08 23:59 UTC.
 | WIDER-AND-WHOLE-WORTH-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-WORTH done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH-FIX (appended by WIDER-AND-WHOLE-WORTH-REVIEW, 12-30) | 12-30 19:45 | — | B1, m1, m2 of `docs/queue/WIDER-AND-WHOLE-WORTH-REVIEW/findings.md` in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 16:00 |
 | WIDER-AND-WHOLE-WORTH-FIX-REVIEW (appended by WIDER-AND-WHOLE-WORTH-REVIEW, 12-30) | 12-30 19:45 | WIDER-AND-WHOLE-WORTH-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 22:00 |
+| LIST-SIMPLEST-SERVER | 01-01 00:00 | — | `docs/queue/LIST-SIMPLEST-SERVER/page.md` on the ledger | 12-31 23:59 |
+| LIST-SIMPLEST-SERVER-REVIEW | 01-01 00:00 | LIST-SIMPLEST-SERVER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 
 ## Briefs
 
@@ -250,6 +252,15 @@ Ends "as built", with the numbers, or one way proposed; and the plain-prose expl
 ### LIST-ON-A-LOSSY-UPLINK-FIX-REVIEW (appended by LIST-ON-A-LOSSY-UPLINK-REVIEW, 12-31)
 
 Blind, §Reviews: each of B1, m1–m4 closed against its source, `held.py` rerun, nothing else on the page changed. Ends "holds" or blocked for the owner.
+
+### LIST-SIMPLEST-SERVER
+
+*The owner, 12-31:* they have not accepted that the server remembers what it has sent, nor the field `forget` (LIST-ONLY-MESSAGE). The loop they describe: one place for the newest list, each arrival replacing what is there; what is already being written gets sent; once there is room the newest list starts to be written; repeat. They ask what is built instead, whether it is correct, efficient, and how it scales.
+*Question, one:* if the list is the only message that asks for frames, what is the least the server must hold for the promises of `LIST-DESIGN/page.md` §2, and is the owner's loop, as described, enough? *Decides:* the spec's §4 and what replaces `asks.rs`, `written` and `forget`.
+*Plan, theory and reading, on `claude/ordered-list`.* (1) The owner's loop with no memory of what was sent: what goes wrong, in which gestures, with how many bytes and seconds, by frame size, rate and round trip, as formulas. Is there a way for the *page* alone to avoid it, and what does that cost?
+(2) What the server could hold, none preferred, and better ones if found: nothing; the frames written in this connection; only those written and not acknowledged; those until a list leaves them out, with or without the acknowledgement; only what is in its own or the QUIC library's buffers; the page saying what it has received instead of what it lacks. For each: its size, who sets and clears it, how each goes wrong (a frame twice, **a frame never**), what a frame lost on the page after it arrived needs, whether anything new is on the wire, and the lines.
+Work each through these orders of events: the list leaves before the frame is seen by the page's code; a list replaced in the server before it is read; a frame left out, then wanted again while on its way; a frame received and lost at once; a new connection. (3) The place for the newest list: a single slot against today's queue of eight with the list beside it (tokio's `watch` or an equivalent, quoted); what else still uses the queue once the list is the only message.
+(4) Correct: each promise argued from the loop's steps. Efficient: work and memory for each list and each frame. Scale: 1, 100 and 1 000 sessions, series of 50 to 5 000 frames. (5) One proposal, as the whole loop in at most twenty lines of pseudocode, against the build line by line: what goes, what comes. Nothing is built. Ends with the plain-prose explanation for the owner, with one flick followed step by step.
 
 ### WIDER-AND-WHOLE-REMOVAL-DRAFT
 
