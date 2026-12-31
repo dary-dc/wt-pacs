@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-31 21:55 UTC
-heartbeat: 2026-12-31 21:55 UTC
+heartbeat: 2026-12-31 21:59 UTC
 by: Rz2b5s6C
-outputs: (none yet)
+outputs: claude/ordered-list-only, 50ede1eddb, PR 1110 (reviewed, not changed)
 
 ## Plan
 
@@ -16,6 +16,7 @@ Blind (this session wrote none of the work), §Reviews of `queue-measure-2026-12
 
 ## Resume
 
+2026-12-31 21:59 UTC: 2026-12-31 22:10 UTC: rerun at 50ede1eddb: server 206/4 ignored; B1 tests pass, view-only mutant fails both; m1 mutants (opening handler, shared handler) killed; m2 page and TS mutants killed; m3 reorder survives (no test, finding said unreachable). CI run 53037755051 read: deploy, parts success; product, native, lab failure. Next: read the product job log, the WASM want against TS, the on-demand red vs the spec; write findings.
 2026-12-31 21:55 UTC: claimed. Next: the brief.
 
 ## Result
