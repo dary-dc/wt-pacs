@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 20:29 UTC
-heartbeat: 2026-12-31 21:02 UTC
+heartbeat: 2026-12-31 21:42 UTC
 by: 1xCznbtH
 outputs: claude/ordered-list-only, 50ede1eddb, PR 1110
 
 ## Resume
 
+2026-12-31 21:42 UTC: Fixes pushed at 50ede1eddb. CI: deploy green, wasm rigs 40/40 74/74; product red at viewer run_check on-demand (~20%: a replaced list drops a frame stepped to before written; build's, not this fix's; old client fails 3/14 too). Re-ran failed jobs of run 53037755051 to read later steps. Next: read rerun, write result, done.
 2026-12-31 21:02 UTC: CI on 32f5860757: product failed on line-doc size (fixed at 50ede1eddb), deploy green, native failed (expected, not ported). Next: read CI on the new commit.
 2026-12-31 20:50 UTC: All fixes pushed at 32f5860757; run_wire ts/ws pass here. Next: gate --quick --no-browser --brief, then read CI on PR 1110, then done.
 2026-12-31 20:39 UTC: B1 22aaf3a925; B2 WASM want 7aaab3b754 (host cargo check only; no wasm32 target here), wasm rigs back in run_browser.sh; m1-m3 + tests mutated; refusals.html/ask-during-fill.html ported to want. Next: other wasm callers (viewer/lab?), docs, gate --no-browser, PR 1110 CI read.
