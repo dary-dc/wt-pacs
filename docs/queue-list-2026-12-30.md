@@ -74,9 +74,11 @@ Closes 2027-01-08 23:59 UTC.
 | LINK-DATA-AUDIT-REVIEW | 01-01 00:00 | LINK-DATA-AUDIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-NEVER-TWICE | 01-01 00:00 | — | `docs/queue/LIST-NEVER-TWICE/page.md` on the ledger; any model on `claude/list-never-twice` from `claude/list-two-gains` | 12-31 23:59 |
 | LIST-NEVER-TWICE-REVIEW | 01-01 00:00 | LIST-NEVER-TWICE done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| LIST-NEVER-TWICE-FIX (appended by LIST-NEVER-TWICE-REVIEW, 12-31) | 01-01 00:00 | — | B1, B2 and m1–m3 of `docs/queue/LIST-NEVER-TWICE-REVIEW/findings.md` in `docs/queue/LIST-NEVER-TWICE/page.md` and its `check/` on the ledger | 12-31 23:59 |
+| LIST-NEVER-TWICE-FIX-REVIEW (appended by LIST-NEVER-TWICE-REVIEW, 12-31) | 01-01 00:00 | LIST-NEVER-TWICE-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
 | LIST-A-STREAM-EACH | 01-01 00:00 | — | `docs/queue/LIST-A-STREAM-EACH/page.md` on the ledger; the trial's build and rows on `claude/list-a-stream-each` from `claude/ordered-list` | 12-31 23:59 |
 | LIST-A-STREAM-EACH-REVIEW | 01-01 00:00 | LIST-A-STREAM-EACH done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
-| ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
+| ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-NEVER-TWICE-FIX-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD done | blind, §Reviews; ends "ready for a trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
@@ -340,6 +342,22 @@ No figure from our own devices or sites goes into the page. Ends with the plain-
 (2) The ways, none preferred, and better ones if found: the page goes on naming a frame that may be on its way, at the end of its list, until it lands; the same only once its first bytes have come; the marks cleared only with the acknowledgement; every frame written remembered and a lost one asked on a new connection, or by a field, or by two lists; a count; the page never needing a landed frame again. For each: twice, never, bytes nobody wanted, messages, fields, state on each side, lines, the WebSocket.
 (3) Prove the survivors: write the page's and the server's rules as a small state machine and check **every** order of events exhaustively for a few frames and lists (a lost, late or replaced list; a landing; a loss; an eviction; a reconnection), not random runs only; then LIST-TWO-GAINS's model for bytes and waits, AWAY-BACK included. Put each known fault back and see it caught.
 (4) One proposal, or two if the choice is the owner's, each as at most twenty lines of pseudocode. If nothing gives both without a field, say so with the smallest field. Nothing is built in the product. Ends with the plain-prose explanation for the owner, with the jump away and back followed step by step.
+
+### LIST-NEVER-TWICE-FIX (appended by LIST-NEVER-TWICE-REVIEW, 12-31)
+
+*Plan, a checker run and the page.* Decided: the answer, proposals A (`forget`) and B (a new connection) and the
+recommendation stay; only what B1, B2 and m1–m3 of `docs/queue/LIST-NEVER-TWICE-REVIEW/findings.md` name changes,
+corrected in place with a dated note. (1) B1: `check/orders.py` gets the cut event (a frame on its way that never lands)
+and both pages' rule for it, from the review's `orders_rev.py`; A's and B's pseudocode, §1's table row and §2's state
+column treat a frame failed on its way as had. (2) B2: A's page keeps the frames let go since their last `forget` and
+names those the list names, once each; the checker's 7′ becomes that rule, the "every listed frame once had" reading kept
+as a fault put back. (3) m1–m3 as written. Checked by: `results.txt` and `results-wider.txt` rerun with `CUT=1`, the new
+counts in §3's table; a diff of the page shows only these. Simplest form: two lines of the page's rules, no new field.
+
+### LIST-NEVER-TWICE-FIX-REVIEW (appended by LIST-NEVER-TWICE-REVIEW, 12-31)
+
+Blind, §Reviews: the checker rerun, both fixes caught by their faults put back, the pseudocode still under twenty lines,
+nothing else on the page changed. Ends "holds" or blocked for the owner.
 
 ### LIST-A-STREAM-EACH
 
