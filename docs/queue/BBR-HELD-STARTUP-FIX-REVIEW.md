@@ -6,6 +6,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-31 18:49 UTC: claimed; plan from brief: (1) read patch vs bbr/mod.rs + RFC 9002 §7.8, (2) test rerun + mutated, (3) wsim.rs rows recomputed incl. slow-deep-two 2 MiB s1 with WSIM_MODES=1; next: fetch quinn-proto 0.11.19 source
 2026-12-31 18:49 UTC: claimed. Next: the brief.
 
 ## Result
