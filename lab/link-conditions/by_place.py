@@ -2,8 +2,8 @@
 
 Usage: by_place.py [--options] <countries.geojson> <tiles.parquet>... ; --options compares the rules for W. per tile, test-weighted, as wneeded.py on the ledger:
 W needed = R x (m + 25 ms) + 128 KiB, m = the tile's idle RTT + the path from the reader's country to the server's
-place (out-atlas.txt, the anchors' mesh medians, rounded). The wait W adds under a controller that fills the network
-queue is (W - R x m) / R when positive.
+place (out-atlas.txt, the anchors' mesh medians, rounded; beside each South American place, its pair p90). The wait
+W adds under a controller that fills the network queue is (W - R x m) / R when positive.
 """
 import json
 import sys
@@ -32,6 +32,17 @@ PATH_MS = {  # reader country: server place -> mesh median, ms; PY from ordinary
            "Ashburn": 82, "Frankfurt": 163},
     "EC": {"same city": 0, "in the country": 22, "Montevideo": 130, "Sao Paulo": 162, "Santiago": 137,
            "Ashburn": 87, "Frankfurt": 175},
+}
+P90_MS = {  # reader country: South American server place -> the pair p90 of out-atlas.txt, ms; PY from ordinary probes
+    "UY": {"Buenos Aires": 15, "Sao Paulo": 29, "Santiago": 79},
+    "AR": {"Montevideo": 50, "Sao Paulo": 66, "Santiago": 129},
+    "BR": {"Montevideo": 69, "Sao Paulo": 33, "Santiago": 83},
+    "PY": {"Montevideo": 61, "Sao Paulo": 48, "Santiago": 63},
+    "BO": {"Montevideo": 68, "Sao Paulo": 135, "Santiago": 158},
+    "CL": {"Montevideo": 61, "Sao Paulo": 210, "Santiago": 9},
+    "PE": {"Montevideo": 102, "Sao Paulo": 94, "Santiago": 46},
+    "CO": {"Montevideo": 189, "Sao Paulo": 162, "Santiago": 175},
+    "EC": {"Montevideo": 204, "Sao Paulo": 186, "Santiago": 177},
 }
 WORLD_PATHS = [0, 25, 50, 100, 150, 200]
 W_MIB = [2, 4, 6, 8, 10]
@@ -120,6 +131,8 @@ def summarize(path, shapes, options):
                 print(f"    {place:16s} path not known")
             else:
                 (option_line if options else window_line)(place, rate, idle, w, ms)
+            if place in P90_MS.get(code, {}):
+                (option_line if options else window_line)(place + " p90", rate, idle, w, P90_MS[code][place])
 
 
 if __name__ == "__main__":
