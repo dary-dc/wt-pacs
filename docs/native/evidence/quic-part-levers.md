@@ -223,6 +223,10 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
   * The cost: one PING per interval of silence, on the phone's radio. Not measured on a phone; the server's measured
     cost is packets, not state (the ADR's table, container).
   * A server-sent keep-alive does not do this: its PING goes to the old address.
+* **Measured 2026-12-30 on a stand-in** ([`lab/migration`](../../../lab/migration/README.md), one container, veth, no loss
+  or delay, 5 runs a case): a quinn 0.11.11 client bound to the wildcard address that sends nothing, with a 1.5 s
+  keep-alive, moved 5 of 5 times 2.50–2.52 s after the handshake (its last packet received at about 1.0 s, the cut at 2 s);
+  without the keep-alive it never moved and timed out, 5 of 5. The mechanism holds; C0 on a fill, below, is still owed.
 * **Verdict: back, for a network change.** Of the levers here it is the one most likely to change a move's outcome.
 * **The run that settles it:** C0 (`--mode none`) on a fill on Wi-Fi lost in the switch client's emulated run
   (`lab/switch-client/emulate.sh`), with a keep-alive under the idle timeout, interleaved with C0 without it and with
