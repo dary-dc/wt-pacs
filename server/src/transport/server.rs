@@ -434,21 +434,21 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions, place: &
     let link = |control| Link::quic(session(), control, exact_from);
     let result = async {
         match opening {
-            Some(ask) => {
+            Some(list) => {
                 let (ctl_tx, ctl_rx) = oneshot::channel();
                 let link = link(ControlStream::Coming(ctl_rx));
                 let control = connection.clone();
-                let read = |tx| async move {
+                let read = |arriving| async move {
                     let Ok((send, mut recv)) = control.accept_bi().await else { return };
                     ctl_tx.send(QuicSend::WebTransport(send)).ok();
-                    while read_asks(&mut recv, &tx).await.is_continue() {}
+                    while read_lists(&mut recv, &arriving).await.is_continue() {}
                 };
-                sessions.serve(sessions.pipeline(store, exact, link), Some(ask), read).await
+                sessions.serve(sessions.pipeline(store, exact, link), Some(list), read).await
             }
             None => {
                 let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
                 let link = link(ControlStream::Open(QuicSend::WebTransport(send)));
-                let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
+                let read = |arriving| async move { while read_lists(&mut recv, &arriving).await.is_continue() {} };
                 sessions.serve(sessions.pipeline(store, exact, link), None, read).await
             }
         }
@@ -472,7 +472,7 @@ async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Resul
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
     let link = Link::quic(session, control, None);
-    let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
+    let read = |arriving| async move { while read_lists(&mut recv, &arriving).await.is_continue() {} };
     sessions.serve(sessions.pipeline(store, None, link), None, read).await
 }
 
@@ -572,7 +572,7 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, newest: &NewestList) -> Resul
     }
 }
 
-async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, arriving: &Arriving) -> ControlFlow<()> {
+async fn read_lists(control_recv: &mut impl QuicStream<quinn::RecvStream>, arriving: &Arriving) -> ControlFlow<()> {
     forward(read_fod_msg(control_recv).await, arriving)
 }
 
@@ -3413,9 +3413,9 @@ mod tests {
         server.abort();
     }
 
-    /// `StreamFrames { from, to }` recites that range, nothing outside it.
+    /// A list of one range `from..=to` is served that range, nothing outside it.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn stream_frames_range_arrives_whole_and_alone() {
+    async fn a_one_range_list_arrives_whole_and_alone() {
         wire_test(6, |mut control, mut media| async move {
             control
                 .write_all(

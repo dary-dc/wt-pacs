@@ -49,30 +49,18 @@ name (its error reads "unknown variant `end_session`"), a malformed message, so 
 
 | Message | Direction | What the server does |
 | --- | --- | --- |
-| `{"op":"request_frame","frame":N}` | client → server | one `Command::Frame`; served with any asks already in hand named as upcoming |
-| `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`, both ends required. Recited until done, until `end_stream`, or until any other message arrives (§An ask during a fill). *Corrected 2026-12-22:* either end could be omitted (`from` → 0, `to` → the last frame); no client sent that form, and one without an end is now refused by name (its error reads "missing field `to`"), a malformed message |
-| `{"op":"want","order":[[A,B],…]}` | client → server | the page's list: inclusive ranges, either way, in its order; replaces the last list and any fill (§The list) |
-| `{"op":"end_stream"}` | client → server | ends a running fill at the next frame boundary; the session goes on. Without a fill, nothing |
+| `{"op":"want","order":[[A,B],…],"forget":[F,…]}` | client → server | the page's list, the only message that asks for frames: inclusive ranges, either way, in its order; `forget`, left out when empty, names frames the page had and needs again. Replaces the last list (§The list) |
 | `{"op":"frame_error","frame_index":N,"reason":"…"}` | server → client | a refusal. Ignored if a client sends one |
 
-**Refusals.** A frame out of range is refused with `frame index N out of range (count)`; a fill
-range outside the series with one `frame_error` at `from`, reason `StreamFrames
-A..=B outside 0..=last`; an empty series with `series is empty`. A refusal takes no media stream.
+**Refusals.** A list naming a frame past the series, in its order or its `forget`, or longer than the series, is
+refused whole with one `frame_error`: at the frame past the series (`frame index N out of range (count)`), or at the
+list's first frame (`list of N frames longer than the series (M)`); the list before it stays. A refusal takes no
+media stream.
 
-**Depth is the client's.** The real-time path is one `request_frame` per message, and the client's
-window ([`adr/client-window-depth.md`](adr/client-window-depth.md)) is how many it keeps
-outstanding. An ask-reader task owns the control stream and feeds a planner, which keeps up to
-`ASKS_AHEAD` (8) asks in hand and names what follows the current frame, so the tile reader can
-start up to `TILE_SLOTS` (4) reads at once
-([`adr/frame-framing-and-loop-shape.md`](adr/frame-framing-and-loop-shape.md) §6d). A run from
-start to end without naming every index is `stream_frames`, not a large batch (§6c there).
-
-**A group ask is G pipelined `request_frame`s.** `request_frames` left the wire on 2026-10-03
-(`202644d`); the server had already turned it into one `Command::Frame` per index, so G
-`request_frame`s in a row give the planner the same input, order and per-index refusals. A fill of
-whole groups is `stream_frames {from: k, …}`. Not measured: with pipelined asks the first frame may
-be planned before the rest are parsed, so its read-ahead can name fewer upcoming frames; the bytes
-are identical.
+*Corrected 2026-12-31, on `claude/ordered-list-only`:* `request_frame`, `stream_frames` and `end_stream` left the
+wire, and with them the planner's eight asks in hand (`ASKS_AHEAD`), its read-ahead of named asks and the per-index
+refusals; each is now refused as an unknown variant, a malformed message. Their rules are in this file's history at
+`claude/ordered-list` `2b7c5af0da`.
 
 `CancelFrames`, `generation` and `RequestPath` were removed:
 [`adr/reject-server-cancel.md`](adr/reject-server-cancel.md),
@@ -99,8 +87,8 @@ before `envelope_len` bytes ([`CLIENTS.md`](CLIENTS.md#a-truncated-frame-is-a-fa
 ## Media streams
 
 One uni stream a frame, finished after it; the session waits up to 2 s for outstanding finishes when it ends,
-however it ends. Every frame asked by name ranks above every frame a fill recites, each kind in ask order, so an
-ask during a fill is not queued behind the fill and a lost frame's retransmit goes before newer frames' data.
+however it ends. Each frame's stream ranks one below the frame written before it (§The list), so a lost frame's
+retransmit goes before newer frames' data.
 Clients read every uni stream the server opens as a sequence of envelopes, so a client that reads one stream of
 many frames (the shapes before 2026-12-02) reads these too.
 
@@ -124,179 +112,57 @@ WebSocket the codestream is still split, every 64 KiB (§The WebSocket mapping).
 
 ## An ask during a fill
 
-**An ask does not wait for the fill, because the fill stops.** It does not overtake a running
-fill; it replaces it. While a fill runs, the planner checks for new messages between frames, and
-any message in hand ends the fill — a `request_frame`, a batch, a new `stream_frames`, an
-`end_stream` (which is then consumed). There is no saved position: the fill does
-not resume. The asked frame is served next, and a client that still wants the rest of the run asks
-for it again; the downloader does so by itself. That re-ask is this shape's cost ([`client/evidence/re-asking-the-fill-after-an-ask.md`](client/evidence/re-asking-the-fill-after-an-ask.md)), which row 229 only
-shortens; queue row 249 proposes a server that keeps the fill and moves the asked frame to its front.
-Tests: `a_data_request_during_a_fill_ends_it_and_is_served_next` (`planner.rs`) and `request_frame_during_fill_switches_to_on_demand` (`server.rs`, "fill kept
-reciting after the mode switch").
-
-```
-client                                   server: planner                   media stream
-  │ stream_frames 0..199  ───────────────►  fill 0, 1, 2, …   ───────────►  0 1 2 … 40 41 42 43 44
-  │ request_frame 120     ───────────────►  between two frames: a message
-  │                                          in hand ends the fill
-  │                                          serve 120 next    ───────────►  … 45 (in flight) 120
-  │ stream_frames 46..199 ───────────────►  a new fill, if the client still wants the rest
-```
-
-*The shared stream's, to 2026-12-11 in the release; since then the asked frame's stream outranks every fill stream (§Media
-streams), so it no longer waits behind the fill already written.* So a fill and an ask never share the connection,
-and there is nothing for a stream priority to order: the fill's stream has stopped being fed. What the ask waits
-behind is **what of the fill is already in flight** — written into the send window and not yet delivered. Ask-order
-priority (`per-frame`) does not shorten that: the fill frames already written were asked first, so they outrank the
-ask's frame.
-
-**What it costs.** `lab/window-harness/src/bin/ask_during_fill.rs`, browser-free, against
-`series-server` in `shared` mode over a synthetic 200-frame series of 250 KB frames, measured in
-the container, one client, no shaping. Each round a fresh session: start the fill, send
-`request_frame` for a frame the fill has not reached, stop the clock on that frame's last byte.
-Nine rounds per position, positions interleaved and their order rotated:
-
-| ask arrives at | n | ask → last byte (ms) | frames in flight | fill frames delivered after |
-| --- | ---: | ---: | ---: | ---: |
-| 10 % of the fill | 9 | **2.79** [1.69 … 5.33] | 5 | 6 |
-| 50 % of the fill | 9 | **3.40** [3.09 … 4.93] | 5 | 6 |
-| 90 % of the fill | 9 | **2.82** [1.65 … 4.66] | 4 | 5 |
-
-Where in the fill the ask lands makes no difference: the ask waits behind the four or five frames
-in flight, about 1.1 MB, and not behind any of the fill still to come. **What the fill pays is the
-rest of itself**: across all 27 rounds 3 to 8 more frames arrived after the ask, then nothing — at
-10 %, 180 frames of stated intent discarded. That is a protocol cost, not a delay.
-
-The number to carry is **"the ask waits for the send window to drain"**, not "3 ms". Loopback is
-CPU-bound where a link is congestion-bound: on a link with a large bandwidth-delay product the
-window holds more, and the ask waits behind more of it. Over the WebSocket the same holds with the
-TCP socket buffer in place of the send window; the two are not the same size, and neither link
-case is measured. Seen from the client, against the real server with a 2 MB send window:
-[`CLIENTS.md`](CLIENTS.md) §The contract suite. A client's `endStream()` is a different thing
-and is not measured here.
-
-### Proposed: one queue, an ask moves its frame to the front (row 249)
-
-*Proposed 2026-10-15 (queue row 249, the owner's idea). Nothing changes before the owner's yes.*
-
-**The problem.** An ask and a fill compete: the ask ends the fill (above) and the client rebuilds it. Two costs
-follow, each measured on its own:
-
-* **The fill pays for the re-ask.** The wire idles from the ask until the client's new `stream_frames` arrives. Row
-  229 moved the re-ask to the asked frame's envelope head, and the 10 % fill gained up to 256 ms
-  ([`transport/link-conditions.md`](transport/link-conditions.md) §Re-measured, *ASKTHENFILL*). That is a measure of
-  the gap, which stays.
-* **The ask waits behind the fill already written to quinn**, up to the receiver's 6 MiB of credit in Chromium
-  (link-conditions.md item 9): 3.1 s at 18 Mbit/s in row 211's `shared` arm
-  ([`native/quic-compared.md`](native/quic-compared.md) §9.7).
-
-The client carries the rebuild: with row 229 in, `asksInFlight` and its gate on the fill, the hold-and-release in
-`ask()`, three `refill` modes (two removed 2026-12-01; the head re-ask is the one behaviour), and a head callback
-through `requestFrame`.
-
-**Candidate 1, one queue (the owner's).** The server holds what the client wants as one ordered queue. A fill
-appends its run, and an ask moves its frame to the front, or puts it there if the fill did not hold it. An ask never
-ends the fill, so nothing is asked again. The order stays the client's: asks before fill frames, the rule the
-downloader already uses for its decoders ([`ARCHITECTURE.md`](ARCHITECTURE.md) §The downloader). So
-[`adr/reject-server-ordering.md`](adr/reject-server-ordering.md), which rejected a server ordering asks by a rule of
-its own, does not apply.
-
-* **On the wire:** a `request_frame` during a fill is served next and the fill resumes behind it, skipping a frame
-  already sent. `stream_frames` still replaces a fill and `end_stream` still ends one. A client that re-asks the
-  remainder still works: its `stream_frames` replaces the fill with the same frames.
-* **What it removes** (read from the code, not built): the client code listed above, and in the planner the end of
-  the fill on a data request.
-* **What it adds:** the planner keeps the fill's position across the asks it serves, and the frames served ahead of
-  it. After each ask the fill's reader starts its read-ahead again; that cost is not measured.
-* **Its limit:** the queue reorders only what the server still holds. Fill already written to quinn goes first, so
-  on its own the ask still waits as above. Paired with `--send-window-follows-cwnd` (cwnd + M written ahead,
-  link-conditions.md item 9), most of the fill stays in the queue. That lever alone, in row 211: the ask ×0.25–0.83
-  of `shared` in all nine cells, the fill within `shared`'s spread in each (§9.7). In row 180 its fill was +5.0 % at
-  103 Mbit/s behind 20 ms (§9.5).
-
-**Candidate 2, asks ranked above fill at the transport** (`--stream-mode per-frame-asks-first`, lab only; *the
-product's one shape since 2026-12-02*, §Media streams). Row 211:
-the ask ×0.10–0.92 of `shared` (row 180: ×1.05 at 103 Mbit/s behind 360 ms), but the fill above `shared`'s spread at
-103/360 (+11 %) and 18/800, and +2–44 % under a 6 MiB send window (§9.5, §9.7). It keeps the end of the fill on an ask, so the re-ask and its client
-code stay.
-
-**Candidate 3, today with row 229's head re-issue.** The baseline.
-
-**What decides** (a protocol for a separate session; the rule is fixed before the data; *corrected 2026-11-14:* this
-read as unmeasured, but it ran on 2026-10-16, see the end of this section):
-
-* **Arms:** 3; 3 again (the A/A arm); 1; 1 with `--send-window-follows-cwnd`; 3 with `--send-window-follows-cwnd`,
-  which separates the window's share from the queue's.
-* **Cells:** row 229's (18 and 103 Mbit/s, 46 and 92 ms, FIFO 20 and CoDel, 18 Mbit/s at 300 ms), and row 211's
-  deep FIFOs; the ask at 10 % and at 50 % of the fill.
-* **Measured:** ask → last byte and the fill's issue → last frame, every frame exact by SHA-256; rounds
-  Williams-ordered.
-* **Rule:** the better of the two arms of candidate 1 becomes the default if neither its asks nor its fills are worse
-  than 3's beyond the A/A spread in any cell. A tie adopts it, because it removes code. Worse in any cell makes it a
-  trade-off for the owner, with those cells as its cost.
-
-**Measured, 2026-10-16 and 2026-10-22: a trade-off for the owner; nothing changed, the flags stay off.** Candidate 1
-alone moved the ask ×0.988–1.267 (a tie, or worse in four 10 % cells); with the send window it was ×0.320–0.900, better
-in 25 of 28 cells, at a fill +45 ms (strict +54) at 103 Mbit/s / 92 ms FIFO 20 and +14 ms at 103/46 CoDel, both at 50 %;
-the window alone gave the same asks, so the gain is the window's. A rerun beside an ask stream of its own kept the
-queue with the window as the candidate, its one fill cost +31 ms at 103/92 CoDel, the strict reading undecided on that
-host. Fixtures, saturation and every cell: [`client/evidence/ask-during-a-fill.md`](client/evidence/ask-during-a-fill.md).
+*Removed 2026-12-31, on `claude/ordered-list-only`:* there is no fill and no ask by name; a new list replaces the
+last (§The list). The section, its measurements and row 249's proposal are in this file's history at
+`claude/ordered-list` `2b7c5af0da`.
 
 ## The list
 
-Built 2026-12-30 to study, off by default: a page sends no `want` unless its visit says `?list=1`, and a server writes
-under no limit unless started with `--shallow-send-buffer`, so with both off the wire is today's. The spec is
-`claude/work-ledger:docs/queue/LIST-DESIGN/page.md`.
+On `claude/ordered-list-only` (2026-12-31) the list is the only message that asks for frames, and the page and the
+server ship together. The spec is `claude/work-ledger:docs/queue/LIST-DESIGN/page.md` §4; what the server remembers and
+what a frame lost on the page costs are `claude/work-ledger:docs/queue/LIST-NEVER-TWICE/page.md` §5 **A**, kept in
+`newest_list.rs` and the page's `hadHere` alone, so that they can be taken out.
 
 * **The page** sends its whole list as one `want` each time the reader moves, the window changes, or a new connection
-  opens; never for a landing. A frame it received in this connection and wants once more (let go with no kept copy and
-  wanted back, or its decode failed) is asked by name with `request_frame`, once, and left out of the list while it is
-  owed; so are the frames a lost decoder or a refused kept copy sends to the wire. It takes any frame that comes,
-  listed or not. A *wider* or *whole series* visit keeps today's asks and runs (its keep part is timed by its
-  runs). The opening stays the dial's `?ask=fill:A-B` (§The opening ask); the first list replaces it.
-* **The server** keeps the newest list and one bit a frame, *written in this connection*, set for every frame it
-  writes, asked, filled or listed. A message replaces the list; nothing is written because of a list. A
-  `request_frame` is answered whatever the bits say, so a frame lost on the page costs one ask, as before the list.
-  It writes the list's first frame whose bit is clear, whole, naming the next as a fill does. A
-  list naming a frame past the series, or longer than the series, is refused whole with one `frame_error`: at the
-  frame past the series, or at the list's first frame with `list of N frames longer than the series (M)`.
-* **First written, first sent.** A listed frame's stream ranks one below the last frame written, as a fill's does
-  (`link.rs` `fill_priority`): the last frame of an old list ends before the new list's first begins.
-* **The shallow QUIC send buffer** (`--shallow-send-buffer`, with asks too): another frame is written only while the
-  connection's stream bytes written and not yet sent are under L, 64 KiB (`patches/quinn*-unsent-stream-bytes.patch`),
-  read every millisecond while waiting; a message arriving is taken in the meantime. So at a jump up to one frame and L
-  are ahead of the new frame.
-* **What is under way** (with the shallow buffer): bytes written and not yet acknowledged, held to quinn's send window,
-  2 MiB (`tuning.rs` `UNDER_WAY`; the lab's `--send-window-bytes` sets another). quinn frees a written chunk only once it
-  is acknowledged whole, so each frame's body is handed over in 64 KiB pieces (`link.rs` `pieces`): a frame begins when
-  there is room and finishes as acknowledgements free each piece. So under a controller that fills a long network
-  queue, the window, not the controller, bounds what is ahead of a new frame. The size, 2 or 4 MiB, is open until a link
-  over 103 Mbit/s and the CPU per MB are run (`claude/work-ledger:docs/queue/LIST-UNDER-WAY-LIMIT/page.md` §6).
-* **A list never waits** behind the session's asks: a list that finds the reader's channel full waits beside it,
-  replacing one already there, and an ask read after it goes in behind it, so their order is kept; the planner reads
-  lists without counting them among its asks ahead (`asks.rs`,
-  `claude/work-ledger:docs/queue/LIST-MESSAGES-UNDER-OVERLOAD/page.md` §5).
-* **Removed 2026-12-30:** `again`, a field of `want` naming frames to write once more, and two lab flags,
-  `--four-unacknowledged` (the list alone, at four frames) and `--forget-acknowledged` (a frame acknowledged whole was
-  the list's to send again): `request_frame` already says what `again` said, and the spec's model answered both flags
-  (`claude/work-ledger:docs/queue/ORDERED-LIST-LEANER/page.md`).
-* **The WebSocket** takes the same `want` and keeps the same bits; the shallow buffer does not apply there, as TCP's
-  send buffer is not read.
+  opens; never for a landing. The list is the frames asked by name (an exact frame, a press, a frame a lost decoder or a
+  refused kept copy needs again), then the want's, none held or kept on the device. A frame that landed on this
+  connection, or failed on its way on it, since `forget` last named it, is named in the `forget` of the first list
+  that names it again, once; a list unchanged but for a non-empty `forget` is sent. It takes any frame that comes,
+  listed or not. A *wider* or *whole series* visit is refused at start: no keep part is offered with lists only.
+* **The server** keeps one place for the newest list and one bit a frame, *written on this connection*. A list
+  replaces the one in the place as it arrives, its `forget` clearing the bits it names then, never when the loop
+  reads; nothing is written because of a list, and a list never waits behind another message. The loop writes the
+  list's first frame whose bit is clear, whole, naming the next for the read path, and sets the bit. A goodbye, or a
+  reader that stops, ends the session at the next frame.
+* **First written, first sent.** A frame's stream ranks one below the last frame written (`link.rs`
+  `written_priority`): the last frame of an old list ends before the new list's first begins. An exact entry (§Naming
+  the series) ranks in a band of its own, over every view frame.
+* **The shallow QUIC send buffer:** another frame is written only while the connection's stream bytes written and not
+  yet sent are under L, 64 KiB (`patches/quinn*-unsent-stream-bytes.patch`), read every millisecond while waiting; a
+  list arriving is taken in the meantime. So at a jump up to one frame and L are ahead of the new frame.
+* **What is under way:** bytes written and not yet acknowledged, held to quinn's send window, W, 4 MiB (`tuning.rs`
+  `UNDER_WAY`, the setting; the lab's `--send-window-bytes` sets another). quinn frees a written chunk only once it is
+  acknowledged whole, so each frame's body is handed over in 64 KiB pieces (`link.rs` `pieces`). So under a controller
+  that fills a long network queue, the window, not the controller, bounds what is ahead of a new frame. Why 4 MiB:
+  `claude/work-ledger:docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md`.
+* **The WebSocket** takes the same `want` and keeps the same bits; L does not apply there, as TCP's send buffer is not
+  read.
 
 ## The opening ask
 
 Always read (`--opening-ask false`, which turned it off, removed 2026-12-25). The session URL may carry
-`?ask=fill:A-B`, which the server reads before accepting the session and serves
-at once, behind the accept rather than behind the control stream. A malformed or out-of-range
+`?ask=list:A-B`, a first list of one range either way, which the server reads before accepting the session and
+serves at once, behind the accept rather than behind the control stream (`?ask=fill:A-B` until 2026-12-31, now
+ignored). A malformed or out-of-range
 value is ignored and the session proceeds as without it, so an opening ask is never refused (this
 said until 2026-10-04 that a refusal of one waits for the control stream: that case cannot occur).
 *Corrected 2026-12-22:* `?ask=frame:N` was read too; no client built it, and it is now ignored, logged by
 name at INFO ("opening ask ignored: `frame:N` is retired, ask `fill:N-N`"); `fill:N-N` asks the one frame.
 *Corrected 2026-12-25:* the INFO line is gone, and so is the loopback relay's `frame:N`, which still turned it into a
-`request_frame`. The form is defined once, `fod::ask_in_address` and `fod::address_with_ask` beside `StreamFrames`
+`request_frame`. The form is defined once, `fod::ask_in_address` and `fod::address_with_ask` beside `Want`
 (`common/fod`), and read by the server and the relay, written by the WASM client and the lab's harnesses;
 `openingAskUrl` in `client/transport/ts/wire.ts` is its TypeScript copy. The TypeScript client sends it for
-`connect(url, hash, { fill })` and arms the fill without sending `stream_frames`. Why:
+`connect(url, hash, { list })` and arms that list without sending a `want`. Why:
 [`ARCHITECTURE.md`](ARCHITECTURE.md), session open.
 
 ## Naming the series
@@ -318,10 +184,9 @@ The query may carry `?digest=`, the bundle's digest from the metadata the page h
 
 `?exact=<Series>` names, under `--root`, the exact series beside the view in the view's study folder, by its coded UID
 (a static host's `/id/` segment is the exact series id's bytes in hex, as the view's is). With N the view's frame count
-and M the exact series', the session then serves N + M entries: `request_frame` of `N + i` is the exact file's entry
-`i`, ranked under every ask of the view and over every fill frame; a `stream_frames` reaching an entry `≥ N` is refused,
-and an ask `≥ N` keeps the fill going. A name that is not a coded UID, or a file not found, serves the view alone, and
-each ask `≥ N` is refused out of range. `--series` and the raw QUIC session read no `exact`.
+and M the exact series', the session then serves N + M entries: entry `N + i` of a list is the exact file's entry `i`,
+written in its place in the list and ranked over every frame of the view. A name that is not a coded UID, or a file not
+found, serves the view alone, and a list naming an entry `≥ N` is refused out of range. `--series` and the raw QUIC session read no `exact`.
 [`client/evidence/exact-frames-as-further-indexes.md`](client/evidence/exact-frames-as-further-indexes.md).
 
 ## Which pages may dial
@@ -470,7 +335,7 @@ frame path, the store and the planner are the QUIC path's; one process serves bo
 | FoD, both ways | the control stream, `[4B LE len][JSON]` | one text message per FoD message, the JSON alone |
 | media | uni streams, one envelope per frame | binary messages whose bytes, joined, are the frames' envelopes in send order: the 8-byte head, then the codestream split every 64 KiB — the grain at which a browser, which hands a message over only whole, sees a frame's bytes move |
 | refusals | the control stream | a text message, through the same writer as the frames |
-| media streams | one uni a frame, asks ranked first | one ordered stream |
+| media streams | one uni a frame, each ranked below the last written | one ordered stream |
 | opening ask | `?ask=` | the same `?ask=` on the upgrade's URL: served right behind the 101 |
 
 A binary message from the client, or any message or frame over 64 KiB (`MAX_FOD_LEN`), ends the

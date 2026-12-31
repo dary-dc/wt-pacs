@@ -2,7 +2,6 @@
 --max-sessions-per-address deploy/README.md
 --max-idle-timeout-ms deploy/README.md
 --hold-sessions SIMPLIFY-NOW-REST
---advise-tile-names SIMPLIFY-NOW-REST
 threads SIMPLIFY-NOW-REST
 --congestion LAB-FLAGS-OWNED
 --initial-rtt-ms LAB-FLAGS-OWNED
@@ -20,4 +19,3 @@ decoderWorker client/README.md
 refuseWebCodecs docs/lab-only-in-the-product.md§2
 transportFileOnFailure docs/lab-only-in-the-product.md§2
 --peer-ack-every COMPUTER-RECEIVE-COST
---shallow-send-buffer ORDERED-LIST-TRIAL
