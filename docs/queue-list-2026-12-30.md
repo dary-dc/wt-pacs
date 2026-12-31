@@ -86,6 +86,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-NEVER-TWICE-FIX-REVIEW (appended by LIST-NEVER-TWICE-REVIEW, 12-31) | 01-01 00:00 | LIST-NEVER-TWICE-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
 | LIST-A-STREAM-EACH | 01-01 00:00 | — | `docs/queue/LIST-A-STREAM-EACH/page.md` on the ledger; the trial's build and rows on `claude/list-a-stream-each` from `claude/ordered-list` | 12-31 23:59 |
 | LIST-A-STREAM-EACH-REVIEW | 01-01 00:00 | LIST-A-STREAM-EACH done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-STREAM-EACH-SLOWER-CAUSE (appended by LIST-A-STREAM-EACH, 12-31: a stream each, its list on time, slower than one stream on FLICK r40 and BURST c725 at 3 %) | 01-01 00:00 | — | a cause section in `docs/queue/LIST-STREAM-EACH-SLOWER-CAUSE/page.md`; a fix on `claude/list-a-stream-each` if the cause is in the carrier, a draft PR into `claude/ordered-list`; not merged | 12-31 23:59 |
+| LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW | 01-01 00:00 | LIST-STREAM-EACH-SLOWER-CAUSE done | blind, §Reviews; the cause reproduced on one visit; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-NEVER-TWICE-FIX-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD done | blind, §Reviews; ends "ready for a trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD-FIX (appended by ORDERED-LIST-ONLY-BUILD-REVIEW, 12-31) | 01-01 00:00 | — | B1, B2 and m1–m4 of `docs/queue/ORDERED-LIST-ONLY-BUILD-REVIEW/findings.md` on `claude/ordered-list-only`, PR 1110 updated; the build's page corrected in place | 12-31 23:59 |
@@ -425,6 +427,23 @@ nothing else on the page changed. Ends "holds" or blocked for the owner.
 *Question, one:* on a real QUIC connection with loss on the uplink, how much later is the stop's frame with one ordered stream than with a stream for each list, against today's asks? *Decides:* whether the carrier changes.
 *Plan.* (1) Gather the theory's predictions, per gesture, link and loss, with sign and size, and push them before any counted run. (2) Build the carrier on the branch behind a lab switch, off by default: a unidirectional stream for each list, the newest told by QUIC's stream number, what Chromium does when no stream is free handled; tests, each mutated. (3) Check first that the relay loses packets on the way up alone, and that a lost list does hold back the next (an intervention: drop that one packet).
 (4) Arms interleaved and seeded: today's asks, the list on one stream, the list on a stream each. Uplink loss 0, 0.1, 1 and 3 %, single and in bursts; FLICK, BURST, TURN-CLOCK and JUMPS; frames of 50 KB and 2 MB; r40, r150 and c725. A pilot sets the visits. Report how often the last list is late, by how much, and what the reader waits, the distribution and not the mean alone. (5) Against the theory: each disagreement explained. Limits stated: a relay, no phone. Ends with the plain-prose explanation for the owner.
+
+### LIST-STREAM-EACH-SLOWER-CAUSE (appended by LIST-A-STREAM-EACH, 12-31)
+
+*Plan.* Decided: what a stream for each list costs the reader when its own list is on time. *Seen*
+(`docs/transport/evidence/list-a-stream-each.md` §3 on `claude/list-a-stream-each`): FLICK r40 3 %, S's stop p50 1626 ms
+against L's 1515 (9 visits each, 8 of S's above L's slowest, one held); BURST c725 3 %, 3 of 8 S stops a frame late with
+no hold, L 1 of 8; r40 at 0 %, the same. Options, simplest first: (1) chance in the frame in hand: rerun the two cells
+interleaved, 12 rounds, the server's frame begins logged (`RUST_LOG` with the planner's target), and read which frame was
+in hand at the stop's list; (2) the older lists' resends, read late and dropped, change what the server writes between
+(read `read_lists` against the `list read` lines and the begins); (3) Chromium's stream credit (`MAX_STREAMS`) or the
+10 ms retry under loss (count rejected opens in the page). Checked by one visit that shows the cause, and, if the carrier
+is at fault, its fix timed interleaved against its parent. Rig: `FX=target/fx lab/want-message/stream-each.sh` and
+`against-today.mjs` as there (`LOSS=3`, `ARMS=D,DS`).
+
+### LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW (appended by LIST-A-STREAM-EACH, 12-31)
+
+Blind, §Reviews: the cause reproduced on one visit from the rows and the rig named; a fix, if any, timed interleaved against its parent.
 
 ### ORDERED-LIST-ONLY-BUILD
 
