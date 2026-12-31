@@ -83,8 +83,11 @@ var FrameSession = class {
     list?.pending.delete(frameIndex);
     list?.onFrame(toResult(frameIndex, list.askMs, bytes, receivedMs));
   }
+  /** Named to the newest list whatever list the frame was written under, as every frame that arrives is. */
   failFrame(frameIndex, reason) {
-    if (this.list?.pending.delete(frameIndex)) this.list.onError(frameIndex, reason);
+    const list = this.list;
+    list?.pending.delete(frameIndex);
+    list?.onError(frameIndex, reason);
   }
   onControl(msg) {
     if (msg.op === "frame_error") this.failFrame(msg.frame_index, msg.reason ?? "frame error");

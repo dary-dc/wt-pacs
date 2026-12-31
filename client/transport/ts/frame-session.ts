@@ -117,8 +117,11 @@ export abstract class FrameSession {
     list?.onFrame(toResult(frameIndex, list.askMs, bytes, receivedMs));
   }
 
+  /** Named to the newest list whatever list the frame was written under, as every frame that arrives is. */
   protected failFrame(frameIndex: number, reason: string) {
-    if (this.list?.pending.delete(frameIndex)) this.list.onError(frameIndex, reason);
+    const list = this.list;
+    list?.pending.delete(frameIndex);
+    list?.onError(frameIndex, reason);
   }
 
   protected onControl(msg: FodMsg) {

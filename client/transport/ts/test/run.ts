@@ -126,7 +126,24 @@ async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
   assert(cut.length === 1 && cut[0].startsWith("1 truncated: 10 of 100 bytes") && cut[0].endsWith("closed=true"), `reset WebSocket: the cut frame is named with the session closed (${cut})`);
 }
 
-for (const t of [aListIsOneWantAndItsFramesComeInOrder, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedListWriteLeavesNoRejectionUnobserved, aFrameFinishedAfterTheListDroppedItIsTaken, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
+/** A frame cut on its way under an older list is named to the newest list's `onError`, so the page counts it had and
+ *  names it in `forget` when it wants it again. */
+async function aFrameCutUnderAnOlderListIsNamed() {
+  (globalThis as { WebSocket?: unknown }).WebSocket = FakeWebSocket;
+  const session = await WebSocketSession.connect("https://stub/", HASH);
+  const named: string[] = [];
+  session.want([[0, 1]], [], () => {});
+  session.want([[5, 6]], [], () => {}, (i, why) => named.push(`${i} ${why}`));
+  const head = new DataView(new ArrayBuffer(8));
+  head.setUint32(0, 4 + 100, false);
+  head.setUint32(4, 0, false);
+  FakeWebSocket.last.onmessage!({ data: Uint8Array.from([...new Uint8Array(head.buffer), ...new Uint8Array(10)]).buffer });
+  FakeWebSocket.last.onclose!({ code: 1006, reason: "" });
+  await new Promise((r) => setTimeout(r, 20));
+  assert(named.some((n) => n.startsWith("0 truncated")), `a frame cut under an older list is named to the newest (${named})`);
+}
+
+for (const t of [aListIsOneWantAndItsFramesComeInOrder, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedListWriteLeavesNoRejectionUnobserved, aFrameFinishedAfterTheListDroppedItIsTaken, aResetWebSocketIsClosedWhenItsCutFrameIsNamed, aFrameCutUnderAnOlderListIsNamed]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

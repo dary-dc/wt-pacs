@@ -421,24 +421,27 @@ let hadHere = new Set();
 /** One `want`; a frame of it had here goes in its `forget`, once, so the server writes it again. */
 function sendList(list) {
   if (listSent.session !== session) hadHere = new Set();
-  const forget = list.filter((i) => hadHere.delete(i));
   const owed = listSent.session === session ? listSent.frames.filter((i) => wanted.has(i)) : [];
   if (owed.length === list.length && owed.every((i, k) => i === list[k])) return;
+  const forget = list.filter((i) => hadHere.delete(i));
   // A frame dropped keeps its record: the server finishes what it has written, and it lands if it comes.
   for (const i of wanted) if (!list.includes(i)) wanted.delete(i);
   for (const i of list) if (!records.has(i) && !(exact && i >= exact.from)) record(i, "fill", now());
   for (const i of list) wanted.add(i);
   listSent = { session, frames: list };
   const ep = epoch;
-  const onError = (i, reason) => {
-    if (ep !== epoch || lost() || !wanted.has(i)) return;
-    hadHere.add(i);
-    fail(i, reason);
-    pump();
-  };
-  session.want(ranges(list), forget, (f) => ep === epoch && arrived(f.frameIndex, f), onError);
+  session.want(ranges(list), forget, (f) => ep === epoch && arrived(f.frameIndex, f), failedOnItsWay(ep));
   watch();
 }
+
+/** A frame failed on its way is had here whatever list it was written under; it fails in the want only while wanted. */
+const failedOnItsWay = (ep) => (i, reason) => {
+  if (ep !== epoch) return;
+  hadHere.add(i);
+  if (lost() || !wanted.has(i)) return;
+  fail(i, reason);
+  pump();
+};
 
 /** Distinct `frames` as inclusive ranges in their order, each a run of neighbours in one direction. */
 function ranges(frames) {
@@ -890,7 +893,7 @@ async function dialOnce() {
     from: range[0],
     to: range[1],
     onFrame: (f) => ep === epoch && arrived(f.frameIndex, f),
-    onError: (i, reason) => ep === epoch && !lost() && wanted.has(i) && (hadHere.add(i), fail(i, reason), pump()),
+    onError: failedOnItsWay(ep),
   };
   const next = await openSession(opening);
   if (ep !== epoch) return void next.close();

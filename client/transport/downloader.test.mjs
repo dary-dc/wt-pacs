@@ -900,6 +900,19 @@ async function aFrameFailedOnItsWayIsForgotten() {
 }
 await aFrameFailedOnItsWayIsForgotten();
 
+/** A frame that failed on its way under an older list, not the newest, is had here all the same: named again, it is in
+ *  `forget`. Mutant: the frame marked had only while wanted. */
+async function aFrameFailedUnderAnOlderListIsForgotten() {
+  const w = await listWorld("forget-failed-older", {});
+  await onmessage({ data: { kind: "want", indices: [40, 41] } });
+  await onmessage({ data: { kind: "want", indices: [10] } });
+  w.session.refuse(40, "frame 40 unavailable: truncated: 2 of 4 bytes");
+  await settle();
+  await onmessage({ data: { kind: "want", indices: [40] } });
+  check(JSON.stringify(w.forgets.at(-1)) === "[40]", `named again, it is forgotten (${JSON.stringify(w.forgets)})`);
+}
+await aFrameFailedUnderAnOlderListIsForgotten();
+
 /** A new connection's first list names nothing in `forget`, though it names a frame landed on the old one: its server has
  *  written nothing. Mutant: `hadHere` kept across connections. */
 async function aNewConnectionsFirstListForgetsNothing() {
@@ -947,6 +960,24 @@ async function aNewConnectionIsSentTheWholeList() {
   await settle();
 }
 await aNewConnectionIsSentTheWholeList();
+
+/** A frame of the list riding a dial that fails on its way is had here, as one of a list sent on control is: wanted
+ *  again, it is in `forget`. Mutant: the opening's `onError` not marking the frame had here. */
+async function aFrameOfTheOpeningListFailedIsForgotten() {
+  const w = await listWorld("forget-opening-failed", { survival: { stallMs: 20, redialMs: 1 } }, true);
+  await onmessage({ data: { kind: "want", indices: [40, 41, 42] } });
+  w.onFill(frame(40));
+  await settle();
+  for (let n = 0; n < 50 && w.dials < 2; n++) await new Promise((r) => setTimeout(r, 10));
+  await settle();
+  check(JSON.stringify(w.opening) === "[41,42]", `the re-dial carries the list (opening ${w.opening}, lists ${JSON.stringify(w.lists)})`);
+  w.session.refuse(41, "frame 41 unavailable: truncated: 2 of 4 bytes");
+  await settle();
+  await onmessage({ data: { kind: "want", indices: [41, 42] } });
+  check(JSON.stringify(w.forgets.at(-1)) === "[41]", `wanted again, it is forgotten (${JSON.stringify(w.forgets)})`);
+  await onmessage({ data: { kind: "close" } });
+}
+await aFrameOfTheOpeningListFailedIsForgotten();
 
 /** A frame a newer list drops is no longer owed: once the newer list has landed, the silence watch has nothing to wait
  *  for and no re-dial comes. Mutant: a frame dropped from the list kept in `wanted` (a re-dial for it). */
