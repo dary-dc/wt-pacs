@@ -139,7 +139,7 @@ const UP = `if (!globalThis.__up) {
   const write = WritableStreamDefaultWriter.prototype.write;
   const text = new TextDecoder();
   WritableStreamDefaultWriter.prototype.write = function (chunk) {
-    if (chunk?.byteLength < 4096) globalThis.__up.push([Math.round(performance.timeOrigin + performance.now()), chunk.byteLength, text.decode(chunk).match(/"op":"(\\w+)"/)?.[1] ?? null]);
+    if (chunk?.byteLength < 4096) globalThis.__up.push([Math.round(performance.timeOrigin + performance.now()), chunk.byteLength, text.decode(chunk).match(/"op":"(\\w+)"/)?.[1] ?? null, Number(text.decode(chunk).match(/"order":\\[\\[(\\d+)/)?.[1] ?? NaN)]);
     return write.call(this, chunk);
   };
 }
