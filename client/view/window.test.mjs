@@ -10,38 +10,41 @@ const settle = async () => { for (let k = 0; k < 20; k++) await new Promise((r) 
 
 /**
  * A controller over the real downloader on a series of `n` frames in groups of `g`, its window `budget` frames; `wire` counts each frame the
- * transport delivers. A fill pauses before frame `pauseAt` until `resume()`, and any later message ends it, as the server's does (docs/WIRE.md
- * §An ask during a fill). `decodeIn(ms)` makes each later decode take `ms`; `drop()` closes the session and holds the re-dial until the function it returns is called.
+ * transport delivers. A list's frames are written once a connection but for its `forget`, and a list pauses before frame `pauseAt` until
+ * `resume()`; a later list replaces it, as the server's does (docs/WIRE.md §The list). `decodeIn(ms)` makes each later decode take `ms`; `drop()` closes the session and holds the re-dial until the function it returns is called.
  */
 async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   const wire = [];
   const failed = [];
   const decoded = [];
   let paused = null;
-  let fills = 0;
+  let lists = 0;
   let decodeMs = 0;
   let closed = null;
   let dialHeld = null;
   const send = (index, cb) => (wire.push(index), cb({ frameIndex: index, bytes: new Uint8Array(4), timing: {} }));
-  const fillFrames = async (from, to, onFrame) => {
-    const fill = ++fills;
-    for (let i = from; i <= to && fill === fills; i++) {
-      if (i === pauseAt) await new Promise((r) => (paused = r));
-      if (fill !== fills) return;
+  const frames = (order) => order.flatMap(([a, b]) => Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => (a <= b ? a + k : a - k)));
+  const serve = (written) => async (order, forget, onFrame) => {
+    const list = ++lists;
+    for (const i of forget) written.delete(i);
+    for (const i of frames(order)) {
+      if (written.has(i)) continue;
+      if (i === pauseAt) await new Promise((r) => ((paused = r), (pauseAt = -1)));
+      if (list !== lists) return;
+      written.add(i);
       await null;
       send(i, onFrame);
     }
   };
   globalThis.fakeTransport = {
-    connect: async (url, certHash, { fill }) => {
+    connect: async (url, certHash, { list }) => {
       await dialHeld;
-      // The opening run rides the session URL and is served behind the accept.
-      if (fill) setTimeout(() => fillFrames(fill.from, fill.to, fill.onFrame));
+      const want = serve(new Set());
+      // The opening list rides the session URL and is served behind the accept.
+      if (list) setTimeout(() => want([[list.from, list.to]], [], list.onFrame));
       return {
-        requestFrame: async (i) => (fills++, wire.push(i), { frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
-        fillFrames,
+        want,
         stats: () => ({ closed, lastByteAt: performance.now() }),
-        endStream: async () => {},
         releaseWireBuffer() {},
         close() {},
       };
@@ -207,8 +210,8 @@ test("a group still decoding when the want moves is not asked again from its key
 });
 
 /**
- * One decoder at frame 19 of group 16, 19 still on a run the want's move ended: an ask landing forgets 19's record, and the keyframe it
- * brings waits for that decoder rather than take it, so 19, asked again, decodes instead of failing as an orphan.
+ * One decoder at frame 19 of group 16, 19 not yet written when the want moves: the keyframe the new list brings waits for that decoder
+ * rather than take it, so 19, listed again, decodes instead of failing as an orphan.
  */
 test("a decoder owed the rest of a wanted group takes no keyframe meanwhile", async () => {
   const w = await world("group-hold", { n: 50, g: 8, budget: 15, pauseAt: 19, decoders: 1 });
