@@ -1,0 +1,468 @@
+keys 624; runs that differ from their arm's first run: 0
+rows: 416, same 208, differ 208 {'bbr': 208}
+mode rows: 208, same 0, differ 208 {'bbr': 208}
+
+# mode rows, published -> patched: link cc w session phase | mode_end bw_Mbit ack_height_max_kB cwnd_end_kB
+slow-deep	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3042->0	cwnd_end_kB=2030->52
+slow-deep	bbr	2097152	s0	ph1	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=10->52
+slow-deep	bbr	2097152	s0	ph2	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=10->52
+slow-deep	bbr	2097152	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=3081->52
+slow-deep	bbr	2097152	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3455->0	cwnd_end_kB=1976->52
+slow-deep	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3042->0	cwnd_end_kB=3008->52
+slow-deep	bbr	4194304	s0	ph1	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=10->52
+slow-deep	bbr	4194304	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=3080->52
+slow-deep	bbr	4194304	s0	ph3	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3131->0	cwnd_end_kB=9->52
+slow-deep	bbr	4194304	s0	ph4	mode_end=->ProbeBw+	bw_Mbit=0.0->5.0	ack_height_max_kB=0->0	cwnd_end_kB=0->52
+slow-deep	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3042->0	cwnd_end_kB=3008->52
+slow-deep	bbr	10000000	s0	ph1	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=10->52
+slow-deep	bbr	10000000	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=3080->52
+slow-deep	bbr	10000000	s0	ph3	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3071->0	cwnd_end_kB=9->52
+slow-deep	bbr	10000000	s0	ph4	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3071->0	cwnd_end_kB=9->52
+slow-deep	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3042->0	cwnd_end_kB=3008->52
+slow-deep	bbr	none	s0	ph1	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=10->52
+slow-deep	bbr	none	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=3080->52
+slow-deep	bbr	none	s0	ph3	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3071->0	cwnd_end_kB=9->52
+slow-deep	bbr	none	s0	ph4	mode_end=ProbeRtt+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3071->0	cwnd_end_kB=9->52
+slow-shallow	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3042->0	cwnd_end_kB=186->52
+slow-shallow	bbr	2097152	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=165->52
+slow-shallow	bbr	2097152	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3795->0	cwnd_end_kB=186->52
+slow-shallow	bbr	2097152	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=4451->0	cwnd_end_kB=264->52
+slow-shallow	bbr	2097152	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=5212->0	cwnd_end_kB=189->52
+slow-shallow	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3042->0	cwnd_end_kB=186->52
+slow-shallow	bbr	4194304	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=157->52
+slow-shallow	bbr	4194304	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3795->0	cwnd_end_kB=184->52
+slow-shallow	bbr	4194304	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=4450->0	cwnd_end_kB=264->52
+slow-shallow	bbr	4194304	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=5212->0	cwnd_end_kB=186->52
+slow-shallow	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3042->0	cwnd_end_kB=186->52
+slow-shallow	bbr	10000000	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=157->52
+slow-shallow	bbr	10000000	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3795->0	cwnd_end_kB=184->52
+slow-shallow	bbr	10000000	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=4450->0	cwnd_end_kB=264->52
+slow-shallow	bbr	10000000	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=5212->0	cwnd_end_kB=192->52
+slow-shallow	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3042->0	cwnd_end_kB=186->52
+slow-shallow	bbr	none	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3054->0	cwnd_end_kB=157->52
+slow-shallow	bbr	none	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=3795->0	cwnd_end_kB=184->52
+slow-shallow	bbr	none	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=4450->0	cwnd_end_kB=264->52
+slow-shallow	bbr	none	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=5212->0	cwnd_end_kB=192->52
+mid-deep	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12140->0	cwnd_end_kB=1941->202
+mid-deep	bbr	2097152	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12192->0	cwnd_end_kB=12293->202
+mid-deep	bbr	2097152	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=14983->0	cwnd_end_kB=15084->202
+mid-deep	bbr	2097152	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=16059->0	cwnd_end_kB=15837->202
+mid-deep	bbr	2097152	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=17649->0	cwnd_end_kB=17750->202
+mid-deep	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12140->0	cwnd_end_kB=3055->202
+mid-deep	bbr	4194304	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12192->0	cwnd_end_kB=12293->202
+mid-deep	bbr	4194304	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=14982->0	cwnd_end_kB=4131->202
+mid-deep	bbr	4194304	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=16093->0	cwnd_end_kB=16194->202
+mid-deep	bbr	4194304	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=17650->0	cwnd_end_kB=6072->202
+mid-deep	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12140->0	cwnd_end_kB=3855->202
+mid-deep	bbr	10000000	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12192->0	cwnd_end_kB=12293->202
+mid-deep	bbr	10000000	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15091->0	cwnd_end_kB=5403->202
+mid-deep	bbr	10000000	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=17713->0	cwnd_end_kB=17815->202
+mid-deep	bbr	10000000	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=20929->0	cwnd_end_kB=3849->202
+mid-deep	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12140->0	cwnd_end_kB=3855->202
+mid-deep	bbr	none	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12192->0	cwnd_end_kB=12293->202
+mid-deep	bbr	none	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15091->0	cwnd_end_kB=3855->202
+mid-deep	bbr	none	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=16884->0	cwnd_end_kB=16985->202
+mid-deep	bbr	none	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=19290->0	cwnd_end_kB=3849->202
+mid-short	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12140->0	cwnd_end_kB=703->202
+mid-short	bbr	2097152	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12192->0	cwnd_end_kB=692->202
+mid-short	bbr	2097152	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15203->0	cwnd_end_kB=712->202
+mid-short	bbr	2097152	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15432->0	cwnd_end_kB=15533->202
+mid-short	bbr	2097152	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=16011->0	cwnd_end_kB=715->202
+mid-short	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12140->0	cwnd_end_kB=703->202
+mid-short	bbr	4194304	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12192->0	cwnd_end_kB=672->202
+mid-short	bbr	4194304	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15203->0	cwnd_end_kB=714->202
+mid-short	bbr	4194304	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15432->0	cwnd_end_kB=15533->202
+mid-short	bbr	4194304	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=16009->0	cwnd_end_kB=710->202
+mid-short	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12140->0	cwnd_end_kB=703->202
+mid-short	bbr	10000000	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12192->0	cwnd_end_kB=676->202
+mid-short	bbr	10000000	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15203->0	cwnd_end_kB=726->202
+mid-short	bbr	10000000	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15432->0	cwnd_end_kB=15533->202
+mid-short	bbr	10000000	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=16011->0	cwnd_end_kB=710->202
+mid-short	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12140->0	cwnd_end_kB=703->202
+mid-short	bbr	none	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=12192->0	cwnd_end_kB=586->202
+mid-short	bbr	none	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15203->0	cwnd_end_kB=718->202
+mid-short	bbr	none	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=15432->0	cwnd_end_kB=15533->202
+mid-short	bbr	none	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=16009->0	cwnd_end_kB=711->202
+c725	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62696->2	cwnd_end_kB=63032->674
+c725	bbr	2097152	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62864->2	cwnd_end_kB=63200->674
+c725	bbr	2097152	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78788->2	cwnd_end_kB=79124->674
+c725	bbr	2097152	s0	ph3	mode_end=ProbeBw+->ProbeRtt+	bw_Mbit=51.5->103.0	ack_height_max_kB=80257->2	cwnd_end_kB=80593->251
+c725	bbr	2097152	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=81382->2	cwnd_end_kB=81718->674
+c725	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62696->2	cwnd_end_kB=63032->674
+c725	bbr	4194304	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62864->2	cwnd_end_kB=63200->674
+c725	bbr	4194304	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78788->2	cwnd_end_kB=79124->674
+c725	bbr	4194304	s0	ph3	mode_end=ProbeBw+->ProbeRtt+	bw_Mbit=51.5->103.0	ack_height_max_kB=81076->2	cwnd_end_kB=81412->251
+c725	bbr	4194304	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=83019->2	cwnd_end_kB=83355->674
+c725	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62696->2	cwnd_end_kB=63032->674
+c725	bbr	10000000	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62864->2	cwnd_end_kB=63200->674
+c725	bbr	10000000	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78164->2	cwnd_end_kB=14814->674
+c725	bbr	10000000	s0	ph3	mode_end=ProbeBw+->ProbeRtt+	bw_Mbit=51.5->103.0	ack_height_max_kB=83200->2	cwnd_end_kB=83536->251
+c725	bbr	10000000	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=85318->2	cwnd_end_kB=32167->674
+c725	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62696->2	cwnd_end_kB=21562->674
+c725	bbr	none	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62864->2	cwnd_end_kB=63200->674
+c725	bbr	none	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78208->2	cwnd_end_kB=19872->674
+c725	bbr	none	s0	ph3	mode_end=ProbeBw+->ProbeRtt+	bw_Mbit=51.5->103.0	ack_height_max_kB=87628->2	cwnd_end_kB=87963->251
+c725	bbr	none	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=99416->2	cwnd_end_kB=19872->674
+far	bbr	2097152	s0	ph0	mode_end=Drain+->Startup	bw_Mbit=51.5->103.0	ack_height_max_kB=59090->2	cwnd_end_kB=61878->121800
+far	bbr	2097152	s0	ph1	mode_end=ProbeBw+->Startup	bw_Mbit=51.5->103.0	ack_height_max_kB=60056->2	cwnd_end_kB=61989->139341
+far	bbr	2097152	s0	ph2	mode_end=ProbeBw+->Startup	bw_Mbit=51.5->103.0	ack_height_max_kB=74793->2	cwnd_end_kB=76726->202072
+far	bbr	2097152	s0	ph3	mode_end=ProbeBw+->Startup	bw_Mbit=51.5->103.0	ack_height_max_kB=75945->2	cwnd_end_kB=77878->205185
+far	bbr	2097152	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=75945->2	cwnd_end_kB=73610->3867
+far	bbr	4194304	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=51.5->103.0	ack_height_max_kB=59090->2	cwnd_end_kB=16993->5577
+far	bbr	4194304	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=60056->2	cwnd_end_kB=3543->3867
+far	bbr	4194304	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=73819->2	cwnd_end_kB=10141->3867
+far	bbr	4194304	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=75441->2	cwnd_end_kB=77374->3025
+far	bbr	4194304	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=75441->2	cwnd_end_kB=9939->3867
+far	bbr	10000000	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=51.5->103.0	ack_height_max_kB=59090->2	cwnd_end_kB=9679->5577
+far	bbr	10000000	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=60056->2	cwnd_end_kB=3768->3790
+far	bbr	10000000	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=74767->2	cwnd_end_kB=10041->3867
+far	bbr	10000000	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78278->2	cwnd_end_kB=11848->3867
+far	bbr	10000000	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78278->2	cwnd_end_kB=9486->3867
+far	bbr	none	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=51.5->103.0	ack_height_max_kB=59090->2	cwnd_end_kB=6492->5577
+far	bbr	none	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=60056->2	cwnd_end_kB=3703->3790
+far	bbr	none	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=74570->2	cwnd_end_kB=6511->3867
+far	bbr	none	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78285->2	cwnd_end_kB=9652->3867
+far	bbr	none	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78285->2	cwnd_end_kB=6943->3867
+near-short	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62696->2	cwnd_end_kB=10174->674
+near-short	bbr	2097152	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62864->2	cwnd_end_kB=1444->674
+near-short	bbr	2097152	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78571->2	cwnd_end_kB=1750->674
+near-short	bbr	2097152	s0	ph3	mode_end=ProbeBw+->ProbeRtt+	bw_Mbit=51.5->103.0	ack_height_max_kB=80148->2	cwnd_end_kB=80484->251
+near-short	bbr	2097152	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=80148->2	cwnd_end_kB=16518->674
+near-short	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62696->2	cwnd_end_kB=23006->674
+near-short	bbr	4194304	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62864->2	cwnd_end_kB=21858->674
+near-short	bbr	4194304	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78788->2	cwnd_end_kB=31126->674
+near-short	bbr	4194304	s0	ph3	mode_end=ProbeBw+->ProbeRtt+	bw_Mbit=51.5->103.0	ack_height_max_kB=80257->2	cwnd_end_kB=32390->251
+near-short	bbr	4194304	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=80257->2	cwnd_end_kB=13586->674
+near-short	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62696->2	cwnd_end_kB=3844->674
+near-short	bbr	10000000	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62864->2	cwnd_end_kB=3178->674
+near-short	bbr	10000000	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78594->2	cwnd_end_kB=3634->674
+near-short	bbr	10000000	s0	ph3	mode_end=ProbeBw+->ProbeRtt+	bw_Mbit=51.5->103.0	ack_height_max_kB=79670->2	cwnd_end_kB=80006->251
+near-short	bbr	10000000	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=83016->2	cwnd_end_kB=3870->674
+near-short	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62696->2	cwnd_end_kB=4837->674
+near-short	bbr	none	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=62864->2	cwnd_end_kB=2769->674
+near-short	bbr	none	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=78574->2	cwnd_end_kB=4851->674
+near-short	bbr	none	s0	ph3	mode_end=ProbeBw+->ProbeRtt+	bw_Mbit=51.5->103.0	ack_height_max_kB=80588->2	cwnd_end_kB=80924->251
+near-short	bbr	none	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=84661->2	cwnd_end_kB=4020->674
+fast	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=182678->2	cwnd_end_kB=184688->4021
+fast	bbr	2097152	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=183665->2	cwnd_end_kB=156947->4021
+fast	bbr	2097152	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=229424->2	cwnd_end_kB=231434->4021
+fast	bbr	2097152	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=230571->2	cwnd_end_kB=232581->4021
+fast	bbr	2097152	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=230571->2	cwnd_end_kB=223530->4021
+fast	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=185608->2	cwnd_end_kB=4114->4021
+fast	bbr	4194304	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=186613->2	cwnd_end_kB=27553->4021
+fast	bbr	4194304	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=233686->2	cwnd_end_kB=12000->4021
+fast	bbr	4194304	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=235915->2	cwnd_end_kB=16418->4021
+fast	bbr	4194304	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=235915->2	cwnd_end_kB=3922->4021
+fast	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=185608->2	cwnd_end_kB=65914->4021
+fast	bbr	10000000	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=186613->2	cwnd_end_kB=35035->4021
+fast	bbr	10000000	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=227442->2	cwnd_end_kB=38504->4021
+fast	bbr	10000000	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=231220->2	cwnd_end_kB=42106->4021
+fast	bbr	10000000	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=231220->2	cwnd_end_kB=37969->4021
+fast	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=185608->2	cwnd_end_kB=13602->4021
+fast	bbr	none	s0	ph1	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=186613->2	cwnd_end_kB=4906->4021
+fast	bbr	none	s0	ph2	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=233128->2	cwnd_end_kB=16780->4021
+fast	bbr	none	s0	ph3	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=239164->2	cwnd_end_kB=241174->4021
+fast	bbr	none	s0	ph4	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=154.5->309.0	ack_height_max_kB=249353->2	cwnd_end_kB=16321->4021
+mid-short-thin10	bbr	2097152	s0	ph0	mode_end=Drain+->ProbeBw+	bw_Mbit=2.5->20.0	ack_height_max_kB=21309->12	cwnd_end_kB=740->202
+mid-short-radio20	bbr	2097152	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=0.5->20.2	ack_height_max_kB=23734->50	cwnd_end_kB=782->349
+mid-short-thin10	bbr	4194304	s0	ph0	mode_end=Drain+->ProbeBw+	bw_Mbit=2.5->20.0	ack_height_max_kB=21309->12	cwnd_end_kB=750->202
+mid-short-radio20	bbr	4194304	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=0.5->20.2	ack_height_max_kB=23734->50	cwnd_end_kB=786->349
+mid-short-thin10	bbr	10000000	s0	ph0	mode_end=Drain+->ProbeBw+	bw_Mbit=2.5->20.0	ack_height_max_kB=21309->12	cwnd_end_kB=750->202
+mid-short-radio20	bbr	10000000	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=0.5->20.2	ack_height_max_kB=23734->50	cwnd_end_kB=786->349
+mid-short-thin10	bbr	none	s0	ph0	mode_end=Drain+->ProbeBw+	bw_Mbit=2.5->20.0	ack_height_max_kB=21309->12	cwnd_end_kB=750->202
+mid-short-radio20	bbr	none	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=0.5->20.2	ack_height_max_kB=23734->50	cwnd_end_kB=786->349
+c725-thin10	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.3->103.0	ack_height_max_kB=112860->12	cwnd_end_kB=112927->683
+c725-radio20	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=0.5->103.7	ack_height_max_kB=124593->259	cwnd_end_kB=124598->935
+c725-thin10	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.3->103.0	ack_height_max_kB=112860->12	cwnd_end_kB=112927->683
+c725-radio20	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=0.5->103.7	ack_height_max_kB=124593->259	cwnd_end_kB=124598->935
+c725-thin10	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.3->103.0	ack_height_max_kB=112860->12	cwnd_end_kB=9595->683
+c725-radio20	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=0.5->103.7	ack_height_max_kB=124593->259	cwnd_end_kB=12570->935
+c725-thin10	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.3->103.0	ack_height_max_kB=112860->12	cwnd_end_kB=19405->683
+c725-radio20	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=0.5->103.7	ack_height_max_kB=124593->259	cwnd_end_kB=20688->935
+far-thin10	bbr	2097152	s0	ph0	mode_end=Drain+->Startup	bw_Mbit=11.2->103.0	ack_height_max_kB=103621->13	cwnd_end_kB=104225->118740
+far-radio20	bbr	2097152	s0	ph0	mode_end=Drain+->ProbeBw+	bw_Mbit=0.5->103.7	ack_height_max_kB=106536->259	cwnd_end_kB=106562->4151
+far-thin10	bbr	4194304	s0	ph0	mode_end=Drain+->Startup	bw_Mbit=11.2->103.0	ack_height_max_kB=103621->13	cwnd_end_kB=3180->118740
+far-radio20	bbr	4194304	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=0.5->103.7	ack_height_max_kB=114768->259	cwnd_end_kB=114794->3250
+far-thin10	bbr	10000000	s0	ph0	mode_end=Drain+->Startup	bw_Mbit=11.2->103.0	ack_height_max_kB=103621->13	cwnd_end_kB=8890->118740
+far-radio20	bbr	10000000	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=0.5->103.7	ack_height_max_kB=114768->259	cwnd_end_kB=21098->5873
+far-thin10	bbr	none	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=11.2->103.0	ack_height_max_kB=103621->13	cwnd_end_kB=32300->5587
+far-radio20	bbr	none	s0	ph0	mode_end=Drain+->Drain+	bw_Mbit=0.5->103.7	ack_height_max_kB=114768->259	cwnd_end_kB=7173->5873
+slow-deep-two	bbr	2097152	s0	ph0	mode_end=Drain+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=29->0	cwnd_end_kB=68->52
+slow-deep-two	bbr	2097152	s1	ph0	mode_end=Startup->ProbeBw+	bw_Mbit=5.1->5.0	ack_height_max_kB=43->0	cwnd_end_kB=5431->52
+slow-deep-two	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=120->0	cwnd_end_kB=147->52
+slow-deep-two	bbr	4194304	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=5.1->5.0	ack_height_max_kB=43->0	cwnd_end_kB=53->52
+slow-deep-two	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=120->0	cwnd_end_kB=147->52
+slow-deep-two	bbr	10000000	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=5.1->5.0	ack_height_max_kB=43->0	cwnd_end_kB=53->52
+slow-deep-two	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=2.5->5.0	ack_height_max_kB=120->0	cwnd_end_kB=147->52
+slow-deep-two	bbr	none	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=5.1->5.0	ack_height_max_kB=43->0	cwnd_end_kB=53->52
+mid-short-two	bbr	2097152	s0	ph0	mode_end=ProbeBw+->Drain+	bw_Mbit=21.8->20.0	ack_height_max_kB=33->8	cwnd_end_kB=222->291
+mid-short-two	bbr	2097152	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=3909->0	cwnd_end_kB=466->202
+mid-short-two	bbr	4194304	s0	ph0	mode_end=ProbeBw+->Drain+	bw_Mbit=21.8->20.0	ack_height_max_kB=33->8	cwnd_end_kB=225->291
+mid-short-two	bbr	4194304	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=5001->0	cwnd_end_kB=460->202
+mid-short-two	bbr	10000000	s0	ph0	mode_end=ProbeBw+->Drain+	bw_Mbit=21.8->20.0	ack_height_max_kB=33->8	cwnd_end_kB=225->291
+mid-short-two	bbr	10000000	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=5001->0	cwnd_end_kB=460->202
+mid-short-two	bbr	none	s0	ph0	mode_end=ProbeBw+->Drain+	bw_Mbit=21.8->20.0	ack_height_max_kB=33->8	cwnd_end_kB=225->291
+mid-short-two	bbr	none	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=10.0->20.0	ack_height_max_kB=5001->0	cwnd_end_kB=460->202
+c725-two	bbr	2097152	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=26->3	cwnd_end_kB=346->676
+c725-two	bbr	2097152	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=37302->2	cwnd_end_kB=37638->693
+c725-two	bbr	4194304	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=26->3	cwnd_end_kB=343->676
+c725-two	bbr	4194304	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=43638->2	cwnd_end_kB=43973->693
+c725-two	bbr	10000000	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=26->3	cwnd_end_kB=339->676
+c725-two	bbr	10000000	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=47089->2	cwnd_end_kB=9271->693
+c725-two	bbr	none	s0	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=58.2->103.0	ack_height_max_kB=26->3	cwnd_end_kB=384->676
+c725-two	bbr	none	s1	ph0	mode_end=ProbeBw+->ProbeBw+	bw_Mbit=51.5->103.0	ack_height_max_kB=47685->2	cwnd_end_kB=19953->693
+
+# BBR rows, published -> patched: test link cc w session phase span rate | use q_mean_ms q_p90_ms loss cwnd_max_kB
+regions	slow-deep	bbr	2097152	s0	ph0	0-10s	5Mbit	use=0.986->0.993	q_mean_ms=1599->41	q_p90_ms=2917->43	loss=0.0051->0.0000	cwnd_max_kB=3038->240
+regions	slow-deep	bbr	2097152	s0	ph1	10-15s	1.25Mbit	use=1.012->1.012	q_mean_ms=5008->263	q_p90_ms=6475->290	loss=0.0000->0.0000	cwnd_max_kB=2029->52
+regions	slow-deep	bbr	2097152	s0	ph2	15-20s	5Mbit	use=0.410->0.996	q_mean_ms=6778->43	q_p90_ms=6947->43	loss=0.0000->0.0000	cwnd_max_kB=10->52
+regions	slow-deep	bbr	2097152	s0	ph3	20-25s	quiet	use=0.511->0.437	q_mean_ms=1165->39	q_p90_ms=2150->43	loss=0.0000->0.0000	cwnd_max_kB=3081->52
+regions	slow-deep	bbr	2097152	s0	ph4	25-30s	5Mbit	use=0.958->0.996	q_mean_ms=1971->41	q_p90_ms=3157->43	loss=0.0149->0.0000	cwnd_max_kB=3066->52
+regions	slow-deep	bbr	4194304	s0	ph0	0-10s	5Mbit	use=0.986->0.993	q_mean_ms=1599->41	q_p90_ms=2917->43	loss=0.1106->0.0000	cwnd_max_kB=3038->240
+regions	slow-deep	bbr	4194304	s0	ph1	10-15s	1.25Mbit	use=1.012->1.012	q_mean_ms=5071->263	q_p90_ms=6567->290	loss=0.7500->0.0000	cwnd_max_kB=3007->52
+regions	slow-deep	bbr	4194304	s0	ph2	15-20s	5Mbit	use=0.427->0.996	q_mean_ms=6324->43	q_p90_ms=6953->43	loss=0.0000->0.0000	cwnd_max_kB=3080->52
+regions	slow-deep	bbr	4194304	s0	ph3	20-25s	quiet	use=0.692->0.437	q_mean_ms=1738->39	q_p90_ms=3084->43	loss=0.5454->0.0000	cwnd_max_kB=3080->52
+regions	slow-deep	bbr	4194304	s0	ph4	25-30s	5Mbit	use=0.000->0.996	q_mean_ms=0->41	q_p90_ms=0->43	loss=0.0000->0.0000	cwnd_max_kB=0->52
+regions	slow-deep	bbr	10000000	s0	ph0	0-10s	5Mbit	use=0.986->0.993	q_mean_ms=1599->41	q_p90_ms=2917->43	loss=0.1106->0.0000	cwnd_max_kB=3038->240
+regions	slow-deep	bbr	10000000	s0	ph1	10-15s	1.25Mbit	use=1.012->1.012	q_mean_ms=5071->263	q_p90_ms=6567->290	loss=0.7500->0.0000	cwnd_max_kB=3007->52
+regions	slow-deep	bbr	10000000	s0	ph2	15-20s	5Mbit	use=0.427->0.996	q_mean_ms=6324->43	q_p90_ms=6953->43	loss=0.0000->0.0000	cwnd_max_kB=3080->52
+regions	slow-deep	bbr	10000000	s0	ph3	20-25s	quiet	use=0.654->0.437	q_mean_ms=1653->39	q_p90_ms=2916->43	loss=0.7174->0.0000	cwnd_max_kB=3080->52
+regions	slow-deep	bbr	10000000	s0	ph4	25-30s	5Mbit	use=0.004->0.996	q_mean_ms=7->41	q_p90_ms=13->43	loss=0.0000->0.0000	cwnd_max_kB=9->52
+regions	slow-deep	bbr	none	s0	ph0	0-10s	5Mbit	use=0.986->0.993	q_mean_ms=1599->41	q_p90_ms=2917->43	loss=0.1106->0.0000	cwnd_max_kB=3038->240
+regions	slow-deep	bbr	none	s0	ph1	10-15s	1.25Mbit	use=1.012->1.012	q_mean_ms=5071->263	q_p90_ms=6567->290	loss=0.7500->0.0000	cwnd_max_kB=3007->52
+regions	slow-deep	bbr	none	s0	ph2	15-20s	5Mbit	use=0.427->0.996	q_mean_ms=6324->43	q_p90_ms=6953->43	loss=0.0000->0.0000	cwnd_max_kB=3080->52
+regions	slow-deep	bbr	none	s0	ph3	20-25s	quiet	use=0.654->0.437	q_mean_ms=1653->39	q_p90_ms=2916->43	loss=0.7174->0.0000	cwnd_max_kB=3080->52
+regions	slow-deep	bbr	none	s0	ph4	25-30s	5Mbit	use=0.004->0.996	q_mean_ms=7->41	q_p90_ms=13->43	loss=0.0000->0.0000	cwnd_max_kB=9->52
+regions	slow-shallow	bbr	2097152	s0	ph0	0-10s	5Mbit	use=0.986->0.993	q_mean_ms=97->41	q_p90_ms=100->43	loss=0.4983->0.0000	cwnd_max_kB=240->240
+regions	slow-shallow	bbr	2097152	s0	ph1	10-15s	1.25Mbit	use=0.978->1.012	q_mean_ms=350->263	q_p90_ms=405->290	loss=0.8063->0.0000	cwnd_max_kB=3081->52
+regions	slow-shallow	bbr	2097152	s0	ph2	15-20s	5Mbit	use=0.996->0.996	q_mean_ms=102->43	q_p90_ms=100->43	loss=0.5351->0.0000	cwnd_max_kB=2578->52
+regions	slow-shallow	bbr	2097152	s0	ph3	20-25s	quiet	use=0.458->0.437	q_mean_ms=92->39	q_p90_ms=100->43	loss=0.6860->0.0000	cwnd_max_kB=3879->52
+regions	slow-shallow	bbr	2097152	s0	ph4	25-30s	5Mbit	use=0.996->0.996	q_mean_ms=98->41	q_p90_ms=100->43	loss=0.6622->0.0000	cwnd_max_kB=4477->52
+regions	slow-shallow	bbr	4194304	s0	ph0	0-10s	5Mbit	use=0.986->0.993	q_mean_ms=97->41	q_p90_ms=100->43	loss=0.4983->0.0000	cwnd_max_kB=240->240
+regions	slow-shallow	bbr	4194304	s0	ph1	10-15s	1.25Mbit	use=0.978->1.012	q_mean_ms=357->263	q_p90_ms=405->290	loss=0.8584->0.0000	cwnd_max_kB=3081->52
+regions	slow-shallow	bbr	4194304	s0	ph2	15-20s	5Mbit	use=0.996->0.996	q_mean_ms=102->43	q_p90_ms=100->43	loss=0.5812->0.0000	cwnd_max_kB=2578->52
+regions	slow-shallow	bbr	4194304	s0	ph3	20-25s	quiet	use=0.458->0.437	q_mean_ms=92->39	q_p90_ms=100->43	loss=0.6982->0.0000	cwnd_max_kB=3879->52
+regions	slow-shallow	bbr	4194304	s0	ph4	25-30s	5Mbit	use=0.996->0.996	q_mean_ms=98->41	q_p90_ms=101->43	loss=0.8132->0.0000	cwnd_max_kB=4476->52
+regions	slow-shallow	bbr	10000000	s0	ph0	0-10s	5Mbit	use=0.986->0.993	q_mean_ms=97->41	q_p90_ms=100->43	loss=0.4983->0.0000	cwnd_max_kB=240->240
+regions	slow-shallow	bbr	10000000	s0	ph1	10-15s	1.25Mbit	use=0.978->1.012	q_mean_ms=357->263	q_p90_ms=405->290	loss=0.8584->0.0000	cwnd_max_kB=3081->52
+regions	slow-shallow	bbr	10000000	s0	ph2	15-20s	5Mbit	use=0.996->0.996	q_mean_ms=102->43	q_p90_ms=100->43	loss=0.5812->0.0000	cwnd_max_kB=2578->52
+regions	slow-shallow	bbr	10000000	s0	ph3	20-25s	quiet	use=0.458->0.437	q_mean_ms=92->39	q_p90_ms=100->43	loss=0.6982->0.0000	cwnd_max_kB=3879->52
+regions	slow-shallow	bbr	10000000	s0	ph4	25-30s	5Mbit	use=0.996->0.996	q_mean_ms=98->41	q_p90_ms=101->43	loss=0.8253->0.0000	cwnd_max_kB=4476->52
+regions	slow-shallow	bbr	none	s0	ph0	0-10s	5Mbit	use=0.986->0.993	q_mean_ms=97->41	q_p90_ms=100->43	loss=0.4983->0.0000	cwnd_max_kB=240->240
+regions	slow-shallow	bbr	none	s0	ph1	10-15s	1.25Mbit	use=0.978->1.012	q_mean_ms=357->263	q_p90_ms=405->290	loss=0.8584->0.0000	cwnd_max_kB=3081->52
+regions	slow-shallow	bbr	none	s0	ph2	15-20s	5Mbit	use=0.996->0.996	q_mean_ms=102->43	q_p90_ms=100->43	loss=0.5812->0.0000	cwnd_max_kB=2578->52
+regions	slow-shallow	bbr	none	s0	ph3	20-25s	quiet	use=0.458->0.437	q_mean_ms=92->39	q_p90_ms=100->43	loss=0.6982->0.0000	cwnd_max_kB=3879->52
+regions	slow-shallow	bbr	none	s0	ph4	25-30s	5Mbit	use=0.996->0.996	q_mean_ms=98->41	q_p90_ms=101->43	loss=0.8253->0.0000	cwnd_max_kB=4476->52
+regions	mid-deep	bbr	2097152	s0	ph0	0-10s	20Mbit	use=0.982->0.990	q_mean_ms=601->40	q_p90_ms=721->41	loss=0.0328->0.0000	cwnd_max_kB=12210->240
+regions	mid-deep	bbr	2097152	s0	ph1	10-15s	5Mbit	use=0.922->1.012	q_mean_ms=1433->258	q_p90_ms=2565->283	loss=0.0965->0.0000	cwnd_max_kB=12293->202
+regions	mid-deep	bbr	2097152	s0	ph2	15-20s	20Mbit	use=0.997->0.997	q_mean_ms=793->42	q_p90_ms=1368->41	loss=0.0414->0.0000	cwnd_max_kB=15084->202
+regions	mid-deep	bbr	2097152	s0	ph3	20-25s	quiet	use=0.218->0.048	q_mean_ms=550->16	q_p90_ms=722->41	loss=0.0000->0.0000	cwnd_max_kB=15837->202
+regions	mid-deep	bbr	2097152	s0	ph4	25-30s	20Mbit	use=0.996->0.996	q_mean_ms=646->40	q_p90_ms=721->41	loss=0.0498->0.0000	cwnd_max_kB=17750->202
+regions	mid-deep	bbr	4194304	s0	ph0	0-10s	20Mbit	use=0.982->0.990	q_mean_ms=620->40	q_p90_ms=725->41	loss=0.2830->0.0000	cwnd_max_kB=10922->240
+regions	mid-deep	bbr	4194304	s0	ph1	10-15s	5Mbit	use=0.922->1.012	q_mean_ms=1443->258	q_p90_ms=2595->283	loss=0.4255->0.0000	cwnd_max_kB=12293->202
+regions	mid-deep	bbr	4194304	s0	ph2	15-20s	20Mbit	use=0.997->0.997	q_mean_ms=782->42	q_p90_ms=1376->41	loss=0.2904->0.0000	cwnd_max_kB=12709->202
+regions	mid-deep	bbr	4194304	s0	ph3	20-25s	quiet	use=0.218->0.048	q_mean_ms=341->16	q_p90_ms=468->41	loss=0.0000->0.0000	cwnd_max_kB=16194->202
+regions	mid-deep	bbr	4194304	s0	ph4	25-30s	20Mbit	use=0.996->0.996	q_mean_ms=654->40	q_p90_ms=725->41	loss=0.3224->0.0000	cwnd_max_kB=16194->202
+regions	mid-deep	bbr	10000000	s0	ph0	0-10s	20Mbit	use=0.982->0.990	q_mean_ms=635->40	q_p90_ms=725->41	loss=0.3860->0.0000	cwnd_max_kB=4784->240
+regions	mid-deep	bbr	10000000	s0	ph1	10-15s	5Mbit	use=0.956->1.012	q_mean_ms=1450->258	q_p90_ms=2573->283	loss=0.6543->0.0000	cwnd_max_kB=12293->202
+regions	mid-deep	bbr	10000000	s0	ph2	15-20s	20Mbit	use=0.997->0.997	q_mean_ms=842->42	q_p90_ms=1382->41	loss=0.5439->0.0000	cwnd_max_kB=12293->202
+regions	mid-deep	bbr	10000000	s0	ph3	20-25s	quiet	use=0.471->0.048	q_mean_ms=468->16	q_p90_ms=725->41	loss=0.3570->0.0000	cwnd_max_kB=17815->202
+regions	mid-deep	bbr	10000000	s0	ph4	25-30s	20Mbit	use=0.996->0.996	q_mean_ms=669->40	q_p90_ms=725->41	loss=0.5477->0.0000	cwnd_max_kB=17815->202
+regions	mid-deep	bbr	none	s0	ph0	0-10s	20Mbit	use=0.982->0.990	q_mean_ms=635->40	q_p90_ms=725->41	loss=0.3860->0.0000	cwnd_max_kB=4784->240
+regions	mid-deep	bbr	none	s0	ph1	10-15s	5Mbit	use=0.956->1.012	q_mean_ms=1450->258	q_p90_ms=2573->283	loss=0.7828->0.0000	cwnd_max_kB=12293->202
+regions	mid-deep	bbr	none	s0	ph2	15-20s	20Mbit	use=0.997->0.997	q_mean_ms=834->42	q_p90_ms=1397->41	loss=0.4422->0.0000	cwnd_max_kB=12293->202
+regions	mid-deep	bbr	none	s0	ph3	20-25s	quiet	use=0.340->0.048	q_mean_ms=494->16	q_p90_ms=725->41	loss=0.1694->0.0000	cwnd_max_kB=16985->202
+regions	mid-deep	bbr	none	s0	ph4	25-30s	20Mbit	use=0.996->0.996	q_mean_ms=671->40	q_p90_ms=725->41	loss=0.6364->0.0000	cwnd_max_kB=16985->202
+regions	mid-short	bbr	2097152	s0	ph0	0-10s	20Mbit	use=0.982->0.990	q_mean_ms=97->40	q_p90_ms=100->41	loss=0.4811->0.0000	cwnd_max_kB=878->240
+regions	mid-short	bbr	2097152	s0	ph1	10-15s	5Mbit	use=0.993->1.012	q_mean_ms=352->258	q_p90_ms=399->283	loss=0.6442->0.0000	cwnd_max_kB=12293->202
+regions	mid-short	bbr	2097152	s0	ph2	15-20s	20Mbit	use=0.997->0.997	q_mean_ms=102->42	q_p90_ms=100->41	loss=0.5114->0.0000	cwnd_max_kB=10704->202
+regions	mid-short	bbr	2097152	s0	ph3	20-25s	quiet	use=0.069->0.048	q_mean_ms=60->16	q_p90_ms=100->41	loss=0.2017->0.0000	cwnd_max_kB=15533->202
+regions	mid-short	bbr	2097152	s0	ph4	25-30s	20Mbit	use=0.996->0.996	q_mean_ms=97->40	q_p90_ms=100->41	loss=0.5290->0.0000	cwnd_max_kB=15533->202
+regions	mid-short	bbr	4194304	s0	ph0	0-10s	20Mbit	use=0.982->0.990	q_mean_ms=97->40	q_p90_ms=100->41	loss=0.4811->0.0000	cwnd_max_kB=878->240
+regions	mid-short	bbr	4194304	s0	ph1	10-15s	5Mbit	use=0.993->1.012	q_mean_ms=353->258	q_p90_ms=398->283	loss=0.7207->0.0000	cwnd_max_kB=12293->202
+regions	mid-short	bbr	4194304	s0	ph2	15-20s	20Mbit	use=0.997->0.997	q_mean_ms=102->42	q_p90_ms=100->41	loss=0.5224->0.0000	cwnd_max_kB=10430->202
+regions	mid-short	bbr	4194304	s0	ph3	20-25s	quiet	use=0.069->0.048	q_mean_ms=60->16	q_p90_ms=100->41	loss=0.2058->0.0000	cwnd_max_kB=15533->202
+regions	mid-short	bbr	4194304	s0	ph4	25-30s	20Mbit	use=0.996->0.996	q_mean_ms=98->40	q_p90_ms=100->41	loss=0.5654->0.0000	cwnd_max_kB=15533->202
+regions	mid-short	bbr	10000000	s0	ph0	0-10s	20Mbit	use=0.982->0.990	q_mean_ms=97->40	q_p90_ms=100->41	loss=0.4811->0.0000	cwnd_max_kB=878->240
+regions	mid-short	bbr	10000000	s0	ph1	10-15s	5Mbit	use=0.993->1.012	q_mean_ms=353->258	q_p90_ms=398->283	loss=0.8270->0.0000	cwnd_max_kB=12293->202
+regions	mid-short	bbr	10000000	s0	ph2	15-20s	20Mbit	use=0.997->0.997	q_mean_ms=102->42	q_p90_ms=100->41	loss=0.5257->0.0000	cwnd_max_kB=10430->202
+regions	mid-short	bbr	10000000	s0	ph3	20-25s	quiet	use=0.069->0.048	q_mean_ms=60->16	q_p90_ms=100->41	loss=0.2191->0.0000	cwnd_max_kB=15533->202
+regions	mid-short	bbr	10000000	s0	ph4	25-30s	20Mbit	use=0.996->0.996	q_mean_ms=98->40	q_p90_ms=100->41	loss=0.6532->0.0000	cwnd_max_kB=15533->202
+regions	mid-short	bbr	none	s0	ph0	0-10s	20Mbit	use=0.982->0.990	q_mean_ms=97->40	q_p90_ms=100->41	loss=0.4811->0.0000	cwnd_max_kB=878->240
+regions	mid-short	bbr	none	s0	ph1	10-15s	5Mbit	use=0.993->1.012	q_mean_ms=355->258	q_p90_ms=398->283	loss=0.8389->0.0000	cwnd_max_kB=12293->202
+regions	mid-short	bbr	none	s0	ph2	15-20s	20Mbit	use=0.997->0.997	q_mean_ms=102->42	q_p90_ms=100->41	loss=0.5774->0.0000	cwnd_max_kB=10430->202
+regions	mid-short	bbr	none	s0	ph3	20-25s	quiet	use=0.069->0.048	q_mean_ms=60->16	q_p90_ms=100->41	loss=0.2217->0.0000	cwnd_max_kB=15533->202
+regions	mid-short	bbr	none	s0	ph4	25-30s	20Mbit	use=0.996->0.996	q_mean_ms=98->40	q_p90_ms=100->41	loss=0.7309->0.0000	cwnd_max_kB=15533->202
+regions	c725	bbr	2097152	s0	ph0	0-10s	103Mbit	use=0.983->0.991	q_mean_ms=129->26	q_p90_ms=136->26	loss=0.0000->0.0000	cwnd_max_kB=63032->674
+regions	c725	bbr	2097152	s0	ph1	10-15s	25.75Mbit	use=1.008->1.008	q_mean_ms=580->170	q_p90_ms=621->183	loss=0.0000->0.0000	cwnd_max_kB=63200->674
+regions	c725	bbr	2097152	s0	ph2	15-20s	103Mbit	use=0.998->0.998	q_mean_ms=141->27	q_p90_ms=136->26	loss=0.0000->0.0000	cwnd_max_kB=79124->674
+regions	c725	bbr	2097152	s0	ph3	20-25s	quiet	use=0.043->0.027	q_mean_ms=134->11	q_p90_ms=136->26	loss=0.0000->0.0000	cwnd_max_kB=80593->674
+regions	c725	bbr	2097152	s0	ph4	25-30s	103Mbit	use=0.997->0.996	q_mean_ms=131->26	q_p90_ms=136->26	loss=0.0000->0.0000	cwnd_max_kB=81718->674
+regions	c725	bbr	4194304	s0	ph0	0-10s	103Mbit	use=0.983->0.991	q_mean_ms=278->26	q_p90_ms=298->26	loss=0.0000->0.0000	cwnd_max_kB=63032->674
+regions	c725	bbr	4194304	s0	ph1	10-15s	25.75Mbit	use=1.008->1.008	q_mean_ms=1134->170	q_p90_ms=1269->183	loss=0.0000->0.0000	cwnd_max_kB=63200->674
+regions	c725	bbr	4194304	s0	ph2	15-20s	103Mbit	use=0.998->0.998	q_mean_ms=326->27	q_p90_ms=299->26	loss=0.0000->0.0000	cwnd_max_kB=79124->674
+regions	c725	bbr	4194304	s0	ph3	20-25s	quiet	use=0.068->0.027	q_mean_ms=295->11	q_p90_ms=298->26	loss=0.0000->0.0000	cwnd_max_kB=81412->674
+regions	c725	bbr	4194304	s0	ph4	25-30s	103Mbit	use=0.997->0.996	q_mean_ms=286->26	q_p90_ms=298->26	loss=0.0000->0.0000	cwnd_max_kB=83355->674
+regions	c725	bbr	10000000	s0	ph0	0-10s	103Mbit	use=0.983->0.991	q_mean_ms=624->26	q_p90_ms=723->26	loss=0.0137->0.0000	cwnd_max_kB=63032->674
+regions	c725	bbr	10000000	s0	ph1	10-15s	25.75Mbit	use=0.969->1.008	q_mean_ms=2016->170	q_p90_ms=2889->183	loss=0.0492->0.0000	cwnd_max_kB=63200->674
+regions	c725	bbr	10000000	s0	ph2	15-20s	103Mbit	use=0.998->0.998	q_mean_ms=698->27	q_p90_ms=725->26	loss=0.0133->0.0000	cwnd_max_kB=71093->674
+regions	c725	bbr	10000000	s0	ph3	20-25s	quiet	use=0.155->0.027	q_mean_ms=664->11	q_p90_ms=723->26	loss=0.0835->0.0000	cwnd_max_kB=83536->674
+regions	c725	bbr	10000000	s0	ph4	25-30s	103Mbit	use=0.957->0.996	q_mean_ms=599->26	q_p90_ms=725->26	loss=0.0229->0.0000	cwnd_max_kB=83536->674
+regions	c725	bbr	none	s0	ph0	0-10s	103Mbit	use=0.983->0.991	q_mean_ms=637->26	q_p90_ms=725->26	loss=0.4240->0.0000	cwnd_max_kB=21562->674
+regions	c725	bbr	none	s0	ph1	10-15s	25.75Mbit	use=0.972->1.008	q_mean_ms=1453->170	q_p90_ms=2557->183	loss=0.7781->0.0000	cwnd_max_kB=63200->674
+regions	c725	bbr	none	s0	ph2	15-20s	103Mbit	use=0.998->0.998	q_mean_ms=839->27	q_p90_ms=1399->26	loss=0.4851->0.0000	cwnd_max_kB=63200->674
+regions	c725	bbr	none	s0	ph3	20-25s	quiet	use=0.332->0.027	q_mean_ms=492->11	q_p90_ms=725->26	loss=0.1341->0.0000	cwnd_max_kB=87963->674
+regions	c725	bbr	none	s0	ph4	25-30s	103Mbit	use=0.997->0.996	q_mean_ms=672->26	q_p90_ms=725->26	loss=0.6345->0.0000	cwnd_max_kB=87963->674
+regions	far	bbr	2097152	s0	ph0	0-10s	103Mbit	use=0.946->0.964	q_mean_ms=9->9	q_p90_ms=12->12	loss=0.0000->0.0000	cwnd_max_kB=61878->121800
+regions	far	bbr	2097152	s0	ph1	10-15s	25.75Mbit	use=1.040->1.045	q_mean_ms=323->366	q_p90_ms=396->397	loss=0.0909->0.0900	cwnd_max_kB=62844->139341
+regions	far	bbr	2097152	s0	ph2	15-20s	103Mbit	use=0.984->0.986	q_mean_ms=13->14	q_p90_ms=12->12	loss=0.0000->0.0000	cwnd_max_kB=76726->202072
+regions	far	bbr	2097152	s0	ph3	20-25s	quiet	use=0.021->0.033	q_mean_ms=10->10	q_p90_ms=12->12	loss=0.0000->0.0000	cwnd_max_kB=77878->205185
+regions	far	bbr	2097152	s0	ph4	25-30s	103Mbit	use=0.931->0.958	q_mean_ms=11->10	q_p90_ms=12->12	loss=0.0124->0.0125	cwnd_max_kB=77878->206486
+regions	far	bbr	4194304	s0	ph0	0-10s	103Mbit	use=0.946->0.964	q_mean_ms=86->85	q_p90_ms=100->100	loss=0.1146->0.1097	cwnd_max_kB=52705->5577
+regions	far	bbr	4194304	s0	ph1	10-15s	25.75Mbit	use=1.008->1.035	q_mean_ms=343->322	q_p90_ms=400->400	loss=0.4034->0.3425	cwnd_max_kB=61989->5577
+regions	far	bbr	4194304	s0	ph2	15-20s	103Mbit	use=0.977->0.980	q_mean_ms=90->90	q_p90_ms=100->100	loss=0.1084->0.0946	cwnd_max_kB=70367->3867
+regions	far	bbr	4194304	s0	ph3	20-25s	quiet	use=0.036->0.067	q_mean_ms=71->85	q_p90_ms=93->100	loss=0.1788->0.0000	cwnd_max_kB=77374->3867
+regions	far	bbr	4194304	s0	ph4	25-30s	103Mbit	use=0.931->0.961	q_mean_ms=79->84	q_p90_ms=100->100	loss=0.1609->0.0853	cwnd_max_kB=77374->3867
+regions	far	bbr	10000000	s0	ph0	0-10s	103Mbit	use=0.946->0.964	q_mean_ms=94->95	q_p90_ms=100->100	loss=0.4712->0.4053	cwnd_max_kB=10876->5577
+regions	far	bbr	10000000	s0	ph1	10-15s	25.75Mbit	use=1.019->1.027	q_mean_ms=353->352	q_p90_ms=400->400	loss=0.5734->0.4861	cwnd_max_kB=61989->5577
+regions	far	bbr	10000000	s0	ph2	15-20s	103Mbit	use=0.989->0.989	q_mean_ms=97->99	q_p90_ms=100->100	loss=0.4799->0.1566	cwnd_max_kB=58408->3867
+regions	far	bbr	10000000	s0	ph3	20-25s	quiet	use=0.098->0.060	q_mean_ms=80->89	q_p90_ms=100->100	loss=0.2693->0.0000	cwnd_max_kB=11848->3867
+regions	far	bbr	10000000	s0	ph4	25-30s	103Mbit	use=0.924->0.945	q_mean_ms=84->91	q_p90_ms=100->100	loss=0.4861->0.1581	cwnd_max_kB=80211->3867
+regions	far	bbr	none	s0	ph0	0-10s	103Mbit	use=0.946->0.964	q_mean_ms=95->95	q_p90_ms=100->100	loss=0.4783->0.4053	cwnd_max_kB=7120->5577
+regions	far	bbr	none	s0	ph1	10-15s	25.75Mbit	use=1.007->1.027	q_mean_ms=352->352	q_p90_ms=400->400	loss=0.8491->0.4861	cwnd_max_kB=61989->5577
+regions	far	bbr	none	s0	ph2	15-20s	103Mbit	use=0.989->0.989	q_mean_ms=99->99	q_p90_ms=100->100	loss=0.7724->0.1566	cwnd_max_kB=58723->3867
+regions	far	bbr	none	s0	ph3	20-25s	quiet	use=0.101->0.060	q_mean_ms=99->89	q_p90_ms=100->100	loss=0.1942->0.0000	cwnd_max_kB=9652->3867
+regions	far	bbr	none	s0	ph4	25-30s	103Mbit	use=0.917->0.945	q_mean_ms=95->91	q_p90_ms=100->100	loss=0.7707->0.1581	cwnd_max_kB=80217->3867
+regions	near-short	bbr	2097152	s0	ph0	0-10s	103Mbit	use=0.983->0.991	q_mean_ms=92->26	q_p90_ms=100->26	loss=0.1117->0.0000	cwnd_max_kB=57510->674
+regions	near-short	bbr	2097152	s0	ph1	10-15s	25.75Mbit	use=0.994->1.008	q_mean_ms=337->170	q_p90_ms=399->183	loss=0.2095->0.0000	cwnd_max_kB=63200->674
+regions	near-short	bbr	2097152	s0	ph2	15-20s	103Mbit	use=0.998->0.998	q_mean_ms=96->27	q_p90_ms=100->26	loss=0.1141->0.0000	cwnd_max_kB=78032->674
+regions	near-short	bbr	2097152	s0	ph3	20-25s	quiet	use=0.046->0.027	q_mean_ms=91->11	q_p90_ms=100->26	loss=0.2116->0.0000	cwnd_max_kB=80484->674
+regions	near-short	bbr	2097152	s0	ph4	25-30s	103Mbit	use=0.965->0.996	q_mean_ms=90->26	q_p90_ms=100->26	loss=0.1250->0.0000	cwnd_max_kB=80484->674
+regions	near-short	bbr	4194304	s0	ph0	0-10s	103Mbit	use=0.983->0.991	q_mean_ms=95->26	q_p90_ms=100->26	loss=0.4398->0.0000	cwnd_max_kB=23203->674
+regions	near-short	bbr	4194304	s0	ph1	10-15s	25.75Mbit	use=1.008->1.008	q_mean_ms=380->170	q_p90_ms=399->183	loss=0.5267->0.0000	cwnd_max_kB=23229->674
+regions	near-short	bbr	4194304	s0	ph2	15-20s	103Mbit	use=0.998->0.998	q_mean_ms=100->27	q_p90_ms=100->26	loss=0.4577->0.0000	cwnd_max_kB=31134->674
+regions	near-short	bbr	4194304	s0	ph3	20-25s	quiet	use=0.043->0.027	q_mean_ms=84->11	q_p90_ms=99->26	loss=0.2142->0.0000	cwnd_max_kB=32390->674
+regions	near-short	bbr	4194304	s0	ph4	25-30s	103Mbit	use=0.964->0.996	q_mean_ms=94->26	q_p90_ms=100->26	loss=0.4431->0.0000	cwnd_max_kB=80593->674
+regions	near-short	bbr	10000000	s0	ph0	0-10s	103Mbit	use=0.983->0.991	q_mean_ms=97->26	q_p90_ms=100->26	loss=0.5366->0.0000	cwnd_max_kB=4538->674
+regions	near-short	bbr	10000000	s0	ph1	10-15s	25.75Mbit	use=0.996->1.008	q_mean_ms=355->170	q_p90_ms=399->183	loss=0.6074->0.0000	cwnd_max_kB=63200->674
+regions	near-short	bbr	10000000	s0	ph2	15-20s	103Mbit	use=0.998->0.998	q_mean_ms=102->27	q_p90_ms=100->26	loss=0.5516->0.0000	cwnd_max_kB=4344->674
+regions	near-short	bbr	10000000	s0	ph3	20-25s	quiet	use=0.071->0.027	q_mean_ms=52->11	q_p90_ms=100->26	loss=0.2584->0.0000	cwnd_max_kB=80006->674
+regions	near-short	bbr	10000000	s0	ph4	25-30s	103Mbit	use=0.997->0.996	q_mean_ms=98->26	q_p90_ms=100->26	loss=0.5633->0.0000	cwnd_max_kB=80006->674
+regions	near-short	bbr	none	s0	ph0	0-10s	103Mbit	use=0.983->0.991	q_mean_ms=97->26	q_p90_ms=100->26	loss=0.6135->0.0000	cwnd_max_kB=4851->674
+regions	near-short	bbr	none	s0	ph1	10-15s	25.75Mbit	use=0.994->1.008	q_mean_ms=356->170	q_p90_ms=399->183	loss=0.8317->0.0000	cwnd_max_kB=63200->674
+regions	near-short	bbr	none	s0	ph2	15-20s	103Mbit	use=0.998->0.998	q_mean_ms=102->27	q_p90_ms=100->26	loss=0.6236->0.0000	cwnd_max_kB=56772->674
+regions	near-short	bbr	none	s0	ph3	20-25s	quiet	use=0.097->0.027	q_mean_ms=52->11	q_p90_ms=100->26	loss=0.3583->0.0000	cwnd_max_kB=80924->674
+regions	near-short	bbr	none	s0	ph4	25-30s	103Mbit	use=0.997->0.996	q_mean_ms=99->26	q_p90_ms=100->26	loss=0.7641->0.0000	cwnd_max_kB=80924->674
+regions	fast	bbr	2097152	s0	ph0	0-10s	309Mbit	use=0.967->0.977	q_mean_ms=1->1	q_p90_ms=2->2	loss=0.0000->0.0000	cwnd_max_kB=184688->4021
+regions	fast	bbr	2097152	s0	ph1	10-15s	77.25Mbit	use=1.015->1.016	q_mean_ms=157->157	q_p90_ms=164->164	loss=0.0000->0.0000	cwnd_max_kB=185675->4021
+regions	fast	bbr	2097152	s0	ph2	15-20s	309Mbit	use=0.988->0.973	q_mean_ms=2->2	q_p90_ms=2->3	loss=0.0000->0.0000	cwnd_max_kB=231434->4021
+regions	fast	bbr	2097152	s0	ph3	20-25s	quiet	use=0.007->0.010	q_mean_ms=1->2	q_p90_ms=2->3	loss=0.0000->0.0000	cwnd_max_kB=232581->4021
+regions	fast	bbr	2097152	s0	ph4	25-30s	309Mbit	use=0.952->0.987	q_mean_ms=2->2	q_p90_ms=3->2	loss=0.0007->0.0000	cwnd_max_kB=232581->4021
+regions	fast	bbr	4194304	s0	ph0	0-10s	309Mbit	use=0.975->0.985	q_mean_ms=46->47	q_p90_ms=50->50	loss=0.0282->0.0103	cwnd_max_kB=187576->4021
+regions	fast	bbr	4194304	s0	ph1	10-15s	77.25Mbit	use=1.011->1.016	q_mean_ms=182->176	q_p90_ms=200->200	loss=0.2566->0.2115	cwnd_max_kB=188622->4021
+regions	fast	bbr	4194304	s0	ph2	15-20s	309Mbit	use=0.996->0.996	q_mean_ms=48->48	q_p90_ms=50->50	loss=0.0290->0.0104	cwnd_max_kB=229636->4021
+regions	fast	bbr	4194304	s0	ph3	20-25s	quiet	use=0.019->0.023	q_mean_ms=46->50	q_p90_ms=50->50	loss=0.0271->0.0008	cwnd_max_kB=16418->4021
+regions	fast	bbr	4194304	s0	ph4	25-30s	309Mbit	use=0.960->0.981	q_mean_ms=44->46	q_p90_ms=50->50	loss=0.0436->0.0108	cwnd_max_kB=237925->4021
+regions	fast	bbr	10000000	s0	ph0	0-10s	309Mbit	use=0.975->0.985	q_mean_ms=48->49	q_p90_ms=50->50	loss=0.4436->0.0200	cwnd_max_kB=65914->4021
+regions	fast	bbr	10000000	s0	ph1	10-15s	77.25Mbit	use=1.016->1.011	q_mean_ms=194->186	q_p90_ms=200->200	loss=0.6281->0.3725	cwnd_max_kB=66927->4021
+regions	fast	bbr	10000000	s0	ph2	15-20s	309Mbit	use=0.963->0.996	q_mean_ms=48->50	q_p90_ms=50->50	loss=0.4394->0.0200	cwnd_max_kB=155735->4021
+regions	fast	bbr	10000000	s0	ph3	20-25s	quiet	use=0.034->0.024	q_mean_ms=40->50	q_p90_ms=50->50	loss=0.1921->0.0000	cwnd_max_kB=42106->4021
+regions	fast	bbr	10000000	s0	ph4	25-30s	309Mbit	use=0.961->0.981	q_mean_ms=46->47	q_p90_ms=50->50	loss=0.4478->0.0198	cwnd_max_kB=233229->4021
+regions	fast	bbr	none	s0	ph0	0-10s	309Mbit	use=0.975->0.985	q_mean_ms=49->49	q_p90_ms=50->50	loss=0.6447->0.0200	cwnd_max_kB=13616->4021
+regions	fast	bbr	none	s0	ph1	10-15s	77.25Mbit	use=1.000->1.011	q_mean_ms=184->186	q_p90_ms=200->200	loss=0.8551->0.3725	cwnd_max_kB=188622->4021
+regions	fast	bbr	none	s0	ph2	15-20s	309Mbit	use=0.996->0.996	q_mean_ms=50->50	q_p90_ms=50->50	loss=0.7736->0.0200	cwnd_max_kB=161059->4021
+regions	fast	bbr	none	s0	ph3	20-25s	quiet	use=0.089->0.024	q_mean_ms=34->50	q_p90_ms=50->50	loss=0.5710->0.0000	cwnd_max_kB=241174->4021
+regions	fast	bbr	none	s0	ph4	25-30s	309Mbit	use=0.995->0.981	q_mean_ms=50->47	q_p90_ms=50->50	loss=0.9077->0.0198	cwnd_max_kB=241174->4021
+late_acks	mid-short-thin10	bbr	2097152	s0	ph0	0-10s	20Mbit	use=0.979->0.988	q_mean_ms=97->38	q_p90_ms=100->40	loss=0.5218->0.0000	cwnd_max_kB=1074->240
+late_acks	mid-short-radio20	bbr	2097152	s0	ph0	0-10s	20Mbit	use=0.975->0.984	q_mean_ms=95->83	q_p90_ms=100->88	loss=0.4938->0.0000	cwnd_max_kB=1256->349
+late_acks	mid-short-thin10	bbr	4194304	s0	ph0	0-10s	20Mbit	use=0.979->0.988	q_mean_ms=97->38	q_p90_ms=100->40	loss=0.5277->0.0000	cwnd_max_kB=1074->240
+late_acks	mid-short-radio20	bbr	4194304	s0	ph0	0-10s	20Mbit	use=0.975->0.984	q_mean_ms=96->83	q_p90_ms=100->88	loss=0.4889->0.0000	cwnd_max_kB=817->349
+late_acks	mid-short-thin10	bbr	10000000	s0	ph0	0-10s	20Mbit	use=0.979->0.988	q_mean_ms=97->38	q_p90_ms=100->40	loss=0.5277->0.0000	cwnd_max_kB=1074->240
+late_acks	mid-short-radio20	bbr	10000000	s0	ph0	0-10s	20Mbit	use=0.975->0.984	q_mean_ms=96->83	q_p90_ms=100->88	loss=0.4889->0.0000	cwnd_max_kB=817->349
+late_acks	mid-short-thin10	bbr	none	s0	ph0	0-10s	20Mbit	use=0.979->0.988	q_mean_ms=97->38	q_p90_ms=100->40	loss=0.5277->0.0000	cwnd_max_kB=1074->240
+late_acks	mid-short-radio20	bbr	none	s0	ph0	0-10s	20Mbit	use=0.975->0.984	q_mean_ms=96->83	q_p90_ms=100->88	loss=0.4889->0.0000	cwnd_max_kB=817->349
+late_acks	c725-thin10	bbr	2097152	s0	ph0	0-10s	103Mbit	use=0.978->0.990	q_mean_ms=130->26	q_p90_ms=136->27	loss=0.0000->0.0000	cwnd_max_kB=112927->683
+late_acks	c725-radio20	bbr	2097152	s0	ph0	0-10s	103Mbit	use=0.974->0.980	q_mean_ms=121->32	q_p90_ms=131->36	loss=0.0000->0.0000	cwnd_max_kB=124598->935
+late_acks	c725-thin10	bbr	4194304	s0	ph0	0-10s	103Mbit	use=0.978->0.990	q_mean_ms=283->26	q_p90_ms=298->27	loss=0.0000->0.0000	cwnd_max_kB=112927->683
+late_acks	c725-radio20	bbr	4194304	s0	ph0	0-10s	103Mbit	use=0.974->0.980	q_mean_ms=274->32	q_p90_ms=293->36	loss=0.0000->0.0000	cwnd_max_kB=124598->935
+late_acks	c725-thin10	bbr	10000000	s0	ph0	0-10s	103Mbit	use=0.978->0.990	q_mean_ms=647->26	q_p90_ms=723->27	loss=0.0139->0.0000	cwnd_max_kB=111037->683
+late_acks	c725-radio20	bbr	10000000	s0	ph0	0-10s	103Mbit	use=0.974->0.980	q_mean_ms=643->32	q_p90_ms=720->36	loss=0.0103->0.0000	cwnd_max_kB=112087->935
+late_acks	c725-thin10	bbr	none	s0	ph0	0-10s	103Mbit	use=0.978->0.990	q_mean_ms=662->26	q_p90_ms=725->27	loss=0.4530->0.0000	cwnd_max_kB=19412->683
+late_acks	c725-radio20	bbr	none	s0	ph0	0-10s	103Mbit	use=0.974->0.980	q_mean_ms=663->32	q_p90_ms=725->36	loss=0.4563->0.0000	cwnd_max_kB=21350->935
+late_acks	far-thin10	bbr	2097152	s0	ph0	0-10s	103Mbit	use=0.916->0.930	q_mean_ms=9->9	q_p90_ms=12->12	loss=0.0000->0.0000	cwnd_max_kB=104225->118740
+late_acks	far-radio20	bbr	2097152	s0	ph0	0-10s	103Mbit	use=0.839->0.854	q_mean_ms=10->7	q_p90_ms=18->13	loss=0.0000->0.0000	cwnd_max_kB=106562->8757
+late_acks	far-thin10	bbr	4194304	s0	ph0	0-10s	103Mbit	use=0.916->0.930	q_mean_ms=88->89	q_p90_ms=99->99	loss=0.1204->0.1209	cwnd_max_kB=101925->118740
+late_acks	far-radio20	bbr	4194304	s0	ph0	0-10s	103Mbit	use=0.904->0.919	q_mean_ms=80->84	q_p90_ms=99->99	loss=0.1135->0.1037	cwnd_max_kB=114794->23265
+late_acks	far-thin10	bbr	10000000	s0	ph0	0-10s	103Mbit	use=0.916->0.930	q_mean_ms=94->94	q_p90_ms=100->100	loss=0.4832->0.5297	cwnd_max_kB=9632->118740
+late_acks	far-radio20	bbr	10000000	s0	ph0	0-10s	103Mbit	use=0.904->0.919	q_mean_ms=90->92	q_p90_ms=100->100	loss=0.4437->0.3700	cwnd_max_kB=21165->16598
+late_acks	far-thin10	bbr	none	s0	ph0	0-10s	103Mbit	use=0.916->0.928	q_mean_ms=95->94	q_p90_ms=100->100	loss=0.7768->0.4202	cwnd_max_kB=32300->9876
+late_acks	far-radio20	bbr	none	s0	ph0	0-10s	103Mbit	use=0.904->0.917	q_mean_ms=94->92	q_p90_ms=100->100	loss=0.5006->0.4157	cwnd_max_kB=7311->10041
+two_sessions	slow-deep-two	bbr	2097152	s0	ph0	0-10s	5Mbit	use=0.155->0.458	q_mean_ms=1126->365	q_p90_ms=2120->1193	loss=0.0046->0.0000	cwnd_max_kB=498->519
+two_sessions	slow-deep-two	bbr	2097152	s1	ph0	0-10s	5Mbit	use=0.843->0.539	q_mean_ms=2205->583	q_p90_ms=3160->1715	loss=0.0168->0.0000	cwnd_max_kB=5431->823
+two_sessions	slow-deep-two	bbr	4194304	s0	ph0	0-10s	5Mbit	use=0.234->0.458	q_mean_ms=749->365	q_p90_ms=1690->1193	loss=0.0119->0.0000	cwnd_max_kB=498->519
+two_sessions	slow-deep-two	bbr	4194304	s1	ph0	0-10s	5Mbit	use=0.756->0.539	q_mean_ms=1946->583	q_p90_ms=3195->1715	loss=0.1285->0.0000	cwnd_max_kB=2678->823
+two_sessions	slow-deep-two	bbr	10000000	s0	ph0	0-10s	5Mbit	use=0.234->0.458	q_mean_ms=749->365	q_p90_ms=1690->1193	loss=0.0119->0.0000	cwnd_max_kB=498->519
+two_sessions	slow-deep-two	bbr	10000000	s1	ph0	0-10s	5Mbit	use=0.756->0.539	q_mean_ms=1946->583	q_p90_ms=3195->1715	loss=0.1285->0.0000	cwnd_max_kB=2678->823
+two_sessions	slow-deep-two	bbr	none	s0	ph0	0-10s	5Mbit	use=0.234->0.458	q_mean_ms=749->365	q_p90_ms=1690->1193	loss=0.0119->0.0000	cwnd_max_kB=498->519
+two_sessions	slow-deep-two	bbr	none	s1	ph0	0-10s	5Mbit	use=0.756->0.539	q_mean_ms=1946->583	q_p90_ms=3195->1715	loss=0.1285->0.0000	cwnd_max_kB=2678->823
+two_sessions	mid-short-two	bbr	2097152	s0	ph0	0-10s	20Mbit	use=0.339->0.599	q_mean_ms=95->97	q_p90_ms=100->100	loss=0.2922->0.2620	cwnd_max_kB=240->315
+two_sessions	mid-short-two	bbr	2097152	s1	ph0	0-10s	20Mbit	use=0.651->0.398	q_mean_ms=96->95	q_p90_ms=100->100	loss=0.5301->0.2930	cwnd_max_kB=735->240
+two_sessions	mid-short-two	bbr	4194304	s0	ph0	0-10s	20Mbit	use=0.293->0.599	q_mean_ms=94->97	q_p90_ms=100->100	loss=0.3280->0.2620	cwnd_max_kB=240->315
+two_sessions	mid-short-two	bbr	4194304	s1	ph0	0-10s	20Mbit	use=0.696->0.398	q_mean_ms=96->95	q_p90_ms=100->100	loss=0.5571->0.2930	cwnd_max_kB=756->240
+two_sessions	mid-short-two	bbr	10000000	s0	ph0	0-10s	20Mbit	use=0.293->0.599	q_mean_ms=94->97	q_p90_ms=100->100	loss=0.3280->0.2620	cwnd_max_kB=240->315
+two_sessions	mid-short-two	bbr	10000000	s1	ph0	0-10s	20Mbit	use=0.696->0.398	q_mean_ms=96->95	q_p90_ms=100->100	loss=0.5571->0.2930	cwnd_max_kB=756->240
+two_sessions	mid-short-two	bbr	none	s0	ph0	0-10s	20Mbit	use=0.293->0.599	q_mean_ms=94->97	q_p90_ms=100->100	loss=0.3280->0.2620	cwnd_max_kB=240->315
+two_sessions	mid-short-two	bbr	none	s1	ph0	0-10s	20Mbit	use=0.696->0.398	q_mean_ms=96->95	q_p90_ms=100->100	loss=0.5571->0.2930	cwnd_max_kB=756->240
+two_sessions	c725-two	bbr	2097152	s0	ph0	0-10s	103Mbit	use=0.206->0.492	q_mean_ms=102->78	q_p90_ms=163->80	loss=0.0000->0.0000	cwnd_max_kB=362->676
+two_sessions	c725-two	bbr	2097152	s1	ph0	0-10s	103Mbit	use=0.786->0.504	q_mean_ms=141->78	q_p90_ms=163->80	loss=0.0000->0.0000	cwnd_max_kB=37638->693
+two_sessions	c725-two	bbr	4194304	s0	ph0	0-10s	103Mbit	use=0.156->0.492	q_mean_ms=140->78	q_p90_ms=326->80	loss=0.0000->0.0000	cwnd_max_kB=362->676
+two_sessions	c725-two	bbr	4194304	s1	ph0	0-10s	103Mbit	use=0.835->0.504	q_mean_ms=272->78	q_p90_ms=324->80	loss=0.0000->0.0000	cwnd_max_kB=43973->693
+two_sessions	c725-two	bbr	10000000	s0	ph0	0-10s	103Mbit	use=0.129->0.492	q_mean_ms=169->78	q_p90_ms=690->80	loss=0.0004->0.0000	cwnd_max_kB=362->676
+two_sessions	c725-two	bbr	10000000	s1	ph0	0-10s	103Mbit	use=0.862->0.504	q_mean_ms=541->78	q_p90_ms=723->80	loss=0.0214->0.0000	cwnd_max_kB=43129->693
+two_sessions	c725-two	bbr	none	s0	ph0	0-10s	103Mbit	use=0.125->0.492	q_mean_ms=153->78	q_p90_ms=725->80	loss=0.0299->0.0000	cwnd_max_kB=384->676
+two_sessions	c725-two	bbr	none	s1	ph0	0-10s	103Mbit	use=0.866->0.504	q_mean_ms=559->78	q_p90_ms=725->80	loss=0.3650->0.0000	cwnd_max_kB=20822->693
+
+# worse (use down > 0.02, mean queue up > 10 % + 5 ms, or loss up > 0.5 points): 43 rows
+regions	slow-deep	bbr	2097152	s0	ph3	20-25s	quiet	use	use=0.511->0.437	q_mean_ms=1165->39	loss=0.0000->0.0000
+regions	slow-deep	bbr	4194304	s0	ph3	20-25s	quiet	use	use=0.692->0.437	q_mean_ms=1738->39	loss=0.5454->0.0000
+regions	slow-deep	bbr	4194304	s0	ph4	25-30s	5Mbit	q_mean_ms	use=0.000->0.996	q_mean_ms=0->41	loss=0.0000->0.0000
+regions	slow-deep	bbr	10000000	s0	ph3	20-25s	quiet	use	use=0.654->0.437	q_mean_ms=1653->39	loss=0.7174->0.0000
+regions	slow-deep	bbr	10000000	s0	ph4	25-30s	5Mbit	q_mean_ms	use=0.004->0.996	q_mean_ms=7->41	loss=0.0000->0.0000
+regions	slow-deep	bbr	none	s0	ph3	20-25s	quiet	use	use=0.654->0.437	q_mean_ms=1653->39	loss=0.7174->0.0000
+regions	slow-deep	bbr	none	s0	ph4	25-30s	5Mbit	q_mean_ms	use=0.004->0.996	q_mean_ms=7->41	loss=0.0000->0.0000
+regions	slow-shallow	bbr	2097152	s0	ph3	20-25s	quiet	use	use=0.458->0.437	q_mean_ms=92->39	loss=0.6860->0.0000
+regions	slow-shallow	bbr	4194304	s0	ph3	20-25s	quiet	use	use=0.458->0.437	q_mean_ms=92->39	loss=0.6982->0.0000
+regions	slow-shallow	bbr	10000000	s0	ph3	20-25s	quiet	use	use=0.458->0.437	q_mean_ms=92->39	loss=0.6982->0.0000
+regions	slow-shallow	bbr	none	s0	ph3	20-25s	quiet	use	use=0.458->0.437	q_mean_ms=92->39	loss=0.6982->0.0000
+regions	mid-deep	bbr	2097152	s0	ph3	20-25s	quiet	use	use=0.218->0.048	q_mean_ms=550->16	loss=0.0000->0.0000
+regions	mid-deep	bbr	4194304	s0	ph3	20-25s	quiet	use	use=0.218->0.048	q_mean_ms=341->16	loss=0.0000->0.0000
+regions	mid-deep	bbr	10000000	s0	ph3	20-25s	quiet	use	use=0.471->0.048	q_mean_ms=468->16	loss=0.3570->0.0000
+regions	mid-deep	bbr	none	s0	ph3	20-25s	quiet	use	use=0.340->0.048	q_mean_ms=494->16	loss=0.1694->0.0000
+regions	mid-short	bbr	2097152	s0	ph3	20-25s	quiet	use	use=0.069->0.048	q_mean_ms=60->16	loss=0.2017->0.0000
+regions	mid-short	bbr	4194304	s0	ph3	20-25s	quiet	use	use=0.069->0.048	q_mean_ms=60->16	loss=0.2058->0.0000
+regions	mid-short	bbr	10000000	s0	ph3	20-25s	quiet	use	use=0.069->0.048	q_mean_ms=60->16	loss=0.2191->0.0000
+regions	mid-short	bbr	none	s0	ph3	20-25s	quiet	use	use=0.069->0.048	q_mean_ms=60->16	loss=0.2217->0.0000
+regions	c725	bbr	4194304	s0	ph3	20-25s	quiet	use	use=0.068->0.027	q_mean_ms=295->11	loss=0.0000->0.0000
+regions	c725	bbr	10000000	s0	ph3	20-25s	quiet	use	use=0.155->0.027	q_mean_ms=664->11	loss=0.0835->0.0000
+regions	c725	bbr	none	s0	ph3	20-25s	quiet	use	use=0.332->0.027	q_mean_ms=492->11	loss=0.1341->0.0000
+regions	far	bbr	2097152	s0	ph1	10-15s	25.75Mbit	q_mean_ms	use=1.040->1.045	q_mean_ms=323->366	loss=0.0909->0.0900
+regions	far	bbr	4194304	s0	ph3	20-25s	quiet	q_mean_ms	use=0.036->0.067	q_mean_ms=71->85	loss=0.1788->0.0000
+regions	far	bbr	10000000	s0	ph3	20-25s	quiet	use	use=0.098->0.060	q_mean_ms=80->89	loss=0.2693->0.0000
+regions	far	bbr	none	s0	ph3	20-25s	quiet	use	use=0.101->0.060	q_mean_ms=99->89	loss=0.1942->0.0000
+regions	near-short	bbr	10000000	s0	ph3	20-25s	quiet	use	use=0.071->0.027	q_mean_ms=52->11	loss=0.2584->0.0000
+regions	near-short	bbr	none	s0	ph3	20-25s	quiet	use	use=0.097->0.027	q_mean_ms=52->11	loss=0.3583->0.0000
+regions	fast	bbr	10000000	s0	ph3	20-25s	quiet	q_mean_ms	use=0.034->0.024	q_mean_ms=40->50	loss=0.1921->0.0000
+regions	fast	bbr	none	s0	ph3	20-25s	quiet	use,q_mean_ms	use=0.089->0.024	q_mean_ms=34->50	loss=0.5710->0.0000
+late_acks	far-thin10	bbr	10000000	s0	ph0	0-10s	103Mbit	loss	use=0.916->0.930	q_mean_ms=94->94	loss=0.4832->0.5297
+two_sessions	slow-deep-two	bbr	2097152	s1	ph0	0-10s	5Mbit	use	use=0.843->0.539	q_mean_ms=2205->583	loss=0.0168->0.0000
+two_sessions	slow-deep-two	bbr	4194304	s1	ph0	0-10s	5Mbit	use	use=0.756->0.539	q_mean_ms=1946->583	loss=0.1285->0.0000
+two_sessions	slow-deep-two	bbr	10000000	s1	ph0	0-10s	5Mbit	use	use=0.756->0.539	q_mean_ms=1946->583	loss=0.1285->0.0000
+two_sessions	slow-deep-two	bbr	none	s1	ph0	0-10s	5Mbit	use	use=0.756->0.539	q_mean_ms=1946->583	loss=0.1285->0.0000
+two_sessions	mid-short-two	bbr	2097152	s1	ph0	0-10s	20Mbit	use	use=0.651->0.398	q_mean_ms=96->95	loss=0.5301->0.2930
+two_sessions	mid-short-two	bbr	4194304	s1	ph0	0-10s	20Mbit	use	use=0.696->0.398	q_mean_ms=96->95	loss=0.5571->0.2930
+two_sessions	mid-short-two	bbr	10000000	s1	ph0	0-10s	20Mbit	use	use=0.696->0.398	q_mean_ms=96->95	loss=0.5571->0.2930
+two_sessions	mid-short-two	bbr	none	s1	ph0	0-10s	20Mbit	use	use=0.696->0.398	q_mean_ms=96->95	loss=0.5571->0.2930
+two_sessions	c725-two	bbr	2097152	s1	ph0	0-10s	103Mbit	use	use=0.786->0.504	q_mean_ms=141->78	loss=0.0000->0.0000
+two_sessions	c725-two	bbr	4194304	s1	ph0	0-10s	103Mbit	use	use=0.835->0.504	q_mean_ms=272->78	loss=0.0000->0.0000
+two_sessions	c725-two	bbr	10000000	s1	ph0	0-10s	103Mbit	use	use=0.862->0.504	q_mean_ms=541->78	loss=0.0214->0.0000
+two_sessions	c725-two	bbr	none	s1	ph0	0-10s	103Mbit	use	use=0.866->0.504	q_mean_ms=559->78	loss=0.3650->0.0000

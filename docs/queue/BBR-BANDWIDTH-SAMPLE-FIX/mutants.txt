@@ -1,0 +1,4 @@
+ack_frames_of_two_packets_estimate_the_steady_rate (in bw_estimation.rs, crates.io quinn-proto 0.11.19 with the patches), 12-31:
+patched:                                              ok
+mutant 1, the published update (every packet resets): FAILED, estimate 6000000 B/s of a steady 12000000 B/s
+mutant 2, time per frame, bytes per packet:            FAILED, estimate 6000000 B/s of a steady 12000000 B/s
