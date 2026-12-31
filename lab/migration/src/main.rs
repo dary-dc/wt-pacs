@@ -1,7 +1,9 @@
 //! One QUIC connection kept across a network change without `Endpoint::rebind`: README.md.
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
+
+mod tcp;
 
 use anyhow::{bail, Context, Result};
 use quinn::rustls::pki_types::{CertificateDer, PrivatePkcs8KeyDer};
@@ -13,6 +15,7 @@ use quinn::{
 
 // The addresses run.sh gives the two namespaces.
 const SERVER: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(10, 9, 0, 1)), 4433);
+const SERVER_V6: SocketAddr = SocketAddr::new(IpAddr::V6(Ipv6Addr::new(0xfd00, 9, 0, 0, 0, 0, 0, 1)), 4433);
 const CLIENT_ON_WIFI: Ipv4Addr = Ipv4Addr::new(10, 1, 0, 2);
 
 const EVERY: Duration = Duration::from_millis(10);
@@ -23,6 +26,12 @@ const SILENT_SERVER_QUIET: std::ops::Range<Duration> = Duration::from_secs(1)..D
 // A silent client's keep-alive leaves KEEP_ALIVE after the last packet it received: README.md §Timeouts.
 const KEEP_ALIVE_LESS_A_MARGIN: Duration = KEEP_ALIVE.saturating_sub(Duration::from_millis(100));
 const SENT_AFTER_THE_MOVE: u32 = 100;
+const SENT_TO_A_RECEIVER_AFTER_THE_MOVE: u32 = 10;
+const NUMBERS_IN_A_FULL_SPEED_WRITE: usize = 4096;
+// run.sh restores the link 1 s after the cut; the server then has the time to send across it.
+const FINISHED_WITHOUT_A_MOVE_AT: Duration = Duration::from_secs(6);
+const SHORT_SILENCE: Duration = Duration::from_millis(100);
+const LONG_SILENCE: Duration = Duration::from_millis(500);
 const NO_MOVE_BY: Duration = Duration::from_secs(10);
 const READ_EVERYTHING: VarInt = VarInt::from_u32(0);
 const READ_A_GAP: VarInt = VarInt::from_u32(1);
@@ -35,6 +44,13 @@ enum Case {
     Reconnects,
     SilentKeepAlive,
     Silent,
+    GapShort,
+    GapLong,
+    RouteMoves,
+    SameAddress,
+    MovesIpv6,
+    /// The client writes only its 0; the server writes one number each `Some(spacing)`, or as fast as it can.
+    Receives(Option<Duration>),
 }
 
 impl Case {
@@ -45,8 +61,37 @@ impl Case {
             "reconnects" => Case::Reconnects,
             "silent-keep-alive" => Case::SilentKeepAlive,
             "silent" => Case::Silent,
-            _ => bail!("no case {name}"),
+            "gap-short" => Case::GapShort,
+            "gap-long" => Case::GapLong,
+            "route-moves" => Case::RouteMoves,
+            "same-address" => Case::SameAddress,
+            "moves-ipv6" => Case::MovesIpv6,
+            "receives-full" => Case::Receives(None),
+            _ => match name.strip_prefix("receives-").map(str::parse) {
+                Some(Ok(ms)) => Case::Receives(Some(Duration::from_millis(ms))),
+                _ => bail!("no case {name}"),
+            },
         })
+    }
+
+    fn name(self) -> String {
+        match self {
+            Case::Receives(Some(spacing)) => format!("Receives{}ms", spacing.as_millis()),
+            Case::Receives(None) => "ReceivesFull".into(),
+            _ => format!("{self:?}"),
+        }
+    }
+
+    fn server(self) -> SocketAddr {
+        if self == Case::MovesIpv6 { SERVER_V6 } else { SERVER }
+    }
+
+    fn client_wildcard(self) -> IpAddr {
+        if self == Case::MovesIpv6 { Ipv6Addr::UNSPECIFIED.into() } else { Ipv4Addr::UNSPECIFIED.into() }
+    }
+
+    fn server_pauses(self) -> bool {
+        matches!(self, Case::SilentKeepAlive | Case::Silent)
     }
 
     fn client_bound_to_wifi(self) -> bool {
@@ -54,18 +99,27 @@ impl Case {
     }
 
     fn client_silent(self) -> bool {
-        matches!(self, Case::SilentKeepAlive | Case::Silent)
+        matches!(self, Case::SilentKeepAlive | Case::Silent | Case::Receives(_))
     }
 
-    fn expected(self) -> Facts {
-        let (handshakes, new_address, quiet_until_the_keep_alive, client_sent_after_the_move, ended) = match self {
-            Case::Moves => (1, true, false, true, Ended::ClientReadEverything),
-            Case::Stays => (1, false, false, false, Ended::TimedOut),
-            Case::Reconnects => (2, true, false, true, Ended::ClientReadEverything),
-            Case::SilentKeepAlive => (1, true, true, false, Ended::ClientReadEverything),
-            Case::Silent => (1, false, false, false, Ended::TimedOut),
-        };
-        Facts {
+    /// None: a case whose outcome is counted, not asserted.
+    fn expected(self) -> Option<Facts> {
+        use Ended::*;
+        use Silence::*;
+        let (handshakes, new_address, quiet_until_the_keep_alive, client_sent_after_the_move, ended, longest_silence) =
+            match self {
+                Case::Moves | Case::MovesIpv6 => (1, true, false, true, ClientReadEverything, None),
+                Case::Stays => (1, false, false, false, TimedOut, None),
+                Case::Reconnects => (2, true, false, true, ClientReadEverything, None),
+                Case::SilentKeepAlive => (1, true, true, false, ClientReadEverything, None),
+                Case::Silent => (1, false, false, false, TimedOut, None),
+                Case::GapShort => (1, true, false, true, ClientReadEverything, Some(Long)),
+                Case::GapLong => (1, false, false, false, TimedOut, None),
+                Case::RouteMoves => (1, true, false, true, ClientReadEverything, Some(Short)),
+                Case::SameAddress => (1, false, false, false, ClientReadEverything, Some(Long)),
+                Case::Receives(_) => return None,
+            };
+        Some(Facts {
             handshakes,
             new_address,
             same_port: true,
@@ -73,6 +127,25 @@ impl Case {
             client_sent_after_the_move,
             in_order: true,
             ended,
+            longest_silence,
+        })
+    }
+}
+
+/// The longest wait between two of a stream's numbers, either way.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Silence {
+    Short,
+    Between,
+    Long,
+}
+
+impl Silence {
+    fn of(wait: Duration) -> Silence {
+        match wait {
+            w if w < SHORT_SILENCE => Silence::Short,
+            w if w < LONG_SILENCE => Silence::Between,
+            _ => Silence::Long,
         }
     }
 }
@@ -93,18 +166,25 @@ struct Facts {
     client_sent_after_the_move: bool,
     in_order: bool,
     ended: Ended,
+    longest_silence: Option<Silence>,
 }
 
 #[derive(Default)]
 struct Numbers {
     next: u32,
     skipped_or_restarted: bool,
+    last_at: Option<Instant>,
+    longest_wait: Duration,
 }
 
 impl Numbers {
     fn take(&mut self, number: u32) {
         self.skipped_or_restarted |= number != self.next;
         self.next = number + 1;
+        let now = Instant::now();
+        if let Some(last) = self.last_at.replace(now) {
+            self.longest_wait = self.longest_wait.max(now - last);
+        }
     }
 }
 
@@ -112,6 +192,8 @@ struct Seen {
     from: SocketAddr,
     last: SocketAddr,
     moved_after: Option<Duration>,
+    moved_at: Option<SystemTime>,
+    ended_at: SystemTime,
     last_sent_before_the_move: Duration,
     client: Numbers,
     client_after_the_move: u32,
@@ -131,6 +213,13 @@ fn transport(keep_alive: bool) -> Arc<TransportConfig> {
 async fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [role, case] = args.as_slice() else { bail!("usage: migration server|client CASE") };
+    if case == "tcp" {
+        return match role.as_str() {
+            "server" => tcp::server().await,
+            "client" => tcp::client().await,
+            _ => bail!("usage: migration server|client CASE"),
+        };
+    }
     let case = Case::parse(case)?;
     match role.as_str() {
         "server" => server(case).await,
@@ -140,12 +229,12 @@ async fn main() -> Result<()> {
 }
 
 async fn server(case: Case) -> Result<()> {
-    let key = rcgen::generate_simple_self_signed(vec![SERVER.ip().to_string()])?;
+    let key = rcgen::generate_simple_self_signed(vec![case.server().ip().to_string()])?;
     let cert = key.cert.der().clone();
     let private_key = PrivatePkcs8KeyDer::from(key.key_pair.serialize_der());
     let mut config = ServerConfig::with_single_cert(vec![cert.clone()], private_key.into())?;
     config.transport_config(transport(false));
-    let endpoint = Endpoint::server(config, SERVER)?;
+    let endpoint = Endpoint::server(config, case.server())?;
     std::fs::write("cert.der", &cert)?;
 
     let mut seen: Vec<Seen> = Vec::new();
@@ -156,9 +245,15 @@ async fn server(case: Case) -> Result<()> {
         wait = Duration::from_secs(2);
     }
 
-    let facts = facts(&seen)?;
-    let pass = facts == case.expected();
-    print!("{:<17} {}", format!("{case:?}"), if pass { "pass" } else { "FAIL" });
+    let expected = case.expected();
+    let facts = facts(&seen, expected.as_ref().is_some_and(|e| e.longest_silence.is_some()))?;
+    let pass = expected.as_ref().is_none_or(|e| *e == facts);
+    let verdict = match (&expected, facts.new_address) {
+        (Some(_), _) => if pass { "pass" } else { "FAIL" },
+        (None, true) => "moved",
+        (None, false) => "stayed",
+    };
+    print!("{:<17} {verdict}", case.name());
     for (i, s) in seen.iter().enumerate() {
         print!(" | connection {}: {} -> {}", i + 1, s.from, s.last);
         if let (Some(after), true) = (s.moved_after, s.last != s.from) {
@@ -166,15 +261,41 @@ async fn server(case: Case) -> Result<()> {
         }
         print!(", client's 0..{} ({} after the move), {}", s.client.next, s.client_after_the_move, s.end);
     }
+    print_against_run_sh(seen.last().context("no connection")?);
+    if expected.as_ref().is_some_and(|e| e.longest_silence.is_some()) {
+        print!(" | longest silence {:?}", longest_silence(seen.last().context("no connection")?));
+    }
     println!();
     if !pass {
-        println!("  expected {:?}\n  saw      {facts:?}", case.expected());
+        println!("  expected {expected:?}\n  saw      {facts:?}");
         std::process::exit(1);
     }
     Ok(())
 }
 
-fn facts(seen: &[Seen]) -> Result<Facts> {
+/// When `run.sh` wrote them: the cut's and the link's return's times, as seconds since the epoch, in files `cut` and `restored`.
+fn print_against_run_sh(last: &Seen) {
+    let read = |file| std::fs::read_to_string(file).ok()?.trim().parse::<f64>().ok();
+    let epoch = |t: SystemTime| t.duration_since(SystemTime::UNIX_EPOCH).unwrap().as_secs_f64();
+    for (name, at) in [("cut", read("cut")), ("return", read("restored"))] {
+        let Some(at) = at else { continue };
+        match (last.moved_at, last.last != last.from) {
+            (Some(moved), true) => print!(" | moved {:.0} ms after the {name}", (epoch(moved) - at) * 1e3),
+            _ => print!(" | ended {:.0} ms after the {name}", (epoch(last.ended_at) - at) * 1e3),
+        }
+    }
+}
+
+/// The longest wait between numbers: the server's own reading, and the client's, which it sends as its close reason.
+fn longest_silence(last: &Seen) -> Duration {
+    let clients = match &last.end {
+        ConnectionError::ApplicationClosed(c) => std::str::from_utf8(&c.reason).ok().and_then(|r| r.parse().ok()),
+        _ => None,
+    };
+    last.client.longest_wait.max(Duration::from_micros(clients.unwrap_or(0)))
+}
+
+fn facts(seen: &[Seen], with_silence: bool) -> Result<Facts> {
     let last = seen.last().context("no connection")?;
     Ok(Facts {
         handshakes: seen.len(),
@@ -190,51 +311,68 @@ fn facts(seen: &[Seen]) -> Result<Facts> {
             ConnectionError::TimedOut => Ended::TimedOut,
             other => Ended::Other(other.to_string()),
         },
+        longest_silence: with_silence.then(|| Silence::of(longest_silence(last))),
     })
 }
 
-/// Sends a number each 10 ms until 100 have left after the client's address differs from `first`, or 10 s pass.
+/// Sends a number each 10 ms (a receiver's spacing) until 100 (10) have left after the client's address differs from
+/// `first`, or 10 s pass; `SameAddress` finishes at 6 s.
 async fn serve(connection: Connection, first: SocketAddr, case: Case) -> Result<Seen> {
     let from = connection.remote_address();
     let start = Instant::now();
     let (mut send, recv) = connection.accept_bi().await?;
     let reading = tokio::spawn(read_from_client(recv, connection.clone(), first));
-    let mut ticks = tokio::time::interval(EVERY);
+    let (every, after_the_move) = match case {
+        Case::Receives(spacing) => (spacing.unwrap_or(Duration::ZERO), SENT_TO_A_RECEIVER_AFTER_THE_MOVE),
+        _ => (EVERY, SENT_AFTER_THE_MOVE),
+    };
+    let numbers_a_write = if case == Case::Receives(None) { NUMBERS_IN_A_FULL_SPEED_WRITE } else { 1 };
+    let mut ticks = tokio::time::interval(every.max(Duration::from_micros(1)));
     let mut moved_after = None;
+    let mut moved_at = None;
     let mut last_sent_before_the_move = Duration::ZERO;
     let mut sent: u32 = 0;
     let mut sent_after_the_move = 0;
     loop {
-        ticks.tick().await;
-        if connection.remote_address() != first {
-            moved_after.get_or_insert(start.elapsed());
+        if !every.is_zero() {
+            ticks.tick().await;
+        }
+        if connection.remote_address() != first && moved_after.is_none() {
+            moved_after = Some(start.elapsed());
+            moved_at = Some(SystemTime::now());
         }
         if start.elapsed() > NO_MOVE_BY {
             connection.close(NEVER_MOVED, b"");
             break;
         }
-        if case.client_silent() && SILENT_SERVER_QUIET.contains(&start.elapsed()) {
+        if case == Case::SameAddress && start.elapsed() > FINISHED_WITHOUT_A_MOVE_AT {
+            send.finish()?;
+            break;
+        }
+        if case.server_pauses() && SILENT_SERVER_QUIET.contains(&start.elapsed()) {
             continue;
         }
         if moved_after.is_some() {
-            if sent_after_the_move == SENT_AFTER_THE_MOVE {
+            if sent_after_the_move == after_the_move {
                 send.finish()?;
                 break;
             }
             sent_after_the_move += 1;
         }
-        if send.write_all(&sent.to_be_bytes()).await.is_err() {
+        let bytes: Vec<u8> = (sent..sent + numbers_a_write as u32).flat_map(u32::to_be_bytes).collect();
+        if send.write_all(&bytes).await.is_err() {
             break;
         }
-        sent += 1;
+        sent += numbers_a_write as u32;
         if moved_after.is_none() {
             last_sent_before_the_move = start.elapsed();
         }
     }
     let end = connection.closed().await;
+    let ended_at = SystemTime::now();
     let (client, client_after_the_move) = reading.await?;
     let last = connection.remote_address();
-    Ok(Seen { from, last, moved_after, last_sent_before_the_move, client, client_after_the_move, end })
+    Ok(Seen { from, last, moved_after, moved_at, ended_at, last_sent_before_the_move, client, client_after_the_move, end })
 }
 
 async fn read_from_client(mut recv: RecvStream, connection: Connection, first: SocketAddr) -> (Numbers, u32) {
@@ -256,19 +394,21 @@ async fn client(case: Case) -> Result<()> {
     let mut config = ClientConfig::with_root_certificates(Arc::new(roots))?;
     config.transport_config(transport(case == Case::SilentKeepAlive));
 
-    let bind = if case.client_bound_to_wifi() { CLIENT_ON_WIFI } else { Ipv4Addr::UNSPECIFIED };
+    let bind = if case.client_bound_to_wifi() { CLIENT_ON_WIFI.into() } else { case.client_wildcard() };
     exchange(bind, &config, case).await?;
     if case == Case::Reconnects {
-        exchange(Ipv4Addr::UNSPECIFIED, &config, case).await?;
+        exchange(case.client_wildcard(), &config, case).await?;
     }
     Ok(())
 }
 
-/// One connection: sends a number each 10 ms (only 0 when silent), reads the server's to their end.
-async fn exchange(bind: Ipv4Addr, config: &ClientConfig, case: Case) -> Result<()> {
-    let mut endpoint = Endpoint::client(SocketAddr::new(bind.into(), 0))?;
+/// One connection: sends a number each 10 ms (only 0 when silent), reads the server's to their end, closes with its
+/// longest wait between them, in microseconds, as the reason.
+async fn exchange(bind: IpAddr, config: &ClientConfig, case: Case) -> Result<()> {
+    let mut endpoint = Endpoint::client(SocketAddr::new(bind, 0))?;
     endpoint.set_default_client_config(config.clone());
-    let connection = endpoint.connect(SERVER, &SERVER.ip().to_string())?.await?;
+    let server = case.server();
+    let connection = endpoint.connect(server, &server.ip().to_string())?.await?;
     println!("connected from {}", endpoint.local_addr()?);
     let (mut send, mut recv) = connection.open_bi().await?;
 
@@ -286,18 +426,26 @@ async fn exchange(bind: Ipv4Addr, config: &ClientConfig, case: Case) -> Result<(
     });
 
     let mut numbers = Numbers::default();
-    let mut number = [0; 4];
+    let mut bytes = vec![0; 4 * NUMBERS_IN_A_FULL_SPEED_WRITE];
+    let mut held = 0;
     let read = loop {
-        match recv.read_exact(&mut number).await {
-            Ok(()) => numbers.take(u32::from_be_bytes(number)),
-            Err(ReadExactError::FinishedEarly(0)) => break Ok(()),
-            Err(e) => break Err(e),
+        match recv.read(&mut bytes[held..]).await {
+            Ok(Some(n)) => {
+                held += n;
+                let whole = held / 4 * 4;
+                bytes[..whole].chunks_exact(4).for_each(|b| numbers.take(u32::from_be_bytes(b.try_into().unwrap())));
+                bytes.copy_within(whole..held, 0);
+                held -= whole;
+            }
+            Ok(None) if held == 0 => break Ok(()),
+            Ok(None) => break Err(ReadExactError::FinishedEarly(held)),
+            Err(e) => break Err(e.into()),
         }
     };
     sending.abort();
     if read.is_ok() {
         let code = if numbers.skipped_or_restarted { READ_A_GAP } else { READ_EVERYTHING };
-        connection.close(code, b"");
+        connection.close(code, numbers.longest_wait.as_micros().to_string().as_bytes());
         endpoint.wait_idle().await;
     }
     connection.closed().await;

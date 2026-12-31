@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Every case RUNS times (5), all side by side, each run in its own two network namespaces: README.md.
-#   run.sh [CASE...]    the cases: moves stays reconnects silent-keep-alive silent
+#   run.sh [CASE...]    the first table's cases: moves stays reconnects silent-keep-alive silent
+#                       the second's: gap-short gap-long route-moves same-address tcp moves-ipv6
+#                       receives-10 receives-50 receives-100 receives-full
 # Root and iproute2; without root it runs itself again inside a user namespace.
 set -euo pipefail
 if [[ $(id -u) != 0 ]]; then
@@ -22,6 +24,51 @@ within_10s() {
   return 1
 }
 
+# A receiver's cuts fall at RUNS moments spread evenly over its server's spacing.
+cut_offset() {
+  local spacing=${1#receives-}
+  [[ $spacing =~ ^[0-9]+$ ]] || spacing=0
+  awk -v ms="$spacing" -v k="$2" -v n="$RUNS" 'BEGIN { print 2 + ms * (k - 1) / n / 1000 }'
+}
+
+cut() {
+  local case=$1 client=$2
+  case $case in
+    route-moves) ip -n "$client" route del default via 10.1.0.1 ;;
+    gap-*) ip -n "$client" link set lte down && ip -n "$client" link del wifi ;;
+    same-address) ip -n "$client" link set lte down && ip -n "$client" link set wifi down ;;
+    tcp) ip -n "$3" -s link show lte >"$4/lte-before"; ip -n "$client" link del wifi ;;
+    *) ip -n "$client" link del wifi ;;
+  esac
+}
+
+# The link back after a gap: 1 s, or 4 s for gap-long (over the 3 s idle limit).
+restore() {
+  local case=$1 client=$2 dir=$3
+  case $case in
+    gap-short | gap-long)
+      sleep "$([[ $case == gap-long ]] && echo 4 || echo 1)"
+      ip -n "$client" link set lte up
+      ip -n "$client" route add default via 10.2.0.1 metric 2 ;;
+    same-address)
+      sleep 1
+      ip -n "$client" link set wifi up
+      ip -n "$client" route add default via 10.1.0.1 metric 1 ;;
+    *) return ;;
+  esac
+  date +%s.%N >"$dir/restored"
+}
+
+# What the TCP client sent after the cut, as the server's lte link counted it, and its socket's retransmission state.
+tcp_counts() {
+  local client=$1 server=$2 dir=$3
+  sleep 7
+  ip -n "$server" -s link show lte >"$dir/lte-after"
+  ip netns exec "$client" ss -tin state established >"$dir/ss"
+  ip netns exec "$client" nstat -az TcpActiveOpens TcpRetransSegs IpOutNoRoutes >"$dir/nstat-client"
+  ip netns exec "$server" nstat -az TcpPassiveOpens TcpInSegs >"$dir/nstat-server"
+}
+
 one_run() {
   local case=$1 client=mig-$1-$2-c server=mig-$1-$2-s dir=$OUT/$1-$2
   mkdir -p "$dir"
@@ -39,14 +86,26 @@ one_run() {
   done
   ip -n "$client" route add default via 10.1.0.1 metric 1
   ip -n "$client" route add default via 10.2.0.1 metric 2
+  if [[ $case == moves-ipv6 ]]; then
+    ip -n "$server" addr add fd00:9::1/128 dev lo
+    ip -n "$server" addr add fd00:1::1/64 dev wifi nodad
+    ip -n "$server" addr add fd00:2::1/64 dev lte nodad
+    ip -n "$client" addr add fd00:1::2/64 dev wifi nodad
+    ip -n "$client" addr add fd00:2::2/64 dev lte nodad
+    ip -n "$client" -6 route add default via fd00:1::1 metric 1
+    ip -n "$client" -6 route add default via fd00:2::1 metric 2
+  fi
 
   (cd "$dir" && ip netns exec "$server" "$BIN" server "$case" >server.txt 2>&1) &
   local server_pid=$!
   if within_10s test -s "$dir/cert.der"; then
     (cd "$dir" && ip netns exec "$client" "$BIN" client "$case" >client.txt 2>&1) &
     if within_10s grep -qs connected "$dir/client.txt"; then
-      sleep 2
-      ip -n "$client" link del wifi
+      sleep "$(cut_offset "$case" "$2")"
+      date +%s.%N >"$dir/cut"
+      cut "$case" "$client" "$server" "$dir"
+      restore "$case" "$client" "$dir" &
+      [[ $case != tcp ]] || tcp_counts "$client" "$server" "$dir" &
     fi
   fi
   wait "$server_pid" && echo pass >"$dir/verdict" || echo fail >"$dir/verdict"
@@ -60,10 +119,18 @@ for case in "${CASES[@]}"; do
 done
 wait
 
+rx_packets() { awk '/RX:/ { getline; print $2 }' "$1"; }
+tcp_report() {
+  echo "  server's lte received $(( $(rx_packets "$1/lte-after") - $(rx_packets "$1/lte-before") )) packets after the cut;" \
+    "client: $(grep -o 'backoff:[0-9]*\|lost:[0-9]*\|unacked:[0-9]*' "$1/ss" | tr '\n' ' ')"
+  grep -h "Tcp\|Ip" "$1/nstat-client" "$1/nstat-server" | awk '{ printf "  %s %s", $1, $2 } END { print "" }'
+}
+
 failed=0
 for case in "${CASES[@]}"; do
   for ((run = 1; run <= RUNS; run++)); do
     cat "$OUT/$case-$run/server.txt"
+    [[ $case != tcp ]] || tcp_report "$OUT/$case-$run"
     grep -q pass "$OUT/$case-$run/verdict" || failed=1
   done
 done

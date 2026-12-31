@@ -11,4 +11,4 @@ description = "A QUIC connection kept across a network change without rebinding 
 anyhow = "1"
 quinn = "0.11"
 rcgen = "0.13"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }
