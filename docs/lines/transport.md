@@ -53,6 +53,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on a phone's real links. `bbr-bound` capped at its floor
   by one small loss before its first full round: fixed on `claude/bbr-bound-first-round`, not rerun ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1).
+* **BBR's bandwidth sample** (12-31): one ack rate per ACK frame, a quinn-proto patch on `claude/bbr-bandwidth-sample`; in the model the estimate reads the link's rate and ProbeBw's window 2 × BDP ([bbr-bandwidth-sample](../transport/evidence/bbr-bandwidth-sample.md)). Owed: a blind review; a real link (T1).
 * **Controllers and links** (12-26, gathered in #975): theory [controllers](../transport/controllers.md),
   [in code](../transport/controllers-in-code.md), [links-and-needs](../transport/links-and-needs.md), [the QUIC stack](../transport/server-quic-stack.md);
   measured [reordering](../transport/evidence/reordering-on-quinn.md), [recordings](../transport/evidence/links-from-recordings.md),
