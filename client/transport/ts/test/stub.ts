@@ -1,6 +1,6 @@
 /**
- * A WebTransport stand-in for Node: one shared media uni, a control stream whose asks are served
- * FIFO by a server `tfMs` per frame behind a link of `rttMs`, and what it saw.
+ * A WebTransport stand-in for Node: one shared media uni, a control stream whose lists' frames are
+ * served in order by a server `tfMs` per frame behind a link of `rttMs`, and what it saw.
  */
 
 /** `chunk`: bytes a piece, each a task apart; `cutAfter`: the media stream ends inside the first envelope;
@@ -18,9 +18,8 @@ export class StubTransport {
   /** The session watches this to notice a closure; a stub session never closes on its own. */
   readonly closed = new Promise<void>(() => {});
   readonly incomingUnidirectionalStreams: ReadableStream<ReadableStream<Uint8Array>>;
-  readonly askOrder: number[] = [];
-  maxInFlight = 0;
-  private inFlight = 0;
+  /** Each `want` as it came, its `forget` included when sent. */
+  readonly lists: { order: [number, number][]; forget?: number[] }[] = [];
   private serverFreeAt = 0;
   private media!: ReadableByteStreamController;
   private readonly link: StubLink;
@@ -33,9 +32,9 @@ export class StubTransport {
     this.incomingUnidirectionalStreams = new ReadableStream({
       start: (c) => c.enqueue(mediaStream),
     });
-    // An opening fill, served behind the accept as the server serves what `fod::ask_in_address` reads.
-    const fill = /[?&]ask=fill:(\d+)-(\d+)/.exec(url);
-    if (fill) for (let i = Number(fill[1]); i <= Number(fill[2]); i++) this.send(envelope(i, this.link.bytes));
+    // An opening list, served behind the accept as the server serves what `fod::ask_in_address` reads.
+    const list = /[?&]ask=list:(\d+)-(\d+)/.exec(url);
+    if (list) for (let i = Number(list[1]); i <= Number(list[2]); i++) this.send(envelope(i, this.link.bytes));
   }
 
   async createBidirectionalStream() {
@@ -54,18 +53,16 @@ export class StubTransport {
   private onAsk(chunk: Uint8Array) {
     const len = new DataView(chunk.buffer, chunk.byteOffset, 4).getUint32(0, true);
     const msg = JSON.parse(new TextDecoder().decode(chunk.subarray(4, 4 + len)));
-    if (msg.op !== "request_frame") return;
+    if (msg.op !== "want") return;
     const { rttMs, tfMs, bytes } = this.link;
-    this.askOrder.push(msg.frame);
-    this.inFlight += 1;
-    this.maxInFlight = Math.max(this.maxInFlight, this.inFlight);
-    const now = performance.now();
-    const start = Math.max(now + rttMs / 2, this.serverFreeAt);
-    this.serverFreeAt = start + tfMs;
-    setTimeout(() => {
-      this.inFlight -= 1;
-      this.send(envelope(msg.frame, bytes));
-    }, this.serverFreeAt + rttMs / 2 - now);
+    this.lists.push({ order: msg.order, ...(msg.forget && { forget: msg.forget }) });
+    for (const [a, b] of msg.order as [number, number][]) {
+      for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) {
+        const now = performance.now();
+        this.serverFreeAt = Math.max(now + rttMs / 2, this.serverFreeAt) + tfMs;
+        setTimeout(() => this.send(envelope(i, bytes)), this.serverFreeAt + rttMs / 2 - now);
+      }
+    }
   }
 
   private send(env: Uint8Array) {

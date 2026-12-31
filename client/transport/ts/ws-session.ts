@@ -7,7 +7,7 @@
 import { openingAskUrl, type FodMsg } from "./wire.ts";
 import { closedReasonOf, FrameSession, settleWithin, type ConnectOptions } from "./frame-session.ts";
 
-export type { ConnectOptions, FrameResult, OpeningFill } from "./frame-session.ts";
+export type { ConnectOptions, FrameResult, OpeningList } from "./frame-session.ts";
 
 export class TransportSession extends FrameSession {
   private constructor(
@@ -25,8 +25,8 @@ export class TransportSession extends FrameSession {
   ): Promise<TransportSession> {
     // A WebSocket cannot pin a certificate by hash: the browser's own trust decides.
     const wsUrl = options.wsUrl ?? url.replace(/^https:/, "wss:");
-    const fill = options.fill;
-    const socket = new WebSocket(fill ? openingAskUrl(wsUrl, fill) : wsUrl);
+    const list = options.list;
+    const socket = new WebSocket(list ? openingAskUrl(wsUrl, list) : wsUrl);
     socket.binaryType = "arraybuffer";
     const open = new Promise<void>((resolve, reject) => {
       socket.onopen = () => resolve();
@@ -37,7 +37,7 @@ export class TransportSession extends FrameSession {
     const session = new TransportSession(socket, options);
     session.pump();
     // The server pushes it behind the 101, so the run is armed and never asked for.
-    if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError);
+    if (list) session.arm([[list.from, list.to]], list.onFrame, list.onError);
     return session;
   }
 

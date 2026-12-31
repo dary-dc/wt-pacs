@@ -11,8 +11,8 @@ function encodeFodMsg(msg) {
 function decodeFodBody(body) {
   return JSON.parse(utf8Decoder.decode(body));
 }
-function openingAskUrl(url, fill) {
-  return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
+function openingAskUrl(url, list) {
+  return `${url}${url.includes("?") ? "&" : "?"}ask=list:${list.from}-${list.to}`;
 }
 var MAX_FRAME_LEN = 64 * 1024 * 1024;
 function hexToBytes(hex) {
@@ -25,7 +25,6 @@ function hexToBytes(hex) {
 }
 
 // frame-session.ts
-var FRAME_TIMEOUT_MS = 15e3;
 function settleWithin(ready, close, ms) {
   if (!ms) return ready.then(() => {
   });
@@ -58,12 +57,11 @@ var WireBuffers = class {
   }
 };
 var FrameSession = class {
-  waiters = /* @__PURE__ */ new Map();
-  fill = null;
+  list = null;
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   lastByteAt = 0;
   reads = 0;
-  /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
+  /** Set once the session is gone. */
   closedReason = null;
   wire;
   constructor(options) {
@@ -72,62 +70,24 @@ var FrameSession = class {
   /** First reason wins: the stream ending and `closed` settling are the same event twice. */
   failAll(reason) {
     this.closedReason ??= reason;
-    const fill = this.fill;
-    this.fill = null;
-    for (const [index, w] of this.waiters) {
-      clearTimeout(w.timer);
-      w.reject(new Error(`frame ${index} unavailable: ${this.closedReason}`));
-    }
-    this.waiters.clear();
-    if (fill) for (const index of fill.pending) fill.onError(index, this.closedReason);
+    const list = this.list;
+    this.list = null;
+    if (list) for (const index of list.pending) list.onError(index, this.closedReason);
   }
   /** Gone, though the bytes already here are still read: a frame they cut short is then a loss of the session's, not a refusal. */
   markClosed(reason) {
     this.closedReason ??= reason;
   }
-  /** Throws, rather than rejecting, so a refused ask never reaches the wire. */
-  armWaiter(frameIndex, onHead) {
-    if (this.closedReason) throw new Error(`frame ${frameIndex} unavailable: ${this.closedReason}`);
-    if (this.waiters.has(frameIndex)) throw new Error(`frame ${frameIndex} already requested`);
-    return new Promise((resolve, reject) => {
-      const armedAt = performance.now();
-      const expire = () => {
-        const quiet = performance.now() - Math.max(armedAt, this.lastByteAt);
-        if (quiet < FRAME_TIMEOUT_MS) return void (w.timer = setTimeout(expire, FRAME_TIMEOUT_MS - quiet));
-        this.waiters.delete(frameIndex);
-        const late = new Error(`timeout waiting for frame ${frameIndex}: no byte for ${FRAME_TIMEOUT_MS} ms`);
-        reject(Object.assign(late, { name: "FrameTimeoutError" }));
-      };
-      const w = { resolve, reject, timer: setTimeout(expire, FRAME_TIMEOUT_MS), onHead };
-      this.waiters.set(frameIndex, w);
-    });
-  }
-  /** An asked frame settles its waiter; a fill frame goes straight to the fill's callback. */
   deliver(frameIndex, bytes, receivedMs) {
-    const fill = this.fill;
-    const owed = fill?.pending.delete(frameIndex) ?? false;
-    const w = this.takeWaiter(frameIndex);
-    if (w) return void w.resolve({ bytes, receivedMs });
-    if (fill && (owed || fill.takesAny)) {
-      fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
-    }
+    const list = this.list;
+    list?.pending.delete(frameIndex);
+    list?.onFrame(toResult(frameIndex, list.askMs, bytes, receivedMs));
   }
-  failWaiter(frameIndex, reason) {
-    const w = this.takeWaiter(frameIndex);
-    const owed = this.fill?.pending.delete(frameIndex) ?? false;
-    if (w) w.reject(new Error(`frame ${frameIndex} unavailable: ${reason}`));
-    else if (owed) this.fill?.onError(frameIndex, reason);
-  }
-  takeWaiter(frameIndex) {
-    const w = this.waiters.get(frameIndex);
-    if (w) {
-      clearTimeout(w.timer);
-      this.waiters.delete(frameIndex);
-    }
-    return w;
+  failFrame(frameIndex, reason) {
+    if (this.list?.pending.delete(frameIndex)) this.list.onError(frameIndex, reason);
   }
   onControl(msg) {
-    if (msg.op === "frame_error") this.failWaiter(msg.frame_index, msg.reason ?? "frame error");
+    if (msg.op === "frame_error") this.failFrame(msg.frame_index, msg.reason ?? "frame error");
   }
   newAccumulator() {
     return new ByteAccumulator(() => this.lastByteAt = performance.now());
@@ -138,24 +98,17 @@ var FrameSession = class {
       this.lastByteAt = performance.now();
       this.reads += 1;
     };
-    const onHead = (index) => {
-      try {
-        this.waiters.get(index)?.onHead?.();
-      } catch (e) {
-        this.failWaiter(index, `onHead threw: ${e?.message ?? e}`);
-      }
-    };
     const reader = stream.getReader();
     const buf = new ByteAccumulator(onRead);
     try {
       for (; ; ) {
-        const env = await readEnvelope(reader, buf, this.wire, onHead);
+        const env = await readEnvelope(reader, buf, this.wire);
         if (!env) break;
         if (env.ok) {
           this.deliver(env.index, env.codestream, performance.now());
           continue;
         }
-        if (env.index >= 0) this.failWaiter(env.index, env.lost);
+        if (env.index >= 0) this.failFrame(env.index, env.lost);
         break;
       }
     } catch {
@@ -163,59 +116,20 @@ var FrameSession = class {
     await reader.cancel().catch(() => {
     });
   }
-  /** `onHead` runs once the frame's envelope head is read, before its body. */
-  async requestFrame(frameIndex, onHead) {
-    const askMs = performance.now();
-    const pending = this.armWaiter(frameIndex, onHead);
-    const armed = this.waiters.get(frameIndex);
-    try {
-      await this.sendFod({ op: "request_frame", frame: frameIndex });
-    } catch (e) {
-      pending.catch(() => {
-      });
-      if (this.waiters.get(frameIndex) === armed) this.takeWaiter(frameIndex);
-      throw e;
-    }
-    const { bytes, receivedMs } = await pending;
-    return toResult(frameIndex, askMs, bytes, receivedMs);
-  }
-  /**
-   * A fill pushed as it lands, on the wire as `stream_frames`: no waiter and no timer per frame,
-   * so `endStream()` or a later fill simply drops what is still owed. docs/CLIENTS.md#fills-are-pushed
-   */
-  fillFrames(from, to, onFrame, onError = () => {
+  /** The list, on the wire as `want`, replacing the last; `forget` names the frames had here to be written again.
+   *  docs/WIRE.md §The list */
+  want(order, forget, onFrame, onError = () => {
   }) {
-    if (to < from) throw new Error("fillFrames: to < from");
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
-    const askMs = this.armFill(from, to, onFrame, onError);
-    this.sendFod({ op: "stream_frames", from, to }).catch(() => {
+    this.arm(order, onFrame, onError);
+    this.sendFod(forget.length ? { op: "want", order, forget } : { op: "want", order }).catch(() => {
     });
-    return askMs;
   }
-  armFill(from, to, onFrame, onError) {
-    const pending = /* @__PURE__ */ new Set();
-    for (let i = from; i <= to; i++) pending.add(i);
-    return this.arm(pending, onFrame, onError);
-  }
-  arm(pending, onFrame, onError) {
-    const askMs = performance.now();
-    this.fill = { pending, askMs, onFrame, onError };
-    return askMs;
-  }
-  /** The list, pushed as a fill is, on the wire as `want`; it replaces the last fill or list. docs/WIRE.md §The list */
-  want(order, onFrame, onError = () => {
-  }) {
-    if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
+  /** A list the server is already serving, as the dial's opening ask is. */
+  arm(order, onFrame, onError) {
     const pending = /* @__PURE__ */ new Set();
     for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
-    this.arm(pending, onFrame, onError);
-    this.fill.takesAny = true;
-    this.sendFod({ op: "want", order }).catch(() => {
-    });
-  }
-  async endStream() {
-    this.fill = null;
-    await this.sendFod({ op: "end_stream" });
+    this.list = { pending, askMs: performance.now(), onFrame, onError };
   }
   stats() {
     return {
@@ -242,13 +156,12 @@ async function fillTo(reader, buf, n) {
   }
   return true;
 }
-async function readEnvelope(reader, buf, wire, onHead) {
+async function readEnvelope(reader, buf, wire) {
   if (!await fillTo(reader, buf, 4)) return null;
   const len = be32(buf.take(4));
   if (!await fillTo(reader, buf, 4)) return { ok: false, index: -1, lost: "truncated before its index" };
   const index = be32(buf.take(4));
   if (len < 4 || len > MAX_FRAME_LEN) return { ok: false, index, lost: `invalid frame length ${len}` };
-  onHead(index);
   if (!await fillTo(reader, buf, len - 4)) return { ok: false, index, lost: `truncated: ${buf.length} of ${len - 4} bytes` };
   return { ok: true, index, codestream: buf.take(len - 4, wire.take(len - 4)) };
 }
@@ -296,11 +209,11 @@ var TransportSession = class _TransportSession extends FrameSession {
     this.controlWriter = controlWriter;
   }
   static async connect(wtUrl, certSha256, options = {}) {
-    const fill = options.fill;
+    const list = options.list;
     const pinned = certSha256 ? { serverCertificateHashes: [{ algorithm: "sha-256", value: hexToBytes(certSha256) }] } : {};
     let transport;
     try {
-      transport = new WebTransport(fill ? openingAskUrl(wtUrl, fill) : wtUrl, pinned);
+      transport = new WebTransport(list ? openingAskUrl(wtUrl, list) : wtUrl, pinned);
       await settleWithin(transport.ready, () => transport.close(), options.dialMs);
     } catch (e) {
       throw Object.assign(e, { unreached: true });
@@ -310,7 +223,7 @@ var TransportSession = class _TransportSession extends FrameSession {
     });
     const controlWriter = bi.writable.getWriter();
     const session = new _TransportSession(transport, controlWriter, options);
-    if (fill) session.armFill(fill.from, fill.to, fill.onFrame, fill.onError);
+    if (list) session.arm([[list.from, list.to]], list.onFrame, list.onError);
     session.watchClosed();
     session.pumpUni(transport.incomingUnidirectionalStreams);
     session.pumpControl(bi.readable);

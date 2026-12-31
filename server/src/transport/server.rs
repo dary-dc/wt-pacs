@@ -898,7 +898,7 @@ mod tests {
         F: FnOnce(wtransport::Connection) -> Fut,
         Fut: Future<Output = ()>,
     {
-        let sessions = Sessions { shallow_send_buffer: tuning.shallow_send_buffer, ..plain_sessions(&fx.series) };
+        let sessions = Sessions { ..plain_sessions(&fx.series) };
         let config = ServeConfig { tuning, ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem)
             .await
@@ -930,7 +930,6 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
-            shallow_send_buffer: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -944,7 +943,7 @@ mod tests {
         let ended = one_session(TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
             control
-                .write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame: 1 }).unwrap())
+                .write_all(&fod::encode_fod_msg(&FodMsg::Want { order: vec![[1, 1]], forget: vec![] }).unwrap())
                 .await
                 .expect("ask");
             let mut media = connection.accept_uni().await.expect("accept media uni");
@@ -965,7 +964,7 @@ mod tests {
     async fn a_client_that_stops_a_frames_stream_is_still_served() {
         let ended = one_session(TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
-            let ask = |frame| fod::encode_fod_msg(&FodMsg::RequestFrame { frame }).unwrap();
+            let ask = |frame| fod::encode_fod_msg(&FodMsg::Want { order: vec![[frame, frame]], forget: vec![] }).unwrap();
             control.write_all(&ask(0)).await.expect("ask");
             let media = connection.accept_uni().await.expect("accept frame 0's uni");
             drop(media);
@@ -980,23 +979,22 @@ mod tests {
         assert!(ended.is_ok(), "a stopped frame's stream ended the session as {ended:?}");
     }
 
-    /// **A `want` is served each listed frame once, and a `request_frame` sends a written frame once more, whatever the
-    /// list says**, under the shallow QUIC send buffer, which reads the library's unsent bytes. The order is the model's
-    /// (`list_model.rs`): streams are accepted here as their headers land. `docs/WIRE.md` §The list
+    /// **A `want` is served each listed frame once, and a frame named in its `forget` once more**, under the shallow QUIC
+    /// send buffer, which reads the library's unsent bytes. The order is the model's (`list_model.rs`): streams are
+    /// accepted here as their headers land. `docs/WIRE.md` §The list
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_want_is_served_once_and_a_frame_asked_by_name_once_more() {
-        let tuning = TransportTuning { shallow_send_buffer: true, ..TransportTuning::default() };
-        let ended = one_session(tuning, |connection| async move {
+    async fn a_want_is_served_once_and_a_frame_named_in_forget_once_more() {
+        let ended = one_session(TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
-            let want = |order: Vec<[u32; 2]>| fod::encode_fod_msg(&FodMsg::Want { order }).unwrap();
+            let want = |order: Vec<[u32; 2]>, forget| fod::encode_fod_msg(&FodMsg::Want { order, forget }).unwrap();
             let mut frames = Frames(connection.clone());
-            control.write_all(&want(vec![[3, 1]])).await.expect("want");
+            control.write_all(&want(vec![[3, 1]], vec![])).await.expect("want");
             assert_eq!(frames.whole(3).await, vec![1, 2, 3]);
-            control.write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame: 2 }).unwrap()).await.expect("ask");
-            control.write_all(&want(vec![[0, 2]])).await.expect("want");
+            control.write_all(&want(vec![[0, 2]], vec![2])).await.expect("want");
             assert_eq!(frames.whole(2).await, vec![0, 2]);
+            control.write_all(&want(vec![[0, 3]], vec![])).await.expect("want");
             let more = tokio::time::timeout(Duration::from_millis(300), frames.next()).await;
-            assert!(more.is_err(), "a frame written twice for one ask: {:?}", more.map(|f| f.0));
+            assert!(more.is_err(), "a frame written twice for one forget: {:?}", more.map(|f| f.0));
         })
         .await;
         assert!(ended.is_ok(), "the list's session ended as {ended:?}");
@@ -1016,7 +1014,7 @@ mod tests {
             .expect("write series");
         let ended = one_session_of(fx, TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
-            let fill = FodMsg::StreamFrames { from: 0, to: 2 };
+            let fill = FodMsg::Want { order: vec![[0, 2]], forget: vec![] };
             control.write_all(&fod::encode_fod_msg(&fill).unwrap()).await.expect("fill");
             let mut media = connection.accept_uni().await.expect("accept frame 0's uni");
             let mut head = [0u8; 8];
@@ -1026,11 +1024,11 @@ mod tests {
             let mut frames = Frames(connection.clone());
             let after = tokio::time::timeout(Duration::from_secs(10), frames.whole(2)).await;
             assert_eq!(after.expect("the fill did not go on past the stopped frame"), vec![1, 2]);
-            let ask = FodMsg::RequestFrame { frame: 0 };
-            control.write_all(&fod::encode_fod_msg(&ask).unwrap()).await.expect("ask");
+            let again = FodMsg::Want { order: vec![[0, 0]], forget: vec![0] };
+            control.write_all(&fod::encode_fod_msg(&again).unwrap()).await.expect("forget");
             let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), frames.next())
                 .await
-                .expect("the ask after a stopped frame was not served");
+                .expect("the frame forgotten after its stop was not served");
             assert_eq!((idx, codestream.len()), (0, big.len()));
             connection.close(0u32.into(), b"done");
         })
@@ -1045,7 +1043,7 @@ mod tests {
         let ended = one_session(TransportTuning::default(), |connection| async move {
             let (mut control, mut recv) = open_control(&connection).await;
             recv.quic_stream_mut().stop(0u32.into()).expect("stop control");
-            let out_of_range = FodMsg::RequestFrame { frame: 99 };
+            let out_of_range = FodMsg::Want { order: vec![[99, 99]], forget: vec![] };
             control.write_all(&fod::encode_fod_msg(&out_of_range).unwrap()).await.expect("ask");
             // Held open until the session ends: dropping it would finish it, a goodbye of its own.
             tokio::time::timeout(Duration::from_secs(5), connection.closed())
@@ -1458,11 +1456,10 @@ mod tests {
     }
 
     /// A raw QUIC server behind a [`GatedSocket`], filling a stream to a quinn client that has read 2 MiB of it.
-    /// **Under the shallow buffer there is no room while a frame waits unsent, and room once it is sent**: a 1 MB frame,
-    /// under the peer's stream window, is taken whole at once and sent over the first round trips, past L; only
-    /// `--shallow-send-buffer` reads that. `docs/WIRE.md` §The list
+    /// **There is no room while a frame waits unsent, and room once it is sent**: a 1 MB frame, under the peer's stream
+    /// window, is taken whole at once and sent over the first round trips, past L. `docs/WIRE.md` §The list
     #[tokio::test]
-    async fn under_the_shallow_buffer_a_frame_waiting_unsent_leaves_no_room() {
+    async fn a_frame_waiting_unsent_leaves_no_room() {
         let fx = Fixture::new(1);
         let config = ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
@@ -1477,15 +1474,13 @@ mod tests {
                 let _ = uni.read_to_end(usize::MAX).await;
             }
         });
-        for shallow in [false, true] {
-            let mut link = Link::quic(QuicSession::Raw(server.clone()), ControlStream::Gone, None).shallow(shallow);
-            assert!(link.room(), "no room before any frame");
-            link.send_frame(0, bytes::Bytes::from(vec![0u8; 1_000_000]), false).await.expect("written");
-            assert_eq!(link.room(), !shallow, "room with shallow {shallow} and {} bytes unsent", server.unsent_stream_bytes());
-            tokio::time::timeout(Duration::from_secs(5), async { while !link.room() || server.unsent_stream_bytes() > 0 { tokio::time::sleep(Duration::from_millis(1)).await } })
-                .await
-                .expect("no room once the frame was sent");
-        }
+        let mut link = Link::quic(QuicSession::Raw(server.clone()), ControlStream::Gone, None);
+        assert!(link.room(), "no room before any frame");
+        link.send_frame(0, bytes::Bytes::from(vec![0u8; 1_000_000])).await.expect("written");
+        assert!(!link.room(), "room with {} bytes unsent", server.unsent_stream_bytes());
+        tokio::time::timeout(Duration::from_secs(5), async { while !link.room() || server.unsent_stream_bytes() > 0 { tokio::time::sleep(Duration::from_millis(1)).await } })
+            .await
+            .expect("no room once the frame was sent");
     }
 
     /// **Bytes sent and not yet acknowledged are not unsent**: with every ACK to the server dropped, a 4 kB write,
@@ -1641,7 +1636,7 @@ mod tests {
         use tokio_tungstenite::tungstenite::Message;
 
         let ended = ws_session(|mut ws| async move {
-            let ask = serde_json::to_string(&FodMsg::RequestFrame { frame: 1 }).unwrap();
+            let ask = serde_json::to_string(&FodMsg::Want { order: vec![[1, 1]], forget: vec![] }).unwrap();
             ws.send(Message::text(ask)).await.expect("ask");
             let (want, mut got) = (8 + pattern(1).len(), 0);
             while got < want {
@@ -1675,7 +1670,7 @@ mod tests {
         let after_close = Arc::new(AtomicUsize::new(0));
         let counted = Arc::clone(&after_close);
         let ended = ws_session_over(FRAMES, |mut ws| async move {
-            let fill = FodMsg::StreamFrames { from: 0, to: FRAMES - 1 };
+            let fill = FodMsg::Want { order: vec![[0, FRAMES - 1]], forget: vec![] };
             ws.send(Message::text(serde_json::to_string(&fill).unwrap())).await.expect("ask");
             let mut started = 0;
             while started < 4 {
@@ -1770,20 +1765,22 @@ mod tests {
             .expect("session task")
     }
 
-    /// An opening ask is taken only whole and in range: each end of a fill is a frame number, the
-    /// range is one the planner would serve, and anything else is ignored rather than widened.
+    /// An opening ask is taken only whole and in range: each end of its one range is a frame number, the range one the
+    /// newest list would serve, either way, and anything else is ignored rather than widened.
     #[test]
     fn an_opening_ask_is_taken_only_whole_and_in_range() {
         for (path, want) in [
-            ("/?ask=fill:0-3", Some("Fill { from: 0, to: 3 }")),
-            ("/?x=1&ask=fill:2-2", Some("Fill { from: 2, to: 2 }")),
+            ("/?ask=list:0-3", Some("List { order: [[0, 3]], forget: [] }")),
+            ("/?x=1&ask=list:2-2", Some("List { order: [[2, 2]], forget: [] }")),
+            ("/?ask=list:5-2", Some("List { order: [[5, 2]], forget: [] }")),
+            ("/?ask=fill:0-3", None),
             ("/?ask=frame:2", None),
-            ("/?ask=fill:abc-xyz", None),
-            ("/?ask=fill:-", None),
-            ("/?ask=fill:3-x", None),
-            ("/?ask=fill:7-3", None),
-            ("/?ask=fill:99-", None),
-            ("/?ask=fill:3-6", None),
+            ("/?ask=list:abc-xyz", None),
+            ("/?ask=list:-", None),
+            ("/?ask=list:3-x", None),
+            ("/?ask=list:7-3", None),
+            ("/?ask=list:99-", None),
+            ("/?ask=list:3-6", None),
             ("/?ask=frame:6", None),
             ("/?ask=frame:x", None),
             ("/", None),
@@ -2386,7 +2383,7 @@ mod tests {
                     "{url}: the client saw {closed:?}"
                 );
             }
-            let connection = dial(port, fx.cert_hash, "TOMG/TOMG?ask=fill:1-1").await;
+            let connection = dial(port, fx.cert_hash, "TOMG/TOMG?ask=list:1-1").await;
             let mut media = connection.accept_uni().await.expect("media");
             let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
             assert_eq!((idx, body), (1, pattern(1)), "the named series was not the one served");
@@ -2451,30 +2448,12 @@ mod tests {
         }
     }
 
-    /// Pipelined `RequestFrame`s reach the loop as `current` + `upcoming`, not one-at-a-time.
-    /// `docs/adr/frame-framing-and-loop-shape.md` §6d.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn pipelined_single_asks_arrive_whole() {
-        let frames = 6u32;
-        wire_test(frames, |mut control, mut media| async move {
-            let asked: Vec<u32> = (0..frames).collect();
-            for &frame in &asked {
-                control
-                    .write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame }).unwrap())
-                    .await
-                    .expect("ask");
-            }
-            assert_eq!(media.whole(frames).await, asked, "an ask went unanswered");
-        })
-        .await;
-    }
-
     /// The ask in the session URL is served without the client ever writing to the control
     /// stream, an out-of-range one is ignored rather than taken, and a refusal in such a session
     /// waits for the control stream instead of being dropped. `docs/ARCHITECTURE.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_opening_ask_is_served_behind_the_accept() {
-        for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
+        for (query, want) in [("?ask=list:3-3", Some(3u32)), ("?ask=list:99-99", None)] {
             let fx = Fixture::new(6);
             let (port, server) = serving(fx.config()).await;
             let connection = dial(port, fx.cert_hash, query).await;
@@ -2494,7 +2473,7 @@ mod tests {
 
                     let (mut send, mut recv) =
                         connection.open_bi().await.expect("open control").await.expect("control");
-                    write_fod_msg(&mut send, &FodMsg::RequestFrame { frame: 99 })
+                    write_fod_msg(&mut send, &FodMsg::Want { order: vec![[99, 99]], forget: vec![] })
                         .await
                         .expect("ask out of range");
                     let refusal = tokio::time::timeout(
@@ -2525,7 +2504,7 @@ mod tests {
     async fn an_opening_ask_rides_the_websocket_upgrade() {
         use futures_util::StreamExt;
         use tokio_tungstenite::tungstenite::Message;
-        for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
+        for (query, want) in [("?ask=list:3-3", Some(3u32)), ("?ask=list:99-99", None)] {
             let fx = Fixture::new(6);
             let (port, server) = serving(ServeConfig {
                 websocket: true,
@@ -2647,7 +2626,6 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
-            shallow_send_buffer: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
@@ -2661,7 +2639,7 @@ mod tests {
         let server = tokio::spawn(async move {
             handle_incoming(endpoint.accept().await.expect("incoming"), sessions.clone(), &mut a_place(&sessions)).await
         });
-        let connection = dial(port, fx.cert_hash, "?ask=fill:0-2").await;
+        let connection = dial(port, fx.cert_hash, "?ask=list:0-2").await;
         assert_eq!(Frames(connection.clone()).whole(3).await, [0, 1, 2], "the opening fill served the wrong frames");
         connection.close(0u32.into(), b"done");
         tokio::time::timeout(Duration::from_secs(10), server)
@@ -2779,7 +2757,6 @@ mod tests {
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
-            shallow_send_buffer: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(|| None),
@@ -2789,7 +2766,7 @@ mod tests {
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
         let port = endpoint.local_addr().expect("bound").port();
         let server = tokio::spawn(async move { handle_incoming(endpoint.accept().await.expect("incoming"), sessions.clone(), &mut a_place(&sessions)).await });
-        let connection = dial(port, fx.cert_hash, "?ask=fill:0-2").await;
+        let connection = dial(port, fx.cert_hash, "?ask=list:0-2").await;
         let quic = connection.quic_connection().clone();
         let path = rows_path.to_string_lossy().into_owned();
         let sampler = tokio::spawn(async move { sample_until_closed(quic, PathSampler::new(0), interval, &path).await });
@@ -2951,9 +2928,9 @@ mod tests {
             .expect("session");
         let (mut control, _recv) = open_control(&connection).await;
         dark.store(true, std::sync::atomic::Ordering::Relaxed);
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
+        write_fod_msg(&mut control, &FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] }).await.expect("fill");
         tokio::time::sleep(Duration::from_millis(300)).await;
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: frames - 1 }).await.expect("ask");
+        write_fod_msg(&mut control, &FodMsg::Want { order: vec![[frames - 1, frames - 1]], forget: vec![] }).await.expect("ask");
         tokio::time::sleep(Duration::from_millis(300)).await;
         dark.store(false, std::sync::atomic::Ordering::Relaxed);
 
@@ -2975,226 +2952,6 @@ mod tests {
         server.abort();
     }
 
-    /// With an exact file, an exact ask's write does not hold the session: with the exact frame's write held by a
-    /// client that never reads its stream, a view ask made after it still arrives whole.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn with_an_exact_file_a_view_ask_arrives_while_an_exact_write_is_held() {
-        let fx = Fixture::new(4);
-        let (port, server) = serving(fx.paired(4)).await;
-        let mut config = pinned(fx.cert_hash);
-        let mut transport = wtransport::quinn::TransportConfig::default();
-        transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(16 * 1024));
-        config.quic_config_mut().transport_config(Arc::new(transport));
-        let connection = client(config).connect(format!("https://127.0.0.1:{}/{PAIRED}", port)).await.expect("session");
-        let (mut control, _recv) = open_control(&connection).await;
-
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 5 }).await.expect("exact ask");
-        let _held = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 1 }).await.expect("view ask");
-        let mut view = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni())
-            .await
-            .expect("the view ask's stream never opened: the exact write held the session")
-            .expect("uni");
-        let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut view)).await.expect("the view ask never ended");
-        assert_eq!((idx, body == pattern(1)), (1, true), "the second stream is not the view ask, whole");
-        server.abort();
-    }
-
-    /// **Exact frames read and not yet on the wire are bounded**: a client that opens streams freely but reads none
-    /// asks the exact entries over and over; the server holds no more than `ASKS_AHEAD` of them read and unsent,
-    /// rather than reading one more frame into memory for each ask.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn exact_frames_read_and_unsent_are_bounded() {
-        let fx = Fixture::new(4);
-        let (port, server) = serving(fx.paired(4)).await;
-        let mut config = pinned(fx.cert_hash);
-        let mut transport = wtransport::quinn::TransportConfig::default();
-        transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(1024));
-        transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
-        config.quic_config_mut().transport_config(Arc::new(transport));
-        let endpoint = client(config);
-        let peer = SocketAddr::from(([127, 0, 0, 1], endpoint.local_addr().expect("client addr").port()));
-        let mut written = crate::transport::link::written::watch(peer);
-        let connection = endpoint.connect(format!("https://127.0.0.1:{port}/{PAIRED}")).await.expect("session");
-        let (mut control, _recv) = open_control(&connection).await;
-
-        let asks = 64u32;
-        for i in 0..asks {
-            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 4 + i % 4 }).await.expect("exact ask");
-        }
-        tokio::time::sleep(Duration::from_secs(2)).await;
-        let mut held = 0;
-        while let Ok((frame, true)) = written.try_recv() {
-            held += u32::from(frame >= 4);
-        }
-        assert!(held > 0, "no exact frame was written: the test bounded nothing");
-        assert!(held as usize <= ASKS_AHEAD, "{held} of {asks} exact frames read and held unsent, past {ASKS_AHEAD}");
-        server.abort();
-    }
-
-    /// **An exact ask waits for no fill's acknowledgement**: with a whole fill written and none of it acknowledged (the
-    /// server's datagrams dropped), an exact ask's stream is still opened and written; asks' writes are bounded apart
-    /// from fills' acknowledgements.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn an_exact_ask_is_not_held_behind_fills_unacknowledged() {
-        let (frames, exact) = (16u32, 16u32);
-        let fx = Fixture::new(frames);
-        let (port, server) = serving(fx.paired(4)).await;
-
-        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
-        let relay = front.local_addr().expect("relay addr");
-        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
-        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
-        let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
-        let mut until_written = async |frame: u32, ask: bool| {
-            let seen = async { while written.recv().await.expect("watched") != (frame, ask) {} };
-            tokio::time::timeout(Duration::from_secs(3), seen).await.is_ok()
-        };
-        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let darkened = dark.clone();
-        let relaying = tokio::spawn(async move {
-            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
-            let mut client = None;
-            loop {
-                tokio::select! {
-                    Ok((n, from)) = front.recv_from(&mut up) => {
-                        client = Some(from);
-                        back.send(&up[..n]).await.ok();
-                    }
-                    Ok(n) = back.recv(&mut down) => {
-                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
-                            front.send_to(&down[..n], to).await.ok();
-                        }
-                    }
-                }
-            }
-        });
-
-        let mut config = pinned(fx.cert_hash);
-        let mut transport = wtransport::quinn::TransportConfig::default();
-        transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
-        config.quic_config_mut().transport_config(Arc::new(transport));
-        let connection = client(config).connect(format!("https://{relay}/{PAIRED}")).await.expect("session");
-        let (mut control, _recv) = open_control(&connection).await;
-        dark.store(true, std::sync::atomic::Ordering::Relaxed);
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: 0, to: frames - 1 }).await.expect("fill");
-        assert!(until_written(frames - 1, false).await, "the fill was not written: the test held nothing behind it");
-        assert!(frames as usize > ASKS_AHEAD, "fewer fills unacknowledged than asks ahead: the test bounds nothing");
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: exact }).await.expect("exact ask");
-        assert!(until_written(exact, true).await, "the exact ask waited behind {frames} fills unacknowledged");
-        relaying.abort();
-        server.abort();
-    }
-
-    /// **A view ask is not held behind exact asks unacknowledged**: with the server's datagrams dropped, 9 and then 64
-    /// exact asks are made, past the `ASKS_AHEAD` the exact band holds unacknowledged; a view ask after them is still
-    /// written: the exact asks past the bound wait in the planner, not on the session's loop.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_view_ask_is_not_held_behind_exact_asks_unacknowledged() {
-        for n in [ASKS_AHEAD as u32 + 1, 64] {
-            let fx = Fixture::new(8);
-            let (port, server) = serving(fx.paired(8)).await;
-            let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
-            let relay = front.local_addr().expect("relay addr");
-            let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
-            back.connect(("127.0.0.1", port)).await.expect("relay upstream");
-            let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
-            let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
-            let darkened = dark.clone();
-            let relaying = tokio::spawn(async move {
-                let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
-                let mut client = None;
-                loop {
-                    tokio::select! {
-                        Ok((n, from)) = front.recv_from(&mut up) => { client = Some(from); back.send(&up[..n]).await.ok(); }
-                        Ok(n) = back.recv(&mut down) => {
-                            if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
-                                front.send_to(&down[..n], to).await.ok();
-                            }
-                        }
-                    }
-                }
-            });
-            let mut config = pinned(fx.cert_hash);
-            let mut transport = wtransport::quinn::TransportConfig::default();
-            transport.max_concurrent_uni_streams(wtransport::quinn::VarInt::from_u32(10_000));
-            config.quic_config_mut().transport_config(Arc::new(transport));
-            let connection = client(config).connect(format!("https://{relay}/{PAIRED}")).await.expect("session");
-            let (mut control, _recv) = open_control(&connection).await;
-            dark.store(true, std::sync::atomic::Ordering::Relaxed);
-            for i in 0..n {
-                write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 8 + i % 8 }).await.expect("exact ask");
-            }
-            tokio::time::sleep(Duration::from_millis(300)).await;
-            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 1 }).await.expect("view ask");
-            let seen = async { while written.recv().await.expect("watched") != (1, true) {} };
-            let ok = tokio::time::timeout(Duration::from_secs(3), seen).await.is_ok();
-            relaying.abort();
-            server.abort();
-            assert!(ok, "the view ask was not written within 3 s behind {n} exact asks unacknowledged");
-        }
-    }
-
-    /// With an exact file, a view ask made while exact frames wait unsent in quinn ends before the last of them: its stream's
-    /// header, queued at 0 before its rank is set, is not held under the exact band. The server's datagrams are dropped
-    /// while the asks are made, so the exact frames are still queued when the view ask is read.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn with_an_exact_file_a_view_ask_is_not_held_behind_exact_frames_queued() {
-        let (view, exact) = (1u32, 8u32..16);
-        let fx = Fixture::new(8);
-        let (port, server) = serving(fx.paired(8)).await;
-
-        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
-        let relay = front.local_addr().expect("relay addr");
-        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
-        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
-        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let darkened = dark.clone();
-        let relaying = tokio::spawn(async move {
-            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
-            let mut client = None;
-            loop {
-                tokio::select! {
-                    Ok((n, from)) = front.recv_from(&mut up) => {
-                        client = Some(from);
-                        back.send(&up[..n]).await.ok();
-                    }
-                    Ok(n) = back.recv(&mut down) => {
-                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
-                            front.send_to(&down[..n], to).await.ok();
-                        }
-                    }
-                }
-            }
-        });
-
-        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/{PAIRED}")).await.expect("session");
-        let (mut control, _recv) = open_control(&connection).await;
-        dark.store(true, std::sync::atomic::Ordering::Relaxed);
-        for frame in exact.clone() {
-            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame }).await.expect("exact ask");
-        }
-        tokio::time::sleep(Duration::from_millis(300)).await;
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: view }).await.expect("view ask");
-        tokio::time::sleep(Duration::from_millis(300)).await;
-        dark.store(false, std::sync::atomic::Ordering::Relaxed);
-
-        let (done, mut ended) = tokio::sync::mpsc::unbounded_channel();
-        for _ in 0..=exact.len() {
-            let mut uni = tokio::time::timeout(Duration::from_secs(10), connection.accept_uni()).await.expect("a frame never came").expect("uni");
-            let done = done.clone();
-            tokio::spawn(async move { done.send(read_envelope(&mut uni).await.0).ok() });
-        }
-        let mut order = Vec::new();
-        while order.len() <= exact.len() {
-            order.push(tokio::time::timeout(Duration::from_secs(10), ended.recv()).await.expect("a frame never ended").expect("frame"));
-        }
-        assert!(order.iter().any(|&i| i == view), "the view ask never arrived: {order:?}");
-        assert_ne!(order.last(), Some(&view), "the view ask ended after every exact frame queued before it: {order:?}");
-        relaying.abort();
-        server.abort();
-    }
-
     /// **An ask `≥ N` reads the exact file at `i − N`, and an ask under `N` the view's**: entry `N + i` comes back as the
     /// exact file's entry `i`, so a session served from two files sees the indexes one bundle would give it.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -3205,7 +2962,7 @@ mod tests {
             let connection = dial(port, fx.cert_hash, PAIRED).await;
             let (mut control, _recv) = open_control(&connection).await;
             for frame in [6, 1, 4] {
-                write_fod_msg(&mut control, &FodMsg::RequestFrame { frame }).await.expect("ask");
+                write_fod_msg(&mut control, &FodMsg::Want { order: vec![[frame, frame]], forget: vec![] }).await.expect("ask");
                 let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
                 let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
                 assert_eq!((idx, body == pattern(frame)), (frame, true), "entry {frame} did not come from its file");
@@ -3222,11 +2979,11 @@ mod tests {
         against(server, async {
             let connection = dial(port, fx.cert_hash, "TOMG/TOMG?exact=NONE").await;
             let (mut control, mut recv) = open_control(&connection).await;
-            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 2 }).await.expect("view ask");
+            write_fod_msg(&mut control, &FodMsg::Want { order: vec![[2, 2]], forget: vec![] }).await.expect("view ask");
             let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
             let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
             assert_eq!((idx, body == pattern(2)), (2, true), "the view was not served");
-            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 4 }).await.expect("exact ask");
+            write_fod_msg(&mut control, &FodMsg::Want { order: vec![[4, 4]], forget: vec![] }).await.expect("exact ask");
             let refusal = tokio::time::timeout(Duration::from_secs(5), read_fod_msg(&mut recv)).await.expect("no refusal").expect("refusal");
             assert!(matches!(refusal, Some(FodMsg::FrameError { frame_index: 4, .. })), "the exact ask got {refusal:?}");
         })
@@ -3242,7 +2999,7 @@ mod tests {
         let (port, server) = serving(ServeConfig { websocket: true, ..fx.paired(3) }).await;
         against(server, async {
             let mut ws = ws_dial(port, &fx.cert_pem, PAIRED).await;
-            let ask = serde_json::to_string(&FodMsg::RequestFrame { frame: 6 }).unwrap();
+            let ask = serde_json::to_string(&FodMsg::Want { order: vec![[6, 6]], forget: vec![] }).unwrap();
             ws.send(Message::text(ask)).await.expect("exact ask");
             let mut wire = Vec::new();
             while wire.len() < 4 || wire.len() < 4 + u32::from_be_bytes(wire[..4].try_into().unwrap()) as usize {
@@ -3626,7 +3383,7 @@ mod tests {
         server.abort();
     }
 
-    /// A client that asks every frame and says goodbye at once still gets every frame:
+    /// A client that says goodbye once every frame of its list is written still gets every frame:
     /// the session's end waits for its frames' streams to be acknowledged. Raw QUIC, whose client
     /// keeps the streams it received past the close; a WebTransport client library may not.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -3636,9 +3393,9 @@ mod tests {
         let (port, server) = serving(ServeConfig { raw_quic: true, ..fx.config() }).await;
         let connection = dial_raw(&fx, port).await.expect("raw QUIC");
         let (mut control, _recv) = connection.open_bi().await.expect("control");
-        for frame in 0..frames {
-            control.write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame }).unwrap()).await.expect("ask");
-        }
+        let list = FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] };
+        control.write_all(&fod::encode_fod_msg(&list).unwrap()).await.expect("list");
+        tokio::time::sleep(Duration::from_millis(300)).await;
         control.finish().expect("finish");
         let mut got = Vec::new();
         for _ in 0..frames {
@@ -3662,7 +3419,7 @@ mod tests {
         wire_test(6, |mut control, mut media| async move {
             control
                 .write_all(
-                    &fod::encode_fod_msg(&FodMsg::StreamFrames { from: 1, to: 3 })
+                    &fod::encode_fod_msg(&FodMsg::Want { order: vec![[1, 3]], forget: vec![] })
                     .unwrap(),
                 )
                 .await
@@ -3675,16 +3432,16 @@ mod tests {
         .await;
     }
 
-    /// `EndStream` after the fill has started stops it before the series ends.
+    /// An empty list after a list has started stops it before the series ends.
     /// Does not pin the last frame delivered — QUIC may already hold one.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn end_stream_stops_a_fill_on_the_wire() {
-        // Past the client's 100 concurrent streams, so the fill cannot be all written before `EndStream`.
+    async fn an_empty_list_stops_a_list_on_the_wire() {
+        // Past the client's 100 concurrent streams, so the list cannot be all written before the empty one.
         let frames = 160u32;
         wire_test(frames, |mut control, mut media| async move {
             control
                 .write_all(
-                    &fod::encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: frames - 1 })
+                    &fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] })
                     .unwrap(),
                 )
                 .await
@@ -3693,7 +3450,7 @@ mod tests {
                 .await
                 .expect("at least one frame arrived");
             control
-                .write_all(&fod::encode_fod_msg(&FodMsg::EndStream).unwrap())
+                .write_all(&fod::encode_fod_msg(&FodMsg::Want { order: vec![], forget: vec![] }).unwrap())
                 .await
                 .expect("end");
             let mut got = 1u32;
@@ -3705,7 +3462,7 @@ mod tests {
             }
             assert!(
                 got < frames,
-                "EndStream let the fill run to the end ({got}/{frames})"
+                "the empty list let the list run to the end ({got}/{frames})"
             );
         })
         .await;
@@ -3718,7 +3475,7 @@ mod tests {
         // Past the client's 100 concurrent streams, so the fill waits on the client while the FIN lands.
         let frames = 200u32;
         wire_test(frames, |mut control, mut media| async move {
-            let ask = fod::encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: frames - 1 }).unwrap();
+            let ask = fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] }).unwrap();
             control.write_all(&ask).await.expect("ask");
             tokio::time::sleep(Duration::from_millis(300)).await;
             control.finish().await.expect("finish");
@@ -3731,87 +3488,6 @@ mod tests {
             assert!(got <= 100 + 1, "the fill ran on after the FIN: {got} of {frames} frames");
         })
         .await;
-    }
-
-    /// **An ask is not queued behind the fill.** With the whole fill written and the server's
-    /// datagrams lost while the ask comes, a fresh ask for the fill's last frame arrives whole in the
-    /// server's first datagrams after the loss, which carry under half the fill and not that frame's
-    /// own copy. `docs/adr/stream-shape.md` §Asks first.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
-        let (frames, asked) = (64u32, 63u32);
-        let fx = Fixture::new(frames);
-        let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
-        let (port, server) = serving(ServeConfig { tuning, raw_quic: true, ..fx.config() }).await;
-
-        // The client's datagrams always pass; the server's, as many as the last count sent on `light`.
-        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
-        let relay = front.local_addr().expect("relay addr");
-        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
-        back.connect(("127.0.0.1", port)).await.expect("relay upstream");
-        let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
-        let mut until_written = async |frame: u32, ask: bool| {
-            let seen = async { while written.recv().await.expect("watched") != (frame, ask) {} };
-            tokio::time::timeout(Duration::from_secs(10), seen).await.expect("the server never wrote it");
-        };
-        let (light, mut lights) = tokio::sync::mpsc::unbounded_channel();
-        let relaying = tokio::spawn(async move {
-            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
-            let (mut client, mut passing) = (None, u32::MAX);
-            loop {
-                tokio::select! {
-                    biased;
-                    Some(count) = lights.recv() => {
-                        // What the server sent before the count is dropped, however late the relay reads it.
-                        while back.try_recv(&mut down).is_ok() {}
-                        passing = count;
-                    }
-                    Ok((n, from)) = front.recv_from(&mut up) => {
-                        client = Some(from);
-                        back.send(&up[..n]).await.ok();
-                    }
-                    Ok(n) = back.recv(&mut down) => {
-                        if let (1.., Some(to)) = (passing, client) {
-                            passing -= 1;
-                            front.send_to(&down[..n], to).await.ok();
-                        }
-                    }
-                }
-            }
-        });
-
-        // Raw QUIC, so no WebTransport client library stands between the arrival of a frame's stream and the test.
-        let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
-        let connection = dial_raw_from(&endpoint, &fx, relay).await.expect("raw QUIC");
-        let (mut control, _recv) = connection.open_bi().await.expect("control");
-        let ask = |msg| fod::encode_fod_msg(&msg).unwrap();
-        light.send(0).expect("dark");
-        control.write_all(&ask(FodMsg::StreamFrames { from: 0, to: frames - 1 })).await.expect("fill");
-        until_written(frames - 1, false).await;
-        control.write_all(&ask(FodMsg::RequestFrame { frame: asked })).await.expect("ask");
-        until_written(asked, true).await;
-        // About five times the asked frame's datagrams, a tenth of the fill's.
-        light.send(600).expect("light");
-
-        let (done, mut finished) = tokio::sync::mpsc::unbounded_channel();
-        let accepting = tokio::spawn(async move {
-            while let Ok(mut uni) = connection.accept_uni().await {
-                let done = done.clone();
-                tokio::spawn(async move {
-                    let bytes = uni.read_to_end(usize::MAX).await.expect("a frame's stream");
-                    done.send(unwrap(&bytes[4..]).expect("envelope").0).ok()
-                });
-            }
-        });
-        let mut whole = Vec::new();
-        while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
-            whole.push(idx);
-        }
-        assert!(whole.contains(&asked), "frame {asked} was not among the frames the first datagrams carried: {whole:?}");
-        assert!(whole.len() <= frames as usize / 2, "the first datagrams carried most of the fill: {whole:?}");
-        accepting.abort();
-        relaying.abort();
-        server.abort();
     }
 
     /// **A stream ranked after its first bytes are queued is sent at its rank**, as `Media::send` ranks a frame's
@@ -3894,37 +3570,6 @@ mod tests {
         relaying.abort();
     }
 
-    /// A data request during a fill ends the fill and is then served.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn request_frame_during_fill_switches_to_on_demand() {
-        wire_test(6, |mut control, mut media| async move {
-            let mut bytes = fod::encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: 5 })
-            .unwrap();
-            bytes.extend(fod::encode_fod_msg(&FodMsg::RequestFrame { frame: 5 }).unwrap());
-            control.write_all(&bytes).await.expect("fill+switch");
-
-            let (first, _) =
-                tokio::time::timeout(Duration::from_secs(10), media.next())
-                    .await
-                    .expect("a frame");
-            assert!(
-                first == 0 || first == 5,
-                "first frame after a switch should be the fill head or the ask, not {first}"
-            );
-            if first == 0 {
-                let (second, body) =
-                    tokio::time::timeout(Duration::from_secs(10), media.next())
-                        .await
-                        .expect("on-demand frame");
-                assert_eq!(second, 5, "fill kept reciting after the mode switch");
-                assert_eq!(body, pattern(5));
-            } else {
-                assert_eq!(first, 5);
-            }
-        })
-        .await;
-    }
-
     /// **The WebSocket path.** Binary messages, joined, are the shared uni stream's bytes — each
     /// frame whole, in fill order, its codestream split across messages so a client sees it move —
     /// and a refusal comes back as a text message holding FoD's JSON. `docs/ARCHITECTURE.md`.
@@ -3940,7 +3585,7 @@ mod tests {
             let mut ws = ws_dial(port, &fx.cert_pem, "").await;
 
             let ask = |msg: FodMsg| Message::text(serde_json::to_string(&msg).unwrap());
-            ws.send(ask(FodMsg::StreamFrames { from: 0, to: frames - 1 }))
+            ws.send(ask(FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] }))
                 .await
                 .expect("fill");
             let (mut wire, mut messages) = (Vec::new(), 0);
@@ -3968,7 +3613,7 @@ mod tests {
                 "{messages} messages for {frames} frames: a codestream was not split"
             );
 
-            ws.send(ask(FodMsg::RequestFrame { frame: 99 })).await.expect("ask out of range");
+            ws.send(ask(FodMsg::Want { order: vec![[99, 99]], forget: vec![] })).await.expect("ask out of range");
             let refusal = tokio::time::timeout(Duration::from_secs(5), ws.next())
                 .await
                 .expect("no refusal")

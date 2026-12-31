@@ -4,7 +4,7 @@
 use crate::media::frame_store::FrameStore;
 use crate::transport::link::{pieces, Media};
 use crate::transport::pipeline::FramePipeline;
-use crate::transport::planner::{Command, Next, Planner};
+use crate::transport::newest_list::{place, Arrival};
 use crate::transport::server::drive;
 use crate::transport::tuning::{TransportTuning, PIECE, SHALLOW_SEND_BUFFER};
 use anyhow::Result;
@@ -58,8 +58,8 @@ struct World {
     /// Since when the newest list may have had a frame to write: its arrival.
     writable_since: f64,
     written: HashSet<u32>,
-    /// Asked by name and not yet written: each is written once, whatever the list says.
-    asked: HashSet<u32>,
+    /// Named in a list's `forget`: each may be written once more.
+    forgotten: u32,
     last_rank: i32,
     writes: u32,
     broken: Vec<String>,
@@ -120,19 +120,10 @@ impl World {
         }
     }
 
-    /// Promises 1 to 4 and first written, first sent, checked as the loop hands over `frame`; a frame asked by name is
-    /// checked only to be written once for its ask.
-    fn check_write(&mut self, frame: u32, rank: i32, ask: bool, shallow: bool) {
+    /// Promises 1 to 4 and first written, first sent, checked as the loop hands over `frame`.
+    fn check_write(&mut self, frame: u32, rank: i32) {
         self.advance();
         let now = self.now();
-        if ask {
-            if !self.asked.remove(&frame) {
-                self.broken.push(format!("{now:.0} ms: {frame} written as an ask nobody made"));
-            }
-            self.written.insert(frame);
-            self.writes += 1;
-            return;
-        }
         if let Some(list) = &self.newest {
             let first_of = |list: &[u32]| list.iter().copied().find(|f| !self.written.contains(f));
             let first = first_of(list);
@@ -149,9 +140,9 @@ impl World {
             self.broken.push(format!("{now:.0} ms: {frame} ranks {rank}, not under the last written's {}", self.last_rank));
         }
         if !self.written.insert(frame) {
-            self.broken.push(format!("{now:.0} ms: {frame} written twice by lists"));
+            self.broken.push(format!("{now:.0} ms: {frame} written twice but for a forget"));
         }
-        if shallow && self.queued() >= L {
+        if self.queued() >= L {
             self.broken.push(format!("{now:.0} ms: {frame} written over {:.0} bytes not yet sent", self.queued()));
         }
         self.last_rank = rank;
@@ -163,7 +154,6 @@ struct PretendLink {
     store: Arc<FrameStore>,
     world: Arc<Mutex<World>>,
     media: Media,
-    shallow: bool,
     /// The visit's smallest frame; each is up to a fifth larger.
     frame_size: usize,
 }
@@ -176,14 +166,14 @@ impl FramePipeline for PretendLink {
         &self.store
     }
 
-    async fn read(&mut self, frame: u32, _next: &Next) -> Result<Bytes> {
+    async fn read(&mut self, frame: u32, _after: Option<u32>) -> Result<Bytes> {
         Ok(Bytes::from(vec![0; self.frame_size + (frame as usize * 7_919) % (self.frame_size / 5)]))
     }
 
-    async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()> {
-        let rank = self.media.rank(frame, ask);
-        self.world.lock().unwrap().check_write(frame, rank, ask, self.shallow);
-        let chunks = pieces(Bytes::new(), &body, self.shallow);
+    async fn write(&mut self, frame: u32, body: Bytes) -> Result<()> {
+        let rank = self.media.rank(frame);
+        self.world.lock().unwrap().check_write(frame, rank);
+        let chunks = pieces(Bytes::new(), &body);
         let count = chunks.len();
         for (i, chunk) in chunks.into_iter().enumerate().skip(1) {
             let mut left = chunk.len() as f64;
@@ -206,7 +196,7 @@ impl FramePipeline for PretendLink {
     fn room(&mut self) -> bool {
         let mut world = self.world.lock().unwrap();
         world.advance();
-        !self.shallow || world.queued() < L
+        world.queued() < L
     }
 }
 
@@ -229,8 +219,8 @@ fn ranges(frames: &[u32]) -> Vec<[u32; 2]> {
     out
 }
 
-/// One visit with no store: an opening fill, then `gestures` moves, each sending the whole list and asking by name, once,
-/// each frame let go and wanted back.
+/// One visit with no store: an opening list of the series, then `gestures` moves, each sending the whole list and naming in
+/// its `forget`, once, each frame let go and wanted back (LIST-NEVER-TWICE §5 A's page).
 async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
     let mut rng = Rng(seed * 2 + 1);
     let dir = std::env::temp_dir().join(format!("wtpacs-list-model-{}-{seed}", std::process::id()));
@@ -241,7 +231,7 @@ async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
     series_bundle::write_bundle(&path, format!("{{\"frameCount\":{FRAMES}}}").as_bytes(), &refs).unwrap();
     let store = Arc::new(FrameStore::open(&path).unwrap());
     std::fs::remove_dir_all(&dir).ok();
-    let send_window = TransportTuning { shallow_send_buffer: true, ..TransportTuning::default() }.send_window().unwrap() as f64;
+    let send_window = TransportTuning::default().send_window() as f64;
     let rtt = 10.0 + rng.below(300) as f64;
     let world = Arc::new(Mutex::new(World {
         start: Instant::now(),
@@ -258,19 +248,20 @@ async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
         replaced: None,
         writable_since: 0.0,
         written: HashSet::new(),
-        asked: HashSet::new(),
+        forgotten: 0,
         last_rank: i32::MAX,
         writes: 0,
         broken: Vec::new(),
     }));
-    let link = PretendLink { store, world: Arc::clone(&world), media: Media::default(), shallow: true, frame_size };
-    let (tx, mut rx) = crate::transport::asks::channel();
+    let link = PretendLink { store, world: Arc::clone(&world), media: Media::default(), frame_size };
+    let (arriving, newest) = place(FRAMES);
+    world.lock().unwrap().newest = Some((0..FRAMES).collect());
+    arriving.arrive(Arrival::List { order: vec![[0, FRAMES - 1]], forget: vec![] });
     let server = tokio::spawn(async move {
         let mut link = link;
-        drive(&mut link, &mut rx, Planner::new(FRAMES)).await
+        drive(&mut link, &newest).await
     });
-    tx.send(Command::Fill { from: 0, to: FRAMES - 1 }).await.unwrap();
-    let (mut at, mut held, mut received, mut asking) = (0u32, HashSet::new(), HashSet::new(), HashSet::new());
+    let (mut at, mut held, mut let_go) = (0u32, HashSet::new(), HashSet::new());
     for _ in 0..gestures {
         tokio::time::sleep(Duration::from_millis(rng.below(150))).await;
         at = match rng.below(20) {
@@ -280,7 +271,7 @@ async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
             _ => (at + 5).min(FRAMES - 1),
         };
         let mut list = Vec::new();
-        let mut ask = Vec::new();
+        let mut forget = Vec::new();
         {
             let mut w = world.lock().unwrap();
             w.advance();
@@ -289,32 +280,28 @@ async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
             w.landed = coming;
             for (_, f) in landed {
                 held.insert(f);
-                received.insert(f);
-                asking.remove(&f);
             }
             let wanted = window(at);
-            held.retain(|f| wanted.contains(f));
+            let dropped: Vec<u32> = held.iter().copied().filter(|f| !wanted.contains(f)).collect();
+            for f in dropped {
+                held.remove(&f);
+                let_go.insert(f);
+            }
             for f in wanted.into_iter().filter(|f| !held.contains(f)) {
-                if !received.contains(&f) {
-                    list.push(f);
-                } else if asking.insert(f) {
-                    ask.push(f);
-                    w.asked.insert(f);
+                list.push(f);
+                if let_go.remove(&f) {
+                    forget.push(f);
+                    w.written.remove(&f);
+                    w.forgotten += 1;
                 }
             }
-        }
-        for f in ask {
-            tx.send(Command::Frame(f)).await.unwrap();
-        }
-        {
-            let mut w = world.lock().unwrap();
             w.replaced = w.newest.replace(list.clone());
             w.writable_since = w.now();
         }
-        tx.send(Command::List { order: ranges(&list) }).await.unwrap();
+        arriving.arrive(Arrival::List { order: ranges(&list), forget });
     }
     tokio::time::sleep(Duration::from_secs(5)).await;
-    tx.send(Command::EndSession).await.unwrap();
+    arriving.arrive(Arrival::Goodbye);
     server.await.unwrap().unwrap();
     Arc::try_unwrap(world).ok().unwrap().into_inner().unwrap()
 }
@@ -324,24 +311,22 @@ fn report(world: &World, seed: u64) -> String {
     format!("seed {seed}, {} writes, {} broken: {first:?}", world.writes, world.broken.len())
 }
 
-/// Under the shallow buffer, with frames of 50 kB to 4.8 MB, every list write is the newest list's first unwritten frame,
+/// With frames of 50 kB to 4.8 MB, every list write is the newest list's first unwritten frame,
 /// ranked under every earlier list write, onto a link idle no longer than the loop's poll, never twice, never over L;
 /// after every chunk written, what is under way is within quinn's send window, counted as quinn counts it, and the link
 /// never sits idle while a frame waits on the window, on every link the window fills (rate × round trip + `PIECE` within
-/// it); every frame asked by name is written once for its ask, and nothing else is.
+/// it); a frame is written twice only once named in `forget`, and one so named is the list's first unwritten in its turn.
 #[tokio::test(start_paused = true)]
-async fn every_write_keeps_the_four_promises_and_each_ask_by_name_comes_once() {
+async fn every_write_keeps_the_four_promises_and_a_frame_comes_again_only_by_forget() {
+    let mut forgotten = 0;
     for seed in 0..16 {
         let size = FRAME_SIZES[seed as usize % FRAME_SIZES.len()];
         let world = visit(seed, 200, size).await;
-        let enough = if size < 1_000_000 { 50 } else { 5 };
-        assert!(
-            world.broken.is_empty() && world.writes > enough && world.asked.is_empty(),
-            "{size} B frames, {}, asked unwritten {:?}",
-            report(&world, seed),
-            world.asked
-        );
+        let enough = if size < 1_000_000 { 50 } else { 4 };
+        assert!(world.broken.is_empty() && world.writes > enough, "{size} B frames, {}", report(&world, seed));
+        forgotten += world.forgotten;
     }
+    assert!(forgotten > 0, "no visit named a frame in forget: the test checks nothing of it");
 }
 
 /// A list's ranges run either way and keep their frames' order.
