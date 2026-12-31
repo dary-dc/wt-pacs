@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 01:10 UTC
-heartbeat: 2026-12-31 01:10 UTC
+heartbeat: 2026-12-31 01:15 UTC
 by: 7h7aP9si
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: each new case passes 5 of 5 and one mutant per case fails; the share
 
 ## Resume
 
+2026-12-31 01:15 UTC: 01:40 UTC: branch claude/migration-what-decides-it (PR 1104 merged in, 47701f6aa8); predictions pushed at 7e35c6c3bf. Next: new cases in lab/migration (main.rs, run.sh), then runs. iproute2 + tcpdump installed by apt (not in container).
 2026-12-31 01:10 UTC: claimed. Next: the brief.
 
 ## Result
