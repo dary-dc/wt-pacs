@@ -958,7 +958,7 @@ mod tests {
     }
 
     /// **A client that stops a frame's stream has not ended its session.** The stream is that
-    /// frame's alone, so the next ask is still served, and the close after it is a goodbye.
+    /// frame's alone, so the next list is still served, and the close after it is a goodbye.
     /// `docs/WIRE.md` §FoD messages.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_client_that_stops_a_frames_stream_is_still_served() {
@@ -1001,7 +1001,7 @@ mod tests {
     }
 
     /// **A stop on a frame's stream mid-write declines that frame alone.** Frame 0 outgrows the
-    /// client's stream window, so the server is still writing it when the client stops it: the fill
+    /// client's stream window, so the server is still writing it when the client stops it: the list
     /// goes on to frames 1 and 2, frame 0 asked again comes whole, and the close is a goodbye.
     /// `docs/WIRE.md` §FoD messages.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1014,8 +1014,8 @@ mod tests {
             .expect("write series");
         let ended = one_session_of(fx, TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
-            let fill = FodMsg::Want { order: vec![[0, 2]], forget: vec![] };
-            control.write_all(&fod::encode_fod_msg(&fill).unwrap()).await.expect("fill");
+            let list = FodMsg::Want { order: vec![[0, 2]], forget: vec![] };
+            control.write_all(&fod::encode_fod_msg(&list).unwrap()).await.expect("list");
             let mut media = connection.accept_uni().await.expect("accept frame 0's uni");
             let mut head = [0u8; 8];
             read_exact(&mut media, &mut head).await;
@@ -1023,7 +1023,7 @@ mod tests {
             media.quic_stream_mut().stop(0u32.into()).expect("stop frame 0");
             let mut frames = Frames(connection.clone());
             let after = tokio::time::timeout(Duration::from_secs(10), frames.whole(2)).await;
-            assert_eq!(after.expect("the fill did not go on past the stopped frame"), vec![1, 2]);
+            assert_eq!(after.expect("the list did not go on past the stopped frame"), vec![1, 2]);
             let again = FodMsg::Want { order: vec![[0, 0]], forget: vec![0] };
             control.write_all(&fod::encode_fod_msg(&again).unwrap()).await.expect("forget");
             let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), frames.next())
@@ -1655,7 +1655,7 @@ mod tests {
         assert!(ended.is_ok(), "a WebSocket Close ended its session as {ended:?}");
     }
 
-    /// A Close that lands mid-fill is read between two frames, not once the writer's budget of
+    /// A Close that lands mid-list is read between two frames, not once the writer's budget of
     /// socket writes is spent (41 of these frames): no more than two start after it. One
     /// thread, so the order is the scheduler's alone. `docs/WIRE.md` §The WebSocket mapping.
     #[tokio::test(flavor = "current_thread")]
@@ -1670,8 +1670,8 @@ mod tests {
         let after_close = Arc::new(AtomicUsize::new(0));
         let counted = Arc::clone(&after_close);
         let ended = ws_session_over(FRAMES, |mut ws| async move {
-            let fill = FodMsg::Want { order: vec![[0, FRAMES - 1]], forget: vec![] };
-            ws.send(Message::text(serde_json::to_string(&fill).unwrap())).await.expect("ask");
+            let list = FodMsg::Want { order: vec![[0, FRAMES - 1]], forget: vec![] };
+            ws.send(Message::text(serde_json::to_string(&list).unwrap())).await.expect("ask");
             let mut started = 0;
             while started < 4 {
                 let msg = ws.next().await.expect("socket ended").expect("read");
@@ -2611,7 +2611,7 @@ mod tests {
         }
     }
 
-    /// A session opened on its URL ask is recorded like any other: an opening fill of three
+    /// A session opened on its URL ask is recorded like any other: an opening list of three
     /// frames leaves three `server_frame` rows and a session row.
     #[cfg(feature = "telemetry")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -2640,7 +2640,7 @@ mod tests {
             handle_incoming(endpoint.accept().await.expect("incoming"), sessions.clone(), &mut a_place(&sessions)).await
         });
         let connection = dial(port, fx.cert_hash, "?ask=list:0-2").await;
-        assert_eq!(Frames(connection.clone()).whole(3).await, [0, 1, 2], "the opening fill served the wrong frames");
+        assert_eq!(Frames(connection.clone()).whole(3).await, [0, 1, 2], "the opening list served the wrong frames");
         connection.close(0u32.into(), b"done");
         tokio::time::timeout(Duration::from_secs(10), server)
             .await
@@ -2655,7 +2655,7 @@ mod tests {
                 Record::Session(_) => None,
             })
             .collect();
-        assert_eq!(frames, vec![0, 1, 2], "the opening fill left no rows, or the wrong ones");
+        assert_eq!(frames, vec![0, 1, 2], "the opening list left no rows, or the wrong ones");
         assert!(
             matches!(records.last(), Some(Record::Session(_))),
             "the session row is missing"
@@ -2742,7 +2742,7 @@ mod tests {
         assert!(sent.windows(2).all(|w| w[0] <= w[1]), "cumulative bytes went backwards: {sent:?}");
     }
 
-    /// A three-frame opening fill held open 300 ms past its last frame, then closed, its connection sampled every
+    /// A three-frame opening list held open 300 ms past its last frame, then closed, its connection sampled every
     /// `interval` from the dialling side (the server's sessions are sampled by `record::path::run`, env-switched):
     /// the rows written and the connection's stats after the sampler ended.
     #[cfg(feature = "telemetry")]
@@ -2882,7 +2882,7 @@ mod tests {
         }
     }
 
-    /// With `send_window_follows_cwnd` an ask during a fill waits behind what the window allows —
+    /// With `send_window_follows_cwnd` an ask during a list waits behind what the window allows —
     /// cwnd, two frames, and the frame the window cut — not behind the 1.25 MB the client's
     /// credit lets the server queue. The server hears no ACK while the client asks, so nothing
     /// written leaves the window. `docs/transport/link-conditions.md` §ASKAHEAD.
@@ -2928,7 +2928,7 @@ mod tests {
             .expect("session");
         let (mut control, _recv) = open_control(&connection).await;
         dark.store(true, std::sync::atomic::Ordering::Relaxed);
-        write_fod_msg(&mut control, &FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] }).await.expect("fill");
+        write_fod_msg(&mut control, &FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] }).await.expect("list");
         tokio::time::sleep(Duration::from_millis(300)).await;
         write_fod_msg(&mut control, &FodMsg::Want { order: vec![[frames - 1, frames - 1]], forget: vec![] }).await.expect("ask");
         tokio::time::sleep(Duration::from_millis(300)).await;
@@ -2946,13 +2946,13 @@ mod tests {
             ahead += 8 + codestream.len();
         }
         let window = CWND_ALLOWANCE + 3 * (8 + pattern(frames - 1).len());
-        assert!(ahead > 0, "the fill wrote nothing before the ask: the test bounded nothing");
+        assert!(ahead > 0, "the list wrote nothing before the ask: the test bounded nothing");
         assert!(ahead <= window, "the ask waited behind {ahead} bytes, more than the window's {window}");
         relaying.abort();
         server.abort();
     }
 
-    /// **An ask `≥ N` reads the exact file at `i − N`, and an ask under `N` the view's**: entry `N + i` comes back as the
+    /// **A listed entry `≥ N` reads the exact file at `i − N`, and one under `N` the view's**: entry `N + i` comes back as the
     /// exact file's entry `i`, so a session served from two files sees the indexes one bundle would give it.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn with_an_exact_file_an_exact_ask_reads_the_exact_file() {
@@ -2971,9 +2971,9 @@ mod tests {
         .await;
     }
 
-    /// **An exact file named but missing serves the view and refuses each ask `≥ N`**, as out of range.
+    /// **An exact file named but missing serves the view and refuses each list naming an entry `≥ N`**, as out of range.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn an_exact_file_missing_serves_the_view_and_refuses_exact_asks() {
+    async fn an_exact_file_missing_serves_the_view_and_refuses_exact_entries() {
         let fx = Fixture::new(4);
         let (port, server) = serving(fx.paired(4)).await;
         against(server, async {
@@ -2990,7 +2990,7 @@ mod tests {
         .await;
     }
 
-    /// **A WebSocket session of a paired view serves an ask `≥ N`** from the exact file, as its WebTransport one does.
+    /// **A WebSocket session of a paired view serves a listed entry `≥ N`** from the exact file, as its WebTransport one does.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_websocket_session_of_a_paired_view_reads_the_exact_file() {
         use futures_util::{SinkExt, StreamExt};
@@ -3225,7 +3225,7 @@ mod tests {
     /// control stream in one packet, inside the four Firefox keeps before it can decrypt them
     /// (neqo's `SavedDatagrams::CAPACITY`). Written in pieces, the control stream left in up to
     /// four packets whenever quinn's driver ran beside the writer; Firefox dropped the fifth, and
-    /// its loss held the fill near the initial window for seconds.
+    /// its loss held the list near the initial window for seconds.
     /// docs/transport/transport-conclusions.md §3, Firefox's 6 s stall.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn the_half_rtt_flight_fits_what_a_client_keeps_undecrypted() {
@@ -3424,10 +3424,10 @@ mod tests {
                 )
                 .await
                 .expect("ask");
-            assert_eq!(media.whole(3).await, [1, 2, 3], "the fill sent other frames than its range");
+            assert_eq!(media.whole(3).await, [1, 2, 3], "the list sent other frames than its range");
             let extra =
                 tokio::time::timeout(Duration::from_millis(200), media.next()).await;
-            assert!(extra.is_err(), "fill sent a frame past `to`");
+            assert!(extra.is_err(), "the list sent a frame past `to`");
         })
         .await;
     }
@@ -3468,11 +3468,11 @@ mod tests {
         .await;
     }
 
-    /// A FIN on the control stream mid-fill ends the fill at its next frame: what the fill had let
+    /// A FIN on the control stream mid-list ends the list at its next frame: what the list had let
     /// onto the wire arrives, nothing after. `docs/WIRE.md` §A goodbye is not an error.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_fin_mid_fill_ends_the_fill_at_its_next_frame() {
-        // Past the client's 100 concurrent streams, so the fill waits on the client while the FIN lands.
+        // Past the client's 100 concurrent streams, so the list waits on the client while the FIN lands.
         let frames = 200u32;
         wire_test(frames, |mut control, mut media| async move {
             let ask = fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] }).unwrap();
@@ -3485,7 +3485,7 @@ mod tests {
                 read_envelope(&mut uni).await;
                 got += 1;
             }
-            assert!(got <= 100 + 1, "the fill ran on after the FIN: {got} of {frames} frames");
+            assert!(got <= 100 + 1, "the list ran on after the FIN: {got} of {frames} frames");
         })
         .await;
     }
@@ -3571,7 +3571,7 @@ mod tests {
     }
 
     /// **The WebSocket path.** Binary messages, joined, are the shared uni stream's bytes — each
-    /// frame whole, in fill order, its codestream split across messages so a client sees it move —
+    /// frame whole, in list order, its codestream split across messages so a client sees it move —
     /// and a refusal comes back as a text message holding FoD's JSON. `docs/ARCHITECTURE.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_websocket_carries_the_same_envelopes_and_refusals() {
@@ -3593,10 +3593,10 @@ mod tests {
             while wire.len() < want {
                 let msg = tokio::time::timeout(Duration::from_secs(10), ws.next())
                     .await
-                    .expect("the fill stalled")
+                    .expect("the list stalled")
                     .expect("socket ended")
                     .expect("read");
-                let Message::Binary(bytes) = msg else { panic!("a fill frame came as {msg:?}") };
+                let Message::Binary(bytes) = msg else { panic!("a list frame came as {msg:?}") };
                 wire.extend_from_slice(&bytes);
                 messages += 1;
             }
