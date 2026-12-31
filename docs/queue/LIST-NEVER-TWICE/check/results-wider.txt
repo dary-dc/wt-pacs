@@ -1,5 +1,6 @@
-build                        427756 states  unwanted
-    unwanted: arrive list (0, 1) / write 0 / land 0 / lose 0 / move to (2,) / arrive request 0 / arrive list (0, 1) / arrive list (2,) / write 0  [write 0, which the page's newest list, arrived, does not want]
-7-forget                     336918 states  holds
+build                        456943 states  unwanted
+    unwanted: arrive list (0, 1) / write 0 / cut 0 / move to (2,) / arrive request 0 / arrive list (0, 1) / arrive list (2,) / write 0  [write 0, which the page's newest list, arrived, does not want]
+7-forget                     575871 states  holds
 R-redial                      57049 states  holds
-6-count                     3301978 states  holds
+6-count                     3522069 states  never
+    never: move to (2,) / redial / arrive list (2,) / write 2 / cut 2  [wants [2], nothing more will come]

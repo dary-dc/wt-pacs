@@ -6,6 +6,11 @@ Labels: **read** (code at that commit), **sourced** (quoted), **derived** (arith
 **checked** (every order of events, [`check/orders.py`](check/orders.py)), **model** (LIST-TWO-GAINS' stand-in: orders and
 bytes, never a reader's time).
 
+*Corrected 2026-12-31* (LIST-NEVER-TWICE-FIX, from [the review's findings](../LIST-NEVER-TWICE-REVIEW/findings.md)): a frame
+failed on its way is treated as had, by both proposals (B1); 7′'s page names a frame in `forget` once for each time it let
+the frame go, in the first list that names it again (B2); a quotation, the controller and the list of events (m1 to m3).
+The answer, the two proposals and the recommendation are unchanged.
+
 *Question:* what is the simplest design, page and server together, in which no frame is sent twice while on its way and
 none is ever missing? *Decides:* the spec's §4, and what ORDERED-LIST-ONLY-BUILD builds.
 
@@ -30,14 +35,15 @@ the cause can be removed at its root so that the frame is never needed again on 
 | cause | needs the wire again today | removable at the root? |
 | --- | --- | --- |
 | a failed decode of a keyframe or an exact frame | no: withheld | — |
-| a dead or hung decoder, a failed decode inside a group | only with no kept copy | **yes** (theory): today a frame is kept only once its decode did not fail (`downloader.js` `keep`, called after the decode, **read**), so the bytes a dead decoder held are gone (`again` → `bytesAgain`: "the cache, else the wire", **read**). Holding the coded bytes in the frame's record until its decode ends serves them again from memory, at most `perDecoder` 2 frames a decoder |
+| a dead or hung decoder, a failed decode inside a group | only with no kept copy | **yes** (theory): today a frame is kept only once its decode did not fail (`downloader.js` `keep`, called after the decode, **read**), so the bytes a dead decoder held are gone (`again` → `bytesAgain` reads the kept copy if the cache has it, else asks the wire, l. 825–828, **read**). Holding the coded bytes in the frame's record until its decode ends serves them again from memory, at most `perDecoder` 2 frames a decoder |
 | the exact decoder lost | yes | **yes**, the same way |
 | a kept copy refused (gone, wrong digest) | yes | **no**: the device lost it; rare (theory) |
 | no store, or a full one: past the 256 MiB kept in memory | yes | **no**: the common case, every return past the memory window in a private window or a web view without storage (156 frames of 1.64 MB) |
-| a stream the page stopped | yes | **no** at the page: a server framing bug |
+| a frame failed on its way, never landed (a stream cut short, an envelope it cannot read): "a client that still wants the frame asks again" (`docs/WIRE.md` l. 33–36, **read**) | yes | **no** at the page: a server framing bug or a stream cut; *corrected 12-31*, it was listed here as a stream stopped after landing |
 
 So keeping coded bytes until the decode ends removes the decoder cases, and a device with a store then needs a landed frame
-again only when its disk loses it. A device without a store still needs landed frames again on the same connection, as a
+again only when its disk loses it. A frame failed on its way is, for the server, a frame written: every way below treats it
+as one the page had (checked, §3). A device without a store still needs landed frames again on the same connection, as a
 matter of course. **The cause cannot be removed for everyone**: some way to ask a landed frame again stays.
 
 ## 2 · The ways
@@ -52,13 +58,15 @@ first frame not marked. They differ in what marks a frame, what clears the mark,
 | **(b)** 3a, the same only once the frame's first bytes have come | **yes**: written, its head not yet here, away and back (checked) | no | the twice | the list | none | as 3a / heads seen | 3a's, ≈ 4 | the same |
 | **3b** ticks cleared only once acknowledged | yes, within the page's lag after the ack | **yes**: lost at once, both lists before the ack (checked) | the twice | the list | none | as 3a, and acks | ≈ 16 / 3 | no ack per frame |
 | **build** written for the connection, `request_frame` for a frame landed here | no | no | **yes**, narrowly: a request is not withdrawn by a later list (checked) | two | none | n bits / `landedHere` | 7 + 24 (`request_frame`'s arm, **read**) / 6 | the same |
-| **R** written for the connection, and **a new connection** for a frame landed here and needed again | no | no | the frames on their way on the old connection, at each re-dial | the list | **none** | n bits / `landedHere` | 7 / 6 kept, ≈ 3 to re-dial, ≈ 5 to hold coded bytes until decoded (theory) | the same: a re-dial |
-| **7′** written for the connection, `forget` naming every frame the page needs again after having had it | no | no | no | the list | `forget`, empty in nearly every list | n bits / none: `landedHere` goes, since forgetting a frame not written on this connection does nothing | 14 / ≈ 5, and `landedHere` (6) goes | the same field |
+| **R** written for the connection, and **a new connection** for a frame landed here, or failed on its way here, and needed again | no | no | the frames on their way on the old connection, at each re-dial | the list | **none** | n bits / `landedHere` | 7 / 6 kept, ≈ 3 to re-dial, ≈ 5 to hold coded bytes until decoded (theory) | the same: a re-dial |
+| **7′** written for the connection, `forget` naming each frame the page let go (lost after landing, or failed on its way), once, in the first list that names it again | no | no | no | the list | `forget`, empty in nearly every list | n bits / the frames let go since their last `forget`: `landedHere` goes, since forgetting a frame not written on this connection does nothing | 14 / ≈ 5, and `landedHere` (6) goes | the same field |
 | **6** a count: each frame's head carries its write number, each list the last number up to which every write was seen | no | no, **only if** the page sends its count again at each landing while a frame it lost waits (checked: without that, never) | no | the list, more of them | one in the list **and** one in the envelope (`[4B BE envelope_len][4B BE display_index][coded frame …]`, `docs/WIRE.md` §The envelope, **read**), which the decoders, the WebSocket and the native client share | numbers of the frames under way / the numbers seen | not counted (theory) | the same fields |
 
 *Lines* as `LIST-SIMPLEST-SERVER/page.md` §2.1 counts them, beyond the slot every way needs: **read** where the code exists,
-**theory** where it would be written. 7′ differs from that page's way 7 in one rule: the page puts in `forget` every frame
-it asks again after having had it, landed here or not, so it needs no record of what landed in this connection.
+**theory** where it would be written. 7′ differs from that page's way 7 in one rule: the page puts in `forget` a frame it let
+go, landed here or not, so it needs no record of what landed in this connection. *Corrected 12-31 (B2):* it names the frame
+once for each time it let it go, in the first list that names it again; read as "every listed frame once had and not held",
+a jump away and back while the copy `forget` asked for is on its way writes it twice (checked: `fault:7-forget-every-had`).
 
 **Corrections to `LIST-SIMPLEST-SERVER/page.md`** (checked, below): §2.1 way 6 says that a frame seen past a missing one
 "waits until the missing one lands: a wait, not twice"; with lists sent only when the want changes it waits for ever, and
@@ -80,7 +88,8 @@ events, breadth first, over 3 frames, 3 views of the want (`0 1`, `2`, `1 2`: aw
 the reader, 1 frame lost on the page after it landed, 1 new connection, and up to 2 frames on their way. The events: the
 reader moves and the page sends its list; a list arrives and replaces the one in the place (a list replaced before the
 loop reads it, and a late list, are orders of these); the loop writes; a frame's head arrives; a frame lands, in any order
-among frames; an ack arrives, in any order against lists; a frame is lost on the page; the connection is replaced, which
+among frames; an ack arrives, in any order against lists; a frame is lost on the page after it landed; with `CUT=1`, a
+frame fails on its way and never lands (*added 12-31*, B1; it shares the losses' budget); the connection is replaced, which
 drops everything on its way. A list is not lost on its own: the control stream is reliable, so a list is lost only with
 its connection, which the new connection covers. Faults: **twice**, **held** (written while the page holds it),
 **unwanted** (written though the newest list, arrived, does not want it), and **never** (the page wants a frame, and
@@ -129,6 +138,10 @@ more, then a slow start to R × m, then every byte that was on its way on the ol
 | **the first frame later, about** | **0.16 s** | **0.87 s** | **0.15 s** |
 | sent again | what was on its way, up to W + S | the same | the same |
 
+A doubling each round trip is a slow start's; the product's server runs a BBR-based controller
+(`server/src/transport/loss_bound.rs`, `BbrConfig`, **read**), whose startup grows of the same order (theory), so the figures
+stay "about" (*added 12-31*, m2).
+
 On a device with a store that is paid only when its disk loses a frame. Without one, on every return past the memory window.
 
 ## 5 · Proposal
@@ -150,10 +163,11 @@ the loop:
     f = first frame of slot.list with written[f] false; if none: unlock, wait for notify, continue
     written[f] = true; unlock
     write f whole, its stream ranked one below the last written
-the page:
-    when the want changes but by landing: send the list (its order, frames not held) and forget, then empty forget
-    on needing again a frame it had (a decoder lost, a kept copy refused, evicted): add it to forget, send at once,
-    even if the frames named are unchanged
+the page (let_go: the frames let go since their last forget):
+    on letting a frame go (a decoder lost, a kept copy refused, evicted, or the frame failed on its way): add it to let_go
+    when the want changes but by landing, or a frame let go is wanted: send the list (its order, frames not held) with
+    forget, the frames of let_go it names, and take those out of let_go; a non-empty forget is sent even if the frames
+    named are unchanged, and a frame let go and not wanted waits in let_go, so an eviction alone sends nothing
 ```
 
 **B: R, no field.** The page and the server stay as A without `forget`; the page holds a frame's coded bytes until its
@@ -164,7 +178,8 @@ server: as A, without forget
 the page:
     when the want changes but by landing: send the list (its order, frames not held)
     a decoder lost: decode again from the bytes still held (no wire)
-    on needing again a frame that landed on this connection: close it and dial a new one; its first list asks the frame
+    on needing again a frame that landed on this connection, or that failed on its way on it: close it and dial a new one;
+    its first list asks the frame
     on needing again a frame that came from the store or an older connection: it is named in the list, and comes
 ```
 
@@ -172,22 +187,27 @@ What each gives up: A, one field on the wire; B, about 0.16 s on r40 and 0.87 s 
 each return past the memory window of a device without a store (§4). A is recommended because B's cost falls on exactly the
 devices least able to hide it, and A's field costs nothing when it is empty.
 
+Both pseudocodes as *corrected 12-31*: the cut is B1's rule, `let_go` B2's; nothing else changed.
+
 **Proposed lines for the spec (not edited here):**
 * §4, *What it remembers*: "One bit for each frame of the series, *written*, for the connection's life. The loop writes the
   first frame of the newest list not written, and marks it. A list's `forget` clears the bits it names, as it arrives."
-* §4, *When is a frame written a second time?*: "Only when the page names it in `forget`: a frame it had and needs again.
+* §4, *When is a frame written a second time?*: "Only when the page names it in `forget`: a frame it let go (lost after it
+  landed, or failed on its way), named once for each time, in the first list that names it again.
   Checked over every order of events (LIST-NEVER-TWICE §3); `request_frame` and the ticks are not needed."
 * §2.3: "A list never makes the server write a frame twice; `forget` does, for a frame the page had."
-* §3.3: "A frame the page needs again after having had it: named in `forget` in the next list, sent at once."
+* §3.3: "A frame the page lets go, or that fails on its way, is kept in a set until a list names it; that list's `forget`
+  names it, and it leaves the set."
 
 ## Fixtures and limits
 
-The checker is small by design: 3 frames, 3 views, at most 4 moves, 2 losses, 1 new connection and 3 frames on their way;
+The checker is small by design: 3 frames, 3 views, at most 4 moves, 2 losses (after landing, or on the way with `CUT=1`),
+1 new connection and 3 frames on their way;
 a fault that needs more frames or more steps than that is not excluded by it. It has no time, no sizes and no rates, so it
 proves orders, not costs, and its way 2 judges a frame at the write, not at the list's arrival. The model's fixtures are
 LIST-TWO-GAINS': `dbts_b1`'s padded sizes (about 2.14 MB) and 50 KB small frames, links r40, r150, c725 (Cubic) and c725q,
 D = 15, L = 64 KB; it has no decoders, no cache and no WebSocket, and gives orders and byte counts, never a reader's time.
-§4's costs are arithmetic on a slow start with no loss, and leave out pacing and HyStart; no new connection was timed. How
+§4's costs are arithmetic on a slow start with no loss, not on the server's BBR-based startup, and leave out pacing and HyStart; no new connection was timed. How
 often readers jump away and back, and how often a store is missing, are not known. No phone, no browser and no lab host were
 used.
 
