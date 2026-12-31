@@ -1,0 +1,93 @@
+--- model.mjs	2026-12-30 19:59:47.000000000 +0000
++++ mem.mjs	2026-12-31 14:52:57.663174288 +0000
+@@ -105,14 +105,17 @@
+     return this.quic.unsent(true) >= (limit === "cwnd" ? this.quic.cwnd : limit);
+   }
+   skip(f) {
+-    if (this.rules.twice === "again") return this.writtenOnce.has(f);
++    if (this.rules.twice === "none") return false;
++    if (["again", "written", "leftout", "leftout-acked"].includes(this.rules.twice)) return this.writtenOnce.has(f);
+     if (this.rules.twice === "acked") return this.open.has(f);
+     return this.open.has(f) || this.delivered.has(f);
+   }
+   take(msg) {
+     if (msg.kind === "want") {
+       if (this.rules.twice === "timer") for (const [f, at] of this.delivered) if (this.t - at.t >= at.rtt) this.delivered.delete(f);
+-      for (const f of msg.again ?? []) this.writtenOnce.delete(f);
++      if (this.rules.twice === "again") for (const f of msg.again ?? []) this.writtenOnce.delete(f);
++      if (this.rules.twice === "leftout") for (const f of [...this.writtenOnce].filter((g) => !msg.order.includes(g))) this.writtenOnce.delete(f);
++      if (this.rules.twice === "leftout-acked") for (const f of [...this.writtenOnce].filter((g) => !msg.order.includes(g))) if (!this.open.has(f)) this.writtenOnce.delete(f);
+       this.wants += 1;
+       this.place = 0;
+       this.walk = msg.inQuic ? msg.order.filter((f) => !msg.inQuic.has(f)) : [...msg.order];
+@@ -217,7 +220,7 @@
+  */
+ class Page {
+   constructor({ frames, budget, list, send, t }) {
+-    Object.assign(this, { list, send, records: new Map(), wanted: new Set(), ended: new Set(), asksInFlight: new Set(), listSent: [], received: new Set(), againSent: new Set(), landed: [], shown: [] });
++    Object.assign(this, { lost: [], list, send, records: new Map(), wanted: new Set(), ended: new Set(), asksInFlight: new Set(), listSent: [], received: new Set(), againSent: new Set(), landed: [], shown: [] });
+     this.order = [];
+     const meta = { frameCount: frames, width: 1, height: 1, bitsStored: 16 };
+     this.controller = new Controller({ meta, decode: Infinity, budget, paint: async () => ({ drawn: clock.t }), emit: (type, e) => type === "shown" && this.shown.push({ i: e.i, t: clock.t }), size: () => ({}) });
+@@ -266,7 +269,7 @@
+     this.listSent = wire;
+     const again = wire.filter((i) => this.received.has(i) && !this.againSent.has(i));
+     for (const i of again) this.againSent.add(i);
+-    this.send({ kind: "want", order: wire, again });
++    this.send({ kind: "want", order: this.omitBegun ? wire.filter((i) => !this.begun.has(i)) : wire, again });
+   }
+   /** `downloader.js` `forgetEnded`: an ended run's frames still on the wire lose their record, so they are asked again. */
+   forgetEnded() {
+@@ -275,6 +278,18 @@
+   }
+   land(i, bytes, t) {
+     this.landed.push({ i, t, bytes });
++    this.begun?.delete(i);
++    if (this.loseAtOnce?.has(i) && this.records.get(i) === "wire") {
++      this.loseAtOnce.delete(i);
++      this.lost.push({ i, t });
++      this.received.add(i);
++      this.wanted.delete(i);
++      this.records.delete(i);
++      this.listSent = this.listSent.filter((f) => f !== i);
++      if (this.trick) this.send({ kind: "want", order: this.listSent.filter((f) => f !== i), again: [] });
++      this.serveWant();
++      return;
++    }
+     // `downloader.js` `landed`: a frame with no record on the wire, a late copy of an ended run's, is dropped.
+     if (this.records.get(i) !== "wire") return;
+     if (this.asksInFlight.has(i)) this.forgetEnded();
+@@ -294,13 +309,17 @@
+  * `gap` ms apart, the next step `dwell` ms after the last one's frame is held. `held` frames are in the store at the start
+  * and the link idle, its window `link.cwnd`; `fromDial` starts at the dial instead, from 10 packets, the path `afterMs` later.
+  */
+-export function visit({ link, rules, list, frames, frameBytes, budget, held = [], path, gap = 0, dwell = 100, afterMs = 0, fromDial = false, untilMs = 60_000 }) {
++export function visit({ omitBegun = false, loseAtOnce = [], trick = false, link, rules, list, frames, frameBytes, budget, held = [], path, gap = 0, dwell = 100, afterMs = 0, fromDial = false, untilMs = 60_000 }) {
+   clock.t = 0;
+   const quic = new Quic(fromDial ? { ...link, startCwnd: 10 * PACKET, srtt: 2 * link.oneWay } : link);
+   const server = new Server(quic, rules, frameBytes);
+   const up = [];
+   let lists = 0;
+   const page = new Page({ frames, budget, list, send: (m) => (up.push({ ...m, at: clock.t + link.oneWay }), (lists += m.kind === "want"), 0) });
++  page.loseAtOnce = new Set(loseAtOnce);
++  page.trick = trick;
++  page.begun = new Set();
++  page.omitBegun = omitBegun;
+   for (const i of held) page.controller.take({ frameIndex: i, info: { exact: true }, ack: () => {} });
+   page.landed.length = 0;
+   for (const i of held) page.received.add(i);
+@@ -319,6 +338,7 @@
+     clock.t = t;
+     while (quic.wire.length && quic.wire[0].at <= t) {
+       const p = quic.wire.shift();
++      if (!p.s.arrived) page.begun.add(p.s.frame);
+       p.s.arrived = (p.s.arrived ?? 0) + p.n;
+       arrivedBytes += p.n;
+       quic.acks.push({ p, at: t + (link.ackDelay ?? 0) + link.oneWay });
+@@ -366,5 +386,5 @@
+   }
+   const neededBytes = [...new Set(page.landed.map((f) => f.i))].reduce((n, i) => n + frameBytes(i), 0);
+   const twice = page.landed.length - new Set(page.landed.map((f) => f.i)).size;
+-  return { landed: page.landed, waits, writes: server.log, lists, bytesPerByteNeeded: arrivedBytes / neededBytes, idleMs, twice, cancels: server.cancels, resetBytes: quic.resetSent, peakHeld, stuck: waiting?.i ?? null };
++  return { lost: page.lost, landed: page.landed, waits, writes: server.log, lists, bytesPerByteNeeded: arrivedBytes / neededBytes, idleMs, twice, cancels: server.cancels, resetBytes: quic.resetSent, peakHeld, stuck: waiting?.i ?? null };
+ }
