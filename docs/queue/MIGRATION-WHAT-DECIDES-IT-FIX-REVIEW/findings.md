@@ -44,7 +44,7 @@ address-kept paragraph, §7 two bullets; README rows list and `tcp` row; native 
 file added, one appended, two gz removed). m1–m5 checked: `spaces.rs:651` `ack_eliciting_threshold: 1` and
 `transport.rs:546` `ack_eliciting_threshold: VarInt(1)` in the quinn-proto 0.11.19 crate; RFC 9000 §13.3's sentence
 verbatim. Merged onto `claude/release-v0` in a scratch tree: no conflict, line docs within 12 288 bytes (`app.md`
-8 823), comment budget ok. CI on `a5a8c5d4c6`: `parts` green, the gates and deploy still running at 02:0x UTC.
+8 823), comment budget ok. CI on `a5a8c5d4c6`: `parts` green, the gates and deploy still running at 01:49 UTC (not waited on: a docs-only change).
 
 ## Minors (for the gathering row)
 
