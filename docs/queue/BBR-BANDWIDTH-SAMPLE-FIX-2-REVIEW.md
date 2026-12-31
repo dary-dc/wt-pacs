@@ -4,6 +4,15 @@ heartbeat: 2026-12-31 20:45 UTC
 by: uSR8Ap4e
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a blind review of PR 1108 at `claude/bbr-bandwidth-sample` 172c116c81; ends "holds" or blocked for the owner; nothing merged.
+1. The interval: the patch read line by line against the published `bw_estimation.rs` (0.11.19) and its two call sites in `connection/mod.rs`, and against the draft's delivery-rate section quoted verbatim (send/ack elapsed, first_send_time, the MinRTT guard, the in-flight-zero reset): each difference named, with what it can do.
+2. Tests: both rerun on the patched crate; mutants of my own (not FIX-2's list) applied one at a time, each named with its outcome.
+3. The model: summary and compare recomputed from the pushed rows.tsv with the row's own scripts and by an independent reading; a subset of arms rerun to check the rows are reproducible.
+4. Nothing outside the brief changed: the diff 5f37568098..172c116c81 read.
+Checked by: each claim of FIX-2's Result against 1–4. Findings in `docs/queue/BBR-BANDWIDTH-SAMPLE-FIX-2-REVIEW/findings.md`.
+
 ## Resume
 
 2026-12-31 20:45 UTC: claimed. Next: the brief.
