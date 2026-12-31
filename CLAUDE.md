@@ -73,6 +73,9 @@ Queue-row, campaign and lever names stay in the work ledger and never appear in 
 
 The rules below have each already produced a wrong answer here when broken.
 
+* **Theory first.** A design question starts from how the mechanism works, by its specification and its code, and ends in a
+  prediction. A run checks the build and finds what the theory missed; one build on one rig decides nothing alone, and a
+  figure that contradicts the theory is explained before either changes.
 * **Interleave the variants.** Sequential before/after measured +8.1% on code that was a tie.
 * **Mutate every new test** — break the code on purpose and watch the test fail.
 * **Page-cache eviction is not a test lever.** Force the miss through the store's test levers.
