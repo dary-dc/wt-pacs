@@ -94,6 +94,8 @@ Closes 2027-01-08 23:59 UTC.
 | WIDER-AND-WHOLE-REMOVAL-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; the review does not merge | 12-31 23:59 |
 | LINKS-BY-WHERE-THE-SERVER-IS | 01-01 00:00 | — | `docs/queue/LINKS-BY-WHERE-THE-SERVER-IS/page.md` on the ledger; the data and scripts in `lab/link-conditions/` and a section of `docs/transport/link-conditions.md` on `claude/link-data-audit`, PR 1106 | 12-31 23:59 |
 | LINKS-BY-WHERE-THE-SERVER-IS-REVIEW | 01-01 00:00 | LINKS-BY-WHERE-THE-SERVER-IS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LINKS-BY-WHERE-THE-SERVER-IS-FIX (appended by LINKS-BY-WHERE-THE-SERVER-IS-REVIEW, 12-31) | 01-01 00:00 | — | the page corrected in place on the ledger; `by_place.py`, its outputs and §By where the server is on `claude/link-data-audit`, PR 1106 | 12-31 23:59 |
+| LINKS-BY-WHERE-THE-SERVER-IS-FIX-REVIEW (appended by LINKS-BY-WHERE-THE-SERVER-IS-REVIEW, 12-31) | 01-01 00:00 | LINKS-BY-WHERE-THE-SERVER-IS-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD-REVIEW done, ORDERED-LIST-TRIAL-FIX-REVIEW done | `docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-only-trial` from `claude/ordered-list-only` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
@@ -443,6 +445,25 @@ A saved or linked `?preset=wider` or `whole` opens as *nearby* without an error,
 *Plan.* (1) Where a server may be, as cases, no site or customer named: in the same city or hospital network; elsewhere in the country, on an ordinary business line (its **uplink** may be the narrow part: find data on it); in a neighbouring country; in the nearest cloud regions (list by provider, from their own pages, with dates); in a cloud region in North America or Europe. Readers in Uruguay, Argentina, Brazil, Paraguay and the associated countries where data exists; a wider world column to compare. Mobile, home and workstation readers apart.
 (2) Data, official or academic, method and date stated: rates per country from the pinned Ookla tiles (country borders, not boxes) and M-Lab; round trips between countries and to cloud regions (RIPE Atlas's public measurements, M-Lab, published studies, providers' own figures labelled as theirs); regulators' reports. "Not known" where nothing is found; no figure from our own machines. (3) W needed per case and share of readers filled at 2, 4, 6, 8 and 10 MB, with `wneeded.py`; the wait each W adds under a controller that fills the queue, on those same links; the memory for 100 and 1 000 readers.
 (4) One W for most cases, or a setting per deployment with a rule an operator can follow, or a value the server picks once at the start of a connection from the handshake's round trip, never moved after: compared, simplest first. (5) Name the four to six links the design should be judged on from now on, replacing r40, r150, c725 and f20 where they do not fit. Ends with the plain-prose explanation for the owner.
+
+### LINKS-BY-WHERE-THE-SERVER-IS-FIX (appended by LINKS-BY-WHERE-THE-SERVER-IS-REVIEW, 12-31)
+
+*Plan, arithmetic and wording only.* Decided: 6 MiB, the rules compared and §6's links stay; only what B1 and m1–m4 of
+`docs/queue/LINKS-BY-WHERE-THE-SERVER-IS-REVIEW/findings.md` name changes, corrected in place with a dated note. (1) B1,
+simplest form: `by_place.py` gains a p90 path beside each South American place's median (from `out-atlas.txt`, the pair
+p90), its outputs rerun and committed; §4 and §5 give each low cell at both paths; the verdict, the doc section, the
+design line and the proposed line for LIST-DESIGN §W say "≥ 89 % at the median path, ≥ 81 % at the p90; ≥ 95 % for a
+server in São Paulo at either", and "tile means" where they say "tests". Ruled out only if a source places a provider's
+Santiago region at one of the two anchor groups: then that group's path, cited. (2) m1: "above the cellular medians of
+UY, AR, PY and BO"; Brazil's 245 and its 200 Mbit/s cap to Frankfurt stated. (3) m2: the Cubic wait called an upper
+bound, the capped figure beside it. (4) m3: the BR–São Paulo 2 ms row says it is a reader in São Paulo. (5) m4: 4.7 MiB;
+the uplink queue as (W − R·m) ÷ R. Checked by: the reruns byte-identical to the committed outputs; a diff of the page
+and the doc section showing only these. Ends with the plain-prose explanation for the owner.
+
+### LINKS-BY-WHERE-THE-SERVER-IS-FIX-REVIEW (appended by LINKS-BY-WHERE-THE-SERVER-IS-REVIEW, 12-31)
+
+Blind, §Reviews: `by_place.py` rerun on the pinned files, B1's cells recomputed against `sensitivity-out.txt`, m1–m4
+each closed against its source, nothing else on the page or the branch changed. Ends "holds" or blocked for the owner.
 
 ### ORDERED-LIST-ONLY-TRIAL
 
