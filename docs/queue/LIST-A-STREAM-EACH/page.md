@@ -63,3 +63,9 @@ point above S's interval counts as confirmed); or TWO shows the second list late
   one session: named as owed.
 * **Limits stated in advance:** a relay in a container, no phone, no real radio; Chromium headless, its QUIC stack as
   shipped in the container's build; one fixture's frame sizes; times only between arms interleaved on this machine.
+
+*Amended 2026-12-31 20:16, after block 1 (90 visits) and block 2's first visits, before the rest:* the relay seeds its
+loss from `--seed`, 1 unless set, so block 1 put the same drop sequence, by packet index, on every visit; the gestures
+fell on different parts of it only as each visit's packet count before them moved (up drops 131–191 a visit). From
+block 2's second round each round, cell and link has its own seed, the same for the three arms (rows carry `seed`).
+Block 3 opens with FLICK c725 3 % again under it, 8 rounds, so block 1's main cell is checked against the change.
