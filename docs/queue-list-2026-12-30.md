@@ -50,8 +50,8 @@ Closes 2027-01-08 23:59 UTC.
 | WIDER-AND-WHOLE-REMOVAL-DRAFT-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL-DRAFT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-IN-THEORY | 01-01 00:00 | — | `docs/queue/LIST-IN-THEORY/page.md` on the ledger | 12-31 23:59 |
 | LIST-IN-THEORY-REVIEW | 01-01 00:00 | LIST-IN-THEORY done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
-| LIST-IN-THEORY-FIX (appended by LIST-IN-THEORY-REVIEW, 12-31) | 12-31 03:00 | — | B1, B2 and m1–m5 of `docs/queue/LIST-IN-THEORY-REVIEW/findings.md` in `docs/queue/LIST-IN-THEORY/page.md` on the ledger, `regions.py` and `regions.txt` with it | 12-31 20:00 |
-| LIST-IN-THEORY-FIX-REVIEW (appended by LIST-IN-THEORY-REVIEW, 12-31) | 12-31 03:00 | LIST-IN-THEORY-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:00 |
+| LIST-IN-THEORY-FIX (appended by LIST-IN-THEORY-REVIEW, 12-31) | 12-31 02:25 | — | B1, B2 and m1–m5 of `docs/queue/LIST-IN-THEORY-REVIEW/findings.md` in `docs/queue/LIST-IN-THEORY/page.md` on the ledger, `regions.py` and `regions.txt` with it | 12-31 20:00 |
+| LIST-IN-THEORY-FIX-REVIEW (appended by LIST-IN-THEORY-REVIEW, 12-31) | 12-31 02:25 | LIST-IN-THEORY-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:00 |
 | LIST-ON-A-LOSSY-UPLINK | 01-01 00:00 | — | `docs/queue/LIST-ON-A-LOSSY-UPLINK/page.md` on the ledger | 12-31 23:59 |
 | LIST-ON-A-LOSSY-UPLINK-REVIEW | 01-01 00:00 | LIST-ON-A-LOSSY-UPLINK done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH | 01-01 00:00 | — | `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 23:59 |
