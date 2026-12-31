@@ -1,0 +1,24 @@
+== /tmp/claude-0/parent-target/debug/migration
+RTNETLINK answers: Operation not supported
+RTNETLINK answers: Operation not supported
+RTNETLINK answers: Operation not supported
+RTNETLINK answers: Operation not supported
+RTNETLINK answers: Operation not supported
+Tcp               pass | connections accepted: 1, from 10.1.0.2:59650, client's 0..207 in order: true, the las
+Tcp               pass | connections accepted: 1, from 10.1.0.2:59640, client's 0..207 in order: true, the las
+Tcp               pass | connections accepted: 1, from 10.1.0.2:59618, client's 0..207 in order: true, the las
+Tcp               pass | connections accepted: 1, from 10.1.0.2:59654, client's 0..206 in order: true, the las
+Tcp               pass | connections accepted: 1, from 10.1.0.2:59626, client's 0..207 in order: true, the las
+cat: /tmp/tmp.A7ixaDQacE/moves-ipv6-1/server.txt: No such file or directory
+== /home/user/wt-pacs/target/debug/migration
+RTNETLINK answers: Operation not supported
+RTNETLINK answers: Operation not supported
+RTNETLINK answers: Operation not supported
+RTNETLINK answers: Operation not supported
+RTNETLINK answers: Operation not supported
+Tcp               pass | connections accepted: 1, from 10.1.0.2:52296, client's 0..207 in order: true, the las
+Tcp               pass | connections accepted: 1, from 10.1.0.2:52322, client's 0..206 in order: true, the las
+Tcp               pass | connections accepted: 1, from 10.1.0.2:52328, client's 0..206 in order: true, the las
+Tcp               pass | connections accepted: 1, from 10.1.0.2:52300, client's 0..207 in order: true, the las
+Tcp               pass | connections accepted: 1, from 10.1.0.2:52306, client's 0..206 in order: true, the las
+cat: /tmp/tmp.q2fPDUBEw6/moves-ipv6-1/server.txt: No such file or directory

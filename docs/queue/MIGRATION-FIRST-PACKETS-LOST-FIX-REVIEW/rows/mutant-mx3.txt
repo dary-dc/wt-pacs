@@ -1,0 +1,27 @@
+# Mx3: 'migration initiated.' matched instead of 'migration initiated', RUNS=5 ./run.sh lost-owed-ack lost-writes
+LostOwedAck       stayed | connection 1: 10.1.0.2:53629 -> 10.1.0.2:53629, client's 0..1 (0 after the move), timed out | ended 30034 ms after the cut | at the send tick moved 2.58 s, back 5.65 s; quinn's log: migration initiated 0, path validation failed 1; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+  FAIL: stayed, yet the hold counted the client's packets arriving over lte
+LostOwedAck       stayed | connection 1: 10.1.0.2:53300 -> 10.1.0.2:53300, client's 0..1 (0 after the move), timed out | ended 30017 ms after the cut | at the send tick no move; quinn's log: migration initiated 0, path validation failed 0; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:49348 -> 10.1.0.2:49348, client's 0..1 (0 after the move), timed out | ended 30041 ms after the cut | at the send tick moved 2.58 s, back 5.66 s; quinn's log: migration initiated 0, path validation failed 1; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+  FAIL: stayed, yet the hold counted the client's packets arriving over lte
+LostOwedAck       stayed | connection 1: 10.1.0.2:59410 -> 10.1.0.2:59410, client's 0..1 (0 after the move), timed out | ended 30010 ms after the cut | at the send tick no move; quinn's log: migration initiated 0, path validation failed 0; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:35039 -> 10.1.0.2:35039, client's 0..1 (0 after the move), timed out | ended 30030 ms after the cut | at the send tick moved 2.57 s, back 5.65 s; quinn's log: migration initiated 0, path validation failed 1; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+  FAIL: stayed, yet the hold counted the client's packets arriving over lte
+LostWrites        pass | connection 1: 10.1.0.2:44590 -> 10.2.0.2:44590 at 3.01 s, client's 0..17 (13 after the move), closed by peer: 4470748 (code 0) | moved 468 ms after the cut | at the send tick moved 3.01 s, back 6.09 s, moved 7.01 s; quinn's log: migration initiated 0, path validation failed 1; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4470 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 12 packets, 780 bytes (IP bytes)
+LostWrites        pass | connection 1: 10.1.0.2:53980 -> 10.2.0.2:53980 at 3.00 s, client's 0..17 (13 after the move), closed by peer: 4448764 (code 0) | moved 458 ms after the cut | at the send tick moved 3.00 s, back 6.08 s, moved 7.00 s; quinn's log: migration initiated 0, path validation failed 1; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4448 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 12 packets, 780 bytes (IP bytes)
+LostWrites        pass | connection 1: 10.1.0.2:49946 -> 10.2.0.2:49946 at 3.01 s, client's 0..17 (13 after the move), closed by peer: 4469614 (code 0) | moved 470 ms after the cut | at the send tick moved 3.01 s, back 6.08 s, moved 7.01 s; quinn's log: migration initiated 0, path validation failed 1; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4469 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 10 packets, 654 bytes (IP bytes)
+LostWrites        pass | connection 1: 10.1.0.2:50696 -> 10.2.0.2:50696 at 2.58 s, client's 0..17 (13 after the move), closed by peer: 3459822 (code 0) | moved 34 ms after the cut | at the send tick moved 2.58 s, back 5.66 s, moved 6.01 s; quinn's log: migration initiated 0, path validation failed 1; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3459 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 13 packets, 845 bytes (IP bytes)
+LostWrites        pass | connection 1: 10.1.0.2:37818 -> 10.2.0.2:37818 at 3.00 s, client's 0..17 (13 after the move), closed by peer: 4464108 (code 0) | moved 459 ms after the cut | at the send tick moved 3.00 s, back 6.08 s, moved 7.00 s; quinn's log: migration initiated 0, path validation failed 1; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4464 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 10 packets, 654 bytes (IP bytes)
+FAIL: no lost-owed-ack run moved first, so none was counted
+each run's output: /tmp/tmp.dCEM3wJNEK
+exit 1
