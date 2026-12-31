@@ -1,0 +1,11 @@
+VOID or failed visits by link: {'c725': '25/36', 'f20': '11/18'}
+f20   SMALL       step0   T    200 (2, mem 0, idle 0)  TS     82 (4, mem 0, idle 10)  D    139 (1, mem 0, idle 0)  | TS-T -118 [-944,+708] same
+f20   SMALL       whole   T   3513 (2, mem 0, idle 0)  TS   3446 (4, mem 0, idle 0)  D   2670 (1, mem 0, idle 0)  | TS-T -115 [-1866,+1636] same
+twice, bytes per byte needed, dials, first picture (medians):
+  c725  FLICK       D-cubic twice 0.0 (max 0) bytes 1.000 dials 1.0 first 764.0
+  c725  OPEN-SCROLL D-cubic twice 0 (max 0) bytes 1.000 dials 1 first 753
+  c725  SMALL       D-cubic twice 0 (max 0) bytes 1.000 dials 1 first 658
+  c725  SMALL       T-cubic twice 0 (max 0) bytes 1.002 dials 1 first 566
+  f20   SMALL       D       twice 0 (max 0) bytes 1.000 dials 1 first 480
+  f20   SMALL       T       twice 0.0 (max 0) bytes 1.067 dials 1.0 first 499.0
+  f20   SMALL       TS      twice 0.0 (max 0) bytes 1.003 dials 1.0 first 503.5
