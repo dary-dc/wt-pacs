@@ -100,7 +100,6 @@ mod tests {
             "--keep-alive-interval-ms", "3",
             "--congestion", "bbr",
             "--initial-window-bytes", "4",
-            "--shallow-send-buffer",
         ];
         let tuning = TransportTuning {
             send_window: None,
@@ -113,7 +112,6 @@ mod tests {
             packet_threshold: None,
             time_threshold: None,
             peer_ack_every: None,
-            shallow_send_buffer: true,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -125,7 +123,6 @@ mod tests {
         let flags = [
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"],
-            &["--advise-tile-names"],
             &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"],
             &["--packet-threshold", "6"], &["--time-threshold", "1.25"],
         ];
@@ -153,7 +150,6 @@ mod tests {
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--segmentation-offload", "false",
             "--send-window-follows-cwnd",
-            "--advise-tile-names",
             "--send-window-bytes", "1", "--initial-rtt-ms", "5",
             "--packet-threshold", "6", "--time-threshold", "1.25", "--peer-ack-every", "10",
         ];
@@ -162,7 +158,6 @@ mod tests {
             hold_sessions: true,
             segmentation_offload: false,
             send_window_follows_cwnd: true,
-            advise_tile_names: true,
             send_window_bytes: Some(1),
             initial_rtt_ms: Some(5),
             packet_threshold: Some(6),

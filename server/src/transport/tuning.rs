@@ -88,18 +88,16 @@ pub struct TransportTuning {
     /// Lab only: set by `--peer-ack-every`, a flag of the `lab-levers` build.
     #[arg(skip)]
     pub peer_ack_every: Option<u64>,
-    /// Another frame is written only while the QUIC send buffer holds under `SHALLOW_SEND_BUFFER` bytes. docs/WIRE.md §The list
-    #[arg(long, default_value_t = false)]
-    pub shallow_send_buffer: bool,
 }
 
 /// L: bytes written and not yet sent, all frames together, under which another frame is written. docs/WIRE.md §The list
 pub const SHALLOW_SEND_BUFFER: u64 = 64 * 1024;
 
-/// Under the shallow buffer, quinn's send window: bytes written and not yet acknowledged, all streams together. docs/WIRE.md §The list
-pub const UNDER_WAY: u64 = 2 * 1024 * 1024;
+/// W, quinn's send window: bytes written and not yet acknowledged, all streams together, unless the lab's
+/// `--send-window-bytes` sets it. docs/WIRE.md §The list
+pub const UNDER_WAY: u64 = 4 * 1024 * 1024;
 
-/// Under the shallow buffer, a frame's body is handed to quinn in pieces of this many bytes, each freed from the window
+/// A frame's body is handed to quinn in pieces of this many bytes, each freed from the window
 /// once acknowledged whole. docs/WIRE.md §The list
 pub const PIECE: usize = 64 * 1024;
 
@@ -117,22 +115,19 @@ impl Default for TransportTuning {
             packet_threshold: None,
             time_threshold: None,
             peer_ack_every: None,
-            shallow_send_buffer: false,
         }
     }
 }
 
 impl TransportTuning {
-    pub(crate) fn send_window(&self) -> Option<u64> {
-        self.send_window.or(self.shallow_send_buffer.then_some(UNDER_WAY))
+    pub(crate) fn send_window(&self) -> u64 {
+        self.send_window.unwrap_or(UNDER_WAY)
     }
 
     pub fn to_transport_config(&self) -> Result<TransportConfig> {
         let mut tc = TransportConfig::default();
 
-        if let Some(v) = self.send_window() {
-            tc.send_window(v);
-        }
+        tc.send_window(self.send_window());
         if let Some(ms) = self.max_idle_timeout_ms {
             let idle = IdleTimeout::try_from(Duration::from_millis(ms))
                 .map_err(|_| anyhow!("max_idle_timeout_ms {ms} out of range"))?;
@@ -165,7 +160,7 @@ impl TransportTuning {
 
     pub fn describe(&self) -> String {
         let mut parts = Vec::new();
-        if let Some(v) = self.send_window() {
+        if let Some(v) = self.send_window {
             parts.push(format!("send_window={v}"));
         }
         if let Some(v) = self.max_idle_timeout_ms {
@@ -185,9 +180,6 @@ impl TransportTuning {
         }
         if let Some(v) = self.time_threshold {
             parts.push(format!("time_threshold={v}"));
-        }
-        if self.shallow_send_buffer {
-            parts.push("shallow_send_buffer".into());
         }
         if !matches!(self.congestion, Congestion::Cubic) {
             parts.push(format!("congestion={}", self.congestion.as_str()));
@@ -257,7 +249,6 @@ mod tests {
             packet_threshold: Some(6),
             time_threshold: Some(1.25),
             peer_ack_every: Some(10),
-            shallow_send_buffer: true,
         };
         t.to_transport_config().expect("builds");
     }
@@ -277,22 +268,20 @@ mod tests {
             (TransportTuning { segmentation_offload: false, ..stock() }, "segmentation_offload=false"),
             (TransportTuning { packet_threshold: Some(6), ..stock() }, "packet_threshold=6"),
             (TransportTuning { time_threshold: Some(1.25), ..stock() }, "time_threshold=1.25"),
-            (TransportTuning { shallow_send_buffer: true, ..stock() }, "shallow_send_buffer"),
         ] {
             assert!(t.describe().contains(want), "{} lacks {want}", t.describe());
             t.to_transport_config().expect("builds");
         }
     }
 
-    /// Under the shallow buffer quinn's send window is `UNDER_WAY` unless the lab's `--send-window-bytes` sets it, and the
-    /// banner names it; without the shallow buffer it is quinn's own.
+    /// quinn's send window is W unless the lab's `--send-window-bytes` sets it, and the banner names only that.
     #[test]
-    fn the_shallow_buffer_holds_what_is_under_way_to_its_window() {
-        let shallow = TransportTuning { shallow_send_buffer: true, ..stock() };
-        assert_eq!(shallow.send_window(), Some(UNDER_WAY));
-        assert!(shallow.describe().contains(&format!("send_window={UNDER_WAY}")));
-        assert_eq!(TransportTuning { send_window: Some(4 << 20), ..shallow }.send_window(), Some(4 << 20));
-        assert_eq!(stock().send_window(), None);
+    fn what_is_under_way_is_held_to_w() {
+        assert_eq!(stock().send_window(), UNDER_WAY);
+        assert_eq!(UNDER_WAY, 4 << 20);
+        let lab = TransportTuning { send_window: Some(2 << 20), ..stock() };
+        assert_eq!(lab.send_window(), 2 << 20);
+        assert!(lab.describe().contains("send_window=2097152"));
     }
 
     /// An idle timeout quinn cannot encode stops the server at start rather than being dropped.

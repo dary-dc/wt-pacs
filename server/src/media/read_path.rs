@@ -163,7 +163,7 @@ impl FillReader {
         self
     }
 
-    /// The whole of `span`, handed off to the wire. `next` is the frame the planner will ask
+    /// The whole of `span`, handed off to the wire. `next` is the frame the list will ask
     /// for after it, and its read is running by the time this returns.
     pub async fn read(&mut self, span: FrameSpan, next: Option<FrameSpan>) -> Result<Bytes> {
         let (held, spare) = self.settle(span).await?;

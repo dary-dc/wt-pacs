@@ -1,5 +1,5 @@
-//! FoD ask → envelope on a server uni stream. No server-side ask queue —
-//! `docs/adr/reject-server-ordering.md`. Per-frame work is [`pipeline::FramePipeline`].
+//! The page's newest list → an envelope a frame on a server uni stream. `docs/WIRE.md` §The list. Per-frame work is
+//! [`pipeline::FramePipeline`].
 
 use crate::media::frame_store::FrameStore;
 use crate::transport::admission::{Admission, AdmissionLimits, Admitted};
@@ -7,8 +7,7 @@ use crate::media::series_tree::{SeriesRefusal, SeriesName, SeriesTree};
 use crate::media::read_path::ReadMode;
 use crate::transport::link::{ControlStream, Link, QuicSend, QuicSession};
 use crate::transport::pipeline::{FramePipeline, ProductPipeline};
-use crate::transport::asks::{self, AskReceiver, AskSender};
-use crate::transport::planner::{fill_range, Command, Planner, Step, ASKS_AHEAD};
+use crate::transport::newest_list::{self, Arrival, Arriving, NewestList, Step};
 use crate::transport::tuning::TransportTuning;
 use crate::transport::origin::{parse_origin, Origins};
 use crate::transport::reports::Reports;
@@ -213,7 +212,6 @@ pub(super) struct Sessions {
     pub(super) origins: Origins,
     pub(super) reports: Option<Reports>,
     pub(super) websocket_behind_proxy: bool,
-    shallow_send_buffer: bool,
     #[cfg(feature = "lab-levers")]
     pub(super) lab: SessionLevers,
     #[cfg(feature = "telemetry")]
@@ -234,7 +232,6 @@ impl Sessions {
             origins: Origins::new(&config.allow_origins),
             reports: config.reports.clone().map(Reports::new),
             websocket_behind_proxy: config.websocket_behind_proxy,
-            shallow_send_buffer: config.tuning.shallow_send_buffer,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -246,19 +243,10 @@ impl Sessions {
     }
 
     pub(super) fn pipeline(&self, store: Arc<FrameStore>, exact: Option<Arc<FrameStore>>, link: Link) -> ProductPipeline {
-        let link = link.shallow(self.shallow_send_buffer);
         #[cfg(feature = "lab-levers")]
         let link = link.with_levers(self.lab.link(&store));
         let pipeline = ProductPipeline::new(store, link, self.read_mode).with_exact(exact);
-        #[cfg(feature = "lab-levers")]
-        let pipeline = pipeline.advising_past_slots(self.lab.advise_tile_names);
         pipeline
-    }
-
-    fn planner(&self, product: &ProductPipeline) -> Planner {
-        let n = product.store().frame_count();
-        let exact = product.exact_frames();
-        Planner::new(n + exact.unwrap_or(0)).exact_from(exact.map(|_| n))
     }
 
     /// The store a session dialled at `url` (path and query) reads; under `--series` the path is not read.
@@ -283,30 +271,30 @@ impl Sessions {
         tokio::task::spawn_blocking(move || tree.find(&name, None).ok()).await.ok().flatten()
     }
 
-    /// One session, whatever carries it: `opening` first, then each ask `read` forwards, until
-    /// the asks end or a send fails. The reader is stopped before this returns.
+    /// One session, whatever carries it: `opening` first, then each list `read` hands over, until the reader ends or a
+    /// send fails. The reader is stopped before this returns.
     pub(super) async fn serve<F>(
         &self,
         mut product: ProductPipeline,
-        opening: Option<Command>,
-        read: impl FnOnce(AskSender) -> F,
+        opening: Option<Arrival>,
+        read: impl FnOnce(Arriving) -> F,
     ) -> Result<()>
     where
         F: Future<Output = ()> + Send + 'static,
     {
-        let (tx, mut asks) = asks::channel();
-        if let Some(ask) = opening {
-            tx.send(ask).await.ok();
+        let entries = product.store().frame_count() + product.exact_frames().unwrap_or(0);
+        let (arriving, newest) = newest_list::place(entries);
+        if let Some(list) = opening {
+            arriving.arrive(list);
         }
-        let reader = tokio::spawn(read(tx));
-        let plan = self.planner(&product);
+        let reader = tokio::spawn(read(arriving));
         #[cfg(feature = "telemetry")]
         let result = match (self.taps)() {
-            Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, plan).await,
-            None => drive(&mut product, &mut asks, plan).await,
+            Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &newest).await,
+            None => drive(&mut product, &newest).await,
         };
         #[cfg(not(feature = "telemetry"))]
-        let result = drive(&mut product, &mut asks, plan).await;
+        let result = drive(&mut product, &newest).await;
         reader.abort();
         let _ = reader.await;
         result
@@ -531,12 +519,12 @@ fn closed_by_peer(connection: &quinn::Connection, err: &anyhow::Error) -> bool {
     stopped || (gone && closed)
 }
 
-/// The address's opening ask (`fod::ask_in_address`) as the planner's fill. `None` for absent, malformed, or out of
+/// The address's opening ask (`fod::ask_in_address`) as the first list. `None` for absent, malformed, or out of
 /// range — the session then proceeds as without it.
-pub(super) fn parse_opening_ask(path: &str, frames: u32) -> Option<Command> {
-    let FodMsg::StreamFrames { from, to } = fod::ask_in_address(path)? else { return None };
-    fill_range(from, to, frames).ok()?;
-    Some(Command::Fill { from, to })
+pub(super) fn parse_opening_ask(path: &str, frames: u32) -> Option<Arrival> {
+    let FodMsg::Want { order, forget } = fod::ask_in_address(path)? else { return None };
+    newest_list::list_frames(&order, &forget, frames).ok()?;
+    Some(Arrival::List { order, forget })
 }
 
 /// The first `key=` of the URL's query, as sent: a value is never unescaped.
@@ -560,63 +548,46 @@ fn report_path(connection: &quinn::Connection) {
     );
 }
 
-/// The loop over `Command`, with no stream in it, so a test can drive it without QUIC. However it
-/// ends, outstanding finishes get their grace.
-pub(super) async fn drive<P: FramePipeline>(
-    pipeline: &mut P,
-    asks: &mut AskReceiver,
-    plan: Planner,
-) -> Result<()> {
-    let result = steps(pipeline, asks, plan).await;
+/// The loop of `docs/WIRE.md` §The list, with no stream in it, so a test can drive it without QUIC. However it ends,
+/// outstanding finishes get their grace.
+pub(super) async fn drive<P: FramePipeline>(pipeline: &mut P, newest: &NewestList) -> Result<()> {
+    let result = steps(pipeline, newest).await;
     pipeline.finish().await;
     result
 }
 
-async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut AskReceiver, mut plan: Planner) -> Result<()> {
+async fn steps<P: FramePipeline>(pipeline: &mut P, newest: &NewestList) -> Result<()> {
     loop {
-        if !pipeline.room() {
-            tokio::select! {
-                ask = asks.recv() => match ask {
-                    Some(ask) => plan.push(ask),
-                    None => return Ok(()),
-                },
-                () = pipeline.room_opened() => {}
-            }
-            continue;
-        }
-        match plan.next(pipeline.exact_room(), || asks.try_recv())? {
-            Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
+        let room = pipeline.room();
+        match newest.step(room)? {
+            Step::Serve { frame, after } => pipeline.serve(frame, after).await?,
             Step::Refuse { frame, reason } => pipeline.refuse(frame, reason).await?,
-            Step::Wait => tokio::select! {
-                ask = asks.recv() => match ask {
-                    Some(ask) => plan.push(ask),
-                    None => return Ok(()),
-                },
-                () = pipeline.exact_write_ended() => {}
-            },
             Step::End => return Ok(()),
+            Step::Wait if room => newest.arrival().await,
+            Step::Wait => tokio::select! {
+                () = newest.arrival() => {}
+                () = pipeline.room_opened() => {}
+            },
         }
     }
 }
 
-async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &AskSender) -> ControlFlow<()> {
-    forward(read_fod_msg(control_recv).await, tx).await
+async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, arriving: &Arriving) -> ControlFlow<()> {
+    forward(read_fod_msg(control_recv).await, arriving)
 }
 
-/// One FoD message as the loop's asks; `Break` once the reader should stop. `None` is the peer's
-/// goodbye: the session ends at the next frame, a fill too.
-pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &AskSender) -> ControlFlow<()> {
-    let ask = match msg {
-        Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
-        Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
-        Ok(Some(FodMsg::EndStream)) => Command::EndStream,
-        Ok(Some(FodMsg::Want { order })) => Command::List { order },
+/// One FoD message handed to the loop; `Break` once the reader should stop. `None` is the peer's goodbye: the session
+/// ends at the next frame.
+pub(super) fn forward(msg: Result<Option<FodMsg>>, arriving: &Arriving) -> ControlFlow<()> {
+    let arrival = match msg {
+        Ok(Some(FodMsg::Want { order, forget })) => Arrival::List { order, forget },
         Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
-        Ok(None) => Command::EndSession,
-        Err(err) => Command::Failed(err),
+        Ok(None) => Arrival::Goodbye,
+        Err(err) => Arrival::Failed(err),
     };
-    let last = matches!(ask, Command::Failed(_) | Command::EndSession);
-    if tx.send(ask).await.is_err() || last {
+    let last = !matches!(arrival, Arrival::List { .. });
+    arriving.arrive(arrival);
+    if last {
         return ControlFlow::Break(());
     }
     ControlFlow::Continue(())
@@ -625,7 +596,6 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &AskSender) -> Cont
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::transport::planner::Next;
     use anyhow::anyhow;
     use crate::transport::wire::write_fod_msg;
     use fod::FodMsg;
@@ -761,24 +731,28 @@ mod tests {
         }
     }
 
-    /// Records what the loop hands the pipeline: the frame and what follows it.
+    /// Records what the loop hands the pipeline: the frame and the list's next.
     struct LoopRecorder {
         store: Arc<FrameStore>,
-        seen: Vec<(u32, Next)>,
-        fills: u32,
+        seen: Vec<(u32, Option<u32>)>,
         drained: bool,
+    }
+
+    impl LoopRecorder {
+        fn new(store: Arc<FrameStore>) -> Self {
+            Self { store, seen: Vec::new(), drained: false }
+        }
     }
 
     impl FramePipeline for LoopRecorder {
         fn store(&self) -> &Arc<FrameStore> {
             &self.store
         }
-        async fn read(&mut self, frame: u32, next: &Next) -> Result<bytes::Bytes> {
-            self.fills += u32::from(matches!(next, Next::Fill { first: true, .. }));
-            self.seen.push((frame, next.clone()));
+        async fn read(&mut self, frame: u32, after: Option<u32>) -> Result<bytes::Bytes> {
+            self.seen.push((frame, after));
             Ok(bytes::Bytes::new())
         }
-        async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _ask: bool) -> Result<()> {
+        async fn write(&mut self, _frame: u32, _body: bytes::Bytes) -> Result<()> {
             Ok(())
         }
         async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
@@ -789,8 +763,25 @@ mod tests {
         }
     }
 
-    /// A serve slower than many list gaps: twenty lists arrive through the reader's own path and the session's
-    /// channel, and every write after the slow one comes from the newest list (frames 95 to 99).
+    fn list(order: &[[u32; 2]]) -> Arrival {
+        Arrival::List { order: order.to_vec(), forget: vec![] }
+    }
+
+    /// `arrivals` handed over before the loop runs, then the reader gone once the loop idles: under paused time.
+    async fn served_until_idle(pipeline: &mut impl FramePipeline, entries: u32, arrivals: Vec<Arrival>) -> Result<()> {
+        let (arriving, newest) = newest_list::place(entries);
+        for arrival in arrivals {
+            arriving.arrive(arrival);
+        }
+        let idle = async move {
+            tokio::time::sleep(Duration::from_millis(1)).await;
+            drop(arriving);
+        };
+        tokio::join!(drive(pipeline, &newest), idle).0
+    }
+
+    /// A serve slower than many list gaps: twenty lists arrive through the reader's own path, and every write after the
+    /// slow one comes from the newest list (frames 95 to 99).
     struct SlowFirst {
         store: Arc<FrameStore>,
         seen: Vec<u32>,
@@ -799,14 +790,14 @@ mod tests {
         fn store(&self) -> &Arc<FrameStore> {
             &self.store
         }
-        async fn read(&mut self, frame: u32, _next: &Next) -> Result<bytes::Bytes> {
+        async fn read(&mut self, frame: u32, _after: Option<u32>) -> Result<bytes::Bytes> {
             if self.seen.is_empty() {
                 tokio::time::sleep(std::time::Duration::from_millis(300)).await;
             }
             self.seen.push(frame);
             Ok(bytes::Bytes::new())
         }
-        async fn write(&mut self, _frame: u32, _body: bytes::Bytes, _ask: bool) -> Result<()> {
+        async fn write(&mut self, _frame: u32, _body: bytes::Bytes) -> Result<()> {
             Ok(())
         }
         async fn refuse(&mut self, _frame: u32, _reason: String) -> Result<()> {
@@ -818,17 +809,18 @@ mod tests {
         let fx = Fixture::new(1);
         let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
         let mut rec = SlowFirst { store, seen: Vec::new() };
-        let (tx, mut rx) = asks::channel();
-        tx.send(Command::Frame(100)).await.expect("queue ask");
+        let (arriving, newest) = newest_list::place(101);
+        arriving.arrive(list(&[[100, 100]]));
         let reader = tokio::spawn(async move {
             tokio::time::sleep(std::time::Duration::from_millis(20)).await;
             for k in 0..20u32 {
-                assert!(forward(Ok(Some(FodMsg::Want { order: vec![[k * 5, k * 5 + 4]] })), &tx).await.is_continue());
+                let msg = FodMsg::Want { order: vec![[k * 5, k * 5 + 4]], forget: vec![] };
+                assert!(forward(Ok(Some(msg)), &arriving).is_continue());
             }
+            tokio::time::sleep(std::time::Duration::from_millis(400)).await;
         });
-        drive(&mut rec, &mut rx, Planner::new(101)).await.expect("drive");
+        drive(&mut rec, &newest).await.expect("drive");
         reader.await.unwrap();
-        println!("PROBE written {:?}", rec.seen);
         assert!(rec.seen.len() > 1 && rec.seen[1] >= 95, "first write after the slow serve is {:?}, from a stale list", rec.seen.get(1));
         assert!(rec.seen[1..].iter().all(|&f| f >= 95), "a stale list was written from: {:?}", rec.seen);
     }
@@ -847,105 +839,47 @@ mod tests {
     /// `docs/WIRE.md` §FoD messages
     #[tokio::test]
     async fn a_clients_frame_error_is_ignored() {
-        let (tx, mut rx) = asks::channel();
+        let (arriving, newest) = newest_list::place(4);
         let msg = FodMsg::FrameError { frame_index: 3, reason: "sent by a client".into() };
-        assert!(forward(Ok(Some(msg)), &tx).await.is_continue(), "a client's frame_error stopped the reader");
-        assert!(rx.try_recv().is_none(), "a client's frame_error reached the loop as an ask");
+        assert!(forward(Ok(Some(msg)), &arriving).is_continue(), "a client's frame_error stopped the reader");
+        assert_eq!(newest.step(true).unwrap(), Step::Wait, "a client's frame_error reached the loop");
     }
 
-    /// **The loop's own line.** `Step::Serve`'s `next` reaches `serve`; a fill names one frame
-    /// ahead and is counted once. No QUIC — the seam below `serve` is `pipeline.rs`'s.
-    /// `docs/adr/disk-access.md`.
-    #[tokio::test]
-    async fn the_loop_hands_serve_the_frames_the_planner_named() {
+    /// **The loop's own line.** `Step::Serve`'s `after`, the list's next frame not written, reaches `serve`. No QUIC — the
+    /// seam below `serve` is `pipeline.rs`'s. `docs/adr/disk-access.md`.
+    #[tokio::test(start_paused = true)]
+    async fn the_loop_hands_serve_the_lists_next_frame() {
         let fx = Fixture::new(4);
-        let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
-
-        let mut rec = LoopRecorder {
-            store,
-            seen: Vec::new(),
-            fills: 0,
-            drained: false,
-        };
-        let (tx, mut rx) = asks::channel();
-        for ask in [Command::Frame(0), Command::Frame(2), Command::Frame(3)] {
-            tx.try_send(ask).expect("queue ask");
-        }
-        drop(tx);
-        let plan = Planner::new(rec.store.frame_count());
-        drive(&mut rec, &mut rx, plan).await.expect("drive");
-        let tiles = |names: &[u32]| Next::Tiles(names.to_vec());
-        assert_eq!(
-            rec.seen,
-            vec![(0, tiles(&[2, 3])), (2, tiles(&[3])), (3, tiles(&[]))],
-            "the planner's names did not reach serve"
-        );
-
-        let mut rec = LoopRecorder {
-            store: Arc::clone(rec.store()),
-            seen: Vec::new(),
-            fills: 0,
-            drained: false,
-        };
-        let (tx, mut rx) = asks::channel();
-        tx.try_send(Command::Fill { from: 1, to: 3 }).expect("queue fill");
-        tx.try_send(Command::EndStream).expect("queue end");
-        drop(tx);
-        let plan = Planner::new(rec.store.frame_count());
-        drive(&mut rec, &mut rx, plan).await.expect("drive fill");
-        assert_eq!(rec.fills, 0, "a fill cancelled by EndStream was counted");
-
-        let mut rec = LoopRecorder {
-            store: Arc::clone(rec.store()),
-            seen: Vec::new(),
-            fills: 0,
-            drained: false,
-        };
-        let (tx, mut rx) = asks::channel();
-        tx.try_send(Command::Fill { from: 1, to: 3 }).expect("queue fill");
-        drop(tx);
-        let plan = Planner::new(rec.store.frame_count());
-        drive(&mut rec, &mut rx, plan).await.expect("drive fill");
-        let fill = |after, first| Next::Fill { after, first };
-        assert_eq!(
-            rec.seen,
-            vec![(1, fill(Some(2), true)), (2, fill(Some(3), false)), (3, fill(None, false))],
-            "a fill did not name one frame ahead"
-        );
-        assert_eq!(rec.fills, 1, "a fill that served was not counted once");
+        let mut rec = LoopRecorder::new(Arc::new(FrameStore::open(&fx.series).expect("open store")));
+        served_until_idle(&mut rec, 4, vec![list(&[[0, 0], [2, 3]])]).await.expect("drive");
+        assert_eq!(rec.seen, vec![(0, Some(2)), (2, Some(3)), (3, None)], "the list's next did not reach serve");
     }
 
-    /// However the asks end — a reader that failed included — outstanding finishes get their
-    /// grace before the loop returns. `docs/WIRE.md` §Stream modes.
-    #[tokio::test]
-    async fn the_loop_drains_its_finishes_however_the_asks_end() {
+    /// However the reader ends — a failed one included — outstanding finishes get their grace before the loop returns.
+    /// `docs/WIRE.md` §Stream modes.
+    #[tokio::test(start_paused = true)]
+    async fn the_loop_drains_its_finishes_however_the_reader_ends() {
         let fx = Fixture::new(2);
-        let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
-        let mut rec = LoopRecorder { store, seen: Vec::new(), fills: 0, drained: false };
-        let (tx, mut rx) = asks::channel();
-        tx.try_send(Command::Frame(0)).expect("queue ask");
-        tx.try_send(Command::Failed(anyhow!("a malformed message"))).expect("queue failure");
-        let plan = Planner::new(rec.store.frame_count());
-        assert!(drive(&mut rec, &mut rx, plan).await.is_err(), "the failure was swallowed");
+        let mut rec = LoopRecorder::new(Arc::new(FrameStore::open(&fx.series).expect("open store")));
+        let failed = served_until_idle(&mut rec, 2, vec![list(&[[0, 0]]), Arrival::Failed(anyhow!("a malformed message"))]).await;
+        assert!(failed.is_err(), "the failure was swallowed");
         assert!(rec.drained, "a session that ended in error skipped the finishes' grace");
     }
 
-    /// A goodbye that reaches the loop behind a fill ends the session before the fill's next frame.
+    /// A goodbye that reaches the loop behind a list ends the session before the list's next frame.
     /// `docs/WIRE.md` §A goodbye is not an error.
     #[tokio::test]
-    async fn a_goodbye_behind_a_fill_ends_it_before_its_next_frame() {
+    async fn a_goodbye_behind_a_list_ends_it_before_its_next_frame() {
         let fx = Fixture::new(4);
-        let store = Arc::new(FrameStore::open(&fx.series).expect("open store"));
-        let mut rec = LoopRecorder { store, seen: Vec::new(), fills: 0, drained: false };
-        let (tx, mut rx) = asks::channel();
-        tx.try_send(Command::Fill { from: 0, to: 3 }).expect("queue fill");
-        assert!(forward(Ok(None), &tx).await.is_break(), "the reader read on after the goodbye");
-        let plan = Planner::new(rec.store.frame_count());
-        tokio::time::timeout(Duration::from_secs(5), drive(&mut rec, &mut rx, plan))
+        let mut rec = LoopRecorder::new(Arc::new(FrameStore::open(&fx.series).expect("open store")));
+        let (arriving, newest) = newest_list::place(4);
+        arriving.arrive(list(&[[0, 3]]));
+        assert!(forward(Ok(None), &arriving).is_break(), "the reader read on after the goodbye");
+        tokio::time::timeout(Duration::from_secs(5), drive(&mut rec, &newest))
             .await
             .expect("the goodbye did not end the loop")
             .expect("drive");
-        assert!(rec.seen.is_empty(), "the fill served {:?} after the goodbye", rec.seen);
+        assert!(rec.seen.is_empty(), "the list served {:?} after the goodbye", rec.seen);
     }
 
     /// One session served by `handle_incoming` itself, so the test sees what the session ended

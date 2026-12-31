@@ -81,7 +81,7 @@ impl FrameStore {
         self.index.len() as u32
     }
 
-    /// Panics past `frame_count()`: the planner refuses out of range before anything reads.
+    /// Panics past `frame_count()`: the newest list refuses out of range before anything reads.
     pub fn frame_span(&self, index: u32) -> FrameSpan {
         let (offset, len) = self.index[index as usize];
         FrameSpan { offset, len }

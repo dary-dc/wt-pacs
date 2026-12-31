@@ -284,7 +284,7 @@ async fn session(socket: Socket, url: &str, sessions: Sessions) -> Result<()> {
         loop {
             let msg = next_fod(&mut stream).await;
             saw_close.store(matches!(msg, Ok(None)), Ordering::Relaxed);
-            if forward(msg, &tx).await.is_break() {
+            if forward(msg, &tx).is_break() {
                 break;
             }
         }
