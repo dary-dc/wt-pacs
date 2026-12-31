@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 20:05 UTC
-heartbeat: 2026-12-31 20:06 UTC
+heartbeat: 2026-12-31 20:08 UTC
 by: HAKFe49e
-outputs: (none yet)
+outputs: claude/bbr-bandwidth-sample add8c70b91, PR 1108
 
 ## Resume
 
+2026-12-31 20:08 UTC: 2026-12-31 20:08 UTC: steps (1) and (3) pushed at add8c70b91 (patch + 2 tests), mutants on the ledger (9623b35758); next: wsim.rs model with a bunched receiver, arms published/per-frame/(1) interleaved, per LIST-LIMIT-AND-CONTROLLER/run.sh and BBR-BANDWIDTH-SAMPLE-FIX/ab.sh
 2026-12-31 20:06 UTC: 2026-12-31 20:06 UTC: claimed; brief has its plan; draft-04 §4.1.1.2.4 quote fetched; next: step (1) in patches/quinn-proto-0.11.19-ack-rate-per-frame.patch + two tests, on claude/bbr-bandwidth-sample
 2026-12-31 20:05 UTC: claimed. Next: the brief.
 
