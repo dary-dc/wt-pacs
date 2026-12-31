@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-31 18:16 UTC
-heartbeat: 2026-12-31 22:30 UTC
+heartbeat: 2026-12-31 22:48 UTC
 by: yizxFR3f
-outputs: claude/list-a-stream-each 264f52a912
+outputs: claude/list-a-stream-each 07213739a6, PR 1112; docs/queue/LIST-A-STREAM-EACH/page.md
 
 ## Plan
 
@@ -34,3 +34,16 @@ Anything the container cannot run is named, and the row ends blocked rather than
 2026-12-31 18:16 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-31 23:00. Protocol and predictions pushed before any counted run (ledger da55d5ff6b; seed amended 20:16, fd9bbe6be6).
+Built on `claude/list-a-stream-each` (from `claude/ordered-list`), off by default: the page's `?list=streams` (a uni stream per list, one open at a time, a rejected open retried with the newest), the server keeping the newest by stream ID; the relay's loss on the way up alone and a one-packet drop. Tests mutated: page 3, server 1 (2 mutations), relay 2. Draft PR #1112 into `claude/ordered-list`.
+Check (measured, r40): a list dropped by hand held the next 111–138 ms on one stream; on a stream each the next was on time.
+Measured, 300 visits, arms interleaved, one 4-core container, headless Chromium, a relay, no phone, `bbr-bound`, 2 MB frames (50 kB ran from memory):
+- c725 FLICK, 1 %, 3 % and bursts: the stop's list held on one stream in 13 of 40, by 37–159 ms (about one round trip); on a stream each 0 of 40. The reader: 5 of 40 stops a frame (~0.17 s) later on one stream, 0 on a stream each.
+- r150 and r40 (0.84 s frames): held 3/12 and 3/9 against 0/12 and 1/9; the stop did not separate in 9–12 visits.
+- Today's asks were slower than both lists in every cell that waited, lossy or not (c725 FLICK 765 against 419 ms).
+- Seen and owed: a stream each was slower than one stream with its own list on time on FLICK r40 3 % (p50 +111 ms) and BURST c725 3 %; LIST-STREAM-EACH-SLOWER-CAUSE and its review appended.
+- The theory held in sign and kind; its sizes (Cubic's srtt) were ten times today's holds; BURST was held less than predicted.
+Not run: 0.1 %, NORMAL, RUN, bursts off c725, 50 kB frames that wait. Gate: its first step needs the WASM build (tools absent); parts run by hand, one server test flaky on the base too; CI not read.
+Pages: `docs/queue/LIST-A-STREAM-EACH/page.md`; `docs/transport/evidence/list-a-stream-each.md` on the branch.
+Owner: whether the list moves to a stream each (proposed, provisional on the cause row), at about 70 lines and a second carrier beside the WebSocket.
