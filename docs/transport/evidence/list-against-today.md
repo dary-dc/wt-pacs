@@ -166,8 +166,8 @@ steps at r40 (BURST's 5th 16 ms, JUMPS's 3rd 51 ms) out of waits of 1.6–1.7 s.
    frame's 0.86 s: r150 JUMPS's 1st −167 [−327, +21], the same; r150 BURST's 3rd −244; r40 JUMPS's 1st and BURST's 3rd
    the same) (model 1.3–2.6 s).
 3. **D gains at c725 under `bbr-bound`** on FLICK, JUMPS, BURST: **held** (344–346 ms; model 338, 226, 114). **D-cubic
-   on T-cubic** on FLICK and JUMPS: **held on JUMPS** (346), **not measured on FLICK** (T-cubic VOID); no controller
-   failure where measured.
+   on T-cubic** on FLICK and JUMPS: **held on JUMPS** (346), **not measured on FLICK** (T-cubic VOID, again in §6's
+   rerun); no controller failure where measured.
 4. **NORMAL, TURN-CLOCK, the far jump the same:** held; the far jump paints from the server, not from memory as written,
    and is the same within the spread.
 5. **OPEN-SCROLL:** D gains on T, **held** (−2.15 s r40, −2.88 s r150); T landing a frame twice: **not seen** (no frame
@@ -183,8 +183,9 @@ steps at r40 (BURST's 5th 16 ms, JUMPS's 3rd 51 ms) out of waits of 1.6–1.7 s.
 **The design is adopted by §9's rule.** No judged step on any link is slower under D than under T beyond the spread between
 rounds (the one sub-millisecond loss is TS's, not D's). Wherever today waits seconds, D gains 2.2–2.9 s at r40 and r150
 (RUN, FLICK, JUMPS, BURST, the scroll during the opening fill). At c725 and f20 it gains 0.34–0.53 s on FLICK, JUMPS and
-BURST, and on 600 small frames it ends 0.8–12.4 s sooner. The gain at c725 is there under `cubic-restart` too, where
-measured.
+BURST, and on 600 small frames it ends 0.8–12.4 s sooner (the 0.8 at f20 on 4 pairs, short of its `n`). Under
+`cubic-restart` at c725 the gain is there on JUMPS and BURST; **on FLICK it is not measured** (§6: the relay cannot carry
+today's Cubic queue there), so the verdict is **provisional** on the owner's controller check for that gesture.
 
 **The shallow buffer alone is not**: it loses 0.43 s at r40 on the scroll during the opening fill and 0.5 s at r150 on
 600 small frames, and gains only where the list would have too. **The two go in together, as the design.**
@@ -192,7 +193,7 @@ measured.
 *Scope:* the product's viewer in headless Chromium, two trees (`8f4e57e668`, `2b7c5af0da`), the Python relay's simulated
 links (r40, r150, c725, f20), no loss but the queue's, no phone, no real radio, fixtures of trivially decoded frames
 (`dbts_b1` padded to 2.08–2.20 MB; 600 × 50 kB), one 4-core cloud container. Not measured: T-cubic on FLICK and
-OPEN-SCROLL at c725 (the relay saturates); SMALL at c725 on 5–6 rounds only. Three cells asked more rounds than the cut
+OPEN-SCROLL at c725 (the relay saturates; §6's rerun stopped on the same); SMALL at c725 on 2 to 4 pairs and at f20 on 4. Three cells asked more rounds than the cut
 allowed (§2: BURST's third at r150 and r40, RUN at r150), and each is reported as it stands. All three have intervals
 wholly under 0 for D, so the verdict does not rest on them. The 2 MiB send window is the build's; 4 MiB was not run.
 
@@ -219,6 +220,24 @@ at c725**, D-cubic's every frame viewable sooner than T-cubic's, the jump the sa
 frame viewable sooner than T's, TS's the same as T's. *Refuted by* a FLICK without a gain under Cubic (the controller failure
 of §2), or a loss on any of these.
 
+### Results (measured, 2026-12-31): the stop rule ended it
+
+Rounds 200–205 (six; 20:18–20:49 UTC), 54 visits in `against-today-cubic.jsonl`, read by `against_today.py` into
+[`against-today-cubic.txt`](../../../lab/want-message/rows/against-today-cubic.txt). **T-cubic was VOID in 17 of its 18
+visits** (FLICK 6 of 6, OPEN-SCROLL 6 of 6, SMALL 5 of 6), past one in four, so the rerun stopped after round 205 as
+written. The relay's lateness in T-cubic's visits: p99 median 1.53 ms (0.66–2.74), against D-cubic's 0.86 ms (0.33–2.38)
+in the same rounds. **The relay cannot carry Cubic's queue at c725 under today's server**: the controller check on FLICK
+and OPEN-SCROLL is **not measured**, and §5's verdict is provisional on it.
+
+Every other cell was short too: D-cubic VOID 8 of 18 (SMALL 5 of 6), and at f20 SMALL T 4, TS 2, D 5 of 6, so no pair has
+the 6 counted rounds asked. f20 SMALL gives TS − T on 2 pairs (the same, [−1 866, +1 636] on every frame viewable) and no
+D − T pair; c725 SMALL no pair. §4's SMALL figures at c725 and f20 stand as they were, short of their `n`.
+
+*Sensitivity (**derived**, not a claim; the protocol leaves VOID visits out):* the VOID visits put back, FLICK gives
+D-cubic − T-cubic −343 ms over 6 pairs (mean −345, t-interval [−353, −337]; T-cubic 753–766 ms, D-cubic 407–429), as the
+review's −346 on §4's rounds; OPEN-SCROLL paints from memory in both (4–6 ms), the same. The prediction would hold if the
+VOID visits counted; they do not, and no new VOID rule is written after seeing them.
+
 ## For the owner, in plain words
 
 We ran the real viewer against today's release on four simulated networks: a slow link at two distances, a fast
@@ -227,8 +246,9 @@ versions. With the full design (the viewer sending its ordered list, the server 
 gesture that keeps a reader waiting today got faster, and none got slower. On the slow links, a fast scroll, a flick, a
 jump or a burst of steps now shows its image in about 1.5 seconds instead of about 4.3. Scrolling while the first images
 are still arriving takes 1.6 to 1.9 seconds instead of 3.7 to 4.8. On the fast links the same gestures gain about a third
-to a half of a second. A series of 600 small images finishes in half the time on the slower distant link. The cellular
-result also holds with the older congestion control, where we could measure it. The small server buffer on its own,
+to a half of a second. A series of 600 small images finishes in half the time on the slower distant link. With the older
+congestion control the cellular result holds on jumps and bursts, but on a flick it could not be measured: our network
+simulator falls behind under today's server with that control, every time we tried, so that part is provisional. The small server buffer on its own,
 with today's viewer, is not worth taking: it makes one early scroll and one small-image series about half a second
-slower. **Recommendation: adopt the design as a whole (list and small buffer together); do not ship the small buffer
+slower. **Recommendation, provisional on the flick under the older control: adopt the design as a whole (list and small buffer together); do not ship the small buffer
 alone.** All of this is a simulation on one machine, not a phone on a real network.

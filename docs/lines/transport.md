@@ -89,7 +89,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (none run).
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
-* **The ordered list**, 12-31: #1101, off; [trial](../transport/evidence/list-against-today.md): none slower.
+* **The ordered list**, 12-31: #1101, off; [trial](../transport/evidence/list-against-today.md): none slower; on a flick under Cubic at c725 not measured, the relay saturating in a rerun too, so provisional.
 * **The page's ask order** (#936): [ask-order](../transport/evidence/ask-order.md); write-ahead.md §1 (#937).
 
 ## PRs
