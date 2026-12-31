@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 02:39 UTC
-heartbeat: 2026-12-31 02:39 UTC
+heartbeat: 2026-12-31 02:41 UTC
 by: mv1hhgtb
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Ends "holds" or blocked for the owner, with findings in `docs/queue/LIST-IN-THEO
 
 ## Resume
 
+2026-12-31 02:41 UTC: 2026-12-31 02:41 UTC: diff read, regions.py rerun identical, two mutants move it; found M1 (L/t_r ceiling ignored by 'every link'). Next: findings.md in docs/queue/LIST-IN-THEORY-FIX-REVIEW/, then done
 2026-12-31 02:39 UTC: claimed. Next: the brief.
 
 ## Result
