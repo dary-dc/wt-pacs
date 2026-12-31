@@ -35,7 +35,7 @@ Anything the container cannot run is named, and the row ends blocked rather than
 
 ## Result
 
-Done 12-31 23:00. Protocol and predictions pushed before any counted run (ledger da55d5ff6b; seed amended 20:16, fd9bbe6be6).
+Done 12-31 22:48. Protocol and predictions pushed before any counted run (ledger da55d5ff6b; seed amended 20:16, fd9bbe6be6).
 Built on `claude/list-a-stream-each` (from `claude/ordered-list`), off by default: the page's `?list=streams` (a uni stream per list, one open at a time, a rejected open retried with the newest), the server keeping the newest by stream ID; the relay's loss on the way up alone and a one-packet drop. Tests mutated: page 3, server 1 (2 mutations), relay 2. Draft PR #1112 into `claude/ordered-list`.
 Check (measured, r40): a list dropped by hand held the next 111–138 ms on one stream; on a stream each the next was on time.
 Measured, 300 visits, arms interleaved, one 4-core container, headless Chromium, a relay, no phone, `bbr-bound`, 2 MB frames (50 kB ran from memory):
