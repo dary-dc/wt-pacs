@@ -1,0 +1,112 @@
+c725 BURST       s1     T      2 TS      2 D      3 T-cubic      3 D-cubic      2 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-0,+1] same |D-cubic-T-cubic n11 +0 [-1,+0] same
+c725 BURST       s2     T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [+0,+0] same |D-T n11 +0 [-0,+0] same |D-cubic-T-cubic n11 +0 [-0,+0] same
+c725 BURST       s3     T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same |D-cubic-T-cubic n11 +0 [-0,+0] same
+c725 BURST       s4     T    400 TS    398 D    398 T-cubic    394 D-cubic    394 |TS-T n11 -1 [-3,+1] same |D-T n11 -2 [-4,+1] same |D-cubic-T-cubic n11 -1 [-3,+3] same
+c725 BURST       s5     T    644 TS    644 D    298 T-cubic    644 D-cubic    471 |TS-T n11 +0 [-2,+2] same |D-T n11 -345 [-362,-267] GAIN |D-cubic-T-cubic n11 -173 [-174,-171] GAIN
+c725 BURST       s6     T    642 TS    642 D    297 T-cubic    642 D-cubic    469 |TS-T n11 +0 [-2,+4] same |D-T n11 -344 [-361,-267] GAIN |D-cubic-T-cubic n11 -172 [-174,-169] GAIN
+c725 FLICK       stop   T    767 TS    767 D    423 T-cubic    763 D-cubic    414 |TS-T n11 +1 [-3,+12] same |D-T n11 -344 [-348,-340] GAIN |D-cubic-T-cubic n11 -346 [-353,-344] GAIN
+c725 JUMP        stop   T    206 TS    206 D    203 T-cubic    202 D-cubic    199 |TS-T n11 +1 [-1,+2] same |D-T n11 -4 [-5,-1] GAIN |D-cubic-T-cubic n11 -2 [-4,-1] GAIN
+c725 JUMPS       s1     T    213 TS    212 D    211 T-cubic    207 D-cubic    206 |TS-T n11 -1 [-5,+4] same |D-T n11 -3 [-5,+0] same |D-cubic-T-cubic n11 -1 [-3,-0] GAIN
+c725 JUMPS       s2     T    763 TS    762 D    419 T-cubic    762 D-cubic    417 |TS-T n11 -1 [-2,+0] same |D-T n11 -343 [-345,-341] GAIN |D-cubic-T-cubic n11 -346 [-346,-344] GAIN
+c725 JUMPS       s3     T    762 TS    763 D    416 T-cubic    763 D-cubic    417 |TS-T n11 +1 [-0,+3] same |D-T n11 -345 [-349,-344] GAIN |D-cubic-T-cubic n11 -347 [-348,-343] GAIN
+c725 NORMAL      s1     T      3 TS      3 D      3 T-cubic      3 D-cubic      3 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-1,+0] same |D-cubic-T-cubic n11 +0 [-0,+0] same
+c725 NORMAL      s10    T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-0,+1] same |D-cubic-T-cubic n11 +0 [-0,+1] same
+c725 NORMAL      s11    T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same |D-cubic-T-cubic n11 +0 [-0,+0] same
+c725 NORMAL      s12    T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+1] same |D-cubic-T-cubic n11 +0 [-0,+0] same
+c725 NORMAL      s2     T      2 TS      2 D      2 T-cubic      2 D-cubic      2 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-0,+0] same |D-cubic-T-cubic n11 +0 [-0,+0] same
+c725 NORMAL      s3     T      2 TS      2 D      2 T-cubic      2 D-cubic      2 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same |D-cubic-T-cubic n11 +0 [-1,+1] same
+c725 NORMAL      s4     T      4 TS      4 D      4 T-cubic      4 D-cubic      5 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same |D-cubic-T-cubic n11 +0 [-0,+1] same
+c725 NORMAL      s5     T      4 TS      5 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-1,+1] same |D-cubic-T-cubic n11 +0 [-1,+1] same
+c725 NORMAL      s6     T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [+0,+0] same |D-T n11 +0 [-0,+1] same |D-cubic-T-cubic n11 +0 [+0,+1] LOSS
+c725 NORMAL      s7     T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-0,+0] same |D-cubic-T-cubic n11 +0 [-0,+1] same
+c725 NORMAL      s8     T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [-1,+1] same |D-T n11 +0 [-1,+1] same |D-cubic-T-cubic n11 +0 [-0,+0] same
+c725 NORMAL      s9     T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [-1,-0] GAIN |D-T n11 +0 [-1,-0] GAIN |D-cubic-T-cubic n11 +0 [-0,+0] same
+c725 OPEN-SCROLL stop   T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-1,+0] same |D-cubic-T-cubic n11 +0 [-1,+1] same
+c725 RUN         stop   T      4 TS      4 D      4 T-cubic      4 D-cubic      4 |TS-T n11 +0 [+0,+1] LOSS |D-T n11 +0 [-0,+1] same |D-cubic-T-cubic n11 +0 [-0,+1] same
+c725 SMALL       jump   T    258 TS     99 D     91 T-cubic    364 D-cubic    176 |TS-T n11 -129 [-168,-68] GAIN |D-T n11 -105 [-152,-63] GAIN |D-cubic-T-cubic n11 -191 [-198,-174] GAIN
+c725 SMALL       whole  T   3834 TS   3928 D   2628 T-cubic   3521 D-cubic   2584 |TS-T n11 +95 [-41,+184] same |D-T n11 -1211 [-1313,-1088] GAIN |D-cubic-T-cubic n11 -937 [-944,-920] GAIN
+c725 TURN-CLOCK  stop   T      4 TS      5 D      5 T-cubic      4 D-cubic      5 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-0,+1] same |D-cubic-T-cubic n11 +0 [-0,+1] same
+f20  BURST       s1     T      3 TS      2 D      2 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same
+f20  BURST       s2     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [+0,+0] same
+f20  BURST       s3     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same
+f20  BURST       s4     T    423 TS    423 D    422 |TS-T n11 +1 [-15,+42] same |D-T n11 -2 [-43,+18] same
+f20  BURST       s5     T    670 TS    670 D    315 |TS-T n11 -1 [-13,+52] same |D-T n11 -355 [-379,-298] GAIN
+f20  BURST       s6     T    668 TS    668 D    312 |TS-T n11 -1 [-45,+78] same |D-T n11 -357 [-380,-251] GAIN
+f20  FLICK       stop   T    788 TS    792 D    431 |TS-T n11 +6 [+7,+139] LOSS |D-T n11 -357 [-459,-313] GAIN
+f20  JUMP        stop   T    203 TS    204 D    202 |TS-T n11 -1 [-2,+2] same |D-T n11 +0 [-12,+39] same
+f20  JUMPS       s1     T    212 TS    212 D    212 |TS-T n11 +1 [-21,+10] same |D-T n11 +2 [-57,+34] same
+f20  JUMPS       s2     T    789 TS    788 D    256 |TS-T n11 +1 [-38,+105] same |D-T n11 -530 [-525,-358] GAIN
+f20  JUMPS       s3     T    787 TS    788 D    255 |TS-T n11 +2 [-10,+91] same |D-T n11 -532 [-522,-396] GAIN
+f20  NORMAL      s1     T      3 TS      3 D      3 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same
+f20  NORMAL      s10    T      4 TS      4 D      4 |TS-T n11 +0 [-1,+1] same |D-T n11 +0 [-1,+0] same
+f20  NORMAL      s11    T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same
+f20  NORMAL      s12    T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+1] same
+f20  NORMAL      s2     T      2 TS      2 D      2 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same
+f20  NORMAL      s3     T      2 TS      2 D      2 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same
+f20  NORMAL      s4     T      4 TS      5 D      4 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-0,+0] same
+f20  NORMAL      s5     T      4 TS      4 D      4 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-0,+0] same
+f20  NORMAL      s6     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-0,+0] same
+f20  NORMAL      s7     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+1] same
+f20  NORMAL      s8     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [+0,+0] same
+f20  NORMAL      s9     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-1,+1] same
+f20  OPEN-SCROLL stop   T      4 TS      4 D      4 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-0,+0] same
+f20  RUN         stop   T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+1] same
+f20  SMALL       jump   T    194 TS     96 D     84 |TS-T n11 -86 [-129,-62] GAIN |D-T n11 -100 [-140,-63] GAIN
+f20  SMALL       whole  T   3526 TS   3428 D   2666 |TS-T n11 -49 [-146,+28] same |D-T n11 -859 [-901,-740] GAIN
+f20  TURN-CLOCK  stop   T      5 TS      5 D      5 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-0,+1] same
+r150 BURST       s1     T      2 TS      2 D      2 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-1,+0] same
+r150 BURST       s2     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-0,+0] same
+r150 BURST       s3     T    881 TS    596 D    595 |TS-T n11 -3 [-262,-9] GAIN |D-T n11 -203 [-335,-63] GAIN
+r150 BURST       s4     T   4220 TS   4221 D   1563 |TS-T n11 +1 [-51,+134] same |D-T n11 -2657 [-2659,-2656] GAIN
+r150 BURST       s5     T   4235 TS   4237 D   1550 |TS-T n11 +1 [-74,+34] same |D-T n11 -2685 [-2700,-2617] GAIN
+r150 BURST       s6     T   4225 TS   4224 D   1705 |TS-T n11 +0 [-100,+19] same |D-T n11 -2523 [-2593,-2427] GAIN
+r150 FLICK       stop   T   4449 TS   4294 D   1781 |TS-T n11 -155 [-316,+64] same |D-T n11 -2754 [-2886,-2496] GAIN
+r150 JUMP        stop   T   1010 TS   1010 D   1025 |TS-T n11 +0 [-165,+171] same |D-T n11 +3 [-93,+275] same
+r150 JUMPS       s1     T   1349 TS   1044 D   1043 |TS-T n11 -283 [-337,+0] same |D-T n11 -167 [-327,+21] same
+r150 JUMPS       s2     T   4344 TS   4344 D   1675 |TS-T n11 +1 [-36,+152] same |D-T n11 -2668 [-2739,-2641] GAIN
+r150 JUMPS       s3     T   4346 TS   4345 D   1672 |TS-T n11 -1 [-5,+11] same |D-T n11 -2675 [-2699,-2609] GAIN
+r150 NORMAL      s1     T      3 TS      3 D      3 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same
+r150 NORMAL      s10    T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-1,+0] same
+r150 NORMAL      s11    T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same
+r150 NORMAL      s12    T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+1] same
+r150 NORMAL      s2     T      2 TS      2 D      2 |TS-T n11 +0 [-0,+2] same |D-T n11 +0 [-1,+1] same
+r150 NORMAL      s3     T      3 TS      2 D      2 |TS-T n11 +0 [-2,+1] same |D-T n11 -1 [-2,+0] same
+r150 NORMAL      s4     T      4 TS      4 D      4 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+1] same
+r150 NORMAL      s5     T      4 TS      4 D      4 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+1] same
+r150 NORMAL      s6     T      5 TS      4 D      4 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same
+r150 NORMAL      s7     T      4 TS      4 D      4 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same
+r150 NORMAL      s8     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+1] same
+r150 NORMAL      s9     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same
+r150 OPEN-SCROLL stop   T   4752 TS   3699 D   1877 |TS-T n11 -1053 [-1118,-594] GAIN |D-T n11 -2882 [-3010,-2595] GAIN
+r150 RUN         stop   T   4074 TS   4165 D   1397 |TS-T n11 +17 [-198,+409] same |D-T n11 -2674 [-2803,-2144] GAIN
+r150 SMALL       jump   T    823 TS    461 D    754 |TS-T n11 -363 [-447,-282] GAIN |D-T n11 -167 [-286,-18] GAIN
+r150 SMALL       whole  T  25892 TS  26534 D  13372 |TS-T n11 +502 [+317,+910] LOSS |D-T n11 -12424 [-12664,-12178] GAIN
+r150 TURN-CLOCK  stop   T      5 TS      5 D      5 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same
+r40  BURST       s1     T      2 TS      2 D      3 |TS-T n11 +0 [-1,+1] same |D-T n11 +0 [-0,+1] same
+r40  BURST       s2     T      4 TS      4 D      4 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same
+r40  BURST       s3     T    488 TS    487 D    486 |TS-T n11 +0 [-29,+69] same |D-T n11 -1 [-53,+41] same
+r40  BURST       s4     T   4279 TS   4284 D   1559 |TS-T n11 +23 [-49,+111] same |D-T n11 -2715 [-2746,-2590] GAIN
+r40  BURST       s5     T   4236 TS   4238 D   1608 |TS-T n11 +1 [-68,+74] same |D-T n11 -2629 [-2730,-2550] GAIN
+r40  BURST       s6     T   4288 TS   4285 D   1556 |TS-T n11 -25 [-165,+80] same |D-T n11 -2737 [-2811,-2687] GAIN
+r40  FLICK       stop   T   4262 TS   4245 D   1520 |TS-T n11 -12 [-156,+17] same |D-T n11 -2733 [-2849,-2590] GAIN
+r40  JUMP        stop   T    898 TS    899 D    898 |TS-T n11 +1 [-65,+32] same |D-T n11 -1 [-55,+29] same
+r40  JUMPS       s1     T    934 TS    932 D    932 |TS-T n11 -3 [-64,+6] same |D-T n11 -4 [-64,+48] same
+r40  JUMPS       s2     T   4408 TS   4409 D   1679 |TS-T n11 +8 [-27,+52] same |D-T n11 -2727 [-2757,-2684] GAIN
+r40  JUMPS       s3     T   4345 TS   4346 D   1737 |TS-T n11 +0 [-39,+54] same |D-T n11 -2608 [-2627,-2531] GAIN
+r40  NORMAL      s1     T      3 TS      3 D      3 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+1] same
+r40  NORMAL      s10    T      4 TS      4 D      4 |TS-T n11 +0 [-1,+0] same |D-T n11 +0 [-1,+0] same
+r40  NORMAL      s11    T      4 TS      4 D      4 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-1,+0] same
+r40  NORMAL      s12    T      5 TS      4 D      4 |TS-T n11 +0 [-1,+0] same |D-T n11 -1 [-1,+0] same
+r40  NORMAL      s2     T      2 TS      2 D      2 |TS-T n11 +0 [-1,-0] GAIN |D-T n11 +0 [-1,+0] same
+r40  NORMAL      s3     T      2 TS      2 D      2 |TS-T n11 +0 [-1,+1] same |D-T n11 +0 [-0,+2] same
+r40  NORMAL      s4     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-1,+0] same
+r40  NORMAL      s5     T      5 TS      4 D      5 |TS-T n11 +0 [-1,+1] same |D-T n11 +0 [-1,+0] same
+r40  NORMAL      s6     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same
+r40  NORMAL      s7     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+1] same |D-T n11 +0 [-0,+2] same
+r40  NORMAL      s8     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same
+r40  NORMAL      s9     T      4 TS      4 D      4 |TS-T n11 +0 [-0,+0] same |D-T n11 +0 [-0,+0] same
+r40  OPEN-SCROLL stop   T   3740 TS   4185 D   1608 |TS-T n11 +432 [+209,+492] LOSS |D-T n11 -2151 [-2216,-2127] GAIN
+r40  RUN         stop   T   4033 TS   4037 D   1353 |TS-T n11 +7 [-34,+59] same |D-T n11 -2665 [-2704,-2605] GAIN
+r40  SMALL       jump   T   1136 TS    151 D    173 |TS-T n11 -976 [-1013,-958] GAIN |D-T n11 -970 [-991,-945] GAIN
+r40  SMALL       whole  T  13470 TS  12560 D  12518 |TS-T n11 -908 [-1007,-872] GAIN |D-T n11 -968 [-1033,-927] GAIN
+r40  TURN-CLOCK  stop   T      4 TS      5 D      5 |TS-T n11 +1 [-0,+1] same |D-T n11 +0 [-0,+1] same
