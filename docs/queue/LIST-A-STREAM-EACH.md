@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-31 18:16 UTC
-heartbeat: 2026-12-31 18:16 UTC
+heartbeat: 2026-12-31 18:53 UTC
 by: yizxFR3f
-outputs: (none yet)
+outputs: claude/list-a-stream-each 187c7b586d
 
 ## Plan
 
@@ -16,6 +16,7 @@ Anything the container cannot run is named, and the row ends blocked rather than
 
 ## Resume
 
+2026-12-31 18:53 UTC: 18:53 UTC: protocol pushed (ledger da55d5ff6b); build, relay levers, rig at 187c7b586d (tests mutated: page 3, server 2, relay 2; 6 relay checks fail on the base too, this container). Next: server --release build, the checks (TWO with DROP_UP, loss up alone), then block 1 by page.md §2. Rig: DIR=target/fx/dbts ARMS=A?,L,DS LOSS=3 node lab/want-message/against-today.mjs
 2026-12-31 18:16 UTC: claimed. Next: the brief.
 
 ## Result
