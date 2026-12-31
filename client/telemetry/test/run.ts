@@ -9,7 +9,7 @@ import { nearestRank, distributionStats } from "../percentiles.ts";
 import { MessageAccumulator, parseFodAsks } from "../parse.ts";
 import { judgeIntegrity, minOf, maxOf } from "../report.ts";
 import { pickBinding } from "../rows.ts";
-import { Tap } from "../tap.ts";
+import { setTap, Tap } from "../tap.ts";
 import type { ChunkMark, FrameTiming, TapConfig } from "../types.ts";
 import { wrapSession } from "../wrap-session.ts";
 import { attributeFrames, parseFootprintsFromBytes } from "./offsets.ts";
@@ -48,12 +48,8 @@ function fod(msg: object): Uint8Array {
   return out;
 }
 
-function fodRequest(frame: number): Uint8Array {
-  return fod({ op: "request_frame", frame });
-}
-
-function fodStream(from: number, to?: number): Uint8Array {
-  return fod({ op: "stream_frames", from, to });
+function fodWant(from: number, to = from): Uint8Array {
+  return fod({ op: "want", order: [[from, to]] });
 }
 
 /** One wire frame: `[len=4+n][index][n bytes]`. */
@@ -260,7 +256,7 @@ function sliceRiver(
   assert(!attr.closureOk(), "truncated attributor not closed");
 
   const tap = new Tap(cfg());
-  tap.onControlWrite(fodRequest(1));
+  tap.onControlWrite(fodWant(1));
   const sid = tap.nextStreamId();
   tap.onMediaRead(sid, river.subarray(0, 20));
   const report = tap.finish();
@@ -296,7 +292,7 @@ function sliceRiver(
   assertEq(tap.integrity.clock_resolution_us, null, "clock probe not run in constructor");
   // Two asks so the second is usable (the first ask is always set aside).
   tap.gesture(9);
-  tap.onControlWrite(fodRequest(9));
+  tap.onControlWrite(fodWant(9));
   tap.onAskFlush();
   const sid0 = tap.nextStreamId();
   tap.onMediaRead(sid0, mediaFor(9));
@@ -304,7 +300,7 @@ function sliceRiver(
 
   const frameIndex = 1;
   tap.gesture(frameIndex);
-  tap.onControlWrite(fodRequest(frameIndex));
+  tap.onControlWrite(fodWant(frameIndex));
   tap.onAskFlush();
   const sid = tap.nextStreamId();
   tap.onMediaRead(sid, mediaFor(frameIndex)); // single chunk → chunks==1, transfer==0
@@ -357,13 +353,13 @@ function sliceRiver(
   );
 }
 
-// Re-ask same index → ask_ordinal 0 then 1 in the report
+// Listed again once its row closed → ask_ordinal 0 then 1 in the report
 {
   const tap = new Tap(cfg());
   const frameIndex = 5;
   for (let n = 0; n < 2; n++) {
     tap.gesture(frameIndex);
-    tap.onControlWrite(fodRequest(frameIndex));
+    tap.onControlWrite(fodWant(frameIndex));
     tap.onAskFlush();
     const sid = tap.nextStreamId();
     tap.onMediaRead(sid, mediaFor(frameIndex));
@@ -387,7 +383,7 @@ function sliceRiver(
   // Ask frame 40 first, then frame 0.
   for (const idx of [40, 0]) {
     tap.gesture(idx);
-    tap.onControlWrite(fodRequest(idx));
+    tap.onControlWrite(fodWant(idx));
     const sid = tap.nextStreamId();
     tap.onMediaRead(sid, mediaFor(idx));
     tap.onDelivered(idx);
@@ -399,11 +395,11 @@ function sliceRiver(
   assertEq(report.summary.binding.none + report.summary.binding.serve_plus_path + report.summary.binding.deliver + report.summary.binding.queue + report.summary.binding.transfer, 1, "binding rollup counts one usable row");
 }
 
-// Single-ask on-demand run: the only row is the first ask → no usable sample, honestly null
+// A run of one row: the only row is the first ask → no usable sample, honestly null
 {
   const tap = new Tap(cfg());
   tap.gesture(0);
-  tap.onControlWrite(fodRequest(0));
+  tap.onControlWrite(fodWant(0));
   tap.onAskFlush();
   const sid = tap.nextStreamId();
   tap.onMediaRead(sid, mediaFor(0));
@@ -419,7 +415,7 @@ function sliceRiver(
 {
   const tap = new Tap(cfg({ stream_mode: "per-frame" }));
   const frameIndex = 2;
-  tap.onControlWrite(fodRequest(frameIndex));
+  tap.onControlWrite(fodWant(frameIndex));
   const sid = tap.nextStreamId();
   tap.onMediaRead(sid, mediaFor(frameIndex));
   tap.onDelivered(frameIndex);
@@ -433,13 +429,13 @@ function sliceRiver(
   assert(report.summary.integrity.marks_after_close === 2, "marks_after_close still recorded for the reader");
 }
 
-// Fill: `stream_frames 3-5` opens three fill rows, which close at last_byte and then take
+// A list: `want [[3, 5]]` opens three fill rows, which close at last_byte and then take
 // `delivered` as their deliver stage
 {
   const tap = new Tap(cfg());
   tap.gesture();
-  tap.onControlWrite(fodStream(3, 5));
-  assertEq(tap.integrity.rows_opened, 3, "stream_frames 3-5 opens three rows");
+  tap.onControlWrite(fodWant(3, 5));
+  assertEq(tap.integrity.rows_opened, 3, "want [[3, 5]] opens three rows");
   const sid = tap.nextStreamId();
   tap.onMediaRead(sid, mediaFor(3));
   tap.onMediaRead(sid, mediaFor(4));
@@ -451,7 +447,7 @@ function sliceRiver(
   const report = tap.finish();
   assertEq(report.summary.report_mode, "fill", "fill rows → fill mode");
   assertEq(report.client_frames.map((r) => r.frame_index), [3, 4, 5], "the rows are frames 3, 4 and 5");
-  assertEq(report.summary.ask_granularity, "stream_frames", "a fill report names the op it was asked with");
+  assertEq(report.summary.ask_granularity, "want", "a fill report names the op it was asked with");
   for (const r of report.client_frames) {
     assertEq(r.kind, "fill", "row kind fill");
     assertEq(r.closed_at, "last_byte", "fill closed_at last_byte");
@@ -465,39 +461,52 @@ function sliceRiver(
   assertEq(report.summary.integrity.valid, true, "fill run valid");
 }
 
-// Row kind comes from the op: a stream_frames of ONE frame is still a fill
+// Row kind comes from the op: a want of ONE frame is still a fill
 {
   const tap = new Tap(cfg());
   tap.gesture();
-  tap.onControlWrite(fodStream(6, 6));
+  tap.onControlWrite(fodWant(6, 6));
   const sid = tap.nextStreamId();
   tap.onMediaRead(sid, mediaFor(6));
   const report = tap.finish();
-  assertEq(report.client_frames[0].kind, "fill", "a one-frame stream_frames is a fill");
-  assertEq(report.summary.ask_granularity, "stream_frames", "granularity follows the op");
+  assertEq(report.client_frames[0].kind, "fill", "a one-frame want is a fill");
+  assertEq(report.summary.ask_granularity, "want", "granularity follows the op");
 }
 
-// A stream_frames without `to` is one the server refuses: no rows
+// A want with no order, or a range that is not a pair, is one the server refuses: no rows
 {
   const tap = new Tap(cfg());
-  tap.onControlWrite(fodStream(3));
-  assertEq(tap.integrity.rows_opened, 0, "stream_frames without to opens no rows");
+  tap.onControlWrite(fod({ op: "want" }));
+  tap.onControlWrite(fod({ op: "want", order: [[3], [3, 4, 5]] }));
+  assertEq(tap.integrity.rows_opened, 0, "a want without an order of pairs opens no rows");
+}
+
+// A list naming again a frame still on its way opens no second row for it; a range runs either way
+{
+  const tap = new Tap(cfg());
+  tap.onControlWrite(fodWant(0, 2));
+  tap.onControlWrite(fodWant(4, 1));
+  assertEq(tap.integrity.rows_opened, 5, "frames 0-2, then only 3 and 4 of 4-1, open rows");
+  const sid = tap.nextStreamId();
+  for (const i of [0, 1, 2, 3, 4]) tap.onMediaRead(sid, mediaFor(i));
+  const report = tap.finish();
+  assertEq(report.summary.integrity.valid, true, "each frame's one write closes its one row");
 }
 
 // Two FoD messages in one control write open two rows
 {
   const tap = new Tap(cfg());
-  tap.onControlWrite(concat([fodRequest(1), fodRequest(2)]));
-  assertEq(tap.integrity.rows_opened, 2, "both asks in one write are rows");
-  const asks = parseFodAsks(concat([fodRequest(1), fodStream(2, 3)]));
-  assertEq(asks.map((a) => a.kind), ["ask", "fill"], "kinds per message");
+  tap.onControlWrite(concat([fodWant(1), fodWant(2)]));
+  assertEq(tap.integrity.rows_opened, 2, "both lists in one write are rows");
+  const asks = parseFodAsks(concat([fodWant(1), fodWant(2, 3)]));
+  assertEq(asks.map((a) => a.frames), [[1], [2, 3]], "frames per message");
 }
 
 // Ring capacity is enforced and evictions void the run
 {
   const tap = new Tap(cfg({ ring_capacity: 2 }));
   for (const idx of [1, 2, 3]) {
-    tap.onControlWrite(fodRequest(idx));
+    tap.onControlWrite(fodWant(idx));
     const sid = tap.nextStreamId();
     tap.onMediaRead(sid, mediaFor(idx));
     tap.onDelivered(idx);
@@ -588,8 +597,8 @@ function sliceRiver(
 // Refusal on the control downlink closes the row; the run stays whole
 {
   const tap = new Tap(cfg());
-  tap.onControlWrite(fodRequest(1));
-  tap.onControlWrite(fodRequest(99));
+  tap.onControlWrite(fodWant(1));
+  tap.onControlWrite(fodWant(99));
   const sid = tap.nextStreamId();
   tap.onMediaRead(sid, mediaFor(1));
   tap.onDelivered(1);
@@ -608,16 +617,16 @@ function sliceRiver(
   assertEq(report.summary.integrity.marks_after_close, 0, "the wrapper's failure report is not a mark after close");
   assertEq(report.summary.integrity.valid, true, "a refused frame does not void the run");
   assertEq(report.summary.outcomes.refused, 1, "outcomes count the refusal");
-  assertEq(report.summary.outcomes.delivered, 1, "outcomes count the delivery");
+  assertEq(report.summary.outcomes.last_byte, 1, "outcomes count the delivery");
   assertEq(report.summary.distributions.bytes, null, "refused row not usable; the other is the first ask");
 }
 
 // A timeout rejection closes the row as timeout; another error as error
 {
   const tap = new Tap(cfg());
-  tap.onControlWrite(fodRequest(5));
+  tap.onControlWrite(fodWant(5));
   tap.onAskFailed(5, "timeout waiting for frame 5 after 15000 ms");
-  tap.onControlWrite(fodRequest(6));
+  tap.onControlWrite(fodWant(6));
   tap.onAskFailed(6, "session closed");
   const report = tap.finish();
   assertEq(report.client_frames.map((r) => r.closed_at), ["timeout", "error"], "timeout and error named");
@@ -628,17 +637,17 @@ function sliceRiver(
 {
   const tap = new Tap(cfg());
   tap.gesture(3);
-  tap.onControlWrite(fodRequest(3));
+  tap.onControlWrite(fodWant(3));
   tap.onAskFlush();
   const report = tap.finish();
   assertEq(report.summary.integrity.valid, false, "open row voids the run");
-  assertEq(report.summary.integrity.open_rows, [{ kind: "ask", frame_index: 3, ask_ordinal: 0, have: ["gesture", "ask", "ask_flush"] }], "open_rows says which row and what it has");
+  assertEq(report.summary.integrity.open_rows, [{ kind: "fill", frame_index: 3, ask_ordinal: 0, have: ["gesture", "ask", "ask_flush"] }], "open_rows says which row and what it has");
 }
 
 // The Tap runs in a worker, where no long task can be observed: the report claims no exclusion
 {
   const tap = new Tap(cfg());
-  tap.onControlWrite(fodRequest(1));
+  tap.onControlWrite(fodWant(1));
   tap.onMediaRead(tap.nextStreamId(), mediaFor(1));
   tap.onDelivered(1);
   const report = tap.finish();
@@ -646,26 +655,40 @@ function sliceRiver(
   assertEq(fields.filter((k) => /long_task|busy/.test(k)), [], "no long-task field in the report");
 }
 
-// The wrapper hands an ask's `onHead` to the session it wraps: the downloader's `refill: "head"` waits on it
+// The wrapper hands the list to the session it wraps, and stamps each frame landed or named lost on its row
 {
-  let heads = 0;
+  const tap = new Tap(cfg());
+  setTap(tap);
+  const sent: unknown[] = [];
   const session = wrapSession({
-    requestFrame: (frameIndex: number, onHead?: () => void) => (onHead?.(), Promise.resolve({ frameIndex })),
+    want(order: [number, number][], forget: number[], onFrame: (f: { frameIndex: number }) => void, onError?: (i: number, r: string) => void) {
+      sent.push([order, forget]);
+      tap.onControlWrite(fod({ op: "want", order }));
+      tap.onMediaRead(tap.nextStreamId(), mediaFor(0));
+      onFrame({ frameIndex: 0 });
+      onError?.(1, "session closed");
+    },
   });
-  void session.requestFrame(0, () => (heads += 1));
-  assertEq(heads, 1, "a wrapped ask's onHead runs");
+  const seen: string[] = [];
+  session.want([[0, 1]], [0], (f) => seen.push(`frame ${f.frameIndex}`), (i, r) => seen.push(`lost ${i}: ${r}`));
+  setTap(null);
+  assertEq(sent, [[[[0, 1]], [0]]], "the wrapped want reaches the session as it was called");
+  assertEq(seen, ["frame 0", "lost 1: session closed"], "and its callbacks still run");
+  const rows = tap.finish().client_frames;
+  assert(rows[0]?.deliver_us != null, "a frame landed takes its delivered stamp");
+  assertEq(rows[1]?.closed_at, "error", "a frame named lost closes its row as a failure");
 }
 
 // MessageAccumulator reassembles split control messages
 {
   const acc = new MessageAccumulator();
   const a = fod({ op: "frame_error", frame_index: 1, reason: "x" });
-  const b = fodRequest(2);
+  const b = fodWant(2);
   const all = concat([a, b]);
   const first = acc.push(all.subarray(0, 5));
   assertEq(first.length, 0, "partial message yields nothing");
   const rest = acc.push(all.subarray(5));
-  assertEq(rest.map((m) => m.op), ["frame_error", "request_frame"], "both messages after the rest arrives");
+  assertEq(rest.map((m) => m.op), ["frame_error", "want"], "both messages after the rest arrives");
 }
 
 if (failed > 0) {

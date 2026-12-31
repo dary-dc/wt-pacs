@@ -434,6 +434,7 @@ function sendList(list) {
     if (ep !== epoch || lost() || !wanted.has(i)) return;
     hadHere.add(i);
     fail(i, reason);
+    pump();
   };
   session.want(ranges(list), forget, (f) => ep === epoch && arrived(f.frameIndex, f), onError);
   watch();
@@ -889,7 +890,7 @@ async function dialOnce() {
     from: range[0],
     to: range[1],
     onFrame: (f) => ep === epoch && arrived(f.frameIndex, f),
-    onError: (i, reason) => ep === epoch && !lost() && wanted.has(i) && (hadHere.add(i), fail(i, reason)),
+    onError: (i, reason) => ep === epoch && !lost() && wanted.has(i) && (hadHere.add(i), fail(i, reason), pump()),
   };
   const next = await openSession(opening);
   if (ep !== epoch) return void next.close();

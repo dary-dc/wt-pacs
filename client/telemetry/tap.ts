@@ -81,7 +81,8 @@ export class Tap {
     return id;
   }
 
-  /** `ask` = the control write was called. Stamp first; decoding the message is not the ask. */
+  /** `ask` = the control write was called. Stamp first; decoding the message is not the ask.
+   *  A frame a list names again while its row is open is still the one write, so it opens no second row. */
   onControlWrite(chunk: Uint8Array) {
     const t = nowUs();
     const asks = parseFodAsks(chunk);
@@ -91,7 +92,7 @@ export class Tap {
     }
     for (const ask of asks) {
       for (const frame_index of ask.frames) {
-        this.openRow(ask.kind, frame_index, t);
+        if (!this.openIndex.findOpen(frame_index)) this.openRow(ask.kind, frame_index, t);
       }
     }
   }

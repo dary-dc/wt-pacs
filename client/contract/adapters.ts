@@ -1,6 +1,6 @@
 /**
- * One surface, three implementations behind it: TypeScript and WASM over WebTransport, TypeScript
- * over a WebSocket. Each is handed to the clauses as it is; what differs is only how it is loaded.
+ * One surface, two implementations behind it: TypeScript over WebTransport and over a WebSocket. Each
+ * is handed to the clauses as it is; what differs is only how it is loaded.
  * Another implementation writes one of these and inherits every test.
  */
 import fs from "node:fs";
@@ -44,23 +44,4 @@ export async function websocketImpl(): Promise<Implementation> {
 async function sessionImpl(name: string, bundle: string): Promise<Implementation> {
   const { TransportSession } = await load(bundle);
   return { name, connect: (url, certHash, options) => TransportSession.connect(url, certHash, options) };
-}
-
-/** The product's build, or another of the same client: `WTPACS_WASM_PKG` runs the suite on a
- *  feature build without displacing `pkg/`. */
-export const WASM_PKG = process.env.WTPACS_WASM_PKG || path.join(root, "client/transport/wasm/pkg");
-
-export function wasmBuilt(): boolean {
-  return fs.existsSync(path.join(WASM_PKG, "transport_wasm_bg.wasm"));
-}
-
-export async function wasmImpl(): Promise<Implementation> {
-  const mod = await import(pathToFileURL(path.join(WASM_PKG, "transport_wasm.js")).href);
-  await mod.default({
-    module_or_path: fs.readFileSync(path.join(WASM_PKG, "transport_wasm_bg.wasm")),
-  });
-  return {
-    name: "transport-wasm",
-    connect: (url, certHash, options) => mod.TransportSessionHandle.connect(url, certHash, options),
-  };
 }

@@ -22,7 +22,7 @@ type Downloader = {
 type DownloaderCtor = {
   connect(url: string, certHash: string, opts: Record<string, unknown>): Promise<Downloader>;
 };
-type Wire = { op: string; from?: number; to?: number; frame?: number };
+type Wire = { op: string; order?: [number, number][]; forget?: number[] };
 type Log = (line: string) => void;
 type Clause = (DownloaderClient: DownloaderCtor, check: Check, log: Log) => Promise<void>;
 type RealDecoder = { glue: string; wasm: string; dir: string; codec?: string; depth?: number; offset?: number };
@@ -125,26 +125,47 @@ async function open(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
   return { c: await started(connect), fake, hold };
 }
 
-/** The wire as a readable sequence: `stream_frames 4-7`, `request_frame 50`, … */
+/** The wire as a readable sequence: `want 50-50,4-7`, `want 0-3 forget 2`, … */
 const wireOf = (msgs: Wire[]) =>
   msgs.map((m) =>
-    m.op === "stream_frames" ? `stream_frames ${m.from}-${m.to}` : m.op === "request_frame" ? `request_frame ${m.frame}` : m.op,
+    m.op === "want" ? `want ${m.order!.map(([a, b]) => `${a}-${b}`).join(",")}${m.forget?.length ? ` forget ${m.forget}` : ""}` : m.op,
   );
 
-/** Answers every `request_frame` sent from now on until stopped: a group decoded again from its keyframe asks the wire. */
+const frames = ([a, b]: [number, number]) => Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => (a <= b ? a + k : a - k));
+
+/** As the server writes a list, until stopped: a frame listed once, and again once a `forget` names it. What was
+ *  listed before the call is the caller's to push. */
 function answeringAsks(fake: WorkerFake, bytesOf: (i: number) => Uint8Array | Promise<Uint8Array>) {
   let stopped = false;
+  const written = new Set<number>();
   void (async () => {
-    let seen = (await fake.controlMessages()).length;
+    let seen = -1;
     while (!stopped) {
       const msgs = (await fake.controlMessages()) as Wire[];
-      for (const m of msgs.slice(seen)) if (m.op === "request_frame") await fake.pushFrame(m.frame!, await bytesOf(m.frame!));
+      for (const m of msgs.slice(Math.max(seen, 0))) {
+        for (const i of m.forget ?? []) written.delete(i);
+        for (const i of (m.order ?? []).flatMap(frames)) {
+          if (written.has(i)) continue;
+          written.add(i);
+          if (seen >= 0) await fake.pushFrame(i, await bytesOf(i));
+        }
+      }
       seen = msgs.length;
       await settle(10);
     }
   })();
   return () => void (stopped = true);
 }
+
+/** Whether the latest session was asked for frame `i`: by its URL's opening list or by a `want` on its control stream. */
+async function askedFor(fake: WorkerFake, i: number): Promise<boolean> {
+  const opening = /[?&]ask=list:(\d+)-(\d+)$/.exec(await fake.dialUrl().catch(() => ""));
+  if (opening && frames([Number(opening[1]), Number(opening[2])]).includes(i)) return true;
+  const msgs = (await fake.controlMessages().catch(() => [])) as Wire[];
+  return msgs.some((m) => (m.order ?? []).flatMap(frames).includes(i));
+}
+
+const askedOnTheWire = (fake: WorkerFake, i: number) => until(() => askedFor(fake, i));
 
 /** Before the first dial the fake refuses `controlMessages`: nothing is on the wire yet. */
 const onTheWire = (fake: WorkerFake, needle: string) =>
@@ -167,7 +188,7 @@ async function askBeatsQueuedFill(DownloaderClient: DownloaderCtor, check: Check
 
   const askIndex = 50;
   const askPromise = c.requestFrame(askIndex);
-  await onTheWire(fake, `request_frame ${askIndex}`);
+  await askedOnTheWire(fake, askIndex);
   await fake.pushFrame(askIndex, enc.encode("ask-50"));
   // A round trip to the worker: it has taken the frame by the time it answers.
   await fake.dials();
@@ -208,7 +229,7 @@ async function promoteBeatsQueuedFill(DownloaderClient: DownloaderCtor, check: C
   const promotedP = c.requestFrame(7);
   // Commands are taken in order, so an ask that reaches the wire was taken after it.
   c.requestFrame(99).catch(() => {});
-  await onTheWire(fake, "request_frame 99");
+  await askedOnTheWire(fake, 99);
   hold.release();
   const promoted = await promotedP;
   const wire = await fake.controlMessages();
@@ -222,8 +243,8 @@ async function promoteBeatsQueuedFill(DownloaderClient: DownloaderCtor, check: C
 
   check(promotedSeq === perDecoder + 1, `dispatch: a promoted frame starts ${perDecoder + 1}th (was ${promotedSeq})`);
   check(behind.every((i) => (bySeq.get(i) ?? Infinity) > promotedSeq), `dispatch: it starts before the fill frames behind it`);
-  const asks = wireOf(wire as Wire[]).filter((w) => w === "request_frame 7").length;
-  check(asks === 0, `dispatch: promoting asks the wire no second time (${asks} extra request_frame 7)`);
+  const asks = (wire as Wire[]).filter((m) => m.forget?.includes(7)).length;
+  check(asks === 0, `dispatch: promoting asks the wire no second time (${asks} lists forget 7)`);
   c.close();
 }
 
@@ -246,42 +267,7 @@ async function boundHoldsPerDecoder(DownloaderClient: DownloaderCtor, check: Che
   c.close();
 }
 
-/** An ask ends the fill on the server, so once the asked frame's head lands the downloader re-issues exactly the
- *  frames still owed as a new run — and the fill completes with every frame once. */
-async function reissuesAfterAsk(DownloaderClient: DownloaderCtor, check: Check) {
-  const captured: Frame[] = [];
-  const { c, fake } = await open(DownloaderClient, { decode: false, onFrame: (f) => captured.push(f) });
-  c.want([0, 1, 2, 3, 4, 5, 6, 7]);
-  await settle();
-  for (const i of [0, 1, 2, 3]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
-  await until(() => captured.length >= 4);
-
-  const askP = c.requestFrame(50);
-  let landed = false;
-  void askP.then(() => (landed = true), () => {});
-  await settle();
-  // Its body trickles for 2 s behind its head, so a remainder issued only once it lands comes late.
-  await fake.trickleFrame(50, enc.encode("ask-50".repeat(40)), 20, 100);
-  const onHead = (await onTheWire(fake, "stream_frames 4-7")) && !landed;
-  const asked = await askP;
-  await settle();
-
-  const wire = wireOf((await fake.controlMessages()) as Wire[]);
-  const at = wire.indexOf("request_frame 50");
-  check(wire[0] === "stream_frames 0-7", `reissue: the fill goes out as one stream_frames run (${wire[0]})`);
-  check(at > 0, `reissue: the ask goes to the wire`);
-  check(onHead, "reissue: the remainder goes out on the asked frame's head, before its body lands");
-  check(wire[at + 1] === "stream_frames 4-7", `reissue: exactly the remainder is re-issued (${wire[at + 1]})`);
-  check(asked.frameIndex === 50, `reissue: the ask was served`);
-
-  for (const i of [4, 5, 6, 7]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
-  await until(() => captured.length >= 8);
-  const order = captured.map((f) => f.frameIndex).join();
-  check(order === "0,1,2,3,4,5,6,7", `reissue: the fill completes, every frame once (${order})`);
-  c.close();
-}
-
-/** A frame the fill still owes is asked on the wire — the server serves it next — and the runs re-issued after it skip it. */
+/** A frame the list still owes, asked by name, goes to the wire ahead of the list and lands once, on the ask's own promise. */
 async function asksTheWireForAnOwedFrame(DownloaderClient: DownloaderCtor, check: Check) {
   const captured: Frame[] = [];
   const { c, fake } = await open(DownloaderClient, { decode: false, onFrame: (f) => captured.push(f) });
@@ -291,26 +277,17 @@ async function asksTheWireForAnOwedFrame(DownloaderClient: DownloaderCtor, check
   await until(() => captured.length >= 2);
 
   const askP = c.requestFrame(5);
-  await settle();
-  let wire = wireOf((await fake.controlMessages()) as Wire[]);
-  check(wire.includes("request_frame 5"), `owed: an ask for a frame the fill still owes goes to the wire`);
+  await until(async () => (await fake.controlMessages()).length >= 2);
+  const wire = wireOf((await fake.controlMessages()) as Wire[]);
+  check(wire.at(-1) === "want 5-5,2-4,6-7", `owed: the asked frame leads the list, the rest behind it in order (${wire.join(", ")})`);
   await fake.pushFrame(5, enc.encode("fill-5"));
   const asked = await askP;
-  await settle();
-  wire = wireOf((await fake.controlMessages()) as Wire[]);
-  const at = wire.indexOf("request_frame 5");
   check(asked.frameIndex === 5, `owed: it is served on the ask's own promise`);
-  check(wire[at + 1] === "stream_frames 2-4", `owed: the re-issued run stops short of it (${wire[at + 1]})`);
 
-  for (const i of [2, 3, 4]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
-  await until(() => captured.length >= 5);
-  await settle();
-  wire = wireOf((await fake.controlMessages()) as Wire[]);
-  check(wire[at + 2] === "stream_frames 6-7", `owed: the run after it resumes past it (${wire[at + 2]})`);
-  for (const i of [6, 7]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
+  for (const i of [2, 3, 4, 6, 7]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   await until(() => captured.length >= 7);
   const order = captured.map((f) => f.frameIndex).join();
-  check(order === "0,1,2,3,4,6,7", `owed: the fill delivers everything else once, in order (${order})`);
+  check(order === "0,1,2,3,4,6,7", `owed: the list delivers everything else once, in order (${order})`);
   c.close();
 }
 
@@ -324,8 +301,7 @@ async function aRefusedFillReachesTheConsumer(DownloaderClient: DownloaderCtor, 
   });
   c.want([0, 1, 2, 3]);
   await settle();
-  // A refused range is one frame_error at its first frame, so the whole run fails with it.
-  await fake.pushRefusal(0, "no such frame");
+  for (const i of [0, 1, 2, 3]) await fake.pushRefusal(i, "no such frame");
   await until(() => failures.length >= 4);
 
   const indices = failures.map((f) => f.frameIndex).sort((a, b) => a - b).join();
@@ -358,7 +334,7 @@ async function aRefusalInTheRunSparesTheFrameAnAskCarries(DownloaderClient: Down
   let asked = -1;
   let rejected = "";
   c.requestFrame(3).then((f) => { asked = f.frameIndex; }, (e: Error) => { rejected = String(e.message); });
-  await onTheWire(fake, "request_frame 3");
+  await askedOnTheWire(fake, 3);
   await fake.pushFrame(4, enc.encode("fill-4"));
   await until(() => captured.length >= 4);
   await fake.pushRefusal(5, "refused-5");
@@ -410,7 +386,7 @@ async function fillWithStartRunsAheadOfTheDecoders(DownloaderClient: DownloaderC
     onFrame: (f) => early.push(f),
   });
   await until(() => hold.holding() >= 1);
-  const at = await firstDialledMs(fake, "fill:0-7");
+  const at = await firstDialledMs(fake, "list:0-7");
   check(at > 0 && hold.ready() === 0, `fill at start: the fill is on the wire while the decoder still holds ready (at ${at} ms)`);
   for (const i of indices) await fake.pushFrame(i, payload(i));
   hold.release();
@@ -433,9 +409,9 @@ async function fillWithStartRunsAheadOfTheDecoders(DownloaderClient: DownloaderC
 
   // Decoders ready at once and nothing pushed: `start` must not re-issue what `connect` just sent.
   const { c: c3, fake: fake3 } = await open(DownloaderClient, { want: indices });
-  const runs = wireOf((await fake3.controlMessages()) as Wire[]).filter((w) => w.startsWith("stream_frames"));
+  const runs = wireOf((await fake3.controlMessages()) as Wire[]).filter((w) => w.startsWith("want"));
   const url = await fake3.dialUrl();
-  check(url.endsWith("?ask=fill:0-7") && runs.length === 0, `fill at start: it goes to the wire as one run, on the dial (${url}; ${runs.join(", ") || "none on the control stream"})`);
+  check(url.endsWith("?ask=list:0-7") && runs.length === 0, `fill at start: it goes to the wire as one run, on the dial (${url}; ${runs.join(", ") || "none on the control stream"})`);
   c3.close();
 }
 
@@ -452,7 +428,7 @@ async function framesBeforeAnyDecoderAreHeld(DownloaderClient: DownloaderCtor, c
     want: indices,
     onFrame: (f) => held.push(f),
   });
-  await firstDialledMs(fake, "fill:0-11");
+  await firstDialledMs(fake, "list:0-11");
   for (const i of indices) await fake.pushFrame(i, enc.encode(`held-${i}`));
   check(hold.ready() === 0, `held: all ${indices.length} frames land before any decoder is ready (${hold.ready()} ready)`);
   await until(() => hold.holding() >= 3);
@@ -530,8 +506,8 @@ async function anOpeningFillRidesTheSessionUrl(DownloaderClient: DownloaderCtor,
     decode: false, want: indices, onFrame: (f) => got.push(f),
   });
   const url = await fake.dialUrl();
-  check(url.endsWith("?ask=fill:0-3"), `open ask: the session URL carries the fill (${url})`);
-  const runs = wireOf((await fake.controlMessages()) as Wire[]).filter((w) => w.startsWith("stream_frames"));
+  check(url.endsWith("?ask=list:0-3"), `open ask: the session URL carries the fill (${url})`);
+  const runs = wireOf((await fake.controlMessages()) as Wire[]).filter((w) => w.startsWith("want"));
   check(runs.length === 0, `open ask: and the wire is not asked for it again (${runs.join(", ") || "clean"})`);
   for (const i of indices) await fake.pushFrame(i, enc.encode(`open-${i}`));
   check(await until(() => got.length >= indices.length), `open ask: every frame of it is delivered (${got.length}/${indices.length})`);
@@ -547,7 +523,7 @@ async function aRefusedOpeningFillReachesTheConsumer(DownloaderClient: Downloade
   const { c, fake } = await open(DownloaderClient, {
     decode: false, want: [0, 1, 2, 3], onError: (f) => failures.push(f),
   });
-  await fake.pushRefusal(0, "no such frame");
+  for (const i of [0, 1, 2, 3]) await fake.pushRefusal(i, "no such frame");
   await until(() => failures.length >= 4);
   const indices = failures.map((f) => f.frameIndex).sort((a, b) => a - b).join();
   check(indices === "0,1,2,3", `open ask: a refused opening fill reaches the consumer whole (${indices || "none"})`);
@@ -821,6 +797,7 @@ async function av1Through(
   });
   c.want(payloads.map((_, i) => i));
   const frames = await Promise.all(payloads.map((n) => (typeof n === "string" ? fetched(n) : n)));
+  await askedOnTheWire(fake, payloads.length - 1);
   const stop = answeringAsks(fake, (i) => frames[i]);
   // All at once, so a decoder holds `perDecoder` of them together.
   await Promise.all(frames.map((b, i) => fake.pushFrame(i, b)));
@@ -1170,8 +1147,8 @@ async function anAskForAFrameAsksItsWholeGroup(
     onFrame: (f) => got.push(f),
   });
   const asked = c.requestFrame(11);
-  await until(async () => (await fake.controlMessages()).length >= 8);
-  check(wireOf(await fake.controlMessages()).join() === range(8, 15).map((i) => `request_frame ${i}`).join(),
+  await until(async () => (await fake.controlMessages()).length >= 1);
+  check(wireOf(await fake.controlMessages()).join() === "want 8-15",
     `group: an ask for 11 asks 8..15 in order (${wireOf(await fake.controlMessages()).join()})`);
   for (const i of range(8, 15).reverse()) await fake.pushFrame(i, await unit(G8, i));
   const eleven = await within(asked);
@@ -1180,9 +1157,9 @@ async function anAskForAFrameAsksItsWholeGroup(
   check((await inexact(G8, ask, range(8, 15))) === "none",
     `group: pushed last to first, 8..15 still decode to their sources (inexact: ${await inexact(G8, ask, range(8, 15))})`);
   const tail = c.requestFrame(17);
-  await until(async () => (await fake.controlMessages()).length >= 12);
-  check(wireOf(await fake.controlMessages()).slice(8).join() === range(16, 19).map((i) => `request_frame ${i}`).join(),
-    `group: the last group is asked to the series' end (${wireOf(await fake.controlMessages()).slice(8).join()})`);
+  await until(async () => (await fake.controlMessages()).length >= 2);
+  check(wireOf(await fake.controlMessages()).slice(1).join() === "want 16-19",
+    `group: the last group is asked to the series' end (${wireOf(await fake.controlMessages()).slice(1).join()})`);
   for (const i of range(16, 19)) await fake.pushFrame(i, await unit(G8, i));
   const seventeen = await within(tail);
   check(!!seventeen && (await sha256(seventeen.bytes)) === (await source(G8, 17)), "group: and its asked frame is its source's");
@@ -1212,17 +1189,13 @@ async function askMidFill(DownloaderClient: DownloaderCtor, check: (c: boolean, 
   c.want(range(0, 19));
   for (const i of range(0, 3)) await fake.pushFrame(i, await unit(G8, i));
   const asked = c.requestFrame(13);
-  await until(async () => (await fake.controlMessages()).length >= 9);
-  for (const i of range(8, 15)) await fake.pushFrame(i, await unit(G8, i));
-  await until(async () => wireOf(await fake.controlMessages()).includes("stream_frames 4-7"));
-  for (const i of range(4, 7)) await fake.pushFrame(i, await unit(G8, i));
-  const thirteen = await within(asked);
-  await until(async () => wireOf(await fake.controlMessages()).includes("stream_frames 16-19"));
-  for (const i of range(16, 19)) await fake.pushFrame(i, await unit(G8, i));
-  await until(() => got.length >= 19, 5000);
+  await until(async () => (await fake.controlMessages()).length >= 2);
   const wire = wireOf(await fake.controlMessages()).join();
-  check(wire === ["stream_frames 0-19", ...range(8, 15).map((i) => `request_frame ${i}`), "stream_frames 4-7", "stream_frames 16-19"].join(),
-    `group: ${decoders} decoder(s), an ask for 13 mid-fill asks 8..15, then the fill resumes at 4 (${wire})`);
+  for (const i of [...range(8, 15), ...range(4, 7), ...range(16, 19)]) await fake.pushFrame(i, await unit(G8, i));
+  const thirteen = await within(asked);
+  await until(() => got.length >= 19, 5000);
+  check(wire === "want 0-19,want 8-15,4-7,16-19",
+    `group: ${decoders} decoder(s), an ask for 13 mid-fill lists 8..15, then the rest from 4 (${wire})`);
   const all = thirteen ? [...got, thirteen] : got;
   check((await inexact(G8, all, range(0, 19))) === "none", `group: ${decoders} decoder(s), every frame its source's (inexact: ${await inexact(G8, all, range(0, 19))})`);
   const decoderOf = (i: number) => all.find((f) => f.frameIndex === i)?.info.stamps?.decoder;
@@ -1251,7 +1224,7 @@ async function aFailedFrameFailsTheRestOfItsGroup(
     const rejected: [number, string][] = [];
     const asks = range(0, 15).map((i) =>
       c.requestFrame(i).then((f) => void got.push(f), (e) => void rejected.push([i, String(e?.message ?? e)])));
-    await until(async () => (await fake.controlMessages()).length >= 16);
+    await askedOnTheWire(fake, 15);
     const stop = answeringAsks(fake, (i) => (i === 3 ? new Uint8Array(0) : unit(G8, i)));
     // Refused last, on a quiet wire: 4..7 wait on 3, so its failure itself has to reach them.
     const order = how === "undecodable" ? range(0, 15) : [0, 1, 2, ...range(4, 15), 3];
@@ -1421,7 +1394,7 @@ async function aSessionWhoseBytesKeepComingIsKept(DownloaderClient: DownloaderCt
   const landed = await until(() => got.length >= 1, 3000);
   check(landed, `survival: a frame slower than stallMs still lands (${got.length})`);
   check((await fake.dials()) === 1, `survival: with no re-dial while its bytes were moving (${await fake.dials()} dials)`);
-  check((await fake.controlMessages()).every((m) => m.op !== "request_frame"), "survival: and nothing asked to test the session");
+  check((await fake.controlMessages()).length <= 1, `survival: and nothing asked to test the session beyond the list (${wireOf(await fake.controlMessages()).join(", ")})`);
   await fake.pushFrame(1, enc.encode("fill-1"));
   check(await until(() => got.length >= 2), `survival: the fill goes on (${got.length}/2)`);
   c.close();
@@ -1441,7 +1414,7 @@ async function aSilentSessionIsRedialled(DownloaderClient: DownloaderCtor, check
 
   const wire = wireOf(await fake.controlMessages());
   const url = await fake.dialUrl();
-  check(url.endsWith("?ask=fill:2-5") && wire.length === 0,
+  check(url.endsWith("?ask=list:2-5") && wire.length === 0,
     `survival: the new session is asked for what was owed and for nothing that arrived (${url}; ${wire.join(", ") || "nothing on the control stream"})`);
   for (const i of [2, 3, 4, 5]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   const all = await until(() => got.length >= 6, 3000);
@@ -1526,7 +1499,7 @@ async function aDeadSessionIsResumedNotReported(DownloaderClient: DownloaderCtor
   const redialled = await until(async () => (await fake.dials()) >= 2);
   check(redialled, `survival: a closed session is re-dialled at once, with no wait (${await fake.dials()} dials)`);
   if (!redialled) return c.close();
-  check((await fake.controlMessages()).every((m) => m.op !== "request_frame"), "survival: and the close is proof enough — nothing was asked");
+  check((await fake.controlMessages()).length === 0, "survival: and the close is proof enough — nothing was asked");
 
   for (const i of [2, 3, 4, 5]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
   const all = await until(() => got.length >= 6, 3000);
@@ -1555,7 +1528,7 @@ async function aRedialAfterTheHashChangedConnects(DownloaderClient: DownloaderCt
     const followed = await until(async () => (await fake.dialHash()) === RESTARTED && (await fake.dials()) === 2 + missing);
     if (followed) for (const i of [2, 3, 4, 5]) await fake.pushFrame(i, enc.encode(`fill-${i}`));
     await until(() => got.length >= 6 || failures.length > 0);
-    check(followed && (await fake.dialUrl()) === `${RESTARTED_FILE.wt_url}?ask=fill:2-5`, `restart, ${when}: the re-dial takes the file's URL and hash (${await fake.dialUrl()}, ${(await fake.dialHash()).slice(0, 8)}…)`);
+    check(followed && (await fake.dialUrl()) === `${RESTARTED_FILE.wt_url}?ask=list:2-5`, `restart, ${when}: the re-dial takes the file's URL and hash (${await fake.dialUrl()}, ${(await fake.dialHash()).slice(0, 8)}…)`);
     check((await fake.dialWsUrl()) === RESTARTED_FILE.ws_url, `restart, ${when}: and its WebSocket URL (${await fake.dialWsUrl()})`);
     check(got.length === 6 && failures.length === 0, `restart, ${when}: the fill finishes (${got.length}/6; failed ${failures.map((f) => `${f.frameIndex}: ${f.reason}`).join("; ") || "none"})`);
     check((await fake.dials()) === 2 + missing, `restart, ${when}: connected at re-dial ${1 + missing} (${await fake.dials()} dials in all)`);
@@ -1567,7 +1540,7 @@ async function aRedialAfterTheHashChangedConnects(DownloaderClient: DownloaderCt
   await fake.serverClose(0, "the server restarted");
   await settle();
   const asked = c.requestFrame(7).then((f) => text(f.bytes), (e: Error) => `failed: ${e.message}`);
-  if (await onTheWire(fake, "request_frame 7")) await fake.pushFrame(7, enc.encode("step-7"));
+  if (await askedOnTheWire(fake, 7)) await fake.pushFrame(7, enc.encode("step-7"));
   const step = await Promise.race([asked, settle(2000).then(() => "never")]);
   check(step === "step-7", `restart, on demand: a step after it is served (${step})`);
   c.close();
@@ -1586,8 +1559,7 @@ async function anOwedAskIsReaskedAfterAResume(DownloaderClient: DownloaderCtor, 
     asked.catch(() => {});
     return c.close();
   }
-  const wire = wireOf(await fake.controlMessages());
-  check(wire.includes("request_frame 50"), `survival: the owed ask is asked again (${wire.join(", ") || "nothing"})`);
+  check(await askedFor(fake, 50), `survival: the owed ask is asked again (${await fake.dialUrl()}; ${wireOf(await fake.controlMessages()).join(", ") || "nothing"})`);
   await fake.pushFrame(50, enc.encode("ask-50"));
   const f = await Promise.race([asked, settle(2000).then(() => null)]);
   check(text(f?.bytes) === "ask-50", `survival: and settles the promise the page is still holding (${text(f?.bytes) || "never"})`);
@@ -1747,7 +1719,7 @@ async function aCloseDuringARedialAdoptsNoSession(_DownloaderClient: DownloaderC
   });
   w.postMessage({ kind: "dial", url: "https://contract.invalid/", certHash: CERT });
   w.postMessage({ kind: "want", indices: [0, 1, 2, 3] });
-  await onTheWire(fake, "stream_frames 0-3");
+  await askedOnTheWire(fake, 3);
   await fake.pushFrame(0, enc.encode("fill-0"));
   await fake.openAfterMs(300);
   await fake.serverClose(0, "the server went away");
@@ -1785,7 +1757,7 @@ async function aFillOfFramesInHandAsksOnlyTheRest(DownloaderClient: DownloaderCt
   c.want([0, 1, 2]);
   await until(async () => (await fake.controlMessages()).length >= 2);
   const wire = wireOf((await fake.controlMessages()) as Wire[]);
-  check(wire.join() === "stream_frames 0-1,stream_frames 2-2", `fill: frames in hand are not asked again (${wire.join(", ")})`);
+  check(wire.join() === "want 0-1,want 2-2", `fill: frames in hand are not asked again (${wire.join(", ")})`);
   hold.release();
   c.close();
 }
@@ -1816,15 +1788,13 @@ async function aFillLosingFrameOne(DownloaderClient: DownloaderCtor, lose: OpenO
   const { c, fake } = await open(DownloaderClient, { lose, survival, onFrame: (f) => got.push(f), onError: (f) => failures.push(f) });
   const bytes = (i: number) => enc.encode(i === 1 ? "lose-1" : `fill-${i}`);
   c.want([0, 1, 2, 3]);
-  for (const i of [0, 1, 2, 3]) await fake.pushFrame(i, bytes(i));
+  await askedOnTheWire(fake, 3);
   // Every frame the lost decoder held is asked again, and answered here.
-  let answered = 0;
+  const stop = answeringAsks(fake, bytes);
+  for (const i of [0, 1, 2, 3]) await fake.pushFrame(i, bytes(i));
   const delivered = () => [...new Set(got.map((f) => f.frameIndex))].sort();
-  for (const deadline = Date.now() + 4000; delivered().length + failures.length < 4 && Date.now() < deadline; await settle(20)) {
-    const asks = ((await fake.controlMessages()) as Wire[]).filter((m) => m.op === "request_frame");
-    for (const m of asks.slice(answered)) await fake.pushFrame(m.frame ?? -1, bytes(m.frame ?? -1));
-    answered = asks.length;
-  }
+  await until(() => delivered().length + failures.length >= 4, 4000);
+  stop();
   c.close();
   return { delivered: delivered().join(), failures };
 }
@@ -1854,9 +1824,9 @@ async function aFrameLostTwiceFailsByName(DownloaderClient: DownloaderCtor, chec
 async function anAskAloneOnAClosedSessionIsReasked(DownloaderClient: DownloaderCtor, check: Check) {
   const { c, fake } = await open(DownloaderClient, { decode: false, survival: { ...QUICK, stallMs: 30_000 } });
   const asked = c.requestFrame(50).then((f) => text(f.bytes), (e: Error) => `failed: ${e.message}`);
-  await onTheWire(fake, "request_frame 50");
+  await askedOnTheWire(fake, 50);
   await fake.serverClose(0, "the server went away");
-  const redialled = await until(async () => (await fake.dials()) >= 2 && (await fake.controlMessages()).length > 0);
+  const redialled = await until(async () => (await fake.dials()) >= 2 && (await askedFor(fake, 50)));
   check(redialled, `survival: a session that closes under an ask alone is re-dialled and asked (${await fake.dials()} dials)`);
   await fake.pushFrame(50, enc.encode("ask-50"));
   const got = await Promise.race([asked, settle(2000).then(() => "never")]);
@@ -1881,7 +1851,7 @@ async function anOwedAskOutlastsFailingDials(DownloaderClient: DownloaderCtor, c
   const { c, fake } = await open(DownloaderClient, { decode: false, survival: { ...QUICK, stallMs: 30_000 } });
   let outcome = "pending";
   const asked = c.requestFrame(50).then(() => (outcome = "delivered"), (e: Error) => (outcome = e.message));
-  await onTheWire(fake, "request_frame 50");
+  await askedOnTheWire(fake, 50);
   await fake.failDials(failing);
   await fake.serverClose(0, "the server went away");
   const opened = await until(async () => (await fake.dials()) >= 2 + failing, 5000);
@@ -1951,7 +1921,7 @@ async function aCommandDuringAResumeDialsNoSessionOfItsOwn(DownloaderClient: Dow
   const asked = c.requestFrame(50).then((f) => text(f.bytes), (e: Error) => `failed: ${e.message}`);
   await settle(800);
   check((await fake.dials()) === 3, `survival: an ask during a resumption dials no session of its own (${await fake.dials()} dials)`);
-  await onTheWire(fake, "request_frame 50");
+  await askedOnTheWire(fake, 50);
   await fake.pushFrame(50, enc.encode("ask-50"));
   const f = await Promise.race([asked, settle(2000).then(() => "never")]);
   check(f === "ask-50", `survival: the ask settles on the resumed session (${f})`);
@@ -1964,7 +1934,7 @@ async function aSecondAskForTheSameFrameIsRefused(DownloaderClient: DownloaderCt
   const first = c.requestFrame(5).then((f) => text(f.bytes), (e: Error) => `failed: ${e.message}`);
   const second = await c.requestFrame(5).then(() => "delivered", (e: Error) => e.message);
   check(/already requested/.test(second), `ask: a second ask for the same frame rejects at once (${second})`);
-  await onTheWire(fake, "request_frame 5");
+  await askedOnTheWire(fake, 5);
   await fake.pushFrame(5, enc.encode("ask-5"));
   const f = await Promise.race([first, settle(2000).then(() => "never")]);
   check(f === "ask-5", `ask: and the first still settles (${f})`);
@@ -2037,7 +2007,6 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
   addEventListener("unhandledrejection", (e) => e.preventDefault());
   /** What the session does on the wire, so per client. */
   const transport: Clause[] = [
-    reissuesAfterAsk,
     asksTheWireForAnOwedFrame,
     startWithAFillDialsOnce,
     aRefusedFillReachesTheConsumer,

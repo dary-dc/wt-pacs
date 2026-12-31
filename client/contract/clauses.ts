@@ -13,16 +13,13 @@ export type ConformantFrame = {
 };
 
 export type ConformantSession = {
-  /** `onHead` runs once the frame's envelope head is read, before its body; the downloader's rig takes none. */
-  requestFrame(frameIndex: number, onHead?: () => void): Promise<ConformantFrame>;
-  fillFrames(
-    from: number,
-    to: number,
+  /** The downloader's rig drops `forget`: the downloader chooses its own. docs/WIRE.md §The list */
+  want(
+    order: [number, number][],
+    forget: number[],
     onFrame: (f: ConformantFrame) => void,
     onError?: (frameIndex: number, reason: string) => void,
-  ): number;
-  /** Absent on the downloader, which ends no stream of its own. */
-  endStream?(): Promise<void>;
+  ): void;
   /** Only the sessions own a ring; the downloader's rig leaves it out. client/contract/ring.ts */
   releaseWireBuffer?(buffer: ArrayBuffer): void;
   stats(): { mediaReads?: number; closed?: string | null };
@@ -33,7 +30,7 @@ export type ConformantSession = {
 export type ConnectOptions = {
   wireBuffers?: number;
   dialMs?: number;
-  fill?: {
+  list?: {
     from: number;
     to: number;
     onFrame: (f: ConformantFrame) => void;
@@ -48,7 +45,7 @@ export type FakeHandle = {
   pushTruncatedFrame(index: number, codestream: Uint8Array, sent: number): Promise<void>;
   trickleFrame(index: number, codestream: Uint8Array, chunks: number, everyMs: number): Promise<void>;
   serverClose(closeCode?: number, reason?: string, endStreams?: boolean): Promise<void>;
-  controlMessages(): Promise<{ op: string }[]>;
+  controlMessages(): Promise<{ op: string; order?: [number, number][]; forget?: number[] }[]>;
   didClose(): Promise<boolean>;
 };
 
@@ -89,10 +86,7 @@ const text = (f: ConformantFrame | null) => (f ? new TextDecoder().decode(f.byte
 
 const settle = () => new Promise((r) => setTimeout(r, 30));
 
-/**
- * Wait a bounded time for a frame. A frame that never arrives must fail its own check by name;
- * awaiting it raw instead takes the process down at FRAME_TIMEOUT_MS with nothing counted.
- */
+/** Wait a bounded time, so a frame that never arrives fails its own check by name. */
 function within<T>(p: Promise<T>, ms = 500): Promise<T | null> {
   return Promise.race([
     p.catch(() => null),
@@ -100,17 +94,41 @@ function within<T>(p: Promise<T>, ms = 500): Promise<T | null> {
   ]);
 }
 
+/** What a list brought: each frame that landed, and each named lost with its reason. */
+type Landed = { got: ConformantFrame[]; named: [number, string][] };
+
+function listen(s: ConformantSession, order: [number, number][], forget: number[] = []): Landed {
+  const l: Landed = { got: [], named: [] };
+  s.want(order, forget, (f) => l.got.push(f), (i, reason) => l.named.push([i, reason]));
+  return l;
+}
+
+const heard = (l: Landed, index: number, ms: number) =>
+  until(() => l.got.some((f) => f.frameIndex === index) || l.named.some(([i]) => i === index), ms);
+
+/** Frame `index` once it lands, null once it is named lost or `ms` pass. */
+async function landed(l: Landed, index: number, ms = 500): Promise<ConformantFrame | null> {
+  await heard(l, index, ms);
+  return l.got.find((f) => f.frameIndex === index) ?? null;
+}
+
+/** The reason frame `index` was named lost: "delivered" if it landed, `none` if `ms` pass first. */
+async function lostWhy(l: Landed, index: number, ms = 500, none = "nothing"): Promise<string> {
+  await heard(l, index, ms);
+  if (l.got.some((f) => f.frameIndex === index)) return "delivered";
+  return l.named.find(([i]) => i === index)?.[1] ?? none;
+}
 
 const untilDials = (rig: Rig, n: number) => until(async () => (await rig.dialsSinceOpen()) >= n, 3000);
 
 /** Timestamps must be real values, not the zeros a missing clock hands back in a worker. */
 async function workerSafe(rig: Rig, check: Check) {
   const s = await rig.open();
-  const pending = s.requestFrame(3);
+  const l = listen(s, [[3, 3]]);
   await settle();
   await rig.fake().pushFrame(3, enc.encode("frame-three"));
-  const f = await within(pending);
-  check(f !== null, `${rig.name}: the asked frame arrives`);
+  const f = await landed(l, 3);
+  check(f !== null, `${rig.name}: the listed frame arrives`);
   if (f === null) return s.close();
 
   check(f.frameIndex === 3, `${rig.name}: frame index round-trips`);
@@ -120,42 +138,21 @@ async function workerSafe(rig: Rig, check: Check) {
   s.close();
 }
 
-/** A fill can be stopped without ending the session: the ask goes out and the session survives. */
-async function cancellable(rig: Rig, check: Check) {
+/** A list replaces the last without ending the session: both go out, and the session serves the newer. */
+async function aListReplacesTheLast(rig: Rig, check: Check) {
   const s = await rig.open();
-  if (!s.endStream) return s.close();
   const t = rig.fake();
-  s.fillFrames(0, 4, () => {});
+  listen(s, [[0, 4]]);
   await settle();
-  await s.endStream();
+  const after = listen(s, [[9, 9]]);
   await settle();
 
-  const ops = (await t.controlMessages()).map((m) => m.op);
-  check(ops.includes("stream_frames"), `${rig.name}: the fill was asked for`);
-  check(ops.includes("end_stream"), `${rig.name}: end_stream was sent`);
-  check(!(await t.didClose()), `${rig.name}: cancelling a fill does not close the session`);
+  const wants = (await t.controlMessages()).filter((m) => m.op === "want").length;
+  check(wants === 2, `${rig.name}: each list goes out as a want (${wants})`);
+  check(!(await t.didClose()), `${rig.name}: replacing a list does not close the session`);
 
-  const after = s.requestFrame(9);
-  await settle();
-  await t.pushFrame(9, enc.encode("after-cancel"));
-  const f = await within(after);
-  check(text(f) === "after-cancel", `${rig.name}: the session still serves a frame after a cancel`);
-  s.close();
-}
-
-/** `endStream()` is a promise, so a `.catch` chained on it cannot throw. */
-async function endStreamIsAPromise(rig: Rig, check: Check) {
-  const s = await rig.open();
-  if (!s.endStream) return s.close();
-  s.fillFrames(0, 1, () => {});
-  await settle();
-  let threw = "";
-  try {
-    await s.endStream().catch(() => {});
-  } catch (e) {
-    threw = String((e as Error)?.message ?? e);
-  }
-  check(threw === "", `${rig.name}: endStream() returns a promise, so a .catch on it cannot throw (${threw || "it did not"})`);
+  await t.pushFrame(9, enc.encode("after-replace"));
+  check(text(await landed(after, 9)) === "after-replace", `${rig.name}: the session serves the newer list`);
   s.close();
 }
 
@@ -163,14 +160,13 @@ async function endStreamIsAPromise(rig: Rig, check: Check) {
 async function transferable(rig: Rig, check: Check) {
   const s = await rig.open();
   const t = rig.fake();
-  const a = s.requestFrame(1);
-  const b = s.requestFrame(2);
+  const l = listen(s, [[1, 2]]);
   await settle();
   await t.pushOnOneStream([
     [1, enc.encode("frame-one")],
     [2, enc.encode("frame-two")],
   ]);
-  const [f1, f2] = await Promise.all([within(a), within(b)]);
+  const [f1, f2] = [await landed(l, 1), await landed(l, 2)];
   check(f1 !== null && f2 !== null, `${rig.name}: both frames of a shared stream arrive`);
   if (f1 === null || f2 === null) {
     s.close();
@@ -188,31 +184,25 @@ async function transferable(rig: Rig, check: Check) {
   s.close();
 }
 
-/** After a closure the sessions fail the ask; the downloader re-dials and serves it. Both at once. */
-async function askAfterClose(rig: Rig, check: Check, s: ConformantSession, index: number, what: string) {
-  const t0 = Date.now();
+/** After a closure the sessions refuse the list; the downloader re-dials and serves it. */
+async function listAfterClose(rig: Rig, check: Check, s: ConformantSession, index: number, what: string) {
   if (rig.closure === "fail") {
-    let rejected = false;
+    let refused = "";
     try {
-      await s.requestFrame(index);
-    } catch {
-      rejected = true;
+      s.want([[index, index]], [], () => {});
+    } catch (e) {
+      refused = String((e as Error)?.message ?? e);
     }
-    check(rejected, `${rig.name}: a request against a closed session fails (${what})`);
-    // Generous under load; the claim is "not FRAME_TIMEOUT_MS", and 15 s still fails it.
-    check(Date.now() - t0 < 5000, `${rig.name}: at once, not at FRAME_TIMEOUT_MS (${what})`);
+    check(refused !== "", `${rig.name}: a list against a closed session is refused at once (${what})`);
     return;
   }
   const dials = await rig.dialsSinceOpen();
-  const p = s.requestFrame(index);
+  const l = listen(s, [[index, index]]);
   const dialed = await untilDials(rig, dials + 1);
-  check(dialed, `${rig.name}: an ask after a closure dials afresh (${what})`);
+  check(dialed, `${rig.name}: a list after a closure dials afresh (${what})`);
   if (!dialed) return;
   await rig.fake().pushFrame(index, enc.encode("after-close"));
-  const f = await within(p, 2000);
-  check(text(f) === "after-close", `${rig.name}: and is served on the new session (${what})`);
-  // Generous under load; the claim is "not FRAME_TIMEOUT_MS", and 15 s still fails it.
-  check(Date.now() - t0 < 5000, `${rig.name}: at once, not at FRAME_TIMEOUT_MS (${what})`);
+  check(text(await landed(l, index, 2000)) === "after-close", `${rig.name}: and is served on the new session (${what})`);
 }
 
 /** A fake that never answers must fail one check by name, not throw the clause's rest away. */
@@ -226,28 +216,23 @@ async function serverGone(rig: Rig, check: Check, what: string, endStreams?: boo
   return took;
 }
 
-/** A closed session is noticed at once; a live one still owes the frame its full timeout. */
+/** A closed session is noticed at once; a live one names nothing of its list lost. */
 async function noticesClose(rig: Rig, check: Check) {
   const closedFirst = await rig.open();
-  if (await serverGone(rig, check, "closed before the ask")) {
+  if (await serverGone(rig, check, "closed before the list")) {
     await settle();
-    await askAfterClose(rig, check, closedFirst, 1, "closed before the ask");
+    await listAfterClose(rig, check, closedFirst, 1, "closed before the list");
   }
   closedFirst.close();
 
   const closedDuring = await rig.open();
-  const inFlight = closedDuring.requestFrame(2);
+  const inFlight = listen(closedDuring, [[2, 2]]);
   await settle();
   const t1 = Date.now();
-  if (await serverGone(rig, check, "closed with an ask in flight")) {
-    let woke = false;
-    try {
-      await inFlight;
-    } catch {
-      woke = true;
-    }
-    check(woke, `${rig.name}: a request in flight when the session closes is woken`);
-    check(Date.now() - t1 < 5000, `${rig.name}: it is woken at once, not left to time out`);
+  if (await serverGone(rig, check, "closed with a list in flight")) {
+    const why = await lostWhy(inFlight, 2, 5000);
+    check(why !== "nothing" && why !== "delivered", `${rig.name}: a frame listed when the session closes is named lost (${why})`);
+    check(Date.now() - t1 < 5000, `${rig.name}: it is named at once`);
   }
   closedDuring.close();
 
@@ -255,17 +240,14 @@ async function noticesClose(rig: Rig, check: Check) {
   const quietClose = await rig.open();
   if (await serverGone(rig, check, "closed with the stream left open", false)) {
     await settle();
-    await askAfterClose(rig, check, quietClose, 4, "closed with the stream left open");
+    await listAfterClose(rig, check, quietClose, 4, "closed with the stream left open");
   }
   quietClose.close();
 
-  // The timeout's own case: still alive, frame never arrives. It must NOT fail fast.
   const live = await rig.open();
-  const pending = live.requestFrame(3);
-  let early: unknown = null;
-  pending.catch((e) => (early = e));
+  const pending = listen(live, [[3, 3]]);
   await new Promise((r) => setTimeout(r, 300));
-  check(early === null, `${rig.name}: a live session still owes the frame its full timeout`);
+  check(pending.named.length === 0, `${rig.name}: a live session names no frame of its list lost`);
   live.close();
 }
 
@@ -276,99 +258,52 @@ function streamModes(rig: Rig, what: string): ("shared" | "per-frame")[] {
   return ["shared"];
 }
 
-/** A fill arrives either as one stream carrying many frames or as a stream per frame. */
+/** A list's frames arrive either as one stream carrying many or as a stream each: every one once, in order, with its bytes and timings. */
 async function bothStreamModes(rig: Rig, check: Check) {
-  for (const mode of streamModes(rig, "every frame of a fill arrives in the order asked")) {
+  for (const mode of streamModes(rig, "every frame of a list lands once, in order")) {
     const s = await rig.open();
     const t = rig.fake();
-    const want = [0, 1, 2];
-    const pending = want.map((i) => s.requestFrame(i));
+    const l = listen(s, [[0, 2]]);
     await settle();
-    const frames = want.map((i) => [i, enc.encode(`frame-${i}`)] as [number, Uint8Array]);
+    const frames = [0, 1, 2].map((i) => [i, enc.encode(`frame-${i}`)] as [number, Uint8Array]);
     if (mode === "shared") await t.pushOnOneStream(frames);
     else for (const [i, c] of frames) await t.pushFrame(i, c);
-    const got = await Promise.all(pending.map((p) => within(p)));
+    await until(() => l.got.length >= 3, 1000);
+    await settle();
+    const order = l.got.map((f) => f.frameIndex).join();
+    check(order === "0,1,2", `${rig.name}: every frame of a ${mode} list lands once, in order (got ${order})`);
+    check(l.got.every((f) => text(f) === `frame-${f.frameIndex}`), `${rig.name}: ${mode} frames carry their bytes`);
     check(
-      got.every((f, k) => f !== null && text(f) === `frame-${want[k]}`),
-      `${rig.name}: every frame of a ${mode} fill arrives, in the order asked`,
+      l.got.every((f) => f.timing.askMs > 0 && f.timing.lastChunkMs >= f.timing.askMs),
+      `${rig.name}: ${mode} frames carry real timings`,
     );
     s.close();
   }
 }
 
-/** A session opened at load serves an ask made later without dialling a second time. */
+/** A session opened at load serves a list made later without dialling a second time. */
 async function oneDialServesLaterAsks(rig: Rig, check: Check) {
   const s = await rig.open();
   const t = rig.fake();
   check((await rig.dialsSinceOpen()) === 1, `${rig.name}: connecting dials once`);
   await settle();
-  const f = s.requestFrame(7);
+  const l = listen(s, [[7, 7]]);
   await settle();
   await t.pushFrame(7, enc.encode("late-ask"));
-  const late = await within(f);
-  check(text(late) === "late-ask", `${rig.name}: an ask long after the dial is served`);
+  check(text(await landed(l, 7)) === "late-ask", `${rig.name}: a list long after the dial is served`);
   check((await rig.dialsSinceOpen()) === 1, `${rig.name}: serving it dials no second transport`);
   s.close();
 }
 
 /**
- * A fill pushed as it lands: every frame reaches the callback once and in order, in both stream modes; an ask during it keeps its own promise; endStream() drops the rest.
- */
-async function pushedFill(rig: Rig, check: Check) {
-  for (const mode of streamModes(rig, "a pushed fill lands once, in order")) {
-    const s = await rig.open();
-    const t = rig.fake();
-    const got: ConformantFrame[] = [];
-    s.fillFrames(0, 2, (f) => got.push(f));
-    await settle();
-    // Frame 9 is outside the fill: it must be dropped, not pushed.
-    const frames = [0, 1, 2, 9].map((i) => [i, enc.encode(`frame-${i}`)] as [number, Uint8Array]);
-    if (mode === "shared") await t.pushOnOneStream(frames);
-    else for (const [i, c] of frames) await t.pushFrame(i, c);
-    await until(() => got.length >= 3, 1000);
-    await settle();
-    const order = got.map((f) => f.frameIndex).join();
-    check(order === "0,1,2", `${rig.name}: every frame of a pushed ${mode} fill lands once, in order (got ${order})`);
-    check(got.every((f) => text(f) === `frame-${f.frameIndex}`), `${rig.name}: pushed ${mode} frames carry their bytes`);
-    check(
-      got.every((f) => f.timing.askMs > 0 && f.timing.lastChunkMs >= f.timing.askMs),
-      `${rig.name}: pushed ${mode} frames carry real timings`,
-    );
-    s.close();
-  }
-
-  const s = await rig.open();
-  const t = rig.fake();
-  const got: ConformantFrame[] = [];
-  s.fillFrames(0, 3, (f) => got.push(f));
-  await settle();
-  const asked = s.requestFrame(2);
-  await settle();
-  await t.pushFrame(2, enc.encode("frame-2"));
-  const f = await within(asked);
-  check(text(f) === "frame-2", `${rig.name}: an ask during a pushed fill is served on its own promise`);
-  await settle();
-  check(!got.some((g) => g.frameIndex === 2), `${rig.name}: and is not pushed to the fill as well`);
-  if (!s.endStream) return s.close();
-  await s.endStream();
-  await settle();
-  await t.pushFrame(3, enc.encode("frame-3"));
-  await settle();
-  check(!got.some((g) => g.frameIndex === 3), `${rig.name}: after endStream a late fill frame is dropped, not pushed`);
-  s.close();
-}
-
-/**
- * A uni stream that ends mid-frame has lost that frame: it is named on the fill's refusal path,
+ * A uni stream that ends mid-frame has lost that frame: it is named on the list's refusal path,
  * never delivered, and the whole frame before it still arrives.
  * docs/CLIENTS.md#a-truncated-frame-is-a-failure
  */
 async function aTruncatedFrameIsAFailure(rig: Rig, check: Check) {
   const s = await rig.open();
   const t = rig.fake();
-  const got: ConformantFrame[] = [];
-  const named: [number, string][] = [];
-  s.fillFrames(0, 1, (f) => got.push(f), (i, reason) => named.push([i, reason]));
+  const { got, named } = listen(s, [[0, 1]]);
   await settle();
   await t.pushFrame(0, enc.encode("frame-zero"));
   await until(() => got.length >= 1, 1000);
@@ -390,23 +325,21 @@ async function aTruncatedFrameIsAFailure(rig: Rig, check: Check) {
   s.close();
 }
 
-/** A session that dies mid-fill names every frame it still owed, each once. */
+/** A session that dies mid-list names every frame it still owed, each once. */
 async function aDeadSessionNamesWhatItOwed(rig: Rig, check: Check) {
   const s = await rig.open();
   const t = rig.fake();
-  const got: ConformantFrame[] = [];
-  const named: number[] = [];
-  s.fillFrames(0, 2, (f) => got.push(f), (i) => named.push(i));
+  const { got, named } = listen(s, [[0, 2]]);
   await settle();
   await t.pushFrame(0, enc.encode("frame-zero"));
   await until(() => got.length >= 1, 1000);
-  if (!(await serverGone(rig, check, "mid-fill"))) return s.close();
+  if (!(await serverGone(rig, check, "mid-list"))) return s.close();
   await until(() => named.length >= 2, 1000);
   await settle();
 
-  const owed = [...new Set(named)].sort((a, b) => a - b).join();
+  const owed = [...new Set(named.map(([i]) => i))].sort((a, b) => a - b).join();
   check(owed === "1,2", `${rig.name}: every frame the dead session still owed is named (${owed || "none"})`);
-  check(named.length === 2, `${rig.name}: each of them once (${named.join() || "none"})`);
+  check(named.length === 2, `${rig.name}: each of them once (${named.map(([i]) => i).join() || "none"})`);
   check(
     got.length === 1 && got[0]?.frameIndex === 0,
     `${rig.name}: the frame that did arrive is not among them (${got.map((f) => f.frameIndex).join() || "none"})`,
@@ -414,20 +347,25 @@ async function aDeadSessionNamesWhatItOwed(rig: Rig, check: Check) {
   s.close();
 }
 
-/** A frame a fill lost and an ask then wants fails with the ask's own reason, not the fill's. */
-async function aLaterFailureIsNotTheFillsOne(rig: Rig, check: Check) {
+/** A frame one list lost and the next names again fails with the next one's own reason. */
+async function aLaterFailureIsNotTheFirstListsOne(rig: Rig, check: Check) {
   const s = await rig.open();
   const t = rig.fake();
-  const named: number[] = [];
-  s.fillFrames(3, 3, () => {}, (i) => named.push(i));
+  const first = listen(s, [[3, 3]]);
   await settle();
   await t.pushTruncatedFrame(3, enc.encode("frame-three-and-more"), 4);
-  await until(() => named.length >= 1, 1000);
-  const asked = s.requestFrame(3).then(() => "delivered", (e) => String(e?.message ?? e));
-  await settle();
-  if (!(await serverGone(rig, check, "after a lost fill frame"))) return s.close();
-  const why = await within(asked, 2000);
-  check(why !== null && !why.includes("truncated"), `${rig.name}: a frame the fill lost, asked again, fails with its own reason (${why})`);
+  await until(() => first.named.length >= 1, 1000);
+  let why: string;
+  try {
+    const again = listen(s, [[3, 3]], [3]);
+    await settle();
+    if (!(await serverGone(rig, check, "after a lost frame"))) return s.close();
+    why = await lostWhy(again, 3, 2000);
+  } catch (e) {
+    // Where one stream is the session, the cut closed it, and the list is refused with the closure's reason.
+    why = String((e as Error)?.message ?? e);
+  }
+  check(why !== "nothing" && !why.includes("truncated"), `${rig.name}: a frame lost, listed again, fails with its own reason (${why})`);
   s.close();
 }
 
@@ -436,25 +374,17 @@ async function redialsAfterClosure(rig: Rig, check: Check) {
   const first = await rig.open();
   if (await serverGone(rig, check, "before a redial")) {
     await settle();
-    if (rig.closure === "fail") {
-      await first.requestFrame(1).then(
-        () => check(false, `${rig.name}: an ask on the closed session should fail`),
-        () => check(true, `${rig.name}: the closed session fails its asks`),
-      );
-    } else {
-      // The downloader re-dials by itself — proven in noticesClose. Here: a fresh client after it.
-      await askAfterClose(rig, check, first, 1, "redial");
-    }
+    // The downloader re-dials by itself — proven in noticesClose. Here: a fresh client after it.
+    await listAfterClose(rig, check, first, 1, "redial");
   }
   first.close();
 
   const second = await rig.open();
   const t = rig.fake();
-  const f = second.requestFrame(5);
+  const l = listen(second, [[5, 5]]);
   await settle();
   await t.pushFrame(5, enc.encode("after-redial"));
-  const again = await within(f);
-  check(text(again) === "after-redial", `${rig.name}: a session opened after a closure serves frames again`);
+  check(text(await landed(l, 5)) === "after-redial", `${rig.name}: a session opened after a closure serves frames again`);
   second.close();
 }
 
@@ -462,91 +392,25 @@ async function redialsAfterClosure(rig: Rig, check: Check) {
 async function aSlowFrameHoldsNoOther(rig: Rig, check: Check) {
   if (rig.oneStream) return rig.oneStream(`${rig.name}: a frame slow on its own stream holds no other`);
   const s = await rig.open();
-  const order: number[] = [];
-  const slow = s.requestFrame(0).then((f) => order.push(f.frameIndex), () => {});
-  const fast = s.requestFrame(1).then((f) => order.push(f.frameIndex), () => {});
+  const { got } = listen(s, [[0, 1]]);
   await settle();
   await rig.fake().trickleFrame(0, enc.encode("slow".repeat(40)), 5, 100);
   await rig.fake().pushFrame(1, enc.encode("fast"));
-  await within(Promise.all([slow, fast]), 2000);
-  check(order.join() === "1,0", `${rig.name}: a frame slow on its own stream holds no other (${order.join() || "none"})`);
+  await until(() => got.length >= 2, 2000);
+  const order = got.map((f) => f.frameIndex).join();
+  check(order === "1,0", `${rig.name}: a frame slow on its own stream holds no other (${order || "none"})`);
   s.close();
 }
 
-/**
- * A frame is late when its session goes quiet, not when its ask is old: one whose bytes keep coming
- * for longer than FRAME_TIMEOUT_MS still lands — the tail of a burst on a slow link.
- * docs/ARCHITECTURE.md §Detection by the bytes
- */
-async function aFrameIsLateOnlyWhenTheSessionGoesQuiet(rig: Rig, check: Check) {
-  // A session beside it that never sends: its ask is late at FRAME_TIMEOUT_MS, named so the downloader resumes it.
-  const silent = await rig.open();
-  const late = silent.requestFrame(0).then(
-    () => "delivered",
-    (e) => `${e?.name}: ${e?.message ?? e}`,
-  );
+/** Call order is wire order, each list a `want` whose `forget` is left out when it names nothing. docs/WIRE.md §The list */
+async function aListIsOnTheWireInCallOrder(rig: SessionRig, check: Check) {
   const s = await rig.open();
-  const asked = s.requestFrame(0).then(
-    (f) => text(f),
-    (e) => `rejected: ${e?.message ?? e}`,
-  );
+  s.want([[7, 7]], [], () => {});
+  s.want([[3, 6]], [5], () => {});
   await settle();
-  // Seventeen chunks a second apart: sixteen seconds of bytes, none more than one apart.
-  await rig.fake().trickleFrame(0, enc.encode("slow".repeat(40)), 17, 1000);
-  const got = await asked;
-  check(got === "slow".repeat(40), `${rig.name}: a frame whose bytes take 16 s lands (${got.slice(0, 60)})`);
-  const named = rig.closure === "fail" ? /^FrameTimeoutError: timeout waiting for frame 0/ : /timeout waiting for frame 0/;
-  const silence = (await within(late, 2000)) ?? "still waiting";
-  check(named.test(silence), `${rig.name}: a frame on a silent session is late at FRAME_TIMEOUT_MS, by name (${silence})`);
-  s.close();
-  silent.close();
-}
-
-/** An asked frame's `onHead` runs once, with its envelope's head read and its body not yet. */
-async function onHeadRunsBeforeTheBody(rig: SessionRig, check: Check) {
-  const s = await rig.open();
-  let heads = 0;
-  let headAt = 0;
-  const asked = s.requestFrame(0, () => {
-    heads += 1;
-    headAt = performance.now();
-  });
-  await settle();
-  // Five chunks 100 ms apart: the head is in the first, the body ends 400 ms behind it.
-  await rig.fake().trickleFrame(0, enc.encode("slow".repeat(40)), 5, 100);
-  const f = await within(asked, 2000);
-  const lead = Math.round(performance.now() - headAt);
-  check(
-    f !== null && heads === 1 && lead >= 300,
-    `${rig.name}: onHead runs once, before the body (${heads} heads, ${heads ? lead : "-"} ms ahead of the frame)`,
-  );
-  s.close();
-}
-
-/** An `onHead` that throws fails its own ask with that error, and the stream it was read from keeps reading. */
-async function anOnHeadThatThrowsFailsItsAsk(rig: SessionRig, check: Check) {
-  const s = await rig.open();
-  const thrower = s.requestFrame(0, () => {
-    throw new Error("boom");
-  }).then(() => "delivered", (e) => String(e?.message ?? e));
-  const behind = s.requestFrame(1);
-  await settle();
-  await rig.fake().pushOnOneStream([0, 1].map((i) => [i, enc.encode(`frame-${i}`)] as [number, Uint8Array]));
-  const outcome = (await within(thrower)) ?? "still waiting";
-  check(outcome === "frame 0 unavailable: onHead threw: boom", `${rig.name}: an onHead that throws fails its ask with the error (${outcome})`);
-  const next = text(await within(behind));
-  check(next === "frame-1", `${rig.name}: and the stream it was read from keeps reading (${next || "nothing"})`);
-  s.close();
-}
-
-/** Call order is wire order: a fill asked while an ask is unsettled reaches the control stream behind it. docs/WIRE.md §An ask during a fill */
-async function anAskIsOnTheWireBeforeItReturns(rig: SessionRig, check: Check) {
-  const s = await rig.open();
-  s.requestFrame(7).catch(() => {});
-  s.fillFrames(3, 6, () => {});
-  await settle();
-  const ops = (await rig.fake().controlMessages()).map((m) => m.op).join();
-  check(ops === "request_frame,stream_frames", `${rig.name}: an ask, then a fill, reach the wire in that order (${ops || "nothing"})`);
+  const wire = JSON.stringify(await rig.fake().controlMessages());
+  const want = JSON.stringify([{ op: "want", order: [[7, 7]] }, { op: "want", order: [[3, 6]], forget: [5] }]);
+  check(wire === want, `${rig.name}: two lists reach the wire as wants, in call order (${wire})`);
   s.close();
 }
 
@@ -581,19 +445,19 @@ async function onlyAnUnreachedDialIsMarked(rig: SessionRig, check: Check) {
   check(refused !== null && refused.unreached === undefined, `${rig.name}: a refusal is not (${refused?.message ?? "connected"}, ${refused?.unreached})`);
 }
 
-/** An opening fill rides the dial's URL and is armed at once: served behind the accept, never asked on control. */
-async function anOpeningFillRidesTheUrl(rig: SessionRig, check: Check) {
+/** An opening list rides the dial's URL and is armed at once: served behind the accept, never sent on control. */
+async function anOpeningListRidesTheUrl(rig: SessionRig, check: Check) {
   const got: ConformantFrame[] = [];
-  const s = await rig.dial(CERT, { fill: { from: 0, to: 2, onFrame: (f) => got.push(f), onError: () => {} } });
+  const s = await rig.dial(CERT, { list: { from: 0, to: 2, onFrame: (f) => got.push(f), onError: () => {} } });
   const url = rig.dialUrl();
-  check(url.endsWith("?ask=fill:0-2"), `${rig.name}: an opening fill rides the dial's URL (${url})`);
+  check(url.endsWith("?ask=list:0-2"), `${rig.name}: an opening list rides the dial's URL (${url})`);
   await rig.fake().pushOnOneStream([0, 1, 2].map((i) => [i, enc.encode(`frame-${i}`)] as [number, Uint8Array]));
   await until(() => got.length >= 3, 1000);
   await settle();
   const order = got.map((f) => f.frameIndex).join();
   check(order === "0,1,2", `${rig.name}: and every frame of it reaches onFrame, once and in order (${order || "none"})`);
   const ops = (await rig.fake().controlMessages()).map((m) => m.op);
-  check(!ops.includes("stream_frames"), `${rig.name}: without being asked on the control stream (${ops.join() || "nothing"})`);
+  check(!ops.includes("want"), `${rig.name}: without being sent on the control stream (${ops.join() || "nothing"})`);
   s.close();
 }
 
@@ -616,31 +480,31 @@ async function anEmptyHashDialsUnpinned(rig: SessionRig, check: Check) {
 async function mediaReadsCountsTheMediaReads(rig: SessionRig, check: Check) {
   const s = await rig.open();
   const before = s.stats().mediaReads;
-  const asked = s.requestFrame(0);
+  const l = listen(s, [[0, 0]]);
   await settle();
   await rig.fake().trickleFrame(0, enc.encode("three-chunks".repeat(4)), 3, 20);
-  await within(asked, 1000);
+  await landed(l, 0, 1000);
   const after = s.stats().mediaReads;
   check(before === 0 && after === 3, `${rig.name}: mediaReads counts a read per media chunk (${before} before, ${after} after 3)`);
   s.close();
 }
 
 /** **An envelope a client cannot read fails its frame and stops its stream alone**: the server
- *  drops the rest of that frame, and the session serves the next ask. docs/WIRE.md#fod-messages */
+ *  drops the rest of that frame, and the session serves the next list. docs/WIRE.md#fod-messages */
 async function anUnreadableEnvelopeStopsItsStreamAlone(rig: SessionRig, check: Check) {
   if (rig.oneStream) return rig.oneStream(`${rig.name}: an unreadable envelope stops its own stream`);
   const s = await rig.open();
-  const why = s.requestFrame(3).then(() => "delivered", (e) => String(e?.message ?? e));
+  const l = listen(s, [[3, 3]]);
   await settle();
   const cancelled = rig.pushUnreadableFrame(3);
-  const said = (await within(why, 1000)) ?? "nothing within 1 s";
+  const said = await lostWhy(l, 3, 1000, "nothing within 1 s");
   check(said.includes("invalid frame length 2"), `${rig.name}: the unreadable frame fails with its reason (${said})`);
   check(await until(cancelled, 1000), `${rig.name}: its stream is cancelled, so the server stops writing it`);
-  const next = s.requestFrame(4);
+  const next = listen(s, [[4, 4]]);
   await settle();
   await rig.fake().pushFrame(4, enc.encode("frame-four"));
-  const got = await within(next, 1000);
-  check(got?.frameIndex === 4, `${rig.name}: the next ask is served (${got?.frameIndex ?? "none"})`);
+  const got = await landed(next, 4, 1000);
+  check(got?.frameIndex === 4, `${rig.name}: the next list is served (${got?.frameIndex ?? "none"})`);
   check(!(await rig.fake().didClose()), `${rig.name}: the session stays open`);
   s.close();
 }
@@ -651,7 +515,7 @@ async function anUnreadableEnvelopeStopsItsStreamAlone(rig: SessionRig, check: C
 async function aCutIsTheSessionsLossOnlyAtItsEnd(rig: SessionRig, check: Check) {
   const s = await rig.open();
   const closedAtCut: boolean[] = [];
-  s.fillFrames(1, 1, () => {}, () => void closedAtCut.push(Boolean(s.stats().closed)));
+  s.want([[1, 1]], [], () => {}, () => void closedAtCut.push(Boolean(s.stats().closed)));
   await settle();
   await rig.fake().pushTruncatedFrame(1, enc.encode("frame-one-and-then-some"), 5);
   await until(() => closedAtCut.length >= 1, 1000);
@@ -662,32 +526,28 @@ async function aCutIsTheSessionsLossOnlyAtItsEnd(rig: SessionRig, check: Check) 
 }
 
 /** **A refused series is named by its code and reason**, whichever carrier refused it and
- *  whether the dial or the first ask is what fails: a page tells "not found" from "busy" by them. */
+ *  whether the dial or the first list is what fails: a page tells "not found" from "busy" by them. */
 async function aRefusedSeriesIsNamedByItsCode(rig: SessionRig, check: Check) {
   for (const [code, reason] of [[2, "series not found"], [5, "server busy"]] as const) {
     rig.refuseNextDial(code, reason);
     let said = "";
     try {
       const s = await rig.open();
-      await s.requestFrame(0).catch((e) => void (said = String(e?.message ?? e)));
+      said = await lostWhy(listen(s, [[0, 0]]), 0, 1000);
       s.close();
     } catch (e) {
-      // The WASM client rejects with a string, the TypeScript one with an Error.
       said = String((e as Error)?.message ?? e);
     }
     check(said.includes(`(code ${code}): ${reason}`), `${rig.name}: a refusal with code ${code} is named by it (${said})`);
   }
 }
-
 /** The surface a session's own `connect` and reader offer, which the downloader's rig cannot reach. */
 export async function runSessionClauses(rig: SessionRig, check: Check): Promise<void> {
   await runEach(rig, check, [
-    onHeadRunsBeforeTheBody,
-    anOnHeadThatThrowsFailsItsAsk,
-    anAskIsOnTheWireBeforeItReturns,
+    aListIsOnTheWireInCallOrder,
     aDialThatNeverSettlesIsClosedAtItsDeadline,
     onlyAnUnreachedDialIsMarked,
-    anOpeningFillRidesTheUrl,
+    anOpeningListRidesTheUrl,
     anEmptyHashDialsUnpinned,
     mediaReadsCountsTheMediaReads,
     aRefusedSeriesIsNamedByItsCode,
@@ -699,18 +559,15 @@ export async function runSessionClauses(rig: SessionRig, check: Check): Promise<
 export async function runClauses(rig: Rig, check: Check): Promise<void> {
   await runEach(rig, check, [
     workerSafe,
-    cancellable,
-    endStreamIsAPromise,
+    aListReplacesTheLast,
     transferable,
     noticesClose,
     bothStreamModes,
     oneDialServesLaterAsks,
     redialsAfterClosure,
-    pushedFill,
     aTruncatedFrameIsAFailure,
     aDeadSessionNamesWhatItOwed,
-    aLaterFailureIsNotTheFillsOne,
-    aFrameIsLateOnlyWhenTheSessionGoesQuiet,
+    aLaterFailureIsNotTheFirstListsOne,
     aSlowFrameHoldsNoOther,
   ]);
 }

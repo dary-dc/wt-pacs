@@ -132,7 +132,6 @@ export function assembleReport(args: {
 
   const hasFill = frames.some((f) => f.kind === "fill");
   const report_mode = hasFill ? "fill" : "ondemand";
-  const ask_granularity = hasFill ? "stream_frames" : "request_frame";
 
   const serve = usable
     .map((f) => f.serve_plus_path_us)
@@ -180,7 +179,7 @@ export function assembleReport(args: {
       report_mode,
       client: args.config.client,
       stream_mode: args.config.stream_mode,
-      ask_granularity,
+      ask_granularity: "want",
       stages_present: ["queue", "serve_plus_path", "transfer", "deliver"],
       stages_absent: ["decode_wait", "decode", "paint"],
       connect_ms,

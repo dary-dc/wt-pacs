@@ -9,7 +9,6 @@ import { CERT, started, tally } from "./rig-util.ts";
 import { workerFake } from "./worker-fake.ts";
 
 type Downloader = {
-  requestFrame(index: number): Promise<{ frameIndex: number; bytes: Uint8Array; timing: { askMs: number; lastChunkMs: number } }>;
   want(indices: number[]): void;
   stats(): { closed: string | null };
   close(): void;
@@ -19,22 +18,20 @@ type DownloaderCtor = {
   connect(url: string, certHash: string, opts: Record<string, unknown>): Promise<Downloader>;
 };
 
-const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
+const range = ([a, b]: [number, number]) => Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => (a <= b ? a + k : a - k));
 
 type Route = {
   onFrame: (f: ConformantFrame) => void;
   onError: (frameIndex: number, reason: string) => void;
 };
 
-/** The downloader pushes fill frames to the callback it was opened with; `route` points it at the clause's. */
+/** The downloader pushes frames to the callback it was opened with; `route` points it at the clause's. */
 function adapt(c: Downloader, route: Route): ConformantSession {
   return {
-    requestFrame: (i) => c.requestFrame(i),
-    fillFrames(from, to, onFrame, onError) {
+    want(order, _forget, onFrame, onError) {
       route.onFrame = onFrame;
       route.onError = onError ?? (() => {});
-      c.want(range(from, to));
-      return performance.now();
+      c.want(order.flatMap(range));
     },
     stats: () => c.stats(),
     close: () => c.close(),
