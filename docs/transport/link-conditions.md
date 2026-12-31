@@ -608,6 +608,39 @@ The server's distance, not the link's percentile, decides W; one flow's rate low
 **The lab's links.** 20 Mbit/s (40 and 150 ms) is near the per-test p25, not the slow tail (~5–10 Mbit/s, ~36 ms
 idle, ~1.8 s loaded, M); 103 Mbit/s behind 725 ms is the cellular median; 218 Mbit/s the Wi-Fi median.
 
+## By where the server is
+
+*2026-12-31, research and arithmetic only; nothing measured on our machines.* Scripts, outputs and per-pair rows in
+[`../../lab/link-conditions/`](../../lab/link-conditions/README.md) (`by_place.py`, `atlas_rtt.py`, `out-*.txt`,
+`pairs-*.tsv`). (M) as in §Audited, cut by **country borders** (Natural Earth 1:10m, v5.1.2); the path beyond the
+reader's near server from RIPE Atlas's anchoring mesh, one day (2026-12-30), datacenter to datacenter.
+
+* **Where a server may be, from Uruguay (M):** in the city 0 ms beyond the reader's own; across the country 4 (Argentina
+  40, Brazil 33, Chile 9, the p90 to the main city); Buenos Aires 11; São Paulo 27; Santiago 45; Ashburn 133;
+  Frankfurt 167. The providers' own pages (read 2026-12-31) list regions in São Paulo (four providers), Santiago (three),
+  Querétaro, Bogotá and Valparaíso, none in Uruguay, Argentina, Paraguay or Bolivia; AWS's Local Zones in Buenos Aires,
+  Santiago, Lima and Bogotá have their parent region in Virginia. No anchor sits in a provider's region there:
+  datacenter anchors in the same cities stand in for them.
+* **Readers (M, tile means, p50):** cellular 191 Mbit/s in Uruguay, 50 in Argentina, 245 in Brazil, 38 in Paraguay, 60 in
+  Bolivia, idle 22–30 ms, loaded 539–1 508 ms; fixed 110–308 Mbit/s, idle 6–11 ms, loaded 209–314 ms. **Uruguay's fixed
+  uplink is narrow**: 45 Mbit/s at the median, against 130–192 in its neighbours. No business line's distribution was
+  found (not known); loss under load is not known.
+* **W needed** (`R × (m + 25 ms) + 128 KiB`, *m* the tile's idle RTT plus the path; M, derived): **6 MiB fills ≥ 89 %
+  of tests, cellular and fixed, in every Mercosur member with the server anywhere measured in South America**; 4 MiB
+  falls to 71 % (Uruguay's and Brazil's phones, server in Santiago) and 86 % (Uruguay's phones, São Paulo). With the
+  server in North America or Europe 8–10 MiB is needed for 90 % in most cells, and 6 MiB caps a reader at 230–301
+  Mbit/s (derived). Behind an ordinary Uruguayan fixed line a reader needs only 0.28–0.71 MiB, and a larger W queues
+  in the server's own router under a controller that fills the queue.
+* **The rules compared:** one fixed W fits the region; a per-deployment setting gains only abroad; a W picked once from
+  the handshake's round trip (one `set_send_window` call) keeps coverage flat with distance and is the one to try if a
+  server on another continent becomes a target.
+* **The links proposed** (theory on (M)): r40 and c725 kept; c55 (c725 with the server a neighbour away); f230 (230
+  Mbit/s, 10 ms, 200 ms queue: the fixed median near) in place of f20; f140 (the same, 140 ms: a North American region);
+  r150 last. Whether the lab host sustains 230 Mbit/s is owed before f230 and f140 run.
+
+Limits: tile means, not tests; one day of datacenter pings; Paraguay's paths from ordinary probes, access included; no
+phone, no loss.
+
 ## Sources
 
 Read 2026-10-13; SHA-256 of each fetch in [`SHA256SUMS`](https://github.com/dary-dc/wt-pacs/tree/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/SHA256SUMS).
@@ -615,6 +648,10 @@ Read 2026-10-13; SHA-256 of each fetch in [`SHA256SUMS`](https://github.com/dary
 * Ookla, Speedtest Global Fixed and Mobile Network Performance Maps, 2026 Q3 parquet tiles (`ookla-open-data` on AWS),
   and its README at `teamookla/ookla-open-data` `71a1575a`.
 * M-Lab, NDT daily statistics, `statistics.measurementlab.net/v0/<continent>/<country>/2024/histogram_daily_stats.json`.
+* RIPE Atlas, anchoring mesh and anchoring probe ping measurements, `atlas.ripe.net/api/v2`, 2026-12-30.
+* Natural Earth, 1:10m Admin 0 Countries, v5.1.2.
+* AWS, Google Cloud, Azure and Oracle region pages, read 2026-12-31 (URLs in `lab/link-conditions/README.md`).
+* L. Corneo et al., "Surrounded by the Clouds: A Comprehensive Cloud Reachability Study", WWW 2021.
 * FCC, *Thirteenth Measuring Broadband America Fixed Broadband Report*, 2023 (data Sep–Oct 2022).
 * FCC, *OBI Technical Paper No. 5: Health Care Broadband in America*, 2010.
 * A. Narayanan et al., "A First Look at Commercial 5G Performance on Smartphones", WWW 2020 (arXiv 1909.07532).
@@ -624,7 +661,6 @@ Read 2026-10-13; SHA-256 of each fetch in [`SHA256SUMS`](https://github.com/dary
 * M. Lauridsen et al., "From LTE to 5G for Connected Mobility", IEEE Communications Magazine 2017 (the authors' copy).
 * K. Sui et al., "Characterizing and Improving WiFi Latency in Large-Scale Operational Networks", MobiSys 2016.
 * R. Sharma et al., "Measuring the Prevalence of WiFi Bottlenecks in Home Access Networks", arXiv 2311.05499v2.
-* L. Corneo et al., "Surrounded by the Clouds: A Comprehensive Cloud Reachability Study", WWW 2021.
 * T. K. Dang, N. Mohan et al., "Cloudy with a Chance of Short RTTs: Analyzing Cloud Connectivity in the Internet",
   IMC 2021 (the authors' copy).
 * Added 2026-12-26, pinned in [`links-and-needs.md`](links-and-needs.md) §Read: A. Hassan et al., "Vivisecting Mobility
