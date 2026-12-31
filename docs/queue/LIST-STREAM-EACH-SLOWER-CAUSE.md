@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-31 22:48 UTC
-heartbeat: 2026-12-31 23:15 UTC
+heartbeat: 2026-12-31 23:21 UTC
 by: r6V2tRux
-outputs: (none yet)
+outputs: ledger ead627c991 docs/queue/LIST-STREAM-EACH-SLOWER-CAUSE/page.md; claude/list-a-stream-each db1d19e8f5 (line doc); no PR (no fix)
 
 ## Resume
 
@@ -13,3 +13,11 @@ outputs: (none yet)
 2026-12-31 22:48 UTC: claimed. Next: the brief.
 
 ## Result
+
+Cause read and shown on one visit; no fix on the carrier. Page: `docs/queue/LIST-STREAM-EACH-SLOWER-CAUSE/page.md` (ledger `ead627c991`), raw rows and logs beside it; 32 new visits (FLICK r40 3 % rounds 0-11 D/DS alternated, BURST c725 3 % 4 rounds), one 4-core container, relay, headless Chromium, `bbr-bound`; two uncommitted diagnostics (`diagnostic.patch`).
+* r40 (measured, 21 visits a arm): the first flight after the ~4 s idle before the flick fills the relay's 170-packet down queue to within 2-23 packets with one stream (L) and over it: L 5/21, S 21/21. A stop was late (80-270 ms) in 15 of the 17 visits with a drop in the stop frame's last 300 ms and in none of the 25 without (L 3/21 late, S 12/21). Same frame in hand and same begin in both arms; S's lists read on time. Why S tips the queue is not explained (same bytes, cwnd/srtt and 2 ms bunching; S's client sends 1.3-3.4x more 29-42 B up datagrams then).
+* One visit, round 8: L 1519 ms, no drop; S 1771 ms, 94 drops after the restart, 39 in frame 24's tail.
+* BURST c725 (read): chance in the frame in hand: the stop waits a frame when the server begins another 0.3-45 ms before the last list is read; both arms (pooled L 4/12, S 7/12, p ≈ 0.21).
+* Appended (the standing rule): RESTART-AFTER-IDLE-FIX and its review, for the server's flight after an idle.
+Line doc: `claude/list-a-stream-each` `db1d19e8f5`. Limits: a relay, no phone, loss up 3 %, two links.
+For the owner: the stream for each list is not at fault; the cost is the server overfilling a 20 Mbit/s link's buffer after a pause, which one stream also pays when it overflows.
