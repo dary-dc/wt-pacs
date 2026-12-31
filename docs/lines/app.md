@@ -16,7 +16,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   keep-alive's), the rebind and pause-dropped mutants now fail; the fix's blind review queued.
   The gate here stopped at its prerequisites (the WASM client unbuilt in the container); CI on the PR is the gate's run.
 * **What decides whether it goes on, and how soon** (2026-12-31): [`../transport/evidence/migration-by-the-system.md`](../transport/evidence/migration-by-the-system.md),
-  the README's second table on `claude/migration-what-decides-it` (PR 1104 merged in), draft PR into `claude/release-v0`;
+  the README's second table on `claude/migration-what-decides-it` (PR 1104 merged in), draft PR 1105 into `claude/release-v0`;
   six cases 30 of 30, the receive-only shares, one mutant per case, qlog packet numbers; `moves-ipv6` owed a host with
   IPv6. Its blind review queued.
 
