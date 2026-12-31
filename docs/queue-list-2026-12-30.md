@@ -62,6 +62,8 @@ Closes 2027-01-08 23:59 UTC.
 | WIDER-AND-WHOLE-WORTH-FIX-REVIEW (appended by WIDER-AND-WHOLE-WORTH-REVIEW, 12-30) | 12-30 19:45 | WIDER-AND-WHOLE-WORTH-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 22:00 |
 | LIST-SIMPLEST-SERVER | 01-01 00:00 | — | `docs/queue/LIST-SIMPLEST-SERVER/page.md` on the ledger | 12-31 23:59 |
 | LIST-SIMPLEST-SERVER-REVIEW | 01-01 00:00 | LIST-SIMPLEST-SERVER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| LIST-SIMPLEST-SERVER-FIX (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:45 | — | B1 and m1–m7 of `docs/queue/LIST-SIMPLEST-SERVER-REVIEW/findings.md` in `docs/queue/LIST-SIMPLEST-SERVER/page.md` on the ledger | 12-31 23:59 |
+| LIST-SIMPLEST-SERVER-FIX-REVIEW (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:45 | LIST-SIMPLEST-SERVER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
 
 ## Briefs
 
@@ -261,6 +263,23 @@ Blind, §Reviews: each of B1, m1–m4 closed against its source, `held.py` rerun
 (2) What the server could hold, none preferred, and better ones if found: nothing; the frames written in this connection; only those written and not acknowledged; those until a list leaves them out, with or without the acknowledgement; only what is in its own or the QUIC library's buffers; the page saying what it has received instead of what it lacks. For each: its size, who sets and clears it, how each goes wrong (a frame twice, **a frame never**), what a frame lost on the page after it arrived needs, whether anything new is on the wire, and the lines.
 Work each through these orders of events: the list leaves before the frame is seen by the page's code; a list replaced in the server before it is read; a frame left out, then wanted again while on its way; a frame received and lost at once; a new connection. (3) The place for the newest list: a single slot against today's queue of eight with the list beside it (tokio's `watch` or an equivalent, quoted); what else still uses the queue once the list is the only message.
 (4) Correct: each promise argued from the loop's steps. Efficient: work and memory for each list and each frame. Scale: 1, 100 and 1 000 sessions, series of 50 to 5 000 frames. (5) One proposal, as the whole loop in at most twenty lines of pseudocode, against the build line by line: what goes, what comes. Nothing is built. Ends with the plain-prose explanation for the owner, with one flick followed step by step.
+
+### LIST-SIMPLEST-SERVER-FIX (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31)
+
+*Plan, reading and arithmetic only.* Decided: the page's answer and proposal 3a stay; only what B1 and m1–m7 of
+`docs/queue/LIST-SIMPLEST-SERVER-REVIEW/findings.md` name changes, corrected in place with a dated note. (1) B1: a lines
+column in §2.1 for ways 0, 1, 2, 3a, 3b and 7 at least, server and page, about, by function at `claude/ordered-list`
+`2b7c5af0da` as §5 counts 3a; §5 and *For the owner* restate the choice with 3a's and 7's lines. (2) m1: "1 to 5 frames"
+wherever "1 to 4" stands, the Result included. (3) m2: §1's c725 cell made consistent with ⌈B ÷ S⌉. (4) m3: the
+pseudocode's page sends the list as today, when the want changes but by landing. (5) m4: proposed lines for spec §2.1 and
+for §4's `asks.rs` count. (6) m5: the no-fix sentence cites the build with `request_frame`. (7) m6: way 6's cell corrected
+or argued. (8) m7: 3b's and way 2's never-come counts labelled as the model's ack order, RFC 9000 §13.2 quoted. Checked by:
+the model's rows unchanged (no rerun needed but for a new count); a diff of the page shows only these.
+
+### LIST-SIMPLEST-SERVER-FIX-REVIEW (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31)
+
+Blind, §Reviews: each of B1, m1–m7 closed against the code, rows or source it cites, the line counts redone by function,
+nothing else on the page changed. Ends "holds" or blocked for the owner.
 
 ### WIDER-AND-WHOLE-REMOVAL-DRAFT
 
