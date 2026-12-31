@@ -88,6 +88,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-A-STREAM-EACH-REVIEW | 01-01 00:00 | LIST-A-STREAM-EACH done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-NEVER-TWICE-FIX-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD done | blind, §Reviews; ends "ready for a trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-ONLY-BUILD-FIX (appended by ORDERED-LIST-ONLY-BUILD-REVIEW, 12-31) | 01-01 00:00 | — | B1, B2 and m1–m4 of `docs/queue/ORDERED-LIST-ONLY-BUILD-REVIEW/findings.md` on `claude/ordered-list-only`, PR 1110 updated; the build's page corrected in place | 01-01 23:59 |
+| ORDERED-LIST-ONLY-BUILD-FIX-REVIEW (appended by ORDERED-LIST-ONLY-BUILD-REVIEW, 12-31) | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD-FIX done | blind, §Reviews; ends "ready for a trial: branch, commit" or blocked for the owner; not merged | 01-01 23:59 |
 | WIDER-AND-WHOLE-REMOVAL | 01-01 00:00 | — | `claude/wider-and-whole-removal`, its base brought to `claude/release-v0`'s tip; PR 1102 into `claude/release-v0` | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; the review does not merge | 12-31 23:59 |
 | LINKS-BY-WHERE-THE-SERVER-IS | 01-01 00:00 | — | `docs/queue/LINKS-BY-WHERE-THE-SERVER-IS/page.md` on the ledger; the data and scripts in `lab/link-conditions/` and a section of `docs/transport/link-conditions.md` on `claude/link-data-audit`, PR 1106 | 12-31 23:59 |
@@ -446,6 +448,14 @@ A saved or linked `?preset=wider` or `whole` opens as *nearby* without an error,
 
 *Question, one:* does the version with lists only keep the gains the first trial measured against today, and does W at 4 MiB cost any of them? *Plan.* ORDERED-LIST-TRIAL's rig, protocol and cells, with ORDERED-LIST-TRIAL-FIX's corrections. Arms, interleaved: today as deployed (`8f4e57e66`, `bbr-bound`, 240 000 B); lists only at W 4 MiB; lists only at 2 MiB. The exact press added (its wait at rest and during a fill, since it is now an entry of the list), and a return to a frame let go on a page with no store (`forget` used).
 Links: r40, r150, c725 and f20, or LINKS-BY-WHERE-THE-SERVER-IS's if its review is done before the protocol is pushed. Predictions from `LIST-IN-THEORY/page.md` first, with sign and size; a disagreement is explained before the verdict. A pilot sets the visits; judged by the pairs' interval; every stop apart. Spec §9's rule. Limits: simulated links, no phone. Ends with the plain-prose explanation for the owner.
+
+### ORDERED-LIST-ONLY-BUILD-FIX (appended by ORDERED-LIST-ONLY-BUILD-REVIEW, 12-31)
+
+*Plan.* On `claude/ordered-list-only`, B1, B2 and m1–m4 of `docs/queue/ORDERED-LIST-ONLY-BUILD-REVIEW/findings.md`, each in the simplest form named there. B1: the opening list checked once, where the session's entries (view and exact) are known: `parse_opening_ask` only parses and `Sessions::serve` hands it to `arrive`; the review's `b1-test.patch` as a test on WebTransport and WebSocket, mutated. B2: the WASM session speaks `want {order, forget}` as the TS session does, its old asks and `fill:` opening removed, `session-adapter.js` following; ruled out only if that cannot be done without a second message, then say why and end blocked. Checked by: the product gate green on CI on PR 1110 (read the run, quote the job names), the browser contract run over `ts`, `ws` and `wasm`, each new test mutated. The native client and the lab stay listed, not ported. Not timed. Never merged by the row.
+
+### ORDERED-LIST-ONLY-BUILD-FIX-REVIEW (appended by ORDERED-LIST-ONLY-BUILD-REVIEW, 12-31)
+
+Blind, §Reviews: B1's test reruns and its mutant is killed; the WASM client's `want` read against the TS session's and LIST-NEVER-TWICE §5 A; CI's product and deploy jobs read on the fix's commit; m1's mutant killed. Ends "ready for a trial: branch, commit" or blocked for the owner.
 
 ### WIDER-AND-WHOLE-REMOVAL-DRAFT
 
