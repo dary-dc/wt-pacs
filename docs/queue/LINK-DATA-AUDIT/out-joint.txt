@@ -1,0 +1,114 @@
+2026-07-01_performance_mobile_tiles.parquet
+world: 21003048 tests, 3477926 tiles; quantiles p10 p25 p50 p75 p90 p95 p99
+  rate down, tile means                  18.0     43.2    103.2    190.6    309.0    411.5    707.7  Mbit/s
+  idle RTT, tile means                   17.0     20.0     26.0     36.0     52.0     69.0    139.0  ms
+  loaded RTT (down phase), tile means    405.0    556.0    825.0   1274.0   1879.0   2404.0   3881.0  ms
+  idle BDP, per tile                     70.4    158.6    335.9    627.7   1050.8   1444.8   2709.6  kB
+  queue under load, per tile           2367.6   4688.5   9649.1  17676.9  27984.8  36328.5  58061.4  kB
+  single-test tiles: 1536376 (0.073 of tests)
+    rate down, one test each              4.4     15.1     50.8    159.5    387.7    568.0    942.4  Mbit/s
+    idle RTT, one test each              15.0     19.0     27.0     39.0     60.0     87.0    245.0  ms
+    loaded RTT, one test each           230.0    394.0    652.0   1243.0   2475.0   3670.0   6798.0  ms
+  tests in tiles at or below the p10 rate (18.0) and at or above the p90 idle RTT (52): 0.0268 (0.0100 if independent)
+  tests in tiles under  5 Mbit/s down: 0.021
+  tests in tiles under 20 Mbit/s down: 0.114
+  tests in tiles under 50 Mbit/s down: 0.282
+Spain, mainland (box): 325669 tests, 70387 tiles; quantiles p10 p25 p50 p75 p90 p95 p99
+  rate down, tile means                  17.0     48.7    132.7    257.6    375.8    484.0    768.2  Mbit/s
+  idle RTT, tile means                   17.0     21.0     31.0     44.0     65.0     82.0    123.0  ms
+  loaded RTT (down phase), tile means    397.0    553.0    820.0   1242.0   1783.0   2246.0   3640.0  ms
+  idle BDP, per tile                     72.3    200.4    513.0    969.2   1462.8   1880.3   3095.1  kB
+  queue under load, per tile           2086.0   5012.8  12584.5  22913.5  33408.8  41616.1  62017.4  kB
+  single-test tiles: 31472 (0.097 of tests)
+    rate down, one test each              3.9     13.3     45.0    132.6    371.2    552.4    833.7  Mbit/s
+    idle RTT, one test each              16.0     21.0     31.0     46.0     76.0     98.0    183.0  ms
+    loaded RTT, one test each           276.0    422.0    686.0   1268.0   2303.0   3364.0   6344.0  ms
+  tests in tiles at or below the p10 rate (17.0) and at or above the p90 idle RTT (65): 0.0195 (0.0100 if independent)
+  tests in tiles under  5 Mbit/s down: 0.028
+  tests in tiles under 20 Mbit/s down: 0.115
+  tests in tiles under 50 Mbit/s down: 0.255
+South America (box): 1300041 tests, 212999 tiles; quantiles p10 p25 p50 p75 p90 p95 p99
+  rate down, tile means                  19.3     48.7    117.4    233.3    355.9    426.8    616.5  Mbit/s
+  idle RTT, tile means                   16.0     19.0     26.0     36.0     50.0     67.0    160.0  ms
+  loaded RTT (down phase), tile means    446.0    605.0    889.0   1316.0   1897.0   2411.0   4051.0  ms
+  idle BDP, per tile                     75.1    183.7    384.7    688.0   1105.3   1478.4   2783.4  kB
+  queue under load, per tile           2551.3   5691.5  13336.0  21433.1  29905.7  36558.3  53706.0  kB
+  single-test tiles: 84455 (0.065 of tests)
+    rate down, one test each              3.2     11.2     34.9     96.3    304.7    507.7    781.5  Mbit/s
+    idle RTT, one test each              14.0     19.0     29.0     41.0     63.0     89.0    388.0  ms
+    loaded RTT, one test each           249.0    417.0    678.0   1297.0   2681.0   4054.0   7342.0  ms
+  tests in tiles at or below the p10 rate (19.3) and at or above the p90 idle RTT (50): 0.0260 (0.0100 if independent)
+  tests in tiles under  5 Mbit/s down: 0.022
+  tests in tiles under 20 Mbit/s down: 0.104
+  tests in tiles under 50 Mbit/s down: 0.256
+Mexico, Central America, Caribbean (box): 503157 tests, 100490 tiles; quantiles p10 p25 p50 p75 p90 p95 p99
+  rate down, tile means                  11.5     26.4     51.9     99.6    175.1    228.3    391.2  Mbit/s
+  idle RTT, tile means                   17.0     22.0     31.0     44.0     65.0     89.0    209.0  ms
+  loaded RTT (down phase), tile means    509.0    728.0   1063.0   1541.0   2240.0   2864.0   4670.0  ms
+  idle BDP, per tile                     45.6    103.9    211.1    402.0    675.3    923.1   1813.2  kB
+  queue under load, per tile           1936.6   3634.2   6490.4  11328.2  18248.5  24215.8  40231.6  kB
+  single-test tiles: 41410 (0.082 of tests)
+    rate down, one test each              1.7      7.4     25.5     67.8    143.4    230.0    523.1  Mbit/s
+    idle RTT, one test each              15.0     19.0     29.0     48.0     81.0    120.0    402.0  ms
+    loaded RTT, one test each           267.0    471.0    807.0   1597.0   3197.0   4716.0   7865.0  ms
+  tests in tiles at or below the p10 rate (11.5) and at or above the p90 idle RTT (65): 0.0223 (0.0100 if independent)
+  tests in tiles under  5 Mbit/s down: 0.043
+  tests in tiles under 20 Mbit/s down: 0.179
+  tests in tiles under 50 Mbit/s down: 0.483
+2026-07-01_performance_fixed_tiles.parquet
+world: 104953622 tests, 6640362 tiles; quantiles p10 p25 p50 p75 p90 p95 p99
+  rate down, tile means                  40.2    100.9    217.6    344.9    467.9    551.5    761.7  Mbit/s
+  idle RTT, tile means                    5.0      6.0     10.0     16.0     26.0     37.0     80.0  ms
+  loaded RTT (down phase), tile means    116.0    173.0    251.0    362.0    526.0    691.0   1330.0  ms
+  idle BDP, per tile                     59.9    122.4    235.2    427.9    703.6    944.2   1795.6  kB
+  queue under load, per tile           1273.4   2954.2   5971.2   9522.1  14055.7  17919.5  29618.6  kB
+  single-test tiles: 1838857 (0.018 of tests)
+    rate down, one test each              9.5     29.1     91.8    281.1    534.1    709.1   1105.7  Mbit/s
+    idle RTT, one test each               4.0      7.0     14.0     27.0     43.0     63.0    230.0  ms
+    loaded RTT, one test each            30.0     57.0    143.0    325.0    763.0   1356.0   3465.0  ms
+  tests in tiles at or below the p10 rate (40.2) and at or above the p90 idle RTT (26): 0.0376 (0.0100 if independent)
+  tests in tiles under  5 Mbit/s down: 0.004
+  tests in tiles under 20 Mbit/s down: 0.045
+  tests in tiles under 50 Mbit/s down: 0.123
+Spain, mainland (box): 1546942 tests, 124663 tiles; quantiles p10 p25 p50 p75 p90 p95 p99
+  rate down, tile means                 108.6    218.2    327.8    423.3    513.7    583.0    780.2  Mbit/s
+  idle RTT, tile means                    4.0      6.0      9.0     15.0     24.0     30.0     60.0  ms
+  loaded RTT (down phase), tile means    111.0    161.0    236.0    348.0    542.0    752.0   1549.0  ms
+  idle BDP, per tile                    128.8    217.2    339.1    535.9    782.0    983.9   1619.4  kB
+  queue under load, per tile           3007.1   5566.7   8405.3  12005.6  16841.2  21313.6  36851.2  kB
+  single-test tiles: 35348 (0.023 of tests)
+    rate down, one test each             11.0     36.6    150.2    404.0    642.2    807.0   1184.6  Mbit/s
+    idle RTT, one test each               4.0      7.0     14.0     26.0     37.0     55.0    213.0  ms
+    loaded RTT, one test each            38.0     76.0    166.0    361.0    917.0   1603.0   3630.0  ms
+  tests in tiles at or below the p10 rate (108.6) and at or above the p90 idle RTT (24): 0.0503 (0.0100 if independent)
+  tests in tiles under  5 Mbit/s down: 0.003
+  tests in tiles under 20 Mbit/s down: 0.019
+  tests in tiles under 50 Mbit/s down: 0.047
+South America (box): 13485032 tests, 650185 tiles; quantiles p10 p25 p50 p75 p90 p95 p99
+  rate down, tile means                 114.9    203.5    288.1    344.6    397.8    446.1    542.4  Mbit/s
+  idle RTT, tile means                    4.0      5.0      7.0     11.0     18.0     27.0     58.0  ms
+  loaded RTT (down phase), tile means    123.0    173.0    233.0    306.0    405.0    504.0    907.0  ms
+  idle BDP, per tile                     94.9    159.9    251.7    367.3    511.9    634.4   1092.9  kB
+  queue under load, per tile           2523.8   4926.0   7551.1  10201.7  13037.7  15316.6  21507.8  kB
+  single-test tiles: 192772 (0.014 of tests)
+    rate down, one test each              8.0     19.0     70.5    230.3    375.8    505.8    765.1  Mbit/s
+    idle RTT, one test each               3.0      4.0     11.0     30.0     47.0     66.0    165.0  ms
+    loaded RTT, one test each            28.0     58.0    141.0    288.0    626.0   1094.0   2971.0  ms
+  tests in tiles at or below the p10 rate (114.9) and at or above the p90 idle RTT (18): 0.0468 (0.0100 if independent)
+  tests in tiles under  5 Mbit/s down: 0.002
+  tests in tiles under 20 Mbit/s down: 0.020
+  tests in tiles under 50 Mbit/s down: 0.043
+Mexico, Central America, Caribbean (box): 7437437 tests, 282309 tiles; quantiles p10 p25 p50 p75 p90 p95 p99
+  rate down, tile means                  56.9    119.2    169.8    209.5    257.4    288.6    363.5  Mbit/s
+  idle RTT, tile means                    5.0      6.0      9.0     15.0     27.0     41.0     80.0  ms
+  loaded RTT (down phase), tile means    169.0    231.0    309.0    406.0    523.0    645.0   1162.0  ms
+  idle BDP, per tile                     76.3    122.8    184.4    275.6    415.2    529.9    915.4  kB
+  queue under load, per tile           1739.0   3790.6   6065.5   8348.8  10570.2  12129.4  16495.9  kB
+  single-test tiles: 67382 (0.009 of tests)
+    rate down, one test each              5.1     11.3     33.1    107.1    238.1    312.6    532.0  Mbit/s
+    idle RTT, one test each               4.0      7.0     21.0     41.0     71.0     96.0    240.0  ms
+    loaded RTT, one test each            34.0     84.0    187.0    419.0    947.0   1561.0   3649.0  ms
+  tests in tiles at or below the p10 rate (56.9) and at or above the p90 idle RTT (27): 0.0530 (0.0100 if independent)
+  tests in tiles under  5 Mbit/s down: 0.004
+  tests in tiles under 20 Mbit/s down: 0.035
+  tests in tiles under 50 Mbit/s down: 0.088

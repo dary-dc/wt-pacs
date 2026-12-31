@@ -1,0 +1,28 @@
+2026-07-01_performance_mobile_tiles.parquet
+world: 21003048 tests, 3477926 tiles
+  avg_d_kbps       p10     18.0  p50    103.2  p90    309.0 Mbit/s
+  avg_u_kbps       p10      4.3  p50     18.8  p90     43.3 Mbit/s
+  avg_lat_ms       p10     17.0  p50     26.0  p90     52.0 ms
+  avg_lat_down_ms  p10    405.0  p50    825.0  p90   1879.0 ms
+  avg_lat_up_ms    p10    373.0  p50    932.0  p90   2052.0 ms
+  tests in tiles under  5 Mbit/s down: 0.021
+  tests in tiles under 20 Mbit/s down: 0.114
+  tests in tiles under 50 Mbit/s down: 0.282
+US (contiguous box): 1699754 tests, 488537 tiles
+  avg_d_kbps       p10     29.0  p50    211.8  p90    625.4 Mbit/s
+  avg_u_kbps       p10      2.2  p50     18.5  p90     60.9 Mbit/s
+  avg_lat_ms       p10     17.0  p50     27.0  p90     55.0 ms
+  avg_lat_down_ms  p10    432.0  p50    745.0  p90   1765.0 ms
+  avg_lat_up_ms    p10    255.0  p50    812.0  p90   2127.0 ms
+  tests in tiles under  5 Mbit/s down: 0.018
+  tests in tiles under 20 Mbit/s down: 0.070
+  tests in tiles under 50 Mbit/s down: 0.160
+Europe (box): 4298907 tests, 1042141 tiles
+  avg_d_kbps       p10     19.1  p50    114.7  p90    341.5 Mbit/s
+  avg_u_kbps       p10      3.2  p50     18.1  p90     50.2 Mbit/s
+  avg_lat_ms       p10     16.0  p50     27.0  p90     52.0 ms
+  avg_lat_down_ms  p10    354.0  p50    742.0  p90   1801.0 ms
+  avg_lat_up_ms    p10    343.0  p50    972.0  p90   2307.0 ms
+  tests in tiles under  5 Mbit/s down: 0.023
+  tests in tiles under 20 Mbit/s down: 0.105
+  tests in tiles under 50 Mbit/s down: 0.252
