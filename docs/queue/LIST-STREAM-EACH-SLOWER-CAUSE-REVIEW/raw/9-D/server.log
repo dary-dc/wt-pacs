@@ -1,0 +1,68 @@
+[2m2026-12-31T23:31:54.565374Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m QUIC endpoint: [::] dual-stack bind failed; trying the next [3merr[0m[2m=[0mAddress family not supported by protocol (os error 97)
+wt_url=https://127.0.0.1:4450/
+cert_sha256=b7781dbf82733b5077ff63ebcec31acdf9e1c7f63bfabe16349e5d48b0fdbba1
+series=target/fx/dbts/series.sbnd
+frames=50
+read_fast_path=preadv2
+read_ring=available
+bind=0.0.0.0 (IPv4 fallback: no dual-stack)
+transport=send_window=2097152,initial_window=240000,shallow_send_buffer,congestion=bbr-bound
+telemetry=absent
+[2m2026-12-31T23:31:54.565700Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4450/ [3mseries[0m[2m=[0mtarget/fx/dbts/series.sbnd
+[2m2026-12-31T23:31:55.371545Z[0m [34mDEBUG[0m [2mwtransport::driver::worker[0m[2m:[0m Started
+[2m2026-12-31T23:31:55.412718Z[0m [34mDEBUG[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming uni stream (2)
+[2m2026-12-31T23:31:55.412894Z[0m [34mDEBUG[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming bi stream (0)
+[2m2026-12-31T23:31:55.412916Z[0m [34mDEBUG[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming uni stream (6)
+[2m2026-12-31T23:31:55.412920Z[0m [34mDEBUG[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming uni stream (10)
+[2m2026-12-31T23:31:55.412924Z[0m [34mDEBUG[0m [1mStream[0m[1m{[0mid=2[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Type: Control
+[2m2026-12-31T23:31:55.412933Z[0m [34mDEBUG[0m [1mStream[0m[1m{[0mid=0[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Frame kind: Headers
+[2m2026-12-31T23:31:55.412941Z[0m [34mDEBUG[0m [1mStream[0m[1m{[0mid=0[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m First frame: Frame { kind: Headers, payload: [0, 0, 215, 207, 80, 138, 8, 157, 92, 11, 129, 112, 220, 109, 166, 89, 81, 140, 99, 252, 26, 58, 193, 41, 168, 162, 224, 22, 11, 95, 47, 0, 185, 93, 135, 73, 200, 122, 63, 137, 240, 88, 211, 96, 234, 69, 103, 177, 63, 47, 14, 65, 72, 183, 130, 198, 155, 7, 82, 43, 61, 137, 90, 116, 166, 182, 86, 146, 193, 202, 144, 11, 1, 49, 95, 75, 143, 157, 41, 174, 227, 12, 4, 78, 174, 5, 192, 184, 110, 62, 232, 1], session_id: None }
+[2m2026-12-31T23:31:55.412928Z[0m [34mDEBUG[0m [1mStream[0m[1m{[0mid=10[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Type: QPackEncoder
+[2m2026-12-31T23:31:55.412977Z[0m [34mDEBUG[0m [1mStream[0m[1m{[0m[3mid[0m[2m=[0m0[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Headers: Headers({":authority": "127.0.0.1:5433", ":scheme": "https", ":method": "CONNECT", "origin": "http://127.0.0.1:9700", ":path": "/?ask=fill:0-14", ":protocol": "webtransport", "sec-webtransport-http3-draft02": "1"})
+[2m2026-12-31T23:31:55.412993Z[0m [34mDEBUG[0m [2mwtransport::driver::worker[0m[2m:[0m Received: Settings({QPackMaxTableCapacity: 65536, MaxFieldSectionSize: 16384, QPackBlockedStreams: 100, H3Datagram: 1, EnableWebTransport: 1, Exercise(115637028105): 2390116662})
+[2m2026-12-31T23:31:55.414232Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m0 [3munsent[0m[2m=[0m0 [3mcwnd[0m[2m=[0m241158 [3mrtt_us[0m[2m=[0m41110 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:31:55.454299Z[0m [34mDEBUG[0m [2mwtransport::driver::worker[0m[2m:[0m New incoming bi stream (4)
+[2m2026-12-31T23:31:55.454361Z[0m [34mDEBUG[0m [1mStream[0m[1m{[0mid=4[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m Frame kind: WebTransport
+[2m2026-12-31T23:31:55.454366Z[0m [34mDEBUG[0m [1mStream[0m[1m{[0mid=4[1m}[0m[2m:[0m [2mwtransport::driver::worker[0m[2m:[0m First frame: Frame { kind: WebTransport, payload: [], session_id: Some(0) }
+[2m2026-12-31T23:31:55.534613Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m0
+[2m2026-12-31T23:31:56.231678Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m1 [3munsent[0m[2m=[0m58914 [3mcwnd[0m[2m=[0m288922 [3mrtt_us[0m[2m=[0m107896 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:31:57.093971Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m2 [3munsent[0m[2m=[0m57243 [3mcwnd[0m[2m=[0m288922 [3mrtt_us[0m[2m=[0m110310 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:31:57.962249Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m3 [3munsent[0m[2m=[0m57400 [3mcwnd[0m[2m=[0m274359 [3mrtt_us[0m[2m=[0m103806 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:31:58.821777Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m4 [3munsent[0m[2m=[0m62798 [3mcwnd[0m[2m=[0m274372 [3mrtt_us[0m[2m=[0m104281 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:31:59.690774Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m5 [3munsent[0m[2m=[0m61670 [3mcwnd[0m[2m=[0m274679 [3mrtt_us[0m[2m=[0m107311 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:00.556081Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m6 [3munsent[0m[2m=[0m64613 [3mcwnd[0m[2m=[0m274679 [3mrtt_us[0m[2m=[0m104208 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:01.430948Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m7 [3munsent[0m[2m=[0m53551 [3mcwnd[0m[2m=[0m288925 [3mrtt_us[0m[2m=[0m104339 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:02.296233Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m8 [3munsent[0m[2m=[0m55875 [3mcwnd[0m[2m=[0m288925 [3mrtt_us[0m[2m=[0m110047 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:03.178327Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m9 [3munsent[0m[2m=[0m53908 [3mcwnd[0m[2m=[0m274439 [3mrtt_us[0m[2m=[0m104437 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:04.048540Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m10 [3munsent[0m[2m=[0m52853 [3mcwnd[0m[2m=[0m274439 [3mrtt_us[0m[2m=[0m104108 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:04.925538Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m11 [3munsent[0m[2m=[0m53329 [3mcwnd[0m[2m=[0m274599 [3mrtt_us[0m[2m=[0m104513 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:05.894981Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m12 [3munsent[0m[2m=[0m54496 [3mcwnd[0m[2m=[0m274710 [3mrtt_us[0m[2m=[0m80970 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:06.775684Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m13 [3munsent[0m[2m=[0m54776 [3mcwnd[0m[2m=[0m274313 [3mrtt_us[0m[2m=[0m104511 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:07.653402Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m14 [3munsent[0m[2m=[0m57921 [3mcwnd[0m[2m=[0m274341 [3mrtt_us[0m[2m=[0m104504 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:11.753380Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:11.753760Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m15 [3munsent[0m[2m=[0m0 [3mcwnd[0m[2m=[0m288861 [3mrtt_us[0m[2m=[0m110124 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:11.770098Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:11.786748Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:11.804701Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:11.820605Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:11.830088Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:11.845872Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:11.862939Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:12.004590Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:12.004611Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:12.004615Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m15
+[2m2026-12-31T23:32:12.004618Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m16
+[2m2026-12-31T23:32:12.004621Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m17
+[2m2026-12-31T23:32:12.004624Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m18
+[2m2026-12-31T23:32:12.102157Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m19
+[2m2026-12-31T23:32:12.102183Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m20
+[2m2026-12-31T23:32:12.102188Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m21
+[2m2026-12-31T23:32:12.102191Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m22
+[2m2026-12-31T23:32:12.102193Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m23
+[2m2026-12-31T23:32:12.102196Z[0m [34mDEBUG[0m [2mseries_server::transport::server[0m[2m:[0m list read [3mfirst[0m[2m=[0m24
+[2m2026-12-31T23:32:12.550069Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m24 [3munsent[0m[2m=[0m55043 [3mcwnd[0m[2m=[0m274326 [3mrtt_us[0m[2m=[0m108951 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:13.445244Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m25 [3munsent[0m[2m=[0m59699 [3mcwnd[0m[2m=[0m274326 [3mrtt_us[0m[2m=[0m104517 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:14.334922Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m frame begun [3mframe[0m[2m=[0m23 [3munsent[0m[2m=[0m57163 [3mcwnd[0m[2m=[0m274765 [3mrtt_us[0m[2m=[0m104388 [3mlost[0m[2m=[0m0
+[2m2026-12-31T23:32:44.701183Z[0m [34mDEBUG[0m [2mwtransport::driver::worker[0m[2m:[0m Ended with error: NotConnected
+[2m2026-12-31T23:32:44.701238Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m19 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m19 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m2 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-31T23:32:44.701409Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m104540 [3mcwnd[0m[2m=[0m274765 [3msent[0m[2m=[0m27748 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m27747 [3msendmsg[0m[2m=[0m3433
