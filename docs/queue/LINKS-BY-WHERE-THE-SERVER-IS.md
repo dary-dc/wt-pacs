@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-31 20:23 UTC
-heartbeat: 2026-12-31 20:59 UTC
+heartbeat: 2026-12-31 21:05 UTC
 by: XdTAekhr
 outputs: claude/link-data-audit, 999c6df38, PR 1106
 
@@ -14,3 +14,13 @@ outputs: claude/link-data-audit, 999c6df38, PR 1106
 2026-12-31 20:23 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-31, research and arithmetic only: `docs/queue/LINKS-BY-WHERE-THE-SERVER-IS/page.md`; `lab/link-conditions/` (by_place.py, atlas_rtt.py, outputs, per-pair rows) and §By where the server is in `docs/transport/link-conditions.md` on `claude/link-data-audit` at `999c6df38`, PR 1106 (CI green: gate, parts, deploy).
+Paths beyond the reader's near server (M, RIPE Atlas mesh, 2026-12-30), from Uruguay: Buenos Aires 11 ms, São Paulo 27, Santiago 45, Ashburn 133, Frankfurt 167. No provider lists a region in UY, AR, PY or BO (their pages, read 12-31); São Paulo is the nearest for all four.
+Readers by borders (M, Ookla 2026 Q3 tile means): Uruguay's fixed uplink is narrow (p50 45 Mbit/s against 130–192 in its neighbours); business-line rates and loss under load not known.
+W (derived): 6 MiB fills ≥ 89 % of tests, cellular and fixed, in every Mercosur member for a server anywhere measured in South America; 4 MiB falls to 71 % (server in Santiago). Another continent needs 8–10 MiB for 90 %; 6 MiB caps it at 230–301 Mbit/s.
+Rules compared: one fixed W fits the region; per-deployment gains only abroad; a W from the handshake's RTT keeps coverage flat with distance, the one to try if a far region becomes a target.
+Links proposed: r40, c725 kept; c55 new; f230 in place of f20; f140 new; r150 last. The lab host's ceiling at 230 Mbit/s is owed before f230/f140 run (the next trial's protocol step; no row appended).
+No fix row: the finding is a proposed line for LIST-DESIGN §W (the page is the list's session's to edit); nothing in docs/app, docs/native or docs/client rests on the 4 MiB proposal (grepped).
+Limits: tile means, not tests; datacenter anchors stand in for cloud regions; Paraguay's paths from ordinary probes, access included; no phone, no loss.
+Owner: W of 6 MiB, fixed, in place of the proposed 4 MiB, and the six links above for judging the design — yours to accept.
