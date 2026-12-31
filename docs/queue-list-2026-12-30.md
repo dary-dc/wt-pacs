@@ -70,6 +70,8 @@ Closes 2027-01-08 23:59 UTC.
 | BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 18:25 | BBR-HELD-STARTUP-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 01-01 23:59 |
 | LIST-LIMIT-AND-CONTROLLER-FIX (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31) | 01-01 00:00 | — | B1 and m1–m5 of `docs/queue/LIST-LIMIT-AND-CONTROLLER-REVIEW/findings.md` in `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md` on the ledger, a mode trace per BBR run beside it; BBR-HELD-STARTUP-FIX's premise replaced or the row withdrawn | 12-31 23:59 |
 | LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31) | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
+| BBR-BANDWIDTH-SAMPLE-FIX (appended by LIST-LIMIT-AND-CONTROLLER-FIX, 12-31) | 01-01 00:00 | — | `claude/bbr-bandwidth-sample` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-BANDWIDTH-SAMPLE-FIX/` on the ledger; not merged | 12-31 23:59 |
+| BBR-BANDWIDTH-SAMPLE-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-FIX, 12-31) | 01-01 00:00 | BBR-BANDWIDTH-SAMPLE-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LINK-DATA-AUDIT | 01-01 00:00 | — | `docs/transport/link-conditions.md` corrected in place on `claude/link-data-audit` from `claude/release-v0`, draft PR into it; the findings in `docs/queue/LINK-DATA-AUDIT/page.md` on the ledger | 12-31 23:59 |
 | LINK-DATA-AUDIT-REVIEW | 01-01 00:00 | LINK-DATA-AUDIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-NEVER-TWICE | 01-01 00:00 | — | `docs/queue/LIST-NEVER-TWICE/page.md` on the ledger; any model on `claude/list-never-twice` from `claude/list-two-gains` | 12-31 23:59 |
@@ -313,9 +315,12 @@ nothing else on the page changed. Ends "holds" or blocked for the owner.
 
 *Note (LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31):* the premise is not what the model does: `docs/queue/LIST-LIMIT-AND-CONTROLLER-REVIEW/findings.md` B1. With a mode trace, quinn's BBR leaves Startup through its first-acknowledgement ProbeRtt before W binds, on every link named, and its window grows in ProbeBw through `max_ack_height`; a Startup-only patch changes nothing there. Read B1 before building; LIST-LIMIT-AND-CONTROLLER-FIX replaces this premise or withdraws the row.
 
+*Premise replaced (LIST-LIMIT-AND-CONTROLLER-FIX, 12-31; the row was done, PR 1107):* the mode trace (`docs/queue/LIST-LIMIT-AND-CONTROLLER/modes.tsv`, `modes.txt`) shows held Startup on one run of the model's 104 BBR session-runs: two sessions on slow-deep (5 Mbit/s, 40 ms, B 2 MB), W 2 MiB, the second session, in Startup from 0.27 s, held by W from 4.49 s, still in Startup at 10 s with a 5.4 MB window. The patch moves that run alone (window peak 5 431 → 3 307 kB, `BBR-HELD-STARTUP-FIX/compare.txt`) and is kept: it is RFC 9002 §7.8's rule, and its loopback test shows held Startup on quinn's stack. The growth on every other link is the bandwidth sample's, not Startup's: BBR-BANDWIDTH-SAMPLE-FIX.
+
 ### BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31)
 
 Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER nor the fix: the patch read against `congestion/bbr/mod.rs` and RFC 9002 §7.8, the test mutated again, the model's rows recomputed from `wsim.rs`. Ends "holds" or fix rows; not merged.
+*Re-pointed (LIST-LIMIT-AND-CONTROLLER-FIX, 12-31):* the model's held Startup is slow-deep-two at 2 MiB, session s1 (`LIST-LIMIT-AND-CONTROLLER/modes.tsv`), not c725; check the patch there, with the trace (`WSIM_MODES=1`, `run.sh`).
 
 
 ### LIST-LIMIT-AND-CONTROLLER-FIX (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31)
@@ -325,6 +330,16 @@ Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER nor 
 ### LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31)
 
 Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER nor its fix: B1 and m1–m5 closed, the trace rows recomputed, nothing else on the page changed but what they move. Ends "holds" or blocked for the owner.
+### BBR-BANDWIDTH-SAMPLE-FIX (appended by LIST-LIMIT-AND-CONTROLLER-FIX, 12-31)
+
+*Found (read and model, 12-31):* `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md` §1.2. quinn's `BandwidthEstimation::on_ack` (`congestion/bbr/bw_estimation.rs`) takes an ack rate per packet: that packet's bytes ÷ the time since the previous `on_ack`. quinn calls `on_ack` once per packet an ACK frame covers, all with one `now` (`connection/mod.rs` 1529, 1620), so the frame's first packet reads one packet ÷ the gap between frames and the rest read 0. The estimate is about R ÷ k with k packets a frame (model: R/2 on every link at every 2, 10.3 of 103 Mbit/s at every 10, 0.5 Mbit/s = a packet per 20 ms when frames come every 20 ms). Acknowledgements then outrun the estimate, `update_ack_aggregation_bytes` never resets its epoch, `max_ack_height` grows at about R − R/k, and in ProbeBw and Drain the window target is gain × BDP + `max_ack_height` (63 MB at c725 by 10 s, with W or without).
+*Plan, simplest first.* (1) A patch beside quinn-proto's others (`patches/`, `patched/quinn-proto/build.rs`): the ack rate taken once per ACK frame, the bytes the frame acknowledged ÷ the time since the previous frame, in `BandwidthEstimation` (packets of one frame share `now`). Nothing else of BBR changes. (2) Only if (1) leaves the ack height growing in the model: a delivery-rate sample per packet as draft-ietf-ccwg-bbr §4.5 describes it, quoted. Ruled out: changing W, or a W that follows the window (the owner, 12-31); gating ProbeBw's growth on the application-limited flag (`BBR-HELD-STARTUP-FIX/exploratory_probebw_gated_regions.tsv`: 99 of 320 BBR rows move, both ways).
+*Checked by:* a test that fails without the change (ACK frames of 2 packets at a steady rate: the estimate within 10 % of that rate), mutated; `wsim.rs` with `bbr-modes.patch` (LIST-LIMIT-AND-CONTROLLER's `run.sh`, `WSIM_MODES=1`), published and patched crates interleaved, all 416 rows and 208 mode rows side by side: the estimate per link, the ack height, the window and its mode, and the queue, loss and use per row; say which rows get worse. Fixtures and limits as that page's §0 (the model's receiver, not Chromium's; MTU 1 200); no time is a reader's. Ends with the plain-prose explanation for the owner.
+
+### BBR-BANDWIDTH-SAMPLE-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-FIX, 12-31)
+
+Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER-FIX nor the fix: the patch read against `bw_estimation.rs` and `connection/mod.rs`, the test mutated again, the model's rows recomputed. Ends "holds" or fix rows; not merged.
+
 ### LINK-DATA-AUDIT
 
 *The owner, 12-31:* the design's limits are sized from `docs/transport/link-conditions.md` (Ookla's open tiles, M-Lab's NDT and papers). Is that data reliable, recent, and valid for us? Then act on the answer.
