@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 18:14 UTC
-heartbeat: 2026-12-31 18:14 UTC
+heartbeat: 2026-12-31 18:17 UTC
 by: FEHLwTQ4
 outputs: (none yet)
 
 ## Resume
 
+2026-12-31 18:17 UTC: claimed; reading LIST-SIMPLEST-SERVER and its model; next: the ways table, an exhaustive checker in docs/queue/LIST-NEVER-TWICE/check/
 2026-12-31 18:14 UTC: claimed. Next: the brief.
 
 ## Result
