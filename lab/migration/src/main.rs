@@ -9,7 +9,7 @@ use anyhow::{bail, Context, Result};
 use quinn::rustls::pki_types::{CertificateDer, PrivatePkcs8KeyDer};
 use quinn::rustls::RootCertStore;
 use quinn::{
-    ClientConfig, Connection, ConnectionError, Endpoint, ReadExactError, RecvStream, ServerConfig,
+    ClientConfig, Connection, ConnectionError, ConnectionStats, Endpoint, ReadExactError, RecvStream, ServerConfig,
     TransportConfig, VarInt,
 };
 
@@ -20,6 +20,11 @@ const CLIENT_ON_WIFI: Ipv4Addr = Ipv4Addr::new(10, 1, 0, 2);
 
 const EVERY: Duration = Duration::from_millis(10);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(3);
+// The product's idle limit, past quinn's 3.07 s path validation timer: README.md §The third table.
+const LONG_IDLE_TIMEOUT: Duration = Duration::from_secs(30);
+const LONG_RUN: Duration = Duration::from_secs(15);
+const SLOW_WRITES_EVERY: Duration = Duration::from_secs(1);
+const NUMBERS_IN_A_PADDED_WRITE: u32 = 250;
 const KEEP_ALIVE: Duration = Duration::from_millis(1500);
 // run.sh takes wifi away 2 s after the client connects: the silent server is quiet across it.
 const SILENT_SERVER_QUIET: std::ops::Range<Duration> = Duration::from_secs(1)..Duration::from_secs(3);
@@ -53,6 +58,16 @@ enum Case {
     MovesIpv6,
     /// The client writes only its 0; the server writes one number each `Some(spacing)`, or as fast as it can.
     Receives(Option<Duration>),
+    /// The client writes one number a second; run.sh drops what the server sends over `lte` for 2 s after the cut.
+    LostWrites,
+    /// As `LostWrites`, each write 250 numbers (1,000 bytes).
+    LostPadded,
+    /// The client writes only its 0, keep-alive 1.5 s; the server's first 2 s over `lte` dropped.
+    LostKeepAlive,
+    /// The client writes only its 0, no keep-alive; the server's first 2 s over `lte` dropped.
+    LostOwedAck,
+    /// As `LostWrites`, nothing dropped.
+    WritesSlowly,
 }
 
 impl Case {
@@ -69,6 +84,11 @@ impl Case {
             "route-moves" => Case::RouteMoves,
             "same-address" => Case::SameAddress,
             "moves-ipv6" => Case::MovesIpv6,
+            "lost-writes" => Case::LostWrites,
+            "lost-padded" => Case::LostPadded,
+            "lost-keep-alive" => Case::LostKeepAlive,
+            "lost-owed-ack" => Case::LostOwedAck,
+            "writes-slowly" => Case::WritesSlowly,
             "receives-full" => Case::Receives(None),
             _ => match name.strip_prefix("receives-").map(str::parse) {
                 Some(Ok(ms)) => Case::Receives(Some(Duration::from_millis(ms))),
@@ -102,11 +122,40 @@ impl Case {
     }
 
     fn client_silent(self) -> bool {
-        matches!(self, Case::SilentKeepAlive | Case::Silent | Case::GapReader | Case::Receives(_))
+        matches!(
+            self,
+            Case::SilentKeepAlive | Case::Silent | Case::GapReader | Case::Receives(_) | Case::LostKeepAlive | Case::LostOwedAck
+        )
     }
 
     fn keeps_alive(self) -> bool {
-        matches!(self, Case::SilentKeepAlive | Case::GapReader)
+        matches!(self, Case::SilentKeepAlive | Case::GapReader | Case::LostKeepAlive)
+    }
+
+    fn long_idle(self) -> bool {
+        matches!(self, Case::LostWrites | Case::LostPadded | Case::LostKeepAlive | Case::LostOwedAck | Case::WritesSlowly)
+    }
+
+    fn idle_limit(self) -> Duration {
+        if self.long_idle() { LONG_IDLE_TIMEOUT } else { IDLE_TIMEOUT }
+    }
+
+    /// The client's spacing between writes, and the numbers in each.
+    fn client_writes(self) -> (Duration, u32) {
+        match self {
+            Case::LostWrites | Case::WritesSlowly => (SLOW_WRITES_EVERY, 1),
+            Case::LostPadded => (SLOW_WRITES_EVERY, NUMBERS_IN_A_PADDED_WRITE),
+            _ => (EVERY, 1),
+        }
+    }
+
+    /// When the server finishes its numbers whether or not the client moved; None: 100 (10) after the move.
+    fn finishes_at(self) -> Option<Duration> {
+        match self {
+            Case::SameAddress => Some(FINISHED_WITHOUT_A_MOVE_AT),
+            _ if self.long_idle() => Some(LONG_RUN),
+            _ => None,
+        }
     }
 
     /// None: a case whose outcome is counted, not asserted.
@@ -115,6 +164,9 @@ impl Case {
         use Silence::*;
         let (handshakes, new_address, quiet_until_the_keep_alive, client_sent_after_the_move, ended, longest_silence) =
             match self {
+                Case::LostWrites | Case::LostPadded | Case::WritesSlowly => (1, true, false, true, ClientReadEverything, None),
+                Case::LostKeepAlive => (1, true, false, false, ClientReadEverything, None),
+                Case::LostOwedAck => (1, true, false, false, TimedOut, None),
                 Case::Moves | Case::MovesIpv6 => (1, true, false, true, ClientReadEverything, None),
                 Case::Stays => (1, false, false, false, TimedOut, None),
                 Case::Reconnects => (2, true, false, true, ClientReadEverything, None),
@@ -136,6 +188,7 @@ impl Case {
             in_order: true,
             ended,
             longest_silence,
+            given_up: self.long_idle().then_some(matches!(self, Case::LostWrites | Case::LostKeepAlive | Case::LostOwedAck)),
         })
     }
 }
@@ -175,6 +228,8 @@ struct Facts {
     in_order: bool,
     ended: Ended,
     longest_silence: Option<Silence>,
+    /// The server went back to the first address at least once: quinn's path validation timer ended unanswered.
+    given_up: Option<bool>,
 }
 
 #[derive(Default)]
@@ -203,14 +258,17 @@ struct Seen {
     moved_at: Option<SystemTime>,
     ended_at: SystemTime,
     last_sent_before_the_move: Duration,
+    /// Each change of the client's address at the send tick, from the handshake: true to a new address, false back to the first.
+    changes: Vec<(Duration, bool)>,
+    stats: ConnectionStats,
     client: Numbers,
     client_after_the_move: u32,
     end: ConnectionError,
 }
 
-fn transport(keep_alive: bool, role: &str) -> Arc<TransportConfig> {
+fn transport(keep_alive: bool, idle: Duration, role: &str) -> Arc<TransportConfig> {
     let mut transport = TransportConfig::default();
-    transport.max_idle_timeout(Some(IDLE_TIMEOUT.try_into().unwrap()));
+    transport.max_idle_timeout(Some(idle.try_into().unwrap()));
     if keep_alive {
         transport.keep_alive_interval(Some(KEEP_ALIVE));
     }
@@ -270,7 +328,7 @@ async fn server(case: Case) -> Result<()> {
     let cert = key.cert.der().clone();
     let private_key = PrivatePkcs8KeyDer::from(key.key_pair.serialize_der());
     let mut config = ServerConfig::with_single_cert(vec![cert.clone()], private_key.into())?;
-    config.transport_config(transport(false, "server"));
+    config.transport_config(transport(false, case.idle_limit(), "server"));
     let endpoint = Endpoint::server(config, case.server())?;
     std::fs::write("cert.der", &cert)?;
 
@@ -283,9 +341,11 @@ async fn server(case: Case) -> Result<()> {
     }
 
     let expected = case.expected();
-    let facts = facts(&seen, expected.as_ref().is_some_and(|e| e.longest_silence.is_some()))?;
-    let pass = expected.as_ref().is_none_or(|e| *e == facts);
+    let facts = facts(&seen, case, expected.as_ref().is_some_and(|e| e.longest_silence.is_some()))?;
+    let counted_only_if_moved = case == Case::LostOwedAck && !facts.new_address;
+    let pass = counted_only_if_moved || expected.as_ref().is_none_or(|e| *e == facts);
     let verdict = match (&expected, facts.new_address) {
+        _ if counted_only_if_moved => "stayed",
         (Some(_), _) => if pass { "pass" } else { "FAIL" },
         (None, true) => "moved",
         (None, false) => "stayed",
@@ -299,6 +359,9 @@ async fn server(case: Case) -> Result<()> {
         print!(", client's 0..{} ({} after the move), {}", s.client.next, s.client_after_the_move, s.end);
     }
     print_against_run_sh(seen.last().context("no connection")?);
+    if case.long_idle() {
+        print_path_validation(&seen[0]);
+    }
     if expected.as_ref().is_some_and(|e| e.longest_silence.is_some()) {
         print!(" | longest silence {:?}", longest_silence(seen.last().context("no connection")?));
     }
@@ -323,6 +386,23 @@ fn print_against_run_sh(last: &Seen) {
     }
 }
 
+/// Moves seen at the send tick, quinn's challenges and their answers, and the longest wait between the server's numbers as the client read them.
+fn print_path_validation(s: &Seen) {
+    let clients = match &s.end {
+        ConnectionError::ApplicationClosed(c) => std::str::from_utf8(&c.reason).ok().and_then(|r| r.parse::<u64>().ok()),
+        _ => None,
+    };
+    let changes: Vec<String> =
+        s.changes.iter().map(|(at, new)| format!("{} {:.2} s", if *new { "moved" } else { "back" }, at.as_secs_f64())).collect();
+    print!(
+        " | {}; PATH_CHALLENGE sent {}, PATH_RESPONSE received {}; the client's longest wait {}",
+        if changes.is_empty() { "no move".into() } else { changes.join(", ") },
+        s.stats.frame_tx.path_challenge,
+        s.stats.frame_rx.path_response,
+        clients.map_or("unknown".into(), |us| format!("{} ms", us / 1000)),
+    );
+}
+
 /// The longest wait between numbers: the server's own reading, and the client's, which it sends as its close reason.
 fn longest_silence(last: &Seen) -> Duration {
     let clients = match &last.end {
@@ -332,11 +412,11 @@ fn longest_silence(last: &Seen) -> Duration {
     last.client.longest_wait.max(Duration::from_micros(clients.unwrap_or(0)))
 }
 
-fn facts(seen: &[Seen], with_silence: bool) -> Result<Facts> {
+fn facts(seen: &[Seen], case: Case, with_silence: bool) -> Result<Facts> {
     let last = seen.last().context("no connection")?;
     Ok(Facts {
         handshakes: seen.len(),
-        new_address: seen.iter().any(|s| s.last != seen[0].from),
+        new_address: seen.iter().any(|s| s.last != seen[0].from || s.changes.iter().any(|c| c.1)),
         same_port: seen.iter().all(|s| s.last.port() == s.from.port()),
         quiet_until_the_keep_alive: last
             .moved_after
@@ -349,11 +429,12 @@ fn facts(seen: &[Seen], with_silence: bool) -> Result<Facts> {
             other => Ended::Other(other.to_string()),
         },
         longest_silence: with_silence.then(|| Silence::of(longest_silence(last))),
+        given_up: case.long_idle().then_some(last.changes.iter().any(|c| !c.1)),
     })
 }
 
 /// Sends a number each 10 ms (a receiver's spacing) until 100 (10) have left after the client's address differs from
-/// `first`, or 10 s pass; `SameAddress` finishes at 6 s.
+/// `first`, or 10 s pass, or until `Case::finishes_at`.
 async fn serve(connection: Connection, first: SocketAddr, case: Case) -> Result<Seen> {
     let from = connection.remote_address();
     let start = Instant::now();
@@ -370,26 +451,35 @@ async fn serve(connection: Connection, first: SocketAddr, case: Case) -> Result<
     let mut last_sent_before_the_move = Duration::ZERO;
     let mut sent: u32 = 0;
     let mut sent_after_the_move = 0;
+    let (mut at, mut changes) = (first, Vec::new());
     loop {
         if !every.is_zero() {
             ticks.tick().await;
         }
-        if connection.remote_address() != first && moved_after.is_none() {
+        let now_at = connection.remote_address();
+        if now_at != at {
+            changes.push((start.elapsed(), now_at != first));
+            at = now_at;
+        }
+        if now_at != first && moved_after.is_none() {
             moved_after = Some(start.elapsed());
             moved_at = Some(SystemTime::now());
         }
-        if start.elapsed() > NO_MOVE_BY {
-            connection.close(NEVER_MOVED, b"");
-            break;
-        }
-        if case == Case::SameAddress && start.elapsed() > FINISHED_WITHOUT_A_MOVE_AT {
-            send.finish()?;
-            break;
+        match case.finishes_at() {
+            Some(end) if start.elapsed() > end => {
+                send.finish()?;
+                break;
+            }
+            None if start.elapsed() > NO_MOVE_BY => {
+                connection.close(NEVER_MOVED, b"");
+                break;
+            }
+            _ => {}
         }
         if case.server_pauses() && SILENT_SERVER_QUIET.contains(&start.elapsed()) {
             continue;
         }
-        if moved_after.is_some() {
+        if moved_after.is_some() && case.finishes_at().is_none() {
             if sent_after_the_move == after_the_move {
                 send.finish()?;
                 break;
@@ -407,9 +497,22 @@ async fn serve(connection: Connection, first: SocketAddr, case: Case) -> Result<
     }
     let end = connection.closed().await;
     let ended_at = SystemTime::now();
+    let stats = connection.stats();
     let (client, client_after_the_move) = reading.await?;
     let last = connection.remote_address();
-    Ok(Seen { from, last, moved_after, moved_at, ended_at, last_sent_before_the_move, client, client_after_the_move, end })
+    Ok(Seen {
+        from,
+        last,
+        moved_after,
+        moved_at,
+        ended_at,
+        last_sent_before_the_move,
+        changes,
+        stats,
+        client,
+        client_after_the_move,
+        end,
+    })
 }
 
 async fn read_from_client(mut recv: RecvStream, connection: Connection, first: SocketAddr) -> (Numbers, u32) {
@@ -431,7 +534,7 @@ async fn client(case: Case) -> Result<()> {
     let mut roots = RootCertStore::empty();
     roots.add(CertificateDer::from(std::fs::read("cert.der")?))?;
     let mut config = ClientConfig::with_root_certificates(Arc::new(roots))?;
-    config.transport_config(transport(case.keeps_alive(), "client"));
+    config.transport_config(transport(case.keeps_alive(), case.idle_limit(), "client"));
 
     let bind = if case.client_bound_to_wifi() { CLIENT_ON_WIFI.into() } else { case.client_wildcard() };
     exchange(bind, &config, case).await?;
@@ -441,7 +544,7 @@ async fn client(case: Case) -> Result<()> {
     Ok(())
 }
 
-/// One connection: sends a number each 10 ms (only 0 when silent), reads the server's to their end, closes with its
+/// One connection: sends a number each 10 ms (a second, `Case::client_writes`; only 0 when silent), reads the server's to their end, closes with its
 /// longest wait between them, in microseconds, as the reason.
 async fn exchange(bind: IpAddr, config: &ClientConfig, case: Case) -> Result<()> {
     let mut endpoint = Endpoint::client(SocketAddr::new(bind, 0))?;
@@ -452,9 +555,11 @@ async fn exchange(bind: IpAddr, config: &ClientConfig, case: Case) -> Result<()>
     let (mut send, mut recv) = connection.open_bi().await?;
 
     let sending = tokio::spawn(async move {
-        let mut ticks = tokio::time::interval(EVERY);
-        for number in 0u32.. {
-            if send.write_all(&number.to_be_bytes()).await.is_err() {
+        let (every, numbers_a_write) = case.client_writes();
+        let mut ticks = tokio::time::interval(every);
+        for first in (0u32..).step_by(numbers_a_write as usize) {
+            let bytes: Vec<u8> = (first..first + numbers_a_write).flat_map(u32::to_be_bytes).collect();
+            if send.write_all(&bytes).await.is_err() {
                 return;
             }
             if case.client_silent() {
