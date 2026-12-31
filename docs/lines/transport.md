@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-30 (the list); 12-27 (gathers 11 to 15, #915 to #1019); 2026-12-22 to 12-25 (#624 to #869); the rest
+Last verified 2026-12-31 (the list); 12-27 (gathers 11 to 15, #915 to #1019); 2026-12-22 to 12-25 (#624 to #869); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
 71550b59b:docs/lines/transport.md`, `f09556301`, `7d564d6a4`, `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by
@@ -89,7 +89,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (none run).
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
-* **The ordered list**, 12-30: #1101, off (WIRE.md §The list); 2 MiB under way, 64 KiB pieces; no list waits.
+* **The ordered list**: #1101 holds both messages; #1110, lists only with `forget`, W 4 MiB (12-31).
 * **The page's ask order** (#936): [ask-order](../transport/evidence/ask-order.md); write-ahead.md §1 (#937).
 
 ## PRs
