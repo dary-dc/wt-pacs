@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-31 18:16 UTC
-heartbeat: 2026-12-31 20:25 UTC
+heartbeat: 2026-12-31 20:54 UTC
 by: yizxFR3f
-outputs: claude/list-a-stream-each 493dda3224
+outputs: claude/list-a-stream-each 5cfd24bbbe
 
 ## Plan
 
@@ -16,6 +16,7 @@ Anything the container cannot run is named, and the row ends blocked rather than
 
 ## Resume
 
+2026-12-31 20:54 UTC: 20:54 UTC: block 2 running (151 visits in all, pushed 5cfd24bbbe); block 3 chained. Next: evidence doc, line doc, gate after the runs.
 2026-12-31 20:25 UTC: 20:25 UTC: block 2 running (108 visits in all, pushed 493dda3224); block 3 chained after it. Next: evidence doc (docs/transport/evidence/list-a-stream-each.md), line doc, gate after the runs.
 2026-12-31 20:13 UTC: 20:13 UTC: block 1 done (90 visits, pushed ff5aad1ae2); block 2 running then block 3, chained (FX=target/fx BLOCK=2|3 lab/want-message/stream-each.sh). Next: evidence doc, line doc, gate after the runs.
 2026-12-31 19:55 UTC: 19:55 UTC: block 1 running (68 of 90, pushed at 36029e6af6); FX=target/fx BLOCK=1 lab/want-message/stream-each.sh. Next: block 2, block 3 as the clock allows, evidence.
