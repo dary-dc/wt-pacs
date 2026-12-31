@@ -1,0 +1,70 @@
+# 2026-12-31, the second table's cases, and the first table's again beside them
+
+## ./run.sh gap-short gap-long gap-reader route-moves same-address tcp (30 runs at once)
+GapShort          pass | connection 1: 10.1.0.2:59714 -> 10.2.0.2:59714 at 3.12 s, client's 0..412 (206 after the move), closed by peer: 1068822 (code 0) | moved 1079 ms after the cut | moved 6 ms after the return | longest silence 1.068822s
+GapShort          pass | connection 1: 10.1.0.2:60726 -> 10.2.0.2:60726 at 3.13 s, client's 0..414 (207 after the move), closed by peer: 1073539 (code 0) | moved 1079 ms after the cut | moved 12 ms after the return | longest silence 1.073539s
+GapShort          pass | connection 1: 10.1.0.2:46674 -> 10.2.0.2:46674 at 3.14 s, client's 0..416 (206 after the move), closed by peer: 1069138 (code 0) | moved 1064 ms after the cut | moved 10 ms after the return | longest silence 1.069138s
+GapShort          pass | connection 1: 10.1.0.2:34076 -> 10.2.0.2:34076 at 3.12 s, client's 0..413 (206 after the move), closed by peer: 1051413 (code 0) | moved 1072 ms after the cut | moved 10 ms after the return | longest silence 1.051622558s
+GapShort          pass | connection 1: 10.1.0.2:53042 -> 10.2.0.2:53042 at 3.15 s, client's 0..415 (205 after the move), closed by peer: 1054388 (code 0) | moved 1070 ms after the cut | moved 9 ms after the return | longest silence 1.054388s
+GapLong           pass | connection 1: 10.1.0.2:47158 -> 10.1.0.2:47158, client's 0..205 (0 after the move), timed out | ended 3004 ms after the cut | ended -1039 ms after the return
+GapLong           pass | connection 1: 10.1.0.2:36791 -> 10.1.0.2:36791, client's 0..207 (0 after the move), timed out | ended 3013 ms after the cut | ended -1021 ms after the return
+GapLong           pass | connection 1: 10.1.0.2:47695 -> 10.1.0.2:47695, client's 0..210 (0 after the move), timed out | ended 3010 ms after the cut | ended -1048 ms after the return
+GapLong           pass | connection 1: 10.1.0.2:32978 -> 10.1.0.2:32978, client's 0..204 (0 after the move), timed out | ended 3004 ms after the cut | ended -1058 ms after the return
+GapLong           pass | connection 1: 10.1.0.2:50932 -> 10.1.0.2:50932, client's 0..205 (0 after the move), timed out | ended 3029 ms after the cut | ended -1034 ms after the return
+GapReader         pass | connection 1: 10.1.0.2:54961 -> 10.2.0.2:54961 at 4.19 s, client's 0..1 (0 after the move), closed by peer: 2126451 (code 0) | moved 2131 ms after the cut | moved 82 ms after the return | longest silence 2.126451s
+GapReader         pass | connection 1: 10.1.0.2:44474 -> 10.2.0.2:44474 at 4.49 s, client's 0..1 (0 after the move), closed by peer: 2440800 (code 0) | moved 2440 ms after the cut | moved 382 ms after the return | longest silence 2.4408s
+GapReader         pass | connection 1: 10.1.0.2:53973 -> 10.2.0.2:53973 at 4.12 s, client's 0..1 (0 after the move), closed by peer: 2075322 (code 0) | moved 2074 ms after the cut | moved 22 ms after the return | longest silence 2.075322s
+GapReader         pass | connection 1: 10.1.0.2:42580 -> 10.2.0.2:42580 at 4.38 s, client's 0..1 (0 after the move), closed by peer: 2296845 (code 0) | moved 2330 ms after the cut | moved 248 ms after the return | longest silence 2.296845s
+GapReader         pass | connection 1: 10.1.0.2:49082 -> 10.2.0.2:49082 at 4.46 s, client's 0..1 (0 after the move), closed by peer: 2390174 (code 0) | moved 2396 ms after the cut | moved 333 ms after the return | longest silence 2.390174s
+RouteMoves        pass | connection 1: 10.1.0.2:44138 -> 10.2.0.2:44138 at 2.03 s, client's 0..305 (101 after the move), closed by peer: 17472 (code 0) | moved 6 ms after the cut | longest silence 17.472ms
+RouteMoves        pass | connection 1: 10.1.0.2:52512 -> 10.2.0.2:52512 at 2.04 s, client's 0..305 (101 after the move), closed by peer: 15415 (code 0) | moved 10 ms after the cut | longest silence 15.415ms
+RouteMoves        pass | connection 1: 10.1.0.2:43284 -> 10.2.0.2:43284 at 2.05 s, client's 0..306 (101 after the move), closed by peer: 14956 (code 0) | moved 11 ms after the cut | longest silence 14.956ms
+RouteMoves        pass | connection 1: 10.1.0.2:58052 -> 10.2.0.2:58052 at 2.03 s, client's 0..304 (101 after the move), closed by peer: 12517 (code 0) | moved 14 ms after the cut | longest silence 12.632037ms
+RouteMoves        pass | connection 1: 10.1.0.2:46358 -> 10.2.0.2:46358 at 2.06 s, client's 0..307 (101 after the move), closed by peer: 14011 (code 0) | moved 12 ms after the cut | longest silence 14.011ms
+SameAddress       pass | connection 1: 10.1.0.2:39487 -> 10.1.0.2:39487, client's 0..603 (0 after the move), closed by peer: 1018100 (code 0) | ended 3951 ms after the cut | ended 2921 ms after the return | longest silence 1.020612385s
+SameAddress       pass | connection 1: 10.1.0.2:33483 -> 10.1.0.2:33483, client's 0..602 (0 after the move), closed by peer: 1017505 (code 0) | ended 3984 ms after the cut | ended 2967 ms after the return | longest silence 1.017505s
+SameAddress       pass | connection 1: 10.1.0.2:49458 -> 10.1.0.2:49458, client's 0..601 (0 after the move), closed by peer: 1026723 (code 0) | ended 3915 ms after the cut | ended 2892 ms after the return | longest silence 1.026723s
+SameAddress       pass | connection 1: 10.1.0.2:47927 -> 10.1.0.2:47927, client's 0..600 (0 after the move), closed by peer: 1022245 (code 0) | ended 3948 ms after the cut | ended 2932 ms after the return | longest silence 1.022245s
+SameAddress       pass | connection 1: 10.1.0.2:54657 -> 10.1.0.2:54657, client's 0..602 (0 after the move), closed by peer: 1017578 (code 0) | ended 3973 ms after the cut | ended 2935 ms after the return | longest silence 1.022141936s
+Tcp               pass | connections accepted: 1, from 10.1.0.2:34896, client's 0..208 in order: true, the last read 10 ms after the cut
+  server's lte received 0 packets after the cut; client: backoff:5 unacked:1 lost:1 
+  IpOutNoRoutes 698  TcpActiveOpens 1  TcpRetransSegs 0  TcpPassiveOpens 1  TcpInSegs 211
+Tcp               pass | connections accepted: 1, from 10.1.0.2:34928, client's 0..205 in order: true, the last read 14 ms after the cut
+  server's lte received 0 packets after the cut; client: backoff:5 unacked:1 lost:1 
+  IpOutNoRoutes 698  TcpActiveOpens 1  TcpRetransSegs 0  TcpPassiveOpens 1  TcpInSegs 209
+Tcp               pass | connections accepted: 1, from 10.1.0.2:34898, client's 0..205 in order: true, the last read -3 ms after the cut
+  server's lte received 0 packets after the cut; client: backoff:5 
+  IpOutNoRoutes 710  TcpActiveOpens 1  TcpRetransSegs 0  TcpPassiveOpens 1  TcpInSegs 208
+Tcp               pass | connections accepted: 1, from 10.1.0.2:34922, client's 0..208 in order: true, the last read 25 ms after the cut
+  server's lte received 0 packets after the cut; client: backoff:5 
+  IpOutNoRoutes 711  TcpActiveOpens 1  TcpRetransSegs 0  TcpPassiveOpens 1  TcpInSegs 211
+Tcp               pass | connections accepted: 1, from 10.1.0.2:34906, client's 0..206 in order: true, the last read 13 ms after the cut
+  server's lte received 0 packets after the cut; client: backoff:5 
+  IpOutNoRoutes 710  TcpActiveOpens 1  TcpRetransSegs 0  TcpPassiveOpens 1  TcpInSegs 210
+
+## ./run.sh (the first table's 25 runs)
+Moves             pass | connection 1: 10.1.0.2:57306 -> 10.2.0.2:57306 at 2.09 s, client's 0..310 (101 after the move), closed by peer: 20782 (code 0) | moved 14 ms after the cut
+Moves             pass | connection 1: 10.1.0.2:48699 -> 10.2.0.2:48699 at 2.07 s, client's 0..309 (102 after the move), closed by peer: 19507 (code 0) | moved 14 ms after the cut
+Moves             pass | connection 1: 10.1.0.2:37164 -> 10.2.0.2:37164 at 2.05 s, client's 0..306 (101 after the move), closed by peer: 13864 (code 0) | moved 23 ms after the cut
+Moves             pass | connection 1: 10.1.0.2:44839 -> 10.2.0.2:44839 at 2.08 s, client's 0..310 (101 after the move), closed by peer: 16907 (code 0) | moved 13 ms after the cut
+Moves             pass | connection 1: 10.1.0.2:41055 -> 10.2.0.2:41055 at 2.07 s, client's 0..308 (102 after the move), closed by peer: 15062 (code 0) | moved 15 ms after the cut
+Stays             pass | connection 1: 10.1.0.2:55602 -> 10.1.0.2:55602, client's 0..208 (0 after the move), timed out | ended 3020 ms after the cut
+Stays             pass | connection 1: 10.1.0.2:53404 -> 10.1.0.2:53404, client's 0..205 (0 after the move), timed out | ended 3014 ms after the cut
+Stays             pass | connection 1: 10.1.0.2:42144 -> 10.1.0.2:42144, client's 0..208 (0 after the move), timed out | ended 3016 ms after the cut
+Stays             pass | connection 1: 10.1.0.2:46818 -> 10.1.0.2:46818, client's 0..209 (0 after the move), timed out | ended 3011 ms after the cut
+Stays             pass | connection 1: 10.1.0.2:39103 -> 10.1.0.2:39103, client's 0..205 (0 after the move), timed out | ended 3014 ms after the cut
+Reconnects        pass | connection 1: 10.1.0.2:40631 -> 10.1.0.2:40631, client's 0..205 (0 after the move), timed out | connection 2: 10.2.0.2:37312 -> 10.2.0.2:37312, client's 0..102 (102 after the move), closed by peer: 11081 (code 0) | ended 4013 ms after the cut
+Reconnects        pass | connection 1: 10.1.0.2:42886 -> 10.1.0.2:42886, client's 0..208 (0 after the move), timed out | connection 2: 10.2.0.2:46655 -> 10.2.0.2:46655, client's 0..102 (102 after the move), closed by peer: 10777 (code 0) | ended 4017 ms after the cut
+Reconnects        pass | connection 1: 10.1.0.2:50378 -> 10.1.0.2:50378, client's 0..205 (0 after the move), timed out | connection 2: 10.2.0.2:51684 -> 10.2.0.2:51684, client's 0..102 (102 after the move), closed by peer: 11138 (code 0) | ended 4013 ms after the cut
+Reconnects        pass | connection 1: 10.1.0.2:39867 -> 10.1.0.2:39867, client's 0..206 (0 after the move), timed out | connection 2: 10.2.0.2:43444 -> 10.2.0.2:43444, client's 0..102 (102 after the move), closed by peer: 11084 (code 0) | ended 4028 ms after the cut
+Reconnects        pass | connection 1: 10.1.0.2:54590 -> 10.1.0.2:54590, client's 0..207 (0 after the move), timed out | connection 2: 10.2.0.2:39843 -> 10.2.0.2:39843, client's 0..102 (102 after the move), closed by peer: 11195 (code 0) | ended 4011 ms after the cut
+SilentKeepAlive   pass | connection 1: 10.1.0.2:46537 -> 10.2.0.2:46537 at 2.51 s, client's 0..1 (0 after the move), closed by peer: 2009945 (code 0) | moved 420 ms after the cut
+SilentKeepAlive   pass | connection 1: 10.1.0.2:54914 -> 10.2.0.2:54914 at 2.52 s, client's 0..1 (0 after the move), closed by peer: 2010184 (code 0) | moved 502 ms after the cut
+SilentKeepAlive   pass | connection 1: 10.1.0.2:37382 -> 10.2.0.2:37382 at 2.53 s, client's 0..1 (0 after the move), closed by peer: 2009382 (code 0) | moved 469 ms after the cut
+SilentKeepAlive   pass | connection 1: 10.1.0.2:54980 -> 10.2.0.2:54980 at 2.51 s, client's 0..1 (0 after the move), closed by peer: 2010256 (code 0) | moved 450 ms after the cut
+SilentKeepAlive   pass | connection 1: 10.1.0.2:48680 -> 10.2.0.2:48680 at 2.52 s, client's 0..1 (0 after the move), closed by peer: 2010353 (code 0) | moved 499 ms after the cut
+Silent            pass | connection 1: 10.1.0.2:54279 -> 10.1.0.2:54279, client's 0..1 (0 after the move), timed out | ended 3966 ms after the cut
+Silent            pass | connection 1: 10.1.0.2:43343 -> 10.1.0.2:43343, client's 0..1 (0 after the move), timed out | ended 3981 ms after the cut
+Silent            pass | connection 1: 10.1.0.2:38064 -> 10.1.0.2:38064, client's 0..1 (0 after the move), timed out | ended 3997 ms after the cut
+Silent            pass | connection 1: 10.1.0.2:46106 -> 10.1.0.2:46106, client's 0..1 (0 after the move), timed out | ended 3940 ms after the cut
+Silent            pass | connection 1: 10.1.0.2:53840 -> 10.1.0.2:53840, client's 0..1 (0 after the move), timed out | ended 3988 ms after the cut

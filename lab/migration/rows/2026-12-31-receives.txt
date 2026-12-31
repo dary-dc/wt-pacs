@@ -1,0 +1,170 @@
+# 2026-12-31, the receive-only client: 4 rounds of RUNS=10, the four cases side by side in each (40 runs at once); cut moments k/40 of the spacing
+
+## ROUND=0: RUNS=10 ROUNDS=4 ROUND=0 ./run.sh receives-10 receives-50 receives-100 receives-full
+Receives10ms      moved | connection 1: 10.1.0.2:44763 -> 10.2.0.2:44763 at 2.12 s, client's 0..1 (0 after the move), closed by peer: 67225 (code 0) | moved 57 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:48554 -> 10.2.0.2:48554 at 2.17 s, client's 0..1 (0 after the move), closed by peer: 37149 (code 0) | moved 80 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:40382 -> 10.2.0.2:40382 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 28120 (code 0) | moved 41 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:41119 -> 10.1.0.2:41119, client's 0..1 (0 after the move), timed out | ended 3026 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:42710 -> 10.2.0.2:42710 at 2.13 s, client's 0..1 (0 after the move), closed by peer: 36926 (code 0) | moved 67 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:35375 -> 10.2.0.2:35375 at 2.10 s, client's 0..1 (0 after the move), closed by peer: 32398 (code 0) | moved 32 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:51794 -> 10.1.0.2:51794, client's 0..1 (0 after the move), timed out | ended 3021 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:45883 -> 10.1.0.2:45883, client's 0..1 (0 after the move), timed out | ended 3030 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:45855 -> 10.2.0.2:45855 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 65917 (code 0) | moved 45 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:43521 -> 10.2.0.2:43521 at 2.14 s, client's 0..1 (0 after the move), closed by peer: 67039 (code 0) | moved 45 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:57825 -> 10.2.0.2:57825 at 2.12 s, client's 0..1 (0 after the move), closed by peer: 60202 (code 0) | moved 56 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:45647 -> 10.2.0.2:45647 at 2.13 s, client's 0..1 (0 after the move), closed by peer: 64314 (code 0) | moved 46 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:45829 -> 10.1.0.2:45829, client's 0..1 (0 after the move), timed out | ended 3105 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:39640 -> 10.2.0.2:39640 at 2.17 s, client's 0..1 (0 after the move), closed by peer: 71869 (code 0) | moved 110 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:44140 -> 10.2.0.2:44140 at 2.17 s, client's 0..1 (0 after the move), closed by peer: 89380 (code 0) | moved 45 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:46512 -> 10.2.0.2:46512 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 61955 (code 0) | moved 47 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:54458 -> 10.1.0.2:54458, client's 0..1 (0 after the move), timed out | ended 3072 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:50483 -> 10.1.0.2:50483, client's 0..1 (0 after the move), timed out | ended 3086 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:52183 -> 10.1.0.2:52183, client's 0..1 (0 after the move), timed out | ended 3094 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:41402 -> 10.2.0.2:41402 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 60280 (code 0) | moved 30 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:60714 -> 10.2.0.2:60714 at 2.21 s, client's 0..1 (0 after the move), closed by peer: 140158 (code 0) | moved 111 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:37155 -> 10.1.0.2:37155, client's 0..1 (0 after the move), timed out | ended 3233 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:33609 -> 10.1.0.2:33609, client's 0..1 (0 after the move), timed out | ended 3109 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:38942 -> 10.1.0.2:38942, client's 0..1 (0 after the move), timed out | ended 3152 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:49604 -> 10.1.0.2:49604, client's 0..1 (0 after the move), timed out | ended 3126 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:34854 -> 10.1.0.2:34854, client's 0..1 (0 after the move), timed out | ended 3196 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:48264 -> 10.2.0.2:48264 at 2.20 s, client's 0..1 (0 after the move), closed by peer: 116721 (code 0) | moved 85 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:36348 -> 10.1.0.2:36348, client's 0..1 (0 after the move), timed out | ended 3181 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:52356 -> 10.1.0.2:52356, client's 0..1 (0 after the move), timed out | ended 3187 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:45236 -> 10.1.0.2:45236, client's 0..1 (0 after the move), timed out | ended 3174 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:38325 -> 10.2.0.2:38325 at 2.10 s, client's 0..1 (0 after the move), closed by peer: 73474 (code 0) | moved 67 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:37189 -> 10.2.0.2:37189 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 65564 (code 0) | moved 32 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:37201 -> 10.2.0.2:37201 at 2.06 s, client's 0..1 (0 after the move), closed by peer: 38466 (code 0) | moved 8 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:39912 -> 10.2.0.2:39912 at 2.09 s, client's 0..1 (0 after the move), closed by peer: 64226 (code 0) | moved 6 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:37812 -> 10.2.0.2:37812 at 2.09 s, client's 0..1 (0 after the move), closed by peer: 73692 (code 0) | moved 61 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:49404 -> 10.2.0.2:49404 at 2.05 s, client's 0..1 (0 after the move), closed by peer: 69127 (code 0) | moved 8 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:40834 -> 10.2.0.2:40834 at 2.10 s, client's 0..1 (0 after the move), closed by peer: 56531 (code 0) | moved 30 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:40278 -> 10.2.0.2:40278 at 2.13 s, client's 0..1 (0 after the move), closed by peer: 43609 (code 0) | moved 53 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:38483 -> 10.2.0.2:38483 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 50228 (code 0) | moved 29 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:46937 -> 10.2.0.2:46937 at 2.14 s, client's 0..1 (0 after the move), closed by peer: 58377 (code 0) | moved 54 ms after the cut
+
+## ROUND=1: RUNS=10 ROUNDS=4 ROUND=1 ./run.sh receives-10 receives-50 receives-100 receives-full
+Receives10ms      moved | connection 1: 10.1.0.2:33774 -> 10.2.0.2:33774 at 2.05 s, client's 0..1 (0 after the move), closed by peer: 37789 (code 0) | moved 39 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:32837 -> 10.2.0.2:32837 at 2.14 s, client's 0..1 (0 after the move), closed by peer: 40113 (code 0) | moved 84 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:40291 -> 10.1.0.2:40291, client's 0..1 (0 after the move), timed out | ended 3035 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:34915 -> 10.2.0.2:34915 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 23503 (code 0) | moved 38 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:34799 -> 10.1.0.2:34799, client's 0..1 (0 after the move), timed out | ended 3023 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:56206 -> 10.2.0.2:56206 at 2.14 s, client's 0..1 (0 after the move), closed by peer: 27732 (code 0) | moved 35 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:59296 -> 10.2.0.2:59296 at 2.17 s, client's 0..1 (0 after the move), closed by peer: 34374 (code 0) | moved 54 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:40972 -> 10.2.0.2:40972 at 2.17 s, client's 0..1 (0 after the move), closed by peer: 31256 (code 0) | moved 54 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:39241 -> 10.2.0.2:39241 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 43511 (code 0) | moved 53 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:48919 -> 10.2.0.2:48919 at 2.09 s, client's 0..1 (0 after the move), closed by peer: 29283 (code 0) | moved 46 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:48494 -> 10.2.0.2:48494 at 2.10 s, client's 0..1 (0 after the move), closed by peer: 55432 (code 0) | moved 34 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:51582 -> 10.2.0.2:51582 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 59300 (code 0) | moved 73 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:56758 -> 10.1.0.2:56758, client's 0..1 (0 after the move), timed out | ended 3075 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:44642 -> 10.2.0.2:44642 at 2.14 s, client's 0..1 (0 after the move), closed by peer: 61884 (code 0) | moved 61 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:33945 -> 10.2.0.2:33945 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 67542 (code 0) | moved 36 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:57705 -> 10.2.0.2:57705 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 67002 (code 0) | moved 54 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:51824 -> 10.2.0.2:51824 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 63121 (code 0) | moved 42 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:45559 -> 10.2.0.2:45559 at 2.20 s, client's 0..1 (0 after the move), closed by peer: 61506 (code 0) | moved 48 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:36344 -> 10.2.0.2:36344 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 61723 (code 0) | moved 30 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:56797 -> 10.2.0.2:56797 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 61166 (code 0) | moved 47 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:45511 -> 10.2.0.2:45511 at 2.22 s, client's 0..1 (0 after the move), closed by peer: 108610 (code 0) | moved 118 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:35993 -> 10.1.0.2:35993, client's 0..1 (0 after the move), timed out | ended 3118 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:47377 -> 10.1.0.2:47377, client's 0..1 (0 after the move), timed out | ended 3140 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:35005 -> 10.1.0.2:35005, client's 0..1 (0 after the move), timed out | ended 3132 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:42989 -> 10.2.0.2:42989 at 2.21 s, client's 0..1 (0 after the move), closed by peer: 109523 (code 0) | moved 92 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:48726 -> 10.2.0.2:48726 at 2.21 s, client's 0..1 (0 after the move), closed by peer: 113701 (code 0) | moved 109 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:49218 -> 10.1.0.2:49218, client's 0..1 (0 after the move), timed out | ended 3158 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:43723 -> 10.1.0.2:43723, client's 0..1 (0 after the move), timed out | ended 3170 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:39865 -> 10.1.0.2:39865, client's 0..1 (0 after the move), timed out | ended 3154 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:42142 -> 10.2.0.2:42142 at 2.23 s, client's 0..1 (0 after the move), closed by peer: 109748 (code 0) | moved 92 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:46628 -> 10.2.0.2:46628 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 46465 (code 0) | moved 64 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:35819 -> 10.2.0.2:35819 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 49821 (code 0) | moved 43 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:39159 -> 10.2.0.2:39159 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 56881 (code 0) | moved 48 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:33963 -> 10.2.0.2:33963 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 43412 (code 0) | moved 88 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:40992 -> 10.2.0.2:40992 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 48398 (code 0) | moved 14 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:39979 -> 10.2.0.2:39979 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 33416 (code 0) | moved 6 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:45102 -> 10.2.0.2:45102 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 47451 (code 0) | moved 31 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:38449 -> 10.2.0.2:38449 at 2.18 s, client's 0..1 (0 after the move), closed by peer: 41514 (code 0) | moved 70 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:39676 -> 10.2.0.2:39676 at 2.10 s, client's 0..1 (0 after the move), closed by peer: 36409 (code 0) | moved 44 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:43528 -> 10.2.0.2:43528 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 55673 (code 0) | moved 66 ms after the cut
+
+## ROUND=2: RUNS=10 ROUNDS=4 ROUND=2 ./run.sh receives-10 receives-50 receives-100 receives-full
+Receives10ms      moved | connection 1: 10.1.0.2:40796 -> 10.2.0.2:40796 at 2.14 s, client's 0..1 (0 after the move), closed by peer: 33733 (code 0) | moved 71 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:43102 -> 10.1.0.2:43102, client's 0..1 (0 after the move), timed out | ended 3069 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:59803 -> 10.1.0.2:59803, client's 0..1 (0 after the move), timed out | ended 3060 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:53696 -> 10.2.0.2:53696 at 2.09 s, client's 0..1 (0 after the move), closed by peer: 31359 (code 0) | moved 45 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:37273 -> 10.2.0.2:37273 at 2.20 s, client's 0..1 (0 after the move), closed by peer: 33810 (code 0) | moved 76 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:42205 -> 10.2.0.2:42205 at 2.17 s, client's 0..1 (0 after the move), closed by peer: 34483 (code 0) | moved 52 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:59089 -> 10.1.0.2:59089, client's 0..1 (0 after the move), timed out | ended 3041 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:40876 -> 10.1.0.2:40876, client's 0..1 (0 after the move), timed out | ended 3040 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:47273 -> 10.2.0.2:47273 at 2.17 s, client's 0..1 (0 after the move), closed by peer: 41121 (code 0) | moved 68 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:38453 -> 10.1.0.2:38453, client's 0..1 (0 after the move), timed out | ended 3029 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:38984 -> 10.2.0.2:38984 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 60892 (code 0) | moved 59 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:40373 -> 10.2.0.2:40373 at 2.18 s, client's 0..1 (0 after the move), closed by peer: 58944 (code 0) | moved 57 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:32897 -> 10.1.0.2:32897, client's 0..1 (0 after the move), timed out | ended 3092 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:47965 -> 10.1.0.2:47965, client's 0..1 (0 after the move), timed out | ended 3091 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:37593 -> 10.2.0.2:37593 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 58961 (code 0) | moved 70 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:59560 -> 10.2.0.2:59560 at 2.18 s, client's 0..1 (0 after the move), closed by peer: 62931 (code 0) | moved 84 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:42483 -> 10.2.0.2:42483 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 61718 (code 0) | moved 68 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:46305 -> 10.1.0.2:46305, client's 0..1 (0 after the move), timed out | ended 3073 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:52325 -> 10.1.0.2:52325, client's 0..1 (0 after the move), timed out | ended 3101 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:55452 -> 10.1.0.2:55452, client's 0..1 (0 after the move), timed out | ended 3078 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:44678 -> 10.1.0.2:44678, client's 0..1 (0 after the move), timed out | ended 3074 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:39585 -> 10.2.0.2:39585 at 2.24 s, client's 0..1 (0 after the move), closed by peer: 109510 (code 0) | moved 131 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:57321 -> 10.2.0.2:57321 at 2.22 s, client's 0..1 (0 after the move), closed by peer: 109584 (code 0) | moved 131 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:39861 -> 10.1.0.2:39861, client's 0..1 (0 after the move), timed out | ended 3184 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:42737 -> 10.1.0.2:42737, client's 0..1 (0 after the move), timed out | ended 3190 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:54535 -> 10.2.0.2:54535 at 2.21 s, client's 0..1 (0 after the move), closed by peer: 110876 (code 0) | moved 106 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:60280 -> 10.2.0.2:60280 at 2.20 s, client's 0..1 (0 after the move), closed by peer: 108849 (code 0) | moved 114 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:44554 -> 10.1.0.2:44554, client's 0..1 (0 after the move), timed out | ended 3198 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:54667 -> 10.1.0.2:54667, client's 0..1 (0 after the move), timed out | ended 3162 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:47757 -> 10.2.0.2:47757 at 2.31 s, client's 0..1 (0 after the move), closed by peer: 113932 (code 0) | moved 152 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:43910 -> 10.2.0.2:43910 at 2.14 s, client's 0..1 (0 after the move), closed by peer: 45254 (code 0) | moved 70 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:53917 -> 10.2.0.2:53917 at 2.13 s, client's 0..1 (0 after the move), closed by peer: 42332 (code 0) | moved 38 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:42794 -> 10.2.0.2:42794 at 2.13 s, client's 0..1 (0 after the move), closed by peer: 57737 (code 0) | moved 60 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:37625 -> 10.2.0.2:37625 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 53365 (code 0) | moved 39 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:35189 -> 10.2.0.2:35189 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 32419 (code 0) | moved 39 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:59982 -> 10.2.0.2:59982 at 2.12 s, client's 0..1 (0 after the move), closed by peer: 34263 (code 0) | moved 46 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:57968 -> 10.2.0.2:57968 at 2.17 s, client's 0..1 (0 after the move), closed by peer: 56017 (code 0) | moved 38 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:36737 -> 10.2.0.2:36737 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 33764 (code 0) | moved 45 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:47133 -> 10.2.0.2:47133 at 2.08 s, client's 0..1 (0 after the move), closed by peer: 51518 (code 0) | moved 42 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:50776 -> 10.2.0.2:50776 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 45068 (code 0) | moved 31 ms after the cut
+
+## ROUND=3: RUNS=10 ROUNDS=4 ROUND=3 ./run.sh receives-10 receives-50 receives-100 receives-full
+Receives10ms      moved | connection 1: 10.1.0.2:42927 -> 10.2.0.2:42927 at 2.10 s, client's 0..1 (0 after the move), closed by peer: 40949 (code 0) | moved 71 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:39616 -> 10.2.0.2:39616 at 2.17 s, client's 0..1 (0 after the move), closed by peer: 28723 (code 0) | moved 92 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:51961 -> 10.1.0.2:51961, client's 0..1 (0 after the move), timed out | ended 3036 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:59025 -> 10.2.0.2:59025 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 41846 (code 0) | moved 66 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:50128 -> 10.2.0.2:50128 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 33220 (code 0) | moved 46 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:35113 -> 10.1.0.2:35113, client's 0..1 (0 after the move), timed out | ended 3030 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:44472 -> 10.1.0.2:44472, client's 0..1 (0 after the move), timed out | ended 3029 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:40533 -> 10.2.0.2:40533 at 2.14 s, client's 0..1 (0 after the move), closed by peer: 40064 (code 0) | moved 62 ms after the cut
+Receives10ms      stayed | connection 1: 10.1.0.2:58709 -> 10.1.0.2:58709, client's 0..1 (0 after the move), timed out | ended 3039 ms after the cut
+Receives10ms      moved | connection 1: 10.1.0.2:38571 -> 10.2.0.2:38571 at 2.10 s, client's 0..1 (0 after the move), closed by peer: 34848 (code 0) | moved 59 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:35081 -> 10.2.0.2:35081 at 2.16 s, client's 0..1 (0 after the move), closed by peer: 59508 (code 0) | moved 103 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:47338 -> 10.2.0.2:47338 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 69799 (code 0) | moved 47 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:49453 -> 10.2.0.2:49453 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 62650 (code 0) | moved 76 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:33149 -> 10.2.0.2:33149 at 2.18 s, client's 0..1 (0 after the move), closed by peer: 57869 (code 0) | moved 71 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:57516 -> 10.1.0.2:57516, client's 0..1 (0 after the move), timed out | ended 3090 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:48901 -> 10.1.0.2:48901, client's 0..1 (0 after the move), timed out | ended 3100 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:32834 -> 10.2.0.2:32834 at 2.12 s, client's 0..1 (0 after the move), closed by peer: 63554 (code 0) | moved 48 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:58129 -> 10.1.0.2:58129, client's 0..1 (0 after the move), timed out | ended 3065 ms after the cut
+Receives50ms      moved | connection 1: 10.1.0.2:42294 -> 10.2.0.2:42294 at 2.18 s, client's 0..1 (0 after the move), closed by peer: 62022 (code 0) | moved 59 ms after the cut
+Receives50ms      stayed | connection 1: 10.1.0.2:49366 -> 10.1.0.2:49366, client's 0..1 (0 after the move), timed out | ended 3090 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:39134 -> 10.2.0.2:39134 at 2.21 s, client's 0..1 (0 after the move), closed by peer: 119156 (code 0) | moved 114 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:41946 -> 10.1.0.2:41946, client's 0..1 (0 after the move), timed out | ended 3141 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:33629 -> 10.1.0.2:33629, client's 0..1 (0 after the move), timed out | ended 3134 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:42215 -> 10.1.0.2:42215, client's 0..1 (0 after the move), timed out | ended 3142 ms after the cut
+Receives100ms     moved | connection 1: 10.1.0.2:48192 -> 10.2.0.2:48192 at 2.22 s, client's 0..1 (0 after the move), closed by peer: 115460 (code 0) | moved 76 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:54337 -> 10.1.0.2:54337, client's 0..1 (0 after the move), timed out | ended 3189 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:40199 -> 10.1.0.2:40199, client's 0..1 (0 after the move), timed out | ended 3159 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:51891 -> 10.1.0.2:51891, client's 0..1 (0 after the move), timed out | ended 3156 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:36849 -> 10.1.0.2:36849, client's 0..1 (0 after the move), timed out | ended 3174 ms after the cut
+Receives100ms     stayed | connection 1: 10.1.0.2:36894 -> 10.1.0.2:36894, client's 0..1 (0 after the move), timed out | ended 3149 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:53189 -> 10.2.0.2:53189 at 2.09 s, client's 0..1 (0 after the move), closed by peer: 42608 (code 0) | moved 28 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:43122 -> 10.2.0.2:43122 at 2.09 s, client's 0..1 (0 after the move), closed by peer: 37638 (code 0) | moved 39 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:60580 -> 10.2.0.2:60580 at 2.09 s, client's 0..1 (0 after the move), closed by peer: 55323 (code 0) | moved 61 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:35482 -> 10.2.0.2:35482 at 2.11 s, client's 0..1 (0 after the move), closed by peer: 35958 (code 0) | moved 64 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:49945 -> 10.2.0.2:49945 at 2.12 s, client's 0..1 (0 after the move), closed by peer: 39835 (code 0) | moved 48 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:48534 -> 10.2.0.2:48534 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 48699 (code 0) | moved 77 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:48223 -> 10.2.0.2:48223 at 2.15 s, client's 0..1 (0 after the move), closed by peer: 50885 (code 0) | moved 76 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:46797 -> 10.2.0.2:46797 at 2.12 s, client's 0..1 (0 after the move), closed by peer: 48545 (code 0) | moved 49 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:40896 -> 10.2.0.2:40896 at 2.13 s, client's 0..1 (0 after the move), closed by peer: 55725 (code 0) | moved 51 ms after the cut
+ReceivesFull      moved | connection 1: 10.1.0.2:44048 -> 10.2.0.2:44048 at 2.06 s, client's 0..1 (0 after the move), closed by peer: 41743 (code 0) | moved 21 ms after the cut
+

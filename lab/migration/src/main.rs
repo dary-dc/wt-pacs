@@ -46,6 +46,8 @@ enum Case {
     Silent,
     GapShort,
     GapLong,
+    /// The client writes only its 0 and keeps a keep-alive; the gap outlasts it.
+    GapReader,
     RouteMoves,
     SameAddress,
     MovesIpv6,
@@ -63,6 +65,7 @@ impl Case {
             "silent" => Case::Silent,
             "gap-short" => Case::GapShort,
             "gap-long" => Case::GapLong,
+            "gap-reader" => Case::GapReader,
             "route-moves" => Case::RouteMoves,
             "same-address" => Case::SameAddress,
             "moves-ipv6" => Case::MovesIpv6,
@@ -99,7 +102,11 @@ impl Case {
     }
 
     fn client_silent(self) -> bool {
-        matches!(self, Case::SilentKeepAlive | Case::Silent | Case::Receives(_))
+        matches!(self, Case::SilentKeepAlive | Case::Silent | Case::GapReader | Case::Receives(_))
+    }
+
+    fn keeps_alive(self) -> bool {
+        matches!(self, Case::SilentKeepAlive | Case::GapReader)
     }
 
     /// None: a case whose outcome is counted, not asserted.
@@ -115,6 +122,7 @@ impl Case {
                 Case::Silent => (1, false, false, false, TimedOut, None),
                 Case::GapShort => (1, true, false, true, ClientReadEverything, Some(Long)),
                 Case::GapLong => (1, false, false, false, TimedOut, None),
+                Case::GapReader => (1, true, false, false, ClientReadEverything, Some(Long)),
                 Case::RouteMoves => (1, true, false, true, ClientReadEverything, Some(Short)),
                 Case::SameAddress => (1, false, false, false, ClientReadEverything, Some(Long)),
                 Case::Receives(_) => return None,
@@ -392,7 +400,7 @@ async fn client(case: Case) -> Result<()> {
     let mut roots = RootCertStore::empty();
     roots.add(CertificateDer::from(std::fs::read("cert.der")?))?;
     let mut config = ClientConfig::with_root_certificates(Arc::new(roots))?;
-    config.transport_config(transport(case == Case::SilentKeepAlive));
+    config.transport_config(transport(case.keeps_alive()));
 
     let bind = if case.client_bound_to_wifi() { CLIENT_ON_WIFI.into() } else { case.client_wildcard() };
     exchange(bind, &config, case).await?;

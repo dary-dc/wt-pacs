@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every case RUNS times (5), all side by side, each run in its own two network namespaces: README.md.
 #   run.sh [CASE...]    the first table's cases: moves stays reconnects silent-keep-alive silent
-#                       the second's: gap-short gap-long route-moves same-address tcp moves-ipv6
+#                       the second's: gap-short gap-long gap-reader route-moves same-address tcp moves-ipv6
 #                       receives-10 receives-50 receives-100 receives-full
 # Root and iproute2; without root it runs itself again inside a user namespace.
 set -euo pipefail
@@ -24,11 +24,12 @@ within_10s() {
   return 1
 }
 
-# A receiver's cuts fall at RUNS moments spread evenly over its server's spacing.
+# A receiver's cuts fall at RUNS x ROUNDS moments spread evenly over its server's spacing; ROUND (0 ..) is this call's.
 cut_offset() {
   local spacing=${1#receives-}
   [[ $spacing =~ ^[0-9]+$ ]] || spacing=0
-  awk -v ms="$spacing" -v k="$2" -v n="$RUNS" 'BEGIN { print 2 + ms * (k - 1) / n / 1000 }'
+  awk -v ms="$spacing" -v k="$2" -v n="$RUNS" -v r="${ROUND:-0}" -v rs="${ROUNDS:-1}" \
+    'BEGIN { print 2 + ms * ((k - 1) * rs + r) / (n * rs) / 1000 }'
 }
 
 cut() {
@@ -42,12 +43,12 @@ cut() {
   esac
 }
 
-# The link back after a gap: 1 s, or 4 s for gap-long (over the 3 s idle limit).
+# The link back after a gap: 1 s; 2 s for gap-reader (past its 1.5 s keep-alive); 4 s for gap-long (past the 3 s idle limit).
 restore() {
   local case=$1 client=$2 dir=$3
   case $case in
-    gap-short | gap-long)
-      sleep "$([[ $case == gap-long ]] && echo 4 || echo 1)"
+    gap-*)
+      sleep "$(case $case in gap-long) echo 4 ;; gap-reader) echo 2 ;; *) echo 1 ;; esac)"
       ip -n "$client" link set lte up
       ip -n "$client" route add default via 10.2.0.1 metric 2 ;;
     same-address)
