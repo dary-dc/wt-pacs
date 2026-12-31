@@ -66,6 +66,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-SIMPLEST-SERVER-FIX-REVIEW (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:10 | LIST-SIMPLEST-SERVER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
 | LIST-LIMIT-AND-CONTROLLER | 01-01 00:00 | — | `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md` on the ledger | 12-31 23:59 |
 | LIST-LIMIT-AND-CONTROLLER-REVIEW | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| BBR-HELD-STARTUP-FIX (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 19:40 | — | `claude/bbr-held-startup` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-HELD-STARTUP-FIX/` on the ledger | 01-01 23:59 |
+| BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 19:40 | BBR-HELD-STARTUP-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 01-01 23:59 |
 | LINK-DATA-AUDIT | 01-01 00:00 | — | `docs/transport/link-conditions.md` corrected in place on `claude/link-data-audit` from `claude/release-v0`, draft PR into it; the findings in `docs/queue/LINK-DATA-AUDIT/page.md` on the ledger | 12-31 23:59 |
 | LINK-DATA-AUDIT-REVIEW | 01-01 00:00 | LINK-DATA-AUDIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-NEVER-TWICE | 01-01 00:00 | — | `docs/queue/LIST-NEVER-TWICE/page.md` on the ledger; any model on `claude/list-never-twice` from `claude/list-two-gains` | 12-31 23:59 |
@@ -298,6 +300,16 @@ nothing else on the page changed. Ends "holds" or blocked for the owner.
 *Plan, theory and reading; a model only where theory does not decide.* (1) From the specifications (RFC 9002, RFC 9438, the BBR drafts) and quinn's source: what each of Cubic, `cubic-restart`, quinn's BBR, `bbr-bound` and BBRv3 does when the sender is held by W or by L and not by the window: when it counts as application-limited, how its window or its rate estimate moves then and after, pacing included, and in a quiet read.
 (2) The three regions, as formulas: W under what the link needs, between that and the controller's window, and above it. In each, who binds, the network queue left, the link's idle time. Say plainly on which links W keeps the queue short, and on which it does not (a slow link with a deep queue, where 4 MB is seconds). (3) Late acknowledgements: the 25 ms, acknowledgements thinned or compressed by a radio, a loss (quinn frees a piece only once it is acknowledged whole).
 (4) Rate falls and rises, a longer round trip, two sessions on one link. (5) Without W, with L alone, what is lost and under which controller. (6) W at 2, 4 and 10 MB and one better way if found, side by side. Ends with one proposal and the plain-prose explanation for the owner.
+
+### BBR-HELD-STARTUP-FIX (appended by LIST-LIMIT-AND-CONTROLLER, 12-31)
+
+*Found (read and model, 12-31):* `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md` §1.2: when W holds the sender, quinn's BBR (the default, and `bbr-bound`'s inner) counts every acknowledgement as application-limited, so `check_if_full_bw_reached` never lets it leave Startup, and Startup's `self.cwnd += bytes_acked` (`congestion/bbr/mod.rs:309`, its guard compares a gain with bytes) grows the window without end; losses do not shrink it there. W is then the only limit (model: c725 at 2 MiB, 63 MB of window, 11 % loss at near-short).
+*Plan, simplest first.* (1) A patch beside quinn-proto's two (`patches/`, `patched/quinn-proto/build.rs`): Startup grows the window only on acknowledgements not application-limited, as RFC 9002 §7.8 asks; `on_end_acks` has the flag. Nothing else of BBR changes. (2) Only if (1)'s test cannot run in the gate: the same rule as a wrapper over the public `Controller` trait in `server/src/transport/`, as `loss_bound.rs` is. Ruled out: changing W, or a W that follows the window (the owner, 12-31).
+*Checked by:* a test that fails without the change (held Startup: application-limited acknowledgements grow no window), mutated; `wsim.rs` of LIST-LIMIT-AND-CONTROLLER rerun with the patch, interleaved with the unpatched crate, on its seven links: held Startup gone at c725 2 MiB, and no link's queue, loss or use worse by more than the unpatched run's spread. Rows to `docs/queue/BBR-HELD-STARTUP-FIX/` on the ledger. Fixtures and limits as that page's §0; no time is a reader's. Ends with the plain-prose explanation for the owner.
+
+### BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31)
+
+Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER nor the fix: the patch read against `congestion/bbr/mod.rs` and RFC 9002 §7.8, the test mutated again, the model's rows recomputed from `wsim.rs`. Ends "holds" or fix rows; not merged.
 
 ### LINK-DATA-AUDIT
 
