@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-31 18:36 UTC
-heartbeat: 2026-12-31 18:44 UTC
+heartbeat: 2026-12-31 18:45 UTC
 by: cHTSjUa6
-outputs: (none yet)
+outputs: ledger docs/queue/LIST-NEVER-TWICE-REVIEW/ and queue-list fix rows at 0588ea6d38; nothing built; no PR
 
 ## Plan
 
@@ -24,3 +24,13 @@ Findings in `docs/queue/LIST-NEVER-TWICE-REVIEW/findings.md` on the ledger.
 2026-12-31 18:36 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `docs/queue/LIST-NEVER-TWICE/page.md` at `19b3fa6145`: does not hold yet, two blockers, fix rows appended.
+Findings: `docs/queue/LIST-NEVER-TWICE-REVIEW/findings.md`; checker with the added cases: `docs/queue/LIST-NEVER-TWICE-REVIEW/orders_rev.py`.
+Holds (rerun): `results.txt` and `results-wider.txt` byte-identical; the seven faults caught; the model's 131 and 60 twice, 71 in AWAY-BACK and identical waits recomputed from `rows.jsonl`; §4's 0.16, 0.87 and 0.15 s redone (derived).
+B1 (checked): a frame failed on its way (stream cut, envelope unreadable, `docs/WIRE.md` l. 33-36) is never sent again under A and under B; treated as had (forget, or re-dial), both hold, wider too.
+B2 (checked): `forget` must go once per letting go; "every listed frame once had" sends twice and while held; a set of frames let go, named when listed, holds. Page state for 7' is that set.
+Minors: a paraphrase in quotation marks; §4's slow start against the server's BBR-based controller; §3's events to name the cut.
+Fixtures: 3 frames, 3 views, up to 4 moves, 2 losses, 1 re-dial, 3 frames on their way; model rows only (orders and bytes); nothing built, no phone, browser or lab host.
+Appended LIST-NEVER-TWICE-FIX and LIST-NEVER-TWICE-FIX-REVIEW; ORDERED-LIST-ONLY-BUILD now also needs LIST-NEVER-TWICE-FIX-REVIEW done.
+For the owner: the answer stands (lists alone cannot do it; `forget` is the smallest addition), but two rules must be added first: a frame that fails in transit counts as received, and a frame goes in `forget` once each time it is let go.
