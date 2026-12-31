@@ -52,6 +52,7 @@ At 0.1 % every figure is a tenth of the 1 % one, to within the error (FLICK 0.8 
 
 * **The rule behind the table (derived):** at small p, the chance of a hold ≈ p × (the gesture's lists sent in the last srtt before its end), and the hold lasts about one srtt. Bursts gather the losses: a burst that takes several lists counts once. So for flicks bursts hold *fewer* gestures than independent loss, though each hold is longer by the burst.
 * **Where the list is worse than today:** flicks and bursts of steps, which send more lists than asks inside one round trip (20 against 10; `LIST-MESSAGES-UNDER-OVERLOAD` §2). **Where today is worse:** JUMPS on c725 and SMALL, where today's asks are many and close together. Elsewhere the two are the same: one message is exposed.
+* **Round trips of 20 and 200 ms** (derived from the rule, not replayed; the flick's lists 16 ms apart): at 1 %, 20 ms holds about 1 − 0.99^2.2 ≈ 2.2 % of flicks for about 20 ms, and 200 ms about 1 − 0.99^13.5 ≈ 13 % for about 0.2 s. With a stream for each list, both are 1 %.
 * **Under `bbr`, the product's controller, the figures are not known to be smaller.** The rows' own `bbr` visits (JUMP r40 B-bbr and T-bbr, 40 visits) report a median srtt of 122 ms, against 99 ms for Cubic's visits on r40. Had srtt stayed at the empty link's 40 ms, the flick at 1 % would be held about p × (1 + 40 ÷ 17) ≈ 3.4 % of the time (theory). **Not replayed.**
 
 ## 3 · What the server writes meanwhile, and what the reader sees (derived)
