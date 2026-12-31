@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-31 (what decides whether a connection that never rebinds goes on, `lab/migration` second table); 2026-12-30 (a connection that moves without rebind, `lab/migration`); 2026-12-27 (a redial asks only what is owed); 2026-12-26 (how the relay names its series, a proposal, #969 in gather 12); 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-31 (the first packets on the new network lost, `lab/migration` third table and page §8); 2026-12-31 (what decides whether a connection that never rebinds goes on, `lab/migration` second table); 2026-12-30 (a connection that moves without rebind, `lab/migration`); 2026-12-27 (a redial asks only what is owed); 2026-12-26 (how the relay names its series, a proposal, #969 in gather 12); 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -20,6 +20,11 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   six cases 30 of 30, the receive-only shares, one mutant per case, qlog packet numbers; `moves-ipv6` owed a host with
   IPv6. Its blind review held two blockers, fixed in place 2026-12-31: TCP's refusal at its kernel source (page §4, with the
   address-kept rows) and the 15 s ping's derived wait in `../native/design.md`; the fix's blind review queued.
+* **The first packets on the new network lost** (2026-12-31): page §8 and the README's third table, same branch and PR 1105;
+  a 2 s drop of the server's packets on the new link, idle limit 30 s, five cases 25 of 25 and 6 of 6 cuts that moved
+  first; one mutant per case. Every client that went on sending moved again after quinn gave the first move up at
+  3.07 s; the one with nothing more to send timed out. The native keep-alive's options tabled in §8, none chosen. Its
+  blind review queued.
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
 `claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.

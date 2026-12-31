@@ -187,12 +187,15 @@ nothing here decodes.
 
 ## 8. A scenario to consider: the old network is off and the first packets on the new one are lost
 
-*2026-12-31. Recorded for a later decision; nothing is decided here. The simulations are queued
-(`docs/queue-migration-2026-12-30.md` §MIGRATION-FIRST-PACKETS-LOST on `claude/work-ledger`), not run.*
+*2026-12-31. Recorded for a later decision; nothing is decided here. Predictions written before any run (the table's
+middle column, kept as written); simulated the same day, `lab/migration/` §The third table, raw rows
+[`rows/2026-12-31-first-packets-lost.txt`](../../../lab/migration/rows/2026-12-31-first-packets-lost.txt) and
+[`rows/2026-12-31-first-packets-lost-mutants.txt`](../../../lab/migration/rows/2026-12-31-first-packets-lost-mutants.txt).*
 
 **What to take from it.** With the old network off, a client that keeps sending is probably the only guarantee that the
 connection moves and so survives. Two reasons: the server learns the new address only from a packet the client sends
-(§2), and one such packet may not be enough, as below.
+(§2), and one such packet may not be enough, as below. The simulations agree (*measured*, scope below): every client
+that went on sending after its first flight was lost moved again; the one that had nothing more to send was lost.
 
 **How a move is undone** (*source*, quinn-proto 0.11.19, `connection/mod.rs`; 0.11.14 has the same lines).
 1. The client's first packet from the new address starts the move. The server sends that address a PATH_CHALLENGE and
@@ -201,7 +204,8 @@ connection moves and so survives. Two reasons: the server learns the new address
 2. Every later packet to that address would repeat the challenge ("Transmit challenges with every outgoing frame on an
    unvalidated path", `:3238`), but until the address is proven the server may send it only "three times the amount of
    data received from that address" (RFC 9000 §8). The challenge is padded to a full datagram, so a client sending
-   small packets leaves the server silent ("blocked by anti-amplification").
+   small packets leaves the server silent ("blocked by anti-amplification"; the test is
+   `self.total_recvd * 3 < self.total_sent + bytes_to_send`, `paths.rs:160`).
 3. The timer ends: "path validation failed" (`:1223–1229`), and the server goes back to the previous address, which is
    the network that is off.
 4. The client's next packet starts the move again, with a new challenge. With no next packet, nothing does.
@@ -212,22 +216,52 @@ lost, and received 235 in 3 s, where 842 would have let it send again (*derived*
 3.07 s, moved again at the client's next packet, 0.5 s later, and the messages of those 4 s arrived together. Same
 connection, nothing lost.
 
-**What each client would do** (*theory*, to be simulated):
+**The simulation** (*measured*, 2026-12-31). Fixture: one cloud container, Linux 6.18, veth, no delay, a debug build,
+quinn 0.11.11 / quinn-proto 0.11.19, the idle limit 30 s on both ends; 25 runs side by side, then two more rounds of the
+fourth case. `wifi` is deleted 2.5 s after the handshake; from just before that, for 2 s, an `nft` rule in the server's
+namespace drops everything the server sends over `lte` and counts it, and a second rule counts what it receives there.
+The server writes a number each 10 ms; it reads its client's address at that tick, so a move or a return is timed to
+10 ms. Behaviour, not a phone's times: no radio, no round trip to speak of, a loss that is total for 2 s and then none.
 
-| client, its first flight on the new network lost | expected |
-| --- | --- |
-| writes small messages often | moves again at its first packet after the 3.07 s |
-| writes, or pads, about 850 bytes or more within the 3 s | the server may repeat the challenge at once: no 3 s wait |
-| only reads, with a keep-alive | the PING is unanswered, so it is sent again at doubling intervals; the first after the 3.07 s moves it |
-| only reads, no keep-alive, moved by an acknowledgement it owed | nothing more to send: the server returns to the dead address and the connection times out |
+| client, its first flight on the new network lost | predicted (*theory*) | measured, 5 runs each |
+| --- | --- | --- |
+| writes 4 bytes a second (`lost-writes`) | gives the move up after about 3.07 s, moves again at the client's next packet | 5 of 5 as predicted: moved 30–475 ms after the cut, back 3.07–3.09 s later, moved again 0.36–0.93 s after that (the next write); one connection, every number in order; the reader's longest wait 3.45–4.47 s |
+| the same rate, each write 1,000 bytes (`lost-padded`) | the challenge is repeated at the client's next packet; no wait for the timer | 5 of 5: never given up, one move; but the next packet inside the drop was lost too, so the move was proven at the first write after it; longest wait 2.34–2.47 s |
+| only reads, keep-alive 1.5 s (`lost-keep-alive`) | the PING is unanswered and sent again at doubling intervals; the first after the 3.07 s moves it | 5 of 5 as predicted: moved first by an owed acknowledgement (2 runs, 32–35 ms after the cut) or the keep-alive (3 runs, 1.51 s), back 3.07 s later, moved again 0.93–1.34 s after that; longest wait 4.03–5.63 s |
+| only reads, no keep-alive, moved by an acknowledgement it owed (`lost-owed-ack`) | nothing more to send: the server returns to the dead address and the connection times out | 6 of 15 cuts moved first, and only those count: 6 of 6 as predicted, back 3.07–3.08 s after the move, no answer to any challenge, timed out 30.03–30.04 s after the cut. The other 9 never moved and timed out too |
+| writes 4 bytes a second, nothing dropped (`writes-slowly`, the control) | one move, no wait | 5 of 5: one move, never given up, one challenge answered; longest wait 29–477 ms, the time to the client's next packet |
 
-The last row is the one §3 does not show: there, "moved" was enough because no packet was lost.
+*The drop, counted* (the `nft` rules, IP bytes, in the 2 s): in `lost-writes`, `lost-keep-alive` and `lost-owed-ack` the
+server sent 2 packets, 2,582 bytes, all dropped, and nothing more: it was blocked, having received 641–780, 320–521 and
+65 bytes (one packet) over `lte`, under the 861 that would let it send again (*derived*, 2,582 / 3). In `lost-padded` it
+sent 6–7 packets, 7,494–8,722 bytes, all dropped, against 2,589–2,841 received: it kept sending up to its limit. In the
+control the same rules let 164–210 packets through. So the first flight, and only the server's packets on `lte` for those
+2 s, were lost, and the client's arrived.
+
+*What the prediction missed.* (1) The padded client was not spared a wait: it was spared the 3.07 s timer, but its
+next packet fell inside the loss too, so its wait was the loss's length plus the time to its next write. A single large
+packet does not lift the limit if it is lost with the rest. (2) What starts the first move was not predicted: in 9 of the
+20 runs that moved in the four other cases it was an acknowledgement the client owed at the cut, not its write or its
+keep-alive; the outcome did not change. (3) The phone's 0.5 s to the next packet was here 0.36–0.93 s for writes (the next 1 s tick) and
+0.93–1.34 s for the keep-alive (the next doubled probe).
+
+*Each case's mutant* (3 runs each, all fail): nothing dropped (`lost-writes`: never given up), each write one number
+(`lost-padded`: given up), no keep-alive (`lost-keep-alive`: timed out), a 1.5 s keep-alive (`lost-owed-ack`: moved
+again and read everything), the 2 s dropped (`writes-slowly`: given up).
 
 **To evaluate for the native client.** It already sends a PING every 15 s (`KEEP_ALIVE`, `client/native/src/transport.rs`),
-which keeps an idle session but lets a reader wait up to about 15 s after a change (§6). Options, none chosen: leave it;
-a shorter interval; send something as soon as the system reports a new network, large enough to lift the server's limit;
-or find the session dead at the next ask and dial again. Sending keeps the connection and hides the change; its cost is
-a packet, and on a phone a radio wake, per interval.
+which keeps an idle session but lets a reader wait up to about 15 s after a change (§6). Options, none chosen; a reader
+whose first flight is lost, from these numbers only:
+
+| option | longest wait after the change | packets it costs |
+| --- | --- | --- |
+| leave the 15 s PING | *derived*: up to 15 + 3.07 + about 1.3 ≈ 19.4 s (the PING, the timer, the next doubled probe as in `lost-keep-alive`) | one PING (and its acknowledgement) per 15 s idle; after a change, its probes: 5–8 packets received in the 2 s here |
+| a shorter interval | *measured* at 1.5 s: 4.03–5.63 s; *derived*: the interval + about 4.4 s | one PING per interval idle: 40 a minute at 1.5 s |
+| a packet at once on a new network, small (a PING) | *derived*: about 4.0–4.4 s, as the `lost-keep-alive` runs moved first at the cut (3.07 s plus the next probe); a PING is resent until answered, an acknowledgement is not | one packet and its probes per change |
+| the same, large (about 1,000 bytes or more) | *derived*: as small, if the large packet is lost with the rest; no timer wait only if a large packet arrives after the loss (`lost-padded`: 2.34–2.47 s with a 2 s loss) | about 1 kB per packet sent large |
+| re-dial at the next ask | not measured here: the connection is lost (`lost-owed-ack`: timed out at 30 s), the wait is the next ask plus a handshake | none between asks; a handshake per change |
+
+Sending keeps the connection and hides the change; its cost is a packet, and on a phone a radio wake, per interval.
 
 ## For the owner, in plain words
 
@@ -239,3 +273,9 @@ longest the reader waits: 1.5 s here. If the network is gone for longer than the
 default) the connection is gone and the app must reconnect. A plain TCP connection cannot do any of this: it keeps
 trying from an address that no longer exists and never reaches the server. None of this was measured on a phone; it
 is the behaviour of the real Linux network stack and the real quinn library on one machine.
+
+When the new network loses the server's first packets (§8), the connection is
+not proven on the new network and the server goes back to the old one after about 3 s. It moves again only if the
+app sends something more; an app that sends nothing more loses the connection. In the simulation every client that
+went on sending, by writing or by a keep-alive, kept its connection, at the cost of a wait of 2.3 to 5.6 s; the one that
+sent nothing more lost it, 6 times of 6.
