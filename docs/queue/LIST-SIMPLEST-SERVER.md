@@ -19,7 +19,7 @@ The owner's loop with no memory is not enough. The page lists what it lacks, fra
 Eight ways weighed through the brief's five orders of events. Written-per-connection never re-sends a lost frame without a message. Cleared at the ack goes twice, or never. A count needs a field in the list and in the frame head.
 Theory: no rule that reads only writes, lists and acks can both avoid sending twice and avoid never sending. "Left out and back while on its way" and "landed, lost, two lists" look the same to the server. So a field (`forget`) or a second message is the only way to have both.
 Proposal (3a): one mark per entry of the slot's list. An arriving list keeps the marks of the frames it still names, applied as it arrives. The page, on a lost frame, sends the list without it, then with it. Nothing new on the wire, nothing held past the list, a Mutex and a Notify in place of asks.rs.
-Model: 0 never; waits as `forget` in all 576 visits; twice only for a frame left out and named again while on its way (AWAY-BACK, 1 to 4 frames of 2 MB).
+Model: 0 never; waits as `forget` in all 576 visits; twice only for a frame left out and named again while on its way (AWAY-BACK, 1 to 5 frames of 2 MB; corrected from "1 to 4" 12-31 by LIST-SIMPLEST-SERVER-FIX).
 Scale: the state is orders of magnitude under QUIC's own W; the host's network saturates first.
 No fix row: no defect found in the build. The spec's four lines are proposed in §5, not edited. No line doc changed: nothing on a branch.
 Fixtures: the model's (dbts_b1 2.14 MB and 50 KB frames, r40 r150 c725 c725q, D 15, L 64 KB): orders and bytes, never a reader's time.

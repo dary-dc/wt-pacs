@@ -7,6 +7,13 @@ new arms only: [`model/mem.diff`](model/mem.diff), rows in [`model/rows.jsonl`](
 Labels: **read** (code at that commit), **sourced** (quoted), **derived** (arithmetic on what is cited), **theory**, **model**
 (the stand-in: an order of landings and a count of bytes, never a reader's time).
 
+*Corrected 2026-12-31 (LIST-SIMPLEST-SERVER-FIX), in place, for B1 and m1–m7 of
+[`LIST-SIMPLEST-SERVER-REVIEW/findings.md`](../LIST-SIMPLEST-SERVER-REVIEW/findings.md):* §2.1 gains a lines column (B1)
+and §5 and *For the owner* restate the choice with it; 3a's twice is 1 to 5 frames, not 1 to 4 (m1); §1's c725 cell is
+⌈B ÷ S⌉ (m2); the pseudocode's page sends lists as today (m3); proposed lines for spec §2 rule 1 and §4's `asks.rs` (m4);
+the no-fix sentence cites `request_frame` (m5); way 6's cell (m6); 3b's and way 2's never-come counts labelled as the
+model's ack order, RFC 9000 quoted (m7). The answer and proposal 3a are unchanged; no model row changed.
+
 *Question:* if the list is the only message that asks for frames, what is the least the server must hold to keep the promises
 of the spec's §2, and is the owner's loop, as they describe it, enough? *Decides:* the spec's §4, and what replaces `asks.rs`,
 `written` and `forget`.
@@ -38,7 +45,7 @@ the list wants after it.
 
 | (derived) | r40: R 2.5 MB/s, m 40 ms | c725 under Cubic: R 12.9 MB/s, q up to 725 ms |
 | --- | --- | --- |
-| frames of 2.14 MB | B ≈ 2.3 MB: ≤ 2 frames a list, 0.86 s of link each | B ≤ W + S ≈ 4.2 MB: ≤ 3 frames |
+| frames of 2.14 MB | B ≈ 2.3 MB: ≤ 2 frames a list, 0.86 s of link each | B ≤ W + S ≈ 4.2 MB: ≤ 2 frames |
 | frames of 50 KB | B ≈ 0.21 MB: ≤ 5 frames a list | B ≤ W + S: ≤ 43 frames |
 
 **Which gestures (model, sight lag 0, no loss, 12 cells × 4 links):** the frames on their way are hit only when the next list
@@ -64,21 +71,31 @@ loop as described is not enough.** It also breaks §2.3 (once) outright.
 
 ### 2.1 The ways
 
-| way | size | who sets / clears | twice | never | a frame lost on the page after it arrived | new on the wire |
-| --- | --- | --- | --- | --- | --- | --- |
-| **0** nothing (§1) | 0 | — | every list that names a frame on its way | no | comes: it is listed, so written | nothing |
-| **1** written in this connection (the build: `planner.rs` `written`, **read**) | n frames (a `Vec<bool>`, n bytes) | the loop at each write / never | no | **yes**: a frame lost after it arrived is never written again (model: 14 visits with loss; 2 without, the returns past an evicted frame at c725). The page stalls 3 s, then re-dials (LIST-ONLY-MESSAGE §1) | needs `request_frame` (built) or `forget` | nothing, or the field `forget` |
-| **2** written and not acknowledged (LIST-DESIGN §4 row 2) | ≤ the frames under way | the loop / each frame's acknowledgement (a task already waits on each: `link.rs` `acks`, **read**) | a list sent before the page's code saw the frame but arriving after the ack: 24 and 139 more frames over the cells at a sight lag of 10 and 50 ms, ack delay 0 (model; LIST-TWO-GAINS §5's 26, 105, 45 reproduced exactly) | **yes**: a frame lost at once whose list arrives before the ack (model: 11 visits at an ack delay of 25 ms) | comes once acknowledged | nothing. The WebSocket has no ack per frame, so there it is way 1 |
-| **3a** written, until a list leaves it out | ≤ the list's length: only frames the newest list names stay marked | the loop at each write / **each list as it arrives**, for the frames it leaves out | **a frame left out, then named again while on its way**: in AWAY-BACK (a jump away and back within a frame's trip) 1 to 4 frames of 2 MB, 1.07 to 1.34 bytes per byte needed in that gesture. None in the other 9 cells (model) | no, with the page's two lists below (model: 0 visits) | if any list has left it out since it landed, its mark is gone and it comes. If it was lost before that, the page sends the list without it, then the list with it | nothing |
-| **3b** as 3a, cleared only once acknowledged | as 3a | as 3a, plus the ack | only within the page's lag j after the ack (model: as way 1) | **yes**: the list without it can arrive before the ack (model: 6 to 8 visits at an ack delay of 25 ms) | as 3a, unless the ack comes late | nothing |
-| **4** only what is in its own or QUIC's send buffer | ≤ L + S | the loop / the frame's last byte sent | everything sent and not yet seen: B ≈ min(W, R·(m + q + j)) a list (theory: way 0 without the S + L term) | no | comes | nothing |
-| **5** the page says what it *has* (not what it lacks) | as 1 | the loop / a list saying "had" | no | the same hole as 3a, with no two-list way out: a frame lost before any list said "had" is never written again. The list's runs also grow with what was received | as 3a | the list's meaning |
-| **6** *found*: a count. Each frame's head carries the server's write number; each list says up to which number the page's code has seen every write | ≤ the frames under way | the loop / a list's count | only when a loss reorders two frames | no | comes: its number is under the count | a field in the list **and** one in the frame head (which the decoders, the WebSocket and the native client share) |
-| **7** way 1 with `forget` (LIST-ONLY-MESSAGE C) | n bits | the loop / `forget` | no | no | the page names it once in `forget`. The page keeps `landedHere` | a field in the list |
+| way | size | who sets / clears | twice | never | a frame lost on the page after it arrived | new on the wire | lines, server / page (about) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **0** nothing (§1) | 0 | — | every list that names a frame on its way | no | comes: it is listed, so written | nothing | ≈ 2: a cursor into the slot's list, reset at each arrival (theory) / 0, and the build's `landedHere` (6) goes |
+| **1** written in this connection (the build: `planner.rs` `written`, **read**) | n frames (a `Vec<bool>`, n bytes) | the loop at each write / never | no | **yes**: a frame lost after it arrived is never written again (model: 14 visits with loss; 2 without, the returns past an evicted frame at c725). The page stalls 3 s, then re-dials (LIST-ONLY-MESSAGE §1) | needs `request_frame` (built) or `forget` | nothing, or the field `forget` | 7 (**read**: `written` 2, its init 1, the mark in `next` 3, the filter in `list_step` 1), and `request_frame`'s arm in `decide` 17 and `frame_in_range` 7, shared with the keep part / 6 (**read**: `landedHere` 2, in `arrived` 2, in `sendList` 2), and `askFor` 11 and `requestOnce` 10, shared with the keep part |
+| **2** written and not acknowledged (LIST-DESIGN §4 row 2) | ≤ the frames under way | the loop / each frame's acknowledgement (a task already waits on each: `link.rs` `acks`, **read**) | a list sent before the page's code saw the frame but arriving after the ack: 24 and 139 more frames over the cells at a sight lag of 10 and 50 ms, ack delay 0 (model; LIST-TWO-GAINS §5's 26, 105, 45 reproduced exactly) | **yes**: a frame lost at once whose list arrives before the ack (model, in its ack order: 11 visits at an ack delay of 25 ms; RFC 9000 makes that order rarer, below) | comes once acknowledged | nothing. The WebSocket has no ack per frame, so there it is way 1 | ≈ 13: way 1's 7 behind the slot's lock, and ≈ 6 for the ack task in `link.rs` `send` clearing the frame's mark after `stopped()` (theory) / ≈ 2: a list when a loss changes the want (theory) |
+| **3a** written, until a list leaves it out | ≤ the list's length: only frames the newest list names stay marked | the loop at each write / **each list as it arrives**, for the frames it leaves out | **a frame left out, then named again while on its way**: in AWAY-BACK (a jump away and back within a frame's trip) 1 to 5 frames of 2 MB, 1.07 to 1.34 bytes per byte needed in that gesture. None in the other 9 cells (model) | no, with the page's two lists below (model: 0 visits) | if any list has left it out since it landed, its mark is gone and it comes. If it was lost before that, the page sends the list without it, then the list with it | nothing | ≈ 7: the mark per entry 1, the merge on arrival 3, "first unmarked" and its mark 3 (theory) / ≈ 3: the two lists on a loss (theory); `landedHere` (6) goes |
+| **3b** as 3a, cleared only once acknowledged | as 3a | as 3a, plus the ack | only within the page's lag j after the ack (model: as way 1) | **yes**: the list without it can arrive before the ack (model, in its ack order: 6 to 8 visits at an ack delay of 25 ms; rarer under RFC 9000, below) | as 3a, unless the ack comes late | nothing | ≈ 16: 3a's 7, the ack clearing ≈ 6, and ≈ 3 for the frames left out and not yet acknowledged (theory) / ≈ 3, as 3a |
+| **4** only what is in its own or QUIC's send buffer | ≤ L + S | the loop / the frame's last byte sent | everything sent and not yet seen: B ≈ min(W, R·(m + q + j)) a list (theory: way 0 without the S + L term) | no | comes | nothing | not counted (theory only) / — |
+| **5** the page says what it *has* (not what it lacks) | as 1 | the loop / a list saying "had" | no | the same hole as 3a, with no two-list way out: a frame lost before any list said "had" is never written again. The list's runs also grow with what was received | as 3a | the list's meaning | not counted (theory only) / — |
+| **6** *found*: a count. Each frame's head carries the server's write number; each list says up to which number the page's code has seen every write | ≤ the frames under way | the loop / a list's count | no. When a loss reorders two frames, a frame seen past a missing one and then lost has a number over the count, so it waits until the missing one lands: a wait, not twice (theory) | no | comes: its number is under the count | a field in the list **and** one in the frame head (which the decoders, the WebSocket and the native client share) | not counted (theory only) / — |
+| **7** way 1 with `forget` (LIST-ONLY-MESSAGE C) | n bits | the loop / `forget` | no | no | the page names it once in `forget`. The page keeps `landedHere` | a field in the list | ≈ 14: way 1's 7 (**read**), and ≈ 7 for the field in `FodMsg::Want` 2, carried in `Command::List` 1, applied on arrival 2, `written` behind the slot's lock 2 (theory) / ≈ 11: way 1's 6 (**read**), and ≈ 5 for `forget` filled in `sendList` 2, the field in `frame-session.ts` `want` 2 and in `wire.ts` 1 (theory); `askFor` leaves `sendList` |
 
 All rows: **model** for its counts, over 12 cells (LIST-TWO-GAINS' 9, plus AWAY-BACK at 100 and 300 ms and AWAY-BACK-SMALL),
 4 links, sight lag 0, 10 and 50 ms, ack delay 0 and 25 ms, and with and without four frames lost at once
 (`model/grid.txt`). Waits under 3a, 3b and 7 are identical in all 576 visits. The two-list rule of 3a moves no wait.
+
+*Lines* are counted by function at `claude/ordered-list` `2b7c5af0da`, as §5 counts 3a: **read** where the code exists,
+**theory** where it would be written. They leave out what every way has: the slot (≈ 20 with a `Mutex` and a `Notify`;
+`watch` alone would do for 0 and 1, §3) and `list_frames` (21, **read**).
+
+*The ack order (m7).* The model lets a list arrive before the ack of a frame already received at any ack delay. The client's
+QUIC usually puts the ack in the list's own packet, **sourced** (RFC 9000 §13.2): "When sending a packet for any reason, an
+endpoint SHOULD attempt to include an ACK frame if one has not been sent recently." The order stays possible (a SHOULD, an
+ack "sent recently", and the server's tasks reading ack and list apart), so §2.3 and the choice of 3a over 3b stand; the
+never-come counts of 2 and 3b are the model's ack order, not a measure of the client's.
 
 ### 2.2 The orders of events
 
@@ -170,7 +187,7 @@ the loop:
     mark f written; unlock
     write f whole, its stream ranked one below the last written
 the page:
-    whenever what it lacks changes: send the list (its order, frames not received)
+    as today, when the want changes but by landing: send the list (its order, frames not received)
     on losing a frame it had (decode, decoder, kept copy, a stream it stopped): send the list without it, then with it
 ```
 
@@ -185,11 +202,19 @@ the page:
 | `forget` is never added: no field | — |
 
 What is given up: a frame left out and named again while on its way goes twice. It costs at most what was on its way, B, and
-in the model 1 to 4 frames of 2 MB in a jump away and back within a frame's trip, and nothing in the other gestures. If the
+in the model 1 to 5 frames of 2 MB in a jump away and back within a frame's trip, and nothing in the other gestures. If the
 owner wants none at all, the cheapest way that keeps it is way 7, `forget` (one field, a connection's bits, `landedHere` on the
 page). §2.3 shows there is no way without a field or a second message.
 
+**The choice in lines (§2.1, about, beyond the slot both need):** 3a is ≈ 7 on the server and ≈ 3 on the page, and the page's
+`landedHere` (6, **read**) goes. Way 7 is ≈ 14 on the server and ≈ 11 on the page, a field on the wire, and keeps
+`landedHere`. Way 7 costs about 15 lines and one field more, for no twice in AWAY-BACK.
+
 **Proposed lines for the spec (not edited here):**
+* §2, rule 1 (*Order*): "The next frame the server writes is the first of the newest list it has not marked written."
+  As drafted ("…it has not written") it no longer holds under 3a: AWAY-BACK writes a frame it has written.
+* §4, the loop the owner describes: "(`asks.rs`, 86 lines before its tests, **read** at `2b7c5af0da`)" in place of "about
+  60 lines".
 * §4, *What it remembers*: "Each entry of the list in the slot carries one mark, *written*. A list arriving keeps the mark of
   every frame it shares with the one it replaces and drops the rest. The loop writes the first entry not marked, and marks it."
 * §4, *When a newer list arrives*: "…the old one is discarded whole, but for the marks of the frames the new one still names."
@@ -198,7 +223,8 @@ page). §2.3 shows there is no way without a field or a second message.
 * §3.3: "A frame whose bytes are lost after they arrived: the page sends the list without it, then with it. No other message."
 
 **No fix row:** this row reads and proposes for the owner, and finds no defect in the build. The build's `written` with
-`request_frame` keeps every promise (§2.2, column 1). Its review, LIST-SIMPLEST-SERVER-REVIEW, is already in the queue.
+`request_frame` keeps every promise, the lost frame asked by name (`downloader.js` `sendList` and `askFor`, **read**). §2.2
+does not tabulate that: its column 1 is way 1 without `request_frame`, and shows **never** for a frame lost at once. Its review, LIST-SIMPLEST-SERVER-REVIEW, is already in the queue.
 
 ## Fixtures and limits
 
@@ -230,6 +256,8 @@ next list no longer names it, and the tick goes. If the page later loses 24, for
 list without 24 and one with it. The first removes the tick, the second asks for 24, and 24 comes again.
 
 What you give up: if the reader jumps away and back so fast that a frame was still on its way, that frame comes twice. In the
-model that is 1 to 4 large frames in that gesture alone. Having neither "twice" nor "never" in every order of events needs the
+model that is 1 to 5 large frames in that gesture alone. Having neither "twice" nor "never" in every order of events needs the
 page to say one more thing, `forget` or a count. Lists alone cannot tell "it left and came back" from "it arrived and was
-lost". That choice is yours. Nothing was built or run on a real link: this is reading the code, arithmetic, and the model.
+lost". In code, the ticks are about 7 lines on the server and 3 on the page, and the page's 6 lines that remember what
+landed go; `forget` is about 14 on the server and 11 on the page, keeps those 6, and adds a field to the list. That choice is
+yours. Nothing was built or run on a real link: this is reading the code, arithmetic, and the model.
