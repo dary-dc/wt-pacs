@@ -166,7 +166,7 @@ to move, but a reader must give itself something to send: a keep-alive under the
 the longest a reader waits after a network change when it owes nothing (here 1.5 s after the last packet received);
 if the keep-alive fires while there is no network, the wait stretches to the next doubling probe after the network
 returns, up to about the probe interval reached by then. Shorter keep-alives shorten both, at the cost of a packet per
-interval while idle. The idle limit bounds the gap a connection survives: here 3 s; quinn's default 30 s. TCP has no
+interval while idle. All of this supposes the first packets on the new network arrive; §8 is when they do not. The idle limit bounds the gap a connection survives: here 3 s; quinn's default 30 s. TCP has no
 such path: it reconnects. *How it serves the value statement:* a reader that changes network keeps its connection and
 its place, its wait bounded by a number we choose, instead of a re-dial. On these links the link binds, not the decode:
 nothing here decodes.
@@ -184,6 +184,50 @@ nothing here decodes.
 * *Corrected 2026-12-31:* TCP with the address kept on the host, untried at first, is now measured by a review's rerun
   (§4).
 * Android's routing (per-network sockets, its own rules) and a NAT are not modelled (as the first table's README says).
+
+## 8. A scenario to consider: the old network is off and the first packets on the new one are lost
+
+*2026-12-31. Recorded for a later decision; nothing is decided here. The simulations are queued
+(`docs/queue-migration-2026-12-30.md` §MIGRATION-FIRST-PACKETS-LOST on `claude/work-ledger`), not run.*
+
+**What to take from it.** With the old network off, a client that keeps sending is probably the only guarantee that the
+connection moves and so survives. Two reasons: the server learns the new address only from a packet the client sends
+(§2), and one such packet may not be enough, as below.
+
+**How a move is undone** (*source*, quinn-proto 0.11.19, `connection/mod.rs`; 0.11.14 has the same lines).
+1. The client's first packet from the new address starts the move. The server sends that address a PATH_CHALLENGE and
+   sets a timer of three probe timeouts (`migrate`, `:3099–3102`): about 3.07 s on a path with no round trip measured yet
+   (*derived*: 3 × (0.333 + 4 × 0.1665 + 0.025) s).
+2. Every later packet to that address would repeat the challenge ("Transmit challenges with every outgoing frame on an
+   unvalidated path", `:3238`), but until the address is proven the server may send it only "three times the amount of
+   data received from that address" (RFC 9000 §8). The challenge is padded to a full datagram, so a client sending
+   small packets leaves the server silent ("blocked by anti-amplification").
+3. The timer ends: "path validation failed" (`:1223–1229`), and the server goes back to the previous address, which is
+   the network that is off.
+4. The client's next packet starts the move again, with a new challenge. With no next packet, nothing does.
+
+**Seen once** (*measured*, outside this lab: a phone, a quinn server on 0.11.14, 5 network changes, one of them this;
+the rows are not in the repository). The client wrote 4 bytes a second. The server had sent 2,526 bytes, both datagrams
+lost, and received 235 in 3 s, where 842 would have let it send again (*derived*, 2,526 / 3). It gave the move up after
+3.07 s, moved again at the client's next packet, 0.5 s later, and the messages of those 4 s arrived together. Same
+connection, nothing lost.
+
+**What each client would do** (*theory*, to be simulated):
+
+| client, its first flight on the new network lost | expected |
+| --- | --- |
+| writes small messages often | moves again at its first packet after the 3.07 s |
+| writes, or pads, about 850 bytes or more within the 3 s | the server may repeat the challenge at once: no 3 s wait |
+| only reads, with a keep-alive | the PING is unanswered, so it is sent again at doubling intervals; the first after the 3.07 s moves it |
+| only reads, no keep-alive, moved by an acknowledgement it owed | nothing more to send: the server returns to the dead address and the connection times out |
+
+The last row is the one §3 does not show: there, "moved" was enough because no packet was lost.
+
+**To evaluate for the native client.** It already sends a PING every 15 s (`KEEP_ALIVE`, `client/native/src/transport.rs`),
+which keeps an idle session but lets a reader wait up to about 15 s after a change (§6). Options, none chosen: leave it;
+a shorter interval; send something as soon as the system reports a new network, large enough to lift the server's limit;
+or find the session dead at the next ask and dial again. Sending keeps the connection and hides the change; its cost is
+a packet, and on a phone a radio wake, per interval.
 
 ## For the owner, in plain words
 

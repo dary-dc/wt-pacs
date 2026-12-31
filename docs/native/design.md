@@ -77,7 +77,7 @@ built first). *Evidence so far*: no switch run for any candidate; for A, the pro
 
 **2. In a QUIC part, move or re-dial.** Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
 new connection on it, or neither, with a client keep-alive under the idle timeout that lets the connection move by
-itself ([`evidence/quic-part-levers.md`](evidence/quic-part-levers.md) §1.6: *measured* on an emulated switch with a stand-in client, not yet on the switch client's fill); with it, an idle reader that owes nothing moves at its next keep-alive, up to about 15 s after the change at the client's 15 s (*derived* from [`../transport/evidence/migration-by-the-system.md`](../transport/evidence/migration-by-the-system.md) §6, not run at 15 s). *Theory*: a move ties a
+itself ([`evidence/quic-part-levers.md`](evidence/quic-part-levers.md) §1.6: *measured* on an emulated switch with a stand-in client, not yet on the switch client's fill); with it, an idle reader that owes nothing moves at its next keep-alive, up to about 15 s after the change at the client's 15 s (*derived* from [`../transport/evidence/migration-by-the-system.md`](../transport/evidence/migration-by-the-system.md) §6, not run at 15 s); a shorter interval, or a packet sent as soon as the system reports a new network, is to be evaluated against finding the session dead at the next ask (§8 there, with the case where the first packets are lost). *Theory*: a move ties a
 re-dial at best and costs up to one `R` for a frame over one datagram; it gains only a half-received frame's resend;
 on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
 *Decides it*: *NM* §5.3's fill rule (median D1 − E-os above 0.15 s in 9 of 12 rounds: build the move). *Evidence so far*:
