@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 01:47 UTC
-heartbeat: 2026-12-31 01:47 UTC
+heartbeat: 2026-12-31 01:48 UTC
 by: U7NSwMHt
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided by the brief: blind review of `claude/migration-what-decides-it` from `9
 
 ## Resume
 
+2026-12-31 01:48 UTC: plan pushed; kernel v6.18 quotes and sha256 prefixes all found (tcp_output.c:3522/3580/4576, af_inet.c, tcp_timer.c:677, ip_output.c:492/540); next rows checks, B2, diff scope
 2026-12-31 01:47 UTC: claimed. Next: the brief.
 
 ## Result
