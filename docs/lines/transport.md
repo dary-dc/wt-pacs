@@ -1,7 +1,7 @@
 # Transport
 
 Last verified 2026-12-27 (gathers 11 to 15, #915 to #1019); 2026-12-22 to 12-25 (#624 to #869); the rest
-2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
+12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
 71550b59b:docs/lines/transport.md`; 12-22: `f09556301`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by
 number) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels: measured,
@@ -53,8 +53,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on a phone's real links. `bbr-bound` capped at its floor
   by one small loss before its first full round: fixed on `claude/bbr-bound-first-round`, not rerun ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1).
-* **Link figures audited** (12-31): [link-conditions](../transport/link-conditions.md) §Audited; draft PR into `claude/release-v0`;
-  a model check of the design at the slow tail (~5 Mbit/s) is queued on the ledger.
 * **Controllers and links** (12-26, gathered in #975): theory [controllers](../transport/controllers.md),
   [in code](../transport/controllers-in-code.md), [links-and-needs](../transport/links-and-needs.md), [the QUIC stack](../transport/server-quic-stack.md);
   measured [reordering](../transport/evidence/reordering-on-quinn.md), [recordings](../transport/evidence/links-from-recordings.md),
@@ -99,9 +97,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | PR | what | state |
 | --- | --- | --- |
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
-| #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
+| #403 | the transport arms compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
 | #975 | ten controller and link studies (#941 to #965) | draft |
+| #1106 | link figures audited | draft |
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
 | gather 14 | #998 (no RTT sample from a held ACK, [held-ack-rtt](../transport/evidence/held-ack-rtt.md)); the server hunt's fixes #1026, #1029, #1030 | draft |
@@ -135,7 +134,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 ## Pointers
 
-[`../transport/`](../transport/) (design, conclusions, link conditions and profiles, network mode, upstream drafts),
+[`../transport/`](../transport/) (design, conclusions, links, network mode, upstream drafts),
 [design/wire](../design/wire.md), [`../WIRE.md`](../WIRE.md), [adr/stream-shape](../adr/stream-shape.md),
 [adr/transport-idle-sessions](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [design/lab-host](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
