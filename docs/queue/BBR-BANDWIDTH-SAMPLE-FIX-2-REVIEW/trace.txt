@@ -1,0 +1,3 @@
+137 even mode rows ending in ProbeBw in both f and n
+cwnd_end n-f median 13 kB; ack_height_end n-f median 12 kB; gain_bdp n-f median 0 kB
+rows where the window's change is the ack height's plus gain x BDP's, within 2 kB: 133 of 137
