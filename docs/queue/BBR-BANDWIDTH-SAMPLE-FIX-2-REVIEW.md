@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 20:45 UTC
-heartbeat: 2026-12-31 20:52 UTC
+heartbeat: 2026-12-31 20:54 UTC
 by: uSR8Ap4e
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked by: each claim of FIX-2's Result against 1–4. Findings in `docs/queue/
 
 ## Resume
 
+2026-12-31 20:54 UTC: 2026-12-31 20:54 UTC: draft-04 quotes verified verbatim; FIX-2's compare.txt and summary.txt recomputed byte-equal from its rows.tsv; running in the ledger tree: bash docs/queue/BBR-BANDWIDTH-SAMPLE-FIX-2-REVIEW/ab.sh > rows.tsv 2> order.txt (arms n d g e); next: compare n to FIX-2's n, then the probe arms, findings.md
 2026-12-31 20:52 UTC: 2026-12-31 20:52 UTC: mutants.txt + review_probes.rs pushed (R10, an ack-interval overestimate, survives FIX-2's tests, killed by probe A; send-interval mutants R3 R7 R11 survive all); next: model arms n d g e (draft min_rtt guard, one sample per ACK) interleaved, ab2.sh in the review dir
 2026-12-31 20:48 UTC: 2026-12-31 20:48 UTC: plan pushed; patch read against 0.11.19 and draft-04 §4.1.2.3 (fetched); both tests pass on the patched crate; next: own mutants in the scratch crate, then the model's rows
 2026-12-31 20:45 UTC: claimed. Next: the brief.
