@@ -153,9 +153,11 @@ what a frame lost on the page costs are `claude/work-ledger:docs/queue/LIST-NEVE
 Always read (`--opening-ask false`, which turned it off, removed 2026-12-25). The session URL may carry
 `?ask=list:A-B`, a first list of one range either way, which the server reads before accepting the session and
 serves at once, behind the accept rather than behind the control stream (`?ask=fill:A-B` until 2026-12-31, now
-ignored). A malformed or out-of-range
-value is ignored and the session proceeds as without it, so an opening ask is never refused (this
-said until 2026-10-04 that a refusal of one waits for the control stream: that case cannot occur).
+ignored). A malformed value is ignored and the session proceeds as without it; a well-formed one is checked as
+every list is, against the view's and the exact file's entries together, and an out-of-range one is refused as any
+list is, its `frame_error` waiting for the control stream. *Corrected 2026-12-31:* this said an out-of-range value
+was ignored, so an opening ask was never refused; it was checked against the view's frames alone, and so an opening
+list naming an exact entry was dropped and the page waited for a re-dial.
 *Corrected 2026-12-22:* `?ask=frame:N` was read too; no client built it, and it is now ignored, logged by
 name at INFO ("opening ask ignored: `frame:N` is retired, ask `fill:N-N`"); `fill:N-N` asks the one frame.
 *Corrected 2026-12-25:* the INFO line is gone, and so is the loopback relay's `frame:N`, which still turned it into a

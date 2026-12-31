@@ -424,7 +424,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions, place: &
     };
     // Read before the first frame: the whole point of an opening ask is to serve behind the accept
     // rather than behind the client's control stream. `docs/ARCHITECTURE.md`.
-    let opening = parse_opening_ask(&url, store.frame_count());
+    let opening = parse_opening_ask(&url);
 
     #[cfg(feature = "telemetry")]
     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
@@ -519,11 +519,10 @@ fn closed_by_peer(connection: &quinn::Connection, err: &anyhow::Error) -> bool {
     stopped || (gone && closed)
 }
 
-/// The address's opening ask (`fod::ask_in_address`) as the first list. `None` for absent, malformed, or out of
-/// range — the session then proceeds as without it.
-pub(super) fn parse_opening_ask(path: &str, frames: u32) -> Option<Arrival> {
+/// The address's opening ask (`fod::ask_in_address`) as the first list, checked by `arrive` as every list is; `None`
+/// for absent or malformed, and the session then proceeds as without it.
+pub(super) fn parse_opening_ask(path: &str) -> Option<Arrival> {
     let FodMsg::Want { order, forget } = fod::ask_in_address(path)? else { return None };
-    newest_list::list_frames(&order, &forget, frames).ok()?;
     Some(Arrival::List { order, forget })
 }
 
@@ -1765,27 +1764,25 @@ mod tests {
             .expect("session task")
     }
 
-    /// An opening ask is taken only whole and in range: each end of its one range is a frame number, the range one the
-    /// newest list would serve, either way, and anything else is ignored rather than widened.
+    /// An opening ask is taken only whole: each end of its one range is a frame number, either way, and anything else is
+    /// ignored rather than widened. Its range is not checked here: `arrive` checks it against view and exact.
     #[test]
-    fn an_opening_ask_is_taken_only_whole_and_in_range() {
+    fn an_opening_ask_is_taken_only_whole() {
         for (path, want) in [
             ("/?ask=list:0-3", Some("List { order: [[0, 3]], forget: [] }")),
             ("/?x=1&ask=list:2-2", Some("List { order: [[2, 2]], forget: [] }")),
             ("/?ask=list:5-2", Some("List { order: [[5, 2]], forget: [] }")),
+            ("/?ask=list:7-3", Some("List { order: [[7, 3]], forget: [] }")),
             ("/?ask=fill:0-3", None),
             ("/?ask=frame:2", None),
             ("/?ask=list:abc-xyz", None),
             ("/?ask=list:-", None),
             ("/?ask=list:3-x", None),
-            ("/?ask=list:7-3", None),
             ("/?ask=list:99-", None),
-            ("/?ask=list:3-6", None),
-            ("/?ask=frame:6", None),
             ("/?ask=frame:x", None),
             ("/", None),
         ] {
-            let got = parse_opening_ask(path, 6).map(|ask| format!("{ask:?}"));
+            let got = parse_opening_ask(path).map(|ask| format!("{ask:?}"));
             assert_eq!(got.as_deref(), want, "{path}");
         }
     }
@@ -2449,7 +2446,7 @@ mod tests {
     }
 
     /// The ask in the session URL is served without the client ever writing to the control
-    /// stream, an out-of-range one is ignored rather than taken, and a refusal in such a session
+    /// stream, an out-of-range one is refused as any list is, and a refusal in such a session
     /// waits for the control stream instead of being dropped. `docs/ARCHITECTURE.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_opening_ask_is_served_behind_the_accept() {
@@ -2488,17 +2485,26 @@ mod tests {
                         "the refusal was {refusal:?}, not a frame_error for 99",
                     );
                 }
-                None => assert!(
-                    media.is_err(),
-                    "an out-of-range opening ask opened a media stream",
-                ),
+                None => {
+                    assert!(media.is_err(), "an out-of-range opening ask opened a media stream");
+                    let (_send, mut recv) =
+                        connection.open_bi().await.expect("open control").await.expect("control");
+                    let refusal = tokio::time::timeout(Duration::from_secs(5), read_fod_msg(&mut recv))
+                        .await
+                        .expect("the out-of-range opening ask was not refused on the control stream")
+                        .expect("refusal");
+                    assert!(
+                        matches!(refusal, Some(FodMsg::FrameError { frame_index: 99, .. })),
+                        "the refusal was {refusal:?}, not a frame_error for 99",
+                    );
+                }
             }
             server.abort();
         }
     }
 
     /// Over the WebSocket the ask in the upgrade's URL is served without the client ever sending
-    /// a message, and an out-of-range one is ignored rather than taken. `docs/WIRE.md` §The
+    /// a message, and an out-of-range one is not served. `docs/WIRE.md` §The
     /// WebSocket mapping.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_opening_ask_rides_the_websocket_upgrade() {
@@ -3010,6 +3016,42 @@ mod tests {
             }
             let (idx, body) = unwrap(&wire[4..]).expect("envelope");
             assert_eq!((idx, body == &pattern(6)[..]), (6, true), "entry 6 did not come from the exact file");
+        })
+        .await;
+    }
+
+    /// **An opening ask naming an exact entry is served**, on WebTransport, as the same list on the control stream is.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_opening_ask_of_an_exact_entry_is_served() {
+        let fx = Fixture::new(4);
+        let (port, server) = serving(fx.paired(3)).await;
+        against(server, async {
+            let connection = dial(port, fx.cert_hash, &format!("{PAIRED}&ask=list:5-3")).await;
+            let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("the opening ask served nothing").expect("uni");
+            let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
+            assert_eq!((idx, body == pattern(5)), (5, true), "entry 5 did not come from the exact file");
+        })
+        .await;
+    }
+
+    /// **An opening ask naming an exact entry is served on the WebSocket** too, before the client sends anything.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_opening_ask_of_an_exact_entry_rides_the_websocket_upgrade() {
+        use futures_util::StreamExt;
+        use tokio_tungstenite::tungstenite::Message;
+        let fx = Fixture::new(4);
+        let (port, server) = serving(ServeConfig { websocket: true, ..fx.paired(3) }).await;
+        against(server, async {
+            let mut ws = ws_dial(port, &fx.cert_pem, &format!("{PAIRED}&ask=list:5-3")).await;
+            let mut wire = Vec::new();
+            while wire.len() < 4 || wire.len() < 4 + u32::from_be_bytes(wire[..4].try_into().unwrap()) as usize {
+                match tokio::time::timeout(Duration::from_secs(5), ws.next()).await.expect("the opening ask served nothing") {
+                    Some(Ok(Message::Binary(chunk))) => wire.extend_from_slice(&chunk),
+                    other => panic!("the opening ask got {other:?}"),
+                }
+            }
+            let (idx, body) = unwrap(&wire[4..]).expect("envelope");
+            assert_eq!((idx, body == &pattern(5)[..]), (5, true), "entry 5 did not come from the exact file");
         })
         .await;
     }
