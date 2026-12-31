@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 02:21 UTC
-heartbeat: 2026-12-31 02:21 UTC
+heartbeat: 2026-12-31 02:22 UTC
 by: 52Xv9ELh
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Findings in docs/queue/LIST-IN-THEORY-REVIEW/findings.md on the ledger.
 
 ## Resume
 
+2026-12-31 02:22 UTC: 2026-12-31 02:35 UTC: plan pushed (527e310229); page, regions.py read; regions.txt reproduced byte for byte. Next: sources (quinn-proto 0.11.19, RFCs, downloader.js/link.rs at 8f4e57e668, tuning.rs at 2b7c5af0da), then formulas re-derived, findings.md.
 2026-12-31 02:21 UTC: claimed. Next: the brief.
 
 ## Result
