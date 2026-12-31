@@ -1,0 +1,34 @@
+mobile UY Santiago med         all 0.706 0.891 0.979 | single-test tiles (1058) 0.852 0.931 0.976
+mobile UY Santiago p90         all 0.596 0.818 0.887 | single-test tiles (1058) 0.796 0.866 0.926
+mobile UY Sao Paulo p90        all 0.843 0.948 0.993 | single-test tiles (1058) 0.888 0.964 0.993
+mobile UY wait same city 4 MiB p50 raw 148 capped by loaded 140 ms
+mobile UY wait same city 6 MiB p50 raw 234 capped by loaded 216 ms
+mobile BR Santiago med         all 0.707 0.936 0.982 | single-test tiles (37844) 0.827 0.899 0.955
+mobile BR Santiago p90         all 0.497 0.809 0.943 | single-test tiles (37844) 0.784 0.848 0.901
+mobile BR SP p90=in country    all 0.847 0.971 0.992 | single-test tiles (37844) 0.858 0.938 0.980
+mobile BR wait same city 4 MiB p50 raw 112 capped by loaded 111 ms
+mobile BR wait same city 6 MiB p50 raw 179 capped by loaded 178 ms
+mobile AR Sao Paulo p90        all 0.897 0.970 0.991 | single-test tiles (9233) 0.951 0.968 0.985
+mobile AR Santiago p90         all 0.794 0.897 0.950 | single-test tiles (9233) 0.927 0.951 0.963
+mobile AR wait same city 4 MiB p50 raw 631 capped by loaded 435 ms
+mobile AR wait same city 6 MiB p50 raw 964 capped by loaded 490 ms
+mobile BO Sao Paulo p90        all 0.831 0.969 0.996 | single-test tiles (2737) 0.993 0.994 0.996
+mobile BO wait same city 4 MiB p50 raw 541 capped by loaded 489 ms
+mobile BO wait same city 6 MiB p50 raw 825 capped by loaded 674 ms
+fixed  UY Santiago med         all 0.919 0.996 0.999 | single-test tiles (1001) 0.852 0.986 0.998
+fixed  UY Santiago p90         all 0.727 0.961 0.995 | single-test tiles (1001) 0.635 0.889 0.978
+fixed  UY Sao Paulo p90        all 0.981 0.999 0.999 | single-test tiles (1001) 0.941 0.995 0.998
+fixed  UY wait same city 4 MiB p50 raw 136 capped by loaded 124 ms
+fixed  UY wait same city 6 MiB p50 raw 206 capped by loaded 176 ms
+fixed  BR Santiago med         all 0.868 0.995 0.999 | single-test tiles (122027) 0.875 0.965 0.992
+fixed  BR Santiago p90         all 0.375 0.941 0.994 | single-test tiles (122027) 0.766 0.901 0.961
+fixed  BR SP p90=in country    all 0.982 0.999 1.000 | single-test tiles (122027) 0.931 0.989 0.998
+fixed  BR wait same city 4 MiB p50 raw 101 capped by loaded 98 ms
+fixed  BR wait same city 6 MiB p50 raw 155 capped by loaded 143 ms
+fixed  AR Sao Paulo p90        all 0.957 0.998 1.000 | single-test tiles (15066) 0.910 0.985 0.997
+fixed  AR Santiago p90         all 0.468 0.923 0.993 | single-test tiles (15066) 0.767 0.901 0.971
+fixed  AR wait same city 4 MiB p50 raw 153 capped by loaded 142 ms
+fixed  AR wait same city 6 MiB p50 raw 236 capped by loaded 201 ms
+fixed  BO Sao Paulo p90        all 0.964 0.996 0.999 | single-test tiles (2812) 0.813 0.903 0.971
+fixed  BO wait same city 4 MiB p50 raw 294 capped by loaded 242 ms
+fixed  BO wait same city 6 MiB p50 raw 446 capped by loaded 296 ms
