@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 20:52 UTC
-heartbeat: 2026-12-31 20:52 UTC
+heartbeat: 2026-12-31 20:59 UTC
 by: wUZMESbF
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Simpler form looked for. Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-31 20:59 UTC: base in branch (release-v0 8f4e57e668 unchanged); diff 88cd87ac9..af56dbfd20 read (8 files); client unit tests rerun (4 fail on base too: unbuilt TS/WASM); m1 test catches 4 mutants run alone, presets test 3; next: docs, names grep, CI, PR body, shared files, findings
 2026-12-31 20:52 UTC: claimed. Next: the brief.
 
 ## Result
