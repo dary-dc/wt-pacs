@@ -283,6 +283,22 @@ under no limit unless started with `--shallow-send-buffer`, so with both off the
 * **The WebSocket** takes the same `want` and keeps the same bits; the shallow buffer does not apply there, as TCP's
   send buffer is not read.
 
+### A stream for each list
+
+Built 2026-12-31 to study, off by default: under `?list=streams` (the lab's `listStreams`) the page sends each `want`
+on a unidirectional stream of its own, so a lost older list no longer holds the newest behind it on the one control
+stream (RFC 9000 §2.2). Every other message stays on the control stream.
+
+* **The page** opens one stream at a time, so stream IDs follow the lists (RFC 9000 §2.1: "successive streams of each
+  type are created with numerically increasing stream IDs"); a list made while an open is pending replaces the one
+  waiting, and only the newest is sent. Chromium rejects an open when no stream is free rather than waiting, so a
+  rejected open is tried again 10 ms later with the newest list. The stream carries one length-prefixed `want` and ends.
+* **The server** accepts unidirectional streams beside the control stream for a WebTransport session, reads one message
+  on each in a task of its own, and keeps a list only if its stream's ID is above the newest it has kept: streams reach
+  the session out of ID order. A message other than `want` on such a stream is ignored. The raw QUIC path and the
+  WebSocket keep the one stream.
+* Evidence: `docs/transport/evidence/list-a-stream-each.md`.
+
 ## The opening ask
 
 Always read (`--opening-ask false`, which turned it off, removed 2026-12-25). The session URL may carry
