@@ -90,7 +90,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (none run).
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
 * **The ordered list**, 12-30: #1101, off (WIRE.md §The list); 2 MiB under way, 64 KiB pieces; no list waits. A stream
-  each, 12-31, `?list=streams`, off: [evidence](../transport/evidence/list-a-stream-each.md).
+  each, 12-31, off: [evidence](../transport/evidence/list-a-stream-each.md).
 * **The page's ask order** (#936): [ask-order](../transport/evidence/ask-order.md); write-ahead.md §1 (#937).
 
 ## PRs
@@ -125,7 +125,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
 * A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
-* The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
+* The phone round of 11-11: do its two failures under `bbr` withdraw it (T1)?
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
 * Who wrote forum thread 795547's "No." (`apple-network-change.md` §6; a browser only); nothing is posted to Apple (12-25).
@@ -140,4 +140,4 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [design/lab-host](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
 `claude/work-ledger:docs/queue/{HOST,LAB-HOST,EGRESS}-*.md`. The cellular sitting, 2026-12-10: its card
-and rows under `claude/work-ledger:docs/phone-rows/` (`run-card-2026-12.md`, `raw/2026-12-10/sitting-cellular/`), its record `docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+and rows under `claude/work-ledger:docs/phone-rows/` (`run-card-2026-12.md`, `raw/2026-12-10/sitting-cellular/`), its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
