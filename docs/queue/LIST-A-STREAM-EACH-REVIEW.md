@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 22:51 UTC
-heartbeat: 2026-12-31 22:51 UTC
+heartbeat: 2026-12-31 22:54 UTC
 by: tud2S2K4
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Output: `docs/queue/LIST-A-STREAM-EACH-REVIEW/findings.md` on the ledger; ends "
 
 ## Resume
 
+2026-12-31 22:54 UTC: 23:00: order ok; numbers recomputed (match); found: c725 frame-late tail rests on the one-seed rounds (2/27 vs 0/27 seeded), TWO holds measured from the first list's write, manifest.sha256 not repinned. Next: server test + mutants (cargo running), findings.md, fix rows.
 2026-12-31 22:51 UTC: plan pushed. Next: order check, recompute from rows, code check.
 2026-12-31 22:51 UTC: claimed. Next: the brief.
 
