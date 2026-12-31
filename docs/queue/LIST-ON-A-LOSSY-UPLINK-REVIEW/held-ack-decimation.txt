@@ -1,0 +1,14 @@
+# held.py with the busy recovery at srtt + 16 ms (m1), FLICK and BURST, arm L, r40 and r150; 50 000 replays, seed 20261231; rows fixed-tip-gestures.jsonl at b2dc42c546
+19c19
+<     if busy: return srtt + 3.0
+---
+>     if busy: return srtt + 16.0
+57c57
+<         inwin = st.median(sum(1 for t in ts if ts[-1] - t <= srtt + 3) for ts, srtt, _ in v)
+---
+>         inwin = st.median(sum(1 for t in ts if ts[-1] - t <= srtt + 16) for ts, srtt, _ in v)
+cell link arm | visits | packets | in last srtt (med) | iid0.1% one stream; own stream (P, mean ms) | iid1% one stream; own stream (P, mean ms) | iid3% one stream; own stream (P, mean ms) | burst1%/50ms one stream; own stream (P, mean ms) | burst1%/200ms one stream; own stream (P, mean ms) | burst3%/50ms one stream; own stream (P, mean ms) | burst3%/200ms one stream; own stream (P, mean ms)
+BURST r150 L | 6 | 26.0 | 6 | 0.54%, 160 | 0.09%, 253 | 5.87%, 169 | 1.04%, 254 | 17.25%, 176 | 3.07%, 262 | 5.00%, 169 | 1.09%, 281 | 2.16%, 237 | 1.03%, 356 | 14.30%, 174 | 3.09%, 286 | 6.50%, 242 | 2.98%, 366
+BURST r40 L | 6 | 26.0 | 5 | 0.50%, 83 | 0.09%, 146 | 4.91%, 86 | 0.90%, 149 | 14.34%, 90 | 2.86%, 151 | 3.38%, 112 | 1.00%, 174 | 1.66%, 177 | 0.95%, 250 | 9.93%, 116 | 2.95%, 177 | 5.12%, 179 | 2.96%, 253
+FLICK r150 L | 6 | 20.0 | 14 | 1.39%, 111 | 0.10%, 215 | 12.82%, 115 | 0.94%, 216 | 34.65%, 127 | 3.03%, 221 | 5.18%, 136 | 1.03%, 242 | 1.98%, 205 | 0.93%, 316 | 14.46%, 144 | 2.90%, 246 | 5.95%, 215 | 2.90%, 325
+FLICK r40 L | 6 | 20.0 | 9 | 0.88%, 73 | 0.13%, 132 | 8.33%, 72 | 1.00%, 133 | 23.37%, 77 | 2.89%, 138 | 3.62%, 95 | 1.05%, 158 | 1.64%, 169 | 1.00%, 233 | 10.53%, 97 | 2.90%, 162 | 4.74%, 173 | 2.92%, 237

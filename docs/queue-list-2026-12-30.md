@@ -54,6 +54,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-IN-THEORY-FIX-REVIEW (appended by LIST-IN-THEORY-REVIEW, 12-31) | 12-31 02:25 | LIST-IN-THEORY-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:00 |
 | LIST-ON-A-LOSSY-UPLINK | 01-01 00:00 | — | `docs/queue/LIST-ON-A-LOSSY-UPLINK/page.md` on the ledger | 12-31 23:59 |
 | LIST-ON-A-LOSSY-UPLINK-REVIEW | 01-01 00:00 | LIST-ON-A-LOSSY-UPLINK done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| LIST-ON-A-LOSSY-UPLINK-FIX (appended by LIST-ON-A-LOSSY-UPLINK-REVIEW, 12-31) | 01-01 00:00 | — | B1 and m1–m4 of `docs/queue/LIST-ON-A-LOSSY-UPLINK-REVIEW/findings.md` in `docs/queue/LIST-ON-A-LOSSY-UPLINK/page.md` on the ledger, `held.py` and its outputs with it | 12-31 23:59 |
+| LIST-ON-A-LOSSY-UPLINK-FIX-REVIEW (appended by LIST-ON-A-LOSSY-UPLINK-REVIEW, 12-31) | 01-01 00:00 | LIST-ON-A-LOSSY-UPLINK-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH | 01-01 00:00 | — | `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-WORTH done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH-FIX (appended by WIDER-AND-WHOLE-WORTH-REVIEW, 12-30) | 12-30 19:45 | — | B1, m1, m2 of `docs/queue/WIDER-AND-WHOLE-WORTH-REVIEW/findings.md` in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 16:00 |
@@ -240,6 +242,14 @@ Blind, §Reviews: each of B1, B2, m1–m5 closed against its source, `regions.py
 *Plan, theory and reading.* (1) From RFC 9000 and 9002: what happens when the packet with an older list is lost, when the last one is, and when a burst of packets is; the wait in round trips and probe timeouts. (2) The chance for each gesture from the messages counted there, at 0.1, 1 and 3 % loss, single and in bursts, at 20 to 200 ms; and what the server writes from the older list meanwhile, a whole frame included. The same for today's asks.
 (3) The ways, none preferred: as built; a stream for each list with a number; a datagram with a number, and what repeats the last one; the older list's stream reset once a newer is sent; the list repeated once after a gesture; better ones found. Quote what the WebTransport specification and Chromium allow. For each: the wait left, what is new on the wire, the state and the lines on both sides, and what the WebSocket does. Why the wire's earlier `generation` was removed (`docs/adr/reject-server-cancel.md`) and whether that reason holds here.
 Ends "as built", with the numbers, or one way proposed; and the plain-prose explanation for the owner.
+
+### LIST-ON-A-LOSSY-UPLINK-FIX (appended by LIST-ON-A-LOSSY-UPLINK-REVIEW, 12-31)
+
+*Plan, theory and reading only, the rule of evidence of LIST-ON-A-LOSSY-UPLINK unchanged (no new run).* Decided: §1's recovery model and §4's ways stand; only what the findings name changes, in place with a dated note. (1) B1: §2 to §5 and the owner's explanation compare the list with today's asks per gesture and link, mean and tail, the c725 rows included; the Answer's "the same wait" says it comes more often on flicks and bursts; the verdict is weighed against spec §9 ("no gesture on any link is slower than today beyond the spread between rounds") and ends "as built" with why the excess is inside §9 or put to the owner to accept, or the stream per list proposed. (2) m1: §1's ACK rate from quiche's decimation and `held.py`'s busy constant from it; `held.py` rerun, its outputs pushed with it, every moved figure shown. (3) m2: §4's Chromium reading without `waitUntilAvailable`, the rejection path and the wtransport clause in the stream-per-list row. (4) m3: a dated correction line under `LIST-MESSAGES-UNDER-OVERLOAD/page.md` §3's 9/8 sentence. (5) m4 as written. Checked by: `held.py`'s outputs equal to a rerun; a diff of the page shows only these.
+
+### LIST-ON-A-LOSSY-UPLINK-FIX-REVIEW (appended by LIST-ON-A-LOSSY-UPLINK-REVIEW, 12-31)
+
+Blind, §Reviews: each of B1, m1–m4 closed against its source, `held.py` rerun, nothing else on the page changed. Ends "holds" or blocked for the owner.
 
 ### WIDER-AND-WHOLE-REMOVAL-DRAFT
 
