@@ -7,7 +7,7 @@ Closes 2027-01-08 23:59 UTC.
 
 *Dates:* the readers take `MM-DD` in the current year, so a December date read in January waits eleven months. Every row here is `01-01 00:00` (past in either year) and `12-31 23:59` (never past): order comes from `needs` alone.
 
-*The links that count (the owner, 2026-12-31):* the design is judged on the links our readers commonly have. Extremely slow ones (5 Mbit/s with a deep queue) and rare events are not targets: name what happens there in one line, open no row for it.
+*The links that count (the owner, 2026-12-31):* the design is judged on the links our readers commonly have. Extremely slow ones (5 Mbit/s with a deep queue) and rare events are not targets: they may be studied, but nothing is built or documented at length for them (corrected the same day).
 
 *A review that appends a fix* also adds the fix's review, as `NAME done`, to the needs of every row here that waits on what it reviewed, so that nothing is built or measured on a known blocker.
 
@@ -88,6 +88,12 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-A-STREAM-EACH-REVIEW | 01-01 00:00 | LIST-A-STREAM-EACH done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-NEVER-TWICE-FIX-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD done | blind, §Reviews; ends "ready for a trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
+| WIDER-AND-WHOLE-REMOVAL | 01-01 00:00 | — | `claude/wider-and-whole-removal`, its base brought to `claude/release-v0`'s tip; PR 1102 into `claude/release-v0` | 12-31 23:59 |
+| WIDER-AND-WHOLE-REMOVAL-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows; the review does not merge | 12-31 23:59 |
+| LINKS-BY-WHERE-THE-SERVER-IS | 01-01 00:00 | — | `docs/queue/LINKS-BY-WHERE-THE-SERVER-IS/page.md` on the ledger; the data and scripts in `lab/link-conditions/` and a section of `docs/transport/link-conditions.md` on `claude/link-data-audit`, PR 1106 | 12-31 23:59 |
+| LINKS-BY-WHERE-THE-SERVER-IS-REVIEW | 01-01 00:00 | LINKS-BY-WHERE-THE-SERVER-IS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-ONLY-TRIAL | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD-REVIEW done, ORDERED-LIST-TRIAL-FIX-REVIEW done | `docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-only-trial` from `claude/ordered-list-only` | 12-31 23:59 |
+| ORDERED-LIST-ONLY-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -422,6 +428,24 @@ nothing else on the page changed. Ends "holds" or blocked for the owner.
 *Settled for this branch, 2026-12-31 (the coordinator, so that it does not stop; the owner may still change either):* what the server remembers and a lost frame are LIST-NEVER-TWICE §5's **A**, `forget`, kept in as few places as it allows so that it can be taken out; W is 4 MiB, a setting. LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW ended blocked on the wording of one claim, applied to the page the same day; the proposal did not move.
 *Plan.* On its own branch: the server keeps the one place for the newest list and the loop of `LIST-DESIGN/page.md` §4; what it remembers, and what a lost frame does, is exactly LIST-NEVER-TWICE's reviewed proposal, and W is LIST-LIMIT-AND-CONTROLLER's. `request_frame`, `stream_frames`, `end_stream`, the channel of eight, `asks.rs`, the server's fill and the page's four asks and runs go. The exact frame is an entry of the list and the opening ask a first list, as `LIST-ONLY-MESSAGE/page.md` §4.
 The page and server ship together, so nothing of today's wire is kept for older pages. *Wider* and *whole series* are not offered **on this branch**: their place in the release is still open, and nothing about them is decided here. The WebSocket speaks the same list. Tests: the promises' model test over the new loop, LIST-NEVER-TWICE's orders of events as tests, each mutated; the exact press checked. Lines removed and added, product and test apart, and what the lab and the WASM client need to follow. Not timed. Never merged by the row.
+
+### WIDER-AND-WHOLE-REMOVAL
+
+*The owner, 12-31:* decided: *wider* and *whole series* go. *Question, one:* is the release without them, and nothing else changed? *Plan.* On the draft's branch (`88cd87ac9`, reviewed: complete), brought to the release's tip by a merge, never a rebase: close m1 to m3 of `docs/queue/WIDER-AND-WHOLE-REMOVAL-DRAFT-REVIEW/findings.md` (the cached frame inside a group that fails its decode gets its test back, mutated; the two documents that still name the keep part; `toCache`).
+A saved or linked `?preset=wider` or `whole` opens as *nearby* without an error, or say why not. What the two gave and what is lost goes in one line where the settings are documented, with a link to the evidence, which stays. PR 1102's "never merge" words replaced by the owner's decision; it stays a draft until the review. The gate on the branch, read. *Merging:* the coordinator, by the owner's word of 12-31, once the review says ready. Say which files it shares with `claude/ordered-list-only`.
+
+### LINKS-BY-WHERE-THE-SERVER-IS
+
+*The owner, 12-31:* the audit shows that the distance to the server decides W's size; it cannot be assumed that the server is in the reader's region. What can be expected of a PACS that serves Uruguay, of the other Mercosur countries, and of one deployed in the cloud? W must fit most cases.
+*Question, one:* for each place a server may be, which rate, round trip, loaded round trip and loss does a reader have, and which W fits most of them? *Decides:* W's size, the lab's links, and the links the design is judged on.
+*Plan.* (1) Where a server may be, as cases, no site or customer named: in the same city or hospital network; elsewhere in the country, on an ordinary business line (its **uplink** may be the narrow part: find data on it); in a neighbouring country; in the nearest cloud regions (list by provider, from their own pages, with dates); in a cloud region in North America or Europe. Readers in Uruguay, Argentina, Brazil, Paraguay and the associated countries where data exists; a wider world column to compare. Mobile, home and workstation readers apart.
+(2) Data, official or academic, method and date stated: rates per country from the pinned Ookla tiles (country borders, not boxes) and M-Lab; round trips between countries and to cloud regions (RIPE Atlas's public measurements, M-Lab, published studies, providers' own figures labelled as theirs); regulators' reports. "Not known" where nothing is found; no figure from our own machines. (3) W needed per case and share of readers filled at 2, 4, 6, 8 and 10 MB, with `wneeded.py`; the wait each W adds under a controller that fills the queue, on those same links; the memory for 100 and 1 000 readers.
+(4) One W for most cases, or a setting per deployment with a rule an operator can follow, or a value the server picks once at the start of a connection from the handshake's round trip, never moved after: compared, simplest first. (5) Name the four to six links the design should be judged on from now on, replacing r40, r150, c725 and f20 where they do not fit. Ends with the plain-prose explanation for the owner.
+
+### ORDERED-LIST-ONLY-TRIAL
+
+*Question, one:* does the version with lists only keep the gains the first trial measured against today, and does W at 4 MiB cost any of them? *Plan.* ORDERED-LIST-TRIAL's rig, protocol and cells, with ORDERED-LIST-TRIAL-FIX's corrections. Arms, interleaved: today as deployed (`8f4e57e66`, `bbr-bound`, 240 000 B); lists only at W 4 MiB; lists only at 2 MiB. The exact press added (its wait at rest and during a fill, since it is now an entry of the list), and a return to a frame let go on a page with no store (`forget` used).
+Links: r40, r150, c725 and f20, or LINKS-BY-WHERE-THE-SERVER-IS's if its review is done before the protocol is pushed. Predictions from `LIST-IN-THEORY/page.md` first, with sign and size; a disagreement is explained before the verdict. A pilot sets the visits; judged by the pairs' interval; every stop apart. Spec §9's rule. Limits: simulated links, no phone. Ends with the plain-prose explanation for the owner.
 
 ### WIDER-AND-WHOLE-REMOVAL-DRAFT
 

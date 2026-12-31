@@ -1,6 +1,6 @@
 # The ordered list: its design
 
-Draft 9, 2026-12-31, from the owner's corrections of drafts 1 to 8 (drafts in this file's git history) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
+Draft 10, 2026-12-31, from the owner's corrections of drafts 1 to 9 (drafts in this file's git history) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
 trials are corrected from it, never the reverse. The owner, 12-30: apply it on a branch, study it and compare it with today; nothing is merged or turned on. It replaces the rules spread over
 `docs/queue/LIST-PROPOSAL/page.md`, `list-every-gesture.md` §1 and `docs/WIRE.md` §The list.
 Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**, **derived**, **theory**, **open**.
@@ -26,7 +26,7 @@ Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**
 5. **Whatever the congestion controller (decided).** Not by preference: none we have can be relied on for our links. The four above hold under any controller. L alone does not give this: where the controller fills a long network queue, bytes leave the QUIC send buffer at once and L never binds. So what is under way has its own limit, W, and the server keeps it: today the page does, with its four asks, which is the wrong side for it (§4).
 6. **Simpler than today (decided).** The list exists to simplify the messages and the code behind them, on both sides. A new message, field or state in the server must be shown to be the only way. That it also does not load a server or a network already overloaded is **open** (§3).
 
-**The links that count (decided, the owner, 12-31):** those our readers commonly have. Extremely slow links and rare events are not targets; the design must still work there, and is not shaped for them.
+**The links that count (decided, the owner, 12-31):** those our readers commonly have. Extremely slow links and rare events are not targets: they may be studied, the design must still work there, and nothing is built for them.
 
 ## 3 · The page
 
@@ -97,7 +97,7 @@ Theory (LIST-IN-THEORY §4, reviewed): under a controller that keeps the network
 | + 50 ms | 1.4, 3.9 | 2.3, 4.9 | 91, 81 |
 | + 100 ms | 2.0, 5.7 | 3.7, 7.7 | 79, 55 |
 
-So the server's distance decides. **W does not fight the controller (theory, read):** what is in flight is the smaller of the two limits, so W can shorten the network queue and never lengthen it. It does not promise a short one: under a controller that fills the queue, at most (W − R × m) ÷ R, 0.3 s at 103 Mbit/s. The build has 2 MiB, and the trial runs with it.
+So the server's distance decides, and it cannot be assumed that the server is in the reader's region (the owner, 12-31): LINKS-BY-WHERE-THE-SERVER-IS finds the value that fits most cases. **W does not fight the controller (theory, read):** what is in flight is the smaller of the two limits, so W can shorten the network queue and never lengthen it. It does not promise a short one: under a controller that fills the queue, at most (W − R × m) ÷ R, 0.3 s at 103 Mbit/s. The build has 2 MiB, and the trial runs with it.
 
 **The one loss the theory finds:** a jump while the window is still filling. Today's ask passes the fill's frame being sent; the list finishes it first, half a frame and L later: 1.27 against 0.84 s with 2 MB at 20 Mbit/s. **Accepted (the owner, 12-31), with no exception to the finish rule.** On the other side, a flick's stop: 1.27 against 3.6 s.
 
@@ -152,11 +152,12 @@ LIST-LOSSES-TRACED, reviewed: causes read from every kept visit and the code; th
 
 ## 8 · To investigate
 
-1. For the owner: `forget` or a new connection (§4), and W at 4 MiB. Running: a stream for each list, tried (LIST-A-STREAM-EACH), and a fault found on the way in quinn's BBR, which the deployed `bbr-bound` is built on (BBR-BANDWIDTH-SAMPLE-FIX: it reads about half the link's rate, in a model; its effect under `bbr-bound` was not run).
-   Then the version with lists only, one place and no queue: ORDERED-LIST-ONLY-BUILD (**decided**, the owner, 12-31). The trial, ORDERED-LIST-TRIAL, is running on the build that holds both messages, with W at 2 MiB.
+1. For the owner: `forget` or a new connection (§4). Running: W's size by where the server is (LINKS-BY-WHERE-THE-SERVER-IS); a stream for each list, tried (LIST-A-STREAM-EACH); quinn's BBR, which reads about half the link's rate in a model (BBR-BANDWIDTH-SAMPLE-FIX-2).
+   **The trial (ORDERED-LIST-TRIAL, reviewed, one rerun owed under Cubic; simulated links, no phone):** the design, with W at 2 MiB, is slower than today on no gesture measured and 2.2 to 2.9 s faster on fast scrolls, jumps and bursts at 20 Mbit/s, 0.3 to 0.5 s on the fast links. The shallow buffer alone loses up to 0.5 s.
+   The version with lists only (**decided**, the owner, 12-31) is built, PR 1110, 702 product lines fewer; its trial is ORDERED-LIST-ONLY-TRIAL.
 2. **Small frames** (600 of 50 KB), where the list won most and the model does not reproduce the rows.
 3. **The WebSocket**, whose send buffer is TCP's: how the server reads it.
-4. ***Wider* and *whole series***: the options are in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` §5, for the owner; WIDER-AND-WHOLE-REMOVAL-DRAFT (PR 1102) shows all that would go. Left open by the owner, 12-31. Until then the list serves *nearby* and *on demand*, and those two keep today's requests.
+4. ***Wider* and *whole series***: the options are in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` §5, for the owner; WIDER-AND-WHOLE-REMOVAL-DRAFT (PR 1102) shows all that goes. **Decided (the owner, 12-31): both go**, WIDER-AND-WHOLE-REMOVAL. Until then the list serves *nearby* and *on demand*, and those two keep today's requests.
 
 ## 9 · How it is checked
 
