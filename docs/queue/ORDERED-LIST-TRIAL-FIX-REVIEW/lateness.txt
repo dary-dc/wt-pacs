@@ -1,0 +1,21 @@
+# trial, against-today.jsonl at 44aaa7deb7
+c725  D       p99 median 0.57 ms VOID 13/99
+c725  D-cubic p99 median 0.63 ms VOID 14/99
+c725  T       p99 median 0.53 ms VOID 15/99
+c725  T-cubic p99 median 1.01 ms VOID 52/99
+c725  TS      p99 median 0.50 ms VOID 9/99
+f20   D       p99 median 0.51 ms VOID 14/99
+f20   T       p99 median 0.54 ms VOID 9/99
+f20   TS      p99 median 0.51 ms VOID 9/99
+r150  D       p99 median 0.42 ms VOID 3/99
+r150  T       p99 median 0.42 ms VOID 3/99
+r150  TS      p99 median 0.41 ms VOID 2/99
+r40   D       p99 median 0.41 ms VOID 2/99
+r40   T       p99 median 0.39 ms VOID 3/99
+r40   TS      p99 median 0.40 ms VOID 0/99
+# rerun, against-today-cubic.jsonl
+c725  D-cubic p99 median 0.86 ms VOID 8/18
+c725  T-cubic p99 median 1.53 ms VOID 17/18
+f20   D       p99 median 1.13 ms VOID 5/6
+f20   T       p99 median 1.27 ms VOID 4/6
+f20   TS      p99 median 0.99 ms VOID 2/6

@@ -33,7 +33,7 @@ Blind (this session wrote none of the trial, its review or its fix). Reviewed `c
 
 * **m1 · The cause is wider than Cubic's queue.** §6 says *"The relay cannot carry Cubic's queue at c725 under today's
   server."* In this container the relay was late on every arm, including those with no Cubic and no deep queue
-  (measured, `recheck.txt` against the trial's own rows read the same way):
+  (measured, [`lateness.py`](lateness.py) on both rows files, [`lateness.txt`](lateness.txt)):
 
   | arm, link | trial (rounds 0–10): p99 median, VOID | rerun (200–205) |
   | --- | --- | --- |
