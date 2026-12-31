@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 20:11 UTC
-heartbeat: 2026-12-31 20:15 UTC
+heartbeat: 2026-12-31 20:24 UTC
 by: ojPwFnaR
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Decided: a blind code review of `claude/ordered-list-only` (PR 1110) against ORD
 5. Ends "ready for a trial: branch, commit", or fix rows plus their reviews appended to the queue file (the file's rule on needs).
 ## Resume
 
+2026-12-31 20:24 UTC: B1 confirmed by a server test (opening ask of the exact entry dropped); page tests and contract rerun green; mutants redone, one survivor (opening onError not marking had); next: gate --quick, CI on PR 1110, findings + fix rows
 2026-12-31 20:15 UTC: B1 found: an opening ask naming the exact entry is dropped (parse_opening_ask takes the view's count); server tests 204 green; next: page tests, mutants, findings
 2026-12-31 20:11 UTC: claimed. Next: the brief.
 
