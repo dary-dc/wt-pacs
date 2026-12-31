@@ -1,0 +1,14 @@
+busy, one session	152 rows	use	median 0.983 -> 0.996	max 1.04 -> 1.045
+busy, one session	152 rows	q_mean_ms	median 102 -> 41.5	max 6778 -> 366
+busy, one session	152 rows	loss	median 0.4645 -> 0	max 0.9077 -> 0.5297
+busy, one session	152 rows	cwnd_max_kB	median 1.586e+04 -> 674	max 2.412e+05 -> 2.065e+05
+quiet phase	32 rows	use	median 0.0975 -> 0.048	max 0.692 -> 0.437
+quiet phase	32 rows	q_mean_ms	median 92 -> 16	max 1738 -> 89
+quiet phase	32 rows	loss	median 0.2087 -> 0	max 0.7174 -> 0.0008
+quiet phase	32 rows	cwnd_max_kB	median 1.631e+04 -> 438	max 2.412e+05 -> 2.052e+05
+two sessions, each	24 rows	use	median 0.495 -> 0.498	max 0.866 -> 0.599
+two sessions, each	24 rows	q_mean_ms	median 161 -> 96	max 2205 -> 583
+two sessions, each	24 rows	loss	median 0.0792 -> 0	max 0.5571 -> 0.293
+two sessions, each	24 rows	cwnd_max_kB	median 616.5 -> 597.5	max 4.397e+04 -> 823
+u: BBR rows with loss over 1 %: 166 of 208
+p: BBR rows with loss over 1 %: 40 of 208
