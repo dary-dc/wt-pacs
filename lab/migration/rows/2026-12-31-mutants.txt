@@ -1,0 +1,64 @@
+# 2026-12-31, one mutant per new case, 3 runs each; each a temporary edit, reverted after its run
+
+## lte never comes back: RUNS=3 ./run.sh gap-short
+Error: Nexthop has invalid gateway.
+Error: Nexthop has invalid gateway.
+Error: Nexthop has invalid gateway.
+GapShort          FAIL | connection 1: 10.1.0.2:55064 -> 10.1.0.2:55064, client's 0..207 (0 after the move), timed out | ended 3015 ms after the cut | longest silence 10.481565ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) })
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: Some(Short) }
+GapShort          FAIL | connection 1: 10.1.0.2:60770 -> 10.1.0.2:60770, client's 0..207 (0 after the move), timed out | ended 3012 ms after the cut | longest silence 11.848755ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) })
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: Some(Short) }
+GapShort          FAIL | connection 1: 10.1.0.2:53162 -> 10.1.0.2:53162, client's 0..207 (0 after the move), timed out | ended 3013 ms after the cut | longest silence 10.559809ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) })
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: Some(Short) }
+
+## a 1 s gap, not 4 s: RUNS=3 ./run.sh gap-long
+GapLong           FAIL | connection 1: 10.1.0.2:53525 -> 10.2.0.2:53525 at 3.08 s, client's 0..410 (203 after the move), closed by peer: 1039152 (code 0) | moved 1034 ms after the cut | moved 5 ms after the return
+  expected Some(Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: None })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None }
+GapLong           FAIL | connection 1: 10.1.0.2:45517 -> 10.2.0.2:45517 at 3.11 s, client's 0..413 (206 after the move), closed by peer: 1061429 (code 0) | moved 1062 ms after the cut | moved 9 ms after the return
+  expected Some(Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: None })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None }
+GapLong           FAIL | connection 1: 10.1.0.2:37383 -> 10.2.0.2:37383 at 3.11 s, client's 0..413 (206 after the move), closed by peer: 1069666 (code 0) | moved 1064 ms after the cut | moved 9 ms after the return
+  expected Some(Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: None })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None }
+
+## no keep-alive: RUNS=3 ./run.sh gap-reader
+GapReader         FAIL | connection 1: 10.1.0.2:55122 -> 10.1.0.2:55122, client's 0..1 (0 after the move), timed out | ended 3026 ms after the cut | ended 961 ms after the return | longest silence 0ns
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) })
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: Some(Short) }
+GapReader         FAIL | connection 1: 10.1.0.2:36710 -> 10.1.0.2:36710, client's 0..1 (0 after the move), timed out | ended 3023 ms after the cut | ended 959 ms after the return | longest silence 0ns
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) })
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: Some(Short) }
+GapReader         FAIL | connection 1: 10.1.0.2:42966 -> 10.1.0.2:42966, client's 0..1 (0 after the move), timed out | ended 3011 ms after the cut | ended 976 ms after the return | longest silence 0ns
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) })
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: Some(Short) }
+
+## lte away for 0.6 s as the wifi route goes: RUNS=3 ./run.sh route-moves
+RouteMoves        FAIL | connection 1: 10.1.0.2:49599 -> 10.2.0.2:49599 at 2.66 s, client's 0..368 (161 after the move), closed by peer: 17122 (code 0) | moved 614 ms after the cut | longest silence 611.649689ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Short) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) }
+RouteMoves        FAIL | connection 1: 10.1.0.2:53100 -> 10.2.0.2:53100 at 2.66 s, client's 0..368 (162 after the move), closed by peer: 14804 (code 0) | moved 616 ms after the cut | longest silence 621.846808ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Short) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) }
+RouteMoves        FAIL | connection 1: 10.1.0.2:33640 -> 10.2.0.2:33640 at 2.67 s, client's 0..369 (163 after the move), closed by peer: 23390 (code 0) | moved 625 ms after the cut | longest silence 621.399516ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Short) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) }
+
+## lte left up: RUNS=3 ./run.sh same-address
+SameAddress       FAIL | connection 1: 10.1.0.2:44756 -> 10.2.0.2:44756 at 2.05 s, client's 0..307 (101 after the move), closed by peer: 11124 (code 0) | moved 5 ms after the cut | moved -1003 ms after the return | longest silence 11.124ms
+  expected Some(Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Short) }
+SameAddress       FAIL | connection 1: 10.1.0.2:42905 -> 10.2.0.2:42905 at 2.05 s, client's 0..307 (101 after the move), closed by peer: 11111 (code 0) | moved 5 ms after the cut | moved -1004 ms after the return | longest silence 11.111ms
+  expected Some(Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Short) }
+SameAddress       FAIL | connection 1: 10.1.0.2:56272 -> 10.1.0.2:56272, client's 0..308 (100 after the move), closed by peer: 20276 (code 0) | ended 1014 ms after the cut | ended 6 ms after the return | longest silence 20.276ms
+  expected Some(Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything, longest_silence: Some(Long) })
+  saw      Facts { handshakes: 1, new_address: false, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: Some(Short) }
+
+## wifi never cut: RUNS=3 ./run.sh tcp
+Tcp               FAIL | connections accepted: 1, from 10.1.0.2:60414, client's 0..1001 in order: true, the last read 7947 ms after the cut
+Tcp               FAIL | connections accepted: 1, from 10.1.0.2:60428, client's 0..1000 in order: true, the last read 7938 ms after the cut
+Tcp               FAIL | connections accepted: 1, from 10.1.0.2:60440, client's 0..1001 in order: true, the last read 7948 ms after the cut
