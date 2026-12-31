@@ -4,6 +4,15 @@ heartbeat: 2026-12-31 18:53 UTC
 by: Hbxq4xFS
 outputs: (none yet)
 
+## Plan
+
+Blind review of LINK-DATA-AUDIT (page.md on the ledger, PR 1106 on claude/link-data-audit at eb56ede9d5), by the brief and its plan.
+1. Rows: rerun joint.py, wneeded.py, cond.py and the two summary scripts on the pinned files; diff against out-*.txt; every page figure traced to a row.
+2. Sources: each verbatim quote re-found in its source (Ookla README and method guide, M-Lab blog, MacMillan et al., Ray et al.); dates and labels S/M/D/T right.
+3. Derivations: each D and T line recomputed (0.8-1.0x, BDP and W, 4 MiB cover, +54..72 ms, c725 queue).
+4. Scope: claims stay inside the fixtures (tile means, phones, near server); nothing outside the brief changed in the PR; every use of a changed figure listed (grep docs/).
+5. Ends "holds", or fix rows (and their reviews) appended to docs/queue-list-2026-12-30.md. Nothing merged.
+
 ## Resume
 
 2026-12-31 18:53 UTC: claimed. Next: the brief.
