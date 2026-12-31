@@ -20,8 +20,8 @@ line per client→server datagram (time, size). Raw: [`raw/`](raw/) (rows, each 
 drop, up and down-queue logs); readers `c.py`, `d.py`, `restart.py`, `first.py`, `ov.py`, `up2.py` beside this page (they
 read `target/cause/` in the tree that ran them).
 
-**Run** (**measured**, 2026-12-31 22:52–23:13 UTC): FLICK r40 3 %, rounds 0–11, D and DS each (24 visits); BURST c725 3 %,
-rounds 2, 5, 7, 0 (§4). Together with the 9 + 9 FLICK r40 3 % visits of the first run (rows `stream-each.jsonl`), 21 a arm.
+**Run** (**measured**, 2026-12-31 22:52–23:20 UTC): FLICK r40 3 %, rounds 0–11, D and DS each (24 visits); BURST c725 3 %,
+rounds 2, 5, 7, 0, D and DS (8 visits, §4). Together with the 9 + 9 FLICK r40 3 % visits of the first run (rows `stream-each.jsonl`), 21 a arm.
 
 ## 2 · The three options, read
 
@@ -77,7 +77,11 @@ streams, which changes when the server's window opens; it is not shown to be the
 begins the frame after the one in hand a few ms *before* the burst's last list is read: round 2, L began frame 24 0.3 ms
 before list 25 was read, S 13 ms before; each then wrote frame 24 whole (0.17 s at 103 Mbit/s) before 25. The begin's time
 is set by the frame in hand draining under the shallow send buffer, the list's by the page's 30 ms spacing; which comes
-first inside that window is chance, and no list was held. RESULTS-BURST
+first inside that window is chance, and no list was held. In all 8 visits (**read**): where the last begin before
+list 25's read was 0.3–45 ms earlier (frame 23 or 24), the stop was a frame late (469–472 ms; L 3 of 4, S 4 of 4);
+where it was 122 ms earlier (L, round 7), frame 25 began 52 ms after the read and the stop took 296 ms. Pooled with the
+first run, L 4 of 12 late, S 7 of 12 (Fisher's exact, one-sided, p ≈ 0.21, **derived**); no list of these bursts was
+held (`list read` 30 ms apart, as written).
 
 ## 5 · Verdict and scope
 
@@ -86,7 +90,7 @@ first inside that window is chance, and no list was held. RESULTS-BURST
   overflowed in 21 of 21. **The carrier's code is not at fault** (it reads every list on time, the frame order is the
   same); it tips a queue that L fills to within 2–23 packets. Why it tips it is not explained (§3).
 * **BURST c725:** **chance in the frame in hand** (option 1), the same in both arms; 3/8 against 1/8 was within it
-  (Fisher's exact, one-sided, p ≈ 0.29, **derived**).
+  (Fisher's exact, one-sided, p ≈ 0.28), and the rerun's 4/4 against 3/4 too (pooled p ≈ 0.21, **derived**).
 * **No fix on `claude/list-a-stream-each`.** The problem the reader pays is the first flight after an idle overflowing a
   170-packet queue, in either arm: appended as `RESTART-AFTER-IDLE-FIX` with its review (the standing rule).
 * *Scope:* one relay in a container, loss up 3 %, r40 (20 Mbit/s, 20 ms one way, 170 packets of queue) and c725; `bbr-bound`

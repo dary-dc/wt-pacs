@@ -88,6 +88,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-A-STREAM-EACH-REVIEW | 01-01 00:00 | LIST-A-STREAM-EACH done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-STREAM-EACH-SLOWER-CAUSE (appended by LIST-A-STREAM-EACH, 12-31: a stream each, its list on time, slower than one stream on FLICK r40 and BURST c725 at 3 %) | 01-01 00:00 | — | a cause section in `docs/queue/LIST-STREAM-EACH-SLOWER-CAUSE/page.md`; a fix on `claude/list-a-stream-each` if the cause is in the carrier, a draft PR into `claude/ordered-list`; not merged | 12-31 23:59 |
 | LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW | 01-01 00:00 | LIST-STREAM-EACH-SLOWER-CAUSE done | blind, §Reviews; the cause reproduced on one visit; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| RESTART-AFTER-IDLE-FIX (appended by LIST-STREAM-EACH-SLOWER-CAUSE, 12-31: the first flight after an idle overflows r40's 170-packet queue, L 5/21, S 21/21; a drop in the stop frame's tail costs ~1 srtt) | 01-01 00:00 | — | `claude/restart-after-idle` from `claude/release-v0`, draft PR into it; timed interleaved against its parent; not merged | 12-31 23:59 |
+| RESTART-AFTER-IDLE-FIX-REVIEW (appended by LIST-STREAM-EACH-SLOWER-CAUSE, 12-31) | 01-01 00:00 | RESTART-AFTER-IDLE-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-A-STREAM-EACH-FIX (appended by LIST-A-STREAM-EACH-REVIEW, 12-31: the reader's tail rests on the one seed; the pin) | 01-01 00:00 | LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW done | on `claude/list-a-stream-each`: the pin, the page's newest-only open, the TWO and verdict lines corrected in place, the tail rerun on fresh seeds; draft PR into `claude/ordered-list`; not merged | 12-31 23:59 |
 | LIST-A-STREAM-EACH-FIX-REVIEW (appended by LIST-A-STREAM-EACH-REVIEW, 12-31) | 01-01 00:00 | LIST-A-STREAM-EACH-FIX done | blind, §Reviews; the tail recomputed from the new rows; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-NEVER-TWICE-FIX-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
@@ -446,6 +448,26 @@ is at fault, its fix timed interleaved against its parent. Rig: `FX=target/fx la
 ### LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW (appended by LIST-A-STREAM-EACH, 12-31)
 
 Blind, §Reviews: the cause reproduced on one visit from the rows and the rig named; a fix, if any, timed interleaved against its parent.
+
+### RESTART-AFTER-IDLE-FIX (appended by LIST-STREAM-EACH-SLOWER-CAUSE, 12-31)
+
+*Plan.* Decided: whether the server's first flight after an idle can stay inside the path's queue. *Seen*
+(`docs/queue/LIST-STREAM-EACH-SLOWER-CAUSE/page.md` §3 on the ledger): FLICK r40 3 %, after the ~4 s idle before the
+gesture, `bbr-bound`'s first flight fills r40's 170-packet down queue to within 2–23 packets with the list on one stream
+and over it in 5 of 21 visits (21 of 21 with a stream each); a drop in the stop frame's last 300 ms made the stop 80–270
+ms late in 15 of 17 visits, none without. Today's asks overflow there too (TS 3 of 9 in `stream-each.jsonl`). Options,
+simplest first: (1) read whether quinn's BBR (`BbrConfig`, a port of quiche's BBRv1) restarts from idle as BBR specifies
+(pacing at the estimated rate, the window not released at once) and whether `loss_bound.rs` bypasses it; (2) on an idle
+longer than an srtt, start the flight at the pacing rate of the bandwidth estimate (BBR's restart from idle), in
+`loss_bound.rs`; (3) cap the window after an idle (RFC 7661). The simplest that gives the behaviour, removing what it
+replaces. Checked: FLICK r40 at 3 % and 0 %, arms D and DS, against the parent, interleaved, 12 rounds: no overflow in the
+400 ms after the restart and no stop later; c725 FLICK and JUMPS unchanged; tests mutated. Rig and diagnostics as the page
+names (`diagnostic.patch`).
+
+### RESTART-AFTER-IDLE-FIX-REVIEW (appended by LIST-STREAM-EACH-SLOWER-CAUSE, 12-31)
+
+Blind, §Reviews: the overflow after the idle reproduced on the parent from the rig named and gone on the fix; the fix
+timed interleaved against its parent.
 
 ### LIST-A-STREAM-EACH-FIX (appended by LIST-A-STREAM-EACH-REVIEW, 12-31)
 
