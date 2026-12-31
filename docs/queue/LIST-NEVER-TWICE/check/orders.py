@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Every order of events, for each way of keeping the list's promises: twice (a frame written while a copy is on its way),
 held (written while the page holds it), unwanted (written though the newest list, arrived, wants it not), never (wanted, and
-nothing more will come). Run: python3 -I orders.py [WAY ...]; WIDER=1 for more moves, losses and frames on the way. LIST-NEVER-TWICE."""
+nothing more will come). Run: python3 -I orders.py [WAY ...]; WIDER=1 for more moves, losses and frames on the way; CUT=1 adds a frame failed on its
+way (it never lands, and counts as a loss). LIST-NEVER-TWICE, the cut and 7's let-go set from LIST-NEVER-TWICE-REVIEW."""
 import os, sys
 from collections import deque
 
 FRAMES = (0, 1, 2)
 VIEWS = ((0, 1), (2,), (1, 2))  # the want, in its order: 0→1 jumps away from 0 and 1, 1→0 back
 MOVES, LOSSES, REDIALS, ON_THE_WAY = (4, 2, 1, 3) if os.environ.get("WIDER") else (3, 1, 1, 2)
+CUT = bool(os.environ.get("CUT"))
 
 # way: (server rule, page rule). Faults put back are marked "fault".
 WAYS = {
@@ -29,6 +31,9 @@ WAYS = {
     "fault:6-highest-seen": ("count", "count-highest"),
     "fault:7-forget-unsent": ("written", "forget-unsent"),
     "fault:R-marks-kept": ("written", "redial-keeps-marks"),
+    "fault:7-forget-every-had": ("written", "forget-every-had"),
+    "fault:7-cut-not-had": ("written", "forget-cut-not-had"),
+    "fault:R-cut-not-had": ("written", "redial-cut-not-had"),
 }
 
 
@@ -36,9 +41,10 @@ def run(way):
     server_rule, page_rule = WAYS[way]
     heads = page_rule.endswith("begun") or server_rule == "count"
     acks = server_rule in ("open", "leftout-acked")
+    let_go = page_rule.startswith("forget") and page_rule != "forget-every-had"
 
     # A state: (page, up, server, flight, acks_up, budget). All tuples or frozensets, so it hashes.
-    # page = (view, held, landed_here, sent, seen, forget); server = (slot, pending, marked, written, open, count, numbers, asks)
+    # page = (view, held, landed_here, sent, seen, forget); seen is, under 7, the frames let go since their last forget; server = (slot, pending, marked, written, open, count, numbers, asks)
     def page_list(view, held, landed_here, extra=()):
         order = [f for f in VIEWS[view] if f not in held]
         return tuple(order + [f for f in extra if f not in order and f not in held])
@@ -60,6 +66,11 @@ def run(way):
         view, held, here, sent, seen, forget = page
         extra = begun(flight, held) if page_rule.endswith("begun") else tuple(sorted(seen)) if page_rule.endswith("named") else ()
         lst = page_list(view, held | ({without} if without is not None else frozenset()), here, extra)
+        if let_go:
+            named = frozenset(f for f in seen if f in lst)
+            seen, forget = seen - named, forget | named
+        if page_rule == "forget-every-had":
+            forget = forget | frozenset(f for f in here if f in lst)
         unchanged = lst == sent if page_rule == "forget-unsent" else (lst, forget) == (sent, frozenset())
         if not force and unchanged:
             return state
@@ -184,9 +195,27 @@ def run(way):
         if page_rule.startswith("two-lists"):
             state = send_list(state, force=True, without=f)
         if page_rule.startswith("forget"):
-            page = (view, held - {f}, here, sent, seen, frozenset({f}))
-            state = send_list((page, up, server, flight, acks_up, budget))
+            gone = seen | {f} if let_go else seen
+            return send_list(((view, held - {f}, here, sent, gone, forget), up, server, flight, acks_up, budget)), why
         return send_list(state, force=page_rule in ("list", "request")), why
+
+    def cut(state, c):
+        page, up, server, flight, acks_up, (moves, losses, redials) = state
+        flight = list(flight)
+        flight.remove(c)
+        f = c[0]
+        state = (page, up, server, tuple(flight), acks_up, (moves, losses - 1, redials))
+        view, held, here, sent, seen, forget = page
+        if page_rule.endswith("cut-not-had"):
+            return state, f"cut {f}"
+        if page_rule.startswith("redial"):
+            return redial(state, f"cut {f}, redial")
+        if let_go:
+            return send_list(((view, held, here, sent, seen | {f}, forget),) + state[1:]), f"cut {f}"
+        if page_rule == "request":  # docs/WIRE.md: "a client that still wants the frame asks again", as for one landed here
+            page = (view, held, here | {f}, sent, seen, forget)
+            return send_list((page,) + state[1:], force=f in VIEWS[view]), f"cut {f}"
+        return state, f"cut {f}"
 
     def move(state, view):
         page, up, server, flight, acks_up, (moves, losses, redials) = state
@@ -205,6 +234,8 @@ def run(way):
             out += [(*move(state, v), None) for v in range(len(VIEWS)) if v != page[0]]
         if losses:
             out += [(*lose(state, f), None) for f in sorted(page[1])]
+            if CUT:
+                out += [(*cut(state, c), None) for c in sorted(set(flight))]
         if redials:
             s, why = redial((page, up, server, flight, acks_up, (moves, losses, redials - 1)), "redial")
             out.append((s, why, None))
@@ -231,7 +262,7 @@ def run(way):
     while queue:
         state = queue.popleft()
         nexts = steps(state)
-        system = [s for s in nexts if not s[1].startswith(("move", "lose", "redial"))]
+        system = [s for s in nexts if not s[1].startswith(("move", "lose", "redial", "cut"))]
         if not system:
             page = state[0]
             missing = [f for f in VIEWS[page[0]] if f not in page[1]]
