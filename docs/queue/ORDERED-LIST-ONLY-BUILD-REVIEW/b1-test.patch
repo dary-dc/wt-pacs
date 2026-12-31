@@ -1,0 +1,36 @@
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 10d6c0e52b..492e6eeb82 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -424,7 +424,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions, place: &
+     };
+     // Read before the first frame: the whole point of an opening ask is to serve behind the accept
+     // rather than behind the client's control stream. `docs/ARCHITECTURE.md`.
+-    let opening = parse_opening_ask(&url, store.frame_count());
++    let opening = parse_opening_ask(&url, store.frame_count() + exact.as_ref().map_or(0, |e| e.frame_count()));
+ 
+     #[cfg(feature = "telemetry")]
+     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
+@@ -2971,6 +2971,22 @@ mod tests {
+         .await;
+     }
+ 
++    /// REVIEW: an opening ask naming the exact entry is served, as the same list on the control stream is.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn review_an_opening_ask_of_the_exact_entry_is_served() {
++        let fx = Fixture::new(4);
++        let (port, server) = serving(fx.paired(3)).await;
++        against(server, async {
++            let path = format!("{PAIRED}&ask=list:5-3");
++            let connection = dial(port, fx.cert_hash, &path).await;
++            let (_control, _recv) = open_control(&connection).await;
++            let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("the opening ask of the exact entry served nothing").expect("uni");
++            let (idx, _) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
++            assert_eq!(idx, 5);
++        })
++        .await;
++    }
++
+     /// **An exact file named but missing serves the view and refuses each list naming an entry `≥ N`**, as out of range.
+     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+     async fn an_exact_file_missing_serves_the_view_and_refuses_exact_entries() {
