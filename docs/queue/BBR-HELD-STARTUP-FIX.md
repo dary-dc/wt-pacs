@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 18:30 UTC
-heartbeat: 2026-12-31 18:32 UTC
+heartbeat: 2026-12-31 18:37 UTC
 by: 4VN8eBu4
-outputs: claude/bbr-held-startup 6d556da616
+outputs: claude/bbr-held-startup c8250ebc10
 
 ## Resume
 
+2026-12-31 18:37 UTC: 2026-12-31 18:37 UTC: test pushed (c8250ebc10): passes 14/14 patched, fails 5/5 with the patch left out of WHAT; next: wsim.rs rerun patched vs unpatched, interleaved, seven links (docs/queue/LIST-LIMIT-AND-CONTROLLER/run.sh)
 2026-12-31 18:32 UTC: 2026-12-31 18:32 UTC: patch pushed on claude/bbr-held-startup (6d556da616); next: server test (W 64 KiB under BBR's 240 kB initial window, loopback, cwnd must stay), mutate, then wsim rerun
 2026-12-31 18:30 UTC: claimed. Next: the brief.
 
