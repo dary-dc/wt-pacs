@@ -334,12 +334,6 @@ function setWant(indices) {
   serveWant();
 }
 
-function toCache(index, bytes) {
-  cache.write(index, bytes);
-  keptForWant ||= order.has(index);
-  toConsumer({ kind: "cached", index, kept: cache.has(index), waitingPeak: cache.waitingPeak() });
-}
-
 /**
  * The want's next frames, at G = 1 as many as the decoders take, read from the cache in its order, the first D_min at
  * ask priority. A frame read for an earlier want and not yet with a decoder leaves the queue once outside them, its bytes
@@ -746,7 +740,10 @@ async function toWire(index, rec, reason) {
 
 /** A frame is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
 function keep({ index, exact, bytes }) {
-  if (cache && !cache.has(index) && (exact === true || exact === "unchecked")) toCache(index, bytes.slice());
+  if (!cache || cache.has(index) || (exact !== true && exact !== "unchecked")) return;
+  cache.write(index, bytes.slice());
+  keptForWant ||= order.has(index);
+  toConsumer({ kind: "cached", index, kept: cache.has(index), waitingPeak: cache.waitingPeak() });
 }
 
 /** The exact frames' decoder, up before any press; their digests by entry, as a level series' are. */

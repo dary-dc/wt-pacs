@@ -9,12 +9,15 @@ export const DEFAULT_PRESET = "nearby";
 const STORED = "wt-pacs.data-usage";
 /** Links' former names, of on demand and of a setting since removed: refused, never read as the default. client/README.md §The viewer */
 const RETIRED = ["fill", "window"];
+/** Presets since removed, read as nearby so that a saved choice or a shared link still opens. client/README.md §The viewer */
+const REMOVED = ["wider", "whole-series"];
 
 /** The preset `?preset=` names, else the one chosen on this device, else the default; throws on a retired or unknown name. */
 export function presetOf(q, storage = globalThis.localStorage) {
   const retired = RETIRED.find((k) => q.has(k));
   if (retired) throw new Error(`refused: ?${retired} — ?preset= names the data usage: ${Object.keys(PRESETS).join(", ")}`);
-  const name = q.get("preset") ?? chosen(storage) ?? DEFAULT_PRESET;
+  const linked = q.get("preset");
+  const name = REMOVED.includes(linked) ? "nearby" : (linked ?? chosen(storage) ?? DEFAULT_PRESET);
   if (!Object.hasOwn(PRESETS, name)) throw new Error(`refused: preset ${JSON.stringify(name)} — ${Object.keys(PRESETS).join(", ")}`);
   return { name, ...PRESETS[name] };
 }
@@ -23,7 +26,7 @@ export function presetOf(q, storage = globalThis.localStorage) {
 export function chosen(storage = globalThis.localStorage) {
   try {
     const name = storage.getItem(STORED);
-    return Object.hasOwn(PRESETS, name ?? "") ? name : null;
+    return REMOVED.includes(name) ? "nearby" : Object.hasOwn(PRESETS, name ?? "") ? name : null;
   } catch {
     return null;
   }

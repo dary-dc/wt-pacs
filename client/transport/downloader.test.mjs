@@ -1611,6 +1611,28 @@ async function theCopyIsTakenOnceDecoded() {
 if (built) await theCopyIsTakenOnceDecoded();
 
 /**
+ * In groups of 4, on a visit that finds the group already kept, a frame past its acknowledged keyframe whose decode
+ * fails is decoded again once from its keyframe on a new decoder, both read from the cache, and failing again fails with its decode's
+ * reason; nothing is asked of the wire. Mutants: the retry asked of the wire; no retry from the keyframe.
+ */
+async function aCachedFrameInAGroupThatFailsItsDecodeFails() {
+  const { w, made, ack, failed } = await cacheWorld("cached-group-fails", await storeHolding([4, 5, 6, 7]), { groupLength: 4, frameCount: 8, perDecoder: 4 });
+  await onmessage({ data: { kind: "want", indices: [4, 5, 6, 7] } });
+  await tick();
+  await ack(made[0].finish());
+  made[0].fail();
+  await tick();
+  const again = () => made[1]?.decoding.map((m) => m.index).join();
+  check(/(^|,)4,5(,|$)/.test(again() ?? "") && !failed().length, `5 decoded again after its keyframe on a new decoder (${again()})`);
+  while (made[1]?.decoding.length && made[1].decoding[0].index !== 5) made[1].finish();
+  made[1]?.fail();
+  await tick();
+  const five = failed().find((m) => m.index === 5);
+  check(!w.asks.length && five?.reason === "the stand-in's decode failed", `5 not asked, failed by its decode (asks ${w.asks}, ${five?.reason})`);
+}
+if (built) await aCachedFrameInAGroupThatFailsItsDecodeFails();
+
+/**
  * Test 3: a decoder lost holding frames asks them of the wire again, one ask each, as with no cache: their bytes went
  * with it and no copy was taken; at G = 8, a mid-group frame whose predecessor was acknowledged is re-dispatched after
  * its keyframe, the keyframe from the cache, only the lost frame asked. Mutants: `again()` never asks; the keyframe

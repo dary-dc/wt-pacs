@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Controller, decodedCount, openingWant, wantOrder } from "./controller.js";
-import { DEFAULT_PRESET, PRESETS, choosePreset, presetOf } from "./presets.js";
+import { DEFAULT_PRESET, PRESETS, choosePreset, chosen, presetOf } from "./presets.js";
 import { SERIES, trace } from "../../lab/view-dk/trace.mjs";
 
 const q = (s) => new URLSearchParams(s);
@@ -20,7 +20,7 @@ test("a retired link name, or an unknown preset, is refused", () => {
     assert.throws(() => presetOf(q(link), store()), new RegExp(`refused: \\?${name} `), link);
   }
   assert.throws(() => presetOf(q("preset=fill"), store()), /refused: preset "fill"/);
-  for (const old of ["window", "read-ahead", "wider", "whole-series"]) assert.throws(() => presetOf(q(`preset=${old}`), store()), new RegExp(`refused: preset "${old}"`));
+  for (const old of ["window", "read-ahead"]) assert.throws(() => presetOf(q(`preset=${old}`), store()), new RegExp(`refused: preset "${old}"`));
 });
 
 /** The device's choice holds where the link names none; a link's preset wins over it; an unknown or retired saved name, or a browser without storage, falls back to the default. */
@@ -29,10 +29,20 @@ test("the device's choice is kept, under the link's", () => {
   choosePreset("on-demand", kept);
   assert.equal(presetOf(q(""), kept).name, "on-demand");
   assert.equal(presetOf(q("preset=nearby"), kept).name, "nearby");
-  for (const old of ["turbo", "window", "read-ahead", "wider", "whole-series"]) assert.equal(presetOf(q(""), store({ "wt-pacs.data-usage": old })).name, DEFAULT_PRESET);
+  for (const old of ["turbo", "window", "read-ahead"]) assert.equal(presetOf(q(""), store({ "wt-pacs.data-usage": old })).name, DEFAULT_PRESET);
   const refusing = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } };
   choosePreset("on-demand", refusing);
   assert.equal(presetOf(q(""), refusing).name, DEFAULT_PRESET);
+});
+
+/** A link or a saved choice naming a removed preset, wider or whole series, opens nearby without an error, over a choice of on demand too. */
+test("a removed preset opens as nearby", () => {
+  for (const removed of ["wider", "whole-series"]) {
+    assert.equal(presetOf(q(`preset=${removed}`), store()).name, "nearby", removed);
+    assert.equal(presetOf(q(`preset=${removed}`), store({ "wt-pacs.data-usage": "on-demand" })).name, "nearby", removed);
+    assert.equal(presetOf(q(""), store({ "wt-pacs.data-usage": removed })).name, "nearby", removed);
+    assert.equal(chosen(store({ "wt-pacs.data-usage": removed })), "nearby", removed);
+  }
 });
 
 /** The setting lists the two in order of data used, each with its line. */

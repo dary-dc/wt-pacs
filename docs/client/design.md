@@ -137,6 +137,7 @@ they start with `../`.
 | A fill's next run is issued when the run's last owed frame lands, not its frame `to`: a run's frames land in any order, and a run from a frame in flight sends it twice (*built*, draft PR 774; *the rule*, the fix alone on the trial's downloader, measured on an LTE stand-in: a frame written twice in 0 of 12 visits against 10 of 12, the refill end −143 ms [−220, −100], bytes 1.002× sent for each byte needed against 1.050×) | 2026-12-23 | [`next-run-after-its-frames.md`](evidence/next-run-after-its-frames.md) |
 | A dial issues the run wanted during it once, not once for each command that waited on it (*built*, draft PR 822; measured, the downloader driven after an ask, 20 Mbit/s and 60 ms: a frame read twice in 0 of 4 tries against 4 of 4, bytes 1.06× read for each byte needed against 1.29×, the rest frames of a run the reader left) | 2026-12-24 | [`a-run-waiting-on-a-dial.md`](evidence/a-run-waiting-on-a-dial.md) |
 | One downloader a page: the exact frame of slice *i* is entry `N + i` of the view's session, read by the server from the exact series' own file that `?exact=` names, ranked under the view's asks and over the fill; the second downloader, its session and the exact transport file's fetch removed (the owner: merged if the final check is fine; *measured*: every reading a tie or better against the release on both emulated links, the step in five steps a visit, one DBT volume, headless Chromium, software decode) | 2026-12-25 | [`exact-frames-as-further-indexes.md`](evidence/exact-frames-as-further-indexes.md) §Brought to the release |
+| Two data-usage presets, *on demand* and *nearby*: *wider* and *whole series*, which kept frames past the memory window coded on the device, removed with every line only they kept alive; a saved choice or link naming them opens *nearby* (measured, one series and link: they took 0.35 to 1.3 s off a scroll, a silence and a return, at about 80 ms on a far jump and more data; that is lost) | 2026-12-31 | [`keep-ahead-depth.md`](evidence/keep-ahead-depth.md) §8, §9.2.1 |
 
 ## Known limits
 
@@ -157,7 +158,7 @@ Three edges the release ships with, documented and not fixed (the owner, 2026-12
   `wantOrder` and `decodedCount` (*derived*): n 50, g 8, window 50 → frames 48 and 49 not wanted; n 25, g 8,
   window 27 → frame 24; window 56, g 1, or n 9, g 8, window 9 → none. No fixture reaches it, so it is latent, not
   seen. Where and the fix: `claude/dk-simplify:docs/design/dk-simplify.md` §3, candidate 2 (`client/view/controller.js`,
-  `decodedCount` and `#keepAhead`'s `budget < n`).
+  `decodedCount`; *corrected 2026-12-31*: this also named `#keepAhead`'s `budget < n`, removed with *wider* and *whole series*).
 * **On demand's fast scroll.** Under *on demand*, with every frame already kept coded on the device, a scroll faster
   than the decoder: (1) each step sends its own frame as the want, and `#arrived` in `client/view/controller.js` paints
   a frame only while it is still the current one, so a frame decoded after the reader has passed it is never shown, and
@@ -319,17 +320,6 @@ order, the fill its case ([`ask-model.md`](evidence/ask-model.md) §12; not buil
 owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fill.md)), a scroll ahead
 ([`what-a-scroll-ahead-asks.md`](evidence/what-a-scroll-ahead-asks.md)), an ask behind the decoders
 ([`ask-behind-a-decoder-queue.md`](evidence/ask-behind-a-decoder-queue.md)).
-
-**The default's keep depth** (the owner, 2026-12-22: is K = 0 the best default). Options: K = 0 (*nearby*), seconds of
-link (*wider*, 10 s; 2 s), frames or MB, the rest under a size, K only one way. *Theory:* K moves nothing where the series
-fits its memory window; on several GB, seconds of link are a few frames. *Decides:* a K that removes a wait of 100 ms or
-more and costs no jump over 50 ms. *Evidence (measured, one series and link, 2026-12-22):* every K removes 0.35 to 1.3 s on
-a scroll, a silence and a return, and costs a far jump while it keeps about 80 ms; K only one way (2 s, after two steps the
-same way) removes 0.8 s on a scroll at no cost to either jump under `cubic-restart`, so it is proposed to the owner as
-the default, its MB beside it, scoped to that controller (T1); under `bbr` K = 0 stands
-([`keep-ahead-depth.md`](evidence/keep-ahead-depth.md) §8, §9.2.1). On `claude/wider-and-whole-removal` (2026-12-30, a
-draft, not merged) K is gone: *wider*, *whole series* and every line only they kept alive, removed and counted for the
-owner, who decides on that diff.
 
 **On demand past the decoder's rate** (§Known limits; the owner, 2026-12-18: documented now, designed later). Options,
 each *theory*, nothing run: (a) a late frame painted when it is nearer the reader's position than the one shown, so a

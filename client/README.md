@@ -652,8 +652,10 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `viewer/telemetry.js` `browserOf`, which takes an iPad asking for a computer's pages, a Mac with a touch screen, for iOS).
 * **Data usage.** A setting on the series list, *data usage*, beside its other options, chooses one of two presets in
   order of data used: *on demand* (only the frame looked at) and *nearby* (the default: the frames around the reader that
-  fit in memory); *wider* and *whole series*, which also kept frames past memory coded on the device, are removed on
-  `claude/wider-and-whole-removal` (a draft, 2026-12-30), and a choice saved under them opens the default. It is chosen before a series opens, so nothing reloads, and an open viewer's preset never changes
+  fit in memory). *Wider* and *whole series* kept frames past memory coded on the device, ten seconds of the link or the
+  whole series; removed 2026-12-31 (the owner), so the 0.35 to 1.3 s they took off a scroll, a silence and a return on one
+  series and link is lost, with the data and the far jump's ~80 ms they cost ([`keep-ahead-depth.md`](../docs/client/evidence/keep-ahead-depth.md) §8);
+  a choice saved or a link naming them opens *nearby*. It is chosen before a series opens, so nothing reloads, and an open viewer's preset never changes
   (moved off the viewer's bar 2026-12-18). The choice is kept by the browser, and every series opened after it runs
   under it; a host of one series has no list, so there the setting is `?preset=` alone. `?preset=<name>` overrides
   the kept choice; a link with `?fill=` or `?window=` is refused by name (*corrected 2026-12-22*: until then `?fill=0` and

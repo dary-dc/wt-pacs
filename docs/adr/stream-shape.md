@@ -332,7 +332,7 @@ arm is RANKED-LEVERS' candidate AB (ranked streams under `bbr`), adopted by no o
 | the ask depth (`downloader.js` `askDepth: 4`) | 4 frames asked above the fill | 4 × 7 KB is under a round trip's bytes on any path; 4 × 600 KB is several | asks until one cwnd of bytes, at least one frame |
 | W's margin (lab, `lab_levers.rs`) | cwnd + 2 largest frames | ~1.2 MB over cwnd: no hold on a slow path | cwnd + rate × one RTT |
 | what the writer begins before a jump | P: ~6.5 MB (the stream's credit, bytes); AB: the want (16 frames here) up to the 10 MB send window (bytes) | measured: P 64, 14, 11 frames; AB 64, 16, 16 | already bytes |
-| the keep part's horizon (`serveKeep`) | goodput × 10 s / frame bytes | already time | — |
+| the keep part's horizon (`serveKeep`; *removed 2026-12-31* with *wider* and *whole series*, [`../client/evidence/keep-ahead-depth.md`](../client/evidence/keep-ahead-depth.md)) | goodput × 10 s / frame bytes | already time | — |
 
 **Readings** (*measured*, 2026-12-11 00:15–01:15 UTC; 3 fixtures × 2 forms × J1, J3 × P, AA, AB, Williams order, 5 rounds,
 180 visits; AB / P, ratio of medians, bootstrap 95 %, the rule of RANKED-LEVERS):
