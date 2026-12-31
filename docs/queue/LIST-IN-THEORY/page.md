@@ -89,6 +89,9 @@ can hold (§2.5). Q_t and Q_l are the network queues each leaves (§2.8). **Deri
      (then bytes leave the buffer at once and the buffer is near empty).
    * **The list wins by about 3F ÷ R − m** wherever three frames outlast a round trip; where they do not, today's
      asks wait only their round trip and the two tie, the list behind by L ÷ R.
+   * **Today is in this mode only while the reader outruns the link** (theory, from `serveWant`): the four stay owed
+     only if the reader moves on before F ÷ R has passed. Where frames land faster than the reader steps (50 KB at
+     20 Mbit/s: 20 ms), nothing is owed at the stop and today is in its fill mode: case 2.
 2. **A jump at rest, while the window fills** (today in its fill mode):
    * today: m + t_r + Q_t ÷ R_t + F ÷ R_t: the ask passes every unsent fill byte and waits only for what has left quinn.
    * the list: as in 1.
@@ -133,9 +136,10 @@ can hold (§2.5). Q_t and Q_l are the network queues each leaves (§2.8). **Deri
      so the queue adds nothing to formula 1. The list: Q_l = min(B, 2 MiB − R m). **What is lost:** Q_l ÷ R at every
      jump: with b = 725 ms (the spec's c725), up to 725 ms below 22 Mbit/s at m = 40 ms, where B and not W binds;
      above, (2 MiB − R m) ÷ R, 128 ms at 100 Mbit/s.
-   * **A BBR that keeps a short queue** sets Q itself, below what either W leaves; the same Q in both designs, so it
-     cancels from every difference above and the signs are those of the perfect controller. Its size is **not read**
-     here.
+   * **A BBR that keeps a short queue** of q seconds sets Q = q R itself, below what either W leaves, the same in both
+     designs. It cancels from case 2. In case 1 it does not: today's queue is made of its own owed frames, already
+     counted, while the list's adds q to its wait. So the list's gain in case 1 shrinks by q; the signs are otherwise
+     those of the perfect controller. q is **not read** here.
    * **A perfect controller** keeps C = R m, Q = 0: every formula with Q = 0. **Is any limit still needed?** L is
      (theory): without it the server writes the whole list into quinn's buffer, and a newer list could not be
      served first without changing ranks, which the spec refuses (§4, first written first sent). W is not needed for
@@ -150,7 +154,7 @@ each with no queue and under Cubic with b = 725 ms. A cell is `+` (the list fast
 | case | the list wins | ties | loses |
 | --- | --- | --- | --- |
 | §2.1, no queue or a short one | 3F ÷ R > m + 0.1 s or so: every frame of 200 KB and more below 100 Mbit/s; 2 MB and 5 MB to 200 Mbit/s at every m; by 3F ÷ R − m (2 MB, 20 Mbit/s: 2.35 s) | 50 KB above 20 Mbit/s; any frame where 3F ÷ R ≈ m | where W_l binds: R (m + a) > 1.9 MiB: from 200 Mbit/s at 100 to 200 ms, from 500 Mbit/s at 50 ms; by up to 0.56 s (5 MB, 1 000 Mbit/s, 200 ms); and 50 KB on slow long links, by L ÷ R (66 ms at 5 Mbit/s, 200 ms) |
-| §2.1, Cubic, b = 725 ms | 500 KB and more below 20 Mbit/s, 1 MB and more to 200 Mbit/s | 50 KB above 200 Mbit/s | **small frames on every link to 200 Mbit/s**: 50 KB loses 0.03 to 0.73 s, 500 KB 0.03 to 0.27 s from 20 Mbit/s: the list keeps the network queue full, today's four asks hold it at 4F |
+| §2.1, Cubic, b = 725 ms | 500 KB and more below 20 Mbit/s, 1 MB and more to 200 Mbit/s | 50 KB above 200 Mbit/s | **small frames, if the reader outruns them, on every link to 200 Mbit/s**: 50 KB loses 0.03 to 0.73 s, 500 KB 0.03 to 0.27 s from 20 Mbit/s: the list keeps the network queue full, today's four asks hold it at 4F. A reader rarely outruns a 50 KB frame (20 ms at 20 Mbit/s); where it does not, the case is §2.2's |
 | §2.2, no queue or a short one | nowhere | 50 KB above 50 Mbit/s, 500 KB above 200 Mbit/s at short m | **everywhere else, by (F/2 + L) ÷ R**: 2 MB loses 1.7 s at 5 Mbit/s, 0.43 s at 20, 85 ms at 100; and more where W_l binds |
 | §2.2, Cubic, b = 725 ms | 50 Mbit/s to 500 Mbit/s for every frame, by (Q_t − Q_l − F/2) ÷ R: up to 0.6 s at 100 Mbit/s | 50 KB below 20 Mbit/s, where B binds both | below 20 Mbit/s for 500 KB and more, by F/(2R) (B binds both); long fast links, where W_l binds |
 
@@ -182,20 +186,24 @@ moves both ends by two.
 
 **A W the server sets from what it can read at no patch (read, then theory).** quinn exposes, without a patch,
 `Connection::stats()` with `path.min_rtt`, `path.rtt`, `path.cwnd`, `path.lost_bytes` and `udp_tx.bytes`
-(quinn-proto `connection/stats.rs`, read), and `set_send_window` (read; today's `send_window_follows_cwnd` lab lever
-uses it). `min_rtt` is, **quoted**, the "Minimum RTT registered so far for this estimator". Candidate:
-W = max(W_0, 2 R̂ (min_rtt + a) + 2 × 64 KiB), R̂ the rate acknowledged over the last round trip. *Theory:* the factor
-2 lets W double each round trip until the link is full, as slow start does; under Cubic min_rtt stays the base round
-trip, so Q ≤ R (m + 2a): about one round trip of queue, on every link, where the fixed W leaves seconds on a slow one.
-*Its fault:* min_rtt is the connection's lifetime minimum; if the path's round trip grows to m′, the rate falls to
-2 R (m + a) ÷ (m′ + a), so it holds the link full while m′ ≤ 2m + a and below that shrinks W each round, to W_0. The
-floor W_0 (2 MiB, today's build) bounds that loss to the fixed design's. One following `path.cwnd` (the lab lever)
-grows with Cubic's queue and bounds nothing. **The spec's §4 says such a limit "needs a patch and leaves the link idle
-once the round trip lengthens"; by the source, it needs no patch, and the idle case is bounded by its floor.** A
-proposal, not a decision: it is a rule with two inputs, and the spec's rule 6 asks a new state be shown the only
-way. What decides it: whether the deployed controller keeps a short queue on every reader's link (then W only needs
-to be big, and 4 MiB or more costs nothing), or Cubic is a case the product must serve (then a fixed W is wrong at
-one end or the other).
+(quinn-proto `connection/stats.rs`, read), and `set_send_window` on a live connection (read; the lab's
+`send_window_follows_cwnd` uses it). `min_rtt` is, **quoted**, the "Minimum RTT registered so far for this estimator".
+Candidate: W = max(W_0, 2 R̂ (min_rtt + a) + 2 × 64 KiB), R̂ the bytes sent less those lost over the last round trip.
+*Theory:* the factor 2 lets W double each round trip until the link is full, as slow start does; under Cubic min_rtt
+stays the base round trip, so Q ≤ R (m + 2a), about one round trip of queue on every link.
+*Its faults:* (1) min_rtt never rises; if the round trip grows to m′, the rate falls to 2 R (m + a) ÷ (m′ + a), so the
+link stays full while m′ ≤ 2m + a and below that W shrinks each round to W_0. (2) So W_0 decides: a floor of 2 MiB
+keeps the fixed design's idle bound and also its queue on a slow link (3.3 s at 5 Mbit/s), so it gains only on fast
+links; a floor of 0.2 MB bounds the slow link's queue and idles a link whose round trip has more than doubled. No
+floor does both; a minimum that expires, as BBR keeps one, would, and is more code. One following `path.cwnd` grows
+with Cubic's queue and bounds nothing.
+**What decides W (theory):** under a controller that keeps a short queue, a W over R (m + a) is never reached and
+costs memory only, so W should be as large as memory allows for the fastest link to serve: 4 MiB is full to 309
+Mbit/s while m + a ≤ 105 ms (derived: (4 MiB − 128 KiB) ÷ 309 Mbit/s) and costs 4.2 GB of buffers at a
+thousand full sessions. Under Cubic with a long network queue, every byte of W over R m waits in it, so a fixed W is
+wrong at one end of the range or the other, and only a rule from the rate helps, with fault (1). So W's size follows
+from which controller the product serves on: the deployed short-queue one, a large fixed W; Cubic too, no fixed W
+serves both ends.
 
 **On a fast long link** (1 000 Mbit/s, 200 ms): today's fill holds 10 MB ÷ 0.225 s = 356 Mbit/s, the list 70 Mbit/s
 at 2 MiB, 145 at 4 MiB: the opening fill of D = 15 frames of 2 MB takes 0.9 s today and 3.6 s with the list (derived,
@@ -211,11 +219,82 @@ controller that keeps a short queue unless named. "Refuted" if the sign is wrong
 | P1 | stop after a fast scroll; 20 Mbit/s, 40 ms; 2 MB | **−2.3 s** (3.60 → 1.27 s) | the list not faster by 1.2 s or more |
 | P2 | jump at rest while the window fills; same | **+0.43 s** (0.84 → 1.27 s) | the list faster, or slower by more than 0.65 s |
 | P3 | turn back onto a frame landed before the turn; any link | **0** (both paint from memory) | either waits on the wire |
-| P4 | stop after a fast scroll; Cubic, b = 725 ms, 20 Mbit/s, 40 ms; 50 KB | **+0.7 s** (the queue the list keeps full) | a tie |
+| P4 | stop after a flick faster than one frame each 20 ms; Cubic, b = 725 ms, 20 Mbit/s, 40 ms; 50 KB | **+0.7 s** (the queue the list keeps full; today's owed asks hold it at 4F) | a tie, with four asks owed at the stop |
 | P5 | opening fill of 15 frames; 1 000 Mbit/s, 200 ms; 2 MB | **+2.8 s** (0.9 → 3.6 s; W binds) | the list as fast as today |
 | P6 | a scroll during the opening fill; any link | the list sends no frame twice; today does | the list sends one twice |
 | P7 | a jump at rest, a controller that keeps no queue, 5 MB, 100 Mbit/s | **+0.21 s** ((F/2 + L) ÷ R) | a tie |
 
 ## 6 · Against the models (last, and apart)
 
-*(next)*
+Read after §1 to §5 were pushed (`96374254e6`): `docs/queue/LIST-TWO-GAINS/page.md` and
+`docs/queue/LIST-UNDER-WAY-LIMIT/page.md` on the ledger. Their figures are a model's, quoted for the comparison only.
+
+| # | the model says | the theory says | whose fault |
+| --- | --- | --- | --- |
+| A1 | the list with the shallow buffer gains 1.3 to 2.6 s on a stop at 20 Mbit/s, 2 MB (LIST-TWO-GAINS §7) | 3F ÷ R − m: 2.5 s for 2.1 MB at 40 ms | **agree**; the low end is JUMPS, where today owes three, not four (their §1) |
+| A2 | at c725q (103 Mbit/s, a 51 ms queue) the gain is 0.1 to 0.3 s | 3F ÷ R − m − q: 0.43 s with four owed | **the theory's scope**: at 0.17 s a frame the reader outruns the link by little, so fewer than four are owed at the stop (§2.1, the mode's condition, added after this reading) |
+| A3 | a fixed window of 2 MiB takes c725's Cubic stops to c725q's, 4 MiB adds about 0.17 s (569 against 400 ms, LIST-UNDER-WAY-LIMIT §7) | (4 − 2) MiB ÷ 103 Mbit/s = 0.16 s more queue | **agree** |
+| A4 | 2 MB is the smallest window with no idle cell, 1 MB idles after the round trip triples | W ≥ R (m + a) + 2 × 64 KiB: 1.46 MB at c725 × 3 | **agree** |
+| A5 | the list is never behind today on a gesture, under Cubic included | behind on small frames under Cubic, if the reader outruns them, by up to 0.7 s on a slow link (§3) | **neither**: the models ran Cubic only at 103 Mbit/s, where W binds and the case is small; and a reader outruns 50 KB frames rarely (§2.1). The models' scope, and the theory's first statement, corrected in §2.1 and §3 before this page was done |
+| A6 | today's fill writes up to the send window ahead, fitted at 6 to 8 MB (3 MB on small frames), where quinn's is 10 MB | 10 MB, quinn's default | **the theory's omission**: the browser's flow-control credit, which LIST-TWO-GAINS §6 names as the candidate ("Chromium raises as the connection runs", not read there either), caps today's fill below W_t. So today's fill queue under Cubic, and the list's gain against it in §2.2, are smaller than §3 gives where that credit is under 10 MB |
+| A7 | a limit that follows the rate "needs a patch for in flight" (LIST-UNDER-WAY-LIMIT §6) | the rate can be read without one, from bytes sent and lost (`ConnectionStats`, read); in flight is not needed | **the model page's candidate**, defined from in flight. Its other faults stand: min_rtt never rises, and no floor serves both ends (§4) |
+| A8 | at a scroll during the opening fill, today has "the fill's written frames" ahead (LIST-TWO-GAINS §1 table) | at the first step only what has left quinn: today's ask outranks every unsent fill byte; from the second step, the four owed asks | **the model page's table**, against its own §4 and the spec §5 ("today's asks overtake"); its results are not affected |
+| A9 | — (the spec §4: "today, up to 10 MB written ahead": 4.0 s at 20 Mbit/s for 1.64 MB frames) | ahead of an ask in today's fill is the network queue only, not W; ahead in today's asks is up to four frames, 2.6 s for 1.64 MB | **the spec's table**: its "today" column holds only for a fill under a controller that fills a 10 MB network queue. Proposed line below |
+
+## 7 · Verdict, with its scope
+
+**Theory, with the stated fixtures (5 to 1 000 Mbit/s, 10 to 200 ms, frames of 50 KB to 5 MB, a ≤ 25 ms, t_r = 1 ms
+assumed, the browser's flow control not read, no loss, no disk or decode time):**
+
+* **Better than today**: the stop after a scroll that outruns the link, and a jump made while asks are owed, by about
+  3F ÷ R − m (§2.1): seconds on every slow and middle link for frames of 200 KB and more. No frame sent twice (§2.6).
+  Bytes never looked at bounded by F + max(L, Q) instead of 4F or 10 MB; a session's memory a fifth of today's W.
+* **Worse than today**: (a) a jump from rest while the window fills, by (F/2 + L) ÷ R, the frame the list finishes,
+  which today's ask passes (§2.2): 0.43 s for 2 MB at 20 Mbit/s, on every link under a short-queue controller. It is
+  the cost the spec decided to pay (§4, finish); the theory moves only its baseline, from today's asks to today's fill.
+  (b) Where W binds: links whose R (m + a) passes 1.9 MiB, from 242 Mbit/s at 40 ms and 70 at 200 ms; there the
+  opening fill takes up to four times today's. (c) Under Cubic with a long network queue, small frames the reader
+  outruns, on slow links (§3).
+* **What decides each**: (a) the frame's size against the rate; (b) W against R (m + a); (c) the controller.
+* **Does the design stand without the trial?** On the deployed controller, as the spec describes it (a short queue),
+  for frames of 200 KB and more below 200 Mbit/s: **yes, by theory**, its gain larger than its one loss wherever the
+  reader moves faster than the link delivers, and the loss bounded by half a frame. The trial checks P1 to P7; one
+  refuted sends the design back to the theory, not the reverse. Above 200 Mbit/s on long links, and under Cubic, it
+  does not stand on a fixed 2 MiB W.
+* **W's size (§4)**: under the deployed short-queue controller, as large as memory allows: **4 MiB**, which keeps the
+  link full to 309 Mbit/s at m + a ≤ 105 ms and costs nothing but buffers. Under Cubic no fixed W serves both a slow
+  and a fast link. Which controller the product must serve is the owner's.
+
+## Proposed lines for `LIST-DESIGN/page.md` (not edited there)
+
+1. §4, *What finishing costs*: the column "today, up to 10 MB written ahead" becomes "today's asks, four owed: up to
+   four frames ahead, 2.6 s and 0.52 s; today's fill: only what has left quinn, the frame itself passed", and a line:
+   "Against today's fill the list loses (F/2 + L) ÷ R at a jump from rest: the finish rule's cost (derived,
+   LIST-IN-THEORY §2.2)."
+2. §4, *W*: "A limit that follows the measured rate was refused: it needs a patch and leaves the link idle once the
+   round trip lengthens" becomes "A limit that follows the rate needs no patch (`ConnectionStats`); with quinn's
+   min_rtt, which never rises, it idles the link once the round trip more than doubles, and a floor that prevents that
+   brings back the fixed W's queue on slow links (LIST-IN-THEORY §4)."
+3. §4, *Its size is open* gets: "Under a controller that keeps a short queue W costs only memory, so 4 MiB; under Cubic
+   with a long queue every byte over R m waits, 3.3 s at 5 Mbit/s for 2 MiB (derived, LIST-IN-THEORY §4)."
+
+## For the owner, in plain words
+
+Today the page asks the server for four pictures at a time and asks for the next one only when one has arrived. That
+is a request window, not pacing and not QUIC's flow control: it keeps what is ahead of the next picture to four
+pictures, whatever the reader does. When the reader scrolls faster than the link can deliver, those four are served
+anyway, and the picture the reader stops on waits behind them. The ordered list sends the server the whole wish list at
+every move, and the server only ever has one picture on its way plus a little, so the stop's picture waits behind about
+half a picture.
+
+**A worked example**: pictures of 2 MB on a 20 Mbit/s link with a 40 ms round trip (one picture takes 0.8 s). The reader
+flicks and stops. Today: half the picture already arriving (0.4 s), then the three still owed (2.4 s), then its own
+(0.8 s): **3.6 s**. The list: the round trip (0.04 s), half a picture and a little (0.43 s), its own (0.8 s): **1.27 s**.
+
+The list loses in one place it chose to: when the reader rests and the window is filling, today's server can put the
+newly wanted picture in front of the picture it is sending, and the list finishes that picture first. That costs about
+half a picture, 0.43 s in the example (today 0.84 s, the list 1.27 s). It also loses where its limit on bytes under way,
+W, is too small for the link: a 2 MiB W cannot keep a link faster than about 240 Mbit/s full at a 40 ms round trip.
+Under the controller you deploy, a larger W costs only memory, so 4 MiB is the theory's choice. Only under Cubic on a
+long-queued link does a large W hurt, because every byte of it waits in the network; there no single size is right
+for both a slow and a fast link, and whether the product must serve that case is yours to decide.
