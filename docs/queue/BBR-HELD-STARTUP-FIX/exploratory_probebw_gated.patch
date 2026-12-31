@@ -1,0 +1,13 @@
+--- a/src/congestion/bbr/mod.rs	2026-12-31 18:42:06.071254709 +0000
++++ b/src/congestion/bbr/mod.rs	2026-12-31 18:42:06.112190797 +0000
+@@ -323,7 +323,9 @@
+         // the CWND towards |target_window| by only increasing it |bytes_acked| at a
+         // time.
+         if self.is_at_full_bandwidth {
+-            self.cwnd = target_window.min(self.cwnd + bytes_acked);
++            if !app_limited {
++                self.cwnd = target_window.min(self.cwnd + bytes_acked);
++            }
+         } else if !app_limited
+             && ((self.cwnd_gain < target_window as f32) || (self.acked_bytes < self.init_cwnd))
+         {

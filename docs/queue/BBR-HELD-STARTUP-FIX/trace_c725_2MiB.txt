@@ -1,0 +1,19 @@
+# Arm p (startup-app-limited applied), WSIM_TRACE=c725,bbr,2097152, a temporary eprintln in calculate_cwnd
+# printed each time the window crossed a multiple of 5 MB (not committed; the model run itself is ab.sh's).
+DBG mode=ProbeBw app=true cwnd=5000705 bdp_gain=335950 ack_height=4664755 bw=6437561 min_rtt=26.093203ms
+DBG mode=ProbeBw app=true cwnd=10001104 bdp_gain=335950 ack_height=9665154 bw=6437561 min_rtt=26.093203ms
+DBG mode=ProbeBw app=true cwnd=15000307 bdp_gain=335950 ack_height=14664357 bw=6437561 min_rtt=26.093203ms
+DBG mode=ProbeBw app=true cwnd=20000705 bdp_gain=335950 ack_height=19664755 bw=6437561 min_rtt=26.093203ms
+# The model's own trace (t, cwnd, flag) every 0.25 s, same arm: the window passes 2 MiB at 0.50-0.75 s and grows ~6.4 MB/s after.
+t=0.00 cwnd=240000 al=false
+t=0.25 cwnd=336000 al=false
+t=0.50 cwnd=1875904 al=false
+t=0.75 cwnd=3486303 al=true
+t=1.00 cwnd=5096708 al=true
+t=1.25 cwnd=6707108 al=true
+t=1.50 cwnd=8317507 al=true
+t=1.75 cwnd=9927906 al=true
+t=2.00 cwnd=11538305 al=true
+t=2.25 cwnd=13142704 al=true
+t=2.50 cwnd=14753109 al=true
+t=2.75 cwnd=16363508 al=true

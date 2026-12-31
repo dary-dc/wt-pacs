@@ -1,0 +1,4 @@
+same 414 differ 2
+Counter({'bbr': 2})
+two_sessions	slow-deep-two	bbr	2097152	s0	ph0	use=0.155->0.155	q_mean_ms=1126->1126	loss=0.0046->0.0046	app_limited=0.00->0.00	cwnd_max_kB=498->498
+two_sessions	slow-deep-two	bbr	2097152	s1	ph0	use=0.843->0.843	q_mean_ms=2205->2204	loss=0.0168->0.0168	app_limited=0.47->0.40	cwnd_max_kB=5431->3307
