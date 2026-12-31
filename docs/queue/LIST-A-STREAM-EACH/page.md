@@ -69,3 +69,123 @@ loss from `--seed`, 1 unless set, so block 1 put the same drop sequence, by pack
 fell on different parts of it only as each visit's packet count before them moved (up drops 131–191 a visit). From
 block 2's second round each round, cell and link has its own seed, the same for the three arms (rows carry `seed`).
 Block 3 opens with FLICK c725 3 % again under it, 8 rounds, so block 1's main cell is checked against the change.
+
+---
+
+*Results, 2026-12-31 22:45, the same as `docs/transport/evidence/list-a-stream-each.md` on `claude/list-a-stream-each`
+(the build, the rig and the rows there; §-numbers in the text below are the evidence page's).*
+
+## 3 · Checks
+
+* **Loss up alone** (**measured**, the relay's counts over every visit): over every visit, 0 of 105 616 up datagrams lost at 0 %, 1.08 % at 1 %, 3.22 % at
+  3 %, 2.97 % in bursts; 0 lost on the way down in every visit. At a nominal 3 % the relay took 3.33 % under the one seed (its sequence, not the rate) and
+  3.0–3.1 % under the others; `link_impair_check.sh`'s new count, 5 % one way over 4 000 echoes, read 3 780 delivered (3 760–3 840 wanted).
+* **A lost list holds the next on one stream, not on a stream each** (**measured**, `TWO`, r40, 3 rounds, the first list's
+  packet dropped by hand with `drop-up 60`; rows `stream-each-two.jsonl`): the datagram dropped left with the first list,
+  1–4 ms after its write, 64 bytes (the second list's, in the earlier probe, was 120). **L:** the second list read 131, 154 and 158 ms after its write
+  (one way is 20), together with the first's resend, so held 111–138 ms; **S:** the second read 20 ms after its write
+  each time, the first's resend dropped as older. The stop: L 999 / 1023 / 1063 ms, S 912 / 1031 / 913 ms.
+
+## 4 · Results
+
+**Measured**, rows [`stream-each.jsonl`](https://github.com/dary-dc/wt-pacs/blob/claude/list-a-stream-each/lab/want-message/rows/stream-each.jsonl), 300 visits, none failed, no
+step unshown. *Held:* the stop's list late up by more than 30 ms, of the visits (Wilson 95 %); *hold* its lateness less
+one way, ms; *stop:* the stop's wait, p50 / p90 / max, ms. A has no list, so only its stop.
+
+| cell, link, loss | L held (holds) | S held | stop L | stop S | stop A |
+| --- | --- | --- | --- | --- | --- |
+| FLICK c725 0 % (3 rounds) | 0/3 | 0/3 | 422 / 425 / 425 | 419 / 426 / 426 | 765 / 766 / 766 |
+| FLICK c725 1 % (12) | 3/12, 9–53 % (37, 76, 159) | 0/12, 0–24 % | 419 / 427 / 593 | 419 / 422 / 428 | 764 / 772 / 772 |
+| FLICK c725 3 % (20: 12 under the one seed, 8 not) | 6/20, 15–52 % (46–141; 6/12 and 0/8) | 0/20, 0–16 % | 419 / 589 / 594 | 418 / 422 / 436 | 765 / 768 / 770 |
+| FLICK c725 3 %, bursts (8) | 4/8, 22–78 % (42–92) | 0/8, 0–32 % | 419 / 588 / 588 | 420 / 434 / 434 | 766 / 773 / 773 |
+| BURST c725 3 % (8) | 0/8, 0–32 % | 1/8, 2–47 % (112, its own list lost) | 296 / 468 / 468 | 297 / 471 / 471 | 643 / 645 / 645 |
+| TURN-CLOCK c725 3 % (8) | 2/8 (125, 136) | 0/8 | 5 / 5 / 5 (from memory) | 4 / 5 / 5 | 4 / 4 / 4 |
+| JUMPS c725 3 % (8) | 0/8 | 0/8 | 416 / 419 / 419 (the third jump) | 417 / 418 / 418 | 762 / 766 / 766 |
+| FLICK r150 0 % (3) | 0/3 | 0/3 | 1630 / 1880 / 1880 | 1629 / 2217 / 2217 | 4291 / 4707 / 4707 |
+| FLICK r150 3 % (12, the one seed) | 3/12, 9–53 % (80, 109, 239) | 0/12, 0–24 % | 1631 / 1888 / 2239 | 1641 / 1830 / 1861 | 4291 / 4373 / 4827 |
+| FLICK r150 3 %, 50 kB frames (8) | – (no list in the window: the flick ran from memory) | – | 9 / 13 / 13 | 9 / 13 / 13 | 9 / 13 / 13 |
+| FLICK r40 0 % (4; L 3, S 4, exploratory, after the rest) | 0/3 | 0/4 | 1521 / 1718 / 1718 | 1516 / 1621 / 1621 | – |
+| FLICK r40 3 % (9: rounds 0–7 and 11) | 3/9, 12–65 % (83, 128, 149) | 1/9, 2–44 % (131, its own) | 1515 / 1518 / 1518 | 1626 / 1760 / 1760 | 4265 / 4486 / 4486 |
+
+*Where the reader saw it, c725 (frames of 0.16 s):* of the 40 lossy flicks on L, 13 held the stop's list, and the 5 whose
+hold was 82 ms or more showed the stop a frame later (588–594 ms against 417–423); the 8 shorter holds cost nothing. On
+S none of 40 was held and none was a frame late (the slowest 436 ms). *On r150 and r40* (frames of 0.84 s) the stop
+follows the frame in hand and spreads by a frame at 0 % too; the holds do not separate there in 9–12 visits, as §1 of the
+protocol predicted. **Today's asks are slower than both lists in every cell that waited**, lossy or not (c725 FLICK
+765 against 419 ms; r150 4.3 against 1.6 s; BURST 643 against 296): the list's own gain, measured by the trial
+(`list-against-today.md`), not by this question; A's stop did not move with loss in these cells.
+
+**Seen, not asked, owed a cause:** S's stop was later than L's with S's own list on time in two cells: FLICK r40 3 %
+(p50 1626 against 1515 ms, 8 of 9 visits above L's slowest, one of them held) and BURST c725 3 % (3 of 8 a frame
+late with no hold, L 1 of 8). At 0 % on r40 the two were the same (S 1516, L 1521, exploratory). Nothing read here
+explains it; the row appended for it: §5.
+
+## 5 · Against the theory
+
+* **Agrees, in sign and in kind.** A lost list held the next on one stream and not on a stream each, by hand (TWO)
+  and under loss (13 of 40 lossy c725 flicks on L, 0 of 40 on S; r150 3/12 against 0/12; r40 3/9 against 1/9). Each hold
+  was about one round trip as the connection measures it, 37–159 ms on c725 (the server's srtt 60–165 ms here), 80–239
+  on r150, 83–149 on r40, as §1 of `LIST-ON-A-LOSSY-UPLINK` gives (1 srtt plus the ACK wait, less the time from the lost
+  list to the last).
+* **Smaller than its numbers, as it said it might be.** Its holds on c725 were about 0.55 s, from Cubic's srtt of 519 ms;
+  under `bbr-bound` the queue stayed short and the holds were a tenth of that, so on c725 a hold reached the reader only
+  past ~80 ms, as one frame (§3's w ≥ F, rounded up to a frame), in 5 of 40 flicks. Its shares (≤ 46 % at 3 %, ≤ 18 %
+  at 1 %) were upper ends: measured 30 % (15–52) at 3 %, 25 % (9–53) at 1 %. The 1 % figure is above the rule's
+  1 − 0.99^k for any k the round trip allows (k ≈ 7, 7 %), its interval reaching down to 9 %: not refuted, not explained.
+* **Disagrees: BURST.** Predicted ≤ 26 % held on L; measured 0/8, and S held once by its own loss. Eight visits; the
+  bursts' last lists come after a 100 ms pause, so fewer lists share the last round trip than the model's rows gave (theory).
+* **The one seed:** under the relay's one seed FLICK c725 3 % held 6 of 12 on L, under the others 0 of 8 (Fisher's exact
+  test, one-sided, p ≈ 0.02, **derived**); at 1 % and in bursts, all but one round under their own seeds, 3/12 and 4/8.
+  So the seed moved that cell's share, not its sign.
+
+## 6 · Verdict
+
+**By the pre-registered rule, the first outcome:** on FLICK c725 S left fewer stop lists late than L, beyond the
+interval at 3 % (0/20, 0–16 %, against 6/20 with its point at 30 %) and over every lossy c725 flick (0/40 against 13/40),
+and the stop's tail on c725 showed it (5 of 40 a frame later on L, 0 on S; p90 589 against 422 ms at 3 %). So the
+**stream per list is proposed to the owner as the carrier, provisionally**: S was also seen slower than L with its list
+on time on r40 and in c725's bursts (§3), and until that is read the proposal does not say S never loses. Its cost, as
+built (**read**, this branch): the page 37 lines (32 in `session.ts`), the server about 35 (`server.rs` `beside_lists`,
+`read_lists`, a `debug!`), its tests besides, a second carrier beside the WebSocket's one stream, and Chromium's rejected open handled
+by a 10 ms retry. What the reader gains, in these runs: on the short-frame link, one frame (~0.17 s) on about one lossy
+flick in eight; on the 2 MB frames, nothing measurable in 9–12 visits.
+
+**Appended for the problem found** (the standing rule): `LIST-STREAM-EACH-SLOWER-CAUSE`, its cause read on one visit
+of each cell named in §3 with the server's frame begins logged, and `LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW`.
+
+*Proposed for the spec's §3, if the owner takes the carrier* (proposed, not edited): "Each list leaves on a stream of its
+own, the newest told by its stream's ID; every other message stays on the control stream. A lost list then holds back
+only itself (LIST-A-STREAM-EACH)."
+
+## 7 · Limits
+
+A relay in a container, no phone, no radio: loss on the way up is the relay's, independent per packet or in short
+bursts by packet count (Gilbert–Elliott, p 1.03 %, r 33 %), not a radio's. Headless Chromium as Playwright ships it;
+its QUIC stack's loss recovery is read only in `LIST-ON-A-LOSSY-UPLINK` §1 (quiche `main`). One fixture's frame sizes,
+and one of 50 kB frames whose flick ran from memory (no list in its window). The server under `bbr-bound` only. 8 to 12
+visits a cell: shares carry wide intervals (Wilson 95 %, given). Times only between arms interleaved on this machine;
+the 4-core host held the browser, server and relay together, and the pre-existing relay checks that fail here fail on
+the base as well (six of `link_impair_check.sh`'s timing checks). Not run, of the brief's grid: 0.1 %, bursts on r40 and
+r150, NORMAL, RUN, the 50 kB fixture on c725 and r40, today's asks' lateness up.
+
+## For the owner, in plain words
+
+You asked whether giving each list its own lane changes anything when packets going up are lost. It does, in the way
+the theory said, and less than its numbers.
+
+On one lane, a lost list made the next one wait until the phone resent it, about one round trip: about a tenth of a
+second here. That happened at the end of about one flick in three at 3 in 100 packets lost, and one in four at 1 in 100,
+on the fast cellular test link. With a lane for each list it never happened in 40 flicks: the server read the newest
+list on time every time. You see the wait only if it is long enough to make the server start one more old frame first;
+with this link's short frames that cost one frame, about a sixth of a second, on 5 of 40 flicks with one lane and on none
+with a lane each. On the 20 Mbit/s links with the large frames, where each frame takes most of a second, the stop
+depends mostly on where the server was in its current frame, and a dozen flicks could not show a difference.
+
+Two things to weigh. First, the lane for each list was itself slower than one lane in two cells, with its own list on
+time: by about a tenth of a second at the median on the 40 ms link, and in bursts of steps on the cellular link. I do
+not know why yet; a row is added to find out, so my proposal is provisional. Second, both lists, either way, were much
+faster than today's asks in every gesture that waited, lossy or not.
+
+So: the lane for each list does what it promises and costs about 70 lines on the page and the server; I propose it,
+once the slower cases are explained. Whether a reader's real uplink loses this much is still not known: this was a test
+relay in a container, not a phone.
