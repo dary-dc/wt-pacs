@@ -24,7 +24,6 @@ export const PRODUCT_KEYS = {
   cache: "the series' cache key and identity, or false",
   keepMs: "ms of the link's goodput kept coded past the decoded frames; Infinity to the series' end",
   want: "frame indices, the first want",
-  list: "true: the want sent whole, as one `want`, in place of asks and runs (docs/WIRE.md §The list)",
 };
 /** The lab's, from its pages and the viewer's `?opts` (lab/viewer/levers.js), which the deployed host refuses. */
 export const LAB_KEYS = {

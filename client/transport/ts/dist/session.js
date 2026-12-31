@@ -116,8 +116,7 @@ var FrameSession = class {
     await reader.cancel().catch(() => {
     });
   }
-  /** The list, on the wire as `want`, replacing the last; `forget` names the frames had here to be written again.
-   *  docs/WIRE.md §The list */
+  /** On the wire as `want`, replacing the last list; `forget` names frames had here, to be written again. */
   want(order, forget, onFrame, onError = () => {
   }) {
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
@@ -125,7 +124,6 @@ var FrameSession = class {
     this.sendFod(forget.length ? { op: "want", order, forget } : { op: "want", order }).catch(() => {
     });
   }
-  /** A list the server is already serving, as the dial's opening ask is. */
   arm(order, onFrame, onError) {
     const pending = /* @__PURE__ */ new Set();
     for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);

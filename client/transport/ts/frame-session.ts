@@ -53,8 +53,7 @@ export function closedReasonOf(info: { closeCode?: number; reason?: string } | u
   return `session closed (code ${code})${why}`;
 }
 
-/** The newest list: what it still owes, and where each frame goes. Every frame that arrives is taken, listed or not,
- *  since the server finishes what it wrote. No timer per frame. */
+/** The newest list: what it still owes, and where every frame that arrives goes, listed or not. docs/WIRE.md §The list */
 type List = {
   pending: Set<number>;
   askMs: number;
@@ -157,8 +156,7 @@ export abstract class FrameSession {
     await reader.cancel().catch(() => {});
   }
 
-  /** The list, on the wire as `want`, replacing the last; `forget` names the frames had here to be written again.
-   *  docs/WIRE.md §The list */
+  /** On the wire as `want`, replacing the last list; `forget` names frames had here, to be written again. */
   want(
     order: [number, number][],
     forget: number[],
@@ -171,7 +169,6 @@ export abstract class FrameSession {
     this.sendFod(forget.length ? { op: "want", order, forget } : { op: "want", order }).catch(() => {});
   }
 
-  /** A list the server is already serving, as the dial's opening ask is. */
   protected arm(order: [number, number][], onFrame: (f: FrameResult) => void, onError: (frameIndex: number, reason: string) => void) {
     const pending = new Set<number>();
     for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
