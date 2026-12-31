@@ -5,6 +5,12 @@ and per-pair rows: [`lab/link-conditions/`](https://github.com/dary-dc/wt-pacs/t
 on `claude/link-data-audit` (PR 1106). Labels: **(M)** a summary of someone else's measurement by our scripts,
 **derived** arithmetic on (M), **theory**, **quoted**.
 
+*Corrected in place 2026-12-31 (LINKS-BY-WHERE-THE-SERVER-IS-FIX, from
+[the review's](../LINKS-BY-WHERE-THE-SERVER-IS-REVIEW/findings.md) B1 and m1–m4):* the margin of 6 MiB is given at the
+pair p90 path beside the median (`by_place.py` now prints both); "tile means" where it said "tests"; the Cubic wait
+called an upper bound; f140's W and the uplink's queue recomputed. The choice, the rules compared and §6's links are
+unchanged.
+
 **Question.** For each place a server may be, which rate, round trip, loaded round trip and loss does a reader have,
 and which send window W fits most of them? **Decides:** W's size, the lab's links, and the links the design is judged on.
 **Outcomes:** one W fits every place that matters → it replaces 4 MiB; no single W fits → a rule per deployment, or a W
@@ -78,24 +84,31 @@ its minimum, M). **Uruguay's fixed uplink is narrow:** a median of 45 Mbit/s aga
 
 ## 4. W needed by place (M and derived; `out-by-place.txt`)
 
-Share of tests a fixed W fills (R × (m + 25 ms) + 128 KiB ≤ W), cellular / fixed, at 4 · 6 · 8 · 10 MiB:
+Share of tile means (test-weighted) a fixed W fills (R × (m + 25 ms) + 128 KiB ≤ W), cellular / fixed, at 4 · 6 · 8 ·
+10 MiB; *p90* rows take the pair p90 of `out-atlas.txt` as the path, for the low cells:
 
 | readers in | server in | path ms | cellular | fixed |
 | --- | --- | --- | --- | --- |
 | UY | same city | 0 | 98 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | UY | Buenos Aires | 11 | 91 · 99 · 100 · 100 | 100 · 100 · 100 · 100 |
 | UY | São Paulo | 27 | 86 · 95 · 99 · 100 | 98 · 100 · 100 · 100 |
+| UY | São Paulo, p90 | 29 | 84 · 95 · 99 · 100 | 98 · 100 · 100 · 100 |
 | UY | Santiago | 45 | 71 · 89 · 98 · 99 | 92 · 100 · 100 · 100 |
+| UY | Santiago, p90 | 79 | 60 · 82 · 89 · 95 | 73 · 96 · 100 · 100 |
 | UY | Ashburn | 133 | 48 · 63 · 72 · 86 | 34 · 74 · 94 · 98 |
 | UY | Frankfurt | 167 | 43 · 55 · 66 · 81 | 21 · 55 · 81 · 95 |
 | AR | in the country | 40 | 94 · 99 · 100 · 100 | 100 · 100 · 100 · 100 |
 | AR | Montevideo | 23 | 97 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
 | AR | São Paulo | 38 | 95 · 99 · 100 · 100 | 100 · 100 · 100 · 100 |
+| AR | Santiago | 36 | 95 · 99 · 100 · 100 | 100 · 100 · 100 · 100 |
+| AR | Santiago, p90 | 129 | 79 · 90 · 95 · 98 | 47 · 92 · 99 · 100 |
 | AR | Ashburn | 153 | 77 · 86 · 93 · 97 | 37 · 78 · 98 · 100 |
 | BR | in the country | 33 | 85 · 97 · 99 · 100 | 98 · 100 · 100 · 100 |
 | BR | Montevideo | 28 | 88 · 98 · 99 · 100 | 99 · 100 · 100 · 100 |
-| BR | São Paulo | 2 | 97 · 99 · 100 · 100 | 100 · 100 · 100 · 100 |
+| BR | Montevideo, p90 | 69 | 58 · 87 · 96 · 99 | 55 · 98 · 100 · 100 |
+| BR | São Paulo (a reader in São Paulo) | 2 | 97 · 99 · 100 · 100 | 100 · 100 · 100 · 100 |
 | BR | Santiago | 51 | 71 · 94 · 98 · 99 | 87 · 100 · 100 · 100 |
+| BR | Santiago, p90 | 83 | 50 · 81 · 94 · 98 | 38 · 94 · 99 · 100 |
 | BR | Ashburn | 118 | 37 · 63 · 85 · 94 | 19 · 59 · 95 · 99 |
 | PY | Montevideo | 51 † | 98 · 100 · 100 · 100 | 98 · 100 · 100 · 100 |
 | PY | São Paulo | 20 † | 99 · 100 · 100 · 100 | 100 · 100 · 100 · 100 |
@@ -105,7 +118,11 @@ Share of tests a fixed W fills (R × (m + 25 ms) + 128 KiB ≤ W), cellular / fi
 | world | + 50 ms | 50 | 91 · 97 · 99 · 99 | 81 · 96 · 99 · 100 |
 | world | + 150 ms | 150 | 68 · 84 · 91 · 95 | 41 · 60 · 77 · 88 |
 
-† from ordinary probes, access included. Every other row and the associated states are in the file.
+† from ordinary probes, access included. Every other row, every p90 and the associated states are in the file. The
+spread is wide to Santiago (UY p10 · p50 · p90 34 · 45 · 79 ms, bimodal by target anchor; BR 49 · 52 · 83), and which
+datacenter a provider's region sits nearest is not known. BR to São Paulo at 2 ms is a median over source anchors,
+most of them in São Paulo: it stands for a reader in São Paulo; the across-the-country row (33 ms, that pair's p90)
+stands for a Brazilian reader elsewhere. The other medians over anchors carry the same caveat, less.
 
 **The rate a W allows,** (W − 128 KiB) ÷ (m + 25 ms) (**derived**), at m = 26 ms (near), 49 (Uruguay's cellular reader to
 São Paulo), 139 (its fixed reader to Ashburn), 189 (its cellular reader to Frankfurt):
@@ -121,25 +138,35 @@ MB frame takes 66 ms where a 395 Mbit/s link (Uruguay's cellular p75) would take
 
 **The server's uplink** (**derived**). Behind an ordinary Uruguayan fixed line (upload p10 · p50 · p90: 26 · 45 · 97
 Mbit/s, M) one reader is held to that rate, so it needs only 0.28 · 0.40 · 0.71 MiB; a 4 MiB W there queues up to
-1.29 · 0.73 · 0.32 s **in the server's own router** under a controller that fills the queue. Shared by k readers, each
+(W − R·m) ÷ R = 1.27 · 0.72 · 0.32 s at m = 26 ms **in the server's own router** under a controller that fills the queue. Shared by k readers, each
 needs less still. A hospital LAN at 1 Gbit/s and ~1 ms needs 3.2 MiB, all of it the 25 ms acknowledgement bound (theory:
 acknowledgements on a LAN come sooner, so less).
 
 **What a W costs.** *Memory:* at most W per connection that is being filled: 0.39 · 0.59 · 0.98 GiB for 100 readers at
 4 · 6 · 10 MiB, 3.9 · 5.9 · 9.8 GiB for 1 000 (derived, an upper bound: all filling at once). *Wait*, only under a
-controller that fills the network queue (Cubic), (W − R × m) ÷ R, median over tests, `out-options.txt`: Uruguay's cellular
-readers, server in the city, 148 ms at 4 MiB, 234 at 6, 415 at 10; Argentina's, 631 · 964 · 1 301 at 4 · 6 · 8 MiB.
+controller that fills the network queue (Cubic), (W − R × m) ÷ R, median over tile means, `out-options.txt`, **an upper
+bound** (it takes the bottleneck's queue as never shorter than W): Uruguay's cellular readers, server in the city, 148 ms
+at 4 MiB, 234 at 6, 415 at 10; Argentina's, 631 · 964 · 1 301 at 4 · 6 · 8 MiB. Capped at each tile's loaded − idle
+RTT (Ookla's loaded figure, M; [`sensitivity-out.txt`](../LINKS-BY-WHERE-THE-SERVER-IS-REVIEW/sensitivity-out.txt)):
+Uruguay's 140 · 216 ms at 4 · 6 MiB, Argentina's 435 · 490, Bolivia's 489 · 674 (from 541 · 825); Brazil's move under
+20 ms. The bound errs against a larger W.
 Under a controller that keeps the queue short W is never reached and costs memory only (theory, LIST-DESIGN §W).
 
 ## 5. The rules compared, simplest first (`out-options.txt`)
 
-1. **One W.** 6 MiB fills ≥ 89 % of tests, cellular and fixed, for readers in every Mercosur member (Uruguay,
-   Argentina, Brazil, Paraguay, Bolivia) with the server anywhere measured in South America: in the city, the
-   country, a neighbour, São Paulo or Santiago (the low cell: Uruguay's cellular readers to Santiago, 89 %). 4 MiB
-   drops to 71–88 % in six of those cells (Uruguay and Brazil to Santiago, cellular, and Brazil's fixed, 87 %; Uruguay
-   to São Paulo; Brazil across the country and to Montevideo). With the server in North America or Europe 6 MiB fills
+1. **One W.** 6 MiB fills ≥ 89 % of tile means at the median path, ≥ 81 % at the p90, cellular and fixed, for
+   readers in every Mercosur member (Uruguay, Argentina, Brazil, Paraguay, Bolivia) with the server anywhere measured
+   in South America: in the city, the country, a neighbour, São Paulo or Santiago (the low cells: Uruguay's cellular
+   readers to Santiago, 89 % · 82 %, and Brazil's, 94 % · 81 %, at the median · p90 path; rounded, the p90 low is
+   80.9 %); ≥ 95 % for a server in São Paulo at either (the low, Uruguay's cellular readers, 94.9 · 94.8 %). 4 MiB
+   drops to 71–88 % in six of those cells at the median path (Uruguay and Brazil to Santiago, cellular, and Brazil's
+   fixed, 87 %; Uruguay to São Paulo; Brazil across the country and to Montevideo), and to 38–85 % in thirteen at the
+   p90 path (the lowest Brazil's fixed lines to Santiago, 38 %; Uruguay's phones to São Paulo 84 %). 6 MiB beats 4 MiB by
+   9–57 points in every one of those cells. With the server in North America or Europe 6 MiB fills
    from 19 % (Brazil's fixed lines to Frankfurt) to 100 % (Bolivia's to Ashburn), 8–10 MiB is needed for 90 % in most cells, and Uruguay's cellular readers stay at 81–86 % even at 10; there
-   6 MiB still allows 230–301 Mbit/s, above every Mercosur country's cellular median and Uruguay's fixed median.
+   6 MiB still allows 230–301 Mbit/s, above the cellular medians of UY, AR, PY and BO and Uruguay's fixed median;
+   Brazil's cellular median is 245 Mbit/s (§3), and its cellular reader to Frankfurt (m = 23 + 198 ms) is capped at
+   200 Mbit/s (derived).
 2. **A setting per deployment.** An operator's rule: W = (the fastest common reader rate) × (round trip to the
    farthest readers + 25 ms) + 128 KiB; e.g. 4 MiB in the readers' country, 6 MiB within South America, 10 MiB on
    another continent. It wins only for a server abroad, at the price of a setting that someone must get right.
@@ -147,17 +174,18 @@ Under a controller that keeps the queue short W is never reached and costs memor
    with distance (it is the share of tests under C: at C = 400 Mbit/s, 82 % of Uruguay's cellular tests and 96.5 % of
    Argentina's, M), and a near reader gets a small W (2.6 MiB at 26 ms). The code is one call after the handshake
    (`set_send_window`, as `server/src/transport/lab_levers.rs` already calls it); h is read once, so a handshake
-   behind a queue sets a larger W (theory). At C = 400 its median wait under Cubic is below a fixed 4 MiB's for
+   behind a queue sets a larger W (theory). At C = 400 its median wait under Cubic (the same upper bound) is below a fixed 4 MiB's for
    near readers and above it for far ones (Argentina in the country: 742 against 591 ms).
 
 **Verdict (scope: the Mercosur members' readers, Ookla's tile means of 2026 Q3, one day of Atlas round trips, no
 phone, no loss).** Rule 1 at **6 MiB** fits most cases: every server place in South America measured, both reader
-kinds. It replaces the proposed 4 MiB. Rule 2 adds nothing in the region; rule 3 is not needed for the region and is
+kinds, ≥ 89 % at the median path, ≥ 81 % at the p90; ≥ 95 % for a server in São Paulo at either. It replaces the proposed 4 MiB. Rule 2 adds nothing in the region; rule 3 is not needed for the region and is
 the one to try if a deployment on another continent becomes a target. Neither is proposed now.
 
 **Proposed line for LIST-DESIGN §W** (the row proposes, it does not edit the page): "Its size: **6 MiB, fixed**
-(LINKS-BY-WHERE-THE-SERVER-IS): it fills ≥ 89 % of the Mercosur members' readers, cellular and fixed, for a server
-anywhere in South America; 4 MiB drops to 71 % with the server in Santiago. A server on another continent caps the
+(LINKS-BY-WHERE-THE-SERVER-IS): it fills ≥ 89 % of the Mercosur members' readers (tile means), cellular and fixed, at the
+median path, ≥ 81 % at the p90, for a server anywhere in South America; ≥ 95 % for a server in São Paulo at either;
+4 MiB drops to 71 % at the median path and 38 % at the p90 with the server in Santiago. A server on another continent caps the
 rate at 230–300 Mbit/s."
 
 ## 6. The links to judge the design on
@@ -168,7 +196,7 @@ rate at 230–300 Mbit/s."
 | **c725** | 103 Mbit/s | 26 ms | 725 ms | cellular, server in the reader's country: rate near the world median, queue near Uruguay's and Brazil's | kept |
 | **c55** | 103 Mbit/s | 55 ms | 725 ms | c725 with the server one neighbour away (São Paulo, Buenos Aires, Santiago) | new |
 | **f230** | 230 Mbit/s | 10 ms | 200 ms | fixed, server in the country: Uruguay's and the world's fixed median, loaded ~220 ms | f20 |
-| **f140** | 230 Mbit/s | 140 ms | 200 ms | fixed, server in a North American region: the case that sizes W (4.8 MiB at Uruguay's median) | new |
+| **f140** | 230 Mbit/s | 140 ms | 200 ms | fixed, server in a North American region: the case that sizes W (4.7 MiB at Uruguay's median) | new |
 | **r150** | 20 Mbit/s | 150 ms | 170 packets | a slow reader and a far server | kept, last |
 
 f20 (100 Mbit/s, 20 ms) sits under every Mercosur fixed median and its server distance matches none of the cases.
@@ -188,11 +216,14 @@ PACS might sit, using public data only: Ookla's speed tests cut by each country'
 round trips between datacenters. From Uruguay, Buenos Aires is 11 ms away, São Paulo (the nearest cloud regions of all
 four large providers) 27 ms, Santiago 45 ms, Virginia 133 ms and Frankfurt 167 ms; nobody has a cloud region in
 Uruguay, Argentina, Paraguay or Bolivia. With those distances added to each reader's own link, a W of 6 MiB is enough
-for at least 89 % of the phone and home tests in every Mercosur member whenever the server is in South America; the 4
-MiB proposed earlier falls to about 71 % when the server is in Santiago and 86 % for Uruguayan phones reaching São
-Paulo. A server in North America or Europe would want 10 MiB, but even then 6 MiB lets a reader go at 230–300 Mbit/s,
+for at least 89 % of the phone and home lines (Ookla's averages per map tile, weighted by their tests) in every
+Mercosur member whenever the server is in South America, at the typical distance; at the slow end of the measured
+distances (the p90) that becomes at least 81 %, and it stays at 95 % for a server in São Paulo, where all four providers
+have a region. The distance to Santiago varies most, and which of its datacenters a provider's region sits nearest is
+not known. The 4 MiB proposed earlier falls to about 71 % when the server is in Santiago (38 % at the slow end) and 86 %
+for Uruguayan phones reaching São Paulo. A server in North America or Europe would want 10 MiB, but even then 6 MiB lets a reader go at 230–300 Mbit/s,
 faster than most of them can. So I propose one fixed 6 MiB and no per-deployment setting. Its price is memory (up to
 about 600 MB for 100 readers loading at once) and, only if a controller like Cubic fills the network's queue, a longer
-wait. Two other things came out: Uruguay's home lines upload slowly (median 45 Mbit/s), so a server on an ordinary
+wait (the figures given are an upper bound). Two other things came out: Uruguay's home lines upload slowly (median 45 Mbit/s), so a server on an ordinary
 Uruguayan line is held to that and needs far less than 6 MiB; and the lab's 100 Mbit/s "fast" link is slower than a
 typical home line here, so I propose replacing it with 230 Mbit/s links near and far.
