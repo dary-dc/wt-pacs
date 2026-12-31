@@ -7,6 +7,10 @@ description = "A QUIC connection kept across a network change without rebinding 
 # Its own workspace and lock: not in the lab's, not in the gate.
 [workspace]
 
+# Packet numbers in qlog files, for the page's one moves and one reconnects run: README.md §Packet numbers.
+[features]
+qlog = ["quinn/qlog"]
+
 [dependencies]
 anyhow = "1"
 quinn = "0.11"

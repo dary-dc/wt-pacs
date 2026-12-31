@@ -208,13 +208,42 @@ struct Seen {
     end: ConnectionError,
 }
 
-fn transport(keep_alive: bool) -> Arc<TransportConfig> {
+fn transport(keep_alive: bool, role: &str) -> Arc<TransportConfig> {
     let mut transport = TransportConfig::default();
     transport.max_idle_timeout(Some(IDLE_TIMEOUT.try_into().unwrap()));
     if keep_alive {
         transport.keep_alive_interval(Some(KEEP_ALIVE));
     }
+    #[cfg(feature = "qlog")]
+    transport.qlog_stream(qlog::stream(role));
+    #[cfg(not(feature = "qlog"))]
+    let _ = role;
     Arc::new(transport)
+}
+
+/// `<role>.qlog`, and `<role>-numbers.txt`: each stream number read, at its time on the qlog file's clock.
+#[cfg(feature = "qlog")]
+mod qlog {
+    use std::io::Write;
+    use std::sync::{Mutex, OnceLock};
+    use std::time::Instant;
+
+    static START: OnceLock<Instant> = OnceLock::new();
+    static NUMBERS: OnceLock<Mutex<std::fs::File>> = OnceLock::new();
+
+    pub fn stream(role: &str) -> Option<quinn::QlogStream> {
+        let mut config = quinn::QlogConfig::default();
+        config.writer(Box::new(std::fs::File::create(format!("{role}.qlog")).ok()?));
+        config.start_time(*START.get_or_init(Instant::now));
+        NUMBERS.set(Mutex::new(std::fs::File::create(format!("{role}-numbers.txt")).ok()?)).ok()?;
+        config.into_stream()
+    }
+
+    pub fn number_read(number: u32) {
+        if let (Some(start), Some(file)) = (START.get(), NUMBERS.get()) {
+            let _ = writeln!(file.lock().unwrap(), "{:.3} {number}", start.elapsed().as_secs_f64() * 1e3);
+        }
+    }
 }
 
 #[tokio::main]
@@ -241,7 +270,7 @@ async fn server(case: Case) -> Result<()> {
     let cert = key.cert.der().clone();
     let private_key = PrivatePkcs8KeyDer::from(key.key_pair.serialize_der());
     let mut config = ServerConfig::with_single_cert(vec![cert.clone()], private_key.into())?;
-    config.transport_config(transport(false));
+    config.transport_config(transport(false, "server"));
     let endpoint = Endpoint::server(config, case.server())?;
     std::fs::write("cert.der", &cert)?;
 
@@ -389,6 +418,8 @@ async fn read_from_client(mut recv: RecvStream, connection: Connection, first: S
     let mut number = [0; 4];
     while recv.read_exact(&mut number).await.is_ok() {
         numbers.take(u32::from_be_bytes(number));
+        #[cfg(feature = "qlog")]
+        qlog::number_read(u32::from_be_bytes(number));
         if connection.remote_address() != first {
             after_the_move += 1;
         }
@@ -400,7 +431,7 @@ async fn client(case: Case) -> Result<()> {
     let mut roots = RootCertStore::empty();
     roots.add(CertificateDer::from(std::fs::read("cert.der")?))?;
     let mut config = ClientConfig::with_root_certificates(Arc::new(roots))?;
-    config.transport_config(transport(case.keeps_alive()));
+    config.transport_config(transport(case.keeps_alive(), "client"));
 
     let bind = if case.client_bound_to_wifi() { CLIENT_ON_WIFI.into() } else { case.client_wildcard() };
     exchange(bind, &config, case).await?;
