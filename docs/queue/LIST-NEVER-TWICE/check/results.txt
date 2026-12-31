@@ -1,40 +1,42 @@
-0-none                        38180 states  held, never, twice
-    held: move to (1, 2) / arrive list (0, 1) / write 0 / write 1 / arrive list (1, 2) / land 1 / write 1  [write 1 while a copy is held]
-    never: move to (2,) / redial / arrive list (2,) / write 2 / land 2 / lose 2  [wants [2], nothing more will come]
+0-none                        61351 states  held, twice
+    held: move to (1, 2) / arrive list (0, 1) / write 0 / write 1 / arrive list (1, 2) / land 1 / write 1  [write 1 while the page holds it]
     twice: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / write 0  [write 0 while a copy is on its way]
-1-written                     15029 states  never
-    never: move to (2,) / redial / arrive list (2,) / write 2 / land 2 / lose 2  [wants [2], nothing more will come]
-build                         25753 states  holds
-2-acked                      157945 states  held
-    held: arrive list (0, 1) / write 0 / land 0 / ack 0 / write 0  [write 0 while a copy is held]
+1-written                     21337 states  never
+    never: move to (2,) / redial / arrive list (2,) / write 2 / land 2 / lose 2 / arrive list (2,)  [wants [2], nothing more will come]
+build                         30539 states  unwanted
+    unwanted: arrive list (0, 1) / write 0 / land 0 / lose 0 / move to (2,) / arrive request 0 / arrive list (0, 1) / arrive list (2,) / write 0  [write 0, which the page's newest list, arrived, does not want]
+2-acked                      246413 states  held
+    held: arrive list (0, 1) / write 0 / land 0 / ack 0 / write 0  [write 0 while the page holds it]
 3a-leftout                    42812 states  held, twice
-    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / land 0 / write 0  [write 0 while a copy is held]
+    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / land 0 / write 0  [write 0 while the page holds it]
     twice: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / write 0  [write 0 while a copy is on its way]
 3b-leftout-acked             122567 states  held, never
-    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / land 0 / ack 0 / arrive list (0, 1) / write 0  [write 0 while a copy is held]
+    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / land 0 / ack 0 / arrive list (0, 1) / write 0  [write 0 while the page holds it]
     never: move to (2,) / redial / arrive list (2,) / write 2 / land 2 / lose 2 / arrive list () / arrive list (2,) / ack 2  [wants [2], nothing more will come]
 3a+begun                    3001326 states  held, twice
-    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / head 0 / land 0 / write 0  [write 0 while a copy is held]
+    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / head 0 / land 0 / write 0  [write 0 while the page holds it]
     twice: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / write 0  [write 0 while a copy is on its way]
+3a+named-until-landed         65343 states  unwanted
+    unwanted: move to (2,) / arrive list (0, 1) / arrive list (2, 0, 1) / write 2 / write 0  [write 0, which the page's newest list, arrived, does not want]
 6-count                      125108 states  holds
 7-forget                      26126 states  holds
 R-redial                      10619 states  holds
-fault:3a-one-list             26099 states  held, never, twice
-    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / land 0 / write 0  [write 0 while a copy is held]
-    never: move to (2,) / redial / arrive list (2,) / write 2 / land 2 / lose 2  [wants [2], nothing more will come]
+fault:3a-one-list             36309 states  held, never, twice
+    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / land 0 / write 0  [write 0 while the page holds it]
+    never: move to (2,) / redial / arrive list (2,) / write 2 / land 2 / lose 2 / arrive list (2,)  [wants [2], nothing more will come]
     twice: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / write 0  [write 0 while a copy is on its way]
 fault:3a-clear-on-read        52237 states  held, never, twice
-    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / write 2 / arrive list (0, 1) / land 0 / write 0  [write 0 while a copy is held]
+    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / write 2 / arrive list (0, 1) / land 0 / write 0  [write 0 while the page holds it]
     never: move to (2,) / redial / arrive list (2,) / write 2 / land 2 / lose 2 / arrive list () / arrive list (2,)  [wants [2], nothing more will come]
     twice: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / write 2 / arrive list (0, 1) / land 2 / write 0  [write 0 while a copy is on its way]
 fault:7-forget-on-read        44133 states  never
     never: move to (2,) / move to (0, 1) / arrive list (0, 1) / arrive list (2,) / write 2 / arrive list (0, 1) / land 2 / lose 2 / move to (2,) / arrive list (0, 1) / arrive list (2,)  [wants [2], nothing more will come]
 fault:7+leftout               38134 states  held, never, twice
-    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / land 0 / write 0  [write 0 while a copy is held]
+    held: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / land 0 / write 0  [write 0 while the page holds it]
     never: move to (2,) / redial / arrive list (2,) / write 2 / land 2 / lose 2 / arrive list (2,)  [wants [2], nothing more will come]
     twice: move to (2,) / move to (0, 1) / arrive list (0, 1) / write 0 / arrive list (2,) / arrive list (0, 1) / write 0  [write 0 while a copy is on its way]
 fault:6-highest-seen         270313 states  held, twice
-    held: arrive list (0, 1) / write 0 / write 1 / head 1 / head 0 / land 1 / lose 1 / arrive list (0, 1) / land 0, count sent / write 0  [write 0 while a copy is held]
+    held: arrive list (0, 1) / write 0 / write 1 / head 1 / head 0 / land 1 / lose 1 / arrive list (0, 1) / land 0, count sent / write 0  [write 0 while the page holds it]
     twice: arrive list (0, 1) / write 0 / write 1 / head 1 / land 1 / lose 1 / arrive list (0, 1) / write 0  [write 0 while a copy is on its way]
 fault:7-forget-unsent         23079 states  never
     never: move to (2,) / redial / arrive list (2,) / write 2 / land 2 / lose 2  [wants [2], nothing more will come]

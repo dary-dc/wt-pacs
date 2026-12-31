@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Every order of events, for each way of keeping the list's promises: a frame never written while a copy is on its way
-or held (twice), and none wanted and never coming (never). Run: python3 -I orders.py [WAY ...]. LIST-NEVER-TWICE."""
+"""Every order of events, for each way of keeping the list's promises: twice (a frame written while a copy is on its way),
+held (written while the page holds it), unwanted (written though the newest list, arrived, wants it not), never (wanted, and
+nothing more will come). Run: python3 -I orders.py [WAY ...]; WIDER=1 for more moves, losses and frames on the way. LIST-NEVER-TWICE."""
 import os, sys
 from collections import deque
 
@@ -17,6 +18,7 @@ WAYS = {
     "3a-leftout": ("leftout", "two-lists"),
     "3b-leftout-acked": ("leftout-acked", "two-lists"),
     "3a+begun": ("leftout", "two-lists+begun"),
+    "3a+named-until-landed": ("leftout", "two-lists+named"),
     "6-count": ("count", "count"),
     "7-forget": ("written", "forget"),
     "R-redial": ("written", "redial"),
@@ -56,12 +58,16 @@ def run(way):
     def send_list(state, force=False, without=None):
         page, up, server, flight, acks_up, budget = state
         view, held, here, sent, seen, forget = page
-        extra = begun(flight, held) if page_rule.endswith("begun") else ()
+        extra = begun(flight, held) if page_rule.endswith("begun") else tuple(sorted(seen)) if page_rule.endswith("named") else ()
         lst = page_list(view, held | ({without} if without is not None else frozenset()), here, extra)
         unchanged = lst == sent if page_rule == "forget-unsent" else (lst, forget) == (sent, frozenset())
         if not force and unchanged:
             return state
         msg = message(page, flight, lst, forget)
+        if page_rule == "request":  # the build's sendList: a frame landed here and wanted again is asked by name
+            asked = tuple(("request", f) for f in lst if f in here)
+            up, here = up + asked, here - set(lst)
+        seen = seen | set(lst) if page_rule.endswith("named") else seen
         page = (view, held, here, lst, seen, forget if page_rule.startswith("count") else frozenset())
         return (page, up + (msg,), server, flight, acks_up, budget)
 
@@ -113,6 +119,8 @@ def run(way):
                 return None
         n = max(dict(numbers).values(), default=0) + 1 if server_rule == "count" else 0
         fault = "twice" if any(g == f for g, _, _ in flight) else "held" if f in page[1] else None
+        if not fault and not up and f not in VIEWS[page[0]]:
+            fault = "unwanted"
         numbers = dict(numbers)
         numbers[f] = n
         server = (slot, None, marked | {f}, written | {f}, open_ | {f}, count, frozenset(numbers.items()) if server_rule == "count" else frozenset(), asks)
@@ -170,9 +178,6 @@ def run(way):
         why = f"lose {f}"
         if page_rule.startswith("redial") and f in here:
             return redial(state, why + ", redial")[0], why + ", redial"
-        if page_rule == "request" and f in here:
-            page = (view, held - {f}, here - {f}, sent, seen, forget)
-            state = (page, up + (("request", f),), server, flight, acks_up, budget)
         if page_rule.startswith("count"):
             page = (view, held - {f}, here, sent, seen, forget | {f})
             return send_list((page, up, server, flight, acks_up, budget), force=True), why
@@ -181,7 +186,7 @@ def run(way):
         if page_rule.startswith("forget"):
             page = (view, held - {f}, here, sent, seen, frozenset({f}))
             state = send_list((page, up, server, flight, acks_up, budget))
-        return send_list(state, force=page_rule == "list"), why
+        return send_list(state, force=page_rule in ("list", "request")), why
 
     def move(state, view):
         page, up, server, flight, acks_up, (moves, losses, redials) = state
@@ -234,7 +239,8 @@ def run(way):
                 found["never"] = (trace(parent, state), f"wants {missing}, nothing more will come")
         for nxt, why, fault in nexts:
             if fault and fault not in found:
-                found[fault] = (trace(parent, state) + [why], f"{why} while a copy is " + ("on its way" if fault == "twice" else "held"))
+                found[fault] = (trace(parent, state) + [why], {"twice": f"{why} while a copy is on its way", "held": f"{why} while the page holds it",
+                                                        "unwanted": f"{why}, which the page's newest list, arrived, does not want"}[fault])
             if nxt not in parent:
                 parent[nxt] = (state, why)
                 queue.append(nxt)
