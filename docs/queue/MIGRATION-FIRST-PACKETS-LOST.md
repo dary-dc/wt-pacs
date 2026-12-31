@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-31 19:59 UTC
 heartbeat: 2026-12-31 20:12 UTC
 by: r9Ctr11K
@@ -21,3 +21,11 @@ outputs: claude/migration-what-decides-it, c3d531cf2e, PR 1105
 2026-12-31 19:59 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done at c3d531cf2e on claude/migration-what-decides-it (PR 1105 updated): page §8 rewritten with its results, lab/migration README §The third table, rows/2026-12-31-first-packets-lost{,-mutants}.txt, docs/lines/app.md.
+Fixture: one cloud container, Linux 6.18, veth, no delay, debug build, quinn-proto 0.11.19, idle limit 30 s; an nft rule drops all the server sends over lte for the 2 s after the cut and counts both ways. Behaviour, not a phone's times.
+Measured, 5 runs a case side by side: lost-writes 5/5 (given up 3.07–3.09 s after the move, moved again at the next write; longest wait 3.45–4.47 s); lost-padded 5/5 (never given up; wait 2.34–2.47 s, the next packet fell in the drop too: what the prediction missed); lost-keep-alive 5/5 (given up, moved again at a doubled probe 0.93–1.34 s later; wait 4.03–5.63 s); lost-owed-ack 6 of 15 cuts moved first, 6/6 given up and timed out at 30 s; control 5/5 one move, wait 29–477 ms.
+The drop counted: 2 packets / 2,582 bytes sent and dropped while 641–780 bytes received (65 for lost-owed-ack): blocked by the anti-amplification limit, as on the phone.
+One mutant per case, 3 runs each: 15 of 15 fail. The native keep-alive's options tabled in §8, derived where not run; nothing chosen.
+Gate: --quick --no-browser stopped at its prerequisites (the WASM client unbuilt in the container); comment budget, links (3 unresolved, as before), personal paths ok; CI on the PR is the gate's run. iproute2 installed with apt for the runs.
+For the owner: when the first packets on the new network are lost, quinn gives the move up after about 3 s and goes back to the dead network; only a client that sends again moves back. Every client that kept sending kept its connection (waits 2.3–5.6 s here); the one with nothing more to send lost it, 6 of 6. Which keep-alive the native client should use is yours to decide.
