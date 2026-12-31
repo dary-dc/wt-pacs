@@ -57,7 +57,7 @@ Read from `claude/core` at `0920153`.
 | a run or asks, from the want | `client/transport/downloader.js:244–274` | the want's head goes out as one run where it ascends `askDepth` (4) frames with nothing owed, else as up to `askDepth` asks; once two asks are owed no run starts again ([`frame-path.md`](frame-path.md) §Experiment 2, *Asks that never yield*) |
 | `waitAhead` | `client/transport/downloader.js:253`; `client/view/controller.js:18` | the want ascends from the current frame and a head within the run's next k is waited for. Experiment 2: "**k\* = 8, adopt k = 8**", the default left to the owner (§Experiment 2, *Run*, *The default*) |
 | asks before fill frames | `client/transport/downloader.js:123` | one decode queue, two priorities |
-| an ask ends a running fill | `server/src/transport/planner.rs:69`, test `:201`; `client/transport/downloader.js:282–314` | no saved position; the downloader re-issues the rest on the asked frame's envelope head (`refill: "head"`) |
+| an ask ends a running fill | `server/src/transport/planner.rs:69` (at `2b7c5af0da`), test `:201`; `client/transport/downloader.js:282–314` | no saved position; the downloader re-issues the rest on the asked frame's envelope head (`refill: "head"`) |
 | cancel | `client/transport/downloader.js:664–680` | drops queued work by generation; an ask on the wire stays owed |
 | the store's budget and eviction | `client/view/store.js:30–33`, `:52`, `:127–132` | a budget in frames, farthest-first eviction around `near`. **No caller passes one** (`client/view/view-worker.js:54`, `client/viewer/viewer.js:88`): the budget is `Infinity` |
 | …and eviction frees nothing | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Open, the cache seam; [`frame-path.md`](frame-path.md) §Proposed, *How the ring works* | "the window still bounds nothing, the decoder workers holding each frame"; a fresh `SharedArrayBuffer` per frame that V8 counts as 0 bytes: 2 748 MiB for `today` against 580 MiB for M5's ring, which is not built in |
@@ -65,7 +65,7 @@ Read from `claude/core` at `0920153`.
 | `span` | `client/transport/downloader.js:347–354` | a run may cross held frames; "not run; `span` stays 0" ([`frame-path.md`](frame-path.md) §Experiment 1: not run) |
 | cine | `client/view/view.js:41–45` | a page `setInterval` that steps whether or not the frame was painted, so it can skip, which DBT forbids (requirements.md, *no slice skipped*: "not proved") |
 | more than one series | glossary *series*; `client/viewer/viewer.js` | one series a server process, one session a page, one viewport. No second viewport, no prior, no arbitration between sessions |
-| server depth | `server/src/transport/planner.rs:7`, `server/src/media/read_path.rs:26` | `ASKS_AHEAD` 8 asks planned, `TILE_SLOTS` 4 reads at once; a fill reads one frame ahead |
+| server depth | `server/src/transport/planner.rs:7` (at `2b7c5af0da`), `server/src/media/read_path.rs:26` | `ASKS_AHEAD` 8 asks planned, `TILE_SLOTS` 4 reads at once; a fill reads one frame ahead |
 | the send window | `server/src/transport/server.rs:58`, `:146–151` | `--send-window-follows-cwnd`, a lab flag, off |
 
 So the policy space already built is: fill all or nothing at open; a want under the worker view only; asks over a

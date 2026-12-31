@@ -122,8 +122,8 @@ task ever waits on the disk; queue row 258 (EXECGAP) is drafted to time both.
 | `ServeConfig` | `server/src/transport/server.rs` | the settings | everything `run_server` needs, and the command line: each field is its flag |
 | `Sessions` | `server/src/transport/server.rs` | `Series`, modes | what every session is served with; `store_for` finds its store, `serve` runs one |
 | `SeriesTree` | `server/src/media/series_tree.rs` | `--root`, a `Weak<FrameStore>` per open series | the store a session's URL names, opened on a miss on the blocking pool, closed by the last session out ([`adr/serving-by-uid.md`](../docs/adr/serving-by-uid.md)) |
-| `Command`, `Step`, `Next` | `server/src/transport/planner.rs` | — | an ask in, a decision out, the reader it picks |
-| `Planner` | `server/src/transport/planner.rs` | asks in hand, the fill | the next step, decided without I/O |
+| `Command`, `Step`, `Next` | `server/src/transport/planner.rs` (at `2b7c5af0da`) | — | an ask in, a decision out, the reader it picks |
+| `Planner` | `server/src/transport/planner.rs` (at `2b7c5af0da`) | asks in hand, the fill | the next step, decided without I/O |
 | `FramePipeline` | `server/src/transport/pipeline.rs` | — | the per-frame steps: `read`, `write`, `refuse`, `finish` |
 | `ProductPipeline` | `server/src/transport/pipeline.rs` | the store, the `Link`, both readers | the steps as shipped |
 | `RecordedPipeline` | `server/src/transport/pipeline.rs` | an inner pipeline, a `Tap` | telemetry builds: stamps each step, then delegates |

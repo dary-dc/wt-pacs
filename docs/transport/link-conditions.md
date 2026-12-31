@@ -316,7 +316,7 @@ frame checked against the encoder's input, each arm's full settings printed and 
   prints every number marked (D); its `check()` failed under each of seven mutations of its terms.
   * **The mechanism: one idle round trip, and only where something is left to re-ask.** The planner ends a fill on
     any message in hand and serves a `request_frame` before a `stream_frames` queued behind it
-    (`server/src/transport/planner.rs`, `Planner::next`). The downloader re-asks the remainder from `ask()`'s
+    (`server/src/transport/planner.rs` (at `2b7c5af0da`), `Planner::next`). The downloader re-asks the remainder from `ask()`'s
     `finally`, and `issueFill` waits while any ask is in flight (`client/transport/downloader.js`), so the
     `stream_frames` leaves when the asked frame's last byte lands. The server has written nothing behind it, so the
     link idles one idle round trip before the remainder's first byte (D: `gap, settled`). Row 171's today paid none
