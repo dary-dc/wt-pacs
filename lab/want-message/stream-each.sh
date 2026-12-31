@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 R=lab/want-message/rows
-rig() { ARMS=TS,D,DS NODE_PATH=$(npm root -g) node lab/want-message/against-today.mjs; }
+rig() { ARMS=${ARMS:-TS,D,DS} NODE_PATH=$(npm root -g) node lab/want-message/against-today.mjs; }
 case "${BLOCK:-1}" in
   1)
     for k in $(seq 0 11); do
@@ -19,6 +19,12 @@ case "${BLOCK:-1}" in
         DIR=$FX/small FIXTURE=small CELLS=FLICK LINKS=r150 FIRST=$k RUNS=1 LOSS=3 OUT=$R/stream-each.jsonl rig
         DIR=$FX/dbts CELLS=FLICK LINKS=c725 FIRST=$k RUNS=1 LOSS=3 LOSS_MODEL=ge GE_P=1.03 GE_R=33 OUT=$R/stream-each.jsonl rig
       fi
+    done ;;
+  4)
+    for k in $(seq 300 323); do
+      for loss in $( (( k % 2 )) && echo 3 1 || echo 1 3 ); do
+        ARMS=D,DS DIR=$FX/dbts CELLS=FLICK LINKS=c725 FIRST=$k RUNS=1 LOSS=$loss OUT=$R/stream-each-fresh.jsonl rig
+      done
     done ;;
   3)
     for k in $(seq 0 7); do
