@@ -50,6 +50,8 @@ Closes 2027-01-08 23:59 UTC.
 | WIDER-AND-WHOLE-REMOVAL-DRAFT-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL-DRAFT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-IN-THEORY | 01-01 00:00 | — | `docs/queue/LIST-IN-THEORY/page.md` on the ledger | 12-31 23:59 |
 | LIST-IN-THEORY-REVIEW | 01-01 00:00 | LIST-IN-THEORY done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| LIST-IN-THEORY-FIX (appended by LIST-IN-THEORY-REVIEW, 12-31) | 12-31 03:00 | — | B1, B2 and m1–m5 of `docs/queue/LIST-IN-THEORY-REVIEW/findings.md` in `docs/queue/LIST-IN-THEORY/page.md` on the ledger, `regions.py` and `regions.txt` with it | 12-31 20:00 |
+| LIST-IN-THEORY-FIX-REVIEW (appended by LIST-IN-THEORY-REVIEW, 12-31) | 12-31 03:00 | LIST-IN-THEORY-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:00 |
 | LIST-ON-A-LOSSY-UPLINK | 01-01 00:00 | — | `docs/queue/LIST-ON-A-LOSSY-UPLINK/page.md` on the ledger | 12-31 23:59 |
 | LIST-ON-A-LOSSY-UPLINK-REVIEW | 01-01 00:00 | LIST-ON-A-LOSSY-UPLINK done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH | 01-01 00:00 | — | `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 23:59 |
@@ -222,6 +224,14 @@ Tests: the model test checks the limit after every write, with frames of 50 KB t
 (2) A formula for each, today and the list: the wait at a jump; at a scroll that outruns the link; at a turn back; during the opening fill; the link's idle time; bytes never looked at; what one session, and a thousand, commit the server to; what is lost when the controller is Cubic, a BBR with a short queue, or a perfect one that keeps no queue. With the perfect one, is any limit still needed, and which?
 (3) The same by link and frame: 5 to 1 000 Mbit/s, 10 to 200 ms, 50 KB to 5 MB; give the regions where each wins, ties or loses, not chosen cells. (4) W: the sizes that keep each link full against the wait they add, a fixed one against one set from what the server can read at no patch, and what happens on a fast long link. (5) What would refute each claim, as a prediction with its sign and size, for the trial's reader to check.
 Then, last and apart, compare with LIST-TWO-GAINS and LIST-UNDER-WAY-LIMIT: each disagreement explained, by the theory's fault or the model's. Ends with the plain-prose explanation for the owner, one worked example in it.
+
+### LIST-IN-THEORY-FIX (appended by LIST-IN-THEORY-REVIEW, 12-31)
+
+*Plan, theory and reading only, the rule of evidence of LIST-IN-THEORY unchanged (no figure from a model, a row or the trial; ORDERED-LIST-TRIAL's rows not opened).* Decided: §1 to §5's formulas stand; only what the findings name changes, in place with a dated note. (1) B1: §7 and the owner's explanation say that by the theory the design fails spec §9 on the jump from rest while the window fills, by (F/2 + L) ÷ R on every link, that the finish rule was weighed against the baseline A9 corrects, and put the choice to the owner (accept the loss and amend §9, or let the newest list's first frame pass the frame being written there); gains kept with their scope. (2) B2: W derived from a stated bound (today's 10 MB, its memory and ceilings, or a smaller W with the budget named as the owner's); §4, §7, P5 and proposed line 3 follow. (3) m1: today's ceiling with whole-frame chunks (W_t − F to W_t) in §2.5, §4, `regions.py`. (4) m2: today's fill and the list at rest bounded by min(W, D·F), D an input; §2.6, §2.7, §2.8, §3's Cubic jump-from-rest row and A6. (5) m3, m4, m5 as written. Checked by: `regions.py` rerun and `regions.txt` pushed with it; each changed figure shown with its arithmetic; a diff of the page shows only these.
+
+### LIST-IN-THEORY-FIX-REVIEW (appended by LIST-IN-THEORY-REVIEW, 12-31)
+
+Blind, §Reviews: each of B1, B2, m1–m5 closed against its source, `regions.py` rerun, nothing else on the page changed. Ends "holds" or blocked for the owner.
 
 ### LIST-ON-A-LOSSY-UPLINK
 
