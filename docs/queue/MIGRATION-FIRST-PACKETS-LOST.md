@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-31 19:59 UTC
-heartbeat: 2026-12-31 20:03 UTC
+heartbeat: 2026-12-31 20:06 UTC
 by: r9Ctr11K
-outputs: (none yet)
+outputs: claude/migration-what-decides-it, 4231946653, PR 1105
 
 ## Plan
 
@@ -14,6 +14,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-31 20:06 UTC: 20:45 UTC: cases pushed at 4231946653 (nft hold, 30 s idle, moves and returns at the send tick). Next: cd lab/migration && cargo build && ./run.sh lost-writes lost-padded lost-keep-alive lost-owed-ack writes-slowly, rows into rows/2026-12-31-first-packets-lost.txt; extra lost-owed-ack rounds until 5 moved; then mutants.
 2026-12-31 20:03 UTC: 20:25 UTC: plan pushed; iproute2 installed by apt (not in the container), nft present. Next: five cases in lab/migration (main.rs, run.sh) on claude/migration-what-decides-it, then runs.
 2026-12-31 19:59 UTC: claimed. Next: the brief.
 
