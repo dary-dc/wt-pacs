@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 18:36 UTC
-heartbeat: 2026-12-31 18:42 UTC
+heartbeat: 2026-12-31 18:44 UTC
 by: cHTSjUa6
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Findings in `docs/queue/LIST-NEVER-TWICE-REVIEW/findings.md` on the ledger.
 
 ## Resume
 
+2026-12-31 18:44 UTC: findings.md pushed (B1 cut frame never, B2 forget once per letting go, m1-m3); next: fix rows in the queue file, ORDERED-LIST-ONLY-BUILD's needs, coordination line, done
 2026-12-31 18:42 UTC: orders_rev.py pushed: a frame cut on its way is never under 7' and R (CUT=1); deferred forget holds, forget-every twice; next: model counts, quotes, findings.md
 2026-12-31 18:39 UTC: checker rerun: results.txt byte-identical; wider run running; next: read the checker's rules against the page, own mutants
 2026-12-31 18:36 UTC: claimed. Next: the brief.
