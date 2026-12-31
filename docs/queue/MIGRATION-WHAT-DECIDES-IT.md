@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 01:10 UTC
-heartbeat: 2026-12-31 01:15 UTC
+heartbeat: 2026-12-31 01:20 UTC
 by: 7h7aP9si
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: each new case passes 5 of 5 and one mutant per case fails; the share
 
 ## Resume
 
+2026-12-31 01:20 UTC: 01:55 UTC: cases built and pushed (44544c7df9); IPv6 cannot run here (kernel without IPv6). Next: 40-cut receive runs (RUNS=10 ROUNDS=4 ROUND=0..3 ./run.sh receives-10 receives-50 receives-100 receives-full), raw to lab/migration/rows/2026-12-31-receives.txt; then 5x second-table suite, mutants, qlog, page.
 2026-12-31 01:15 UTC: 01:40 UTC: branch claude/migration-what-decides-it (PR 1104 merged in, 47701f6aa8); predictions pushed at 7e35c6c3bf. Next: new cases in lab/migration (main.rs, run.sh), then runs. iproute2 + tcpdump installed by apt (not in container).
 2026-12-31 01:10 UTC: claimed. Next: the brief.
 
