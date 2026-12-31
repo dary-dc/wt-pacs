@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 18:58 UTC
-heartbeat: 2026-12-31 18:59 UTC
+heartbeat: 2026-12-31 19:00 UTC
 by: J3DCxo4G
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "holds" or blocked for the owner; findings to docs/queue/LIST-LIMIT-AND-CON
 
 ## Resume
 
+2026-12-31 19:00 UTC: trace rerun: modes.tsv, modes.txt and all 406 committed rows reproduce byte for byte (scratch). Next: claims on page vs modes.txt/tsvs, findings.md
 2026-12-31 18:59 UTC: plan pushed. Next: diff page.md d3e525f598..tip, then run.sh WSIM_MODES=1 rerun
 2026-12-31 18:58 UTC: claimed. Next: the brief.
 
