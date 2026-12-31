@@ -141,7 +141,8 @@ Fixture: as the first table's (one cloud container, Linux 6.18, 4 cores, veth, n
 30 runs at once for the table below and 40 for each receive round. Raw output: [`rows/2026-12-31.txt`](rows/2026-12-31.txt)
 (with the first table's 25 runs again, 25 of 25 pass), [`rows/2026-12-31-receives.txt`](rows/2026-12-31-receives.txt),
 [`rows/2026-12-31-mutants.txt`](rows/2026-12-31-mutants.txt), [`rows/2026-12-31-qlog.txt`](rows/2026-12-31-qlog.txt),
-[`rows/2026-12-31-gap-reader-qlog.txt`](rows/2026-12-31-gap-reader-qlog.txt).
+[`rows/2026-12-31-gap-reader-qlog.txt`](rows/2026-12-31-gap-reader-qlog.txt), and a review's `tcp` with `wifi`'s address kept,
+[`rows/2026-12-31-tcp-address-kept.txt`](rows/2026-12-31-tcp-address-kept.txt) (its `lte` received 5 packets, `TcpRetransSegs` 2–3).
 
 | case | runs | what the server saw |
 | --- | --- | --- |
@@ -150,7 +151,7 @@ Fixture: as the first table's (one cloud container, Linux 6.18, 4 cores, veth, n
 | `gap-reader` | 5 of 5 pass | moved 22–382 ms after `lte` came back: the keep-alive's PING left into the gap, and its probes, doubling, reached the first after the return |
 | `route-moves` | 5 of 5 pass | moved 6–14 ms after the route went; the longest wait 13–17 ms |
 | `same-address` | 5 of 5 pass | the same address throughout; the longest wait 1.02–1.03 s; every number in order |
-| `tcp` | 5 of 5 pass | one connection; nothing read after the cut; the server's `lte` received 0 packets; the client's `IpOutNoRoutes` 698–711, `TcpRetransSegs` 0, `backoff` 5 |
+| `tcp` | 5 of 5 pass | one connection; nothing read after the cut; the server's `lte` received 0 packets; the client's `IpOutNoRoutes` 698–711 (its new writes refused; *corrected 2026-12-31*: not its retransmissions, which are refused before IP and counted nowhere, page §4), `TcpRetransSegs` 0, `backoff` 5 |
 | `moves-ipv6` | **not run** | this container's kernel has no IPv6 (`/proc/sys/net/ipv6` absent; `ip addr add fd00:9::1/128` answers `RTNETLINK answers: Operation not supported`) |
 
 | receive case | moved, of 40 | predicted |

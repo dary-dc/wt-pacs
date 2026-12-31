@@ -97,20 +97,39 @@ One mutant per case, 3 runs each, fails every run (`rows/2026-12-31-mutants.txt`
 `gap-long`, no keep-alive for `gap-reader`, `lte` gone 0.6 s as the route moves, `lte` left up for `same-address` (it
 moves to `lte`, and in one run back to `wifi` when `wifi` returns), `wifi` never cut for `tcp`.
 
-**TCP, what the brief's expectation missed.** The retransmissions are made but never leave: the socket keeps its source
-address, 10.1.0.2, which no interface holds after the cut, and the kernel refuses a route for a source it does not hold.
-*Source*, Linux v6.18 (`net/ipv4/route.c`, sha256 `1d27c1cd8ee7…`, `ip_route_output_key_hash_rcu`):
+**TCP, what the brief's expectation missed** (*corrected 2026-12-31, after a blind review: the first version said the
+retransmissions were made and refused in `__ip_queue_xmit`, counted in `IpOutNoRoutes`; they are refused earlier, and
+counted nowhere*). Nothing leaves over `lte`: the socket keeps its source address, 10.1.0.2, which no interface holds
+after the cut, and the kernel refuses a route for a source it does not hold. *Source*, Linux v6.18 (`net/ipv4/route.c`,
+sha256 `1d27c1cd8ee7…`, `ip_route_output_key_hash_rcu`):
 
 > `rth = ERR_PTR(-ENETUNREACH);` … `if (!(fl4->flowi4_flags & FLOWI_FLAG_ANYSRC)) {` /
 > `/* It is equivalent to inet_addr_type(saddr) == RTN_LOCAL */` / `if (!__ip_dev_find(net, fl4->saddr, false))` /
 > `goto out;`
 
-and `net/ipv4/ip_output.c` (sha256 `3d74fc3ec79d…`, `__ip_queue_xmit`): "If this fails, retransmit mechanism of transport
-layer will keep trying until route appears or the connection times itself out." The failure counts in `IpOutNoRoutes`
-(`IP_INC_STATS(net, IPSTATS_MIB_OUTNOROUTES)`, same file), which is what the run reads. So "from the old address over
-`lte`" does not happen on Linux with the address gone; it could where the old address stays on the host (a link down
-with its address kept), which this run did not try. Either way the server never answers and TCP has no way to change
-the connection's address: a TCP client reconnects.
+Two paths reach that check. A retransmission asks for its route before it is sent, in `__tcp_retransmit_skb`
+(`net/ipv4/tcp_output.c:3522`, sha256 `95ee852e925b…`):
+
+> `if (inet_csk(sk)->icsk_af_ops->rebuild_header(sk)) {` / `err = -EHOSTUNREACH; /* Routing failure or similar. */`
+
+`inet_sk_rebuild_header` (`net/ipv4/af_inet.c`, sha256 `50fa460424fb…`) calls `ip_route_output_flow` and, on failure,
+only records a soft error (`WRITE_ONCE(sk->sk_err_soft, -err);`): no counter moves, and the retransmissions' count,
+`TCP_ADD_STATS(sock_net(sk), TCP_MIB_RETRANSSEGS, segs);` (`:3580`), is not reached, hence `TcpRetransSegs` 0. The
+client's new writes are refused in `__ip_queue_xmit` (`net/ipv4/ip_output.c`, sha256 `3d74fc3ec79d…`: "If this fails,
+retransmit mechanism of transport layer will keep trying until route appears or the connection times itself out."),
+which counts them: `IP_INC_STATS(net, IPSTATS_MIB_OUTNOROUTES);`. So `IpOutNoRoutes` 698–711 in 7 s, about one per
+10 ms write, counts the new segments, not retransmissions (*derived* from the count and the write interval). `backoff`
+5 is the retransmission timer's (`net/ipv4/tcp_timer.c`, `tcp_retransmit_timer`: `icsk->icsk_backoff++;`) in the
+2 runs of 5 where `ss` shows a segment unacknowledged at the cut (`unacked:1 lost:1`), and the zero-window probe
+timer's (`tcp_send_probe0`, `tcp_output.c:4576`: `icsk->icsk_backoff++;`) in the 3 with none, where nothing was
+retransmitted at all.
+
+*Where the address stays on the host* (`wifi` set down instead of deleted, back up after 1 s; *measured* by a review's
+rerun on another container, 3 runs, `rows/2026-12-31-tcp-address-kept.txt`): the server's `lte` received 5 packets
+after the cut, the client's `TcpRetransSegs` 2–3, `IpOutNoRoutes` 0; the connection went on over `wifi` once it was
+back. So retransmissions from the old address (the socket's only source, *derived*) leave over `lte` when the address
+is kept, as the brief expected; whether any was answered was not read. Either
+way TCP has no way to change the connection's address: a TCP client reconnects.
 
 ## 5. Can the stream's numbers be trusted as a move's proof? Packet numbers beside them (*measured*, *source*)
 
@@ -157,7 +176,8 @@ nothing here decodes.
   the cut's time taken after the command came after the move).
 * The server sees a move at its send tick, 10 ms, or the receiver's spacing (`lab/migration/src/main.rs`).
 * The receive-only shares exceed their prediction; the cause is untested (§3).
-* TCP's "from the old address" untried where the address stays on the host (§4).
+* *Corrected 2026-12-31:* TCP with the address kept on the host, untried at first, is now measured by a review's rerun
+  (§4).
 * Android's routing (per-network sockets, its own rules) and a NAT are not modelled (as the first table's README says).
 
 ## For the owner, in plain words

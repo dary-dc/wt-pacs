@@ -1,0 +1,12 @@
+# tcp with wifi's address kept: `wifi` set down instead of deleted, up again after 1 s (`ip -n "$client" link set wifi down; (sleep 1; ip -n "$client" link set wifi up; ip -n "$client" route add default via 10.1.0.1 metric 1) &` in place of `link del wifi` in run.sh's `tcp` cut)
+# 2026-12-31, a blind review's rerun on another cloud container (Linux, veth, debug build), RUNS=3 ./run.sh tcp; copied verbatim
+# FAIL is against the `tcp` case's own check (nothing read after the cut): with the address back, the server reads to the end
+Tcp               FAIL | connections accepted: 1, from 10.1.0.2:53602, client's 0..1000 in order: true, the last read 7936 ms after the cut
+  server's lte received 5 packets after the cut; client: 
+  IpOutNoRoutes 0  TcpActiveOpens 1  TcpRetransSegs 3  TcpPassiveOpens 1  TcpInSegs 753
+Tcp               FAIL | connections accepted: 1, from 10.1.0.2:53614, client's 0..1001 in order: true, the last read 7947 ms after the cut
+  server's lte received 5 packets after the cut; client: 
+  IpOutNoRoutes 0  TcpActiveOpens 1  TcpRetransSegs 3  TcpPassiveOpens 1  TcpInSegs 752
+Tcp               FAIL | connections accepted: 1, from 10.1.0.2:53600, client's 0..1000 in order: true, the last read 7935 ms after the cut
+  server's lte received 5 packets after the cut; client: unacked:1 
+  IpOutNoRoutes 0  TcpActiveOpens 1  TcpRetransSegs 2  TcpPassiveOpens 1  TcpInSegs 817
