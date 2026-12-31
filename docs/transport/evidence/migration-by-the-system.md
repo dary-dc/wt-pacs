@@ -28,9 +28,11 @@ and how long a reader waits.
 A client that sends nothing of its own moves only when it sends something the server sees from the new address. With no
 keep-alive, the only thing it sends unprompted is an acknowledgement it still owes, or a flow-control update.
 *Corrected 2026-12-31, after the run, of one citation only:* a flow-control update is resent when its packet is lost
-(RFC 9000 §13.3, below); RFC 9002 §6.2 is the probe timeout that sends any unacknowledged ack-eliciting packet's probes.
+(RFC 9000 §13.3: "An updated value is sent in a MAX_DATA frame if the packet containing the most recently sent
+MAX_DATA frame is declared lost or when the endpoint decides to update the limit."); RFC 9002 §6.2 is the probe timeout that sends any unacknowledged ack-eliciting packet's probes.
 
-*Source, quinn-proto 0.11.19:* the default `ack_eliciting_threshold` is 1 (`config/transport.rs:546`), and an immediate
+*Source, quinn-proto 0.11.19:* the `ack_eliciting_threshold` in force is 1 (`PendingAcks::new`, `connection/spaces.rs:651`; *corrected
+2026-12-31*: the first version cited `config/transport.rs:546`, the same value as the ACK-frequency extension's default), and an immediate
 ACK is required once the ack-eliciting packets since the last ACK *exceed* it
 (`connection/spaces.rs:719–721`), that is, at the second; a lone one arms the `max_ack_delay` timer
 (`:727–730`), 25 ms by default (`transport_parameters.rs:60`).
@@ -54,8 +56,10 @@ its ACK delay and its threshold.
 ## 3. A client that only receives: results (*measured*, 2026-12-31)
 
 `receives-10`, `-50`, `-100`, `-full` in `lab/migration/`: the client writes only its first number and has no keep-alive;
-`wifi` is deleted at 40 moments spread evenly over the server's spacing (k/40 of it), in four rounds of ten, the four
-cases side by side in each (40 runs at once). Raw rows: `lab/migration/rows/2026-12-31-receives.txt`.
+`wifi` is deleted at 40 offsets spread evenly over the server's spacing (k/40 of it), in four rounds of ten, the four
+cases side by side in each (40 runs at once). The offset counts from the client's `connected` line, found by a 50 ms
+poll, not from the server's sends, so the cut's phase in the spacing is in effect random, as the binomial deviations
+below assume. Raw rows: `lab/migration/rows/2026-12-31-receives.txt`.
 
 | server's packets | moved, of 40 | predicted | its move, after the cut's start |
 | --- | --- | --- | --- |
@@ -68,8 +72,8 @@ Every run that did not move timed out, 3 s after the cut. **What the prediction 
 direction are as predicted; the three spaced cases moved more often than the share of time an ACK is owed, by 6, 6 and
 3 of 40. Alone each is within two standard deviations of its prediction (binomial, 40 draws: ±3.2 at 1/2, ±2.7 at
 1/4); together, 65 moves where 50 were predicted is 2.9 standard deviations over (one is 5.2 moves). The 50 and 100 ms shares fit an owed window about
-7.5 ms longer than 25 ms after each lone packet, the 10 ms share an ACK at the second packet leaving about 3 ms after it
-(*derived* from the shares: (25 + 7.5)/50 = 0.65, (25 + 7.5)/100 = 0.325, (10 + 3)/20 = 0.65). Untested candidates: the
+7.5 ms longer than 25 ms after each lone packet (*derived* from the shares: (25 + 7.5)/50 = 0.65, (25 + 7.5)/100 =
+0.325); the 10 ms share is one sample of 40, given no fit. Untested candidates: the
 ACK leaving late in a debug build with 80 processes at once, its timer or its sending. Neither changes the
 answer: a reader that moves at once does so by luck of the moment, between a quarter and two thirds of the time here
 for spaced traffic.
@@ -173,7 +177,8 @@ nothing here decodes.
   phone's or a radio's (the fixture, as the first table's).
 * IPv6 not run: the kernel has none (§4, found by the first `moves-ipv6` run).
 * The cut is an `ip` command; its start is the time counted from, so every time includes the command's own (found when
-  the cut's time taken after the command came after the move).
+  the cut's time taken after the command came after the move). The return's time is taken after its commands, so "after
+  the return" counts from their end (a review's rerun saw −1 ms once).
 * The server sees a move at its send tick, 10 ms, or the receiver's spacing (`lab/migration/src/main.rs`).
 * The receive-only shares exceed their prediction; the cause is untested (§3).
 * *Corrected 2026-12-31:* TCP with the address kept on the host, untried at first, is now measured by a review's rerun

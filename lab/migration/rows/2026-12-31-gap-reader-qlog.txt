@@ -18,3 +18,6 @@ the client's 1-RTT packets sent from 2.0 s to its move (ms on the client's qlog 
   4594.8 127 30
   4596.9 128 1200
   4597.2 129 54
+the run's cut and restored times (wall clock, s since the epoch):
+  cut      1798680399.267892192
+  restored 1798680401.303219723
