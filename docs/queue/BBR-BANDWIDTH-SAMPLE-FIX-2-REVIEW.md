@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-31 20:45 UTC
-heartbeat: 2026-12-31 20:58 UTC
+heartbeat: 2026-12-31 20:59 UTC
 by: uSR8Ap4e
-outputs: (none yet)
+outputs: claude/work-ledger docs/queue/BBR-BANDWIDTH-SAMPLE-FIX-2-REVIEW/ (findings.md, mutants.txt, review_probes.rs, rows.tsv, compare.txt, trace.txt) at d2e9096212; PR 1108 reviewed at 172c116c81, holds, not merged
 
 ## Plan
 
@@ -22,3 +22,10 @@ Checked by: each claim of FIX-2's Result against 1–4. Findings in `docs/queue/
 2026-12-31 20:45 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: **holds**. PR 1108 at `claude/bbr-bandwidth-sample` 172c116c81 reviewed blind, nothing merged, no blocker; five minors: `docs/queue/BBR-BANDWIDTH-SAMPLE-FIX-2-REVIEW/findings.md`.
+Interval (read): equivalent to draft-ietf-ccwg-bbr-04 §4.1.2.2–§4.1.2.3 (quote checked verbatim against the fetched draft); `on_sent`'s `now` is the packet's `time_sent`, acks are passed in send order. It differs in a sample per packet instead of one per ACK, no `min_rtt` rejection, and no reset after idle.
+Tests: FIX-2's two pass. Of the review's own mutants R1–R11, three die. R10 (a 25 % overestimate on the ack interval) survives them and is killed by a probe added here (a sender at twice the link). The send interval is bound by no fixture (R3, R7 and R11 survive).
+Model (recomputed): FIX-2's compare and summary are byte-equal from its rows. A rerun reproduces arm n in 696 of 696 keys. Probe arms, interleaved on one machine (fixtures as FIX-2's, the model's receivers, MTU 1 200): with the min_rtt rejection the result equals n; one sample per ACK is within 0.04 of it; the ack interval alone reads higher with batched frames (bunch20 max 1.29 → 1.39). Traced: the even receivers' +12 ms queue is BBR's ack-height term (+12 kB of window in 133 of 137 rows), by design.
+Line doc: not pushed. `docs/lines/transport.md` is on FIX-2's branch, and a review pushes no other row's branch, as BBR-BANDWIDTH-SAMPLE-FIX-REVIEW did.
+For the owner: the fix measures the link the way the BBR draft says. Two other readings of the draft change nothing in the model. The extra queue on ordinary receivers is BBR's built-in allowance for bunched acknowledgements. One probe test should be added (m1). A real-link run still decides the default.
