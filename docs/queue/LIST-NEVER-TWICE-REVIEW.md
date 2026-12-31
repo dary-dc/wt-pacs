@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 18:36 UTC
-heartbeat: 2026-12-31 18:36 UTC
+heartbeat: 2026-12-31 18:39 UTC
 by: cHTSjUa6
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Findings in `docs/queue/LIST-NEVER-TWICE-REVIEW/findings.md` on the ledger.
 
 ## Resume
 
+2026-12-31 18:39 UTC: checker rerun: results.txt byte-identical; wider run running; next: read the checker's rules against the page, own mutants
 2026-12-31 18:36 UTC: claimed. Next: the brief.
 
 ## Result
