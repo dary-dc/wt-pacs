@@ -1,0 +1,162 @@
+2026-07-01_performance_mobile_tiles.parquet
+  per rule: share of tests it fills, wait it adds if the queue fills p50 p90 ms; 'at C Mbit/s' = C x (handshake RTT + 25 ms) + 128 KiB, the handshake RTT taken as m
+  world: 20898268 tests
+    +0 ms            +  0 ms  W 4 MiB: 0.985  295  1801 | W 6 MiB: 0.997  456  2722 | W 8 MiB: 0.999  618  3640 | W at 200 Mbit/s: 0.767   84   711 | W at 400 Mbit/s: 0.946  186  1405
+    +25 ms           + 25 ms  W 4 MiB: 0.955  270  1776 | W 6 MiB: 0.987  431  2697 | W 8 MiB: 0.995  593  3615 | W at 200 Mbit/s: 0.767  107   966 | W at 400 Mbit/s: 0.946  258  1939
+    +50 ms           + 50 ms  W 4 MiB: 0.907  245  1751 | W 6 MiB: 0.969  406  2672 | W 8 MiB: 0.987  568  3590 | W at 200 Mbit/s: 0.767  131  1218 | W at 400 Mbit/s: 0.946  330  2472
+    +100 ms          +100 ms  W 4 MiB: 0.790  195  1701 | W 6 MiB: 0.911  356  2622 | W 8 MiB: 0.958  518  3540 | W at 200 Mbit/s: 0.767  178  1716 | W at 400 Mbit/s: 0.946  474  3517
+    +150 ms          +150 ms  W 4 MiB: 0.679  145  1651 | W 6 MiB: 0.835  306  2572 | W 8 MiB: 0.912  468  3490 | W at 200 Mbit/s: 0.767  225  2218 | W at 400 Mbit/s: 0.946  618  4569
+    +200 ms          +200 ms  W 4 MiB: 0.588   95  1601 | W 6 MiB: 0.757  256  2522 | W 8 MiB: 0.858  418  3440 | W at 200 Mbit/s: 0.767  271  2718 | W at 400 Mbit/s: 0.946  762  5618
+  UY: 9571 tests
+    same city        +  0 ms  W 4 MiB: 0.975  148  1775 | W 6 MiB: 0.998  234  2674 | W 8 MiB: 0.998  329  3574 | W at 200 Mbit/s: 0.521   33   603 | W at 400 Mbit/s: 0.823   84  1185
+    in the country   +  4 ms  W 4 MiB: 0.943  144  1771 | W 6 MiB: 0.994  230  2670 | W 8 MiB: 0.998  325  3570 | W at 200 Mbit/s: 0.521   33   644 | W at 400 Mbit/s: 0.823   89  1268
+    Buenos Aires     + 11 ms  W 4 MiB: 0.906  137  1764 | W 6 MiB: 0.992  223  2663 | W 8 MiB: 0.998  318  3563 | W at 200 Mbit/s: 0.521   33   717 | W at 400 Mbit/s: 0.823   98  1413
+    Sao Paulo        + 27 ms  W 4 MiB: 0.855  121  1748 | W 6 MiB: 0.949  207  2647 | W 8 MiB: 0.993  302  3547 | W at 200 Mbit/s: 0.521   34   870 | W at 400 Mbit/s: 0.823  118  1757
+    Santiago         + 45 ms  W 4 MiB: 0.706  103  1730 | W 6 MiB: 0.891  189  2629 | W 8 MiB: 0.979  284  3529 | W at 200 Mbit/s: 0.521   35  1043 | W at 400 Mbit/s: 0.823  140  2104
+    Ashburn          +133 ms  W 4 MiB: 0.476   15  1642 | W 6 MiB: 0.630  101  2541 | W 8 MiB: 0.717  196  3441 | W at 200 Mbit/s: 0.521   39  1866 | W at 400 Mbit/s: 0.823  241  3827
+    Frankfurt        +167 ms  W 4 MiB: 0.430    0  1608 | W 6 MiB: 0.549   67  2507 | W 8 MiB: 0.662  162  3407 | W at 200 Mbit/s: 0.521   41  2197 | W at 400 Mbit/s: 0.823  272  4532
+  AR: 53695 tests
+    same city        +  0 ms  W 4 MiB: 0.991  631  3198 | W 6 MiB: 0.999  964  4814 | W 8 MiB: 1.000 1301  6433 | W at 200 Mbit/s: 0.829  218  1459 | W at 400 Mbit/s: 0.965  445  2880
+    in the country   + 40 ms  W 4 MiB: 0.943  591  3158 | W 6 MiB: 0.989  924  4774 | W 8 MiB: 0.996 1261  6393 | W at 200 Mbit/s: 0.829  344  2203 | W at 400 Mbit/s: 0.965  742  4422
+    Montevideo       + 23 ms  W 4 MiB: 0.972  608  3175 | W 6 MiB: 0.995  941  4791 | W 8 MiB: 0.999 1278  6410 | W at 200 Mbit/s: 0.829  291  1905 | W at 400 Mbit/s: 0.965  616  3791
+    Sao Paulo        + 38 ms  W 4 MiB: 0.946  593  3160 | W 6 MiB: 0.990  926  4776 | W 8 MiB: 0.997 1263  6395 | W at 200 Mbit/s: 0.829  339  2173 | W at 400 Mbit/s: 0.965  727  4365
+    Santiago         + 36 ms  W 4 MiB: 0.949  595  3162 | W 6 MiB: 0.991  928  4778 | W 8 MiB: 0.997 1265  6397 | W at 200 Mbit/s: 0.829  333  2134 | W at 400 Mbit/s: 0.965  713  4285
+    Ashburn          +153 ms  W 4 MiB: 0.769  478  3045 | W 6 MiB: 0.863  811  4661 | W 8 MiB: 0.930 1148  6280 | W at 200 Mbit/s: 0.829  678  4291 | W at 400 Mbit/s: 0.965 1534  8672
+    Frankfurt        +238 ms  W 4 MiB: 0.695  393  2960 | W 6 MiB: 0.784  726  4576 | W 8 MiB: 0.854 1063  6195 | W at 200 Mbit/s: 0.829  936  5836 | W at 400 Mbit/s: 0.965 2126 11907
+  BR: 523117 tests
+    same city        +  0 ms  W 4 MiB: 0.973  112   849 | W 6 MiB: 0.993  179  1296 | W 8 MiB: 0.998  247  1743 | W at 200 Mbit/s: 0.393   20   324 | W at 400 Mbit/s: 0.850   60   661
+    in the country   + 33 ms  W 4 MiB: 0.847   79   816 | W 6 MiB: 0.971  146  1263 | W 8 MiB: 0.992  214  1710 | W at 200 Mbit/s: 0.393   14   476 | W at 400 Mbit/s: 0.850   81   994
+    Montevideo       + 28 ms  W 4 MiB: 0.877   84   821 | W 6 MiB: 0.978  151  1268 | W 8 MiB: 0.993  219  1715 | W at 200 Mbit/s: 0.393   15   453 | W at 400 Mbit/s: 0.850   78   944
+    Sao Paulo        +  2 ms  W 4 MiB: 0.970  110   847 | W 6 MiB: 0.993  177  1294 | W 8 MiB: 0.998  245  1741 | W at 200 Mbit/s: 0.393   20   333 | W at 400 Mbit/s: 0.850   61   682
+    Santiago         + 51 ms  W 4 MiB: 0.707   61   798 | W 6 MiB: 0.936  128  1245 | W 8 MiB: 0.982  196  1692 | W at 200 Mbit/s: 0.393   11   559 | W at 400 Mbit/s: 0.850   93  1178
+    Ashburn          +118 ms  W 4 MiB: 0.371    0   731 | W 6 MiB: 0.633   61  1178 | W 8 MiB: 0.847  129  1625 | W at 200 Mbit/s: 0.393    0   855 | W at 400 Mbit/s: 0.850  136  1841
+    Frankfurt        +198 ms  W 4 MiB: 0.263    0   651 | W 6 MiB: 0.383    0  1098 | W 8 MiB: 0.555   49  1545 | W at 200 Mbit/s: 0.393    0  1209 | W at 400 Mbit/s: 0.850  186  2630
+  PY: 11338 tests
+    same city        +  0 ms  W 4 MiB: 0.999  843  3570 | W 6 MiB: 1.000 1302  5380 | W 8 MiB: 1.000 1744  7182 | W at 200 Mbit/s: 0.930  293  1363 | W at 400 Mbit/s: 0.988  594  2630
+    in the country   path not known
+    Montevideo       + 51 ms  W 4 MiB: 0.978  792  3519 | W 6 MiB: 0.995 1251  5329 | W 8 MiB: 0.999 1693  7131 | W at 200 Mbit/s: 0.930  515  2454 | W at 400 Mbit/s: 0.988 1082  4874
+    Sao Paulo        + 20 ms  W 4 MiB: 0.991  823  3550 | W 6 MiB: 0.999 1282  5360 | W 8 MiB: 1.000 1724  7162 | W at 200 Mbit/s: 0.930  382  1792 | W at 400 Mbit/s: 0.988  793  3509
+    Santiago         + 56 ms  W 4 MiB: 0.975  787  3514 | W 6 MiB: 0.993 1246  5324 | W 8 MiB: 0.999 1688  7126 | W at 200 Mbit/s: 0.930  535  2563 | W at 400 Mbit/s: 0.988 1132  5093
+    Ashburn          path not known
+    Frankfurt        path not known
+  BO: 74753 tests
+    same city        +  0 ms  W 4 MiB: 1.000  541  4111 | W 6 MiB: 1.000  825  6182 | W 8 MiB: 1.000 1107  8252 | W at 200 Mbit/s: 0.898  158  1621 | W at 400 Mbit/s: 0.997  323  3166
+    in the country   path not known
+    Montevideo       + 63 ms  W 4 MiB: 0.977  478  4048 | W 6 MiB: 0.997  762  6119 | W 8 MiB: 1.000 1044  8189 | W at 200 Mbit/s: 0.898  304  3135 | W at 400 Mbit/s: 0.997  681  6218
+    Sao Paulo        + 81 ms  W 4 MiB: 0.962  460  4030 | W 6 MiB: 0.996  744  6101 | W 8 MiB: 0.998 1026  8171 | W at 200 Mbit/s: 0.898  346  3543 | W at 400 Mbit/s: 0.997  783  7140
+    Santiago         + 94 ms  W 4 MiB: 0.945  447  4017 | W 6 MiB: 0.993  731  6088 | W 8 MiB: 0.997 1013  8158 | W at 200 Mbit/s: 0.898  377  3819 | W at 400 Mbit/s: 0.997  854  7657
+    Ashburn          +115 ms  W 4 MiB: 0.909  426  3996 | W 6 MiB: 0.978  710  6067 | W 8 MiB: 0.997  992  8137 | W at 200 Mbit/s: 0.898  427  4321 | W at 400 Mbit/s: 0.997  974  8677
+    Frankfurt        +213 ms  W 4 MiB: 0.660  328  3898 | W 6 MiB: 0.870  612  5969 | W 8 MiB: 0.965  894  8039 | W at 200 Mbit/s: 0.898  659  6673 | W at 400 Mbit/s: 0.997 1537 13470
+  CL: 136878 tests
+    same city        +  0 ms  W 4 MiB: 0.999  367  1959 | W 6 MiB: 1.000  566  2956 | W 8 MiB: 1.000  767  3953 | W at 200 Mbit/s: 0.946  113   905 | W at 400 Mbit/s: 0.999  243  1775
+    in the country   +  9 ms  W 4 MiB: 0.999  358  1950 | W 6 MiB: 1.000  557  2947 | W 8 MiB: 1.000  758  3944 | W at 200 Mbit/s: 0.946  126  1018 | W at 400 Mbit/s: 0.999  278  2026
+    Montevideo       + 36 ms  W 4 MiB: 0.997  331  1923 | W 6 MiB: 1.000  530  2920 | W 8 MiB: 1.000  731  3917 | W at 200 Mbit/s: 0.946  163  1307 | W at 400 Mbit/s: 0.999  381  2658
+    Sao Paulo        + 52 ms  W 4 MiB: 0.994  315  1907 | W 6 MiB: 0.999  514  2904 | W 8 MiB: 1.000  715  3901 | W at 200 Mbit/s: 0.946  185  1473 | W at 400 Mbit/s: 0.999  442  3010
+    Santiago         +  1 ms  W 4 MiB: 0.999  366  1958 | W 6 MiB: 1.000  565  2955 | W 8 MiB: 1.000  766  3952 | W at 200 Mbit/s: 0.946  115   918 | W at 400 Mbit/s: 0.999  247  1805
+    Ashburn          +132 ms  W 4 MiB: 0.913  235  1827 | W 6 MiB: 0.989  434  2824 | W 8 MiB: 0.998  635  3821 | W at 200 Mbit/s: 0.946  295  2358 | W at 400 Mbit/s: 0.999  743  4844
+    Frankfurt        +217 ms  W 4 MiB: 0.722  150  1742 | W 6 MiB: 0.924  349  2739 | W 8 MiB: 0.979  550  3736 | W at 200 Mbit/s: 0.946  418  3313 | W at 400 Mbit/s: 0.999 1062  6836
+  PE: 230271 tests
+    same city        +  0 ms  W 4 MiB: 0.999  281  1143 | W 6 MiB: 1.000  436  1739 | W 8 MiB: 1.000  591  2333 | W at 200 Mbit/s: 0.895   79   434 | W at 400 Mbit/s: 0.995  175   875
+    in the country   path not known
+    Montevideo       +100 ms  W 4 MiB: 0.927  181  1043 | W 6 MiB: 0.989  336  1639 | W 8 MiB: 0.997  491  2233 | W at 200 Mbit/s: 0.895  164  1057 | W at 400 Mbit/s: 0.995  447  2214
+    Sao Paulo        + 94 ms  W 4 MiB: 0.942  187  1049 | W 6 MiB: 0.992  342  1645 | W 8 MiB: 0.997  497  2239 | W at 200 Mbit/s: 0.895  158  1021 | W at 400 Mbit/s: 0.995  431  2139
+    Santiago         + 46 ms  W 4 MiB: 0.992  235  1097 | W 6 MiB: 0.998  390  1693 | W 8 MiB: 0.999  545  2287 | W at 200 Mbit/s: 0.895  118   721 | W at 400 Mbit/s: 0.995  301  1501
+    Ashburn          +105 ms  W 4 MiB: 0.919  176  1038 | W 6 MiB: 0.988  331  1634 | W 8 MiB: 0.996  486  2228 | W at 200 Mbit/s: 0.895  168  1089 | W at 400 Mbit/s: 0.995  461  2283
+    Frankfurt        +196 ms  W 4 MiB: 0.637   85   947 | W 6 MiB: 0.900  240  1543 | W 8 MiB: 0.972  395  2137 | W at 200 Mbit/s: 0.895  244  1641 | W at 400 Mbit/s: 0.995  704  3478
+  CO: 152559 tests
+    same city        +  0 ms  W 4 MiB: 0.999  405  2155 | W 6 MiB: 1.000  622  3249 | W 8 MiB: 1.000  840  4341 | W at 200 Mbit/s: 0.960  124   882 | W at 400 Mbit/s: 0.999  263  1727
+    in the country   + 22 ms  W 4 MiB: 0.999  383  2133 | W 6 MiB: 1.000  600  3227 | W 8 MiB: 1.000  818  4319 | W at 200 Mbit/s: 0.960  159  1155 | W at 400 Mbit/s: 0.999  356  2304
+    Montevideo       +132 ms  W 4 MiB: 0.930  273  2023 | W 6 MiB: 0.988  490  3117 | W 8 MiB: 0.997  708  4209 | W at 200 Mbit/s: 0.960  334  2502 | W at 400 Mbit/s: 0.999  816  5113
+    Sao Paulo        +159 ms  W 4 MiB: 0.876  246  1996 | W 6 MiB: 0.979  463  3090 | W 8 MiB: 0.994  681  4182 | W at 200 Mbit/s: 0.960  373  2837 | W at 400 Mbit/s: 0.999  929  5802
+    Santiago         +122 ms  W 4 MiB: 0.946  283  2033 | W 6 MiB: 0.990  500  3127 | W 8 MiB: 0.998  718  4219 | W at 200 Mbit/s: 0.960  318  2381 | W at 400 Mbit/s: 0.999  774  4864
+    Ashburn          + 82 ms  W 4 MiB: 0.981  323  2073 | W 6 MiB: 0.998  540  3167 | W 8 MiB: 1.000  758  4259 | W at 200 Mbit/s: 0.960  254  1891 | W at 400 Mbit/s: 0.999  610  3820
+    Frankfurt        +163 ms  W 4 MiB: 0.870  242  1992 | W 6 MiB: 0.976  459  3086 | W 8 MiB: 0.994  677  4178 | W at 200 Mbit/s: 0.960  379  2889 | W at 400 Mbit/s: 0.999  945  5903
+  EC: 20312 tests
+    same city        +  0 ms  W 4 MiB: 0.998  494  1891 | W 6 MiB: 1.000  754  2853 | W 8 MiB: 1.000 1013  3822 | W at 200 Mbit/s: 0.867  147   719 | W at 400 Mbit/s: 0.986  307  1424
+    in the country   + 22 ms  W 4 MiB: 0.990  472  1869 | W 6 MiB: 0.998  732  2831 | W 8 MiB: 0.999  991  3800 | W at 200 Mbit/s: 0.867  195   970 | W at 400 Mbit/s: 0.986  421  1935
+    Montevideo       +130 ms  W 4 MiB: 0.830  364  1761 | W 6 MiB: 0.948  624  2723 | W 8 MiB: 0.981  883  3692 | W at 200 Mbit/s: 0.867  423  2209 | W at 400 Mbit/s: 0.986  987  4513
+    Sao Paulo        +162 ms  W 4 MiB: 0.784  332  1729 | W 6 MiB: 0.895  592  2691 | W 8 MiB: 0.962  851  3660 | W at 200 Mbit/s: 0.867  491  2519 | W at 400 Mbit/s: 0.986 1153  5260
+    Santiago         +137 ms  W 4 MiB: 0.821  357  1754 | W 6 MiB: 0.943  617  2716 | W 8 MiB: 0.976  876  3685 | W at 200 Mbit/s: 0.867  438  2287 | W at 400 Mbit/s: 0.986 1023  4684
+    Ashburn          + 87 ms  W 4 MiB: 0.909  407  1804 | W 6 MiB: 0.981  667  2766 | W 8 MiB: 0.993  926  3735 | W at 200 Mbit/s: 0.867  333  1721 | W at 400 Mbit/s: 0.986  761  3489
+    Frankfurt        +175 ms  W 4 MiB: 0.771  319  1716 | W 6 MiB: 0.883  579  2678 | W 8 MiB: 0.952  838  3647 | W at 200 Mbit/s: 0.867  518  2655 | W at 400 Mbit/s: 0.986 1221  5524
+2026-07-01_performance_fixed_tiles.parquet
+  per rule: share of tests it fills, wait it adds if the queue fills p50 p90 ms; 'at C Mbit/s' = C x (handshake RTT + 25 ms) + 128 KiB, the handshake RTT taken as m
+  world: 104867751 tests
+    +0 ms            +  0 ms  W 4 MiB: 0.993  143   812 | W 6 MiB: 0.999  221  1229 | W 8 MiB: 1.000  298  1646 | W at 200 Mbit/s: 0.461   27   224 | W at 400 Mbit/s: 0.831   59   442
+    +25 ms           + 25 ms  W 4 MiB: 0.940  118   787 | W 6 MiB: 0.991  196  1204 | W 8 MiB: 0.998  273  1621 | W at 200 Mbit/s: 0.461   25   326 | W at 400 Mbit/s: 0.831   80   672
+    +50 ms           + 50 ms  W 4 MiB: 0.805   93   762 | W 6 MiB: 0.956  171  1179 | W 8 MiB: 0.990  248  1596 | W at 200 Mbit/s: 0.461   23   427 | W at 400 Mbit/s: 0.831  101   899
+    +100 ms          +100 ms  W 4 MiB: 0.547   43   712 | W 6 MiB: 0.781  121  1129 | W 8 MiB: 0.915  198  1546 | W at 200 Mbit/s: 0.461   19   628 | W at 400 Mbit/s: 0.831  143  1351
+    +150 ms          +150 ms  W 4 MiB: 0.405    0   662 | W 6 MiB: 0.599   71  1079 | W 8 MiB: 0.769  148  1496 | W at 200 Mbit/s: 0.461   15   828 | W at 400 Mbit/s: 0.831  185  1802
+    +200 ms          +200 ms  W 4 MiB: 0.328    0   612 | W 6 MiB: 0.481   21  1029 | W 8 MiB: 0.628   98  1446 | W at 200 Mbit/s: 0.461   11  1028 | W at 400 Mbit/s: 0.831  227  2251
+  UY: 25728 tests
+    same city        +  0 ms  W 4 MiB: 0.997  136   324 | W 6 MiB: 0.999  206   492 | W 8 MiB: 1.000  277   659 | W at 200 Mbit/s: 0.364   25    72 | W at 400 Mbit/s: 0.941   52   146
+    in the country   +  4 ms  W 4 MiB: 0.997  132   320 | W 6 MiB: 0.999  202   488 | W 8 MiB: 1.000  273   655 | W at 200 Mbit/s: 0.364   24    76 | W at 400 Mbit/s: 0.941   55   159
+    Buenos Aires     + 11 ms  W 4 MiB: 0.995  125   313 | W 6 MiB: 0.999  195   481 | W 8 MiB: 0.999  266   648 | W at 200 Mbit/s: 0.364   23    84 | W at 400 Mbit/s: 0.941   60   180
+    Sao Paulo        + 27 ms  W 4 MiB: 0.982  109   297 | W 6 MiB: 0.999  179   465 | W 8 MiB: 0.999  250   632 | W at 200 Mbit/s: 0.364   21   100 | W at 400 Mbit/s: 0.941   72   228
+    Santiago         + 45 ms  W 4 MiB: 0.919   91   279 | W 6 MiB: 0.996  161   447 | W 8 MiB: 0.999  232   614 | W at 200 Mbit/s: 0.364   18   118 | W at 400 Mbit/s: 0.941   84   283
+    Ashburn          +133 ms  W 4 MiB: 0.345    3   191 | W 6 MiB: 0.743   73   359 | W 8 MiB: 0.939  144   526 | W at 200 Mbit/s: 0.364    6   209 | W at 400 Mbit/s: 0.941  147   550
+    Frankfurt        +167 ms  W 4 MiB: 0.209    0   157 | W 6 MiB: 0.548   39   325 | W 8 MiB: 0.810  110   492 | W at 200 Mbit/s: 0.364    1   245 | W at 400 Mbit/s: 0.941  171   652
+  AR: 901786 tests
+    same city        +  0 ms  W 4 MiB: 1.000  153   492 | W 6 MiB: 1.000  236   748 | W 8 MiB: 1.000  319  1003 | W at 200 Mbit/s: 0.492   30   130 | W at 400 Mbit/s: 0.994   67   264
+    in the country   + 40 ms  W 4 MiB: 0.995  113   452 | W 6 MiB: 1.000  196   708 | W 8 MiB: 1.000  279   963 | W at 200 Mbit/s: 0.492   30   213 | W at 400 Mbit/s: 0.994  107   470
+    Montevideo       + 23 ms  W 4 MiB: 0.999  130   469 | W 6 MiB: 1.000  213   725 | W 8 MiB: 1.000  296   980 | W at 200 Mbit/s: 0.492   30   177 | W at 400 Mbit/s: 0.994   90   383
+    Sao Paulo        + 38 ms  W 4 MiB: 0.996  115   454 | W 6 MiB: 1.000  198   710 | W 8 MiB: 1.000  281   965 | W at 200 Mbit/s: 0.492   30   209 | W at 400 Mbit/s: 0.994  104   460
+    Santiago         + 36 ms  W 4 MiB: 0.996  117   456 | W 6 MiB: 1.000  200   712 | W 8 MiB: 1.000  283   967 | W at 200 Mbit/s: 0.492   30   205 | W at 400 Mbit/s: 0.994  103   450
+    Ashburn          +153 ms  W 4 MiB: 0.367    0   339 | W 6 MiB: 0.777   83   595 | W 8 MiB: 0.980  166   850 | W at 200 Mbit/s: 0.492   29   447 | W at 400 Mbit/s: 0.994  218  1053
+    Frankfurt        +238 ms  W 4 MiB: 0.206    0   254 | W 6 MiB: 0.399    0   510 | W 8 MiB: 0.677   81   765 | W at 200 Mbit/s: 0.492   28   620 | W at 400 Mbit/s: 0.994  301  1484
+  BR: 7491304 tests
+    same city        +  0 ms  W 4 MiB: 1.000  101   209 | W 6 MiB: 1.000  155   318 | W 8 MiB: 1.000  209   428 | W at 200 Mbit/s: 0.162   17    42 | W at 400 Mbit/s: 0.900   38    86
+    in the country   + 33 ms  W 4 MiB: 0.982   68   176 | W 6 MiB: 0.999  122   285 | W 8 MiB: 1.000  176   395 | W at 200 Mbit/s: 0.162    5    52 | W at 400 Mbit/s: 0.900   48   140
+    Montevideo       + 28 ms  W 4 MiB: 0.990   73   181 | W 6 MiB: 0.999  127   290 | W 8 MiB: 1.000  181   400 | W at 200 Mbit/s: 0.162    7    51 | W at 400 Mbit/s: 0.900   47   132
+    Sao Paulo        +  2 ms  W 4 MiB: 0.999   99   207 | W 6 MiB: 1.000  153   316 | W 8 MiB: 1.000  207   426 | W at 200 Mbit/s: 0.162   16    43 | W at 400 Mbit/s: 0.900   39    89
+    Santiago         + 51 ms  W 4 MiB: 0.868   50   158 | W 6 MiB: 0.995  104   267 | W 8 MiB: 0.999  158   377 | W at 200 Mbit/s: 0.162    0    58 | W at 400 Mbit/s: 0.900   53   169
+    Ashburn          +118 ms  W 4 MiB: 0.193    0    91 | W 6 MiB: 0.590   37   200 | W 8 MiB: 0.954   91   310 | W at 200 Mbit/s: 0.162    0    78 | W at 400 Mbit/s: 0.900   73   277
+    Frankfurt        +198 ms  W 4 MiB: 0.087    0    11 | W 6 MiB: 0.188    0   120 | W 8 MiB: 0.396   11   230 | W at 200 Mbit/s: 0.162    0   102 | W at 400 Mbit/s: 0.900   97   406
+  PY: 155262 tests
+    same city        +  0 ms  W 4 MiB: 0.999  122   377 | W 6 MiB: 1.000  187   575 | W 8 MiB: 1.000  252   773 | W at 200 Mbit/s: 0.267   22    90 | W at 400 Mbit/s: 0.985   47   186
+    in the country   path not known
+    Montevideo       + 51 ms  W 4 MiB: 0.976   71   326 | W 6 MiB: 0.998  136   524 | W 8 MiB: 1.000  201   722 | W at 200 Mbit/s: 0.267   10   157 | W at 400 Mbit/s: 0.985   75   370
+    Sao Paulo        + 20 ms  W 4 MiB: 0.998  102   357 | W 6 MiB: 0.999  167   555 | W 8 MiB: 1.000  232   753 | W at 200 Mbit/s: 0.267   17   115 | W at 400 Mbit/s: 0.985   58   260
+    Santiago         + 56 ms  W 4 MiB: 0.961   66   321 | W 6 MiB: 0.998  131   519 | W 8 MiB: 1.000  196   717 | W at 200 Mbit/s: 0.267    9   164 | W at 400 Mbit/s: 0.985   78   387
+    Ashburn          path not known
+    Frankfurt        path not known
+  BO: 276618 tests
+    same city        +  0 ms  W 4 MiB: 1.000  294   661 | W 6 MiB: 1.000  446  1000 | W 8 MiB: 1.000  599  1339 | W at 200 Mbit/s: 0.979   65   180 | W at 400 Mbit/s: 0.999  130   361
+    in the country   path not known
+    Montevideo       + 63 ms  W 4 MiB: 0.997  231   598 | W 6 MiB: 1.000  383   937 | W 8 MiB: 1.000  536  1276 | W at 200 Mbit/s: 0.979  117   381 | W at 400 Mbit/s: 0.999  300   830
+    Sao Paulo        + 81 ms  W 4 MiB: 0.994  213   580 | W 6 MiB: 0.999  365   919 | W 8 MiB: 1.000  518  1258 | W at 200 Mbit/s: 0.979  132   438 | W at 400 Mbit/s: 0.999  347   954
+    Santiago         + 94 ms  W 4 MiB: 0.992  200   567 | W 6 MiB: 0.999  352   906 | W 8 MiB: 1.000  505  1245 | W at 200 Mbit/s: 0.979  143   475 | W at 400 Mbit/s: 0.999  381  1049
+    Ashburn          +115 ms  W 4 MiB: 0.983  179   546 | W 6 MiB: 0.997  331   885 | W 8 MiB: 0.999  484  1224 | W at 200 Mbit/s: 0.979  160   541 | W at 400 Mbit/s: 0.999  438  1198
+    Frankfurt        +213 ms  W 4 MiB: 0.694   81   448 | W 6 MiB: 0.974  233   787 | W 8 MiB: 0.995  386  1126 | W at 200 Mbit/s: 0.979  242   850 | W at 400 Mbit/s: 0.999  698  1910
+  CL: 637424 tests
+    same city        +  0 ms  W 4 MiB: 0.997   68   132 | W 6 MiB: 1.000  105   203 | W 8 MiB: 1.000  142   276 | W at 200 Mbit/s: 0.082   10    24 | W at 400 Mbit/s: 0.291   24    55
+    in the country   +  9 ms  W 4 MiB: 0.989   59   123 | W 6 MiB: 0.999   96   194 | W 8 MiB: 1.000  133   267 | W at 200 Mbit/s: 0.082    5    23 | W at 400 Mbit/s: 0.291   23    62
+    Montevideo       + 36 ms  W 4 MiB: 0.659   32    96 | W 6 MiB: 0.988   69   167 | W 8 MiB: 0.998  106   240 | W at 200 Mbit/s: 0.082    0    19 | W at 400 Mbit/s: 0.291   20    81
+    Sao Paulo        + 52 ms  W 4 MiB: 0.254   16    80 | W 6 MiB: 0.941   53   151 | W 8 MiB: 0.995   90   224 | W at 200 Mbit/s: 0.082    0    17 | W at 400 Mbit/s: 0.291   18    92
+    Santiago         +  1 ms  W 4 MiB: 0.996   67   131 | W 6 MiB: 1.000  104   202 | W 8 MiB: 1.000  141   275 | W at 200 Mbit/s: 0.082   10    24 | W at 400 Mbit/s: 0.291   24    56
+    Ashburn          +132 ms  W 4 MiB: 0.075    0     0 | W 6 MiB: 0.141    0    71 | W 8 MiB: 0.296   10   144 | W at 200 Mbit/s: 0.082    0     6 | W at 400 Mbit/s: 0.291    9   150
+    Frankfurt        +217 ms  W 4 MiB: 0.048    0     0 | W 6 MiB: 0.076    0     0 | W 8 MiB: 0.117    0    59 | W at 200 Mbit/s: 0.082    0     0 | W at 400 Mbit/s: 0.291    0   212
+  PE: 739780 tests
+    same city        +  0 ms  W 4 MiB: 1.000  102   180 | W 6 MiB: 1.000  156   275 | W 8 MiB: 1.000  209   371 | W at 200 Mbit/s: 0.123   17    37 | W at 400 Mbit/s: 0.961   37    80
+    in the country   path not known
+    Montevideo       +100 ms  W 4 MiB: 0.183    2    80 | W 6 MiB: 0.892   56   175 | W 8 MiB: 0.997  109   271 | W at 200 Mbit/s: 0.123    0    51 | W at 400 Mbit/s: 0.961   65   210
+    Sao Paulo        + 94 ms  W 4 MiB: 0.206    8    86 | W 6 MiB: 0.951   62   181 | W 8 MiB: 0.997  115   277 | W at 200 Mbit/s: 0.123    0    51 | W at 400 Mbit/s: 0.961   63   203
+    Santiago         + 46 ms  W 4 MiB: 0.979   56   134 | W 6 MiB: 0.999  110   229 | W 8 MiB: 1.000  163   325 | W at 200 Mbit/s: 0.123    1    44 | W at 400 Mbit/s: 0.961   50   141
+    Ashburn          +105 ms  W 4 MiB: 0.168    0    75 | W 6 MiB: 0.830   51   170 | W 8 MiB: 0.996  104   266 | W at 200 Mbit/s: 0.123    0    52 | W at 400 Mbit/s: 0.961   66   217
+    Frankfurt        +196 ms  W 4 MiB: 0.076    0     0 | W 6 MiB: 0.137    0    79 | W 8 MiB: 0.329   13   175 | W at 200 Mbit/s: 0.123    0    65 | W at 400 Mbit/s: 0.961   92   334
+  CO: 1226668 tests
+    same city        +  0 ms  W 4 MiB: 1.000  113   507 | W 6 MiB: 1.000  174   771 | W 8 MiB: 1.000  234  1034 | W at 200 Mbit/s: 0.248   20   132 | W at 400 Mbit/s: 0.980   44   267
+    in the country   + 22 ms  W 4 MiB: 1.000   91   485 | W 6 MiB: 1.000  152   749 | W 8 MiB: 1.000  212  1012 | W at 200 Mbit/s: 0.248   14   182 | W at 400 Mbit/s: 0.980   54   387
+    Montevideo       +132 ms  W 4 MiB: 0.240    0   375 | W 6 MiB: 0.643   42   639 | W 8 MiB: 0.981  102   902 | W at 200 Mbit/s: 0.248    0   419 | W at 400 Mbit/s: 0.980  103   974
+    Sao Paulo        +159 ms  W 4 MiB: 0.207    0   348 | W 6 MiB: 0.396   15   612 | W 8 MiB: 0.887   75   875 | W at 200 Mbit/s: 0.248    0   478 | W at 400 Mbit/s: 0.980  116  1117
+    Santiago         +122 ms  W 4 MiB: 0.260    0   385 | W 6 MiB: 0.776   52   649 | W 8 MiB: 0.993  112   912 | W at 200 Mbit/s: 0.248    0   398 | W at 400 Mbit/s: 0.980   99   922
+    Ashburn          + 82 ms  W 4 MiB: 0.527   31   425 | W 6 MiB: 0.994   92   689 | W 8 MiB: 1.000  152   952 | W at 200 Mbit/s: 0.248    0   312 | W at 400 Mbit/s: 0.980   81   711
+    Frankfurt        +163 ms  W 4 MiB: 0.202    0   344 | W 6 MiB: 0.377   11   608 | W 8 MiB: 0.862   71   871 | W at 200 Mbit/s: 0.248    0   487 | W at 400 Mbit/s: 0.980  117  1138
+  EC: 536855 tests
+    same city        +  0 ms  W 4 MiB: 1.000  106   162 | W 6 MiB: 1.000  162   247 | W 8 MiB: 1.000  218   332 | W at 200 Mbit/s: 0.103   18    31 | W at 400 Mbit/s: 0.954   39    64
+    in the country   + 22 ms  W 4 MiB: 0.997   84   140 | W 6 MiB: 1.000  140   225 | W 8 MiB: 1.000  196   310 | W at 200 Mbit/s: 0.103   11    31 | W at 400 Mbit/s: 0.954   46    87
+    Montevideo       +130 ms  W 4 MiB: 0.102    0    32 | W 6 MiB: 0.553   32   117 | W 8 MiB: 0.966   88   202 | W at 200 Mbit/s: 0.103    0    33 | W at 400 Mbit/s: 0.954   82   199
+    Sao Paulo        +162 ms  W 4 MiB: 0.071    0     0 | W 6 MiB: 0.237    0    85 | W 8 MiB: 0.789   56   170 | W at 200 Mbit/s: 0.103    0    33 | W at 400 Mbit/s: 0.954   93   232
+    Santiago         +137 ms  W 4 MiB: 0.093    0    25 | W 6 MiB: 0.459   25   110 | W 8 MiB: 0.945   81   195 | W at 200 Mbit/s: 0.103    0    33 | W at 400 Mbit/s: 0.954   85   207
+    Ashburn          + 87 ms  W 4 MiB: 0.336   19    75 | W 6 MiB: 0.972   75   160 | W 8 MiB: 0.996  131   245 | W at 200 Mbit/s: 0.103    0    32 | W at 400 Mbit/s: 0.954   68   155
+    Frankfurt        +175 ms  W 4 MiB: 0.063    0     0 | W 6 MiB: 0.176    0    72 | W 8 MiB: 0.652   43   157 | W at 200 Mbit/s: 0.103    0    34 | W at 400 Mbit/s: 0.954   97   246
