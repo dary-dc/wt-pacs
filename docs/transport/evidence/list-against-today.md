@@ -54,6 +54,13 @@ if no gesture on any link is a loss against T, and it gains where T waits second
 the controller). A VOID visit (the relay late, p99 over 1 ms) is kept and reported, not counted; a link with more than
 one in ten VOID is where the host saturates, and nothing is claimed there.
 
+**After the pilot, before any counted row** (2026-12-31 02:55 UTC, the trial's session). The pilot's two rounds
+(`against-today-pilot.jsonl`, read by `against_today.py --visits`) ask for 39 rounds, driven by BURST's third burst at r150
+(39) and r40 (22) and RUN at r150 (14); every other judged step asks for 6 to 8. At about 1.5 h a round, the cut allows
+about 11, so those three are reported as they stand. VOID visits ran 13 of 90 at c725 (T-cubic 6 of 18, the other arms 0
+to 3 of 18), 3 of 54 at f20, and none at r40 or r150. *Amended:* VOID visits are still left out of the counts, and are now
+reported by arm. A link is where the host saturates when more than one visit in four is VOID, not one in ten.
+
 ## 3 · Predictions, before any counted row
 
 From the model (`docs/queue/LIST-TWO-GAINS/page.md` §4, §7 on the ledger: T, T+shallow and S stand for T, TS and D;
