@@ -120,8 +120,8 @@ async function aRejectedOpenSendsTheNewestListOnly() {
   assert(lists === "uni:3", `after a rejected open, the newest list alone (${lists})`);
 }
 
-/** A slow open holds the lists behind it rather than letting a newer one open first, so no list follows a newer one
- *  by stream ID: those overtaken meanwhile are never sent. docs/WIRE.md §A stream for each list */
+/** A slow open holds the lists behind it rather than letting a newer one open first, and takes the newest when it
+ *  resolves: the lists overtaken meanwhile, its own included, are never sent. docs/WIRE.md §A stream for each list */
 async function aSlowOpenIsNeverOvertaken() {
   StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16 };
   const session = await TransportSession.connect("https://stub/", HASH, { listStreams: true });
@@ -133,7 +133,7 @@ async function aSlowOpenIsNeverOvertaken() {
   }
   await new Promise((r) => setTimeout(r, 60));
   const lists = stub.lists.map((l) => `${l.on}:${l.first}`).join();
-  assert(lists === "uni:1,uni:3", `a slow open is not overtaken (${lists})`);
+  assert(lists === "uni:3", `a slow open sends the newest list alone (${lists})`);
 }
 
 /** A WebSocket that opens at once and takes its server's messages and close from the test. */

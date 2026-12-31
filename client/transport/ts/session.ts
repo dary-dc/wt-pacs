@@ -117,13 +117,13 @@ export class TransportSession extends FrameSession {
     this.opening = true;
     try {
       while (this.listWaiting && !this.stats().closed) {
-        const list = this.listWaiting;
         const stream = await this.transport.createUnidirectionalStream().catch(() => null);
         if (!stream) {
           await new Promise((ok) => setTimeout(ok, LIST_STREAM_RETRY_MS));
           continue;
         }
-        if (this.listWaiting === list) this.listWaiting = null;
+        const list = this.listWaiting;
+        this.listWaiting = null;
         const writer = stream.getWriter();
         writer.write(list).catch(() => {});
         writer.close().catch(() => {});
