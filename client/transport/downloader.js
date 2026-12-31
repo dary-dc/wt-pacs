@@ -272,8 +272,7 @@ function joined(i, rest) {
 
 function landed(index, frame, since) {
   const rec = records.get(index);
-  // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*;
-  // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
+  // A frame no record covers, or a second copy of one in hand, is dropped: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*
   if (rec?.state !== "wire") return;
   order.delete(index);
   rec.stamps.lastByte = lastByteAt;
@@ -395,14 +394,23 @@ function unqueue(i) {
   return decodeAt.has(i);
 }
 
-/** The list: the frames named, then the want's, neither held nor kept; sent whole whenever it changes but by landing. docs/WIRE.md §The list */
+/** The list: the frames named, those a frame in hand waits on, then the want's, neither held nor kept (the cache's are read); sent whole whenever it changes but by landing. docs/WIRE.md §The list */
 function serveWant() {
   serveKept();
   for (const i of order) if (held(i)) order.delete(i);
-  // Frames the cache holds are read as the decoders free, never listed.
-  const list = [...new Set([...named, ...order])].filter((i) => !held(i) && !cache?.has(i) && !exactHeld(i));
-  if (session && !session.stats().closed) sendList(list);
+  if (session && !session.stats().closed) sendList(listed());
 }
+
+function listed() {
+  const waited = [...records.keys()].filter((i) => records.get(i).state === "wire" && waitedOn(i)).sort((a, b) => a - b);
+  return [...new Set([...named, ...waited, ...order])].filter((i) => !held(i) && !cache?.has(i) && !exactHeld(i));
+}
+
+/** A later frame of its group in hand waits on it, so a new connection lists it whatever the want: docs/adr/stream-shape.md §Decode failures */
+const waitedOn = (index) => {
+  for (let j = index + 1; !isKey(j); j++) if (held(j)) return true;
+  return false;
+};
 
 /** Frames asked by name, ahead of the want in the list until they land or fail: an exact frame, a press, one a decoder lost. */
 const named = new Set();
@@ -415,7 +423,7 @@ function sendList(list) {
   if (listSent.session !== session) hadHere = new Set();
   const forget = list.filter((i) => hadHere.delete(i));
   const owed = listSent.session === session ? listSent.frames.filter((i) => wanted.has(i)) : [];
-  if (!forget.length && owed.length === list.length && owed.every((i, k) => i === list[k])) return;
+  if (owed.length === list.length && owed.every((i, k) => i === list[k])) return;
   // A frame dropped keeps its record: the server finishes what it has written, and it lands if it comes.
   for (const i of wanted) if (!list.includes(i)) wanted.delete(i);
   for (const i of list) if (!records.has(i) && !(exact && i >= exact.from)) record(i, "fill", now());
@@ -734,8 +742,7 @@ async function start(m) {
   if (cfg.fallback) failedHosts = readFailedHosts();
   cache = await opened;
   if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
-  // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
-  // dispatch alone — docs/ARCHITECTURE.md §The downloader.
+  // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates dispatch alone: docs/ARCHITECTURE.md §The downloader
   if (cfg.want) setWant(cfg.want);
   if (cfg.decode) await Promise.all(ready);
   boot.decodersReady = now();
@@ -875,9 +882,8 @@ let epochOver = new Promise((r) => { endEpoch = r; });
 /** A first list riding with the dial and a command behind it share the handshake. */
 async function dialOnce() {
   const ep = epoch;
-  // A list of one range is known here, so it rides the session URL and is served behind the accept
-  // rather than a round trip later. docs/ARCHITECTURE.md
-  const list = [...new Set([...named, ...order])].filter((i) => !held(i) && !cache?.has(i) && !exactHeld(i));
+  // A list of one range rides the session URL, served behind the accept rather than a round trip later: docs/ARCHITECTURE.md
+  const list = listed();
   const [range, more] = ranges(list);
   const opening = range && !more && {
     from: range[0],

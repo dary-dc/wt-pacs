@@ -1,4 +1,4 @@
-// node client/transport/ask-order.test.mjs — which frame the page asks, in which order, and what an ask the server never answers costs.
+// node client/transport/ask-order.test.mjs — which frame the page asks, in which order, and what a frame the server never writes costs.
 import { Controller, wantOrder } from "../view/controller.js";
 globalThis.navigator ??= { hardwareConcurrency: 2 };
 globalThis.addEventListener ??= () => {};
@@ -12,20 +12,25 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 const frame = (i) => ({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
 const info = () => ({ pixels: new Uint16Array(6).buffer, width: 3, height: 2, bits: 16, components: 1, signed: false, min: 0, max: 0, exact: true, stamps: {} });
 
-/** A session whose asks are recorded and answered by hand, frame by frame, or never for those in `silent`. */
+const framesOf = (order) => order.flatMap(([a, b]) => Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => (a <= b ? a + k : a - k)));
+
+/** A session whose lists are recorded and whose frames are written by hand, each once, or never for those in `silent`. */
 function aServer(silent = new Set()) {
-  const w = { asks: [], answer: new Map() };
+  const w = { lists: [], forgets: [], owed: new Set(), written: new Set() };
   globalThis.fakeTransport = {
     connect: async () => ({
-      requestFrame: (i) => new Promise((resolve) => (w.asks.push(i), silent.has(i) || w.answer.set(i, () => resolve(frame(i))))),
+      want: (order, forget, onFrame) => {
+        w.lists.push(order);
+        w.forgets.push(forget);
+        w.onFrame = onFrame;
+        for (const i of framesOf(order)) if (!w.written.has(i) && !silent.has(i)) w.owed.add(i);
+      },
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
-      fillFrames() {},
-      endStream: async () => {},
       releaseWireBuffer() {},
       close() {},
     }),
   };
-  w.serve = async (i) => (w.answer.get(i)(), w.answer.delete(i), await settle());
+  w.serve = async (i) => (w.owed.delete(i), w.written.add(i), w.onFrame(frame(i)), await settle());
   return w;
 }
 
@@ -58,49 +63,42 @@ function aStepAsksOnlyTheFrameItUncovers() {
 aStepAsksOnlyTheFrameItUncovers();
 
 /**
- * The page asks the nearest frame it has not asked, D_min at a time: with D_min owed, a jump's want sends nothing until
- * one of the old asks lands, wanted or not, and then the jump's head. Mutant: `owedAsks` counts only wanted frames.
+ * The want goes whole, as one list in its order, and a jump's want replaces it at once, its head first, whatever the old
+ * list still owes: the newest list is the only ask. Mutant: a want sent only once the last list's frames have landed.
  */
-async function aJumpWaitsForAnOldAskToLand() {
+async function aJumpReplacesTheList() {
   const w = aServer();
-  await aPage("jump-waits");
+  await aPage("jump-replaces");
   const scroll = wantOrder(40, 120, 1, 1).slice(0, 24);
   await onmessage({ data: { kind: "want", indices: scroll } });
-  check(w.asks.join() === scroll.slice(0, 4).join(), `the first four asks are the want's first four (${w.asks})`);
+  check(w.lists.length === 1 && framesOf(w.lists[0]).join() === scroll.join(), `the want is one list in its order (${JSON.stringify(w.lists)})`);
   await w.serve(scroll[0]);
-  check(w.asks.at(-1) === scroll[4], `an arrival sends the next nearest unasked, not the farthest (${w.asks.at(-1)}, not ${scroll.at(-1)})`);
+  check(w.lists.length === 1, `an arrival sends no list (${w.lists.length} lists)`);
   const jump = wantOrder(90, 120, 1, 1).slice(0, 24);
   await onmessage({ data: { kind: "want", indices: jump } });
-  check(w.asks.length === 5, `with four owed the jump asks nothing (${w.asks.slice(5)})`);
-  await w.serve(scroll[1]);
-  check(w.asks.slice(5).join() === "90", `one old ask landing sends the jump's head (${w.asks.slice(5)})`);
+  check(w.lists.length === 2 && framesOf(w.lists[1]).join() === jump.join(), `the jump's list goes at once, its head first (${JSON.stringify(w.lists[1])})`);
 }
-await aJumpWaitsForAnOldAskToLand();
+await aJumpReplacesTheList();
 
 /**
- * An ask the server never answers, while every other frame lands, is never asked again and keeps one of the D_min
- * places for the session, wanted or not: a server that drops an ask without a word stalls the page's depth.
- * Mutant: the stall watch counts silence from the oldest owed ask, not from the last byte.
+ * A frame the server never writes, while every other lands, is never forgotten, so never written twice, and never failed
+ * to the page: a server that drops a frame without a word costs that frame alone. Mutant: the stall watch counts silence
+ * from the oldest owed frame, not from the last byte.
  */
-async function aDroppedAskIsNeverAskedAgain() {
+async function aDroppedFrameIsNeverAskedAgain() {
   const w = aServer(new Set([41]));
   await aPage("dropped", { survival: { stallMs: 20, redialMs: 1, tries: 1 } });
   const scroll = wantOrder(40, 120, 1, 1).slice(0, 24);
   await onmessage({ data: { kind: "want", indices: scroll } });
-  for (let n = 0; n < 40 && w.answer.size; n++) await w.serve([...w.answer.keys()][0]);
+  for (let n = 0; n < 40 && w.owed.size; n++) await w.serve([...w.owed][0]);
   await new Promise((r) => setTimeout(r, 60));
   await onmessage({ data: { kind: "want", indices: wantOrder(90, 120, 1, 1).slice(0, 24) } });
-  for (let n = 0; n < 40 && w.answer.size; n++) await w.serve([...w.answer.keys()][0]);
-  check(w.asks.filter((i) => i === 41).length === 1, `frame 41 was asked once (${w.asks.filter((i) => i === 41).length})`);
+  for (let n = 0; n < 40 && w.owed.size; n++) await w.serve([...w.owed][0]);
+  check(w.forgets.every((f) => !f.includes(41)), `frame 41 was never forgotten (${JSON.stringify(w.forgets)})`);
   check(!posted.some((m) => m.kind === "failed" && m.index === 41), "and never failed to the page");
-  const { arrivals } = await telemetry();
-  check(arrivals.owed === 1, `it stays owed, one of the four places (${arrivals.owed} owed)`);
+  check(!posted.some((m) => m.kind === "ended"), "and no session was condemned for it");
 }
-async function telemetry() {
-  await onmessage({ data: { kind: "telemetry" } });
-  return posted.findLast((m) => m.kind === "telemetry");
-}
-await aDroppedAskIsNeverAskedAgain();
+await aDroppedFrameIsNeverAskedAgain();
 
-console.log(failed ? `${failed} failed` : "a step asks only the frame it uncovers, a jump waits for an old ask to land, a dropped ask is never asked again: ok");
+console.log(failed ? `${failed} failed` : "a step asks only the frame it uncovers, a jump replaces the list, a dropped frame is never asked again: ok");
 process.exit(failed ? 1 : 0);
