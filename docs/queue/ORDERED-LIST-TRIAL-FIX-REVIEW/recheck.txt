@@ -1,0 +1,26 @@
+rows 54 rounds [200, 201, 202, 203, 204, 205]
+first row 2026-12-31T20:17:45.819Z last 2026-12-31T20:48:43.687Z
+void field disagrees with p99>1 ms on 0 rows
+  c725  FLICK       D-cubic VOID 2/6
+  c725  FLICK       T-cubic VOID 6/6
+  c725  OPEN-SCROLL D-cubic VOID 1/6
+  c725  OPEN-SCROLL T-cubic VOID 6/6
+  c725  SMALL       D-cubic VOID 5/6
+  c725  SMALL       T-cubic VOID 5/6
+  f20   SMALL       D       VOID 5/6
+  f20   SMALL       T       VOID 4/6
+  f20   SMALL       TS      VOID 2/6
+T-cubic VOID 17/18 after 6 rounds; stop rule (>1/4 after 6) fires: True
+  p99 lateness D       f20 median 1.13 range 0.85-1.90
+  p99 lateness D-cubic c725 median 0.86 range 0.33-2.38
+  p99 lateness T       f20 median 1.27 range 0.73-1.69
+  p99 lateness T-cubic c725 median 1.53 range 0.66-2.74
+  p99 lateness TS      f20 median 0.99 range 0.85-1.15
+counted pairs c725  FLICK       D-cubic-T-cubic: 0
+counted pairs c725  OPEN-SCROLL D-cubic-T-cubic: 0
+counted pairs c725  SMALL       D-cubic-T-cubic: 0
+counted pairs f20   SMALL       TS-T: 2
+counted pairs f20   SMALL       D-T: 0
+FLICK VOID back (derived): n 6 median -343 mean -345 t95 [-353, -337]
+  FLICK T-cubic steps 753-766
+  FLICK D-cubic steps 407-429
