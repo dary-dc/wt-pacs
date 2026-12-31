@@ -184,8 +184,10 @@ path validation timer, which would hide everything). `run.sh` cuts `wifi` 2.5 s 
 second from a slow writer's ticks; just before, it loads an `nft` table into the server's namespace that drops what the
 server sends over `lte` and counts it, and counts what it receives there; 2 s later it writes the counters to `held`
 beside the run and removes the table. The server writes a number each 10 ms and finishes at 15 s; at each tick it
-notes a change of its client's address, to a new one (`moved`) or back to the first (`back`, quinn's validation timer
-ended unanswered), and prints them with quinn's `PATH_CHALLENGE` frames sent and `PATH_RESPONSE` frames received.
+notes a change of its client's address, to a new one (`moved`) or back to the first (`back`), the times. Whether it
+moved and whether it gave a move up are counted from quinn's own log: a `tracing` layer counts quinn-proto's
+"migration initiated" and "path validation failed" (its validation timer ended unanswered), printed beside quinn's
+`PATH_CHALLENGE` frames sent and `PATH_RESPONSE` frames received.
 
 ```bash
 ./run.sh lost-writes lost-padded lost-keep-alive lost-owed-ack writes-slowly    # about 35 s
@@ -193,29 +195,20 @@ ended unanswered), and prints them with quinn's `PATH_CHALLENGE` frames sent and
 
 | case | client | asserted by the server |
 | --- | --- | --- |
-| `lost-writes` | writes one number a second | a new address, given up at least once, the client's numbers in order and some after the move, closed with 0 |
+| `lost-writes` | writes one number a second | a new address, given up at least once (quinn's log), the client's numbers in order and some after the move, closed with 0 |
 | `lost-padded` | writes 250 numbers (1,000 bytes) a second | the same, never given up |
 | `lost-keep-alive` | writes only its 0, keep-alive 1.5 s | a new address, given up at least once, closed with 0 |
-| `lost-owed-ack` | writes only its 0, no keep-alive | if it moved: given up, timed out; if not, `stayed`, not counted |
+| `lost-owed-ack` | writes only its 0, no keep-alive | if it moved: given up, timed out; if not, `stayed`, not counted, and `run.sh` fails it if the hold counted a packet of the client's arriving over `lte`; `run.sh` fails a batch in which none moved |
 | `writes-slowly` (control) | as `lost-writes`; the `nft` rule counts and lets through | a new address, never given up, closed with 0 |
 
 ### Results (*measured*, 2026-12-31)
 
-Fixture: as the first table's (one cloud container, Linux 6.18, veth, no delay, debug build), 25 runs at once, then two
-rounds of 5 `lost-owed-ack` at once. Raw output: [`rows/2026-12-31-first-packets-lost.txt`](rows/2026-12-31-first-packets-lost.txt),
-[`rows/2026-12-31-first-packets-lost-mutants.txt`](rows/2026-12-31-first-packets-lost-mutants.txt).
-
-| case | runs | what the server saw | dropped in the 2 s (IP bytes) |
-| --- | --- | --- | --- |
-| `lost-writes` | 5 of 5 pass | moved, back 3.07–3.09 s later, moved again at the next write 0.36–0.93 s after; longest wait 3.45–4.47 s | 2 packets, 2,582 bytes; received 641–780 |
-| `lost-padded` | 5 of 5 pass | one move, never back; longest wait 2.34–2.47 s | 6–7 packets, 7,494–8,722 bytes; received 2,589–2,841 |
-| `lost-keep-alive` | 5 of 5 pass | moved, back 3.07 s later, moved again 0.93–1.34 s after; longest wait 4.03–5.63 s | 2 packets, 2,582 bytes; received 320–521 |
-| `lost-owed-ack` | 6 of 15 moved first; 6 of 6 pass | back 3.07–3.08 s after the move, no `PATH_RESPONSE`, timed out 30.03–30.04 s after the cut | 2 packets, 2,582 bytes; received 65 |
-| `writes-slowly` | 5 of 5 pass | one move, never back; longest wait 29–477 ms | none: 164–210 packets let through |
-
-One mutant per case, 3 runs each, every run fails: nothing dropped (`lost-writes`), one number a write
-(`lost-padded`), no keep-alive (`lost-keep-alive`), a 1.5 s keep-alive (`lost-owed-ack`), the 2 s dropped
-(`writes-slowly`). Each a temporary edit to its own case only, so the five ran side by side.
+In [`docs/transport/evidence/migration-by-the-system.md`](../../docs/transport/evidence/migration-by-the-system.md) §8,
+with the fixture. Raw output: the first runs [`rows/2026-12-31-first-packets-lost.txt`](rows/2026-12-31-first-packets-lost.txt);
+the rerun with quinn's log counted [`rows/2026-12-31-first-packets-lost-fix.txt`](rows/2026-12-31-first-packets-lost-fix.txt)
+and [`rows/2026-12-31-first-packets-lost-keep-alive-100.txt`](rows/2026-12-31-first-packets-lost-keep-alive-100.txt); the
+mutants [`rows/2026-12-31-first-packets-lost-mutants.txt`](rows/2026-12-31-first-packets-lost-mutants.txt) and
+[`rows/2026-12-31-first-packets-lost-fix-mutants.txt`](rows/2026-12-31-first-packets-lost-fix-mutants.txt).
 
 ## For the owner, in plain words
 

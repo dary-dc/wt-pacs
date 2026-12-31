@@ -188,24 +188,34 @@ nothing here decodes.
 ## 8. A scenario to consider: the old network is off and the first packets on the new one are lost
 
 *2026-12-31. Recorded for a later decision; nothing is decided here. Predictions written before any run (the table's
-middle column, kept as written); simulated the same day, `lab/migration/` §The third table, raw rows
-[`rows/2026-12-31-first-packets-lost.txt`](../../../lab/migration/rows/2026-12-31-first-packets-lost.txt) and
-[`rows/2026-12-31-first-packets-lost-mutants.txt`](../../../lab/migration/rows/2026-12-31-first-packets-lost-mutants.txt).*
+middle column: the writers' and the control's rows as the simulation was asked for, the readers' from this section's
+first table at `1212f04673`, both lightly reworded; corrected, it said "kept as written"). Simulated the same day, then
+rerun after a review the same day with the moves counted from quinn's log; `lab/migration/` §The third table. Raw rows:
+the first runs [`rows/2026-12-31-first-packets-lost.txt`](../../../lab/migration/rows/2026-12-31-first-packets-lost.txt), the rerun
+[`rows/2026-12-31-first-packets-lost-fix.txt`](../../../lab/migration/rows/2026-12-31-first-packets-lost-fix.txt) and
+[`rows/2026-12-31-first-packets-lost-keep-alive-100.txt`](../../../lab/migration/rows/2026-12-31-first-packets-lost-keep-alive-100.txt), the
+mutants [`rows/2026-12-31-first-packets-lost-mutants.txt`](../../../lab/migration/rows/2026-12-31-first-packets-lost-mutants.txt) and
+[`rows/2026-12-31-first-packets-lost-fix-mutants.txt`](../../../lab/migration/rows/2026-12-31-first-packets-lost-fix-mutants.txt).*
 
 **What to take from it.** With the old network off, a client that keeps sending is probably the only guarantee that the
 connection moves and so survives. Two reasons: the server learns the new address only from a packet the client sends
 (§2), and one such packet may not be enough, as below. The simulations agree (*measured*, scope below): every client
 that went on sending after its first flight was lost moved again; the one that had nothing more to send was lost.
 
-**How a move is undone** (*source*, quinn-proto 0.11.19, `connection/mod.rs`; 0.11.14 has the same lines).
-1. The client's first packet from the new address starts the move. The server sends that address a PATH_CHALLENGE and
-   sets a timer of three probe timeouts (`migrate`, `:3099–3102`): about 3.07 s on a path with no round trip measured yet
-   (*derived*: 3 × (0.333 + 4 × 0.1665 + 0.025) s).
+**How a move is undone** (*source*, quinn-proto 0.11.19, `connection/mod.rs`; 0.11.14 has the same code at other lines,
+`:3088`, `:3222`, `:1202`, `paths.rs:154`; corrected, it said "the same lines").
+1. The client's first packet from the new address starts the move ("migration initiated", `migrate`, `:3064`). The
+   server sends that address a PATH_CHALLENGE and sets a timer of three times the larger of the new path's and the
+   previous path's probe timeout (`3 * cmp::max(self.pto(SpaceId::Data), prev_pto)`, `:3101`; corrected, it said "three
+   probe timeouts"): about 3.07 s here, the new path having no round trip measured yet and the previous one's (veth)
+   being smaller (*derived*: 3 × (0.333 + 4 × 0.1665 + 0.025) s).
 2. Every later packet to that address would repeat the challenge ("Transmit challenges with every outgoing frame on an
    unvalidated path", `:3238`), but until the address is proven the server may send it only "three times the amount of
    data received from that address" (RFC 9000 §8). The challenge is padded to a full datagram, so a client sending
    small packets leaves the server silent ("blocked by anti-amplification"; the test is
-   `self.total_recvd * 3 < self.total_sent + bytes_to_send`, `paths.rs:160`).
+   `self.total_recvd * 3 < self.total_sent + bytes_to_send`, `paths.rs:160`). It counts UDP payload (`total_recvd`,
+   `:1147`), and once any budget is left it sends a whole datagram ("If there is any anti-amplification budget left, we
+   always allow a full MTU to be sent", `:593–594`).
 3. The timer ends: "path validation failed" (`:1223–1229`), and the server goes back to the previous address, which is
    the network that is off.
 4. The client's next packet starts the move again, with a new challenge. With no next packet, nothing does.
@@ -217,37 +227,51 @@ lost, and received 235 in 3 s, where 842 would have let it send again (*derived*
 connection, nothing lost.
 
 **The simulation** (*measured*, 2026-12-31). Fixture: one cloud container, Linux 6.18, veth, no delay, a debug build,
-quinn 0.11.11 / quinn-proto 0.11.19, the idle limit 30 s on both ends; 25 runs side by side, then two more rounds of the
-fourth case. `wifi` is deleted 2.5 s after the handshake; from just before that, for 2 s, an `nft` rule in the server's
+quinn 0.11.11 / quinn-proto 0.11.19, the idle limit 30 s on both ends (a 3 s limit, the review's mutant, failed
+`lost-keep-alive` in 1 run of 3, not all: in two the keep-alive moved it again first); 25 runs side by side, then more
+rounds of the fourth case; the same again in the rerun, and 100 more `lost-keep-alive` in rounds of 20. `wifi` is deleted 2.5 s after the handshake; from just before that, for 2 s, an `nft` rule in the server's
 namespace drops everything the server sends over `lte` and counts it, and a second rule counts what it receives there.
 The server writes a number each 10 ms; it reads its client's address at that tick, so a move or a return is timed to
-10 ms. Behaviour, not a phone's times: no radio, no round trip to speak of, a loss that is total for 2 s and then none.
+10 ms. Whether it moved and whether it gave a move up are counted from quinn's own log ("migration initiated", "path
+validation failed"), not from that sample (corrected: the first runs read both at the tick). Behaviour, not a phone's times: no radio, no round trip to speak of, a loss that is total for 2 s and then none.
 
-| client, its first flight on the new network lost | predicted (*theory*) | measured, 5 runs each |
-| --- | --- | --- |
-| writes 4 bytes a second (`lost-writes`) | gives the move up after about 3.07 s, moves again at the client's next packet | 5 of 5 as predicted: moved 30–475 ms after the cut, back 3.07–3.09 s later, moved again 0.36–0.93 s after that (the next write); one connection, every number in order; the reader's longest wait 3.45–4.47 s |
-| the same rate, each write 1,000 bytes (`lost-padded`) | the challenge is repeated at the client's next packet; no wait for the timer | 5 of 5: never given up, one move; but the next packet inside the drop was lost too, so the move was proven at the first write after it; longest wait 2.34–2.47 s |
-| only reads, keep-alive 1.5 s (`lost-keep-alive`) | the PING is unanswered and sent again at doubling intervals; the first after the 3.07 s moves it | 5 of 5 as predicted: moved first by an owed acknowledgement (2 runs, 32–35 ms after the cut) or the keep-alive (3 runs, 1.51 s), back 3.07 s later, moved again 0.93–1.34 s after that; longest wait 4.03–5.63 s |
-| only reads, no keep-alive, moved by an acknowledgement it owed (`lost-owed-ack`) | nothing more to send: the server returns to the dead address and the connection times out | 6 of 15 cuts moved first, and only those count: 6 of 6 as predicted, back 3.07–3.08 s after the move, no answer to any challenge, timed out 30.03–30.04 s after the cut. The other 9 never moved and timed out too |
-| writes 4 bytes a second, nothing dropped (`writes-slowly`, the control) | one move, no wait | 5 of 5: one move, never given up, one challenge answered; longest wait 29–477 ms, the time to the client's next packet |
+| client, its first flight on the new network lost | predicted (*theory*) | measured, first runs, 5 each | measured, rerun, quinn's log counted |
+| --- | --- | --- | --- |
+| writes 4 bytes a second (`lost-writes`) | gives the move up after about 3.07 s, moves again at the client's next packet | 5 of 5 as predicted: moved 30–475 ms after the cut, back 3.07–3.09 s later, moved again 0.36–0.93 s after that (the next write); one connection, every number in order; the reader's longest wait 3.45–4.47 s | 5 of 5: moved 37–493 ms after the cut, back 3.07 s later, again 0.36–0.93 s after; log: 2 moves, 1 given up each; longest wait 3.46–4.48 s |
+| the same rate, each write 1,000 bytes (`lost-padded`) | the challenge is repeated at the client's next packet; no wait for the timer | 5 of 5: never given up, one move; but the next packet inside the drop was lost too, so the move was proven at the first write after it; longest wait 2.34–2.47 s | 5 of 5: log: 1 move, none given up; longest wait 2.12–2.45 s |
+| only reads, keep-alive 1.5 s (`lost-keep-alive`) | the PING is unanswered and sent again at doubling intervals; the first after the 3.07 s moves it | 5 of 5: moved first by an owed acknowledgement (2 runs, 32–35 ms after the cut) or the keep-alive (3 runs, 1.51 s), back 3.07 s later, moved again 0.93–1.34 s after that; longest wait 4.03–5.63 s | 105 of 105: moved first 29–83 ms after the cut (56 runs) or 1.51–1.55 s (49), back 3.06–3.08 s later, again 0.02–1.50 s after, spread evenly over one keep-alive interval; log: 2 moves, 1 given up each; longest wait 3.12–6.04 s (corrected: the first runs' spread rested on 5) |
+| only reads, no keep-alive, moved by an acknowledgement it owed (`lost-owed-ack`) | nothing more to send: the server returns to the dead address and the connection times out | 6 of 15 cuts moved first, and only those count: 6 of 6 as predicted, back 3.07–3.08 s after the move, no answer to any challenge, timed out 30.03–30.04 s after the cut. The other 9 never moved and timed out too | 7 of 10 cuts moved first: 7 of 7 as predicted, log: 1 move, 1 given up; timed out 30.03–30.05 s after the cut. The 3 that stayed: log 0 moves, and the hold counted nothing of the client's arriving (now asserted) |
+| writes 4 bytes a second, nothing dropped (`writes-slowly`, the control) | one move, no wait | 5 of 5: one move, never given up, one challenge answered; longest wait 29–477 ms, the time to the client's next packet | 5 of 5: log: 1 move, none given up; longest wait 29–458 ms |
 
-*The drop, counted* (the `nft` rules, IP bytes, in the 2 s): in `lost-writes`, `lost-keep-alive` and `lost-owed-ack` the
-server sent 2 packets, 2,582 bytes, all dropped, and nothing more: it was blocked, having received 641–780, 320–521 and
-65 bytes (one packet) over `lte`, under the 861 that would let it send again (*derived*, 2,582 / 3). In `lost-padded` it
-sent 6–7 packets, 7,494–8,722 bytes, all dropped, against 2,589–2,841 received: it kept sending up to its limit. In the
-control the same rules let 164–210 packets through. So the first flight, and only the server's packets on `lte` for those
-2 s, were lost, and the client's arrived.
+*The drop, counted* (the `nft` rules, IP bytes, in the 2 s after the cut that the hold lasts; not the whole time before
+the server could speak again, the move plus 3.07 s and more, which is not counted; corrected, it did not say so). First
+runs, then the rerun: in `lost-writes`, `lost-keep-alive` and `lost-owed-ack` the server sent 2 packets, 2,582 bytes
+(2,526 of UDP payload, *derived*: 28 bytes of headers each), all dropped, and nothing more: it was blocked, having
+received 641–780 and 528–719, 320–521 and 320–637, and 65 bytes (one packet) over `lte`, even in IP bytes under the 842
+of payload that would let it send again (*derived*, 2,526 / 3; corrected, it set IP bytes against 861, 2,582 / 3). In
+`lost-padded` it sent 6–7 packets, 7,494–8,722 bytes, then 6, 7,494, all dropped, against 2,589–2,841 and 2,650–2,715
+received: it kept sending up to its limit. In the control the same rules let 164–210 and 165–210 packets through. So
+the first flight, and only the server's packets on `lte` for those 2 s, were lost, and the client's arrived.
 
 *What the prediction missed.* (1) The padded client was not spared a wait: it was spared the 3.07 s timer, but its
 next packet fell inside the loss too, so its wait was the loss's length plus the time to its next write. A single large
 packet does not lift the limit if it is lost with the rest. (2) What starts the first move was not predicted: in 9 of the
-20 runs that moved in the four other cases it was an acknowledgement the client owed at the cut, not its write or its
-keep-alive; the outcome did not change. (3) The phone's 0.5 s to the next packet was here 0.36–0.93 s for writes (the next 1 s tick) and
-0.93–1.34 s for the keep-alive (the next doubled probe).
+20 runs that moved in the four other cases (15 of 20 in the rerun) the first move came 29–83 ms after the cut, before
+any write or keep-alive was due; an acknowledgement the client owed at the cut fits (*inferred* from the timing, not
+seen; corrected, it was stated as seen); the outcome did not change. (3) The phone's 0.5 s to the next packet was here
+0.36–0.93 s for writes (the next 1 s tick) and 0.02–1.50 s for the keep-alive, spread evenly over one 1.5 s interval in
+105 runs (corrected: it said 0.93–1.34 s, "the next doubled probe", from 5 runs; a doubled probe is not shown). (4) One
+review run in 70 failed on the old tick sample (given up not seen; wait 3,105 ms). With the log counted, 105 of 105
+`lost-keep-alive` runs logged one "path validation failed" and the tick saw every return; that failure did not recur,
+so which it was is not shown: a return and a new move inside one 10 ms tick, which the log count cannot miss, or a
+validation just before the timer, which it would now fail.
 
 *Each case's mutant* (3 runs each, all fail): nothing dropped (`lost-writes`: never given up), each write one number
 (`lost-padded`: given up), no keep-alive (`lost-keep-alive`: timed out), a 1.5 s keep-alive (`lost-owed-ack`: moved
-again and read everything), the 2 s dropped (`writes-slowly`: given up).
+again and read everything), the 2 s dropped (`writes-slowly`: given up). Since the review: the hold dropping what the
+server receives over `lte` (`lost-owed-ack`, 5 runs: every run stayed; the three whose client's packet the hold counted
+fail, and the batch fails, none having moved), and the log's "path validation failed" not matched (`lost-writes`,
+`lost-keep-alive`, 3 runs each: all 6 fail).
 
 **To evaluate for the native client.** It already sends a PING every 15 s (`KEEP_ALIVE`, `client/native/src/transport.rs`),
 which keeps an idle session but lets a reader wait up to about 15 s after a change (§6). Options, none chosen; a reader
@@ -255,10 +279,10 @@ whose first flight is lost, from these numbers only:
 
 | option | longest wait after the change | packets it costs |
 | --- | --- | --- |
-| leave the 15 s PING | *derived*: up to 15 + 3.07 + about 1.3 ≈ 19.4 s (the PING, the timer, the next doubled probe as in `lost-keep-alive`) | one PING (and its acknowledgement) per 15 s idle; after a change, its probes: 5–8 packets received in the 2 s here |
-| a shorter interval | *measured* at 1.5 s: 4.03–5.63 s; *derived*: the interval + about 4.4 s | one PING per interval idle: 40 a minute at 1.5 s |
-| a packet at once on a new network, small (a PING) | *derived*: about 4.0–4.4 s, as the `lost-keep-alive` runs moved first at the cut (3.07 s plus the next probe); a PING is resent until answered, an acknowledgement is not | one packet and its probes per change |
-| the same, large (about 1,000 bytes or more) | *derived*: as small, if the large packet is lost with the rest; no timer wait only if a large packet arrives after the loss (`lost-padded`: 2.34–2.47 s with a 2 s loss) | about 1 kB per packet sent large |
+| leave the 15 s PING | *derived*, not run at 15 s: up to 15 + 3.07 + 15 ≈ 33 s (the PING, the timer, then up to one more interval, as at 1.5 s), which reaches the 30 s idle limit, so whether it survives is not shown; corrected, it said ≈ 19.4 s from 5 runs | one PING (and its acknowledgement) per 15 s idle; after a change, its probes: 5–10 packets received in the 2 s here |
+| a shorter interval | *measured* at 1.5 s: 3.12–6.04 s (105 runs); *derived*: up to twice the interval + 3.07 s | one PING per interval idle: 40 a minute at 1.5 s |
+| a packet at once on a new network, small (a PING) | *measured* only with a 1.5 s keep-alive behind it, as the 56 `lost-keep-alive` runs that moved first at the cut: 3.12–4.60 s; *derived*: 3.07 s + up to one interval of whatever the client sends next | one packet and its probes per change |
+| the same, large (about 1,000 bytes or more) | *derived*: as small, if the large packet is lost with the rest; no timer wait only if a large packet arrives after the loss (`lost-padded`: 2.12–2.47 s with a 2 s loss) | about 1 kB per packet sent large |
 | re-dial at the next ask | not measured here: the connection is lost (`lost-owed-ack`: timed out at 30 s), the wait is the next ask plus a handshake | none between asks; a handshake per change |
 
 Sending keeps the connection and hides the change; its cost is a packet, and on a phone a radio wake, per interval.
@@ -277,5 +301,5 @@ is the behaviour of the real Linux network stack and the real quinn library on o
 When the new network loses the server's first packets (§8), the connection is
 not proven on the new network and the server goes back to the old one after about 3 s. It moves again only if the
 app sends something more; an app that sends nothing more loses the connection. In the simulation every client that
-went on sending, by writing or by a keep-alive, kept its connection, at the cost of a wait of 2.3 to 5.6 s; the one that
-sent nothing more lost it, 6 times of 6.
+went on sending, by writing or by a keep-alive, kept its connection, at the cost of a wait of 2.1 to 6.0 s; the one that
+sent nothing more lost it, 13 times of 13.
