@@ -96,25 +96,31 @@ its connection, which the new connection covers. Faults: **twice**, **held** (wr
 nothing more can happen). [`check/results.txt`](check/results.txt) gives each fault's shortest order of events;
 [`check/results-wider.txt`](check/results-wider.txt) reruns the survivors with 4 moves, 2 losses and 3 frames on their way.
 
-| way | states | faults found (checked) |
+| way | states, `CUT=1` | faults found (checked), `CUT=1` |
 | --- | --- | --- |
-| 0 nothing | 61 351 | held, twice |
-| 1 written, nothing more | 21 337 | never |
-| 2 written and not acked | 246 413 | held |
-| 3a ticks | 42 812 | held, twice |
-| 3b ticks until acked | 122 567 | held, never |
-| (b) 3a, named while begun | 3 001 326 | held, twice |
-| (a) 3a, named until landed | 65 343 | unwanted |
-| build | 30 539; wider 427 756 | unwanted |
-| **6** count | 125 108; wider 3 301 978 | **none** |
-| **7′** `forget` | 26 126; wider 336 918 | **none** |
+| 0 nothing | 66 578 | held, twice; never |
+| 1 written, nothing more | 23 911 | never |
+| 2 written and not acked | 269 184 | held; never |
+| 3a ticks | 46 987 | held, twice; never |
+| 3b ticks until acked | 130 235 | held, never |
+| (b) 3a, named while begun | 3 358 692 | held, twice; never |
+| (a) 3a, named until landed | 69 592 | unwanted; never |
+| build (a cut frame asked again by `request_frame`, as `docs/WIRE.md` says) | 31 393; wider 456 943 | unwanted |
+| **6** count | 132 039; wider 3 522 069 | **never**: its page as written has no rule for a frame failed on its way |
+| **7′** `forget` | 36 085; wider 575 871 | **none** |
 | **R** a new connection | 10 619; wider 57 049 | **none** |
+
+*Corrected 12-31:* the counts are the rerun with `CUT=1`; "; never" marks a fault that only the cut adds, in a way given no
+rule for it. Without the cut, 7′ is 26 777 states, wider 331 611, both holding, and every other row is as before. 6 is not
+proposed, and a rule for its count past a frame cut before its head (whose number the page never saw) is not designed here.
 
 **Each known fault put back, and caught (checked):** 3a with one list after a loss (never, held, twice); 3a's ticks cleared
 when the loop reads the list, not as it arrives (never, held, twice); `forget` applied when the loop reads (never); `forget`
 dropped when the list is otherwise unchanged, as `sendList`'s early return would do (`downloader.js`, the `owed` check,
 **read**: never); `forget` with the ticks cleared by lists too (twice); the count as the highest number seen and not the
-last with none missing (twice); a new connection that keeps the old marks (never).
+last with none missing (twice); a new connection that keeps the old marks (never). *Added 12-31:* `forget` for every listed
+frame once had and not held (held, twice: B2's reading, `fault:7-forget-every-had`); a cut frame not treated as had, under 7′
+and under R (never, each, and only with `CUT=1`).
 
 **Then the model, for bytes and waits** (`LIST-SIMPLEST-SERVER/model`, its `mem.mjs` and `runmem.mjs` over `model.mjs` on
 `claude/list-two-gains` `6b5bc3e411`, `grid.sh` rerun 2026-12-31): its 4 608 rows came out **byte-identical** to the
@@ -239,3 +245,11 @@ If you want no field at all, the only way left is a new connection whenever the 
 It costs about a sixth of a second on a near link and nearly a second on a far one, each time, and it falls on devices with
 no store, every time the reader returns past what memory holds. I recommend `forget`. Nothing was built or run on a real
 link: this is the code read, a program that tries every order, the existing model, and arithmetic.
+
+*Corrected 12-31, after the review.* Two of the rules were not right as first written. A frame can fail on its way, for
+example when its stream arrives cut short; the server has ticked it, and the page used to forget only frames it had
+received, so nobody would have sent it again. Now the page treats such a frame as one it had: it goes in `forget`, or, with
+no field, the page dials a new connection. And the page now names a frame in `forget` once for each time it lets it go, in
+the first list that wants it back, instead of every time it wants it: the old reading would have sent a frame twice after a
+jump away and back while its new copy was travelling. With both, the program again finds no order of events that breaks
+either proposal, and it finds both old mistakes when they are put back. The answer and the recommendation do not change.
