@@ -66,8 +66,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-SIMPLEST-SERVER-FIX-REVIEW (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:10 | LIST-SIMPLEST-SERVER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
 | LIST-LIMIT-AND-CONTROLLER | 01-01 00:00 | — | `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md` on the ledger | 12-31 23:59 |
 | LIST-LIMIT-AND-CONTROLLER-REVIEW | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
-| BBR-HELD-STARTUP-FIX (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 19:40 | — | `claude/bbr-held-startup` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-HELD-STARTUP-FIX/` on the ledger | 01-01 23:59 |
-| BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 19:40 | BBR-HELD-STARTUP-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 01-01 23:59 |
+| BBR-HELD-STARTUP-FIX (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 18:25 | — | `claude/bbr-held-startup` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-HELD-STARTUP-FIX/` on the ledger | 01-01 23:59 |
+| BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 18:25 | BBR-HELD-STARTUP-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 01-01 23:59 |
 | LINK-DATA-AUDIT | 01-01 00:00 | — | `docs/transport/link-conditions.md` corrected in place on `claude/link-data-audit` from `claude/release-v0`, draft PR into it; the findings in `docs/queue/LINK-DATA-AUDIT/page.md` on the ledger | 12-31 23:59 |
 | LINK-DATA-AUDIT-REVIEW | 01-01 00:00 | LINK-DATA-AUDIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-NEVER-TWICE | 01-01 00:00 | — | `docs/queue/LIST-NEVER-TWICE/page.md` on the ledger; any model on `claude/list-never-twice` from `claude/list-two-gains` | 12-31 23:59 |
