@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 20:01 UTC
-heartbeat: 2026-12-31 20:01 UTC
+heartbeat: 2026-12-31 20:05 UTC
 by: brFAzhpk
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review of ORDERED-LIST-TRIAL (§Reviews, measurement form), against the tr
 
 ## Resume
 
+2026-12-31 20:05 UTC: 20:40 UTC: read and recomputed (own script /tmp re.py, matches against-today.txt exactly; reader output reproduces byte for byte). Pre-registration holds (protocol pushed 23:45:36, amendment pushed 02:51:00, first counted 02:51:06). Next: findings.md (B1 cubic FLICK unmeasured, T-cubic 52/99 VOID; m1-m5), append FIX + FIX-REVIEW rows, done.
 2026-12-31 20:01 UTC: claimed. Next: the brief.
 
 ## Result
