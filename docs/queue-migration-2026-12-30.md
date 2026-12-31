@@ -16,6 +16,8 @@ Closes 2027-01-08 23:59 UTC.
 | MIGRATION-WITHOUT-REBIND-FIX-REVIEW (appended by MIGRATION-WITHOUT-REBIND-REVIEW, 12-30) | 01-01 00:00 | MIGRATION-WITHOUT-REBIND-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | MIGRATION-WHAT-DECIDES-IT | 01-01 00:00 | MIGRATION-WITHOUT-REBIND-FIX-REVIEW done | `docs/transport/evidence/migration-by-the-system.md` and its cases in `lab/migration/`, on `claude/migration-what-decides-it`, draft PR into `claude/release-v0` | 12-31 23:59 |
 | MIGRATION-WHAT-DECIDES-IT-REVIEW | 01-01 00:00 | MIGRATION-WHAT-DECIDES-IT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| MIGRATION-WHAT-DECIDES-IT-FIX (appended by MIGRATION-WHAT-DECIDES-IT-REVIEW, 12-31) | 01-01 00:00 | — | B1, B2 (and m1–m5 at no cost) on `claude/migration-what-decides-it`, PR 1105 updated | 12-31 23:59 |
+| MIGRATION-WHAT-DECIDES-IT-FIX-REVIEW (appended by MIGRATION-WHAT-DECIDES-IT-REVIEW, 12-31) | 01-01 00:00 | MIGRATION-WHAT-DECIDES-IT-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -91,3 +93,15 @@ Run 40 cuts at each of the three spacings, at moments spread evenly over the spa
 ### MIGRATION-WHAT-DECIDES-IT-REVIEW
 
 Blind, §Reviews. Run first, then read. Recompute each share from the rows; one mutant per new case; each sentence on quinn, TCP or the kernel checked at its source. Says what could be cut. Ends "holds" or one fix row and its review.
+
+### MIGRATION-WHAT-DECIDES-IT-FIX (appended by MIGRATION-WHAT-DECIDES-IT-REVIEW, 2026-12-31)
+
+*Plan:* decided by `docs/queue/MIGRATION-WHAT-DECIDES-IT-REVIEW/findings.md`; on `claude/migration-what-decides-it`, `docs/` and `lab/migration/` only, no new case or mechanism.
+1. B1: rewrite page §4's TCP paragraph and the README's `tcp` result in place, marked corrected: a retransmission is refused in `__tcp_retransmit_skb` (`rebuild_header`, `tcp_output.c:3522`), uncounted; `IpOutNoRoutes` counts the new writes (`__ip_queue_xmit`); `backoff` from the RTO or the probe timer by whether a segment was unacked. Check each at v6.18's source, quoted verbatim. Close §7's "address kept" limit with the review's measured `tcp` mutant (`mutants.txt`: `lte` 5 packets, `TcpRetransSegs` 2–3), cited as the review's rows, or rerun it as a fourth `tcp` variant only if it needs no new mechanism.
+2. B2: in `docs/native/design.md`, the §Decided 15 s ping row and §Open 2's "neither" option each name the page and the *derived* bound (an idle reader that owes nothing waits up to its keep-alive after a change, so up to about 15 s), labelled not run at 15 s. Grep `docs/app`, `docs/native`, `docs/client` for other keep-alive figures resting on this and correct each the same way.
+3. m1–m5 and the cut (two tiny gz files into the text rows) if each costs a line. Simplest form: wording only.
+Check: the review's B1 quotes found at v6.18; every changed line listed in the result; the line doc's size step on the merged tree.
+
+### MIGRATION-WHAT-DECIDES-IT-FIX-REVIEW (appended by MIGRATION-WHAT-DECIDES-IT-REVIEW, 2026-12-31)
+
+Blind, §Reviews. Are B1 and B2 closed at their sources (the kernel's v6.18 files, `docs/native/design.md`); did anything but the named lines change; does every derived figure say so. Ends "holds" or one fix row and its review.
