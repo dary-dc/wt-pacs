@@ -1,0 +1,27 @@
+UY Buenos Aires script 15 atlas p90 (mesh, probes) [15.2, 18.2] ok
+UY Sao Paulo script 29 atlas p90 (mesh, probes) [28.5, 32.1] ok
+UY Santiago script 79 atlas p90 (mesh, probes) [78.9, 61.8] ok
+AR Montevideo script 50 atlas p90 (mesh, probes) [50.1, 63.3] ok
+AR Sao Paulo script 66 atlas p90 (mesh, probes) [66.2, 99.3] ok
+AR Santiago script 129 atlas p90 (mesh, probes) [129.4, 90.7] ok
+BR Montevideo script 69 atlas p90 (mesh, probes) [68.5, 49.5] ok
+BR Sao Paulo script 33 atlas p90 (mesh, probes) [33.0, 24.0] ok
+BR Santiago script 83 atlas p90 (mesh, probes) [82.7, 135.8] ok
+PY Montevideo script 61 atlas p90 (mesh, probes) [60.8] ok
+PY Sao Paulo script 48 atlas p90 (mesh, probes) [47.6] ok
+PY Santiago script 63 atlas p90 (mesh, probes) [62.7] ok
+BO Montevideo script 68 atlas p90 (mesh, probes) [68.3] ok
+BO Sao Paulo script 135 atlas p90 (mesh, probes) [134.7, 152.4] ok
+BO Santiago script 158 atlas p90 (mesh, probes) [158.3, 154.8] ok
+CL Montevideo script 61 atlas p90 (mesh, probes) [61.4, 82.5] ok
+CL Sao Paulo script 210 atlas p90 (mesh, probes) [210.3, 75.6] ok
+CL Santiago script 9 atlas p90 (mesh, probes) [8.8, 50.3] ok
+PE Montevideo script 102 atlas p90 (mesh, probes) [102.4] ok
+PE Sao Paulo script 94 atlas p90 (mesh, probes) [94.2, 185.3] ok
+PE Santiago script 46 atlas p90 (mesh, probes) [46.4, 50.4] ok
+CO Montevideo script 189 atlas p90 (mesh, probes) [188.5] ok
+CO Sao Paulo script 162 atlas p90 (mesh, probes) [162.1, 168.2] ok
+CO Santiago script 175 atlas p90 (mesh, probes) [175.4, 109.2] ok
+EC Montevideo script 204 atlas p90 (mesh, probes) [204.1] ok
+EC Sao Paulo script 186 atlas p90 (mesh, probes) [185.8, 183.1] ok
+EC Santiago script 177 atlas p90 (mesh, probes) [176.8, 162.4] ok

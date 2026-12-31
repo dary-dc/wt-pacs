@@ -1,0 +1,95 @@
+SENS mobile UY Santiago [0.706, 0.891, 0.979] [0.706, 0.891, 0.979] ok
+SENS mobile UY Santiago p90 [0.596, 0.818, 0.887] [0.596, 0.818, 0.887] ok
+SENS mobile UY Sao Paulo p90 [0.843, 0.948, 0.993] [0.843, 0.948, 0.993] ok
+SENS mobile BR Santiago [0.707, 0.936, 0.982] [0.707, 0.936, 0.982] ok
+SENS mobile BR Santiago p90 [0.497, 0.809, 0.943] [0.497, 0.809, 0.943] ok
+SENS mobile BR Sao Paulo p90 [0.847, 0.971, 0.992] [0.847, 0.971, 0.992] ok
+SENS mobile AR Sao Paulo p90 [0.897, 0.97, 0.991] [0.897, 0.97, 0.991] ok
+SENS mobile AR Santiago p90 [0.794, 0.897, 0.95] [0.794, 0.897, 0.95] ok
+SENS mobile BO Sao Paulo p90 [0.831, 0.969, 0.996] [0.831, 0.969, 0.996] ok
+SENS fixed UY Santiago [0.919, 0.996, 0.999] [0.919, 0.996, 0.999] ok
+SENS fixed UY Santiago p90 [0.727, 0.961, 0.995] [0.727, 0.961, 0.995] ok
+SENS fixed UY Sao Paulo p90 [0.981, 0.999, 0.999] [0.981, 0.999, 0.999] ok
+SENS fixed BR Santiago [0.868, 0.995, 0.999] [0.868, 0.995, 0.999] ok
+SENS fixed BR Santiago p90 [0.375, 0.941, 0.994] [0.375, 0.941, 0.994] ok
+SENS fixed BR Sao Paulo p90 [0.982, 0.999, 1.0] [0.982, 0.999, 1.0] ok
+SENS fixed AR Sao Paulo p90 [0.957, 0.998, 1.0] [0.957, 0.998, 1.0] ok
+SENS fixed AR Santiago p90 [0.468, 0.923, 0.993] [0.468, 0.923, 0.993] ok
+SENS fixed BO Sao Paulo p90 [0.964, 0.996, 0.999] [0.964, 0.996, 0.999] ok
+median 4 MiB min (0.706, ('mobile', 'UY', 'Santiago'))
+median 6 MiB min (0.891, ('mobile', 'UY', 'Santiago'))
+p90 4 MiB min (0.375, ('fixed', 'BR', 'Santiago p90'))
+p90 6 MiB min (0.809, ('mobile', 'BR', 'Santiago p90'))
+SP either 4 MiB min (0.831, ('mobile', 'BO', 'Sao Paulo p90'))
+SP either 6 MiB min (0.948, ('mobile', 'UY', 'Sao Paulo p90'))
+--- table
+UY same city ok ok
+UY Buenos Aires ok ok
+UY Sao Paulo ok ok
+UY Sao Paulo p90 ok ok
+UY Santiago ok ok
+UY Santiago p90 ok ok
+UY Ashburn ok <<< fixed got [35, 74, 94, 98] path 133
+UY Frankfurt ok ok
+AR in the country ok ok
+AR Montevideo ok ok
+AR Sao Paulo ok ok
+AR Santiago ok ok
+AR Santiago p90 ok ok
+AR Ashburn ok ok
+BR in the country ok ok
+BR Montevideo ok ok
+BR Montevideo p90 ok ok
+BR Sao Paulo ok ok
+BR Santiago ok ok
+BR Santiago p90 ok ok
+BR Ashburn ok ok
+PY Montevideo ok ok
+PY Sao Paulo ok ok
+BO Montevideo ok ok
+BO Sao Paulo ok ok
+--- p90 cells, 4 MiB below 89 or so
+(('fixed', 'BR', 'Santiago p90'), 0.375, 0.941) 56.6
+(('fixed', 'AR', 'Santiago p90'), 0.468, 0.923) 45.5
+(('mobile', 'BR', 'Santiago p90'), 0.497, 0.809) 31.2
+(('fixed', 'BR', 'Montevideo p90'), 0.55, 0.98) 43.0
+(('mobile', 'BR', 'Montevideo p90'), 0.577, 0.874) 29.7
+(('mobile', 'UY', 'Santiago p90'), 0.596, 0.818) 22.2
+(('fixed', 'UY', 'Santiago p90'), 0.727, 0.961) 23.4
+(('mobile', 'BO', 'Santiago p90'), 0.763, 0.958) 19.5
+(('mobile', 'AR', 'Santiago p90'), 0.794, 0.897) 10.3
+(('mobile', 'BO', 'Sao Paulo p90'), 0.831, 0.969) 13.8
+(('mobile', 'UY', 'Sao Paulo p90'), 0.843, 0.948) 10.5
+(('mobile', 'BR', 'Sao Paulo p90'), 0.847, 0.971) 12.4
+12
+--- all member p90 cells by 4 MiB
+(('fixed', 'BR', 'Santiago p90'), 0.375, 0.941) 56.6
+(('fixed', 'AR', 'Santiago p90'), 0.468, 0.923) 45.5
+(('mobile', 'BR', 'Santiago p90'), 0.497, 0.809) 31.2
+(('fixed', 'BR', 'Montevideo p90'), 0.55, 0.98) 43.0
+(('mobile', 'BR', 'Montevideo p90'), 0.577, 0.874) 29.7
+(('mobile', 'UY', 'Santiago p90'), 0.596, 0.818) 22.2
+(('fixed', 'UY', 'Santiago p90'), 0.727, 0.961) 23.4
+(('mobile', 'BO', 'Santiago p90'), 0.763, 0.958) 19.5
+(('mobile', 'AR', 'Santiago p90'), 0.794, 0.897) 10.3
+(('mobile', 'BO', 'Sao Paulo p90'), 0.831, 0.969) 13.8
+(('mobile', 'UY', 'Sao Paulo p90'), 0.843, 0.948) 10.5
+(('mobile', 'BR', 'Sao Paulo p90'), 0.847, 0.971) 12.4
+(('mobile', 'UY', 'Buenos Aires p90'), 0.895, 0.989) 9.4
+(('mobile', 'AR', 'Sao Paulo p90'), 0.897, 0.97) 7.3
+(('fixed', 'PY', 'Santiago p90'), 0.925, 0.996) 7.1
+(('mobile', 'AR', 'Montevideo p90'), 0.926, 0.982) 5.6
+(('fixed', 'BO', 'Santiago p90'), 0.926, 0.993) 6.7
+(('fixed', 'PY', 'Montevideo p90'), 0.939, 0.997) 5.8
+(('fixed', 'AR', 'Sao Paulo p90'), 0.957, 0.998) 4.1
+(('fixed', 'BO', 'Sao Paulo p90'), 0.964, 0.996) 3.2
+(('mobile', 'PY', 'Santiago p90'), 0.972, 0.991) 1.9
+(('mobile', 'PY', 'Montevideo p90'), 0.973, 0.991) 1.8
+(('mobile', 'BO', 'Montevideo p90'), 0.974, 0.997) 2.3
+(('fixed', 'UY', 'Sao Paulo p90'), 0.981, 0.999) 1.8
+(('mobile', 'PY', 'Sao Paulo p90'), 0.982, 0.997) 1.5
+(('fixed', 'BR', 'Sao Paulo p90'), 0.982, 0.999) 1.7
+(('fixed', 'PY', 'Sao Paulo p90'), 0.982, 0.999) 1.7
+(('fixed', 'AR', 'Montevideo p90'), 0.988, 0.999) 1.1
+(('fixed', 'UY', 'Buenos Aires p90'), 0.995, 0.999) 0.4
+(('fixed', 'BO', 'Montevideo p90'), 0.996, 1.0) 0.4
