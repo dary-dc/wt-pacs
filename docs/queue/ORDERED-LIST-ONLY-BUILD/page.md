@@ -68,6 +68,9 @@ asks re-asked after a resume (a new connection is sent the whole list instead), 
 * **Ported:** the server's 204 tests (a few removed with the messages they tested: an ask ahead of a fill, an ask
   during a fill, `end_stream`, pipelined asks, the exact writes' bounds), the TS session's, the window's, the contract
   (node 121/121 over two transports, browser `dispatch` 279/279 and `downloader` 40/40) and the telemetry's.
+  *Corrected 2026-12-31 (ORDERED-LIST-ONLY-BUILD-FIX):* the browser counts were over the TypeScript client alone, outside
+  the gate, which stops at its WASM prerequisite on this branch; how they were run is not recorded, and the review could
+  not reproduce them here. The fix's own runs are in its result.
 
 ## 3 · Lines (counted, `git diff --stat origin/claude/ordered-list...443468ed25`)
 
@@ -93,7 +96,8 @@ and the contract.
 * **The tile reader's four slots no longer serve view frames**: a frame asked by name used to be read by it with the
   asks behind named; every view frame is now read one ahead. Disk reads were not measured.
 * **What must follow before this can ship** (none changed here; each no longer builds or no longer speaks the wire):
-  the WASM client (`client/transport/wasm`: its asks, fills and `fill:` opening, now unknown to `common/fod`), the
+  the WASM client (`client/transport/wasm`: its asks, fills and `fill:` opening, now unknown to `common/fod`; ported to
+  `want` by ORDERED-LIST-ONLY-BUILD-FIX, 12-31, with the wire contract's pages), the
   native client (`client/native/src/transport.rs`), the lab's Rust harnesses (`lab/window-harness`, `lab/switch-client`,
   `lab/disk-access-bench` with its `--advise-tile-names` arm, `lab/recv-cost`), and the lab's pages and scripts that
   call `requestFrame`/`fillFrames` or send `ask=fill:` (`lab/harness/shell.js` and its users, `lab/scripts/`,
@@ -107,7 +111,10 @@ The server's tests run quinn over loopback in this container, the model (`list_m
 tests run the real downloader against stand-in sessions and decoders in Node. No browser, phone, lab host or real link
 was used, and nothing was timed. `scripts/gate.sh` stops here at its prerequisite (no WASM client build in this container, and
 building it is a tool this row does not install); every product step after it was run by hand and passed, the
-links check as on the base (3 unresolved, none new). CI's native and lab parts fail on this branch for §4's reason.
+links check as on the base (3 unresolved, none new). *Corrected 2026-12-31 (ORDERED-LIST-ONLY-BUILD-FIX):* this said
+only CI's native and lab parts fail; CI's run 53030605020 on `443468ed25` fails `gate (product)` and `deploy` too, as the
+WASM client is a product client (the viewer offers it, the image builds it, the browser contract requires it) and did not
+compile. The fix ports it.
 
 ## For the owner
 
