@@ -5,7 +5,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 src="$here/../LIST-LIMIT-AND-CONTROLLER"
-fix=${FIX_PATCH:?the fix branch's patches/quinn-proto-0.11.19-startup-app-limited.patch}
+fix=${FIX_PATCH:?patches/quinn-proto-0.11.19-startup-app-limited.patch of claude/bbr-held-startup}
 dir=$(mktemp -d)
 curl -sSL https://static.crates.io/crates/quinn-proto/quinn-proto-0.11.19.crate -o "$dir/q.crate"
 echo "# crate sha256 $(sha256sum "$dir/q.crate" | cut -c1-64)" >&2

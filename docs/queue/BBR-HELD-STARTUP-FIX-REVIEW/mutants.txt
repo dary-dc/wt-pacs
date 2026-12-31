@@ -1,0 +1,11 @@
+# bbr_held_in_startup_by_the_send_window_grows_no_window on claude/bbr-held-startup 45f830f3bc, cargo test -p series-server (debug), one cloud container, loopback
+# each arm: the patch file in patches/ edited in the worktree, the test run by name; window and verdict from the test's own eprintln/assert
+fix as pushed           run1 window 4194304 B after 19182867 B  ok
+fix as pushed           run2 window 4194304 B after 19115536 B  ok
+fix as pushed           run3 window 4194304 B after 19316750 B  ok
+gate on first disjunct  run1 window 8358568 B after 19584612 B  ok (mutant survives: < 2 x 4194304 = 8388608)
+  (`(!app_limited && cwnd_gain < target) || acked_bytes < init_cwnd`: grows while acked_bytes < init_cwnd)
+gate on first disjunct  run2 window 8358563 B after 19316630 B  ok (survives)
+gate on first disjunct  run3 window 8358728 B after 19786274 B  ok (survives)
+gate inverted           run1 window 23845873 B after 19718827 B FAILED (killed)
+gate inverted           run2 window 23711691 B after 19584689 B FAILED (killed)
