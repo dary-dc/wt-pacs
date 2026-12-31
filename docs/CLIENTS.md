@@ -24,9 +24,7 @@ and the downloader takes any module exporting `TransportSession` as `config.tran
 | | |
 | --- | --- |
 | `connect(url, certHash, options?)` | open a session |
-| `requestFrame(i)` | one frame, the interactive path; a promise per ask |
-| `fillFrames(from, to, onFrame, onError?)` | a fill **pushed** as it lands, no waiter per frame — §Fills are pushed |
-| `endStream()` | **stop a running fill without ending the session** |
+| `want(order, forget, onFrame, onError?)` | the newest list, `[from, to]` ranges either way, replacing the last; every frame that arrives goes to its `onFrame`, every one that fails to its `onError`; `forget` names frames had here, to be written again ([`WIRE.md`](WIRE.md) §The list) |
 | `releaseWireBuffer(buffer)` | hand a delivered frame's buffer back to the session's ring ([`decode/README.md`](decode/README.md) §The wire buffer ring) |
 | `stats()` / `close()` | `closed`, `lastByteAt`, … (`inFlight` removed 2026-12-25) / end the session now |
 
@@ -306,6 +304,9 @@ A cancelled waiter-per-frame fill used to leave its waiters armed until `FRAME_T
 was removed on 2026-10-03, and a pushed fill has no waiters to leave.
 
 ## Fills are pushed
+
+*Superseded 2026-12-31 on the lists-only build:* both clients speak `want` alone (§The seam); `fillFrames`,
+`requestFrame` and `endStream` are gone from them, and this section is the design they replaced.
 
 ```
 fillFrames(from, to, onFrame, onError?)   → askMs

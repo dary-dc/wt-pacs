@@ -3027,9 +3027,15 @@ mod tests {
         let (port, server) = serving(fx.paired(3)).await;
         against(server, async {
             let connection = dial(port, fx.cert_hash, &format!("{PAIRED}&ask=list:5-3")).await;
-            let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("the opening ask served nothing").expect("uni");
-            let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
-            assert_eq!((idx, body == pattern(5)), (5, true), "entry 5 did not come from the exact file");
+            // Each frame on its own stream, so the view's 3 may be accepted before the exact file's 5.
+            let mut served = Vec::new();
+            for _ in 0..3 {
+                let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("the opening ask served nothing").expect("uni");
+                let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
+                served.push((idx, body == pattern(idx)));
+            }
+            served.sort_unstable();
+            assert_eq!(served, [(3, true), (4, true), (5, true)], "the opening list was not served from both files");
         })
         .await;
     }
@@ -3044,14 +3050,21 @@ mod tests {
         against(server, async {
             let mut ws = ws_dial(port, &fx.cert_pem, &format!("{PAIRED}&ask=list:5-3")).await;
             let mut wire = Vec::new();
-            while wire.len() < 4 || wire.len() < 4 + u32::from_be_bytes(wire[..4].try_into().unwrap()) as usize {
+            let mut served = Vec::new();
+            while served.len() < 3 {
                 match tokio::time::timeout(Duration::from_secs(5), ws.next()).await.expect("the opening ask served nothing") {
                     Some(Ok(Message::Binary(chunk))) => wire.extend_from_slice(&chunk),
                     other => panic!("the opening ask got {other:?}"),
                 }
+                while wire.len() >= 4 && wire.len() >= 4 + u32::from_be_bytes(wire[..4].try_into().unwrap()) as usize {
+                    let len = 4 + u32::from_be_bytes(wire[..4].try_into().unwrap()) as usize;
+                    let (idx, body) = unwrap(&wire[4..len]).expect("envelope");
+                    served.push((idx, body == &pattern(idx)[..]));
+                    wire.drain(..len);
+                }
             }
-            let (idx, body) = unwrap(&wire[4..]).expect("envelope");
-            assert_eq!((idx, body == &pattern(5)[..]), (5, true), "entry 5 did not come from the exact file");
+            served.sort_unstable();
+            assert_eq!(served, [(3, true), (4, true), (5, true)], "the opening list was not served from both files");
         })
         .await;
     }
