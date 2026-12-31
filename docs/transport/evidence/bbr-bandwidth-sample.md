@@ -73,7 +73,7 @@ against a queue under a BDP (fast, far), its 10-round max filter when the rate f
 that quinn's pacer, which ignores BBR's pacing rate, never finishes ([`controllers-in-code.md`](../controllers-in-code.md)
 §1): neither patch is about those.
 
-Raw rows, the scripts and the comparison: `docs/queue/BBR-BANDWIDTH-SAMPLE-FIX/` on `claude/work-ledger` (`ab.sh`,
+Raw rows, the scripts and the comparison: `claude/work-ledger:docs/queue/BBR-BANDWIDTH-SAMPLE-FIX/` (`ab.sh`,
 `rows.tsv`, `compare.py`, `compare.txt`, `summary.txt`, `both.sh`, `both_rows.tsv`, `mutants.txt`).
 
 ## 4 · Verdict
