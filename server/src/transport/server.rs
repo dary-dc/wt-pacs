@@ -23,7 +23,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::oneshot;
-use tracing::{info, warn};
+use tracing::{debug, info, warn};
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::{quinn, Identity, VarInt};
 
@@ -450,17 +450,19 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions, place: &
                 let (ctl_tx, ctl_rx) = oneshot::channel();
                 let link = link(ControlStream::Coming(ctl_rx));
                 let control = connection.clone();
-                let read = |tx| async move {
+                let lists = connection.clone();
+                let read = |tx| beside_lists(lists, tx, |tx| async move {
                     let Ok((send, mut recv)) = control.accept_bi().await else { return };
                     ctl_tx.send(QuicSend::WebTransport(send)).ok();
                     while read_asks(&mut recv, &tx).await.is_continue() {}
-                };
+                });
                 sessions.serve(sessions.pipeline(store, exact, link), Some(ask), read).await
             }
             None => {
                 let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
                 let link = link(ControlStream::Open(QuicSend::WebTransport(send)));
-                let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
+                let lists = connection.clone();
+                let read = |tx| beside_lists(lists, tx, |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} });
                 sessions.serve(sessions.pipeline(store, exact, link), None, read).await
             }
         }
@@ -599,6 +601,35 @@ async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut AskReceiver, mut p
     }
 }
 
+/// The control stream's asks, and beside them a list on each stream the page opens, the newest by stream ID kept; until
+/// the control stream ends. docs/WIRE.md §A stream for each list
+async fn beside_lists<F: Future<Output = ()>>(connection: wtransport::Connection, tx: AskSender, control: impl FnOnce(Arc<AskSender>) -> F) {
+    let tx = Arc::new(tx);
+    tokio::select! {
+        () = control(Arc::clone(&tx)) => {}
+        () = read_lists(&connection, tx) => {}
+    }
+}
+
+/// Streams may reach the session out of ID order: an older list read after a newer one is dropped.
+async fn read_lists(connection: &wtransport::Connection, tx: Arc<AskSender>) {
+    let newest = Arc::new(tokio::sync::Mutex::new(None));
+    let mut reading = tokio::task::JoinSet::new();
+    while let Ok(mut stream) = connection.accept_uni().await {
+        let (tx, newest, id) = (Arc::clone(&tx), Arc::clone(&newest), stream.id());
+        reading.spawn(async move {
+            let Ok(Some(list @ FodMsg::Want { .. })) = read_fod_msg(&mut stream).await else { return };
+            let mut newest = newest.lock().await;
+            if newest.is_some_and(|n| n >= id) {
+                return;
+            }
+            *newest = Some(id);
+            let _ = forward(Ok(Some(list)), &tx).await;
+        });
+    }
+    std::future::pending().await
+}
+
 async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &AskSender) -> ControlFlow<()> {
     forward(read_fod_msg(control_recv).await, tx).await
 }
@@ -610,7 +641,10 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &AskSender) -> Cont
         Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
         Ok(Some(FodMsg::EndStream)) => Command::EndStream,
-        Ok(Some(FodMsg::Want { order })) => Command::List { order },
+        Ok(Some(FodMsg::Want { order })) => {
+            debug!(first = order.first().map(|r| r[0]), "list read");
+            Command::List { order }
+        }
         Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
         Ok(None) => Command::EndSession,
         Err(err) => Command::Failed(err),
@@ -1066,6 +1100,31 @@ mod tests {
         })
         .await;
         assert!(ended.is_ok(), "the list's session ended as {ended:?}");
+    }
+
+    /// **A list on a stream of its own is served, and one on an older stream read after it is dropped:** streams reach
+    /// the session out of ID order, and the newest by ID is the page's newest. `docs/WIRE.md` §A stream for each list.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_list_on_an_older_stream_read_late_is_dropped() {
+        let tuning = TransportTuning { shallow_send_buffer: true, ..TransportTuning::default() };
+        let ended = one_session(tuning, |connection| async move {
+            let (mut control, _recv) = open_control(&connection).await;
+            let want = |order: Vec<[u32; 2]>| fod::encode_fod_msg(&FodMsg::Want { order }).unwrap();
+            control.write_all(&want(vec![[0, 0]])).await.expect("want");
+            let mut frames = Frames(connection.clone());
+            assert_eq!(frames.whole(1).await, vec![0]);
+            let mut older = connection.open_uni().await.expect("open uni").await.expect("uni ready");
+            let mut newer = connection.open_uni().await.expect("open uni").await.expect("uni ready");
+            newer.write_all(&want(vec![[3, 3]])).await.expect("want");
+            newer.finish().await.expect("finish");
+            assert_eq!(frames.whole(1).await, vec![3]);
+            older.write_all(&want(vec![[1, 2]])).await.expect("want");
+            older.finish().await.expect("finish");
+            let more = tokio::time::timeout(Duration::from_millis(300), frames.next()).await;
+            assert!(more.is_err(), "an older stream's list was served: {:?}", more.map(|f| f.0));
+        })
+        .await;
+        assert!(ended.is_ok(), "the session ended as {ended:?}");
     }
 
     /// **A stop on a frame's stream mid-write declines that frame alone.** Frame 0 outgrows the

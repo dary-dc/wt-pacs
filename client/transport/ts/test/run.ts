@@ -92,6 +92,50 @@ async function aFrameFinishedAfterTheListDroppedItIsTaken() {
   assert(older.length === 0 && newest.join() === "2", `a frame the newest list does not name is taken by it (${newest})`);
 }
 
+/** Under `listStreams` each list leaves on a stream of its own, opened in the lists' order, and none on the control
+ *  stream. docs/WIRE.md §A stream for each list */
+async function eachListLeavesOnItsOwnStreamInOrder() {
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16 };
+  const session = await TransportSession.connect("https://stub/", HASH, { listStreams: true });
+  for (const first of [1, 2, 3]) {
+    session.want([[first, 9]], () => {});
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  const lists = StubTransport.last!.lists.map((l) => `${l.on}:${l.first}`).join();
+  assert(lists === "uni:1,uni:2,uni:3", `each list on its own stream, in order (${lists})`);
+}
+
+/** An open rejected for want of a free stream is tried again with the newest list only: those it overtook are never
+ *  sent. docs/WIRE.md §A stream for each list */
+async function aRejectedOpenSendsTheNewestListOnly() {
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16 };
+  const session = await TransportSession.connect("https://stub/", HASH, { listStreams: true });
+  const stub = StubTransport.last!;
+  stub.unisFree = 0;
+  for (const first of [1, 2, 3]) session.want([[first, 9]], () => {});
+  await new Promise((r) => setTimeout(r, 5));
+  stub.unisFree = Infinity;
+  await new Promise((r) => setTimeout(r, 40));
+  const lists = stub.lists.map((l) => `${l.on}:${l.first}`).join();
+  assert(lists === "uni:3", `after a rejected open, the newest list alone (${lists})`);
+}
+
+/** A slow open holds the lists behind it rather than letting a newer one open first, so no list follows a newer one
+ *  by stream ID: those overtaken meanwhile are never sent. docs/WIRE.md §A stream for each list */
+async function aSlowOpenIsNeverOvertaken() {
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16 };
+  const session = await TransportSession.connect("https://stub/", HASH, { listStreams: true });
+  const stub = StubTransport.last!;
+  stub.openMs = [30, 1, 1];
+  for (const first of [1, 2, 3]) {
+    session.want([[first, 9]], () => {});
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  await new Promise((r) => setTimeout(r, 60));
+  const lists = stub.lists.map((l) => `${l.on}:${l.first}`).join();
+  assert(lists === "uni:1,uni:3", `a slow open is not overtaken (${lists})`);
+}
+
 /** A WebSocket that opens at once and takes its server's messages and close from the test. */
 class FakeWebSocket {
   static last: FakeWebSocket;
@@ -129,7 +173,7 @@ async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
   assert(cut.length === 1 && cut[0].startsWith("1 truncated: 10 of 100 bytes") && cut[0].endsWith("closed=true"), `reset WebSocket: the cut frame is named with the session closed (${cut})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedAskWriteDisarmsItsWaiter, aFrameFinishedAfterTheListDroppedItIsTaken, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
+for (const t of [everyAskGoesOutAtOnce, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedAskWriteDisarmsItsWaiter, aFrameFinishedAfterTheListDroppedItIsTaken, eachListLeavesOnItsOwnStreamInOrder, aRejectedOpenSendsTheNewestListOnly, aSlowOpenIsNeverOvertaken, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

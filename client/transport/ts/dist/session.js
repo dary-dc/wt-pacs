@@ -294,6 +294,7 @@ var TransportSession = class _TransportSession extends FrameSession {
     super(options);
     this.transport = transport;
     this.controlWriter = controlWriter;
+    this.listStreams = options.listStreams === true;
   }
   static async connect(wtUrl, certSha256, options = {}) {
     const fill = options.fill;
@@ -350,7 +351,36 @@ var TransportSession = class _TransportSession extends FrameSession {
     return s ? { rttMs: s.smoothedRtt, packetsSent: s.packetsSent, packetsLost: s.packetsLost } : null;
   }
   async sendFod(msg) {
+    if (msg.op === "want" && this.listStreams) return this.sendList(encodeFodMsg(msg));
     await this.controlWriter.write(encodeFodMsg(msg));
+  }
+  listStreams;
+  /** Only the newest list waits for its stream. */
+  listWaiting = null;
+  opening = false;
+  /** One open at a time, so stream IDs follow the lists; Chromium rejects an open when no stream is free rather than waiting. */
+  async sendList(bytes) {
+    this.listWaiting = bytes;
+    if (this.opening) return;
+    this.opening = true;
+    try {
+      while (this.listWaiting && !this.stats().closed) {
+        const list = this.listWaiting;
+        const stream = await this.transport.createUnidirectionalStream().catch(() => null);
+        if (!stream) {
+          await new Promise((ok) => setTimeout(ok, LIST_STREAM_RETRY_MS));
+          continue;
+        }
+        if (this.listWaiting === list) this.listWaiting = null;
+        const writer = stream.getWriter();
+        writer.write(list).catch(() => {
+        });
+        writer.close().catch(() => {
+        });
+      }
+    } finally {
+      this.opening = false;
+    }
   }
   close() {
     try {
@@ -359,6 +389,7 @@ var TransportSession = class _TransportSession extends FrameSession {
     }
   }
 };
+var LIST_STREAM_RETRY_MS = 10;
 async function readFodFrom(reader, buf) {
   if (!await fillTo(reader, buf, 4)) throw new Error("control stream ended");
   const bodyLen = le32(buf.take(4));
