@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 20:05 UTC
-heartbeat: 2026-12-31 20:22 UTC
+heartbeat: 2026-12-31 20:23 UTC
 by: HAKFe49e
 outputs: claude/bbr-bandwidth-sample 172c116c81, PR 1108
 
 ## Resume
 
+2026-12-31 20:23 UTC: PR 1108 body updated at 172c116c81; local gate stops at prerequisites, steps by hand pass (gate.log); next: read CI's check runs on 172c116c81, then ledger.py done
 2026-12-31 20:22 UTC: evidence §5, design line, line doc pushed; next: gate --brief --log /tmp/wt-ledger/docs/queue/BBR-BANDWIDTH-SAMPLE-FIX-2/gate.log, PR 1108 body, CI read, ledger.py done
 2026-12-31 20:16 UTC: step 1 left the model's bunched receivers at 18.6x the link (step1/compare.txt); step 2 (draft per-packet delivery rate) pushed at 4c693ecc66, patch renamed delivery-rate-sample; running ab.sh with arms u f s n; next: compare, evidence, design line, line doc, gate, PR 1108
 2026-12-31 20:09 UTC: model pushed (ledger 1ba8c68e44: wsim.rs + bunch2/bunch20 receivers, ab.sh arms u f n); running: bash docs/queue/BBR-BANDWIDTH-SAMPLE-FIX-2/ab.sh > rows.tsv 2> order.txt in the ledger tree; next: compare, evidence §, design line, line doc, gate, PR 1108 update
