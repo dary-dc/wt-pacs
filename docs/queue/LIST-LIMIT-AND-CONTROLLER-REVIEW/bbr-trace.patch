@@ -1,0 +1,18 @@
+--- a/src/congestion/bbr/mod.rs	2006-07-24 01:21:28.000000000 +0000
++++ b/src/congestion/bbr/mod.rs	2026-12-31 18:38:32.188166694 +0000
+@@ -461,6 +461,15 @@
+         self.calculate_cwnd(bytes_acked, excess_acked);
+         self.calculate_recovery_window(bytes_acked, self.loss_state.lost_bytes, in_flight);
+ 
++        if std::env::var("WSIM_BBR").is_ok() {
++            let key = (format!("{:?}", self.mode), self.is_at_full_bandwidth);
++            thread_local!(static LAST: std::cell::RefCell<String> = std::cell::RefCell::new(String::new()));
++            let k = format!("{:?}", key);
++            LAST.with(|l| { if *l.borrow() != k { eprintln!("BBRSTATE {:?} {} cwnd={} rec={} app_limited={} t={:?}", now, k, self.cwnd, self.recovery_state.in_recovery(), app_limited, now); *l.borrow_mut() = k; } });
++        }
++        if std::env::var("WSIM_BBR2").is_ok() && is_round_start && self.round_count % 8 == 0 {
++            eprintln!("BBRT round={} mode={:?} full={} cwnd={} bw={} min_rtt_us={} target={} ack_height={}", self.round_count, self.mode, self.is_at_full_bandwidth, self.cwnd, self.max_bandwidth.get_estimate(), self.min_rtt.as_micros(), self.get_target_cwnd(self.cwnd_gain), self.ack_aggregation.max_ack_height.get());
++        }
+         self.prev_in_flight_count = in_flight;
+         self.loss_state.reset();
+     }

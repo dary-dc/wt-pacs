@@ -1,0 +1,9 @@
+c725,bbr,2097152	ProbeRtt,false ProbeRtt,true ProbeBw,true 
+c725,bbr,4194304	ProbeRtt,false ProbeRtt,true ProbeBw,true 
+c725,bbr,10000000	ProbeRtt,false ProbeRtt,true ProbeBw,true ProbeRtt,true ProbeBw,true ProbeRtt,true ProbeBw,true 
+far,bbr,2097152	ProbeRtt,false Startup,false Drain,true ProbeRtt,true ProbeBw,true ProbeRtt,true ProbeBw,true 
+fast,bbr,2097152	ProbeRtt,false ProbeBw,true ProbeRtt,true ProbeBw,true 
+fast,bbr,10000000	ProbeRtt,false ProbeBw,true ProbeRtt,true ProbeBw,true ProbeRtt,true ProbeBw,true 
+near-short,bbr,2097152	ProbeRtt,false ProbeRtt,true ProbeBw,true ProbeRtt,true ProbeBw,true ProbeRtt,true ProbeBw,true 
+near-short,bbr,4194304	ProbeRtt,false ProbeRtt,true ProbeBw,true ProbeRtt,true ProbeBw,true 
+mid-deep,bbr,2097152	ProbeRtt,false ProbeRtt,true ProbeBw,true ProbeRtt,true ProbeBw,true ProbeRtt,true ProbeBw,true 

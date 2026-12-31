@@ -68,13 +68,15 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-LIMIT-AND-CONTROLLER-REVIEW | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | BBR-HELD-STARTUP-FIX (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 18:25 | — | `claude/bbr-held-startup` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-HELD-STARTUP-FIX/` on the ledger | 01-01 23:59 |
 | BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 18:25 | BBR-HELD-STARTUP-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 01-01 23:59 |
+| LIST-LIMIT-AND-CONTROLLER-FIX (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31) | 01-01 00:00 | — | B1 and m1–m5 of `docs/queue/LIST-LIMIT-AND-CONTROLLER-REVIEW/findings.md` in `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md` on the ledger, a mode trace per BBR run beside it; BBR-HELD-STARTUP-FIX's premise replaced or the row withdrawn | 12-31 23:59 |
+| LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31) | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | LINK-DATA-AUDIT | 01-01 00:00 | — | `docs/transport/link-conditions.md` corrected in place on `claude/link-data-audit` from `claude/release-v0`, draft PR into it; the findings in `docs/queue/LINK-DATA-AUDIT/page.md` on the ledger | 12-31 23:59 |
 | LINK-DATA-AUDIT-REVIEW | 01-01 00:00 | LINK-DATA-AUDIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-NEVER-TWICE | 01-01 00:00 | — | `docs/queue/LIST-NEVER-TWICE/page.md` on the ledger; any model on `claude/list-never-twice` from `claude/list-two-gains` | 12-31 23:59 |
 | LIST-NEVER-TWICE-REVIEW | 01-01 00:00 | LIST-NEVER-TWICE done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | LIST-A-STREAM-EACH | 01-01 00:00 | — | `docs/queue/LIST-A-STREAM-EACH/page.md` on the ledger; the trial's build and rows on `claude/list-a-stream-each` from `claude/ordered-list` | 12-31 23:59 |
 | LIST-A-STREAM-EACH-REVIEW | 01-01 00:00 | LIST-A-STREAM-EACH done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
-| ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-LIMIT-AND-CONTROLLER-REVIEW done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
+| ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD done | blind, §Reviews; ends "ready for a trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
@@ -307,10 +309,20 @@ nothing else on the page changed. Ends "holds" or blocked for the owner.
 *Plan, simplest first.* (1) A patch beside quinn-proto's two (`patches/`, `patched/quinn-proto/build.rs`): Startup grows the window only on acknowledgements not application-limited, as RFC 9002 §7.8 asks; `on_end_acks` has the flag. Nothing else of BBR changes. (2) Only if (1)'s test cannot run in the gate: the same rule as a wrapper over the public `Controller` trait in `server/src/transport/`, as `loss_bound.rs` is. Ruled out: changing W, or a W that follows the window (the owner, 12-31).
 *Checked by:* a test that fails without the change (held Startup: application-limited acknowledgements grow no window), mutated; `wsim.rs` of LIST-LIMIT-AND-CONTROLLER rerun with the patch, interleaved with the unpatched crate, on its seven links: held Startup gone at c725 2 MiB, and no link's queue, loss or use worse by more than the unpatched run's spread. Rows to `docs/queue/BBR-HELD-STARTUP-FIX/` on the ledger. Fixtures and limits as that page's §0; no time is a reader's. Ends with the plain-prose explanation for the owner.
 
+*Note (LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31):* the premise is not what the model does: `docs/queue/LIST-LIMIT-AND-CONTROLLER-REVIEW/findings.md` B1. With a mode trace, quinn's BBR leaves Startup through its first-acknowledgement ProbeRtt before W binds, on every link named, and its window grows in ProbeBw through `max_ack_height`; a Startup-only patch changes nothing there. Read B1 before building; LIST-LIMIT-AND-CONTROLLER-FIX replaces this premise or withdraws the row.
+
 ### BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31)
 
 Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER nor the fix: the patch read against `congestion/bbr/mod.rs` and RFC 9002 §7.8, the test mutated again, the model's rows recomputed from `wsim.rs`. Ends "holds" or fix rows; not merged.
 
+
+### LIST-LIMIT-AND-CONTROLLER-FIX (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31)
+
+*Plan, simplest first.* (1) `wsim.rs` with `LIST-LIMIT-AND-CONTROLLER-REVIEW/bbr-trace.patch` (or its equal): BBR's mode, `is_at_full_bandwidth`, gain × BDP and `max_ack_height` per run, rows beside the page. (2) The page corrected in place, §2 of `docs/adr/disk-access.md` as the model: §1.2's BBR row and paragraph, §4, §6's table row and better way, the Proposal, the Verdict and the owner's prose, saying what bounds quinn's BBR in the model with W and without, and whether held Startup is shown on any link (theory if not). (3) §0's "distrusted" settled against B1's theory (quinn's `on_ack` per packet halves the ack rate), or kept with its reason. (4) m1–m5. (5) BBR-HELD-STARTUP-FIX: its brief re-pointed to the mechanism the trace shows, with that row's review, or the row withdrawn in this file with the reason; if it has pushed a patch, say what that patch changes in the traced model. Ruled out: changing W, or a W that follows the window (the owner, 12-31). *Checked by:* the trace rows reproduce from the committed files; every BBR figure on the page names its mode. Fixtures and limits as the page's §0. Ends with the plain-prose explanation for the owner.
+
+### LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31)
+
+Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER nor its fix: B1 and m1–m5 closed, the trace rows recomputed, nothing else on the page changed but what they move. Ends "holds" or blocked for the owner.
 ### LINK-DATA-AUDIT
 
 *The owner, 12-31:* the design's limits are sized from `docs/transport/link-conditions.md` (Ookla's open tiles, M-Lab's NDT and papers). Is that data reliable, recent, and valid for us? Then act on the answer.
