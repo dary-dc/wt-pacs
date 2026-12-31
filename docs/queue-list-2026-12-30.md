@@ -74,6 +74,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31) | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | BBR-BANDWIDTH-SAMPLE-FIX (appended by LIST-LIMIT-AND-CONTROLLER-FIX, 12-31) | 01-01 00:00 | — | `claude/bbr-bandwidth-sample` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-BANDWIDTH-SAMPLE-FIX/` on the ledger; not merged | 12-31 23:59 |
 | BBR-BANDWIDTH-SAMPLE-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-FIX, 12-31) | 01-01 00:00 | BBR-BANDWIDTH-SAMPLE-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| BBR-BANDWIDTH-SAMPLE-FIX-2 (appended by BBR-BANDWIDTH-SAMPLE-FIX-REVIEW, 12-31) | 01-01 00:00 | — | on `claude/bbr-bandwidth-sample` (PR 1108); the model's rows in `docs/queue/BBR-BANDWIDTH-SAMPLE-FIX-2/` on the ledger; not merged | 01-01 23:59 |
+| BBR-BANDWIDTH-SAMPLE-FIX-2-REVIEW (appended by BBR-BANDWIDTH-SAMPLE-FIX-REVIEW, 12-31) | 01-01 00:00 | BBR-BANDWIDTH-SAMPLE-FIX-2 done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 01-01 23:59 |
 | LINK-DATA-AUDIT | 01-01 00:00 | — | `docs/transport/link-conditions.md` corrected in place on `claude/link-data-audit` from `claude/release-v0`, draft PR into it; the findings in `docs/queue/LINK-DATA-AUDIT/page.md` on the ledger | 12-31 23:59 |
 | LINK-DATA-AUDIT-REVIEW | 01-01 00:00 | LINK-DATA-AUDIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-NEVER-TWICE | 01-01 00:00 | — | `docs/queue/LIST-NEVER-TWICE/page.md` on the ledger; any model on `claude/list-never-twice` from `claude/list-two-gains` | 12-31 23:59 |
@@ -352,6 +354,16 @@ Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER nor 
 ### BBR-BANDWIDTH-SAMPLE-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-FIX, 12-31)
 
 Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER-FIX nor the fix: the patch read against `bw_estimation.rs` and `connection/mod.rs`, the test mutated again, the model's rows recomputed. Ends "holds" or fix rows; not merged.
+
+### BBR-BANDWIDTH-SAMPLE-FIX-2 (appended by BBR-BANDWIDTH-SAMPLE-FIX-REVIEW, 12-31)
+
+*Found:* B1 and B2 of `docs/queue/BBR-BANDWIDTH-SAMPLE-FIX-REVIEW/findings.md`. `min(send_rate, ·)` does not bound the per-frame ack rate when sends share a `now` (a GSO batch, `connection/mod.rs` 934–937; the model's pacer burst, `wsim.rs` 234): with frames released in bunches the patched estimate reads 20× the link, the published 10× (`compressed_acks.txt`, a unit stand-in). The test passes an overestimating mutant (`mutants.txt`, M3).
+*Plan, simplest first.* On `claude/bbr-bandwidth-sample`, in the same patch. (1) The frame's interval taken as the larger of the ack interval (as now) and the send interval: the newest acknowledged packet's `sent` (already passed to `on_ack`, unused) less that of the previous frame's newest; quote draft-ietf-ccwg-bbr's delivery-rate interval with its section. Nothing else of BBR changes. (2) Only if (1) leaves the probe above the link by 10 %: the draft's per-packet delivery-rate sample, quoted. (3) The test sends the two packets of a frame at one `now` (`bw_estimation_paired_sends.rs`), and a second test is the review's probe (`compressed_acks_probe.rs`): within 10 % of the link. (4) The evidence's §1 risk line and m1 corrected in place. Ruled out: changing W; the send rate's own computation (it is quinn's, untouched).
+*Checked by:* both tests failing on the published update and on M3, mutated again and named; `wsim.rs` with a receiver that releases frames in bunches added beside the even ones, the published, per-frame and (1) arms interleaved, all rows side by side, the estimate per link against its rate; say which rows get worse. Fixtures as BBR-BANDWIDTH-SAMPLE-FIX's (the model's receiver, MTU 1 200); no time is a reader's. Ends with the plain-prose explanation for the owner.
+
+### BBR-BANDWIDTH-SAMPLE-FIX-2-REVIEW (appended by BBR-BANDWIDTH-SAMPLE-FIX-REVIEW, 12-31)
+
+Blind, §Reviews, by a session that wrote none of BBR-BANDWIDTH-SAMPLE-FIX, its review or the fix: the interval read against `bw_estimation.rs` and the draft's section, both tests mutated again, the model's rows recomputed. Ends "holds" or blocked for the owner; not merged.
 
 ### LINK-DATA-AUDIT
 
