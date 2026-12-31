@@ -1,0 +1,10 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== by hand 2026-12-31 20:22 UTC, the gate stopping at prerequisites (no wasm-pack in this container, none installed):
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 177 filtered out; finished in 0.00s
+quinn-proto 0.11.19: probe-every-space requeue-on-priority port-only-mapped held-ack-no-rtt delivery-rate-sample applies
+ok: a diff --git patch applies under the work tree's target/
+comment budget ok
+line docs checked
