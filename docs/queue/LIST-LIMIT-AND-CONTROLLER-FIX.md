@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 18:43 UTC
-heartbeat: 2026-12-31 18:43 UTC
+heartbeat: 2026-12-31 18:45 UTC
 by: umH5MVjR
 outputs: (none yet)
 
 ## Resume
 
+2026-12-31 18:45 UTC: trace pushed (d3aa21a91a). Running: WSIM_MODES=1 docs/queue/LIST-LIMIT-AND-CONTROLLER/run.sh > scratch all.txt; split to modes.tsv, check non-mode rows reproduce regions/late_acks/two_sessions.tsv. Next: page corrected in place
 2026-12-31 18:43 UTC: claimed; brief has its plan. Next: (1) wsim.rs + bbr-trace.patch mode trace per BBR run, rows to docs/queue/LIST-LIMIT-AND-CONTROLLER/ on the ledger
 2026-12-31 18:43 UTC: claimed. Next: the brief.
 
