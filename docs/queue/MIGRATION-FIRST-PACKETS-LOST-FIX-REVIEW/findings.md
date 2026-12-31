@@ -58,7 +58,7 @@ crates.io): `:3088`, `:3222`, `:1202`, `paths.rs:154`, all the same code.
 (`tracing`, `tracing-subscriber` and their four dependencies), §8 and the README in the places the fix's Result lists,
 `docs/lines/app.md`, and three new rows files. Nothing in `server/` or `client/`. Merged onto `claude/release-v0`
 (`37eee3cdd2`, scratch, no conflict): line docs within 12 288 bytes (`app.md` 9,759), comment budget ok. CI on PR 1105
-at `901b19d2b4`: `gate (lab)`, `deploy`, `parts` success; `gate (product)` in progress when read.
+at `901b19d2b4`: `gate (lab)`, `deploy`, `parts` success; `gate (product)` success (read 21:04 UTC after it finished).
 
 ## Minors (wording, none blocks)
 
