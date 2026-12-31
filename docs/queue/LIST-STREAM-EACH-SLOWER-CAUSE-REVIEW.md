@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 23:23 UTC
-heartbeat: 2026-12-31 23:28 UTC
+heartbeat: 2026-12-31 23:31 UTC
 by: k6A75Xa6
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Ends "holds" (with minors) or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-31 23:31 UTC: 00:0x UTC: round 8 visits done (D 1516 ms, no overflow; DS 1544 ms, overflow 144 ms after the restart, 4 tail drops 220-261 ms before the on-time end, +28 ms). Running round 9 (DS then D) to see a late stop; raw under /tmp/wt-rig/target/review/, to be pushed to docs/queue/LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW/raw
 2026-12-31 23:28 UTC: 23:52 UTC: rig built at /tmp/wt-rig (07213739a6 + diagnostic.patch, --release), fixture made. Running FLICK r40 3 % round 8, D then DS, one invocation each, logs copied to target/review/. Found also: S's first 150 ms after the restart 423-428 pkts vs L 393-418 (full-window visits)
 2026-12-31 23:26 UTC: 23:40 UTC: §3's table, 15/17 v 0/25, the restart figures, up counts and §4's begins recomputed from raw/ by readers of my own: all hold; minors so far (idle ~3.1 s not ~4 s; 'when and only when' is only-when, DS 4 had 2 tail drops on time; DS 2 begin 16.9 not 13 ms; list 30's late stops begin the old frame 0.7 ms after the read). Next: the one-visit reproduction, FLICK r40 3 % round 8 D,DS on 07213739a6 + diagnostic.patch
 2026-12-31 23:23 UTC: claimed. Next: the brief.
