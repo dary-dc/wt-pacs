@@ -1,0 +1,238 @@
+VOID or failed visits by link: {'c725': '103/495', 'f20': '32/297', 'r150': '8/297', 'r40': '5/297'}
+c725  BURST       step0   T      2 (9, mem 9, idle 2)  TS      2 (11, mem 11, idle 2)  D      2 (10, mem 10, idle 2)  T-cubic      3 (8, mem 8, idle 3)  D-cubic      2 (9, mem 9, idle 2)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+1] same  | D-cubic-T-cubic +0 [-1,+0] same
+c725  BURST       step1   T      4 (9, mem 9, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  T-cubic      4 (8, mem 8, idle 0)  D-cubic      4 (9, mem 9, idle 0)  | TS-T +0 [+0,+0] same  | D-T +0 [+0,+0] same  | D-cubic-T-cubic +0 [-0,+0] same
+c725  BURST       step2   T      4 (9, mem 9, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  T-cubic      4 (8, mem 8, idle 0)  D-cubic      4 (9, mem 9, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+0] same  | D-cubic-T-cubic +0 [-0,+0] same
+c725  BURST       step3   T    399 (9, mem 0, idle 0)  TS    398 (11, mem 0, idle 0)  D    398 (10, mem 0, idle 0)  T-cubic    394 (8, mem 0, idle 0)  D-cubic    394 (9, mem 0, idle 0)  | TS-T -1 [-4,+2] same  | D-T -1 [-4,+2] same  | D-cubic-T-cubic +2 [-3,+4] same
+c725  BURST       step4   T    644 (9, mem 0, idle 0)  TS    644 (11, mem 0, idle 0)  D    298 (10, mem 0, idle 0)  T-cubic    644 (8, mem 0, idle 0)  D-cubic    471 (9, mem 0, idle 0)  | TS-T +0 [-2,+1] same  | D-T -346 [-373,-283] gain  | D-cubic-T-cubic -173 [-173,-171] gain
+c725  BURST       step5   T    642 (9, mem 0, idle 0)  TS    642 (11, mem 0, idle 0)  D    297 (10, mem 0, idle 0)  T-cubic    642 (8, mem 0, idle 0)  D-cubic    469 (9, mem 0, idle 0)  | TS-T +0 [-2,+3] same  | D-T -344 [-370,-283] gain  | D-cubic-T-cubic -172 [-175,-169] gain
+c725  FLICK       stop    T    767 (9, mem 0, idle 0)  TS    767 (11, mem 0, idle 0)  D    423 (11, mem 0, idle 0)  D-cubic    414 (9, mem 0, idle 0)  | TS-T +2 [-3,+15] same  | D-T -344 [-349,-338] gain
+c725  JUMP        stop    T    206 (11, mem 0, idle 16)  TS    207 (9, mem 0, idle 17)  D    203 (10, mem 0, idle 16)  T-cubic    200 (6, mem 0, idle 16)  D-cubic    199 (10, mem 0, idle 16)  | TS-T +1 [-2,+2] same  | D-T -4 [-5,-0] gain  | D-cubic-T-cubic -2 [-4,+1] same
+c725  JUMPS       step0   T    212 (10, mem 0, idle 17)  TS    212 (11, mem 0, idle 17)  D    211 (11, mem 0, idle 16)  T-cubic    207 (7, mem 0, idle 17)  D-cubic    206 (10, mem 0, idle 16)  | TS-T -0 [-5,+4] same  | D-T -2 [-4,+1] same  | D-cubic-T-cubic -1 [-2,+1] same
+c725  JUMPS       step1   T    763 (10, mem 0, idle 0)  TS    762 (11, mem 0, idle 0)  D    419 (11, mem 0, idle 0)  T-cubic    762 (7, mem 0, idle 0)  D-cubic    416 (10, mem 0, idle 0)  | TS-T -1 [-2,+1] same  | D-T -344 [-346,-341] gain  | D-cubic-T-cubic -346 [-347,-343] gain
+c725  JUMPS       step2   T    762 (10, mem 0, idle 0)  TS    763 (11, mem 0, idle 0)  D    416 (11, mem 0, idle 0)  T-cubic    762 (7, mem 0, idle 0)  D-cubic    417 (10, mem 0, idle 0)  | TS-T +1 [-1,+3] same  | D-T -346 [-349,-344] gain  | D-cubic-T-cubic -347 [-348,-344] gain
+c725  NORMAL      step0   T      3 (10, mem 10, idle 3)  TS      3 (11, mem 11, idle 3)  D      3 (11, mem 11, idle 3)  T-cubic      3 (5, mem 5, idle 3)  D-cubic      3 (10, mem 10, idle 3)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same  | D-cubic-T-cubic +0 [-1,+1] same
+c725  NORMAL      step1   T      2 (10, mem 10, idle 2)  TS      2 (11, mem 11, idle 2)  D      2 (11, mem 11, idle 2)  T-cubic      2 (5, mem 5, idle 2)  D-cubic      2 (10, mem 10, idle 2)  | TS-T +0 [-0,+1] same  | D-T +0 [-1,+0] same  | D-cubic-T-cubic +0 [-0,+1] same
+c725  NORMAL      step10  T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  T-cubic      4 (5, mem 5, idle 0)  D-cubic      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+0] same  | D-cubic-T-cubic +0 [-0,+1] same
+c725  NORMAL      step11  T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  T-cubic      4 (5, mem 5, idle 0)  D-cubic      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-0,+1] same  | D-cubic-T-cubic +0 [+0,+0] same
+c725  NORMAL      step2   T      2 (10, mem 10, idle 2)  TS      2 (11, mem 11, idle 2)  D      2 (11, mem 11, idle 2)  T-cubic      2 (5, mem 5, idle 2)  D-cubic      2 (10, mem 10, idle 2)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same  | D-cubic-T-cubic +0 [-1,+0] same
+c725  NORMAL      step3   T      4 (10, mem 10, idle 4)  TS      4 (11, mem 11, idle 4)  D      4 (11, mem 11, idle 4)  T-cubic      4 (5, mem 5, idle 4)  D-cubic      5 (10, mem 10, idle 5)  | TS-T +0 [-0,+0] same  | D-T +0 [-1,+0] same  | D-cubic-T-cubic +0 [-0,+1] same
+c725  NORMAL      step4   T      4 (10, mem 10, idle 4)  TS      5 (11, mem 11, idle 5)  D      4 (11, mem 11, idle 4)  T-cubic      5 (5, mem 5, idle 5)  D-cubic      4 (10, mem 10, idle 4)  | TS-T +0 [-0,+1] same  | D-T +0 [-1,+1] same  | D-cubic-T-cubic +0 [-1,+0] same
+c725  NORMAL      step5   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  T-cubic      4 (5, mem 5, idle 0)  D-cubic      4 (10, mem 10, idle 0)  | TS-T +0 [+0,+0] same  | D-T +0 [-0,+1] same  | D-cubic-T-cubic +0 [-0,+1] same
+c725  NORMAL      step6   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  T-cubic      4 (5, mem 5, idle 0)  D-cubic      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-0,+0] same  | D-cubic-T-cubic +0 [-0,+1] same
+c725  NORMAL      step7   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  T-cubic      4 (5, mem 5, idle 0)  D-cubic      4 (10, mem 10, idle 0)  | TS-T +0 [-1,+1] same  | D-T +0 [-1,+1] same  | D-cubic-T-cubic +0 [+0,+0] same
+c725  NORMAL      step8   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  T-cubic      4 (5, mem 5, idle 0)  D-cubic      4 (10, mem 10, idle 0)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same  | D-cubic-T-cubic +0 [-0,+1] same
+c725  NORMAL      step9   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  T-cubic      4 (5, mem 5, idle 0)  D-cubic      4 (10, mem 10, idle 0)  | TS-T +0 [-1,+0] same  | D-T +0 [-0,+1] same  | D-cubic-T-cubic +0 [-0,+1] same
+c725  OPEN-SCROLL stop    T      4 (9, mem 9, idle 0)  TS      4 (10, mem 10, idle 0)  D      4 (8, mem 8, idle 0)  D-cubic      4 (11, mem 11, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-0,+1] same
+c725  RUN         stop    T      4 (11, mem 11, idle 4)  TS      4 (11, mem 11, idle 4)  D      4 (10, mem 10, idle 4)  T-cubic      4 (8, mem 8, idle 4)  D-cubic      4 (10, mem 10, idle 4)  | TS-T +0 [+0,+1] loss  | D-T +0 [-0,+1] same  | D-cubic-T-cubic +0 [-0,+1] same
+c725  SMALL       step0   T    250 (5, mem 0, idle 0)  TS     96 (6, mem 0, idle 14)  D     91 (5, mem 0, idle 0)  T-cubic    366 (5, mem 0, idle 15)  D-cubic    173 (5, mem 0, idle 0)  | TS-T -98 [-237,+81] same  | D-T -109 [-541,+323] same  | D-cubic-T-cubic -200 [-289,-111] gain
+c725  SMALL       whole   T   3834 (5, mem 0, idle 0)  TS   3942 (6, mem 0, idle 0)  D   2602 (5, mem 0, idle 0)  T-cubic   3499 (5, mem 0, idle 0)  D-cubic   2584 (5, mem 0, idle 0)  | TS-T +73 [-243,+371] same  | D-T -1325 [-2290,-359] gain  | D-cubic-T-cubic -911 [-973,-849] gain
+c725  TURN-CLOCK  stop    T      4 (10, mem 10, idle 0)  TS      5 (10, mem 10, idle 0)  D      5 (10, mem 10, idle 0)  T-cubic      4 (8, mem 8, idle 0)  D-cubic      5 (11, mem 11, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-0,+1] same  | D-cubic-T-cubic +0 [-1,+1] same
+f20   BURST       step0   T      3 (11, mem 11, idle 3)  TS      2 (11, mem 11, idle 2)  D      2 (10, mem 10, idle 2)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same
+f20   BURST       step1   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [+0,+0] same
+f20   BURST       step2   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+1] same
+f20   BURST       step3   T    423 (11, mem 0, idle 0)  TS    423 (11, mem 0, idle 0)  D    421 (10, mem 0, idle 0)  | TS-T +1 [-15,+42] same  | D-T -2 [-48,+20] same
+f20   BURST       step4   T    670 (11, mem 0, idle 0)  TS    670 (11, mem 0, idle 0)  D    314 (10, mem 0, idle 0)  | TS-T -1 [-13,+52] same  | D-T -356 [-382,-292] gain
+f20   BURST       step5   T    668 (11, mem 0, idle 0)  TS    668 (11, mem 0, idle 0)  D    312 (10, mem 0, idle 0)  | TS-T -1 [-45,+78] same  | D-T -356 [-382,-240] gain
+f20   FLICK       stop    T    788 (10, mem 0, idle 0)  TS    792 (9, mem 0, idle 0)  D    346 (10, mem 0, idle 0)  | TS-T +6 [-9,+155] same  | D-T -356 [-485,-299] gain
+f20   JUMP        stop    T    204 (10, mem 0, idle 14)  TS    204 (11, mem 0, idle 14)  D    202 (11, mem 0, idle 12)  | TS-T -1 [-3,+1] same  | D-T -0 [-14,+43] same
+f20   JUMPS       step0   T    212 (10, mem 0, idle 14)  TS    212 (11, mem 0, idle 14)  D    212 (10, mem 0, idle 14)  | TS-T +0 [-23,+11] same  | D-T +2 [-74,+39] same
+f20   JUMPS       step1   T    788 (10, mem 0, idle 0)  TS    788 (11, mem 0, idle 0)  D    256 (10, mem 0, idle 0)  | TS-T +0 [-43,+116] same  | D-T -530 [-543,-351] gain
+f20   JUMPS       step2   T    788 (10, mem 0, idle 0)  TS    788 (11, mem 0, idle 0)  D    254 (10, mem 0, idle 0)  | TS-T +3 [-12,+101] same  | D-T -532 [-535,-389] gain
+f20   NORMAL      step0   T      3 (11, mem 11, idle 3)  TS      3 (11, mem 11, idle 3)  D      3 (10, mem 10, idle 3)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same
+f20   NORMAL      step1   T      2 (11, mem 11, idle 2)  TS      2 (11, mem 11, idle 2)  D      2 (10, mem 10, idle 2)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same
+f20   NORMAL      step10  T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-1,+0] same
+f20   NORMAL      step11  T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+1] same
+f20   NORMAL      step2   T      2 (11, mem 11, idle 2)  TS      2 (11, mem 11, idle 2)  D      2 (10, mem 10, idle 2)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same
+f20   NORMAL      step3   T      4 (11, mem 11, idle 4)  TS      5 (11, mem 11, idle 5)  D      4 (10, mem 10, idle 4)  | TS-T +0 [-0,+1] same  | D-T +0 [-1,+0] same
+f20   NORMAL      step4   T      4 (11, mem 11, idle 4)  TS      4 (11, mem 11, idle 4)  D      4 (10, mem 10, idle 4)  | TS-T +0 [-1,+0] same  | D-T +0 [-0,+1] same
+f20   NORMAL      step5   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-1,+0] same
+f20   NORMAL      step6   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+1] same
+f20   NORMAL      step7   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [+0,+0] same
+f20   NORMAL      step8   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-1,+0] same
+f20   NORMAL      step9   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-1,+1] same  | D-T +0 [-1,+0] same
+f20   OPEN-SCROLL stop    T      4 (8, mem 8, idle 0)  TS      4 (10, mem 10, idle 0)  D      4 (8, mem 8, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-1,+1] same
+f20   RUN         stop    T      4 (11, mem 11, idle 4)  TS      4 (11, mem 11, idle 4)  D      4 (11, mem 11, idle 4)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+1] same
+f20   SMALL       step0   T    210 (8, mem 0, idle 0)  TS    107 (5, mem 0, idle 11)  D    104 (5, mem 0, idle 0)  | TS-T -77 [-127,-19] gain  | D-T -84 [-231,+52] same
+f20   SMALL       whole   T   3486 (8, mem 0, idle 0)  TS   3454 (5, mem 0, idle 0)  D   2666 (5, mem 0, idle 0)  | TS-T -45 [-175,+67] same  | D-T -824 [-880,-768] gain
+f20   TURN-CLOCK  stop    T      5 (11, mem 11, idle 0)  TS      5 (11, mem 11, idle 0)  D      5 (10, mem 10, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-0,+1] same
+r150  BURST       step0   T      2 (10, mem 10, idle 2)  TS      2 (11, mem 11, idle 2)  D      2 (11, mem 11, idle 2)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+1] same
+r150  BURST       step1   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-0,+0] same
+r150  BURST       step2   T    946 (10, mem 0, idle 160)  TS    596 (11, mem 0, idle 0)  D    595 (11, mem 0, idle 0)  | TS-T -9 [-287,-11] gain  | D-T -244 [-362,-75] gain
+r150  BURST       step3   T   4220 (10, mem 0, idle 0)  TS   4221 (11, mem 0, idle 0)  D   1563 (11, mem 0, idle 0)  | TS-T +0 [-58,+148] same  | D-T -2658 [-2659,-2655] gain
+r150  BURST       step4   T   4235 (10, mem 0, idle 0)  TS   4237 (11, mem 0, idle 0)  D   1550 (11, mem 0, idle 0)  | TS-T +1 [-83,+39] same  | D-T -2685 [-2708,-2624] gain
+r150  BURST       step5   T   4225 (10, mem 0, idle 0)  TS   4224 (11, mem 0, idle 0)  D   1705 (11, mem 0, idle 0)  | TS-T -0 [-110,+21] same  | D-T -2528 [-2610,-2444] gain
+r150  FLICK       stop    T   4449 (11, mem 0, idle 0)  TS   4294 (11, mem 0, idle 0)  D   1781 (11, mem 0, idle 0)  | TS-T -155 [-316,+64] same  | D-T -2754 [-2886,-2496] gain
+r150  JUMP        stop    T   1010 (11, mem 0, idle 79)  TS   1010 (11, mem 0, idle 79)  D   1025 (11, mem 0, idle 78)  | TS-T +0 [-165,+171] same  | D-T +3 [-93,+275] same
+r150  JUMPS       step0   T   1349 (11, mem 0, idle 333)  TS   1044 (10, mem 0, idle 79)  D   1043 (11, mem 0, idle 78)  | TS-T -288 [-358,-83] gain  | D-T -167 [-327,+22] same
+r150  JUMPS       step1   T   4344 (11, mem 0, idle 0)  TS   4344 (10, mem 0, idle 0)  D   1675 (11, mem 0, idle 0)  | TS-T +2 [-40,+168] same  | D-T -2668 [-2740,-2640] gain
+r150  JUMPS       step2   T   4346 (11, mem 0, idle 0)  TS   4344 (10, mem 0, idle 0)  D   1672 (11, mem 0, idle 0)  | TS-T -0 [-6,+12] same  | D-T -2675 [-2700,-2608] gain
+r150  NORMAL      step0   T      3 (10, mem 10, idle 3)  TS      3 (11, mem 11, idle 3)  D      3 (10, mem 10, idle 3)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+1] same
+r150  NORMAL      step1   T      2 (10, mem 10, idle 2)  TS      2 (11, mem 11, idle 2)  D      2 (10, mem 10, idle 2)  | TS-T +0 [-0,+2] same  | D-T +0 [-1,+0] same
+r150  NORMAL      step10  T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+1] same
+r150  NORMAL      step11  T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+1] same
+r150  NORMAL      step2   T      3 (10, mem 10, idle 3)  TS      2 (11, mem 11, idle 2)  D      2 (10, mem 10, idle 2)  | TS-T +0 [-2,+1] same  | D-T -1 [-2,-0] gain
+r150  NORMAL      step3   T      4 (10, mem 10, idle 4)  TS      4 (11, mem 11, idle 4)  D      4 (10, mem 10, idle 4)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+1] same
+r150  NORMAL      step4   T      4 (10, mem 10, idle 4)  TS      4 (11, mem 11, idle 4)  D      4 (10, mem 10, idle 4)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+1] same
+r150  NORMAL      step5   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+1] same
+r150  NORMAL      step6   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same
+r150  NORMAL      step7   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+1] same
+r150  NORMAL      step8   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-0,+1] same
+r150  NORMAL      step9   T      4 (10, mem 10, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (10, mem 10, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+0] same
+r150  OPEN-SCROLL stop    T   4752 (11, mem 0, idle 0)  TS   3699 (11, mem 0, idle 0)  D   1877 (11, mem 0, idle 0)  | TS-T -1053 [-1118,-594] gain  | D-T -2882 [-3010,-2595] gain
+r150  RUN         stop    T   4084 (10, mem 0, idle 0)  TS   4128 (10, mem 0, idle 0)  D   1397 (11, mem 0, idle 0)  | TS-T +13 [-326,+409] same  | D-T -2676 [-2869,-2220] gain
+r150  SMALL       step0   T    823 (11, mem 0, idle 0)  TS    461 (11, mem 0, idle 0)  D    754 (9, mem 0, idle 0)  | TS-T -363 [-447,-281] gain  | D-T -167 [-327,+6] same
+r150  SMALL       whole   T  25892 (11, mem 0, idle 0)  TS  26534 (11, mem 0, idle 0)  D  13442 (9, mem 0, idle 0)  | TS-T +502 [+317,+911] loss  | D-T -12424 [-12725,-12112] gain
+r150  TURN-CLOCK  stop    T      5 (11, mem 11, idle 0)  TS      5 (11, mem 11, idle 0)  D      5 (11, mem 11, idle 0)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same
+r40   BURST       step0   T      2 (11, mem 11, idle 2)  TS      2 (11, mem 11, idle 2)  D      3 (11, mem 11, idle 3)  | TS-T +0 [-1,+1] same  | D-T +0 [-0,+1] same
+r40   BURST       step1   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same
+r40   BURST       step2   T    488 (11, mem 0, idle 0)  TS    487 (11, mem 0, idle 0)  D    486 (11, mem 0, idle 0)  | TS-T +0 [-29,+69] same  | D-T -1 [-53,+41] same
+r40   BURST       step3   T   4279 (11, mem 0, idle 19)  TS   4284 (11, mem 0, idle 0)  D   1559 (11, mem 0, idle 0)  | TS-T +23 [-49,+111] same  | D-T -2715 [-2746,-2590] gain
+r40   BURST       step4   T   4236 (11, mem 0, idle 0)  TS   4238 (11, mem 0, idle 0)  D   1608 (11, mem 0, idle 16)  | TS-T +1 [-68,+74] same  | D-T -2629 [-2730,-2550] gain
+r40   BURST       step5   T   4288 (11, mem 0, idle 0)  TS   4285 (11, mem 0, idle 0)  D   1556 (11, mem 0, idle 0)  | TS-T -25 [-165,+80] same  | D-T -2737 [-2811,-2687] gain
+r40   FLICK       stop    T   4262 (11, mem 0, idle 60)  TS   4245 (11, mem 0, idle 53)  D   1520 (11, mem 0, idle 0)  | TS-T -12 [-157,+17] same  | D-T -2733 [-2849,-2590] gain
+r40   JUMP        stop    T    898 (11, mem 0, idle 23)  TS    899 (11, mem 0, idle 24)  D    898 (11, mem 0, idle 23)  | TS-T +1 [-65,+32] same  | D-T -1 [-55,+29] same
+r40   JUMPS       step0   T    934 (11, mem 0, idle 24)  TS    932 (11, mem 0, idle 24)  D    932 (11, mem 0, idle 23)  | TS-T -3 [-64,+6] same  | D-T -4 [-64,+48] same
+r40   JUMPS       step1   T   4408 (11, mem 0, idle 53)  TS   4409 (11, mem 0, idle 49)  D   1679 (11, mem 0, idle 0)  | TS-T +8 [-27,+52] same  | D-T -2727 [-2757,-2684] gain
+r40   JUMPS       step2   T   4345 (11, mem 0, idle 0)  TS   4346 (11, mem 0, idle 0)  D   1737 (11, mem 0, idle 51)  | TS-T +0 [-39,+54] same  | D-T -2608 [-2627,-2531] gain
+r40   NORMAL      step0   T      3 (11, mem 11, idle 3)  TS      3 (11, mem 11, idle 3)  D      3 (11, mem 11, idle 3)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+1] same
+r40   NORMAL      step1   T      2 (11, mem 11, idle 2)  TS      2 (11, mem 11, idle 2)  D      2 (11, mem 11, idle 2)  | TS-T +0 [-1,-0] gain  | D-T +0 [-1,+0] same
+r40   NORMAL      step10  T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-1,+0] same
+r40   NORMAL      step11  T      5 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  | TS-T +0 [-1,+0] same  | D-T -1 [-1,+0] same
+r40   NORMAL      step2   T      2 (11, mem 11, idle 2)  TS      2 (11, mem 11, idle 2)  D      2 (11, mem 11, idle 2)  | TS-T +0 [-1,+1] same  | D-T +0 [-0,+2] same
+r40   NORMAL      step3   T      4 (11, mem 11, idle 4)  TS      4 (11, mem 11, idle 4)  D      4 (11, mem 11, idle 4)  | TS-T +0 [-0,+0] same  | D-T +0 [-1,+0] same
+r40   NORMAL      step4   T      5 (11, mem 11, idle 5)  TS      4 (11, mem 11, idle 4)  D      5 (11, mem 11, idle 5)  | TS-T +0 [-1,+1] same  | D-T +0 [-1,+0] same
+r40   NORMAL      step5   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+0] same
+r40   NORMAL      step6   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  | TS-T +0 [-0,+1] same  | D-T +0 [-0,+2] same
+r40   NORMAL      step7   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+0] same
+r40   NORMAL      step8   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  | TS-T +0 [-0,+0] same  | D-T +0 [-0,+0] same
+r40   NORMAL      step9   T      4 (11, mem 11, idle 0)  TS      4 (11, mem 11, idle 0)  D      4 (11, mem 11, idle 0)  | TS-T +0 [-1,+0] same  | D-T +0 [-1,+0] same
+r40   OPEN-SCROLL stop    T   3740 (11, mem 0, idle 0)  TS   4185 (11, mem 0, idle 0)  D   1608 (11, mem 0, idle 0)  | TS-T +432 [+209,+492] loss  | D-T -2151 [-2216,-2127] gain
+r40   RUN         stop    T   4033 (11, mem 0, idle 0)  TS   4037 (11, mem 0, idle 0)  D   1353 (11, mem 0, idle 0)  | TS-T +7 [-34,+59] same  | D-T -2665 [-2704,-2605] gain
+r40   SMALL       step0   T   1136 (9, mem 0, idle 0)  TS    151 (11, mem 0, idle 3)  D    175 (9, mem 0, idle 0)  | TS-T -975 [-1018,-949] gain  | D-T -969 [-1002,-948] gain
+r40   SMALL       whole   T  13470 (9, mem 0, idle 0)  TS  12560 (11, mem 0, idle 0)  D  12518 (9, mem 0, idle 0)  | TS-T -907 [-1011,-851] gain  | D-T -962 [-1033,-907] gain
+r40   TURN-CLOCK  stop    T      4 (10, mem 10, idle 0)  TS      5 (11, mem 11, idle 0)  D      5 (11, mem 11, idle 0)  | TS-T +1 [-0,+1] same  | D-T +0 [-0,+1] same
+twice, bytes per byte needed, dials, first picture (medians):
+  c725  BURST       D       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 792.0
+  c725  BURST       D-cubic twice 0 (max 0) bytes 1.000 dials 1 first 727
+  c725  BURST       T       twice 0 (max 0) bytes 1.000 dials 1 first 811
+  c725  BURST       T-cubic twice 0.0 (max 0) bytes 1.000 dials 1.0 first 732.5
+  c725  BURST       TS      twice 0 (max 0) bytes 1.000 dials 1 first 842
+  c725  FLICK       D       twice 0 (max 0) bytes 1.000 dials 1 first 851
+  c725  FLICK       D-cubic twice 0 (max 0) bytes 1.000 dials 1 first 733
+  c725  FLICK       T       twice 0 (max 0) bytes 1.000 dials 1 first 842
+  c725  FLICK       TS      twice 0 (max 0) bytes 1.000 dials 1 first 790
+  c725  JUMP        D       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 788.0
+  c725  JUMP        D-cubic twice 0.0 (max 0) bytes 1.000 dials 1.0 first 737.5
+  c725  JUMP        T       twice 0 (max 0) bytes 1.000 dials 1 first 856
+  c725  JUMP        T-cubic twice 0.0 (max 0) bytes 1.000 dials 1.0 first 730.0
+  c725  JUMP        TS      twice 0 (max 0) bytes 1.000 dials 1 first 775
+  c725  JUMPS       D       twice 0 (max 0) bytes 1.000 dials 1 first 787
+  c725  JUMPS       D-cubic twice 0.0 (max 0) bytes 1.000 dials 1.0 first 732.0
+  c725  JUMPS       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 829.0
+  c725  JUMPS       T-cubic twice 0 (max 0) bytes 1.000 dials 1 first 733
+  c725  JUMPS       TS      twice 0 (max 0) bytes 1.000 dials 1 first 785
+  c725  NORMAL      D       twice 0 (max 0) bytes 1.000 dials 1 first 822
+  c725  NORMAL      D-cubic twice 0.0 (max 0) bytes 1.000 dials 1.0 first 739.0
+  c725  NORMAL      T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 849.0
+  c725  NORMAL      T-cubic twice 0 (max 0) bytes 1.000 dials 1 first 738
+  c725  NORMAL      TS      twice 0 (max 0) bytes 1.000 dials 1 first 815
+  c725  OPEN-SCROLL D       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 781.0
+  c725  OPEN-SCROLL D-cubic twice 0 (max 0) bytes 1.000 dials 1 first 748
+  c725  OPEN-SCROLL T       twice 0 (max 0) bytes 1.000 dials 1 first 782
+  c725  OPEN-SCROLL TS      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 786.5
+  c725  RUN         D       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 800.5
+  c725  RUN         D-cubic twice 0.0 (max 0) bytes 1.000 dials 1.0 first 756.0
+  c725  RUN         T       twice 0 (max 0) bytes 1.000 dials 1 first 750
+  c725  RUN         T-cubic twice 0.0 (max 0) bytes 1.000 dials 1.0 first 734.0
+  c725  RUN         TS      twice 0 (max 0) bytes 1.000 dials 1 first 853
+  c725  SMALL       D       twice 0 (max 0) bytes 1.000 dials 1 first 573
+  c725  SMALL       D-cubic twice 0 (max 0) bytes 1.000 dials 1 first 567
+  c725  SMALL       T       twice 0 (max 0) bytes 1.043 dials 1 first 571
+  c725  SMALL       T-cubic twice 0 (max 0) bytes 1.002 dials 1 first 573
+  c725  SMALL       TS      twice 0.0 (max 0) bytes 1.002 dials 1.0 first 577.5
+  c725  TURN-CLOCK  D       twice 13.0 (max 13) bytes 1.000 dials 1.0 first 766.5
+  c725  TURN-CLOCK  D-cubic twice 13 (max 13) bytes 1.000 dials 1 first 740
+  c725  TURN-CLOCK  T       twice 13.0 (max 13) bytes 1.000 dials 1.0 first 844.0
+  c725  TURN-CLOCK  T-cubic twice 13.0 (max 13) bytes 1.000 dials 1.0 first 738.5
+  c725  TURN-CLOCK  TS      twice 13.0 (max 13) bytes 1.000 dials 1.0 first 813.0
+  f20   BURST       D       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 657.5
+  f20   BURST       T       twice 0 (max 0) bytes 1.000 dials 1 first 696
+  f20   BURST       TS      twice 0 (max 0) bytes 1.000 dials 1 first 717
+  f20   FLICK       D       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 669.5
+  f20   FLICK       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 684.5
+  f20   FLICK       TS      twice 0 (max 0) bytes 1.000 dials 1 first 665
+  f20   JUMP        D       twice 0 (max 0) bytes 0.955 dials 1 first 740
+  f20   JUMP        T       twice 0.0 (max 0) bytes 0.955 dials 1.0 first 737.0
+  f20   JUMP        TS      twice 0 (max 0) bytes 0.955 dials 1 first 656
+  f20   JUMPS       D       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 651.5
+  f20   JUMPS       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 677.0
+  f20   JUMPS       TS      twice 0 (max 0) bytes 1.000 dials 1 first 710
+  f20   NORMAL      D       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 674.0
+  f20   NORMAL      T       twice 0 (max 0) bytes 1.000 dials 1 first 731
+  f20   NORMAL      TS      twice 0 (max 0) bytes 1.000 dials 1 first 697
+  f20   OPEN-SCROLL D       twice 0.0 (max 0) bytes 0.944 dials 1.0 first 698.0
+  f20   OPEN-SCROLL T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 723.0
+  f20   OPEN-SCROLL TS      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 714.5
+  f20   RUN         D       twice 0 (max 0) bytes 1.000 dials 1 first 671
+  f20   RUN         T       twice 0 (max 0) bytes 1.000 dials 1 first 714
+  f20   RUN         TS      twice 0 (max 0) bytes 1.000 dials 1 first 674
+  f20   SMALL       D       twice 0 (max 0) bytes 1.000 dials 1 first 487
+  f20   SMALL       T       twice 0.0 (max 0) bytes 1.060 dials 1.0 first 482.5
+  f20   SMALL       TS      twice 0 (max 0) bytes 1.003 dials 1 first 482
+  f20   TURN-CLOCK  D       twice 13.0 (max 13) bytes 1.000 dials 1.0 first 666.0
+  f20   TURN-CLOCK  T       twice 13 (max 13) bytes 1.000 dials 1 first 708
+  f20   TURN-CLOCK  TS      twice 13 (max 13) bytes 1.000 dials 1 first 712
+  r150  BURST       D       twice 0 (max 0) bytes 1.000 dials 1 first 4508
+  r150  BURST       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4400.0
+  r150  BURST       TS      twice 0 (max 0) bytes 1.000 dials 1 first 4348
+  r150  FLICK       D       twice 0 (max 0) bytes 1.000 dials 1 first 4464
+  r150  FLICK       T       twice 0 (max 0) bytes 1.000 dials 1 first 4472
+  r150  FLICK       TS      twice 0 (max 0) bytes 1.000 dials 1 first 4315
+  r150  JUMP        D       twice 0 (max 0) bytes 1.000 dials 1 first 4499
+  r150  JUMP        T       twice 0 (max 0) bytes 1.000 dials 1 first 4427
+  r150  JUMP        TS      twice 0 (max 0) bytes 1.000 dials 1 first 4491
+  r150  JUMPS       D       twice 0 (max 0) bytes 1.000 dials 1 first 4479
+  r150  JUMPS       T       twice 0 (max 0) bytes 1.000 dials 1 first 4424
+  r150  JUMPS       TS      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4397.0
+  r150  NORMAL      D       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4478.0
+  r150  NORMAL      T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4417.0
+  r150  NORMAL      TS      twice 0 (max 0) bytes 1.000 dials 1 first 4327
+  r150  OPEN-SCROLL D       twice 0 (max 0) bytes 1.000 dials 1 first 4468
+  r150  OPEN-SCROLL T       twice 0 (max 0) bytes 1.000 dials 1 first 4453
+  r150  OPEN-SCROLL TS      twice 0 (max 0) bytes 1.000 dials 1 first 4331
+  r150  RUN         D       twice 0 (max 0) bytes 1.000 dials 1 first 4337
+  r150  RUN         T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4346.5
+  r150  RUN         TS      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4324.0
+  r150  SMALL       D       twice 0 (max 0) bytes 1.000 dials 1 first 2582
+  r150  SMALL       T       twice 0 (max 0) bytes 1.060 dials 1 first 2593
+  r150  SMALL       TS      twice 0 (max 0) bytes 1.038 dials 1 first 2586
+  r150  TURN-CLOCK  D       twice 0 (max 0) bytes 1.000 dials 1 first 4426
+  r150  TURN-CLOCK  T       twice 0 (max 0) bytes 1.000 dials 1 first 4423
+  r150  TURN-CLOCK  TS      twice 0 (max 0) bytes 1.000 dials 1 first 4305
+  r40   BURST       D       twice 0 (max 0) bytes 1.000 dials 1 first 1687
+  r40   BURST       T       twice 0 (max 0) bytes 1.000 dials 1 first 1682
+  r40   BURST       TS      twice 0 (max 0) bytes 1.000 dials 1 first 1679
+  r40   FLICK       D       twice 0 (max 0) bytes 1.000 dials 1 first 1668
+  r40   FLICK       T       twice 0 (max 0) bytes 1.000 dials 1 first 1670
+  r40   FLICK       TS      twice 0 (max 0) bytes 1.000 dials 1 first 1673
+  r40   JUMP        D       twice 0 (max 0) bytes 1.000 dials 1 first 1680
+  r40   JUMP        T       twice 0 (max 0) bytes 1.000 dials 1 first 1678
+  r40   JUMP        TS      twice 0 (max 0) bytes 1.000 dials 1 first 1671
+  r40   JUMPS       D       twice 0 (max 0) bytes 1.000 dials 1 first 1679
+  r40   JUMPS       T       twice 0 (max 0) bytes 1.000 dials 1 first 1669
+  r40   JUMPS       TS      twice 0 (max 0) bytes 1.000 dials 1 first 1695
+  r40   NORMAL      D       twice 0 (max 0) bytes 1.000 dials 1 first 1672
+  r40   NORMAL      T       twice 0 (max 0) bytes 1.000 dials 1 first 1706
+  r40   NORMAL      TS      twice 0 (max 0) bytes 1.000 dials 1 first 1701
+  r40   OPEN-SCROLL D       twice 0 (max 0) bytes 1.000 dials 1 first 1668
+  r40   OPEN-SCROLL T       twice 0 (max 0) bytes 1.000 dials 1 first 1649
+  r40   OPEN-SCROLL TS      twice 0 (max 0) bytes 1.000 dials 1 first 1675
+  r40   RUN         D       twice 0 (max 0) bytes 1.000 dials 1 first 1665
+  r40   RUN         T       twice 0 (max 0) bytes 1.000 dials 1 first 1672
+  r40   RUN         TS      twice 0 (max 0) bytes 1.000 dials 1 first 1677
+  r40   SMALL       D       twice 0 (max 0) bytes 1.000 dials 1 first 821
+  r40   SMALL       T       twice 0 (max 0) bytes 1.078 dials 1 first 816
+  r40   SMALL       TS      twice 0 (max 0) bytes 1.003 dials 1 first 815
+  r40   TURN-CLOCK  D       twice 0 (max 0) bytes 1.000 dials 1 first 1683
+  r40   TURN-CLOCK  T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1670.5
+  r40   TURN-CLOCK  TS      twice 0 (max 0) bytes 1.000 dials 1 first 1684

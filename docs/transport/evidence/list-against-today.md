@@ -35,7 +35,7 @@ steps 1…8 each 215 ms, the wait taken at 8; SMALL (600 × 50 kB), from the fir
 a step not shown in 15 s is a frame that never came); for each, a paint from memory (its frame landed before the input)
 or a frame from the server; the link idle while it waited (the relay's server→client queue empty, from each datagram's
 queued bytes: `idleSpans`, **derived**); bytes arrived for each byte of the frames landed (`telemetry.arrivals.bytes`
-over the landed frames' own); frames handed twice. Read by [`against_today.py`](../../../lab/want-message/against_today.py) (`landed`); dials; first picture; SMALL's every frame viewable.
+over the landed frames' own); frames handed twice (`landed`); dials; first picture; SMALL's every frame viewable. Read by [`against_today.py`](../../../lab/want-message/against_today.py).
 
 ## 2 · Pilot, visits, rule
 
@@ -83,7 +83,121 @@ refutes it here:
    ahead): the same within the spread on every gesture, D's gain under a frame's time where any.
 8. **The link idle while a stop waits:** D no more than T on any cell.
 
-## 4 · Results
+## 4 · Results (measured, 2026-12-31)
 
-*None yet.* Raw rows: [`lab/want-message/rows/`](../../../lab/want-message/rows/) (`against-today-pilot.jsonl`,
-`against-today.jsonl`).
+Counted rounds 0–10 (eleven; the cut let round 10 start at 18:19 and it ended 19:53 UTC), 1 386 visits in
+[`against-today.jsonl`](../../../lab/want-message/rows/against-today.jsonl), read by `against_today.py` into
+[`against-today.txt`](../../../lab/want-message/rows/against-today.txt): every judged step, every arm's median with its
+visits, the visits painted from memory and the link's idle while waiting; then each pair's median difference by round,
+its 95 % interval and the verdict. The pilot's rows are apart and not counted.
+
+**Where the host saturates.** VOID visits: r40 5 of 297, r150 8 of 297, f20 32 of 297, c725 103 of 495 (21 %, under the
+amended one in four). By arm at c725: T 15, TS 9, D 13, D-cubic 14, **T-cubic 52** of 99. T-cubic's FLICK and OPEN-SCROLL
+were VOID in all 11 rounds. That arm saturates the relay, so those two cells have no T-cubic figure. SMALL at c725 was
+VOID in 5 or 6 of 11 rounds in every arm.
+
+**The stop, ms, median of the counted visits** (T, TS, D; the interval is D − T's; every 2 MB frame is a frame from the
+server, none from memory):
+
+| link, step | T | TS | D | D − T, 95 % |
+| --- | --- | --- | --- | --- |
+| r40 RUN | 4 033 | 4 037 | **1 353** | −2 665 [−2 704, −2 605] |
+| r40 FLICK | 4 262 | 4 245 | **1 520** | −2 733 [−2 849, −2 590] |
+| r40 JUMPS 2nd, 3rd | 4 408, 4 345 | 4 409, 4 346 | **1 679, 1 737** | −2 727, −2 608 |
+| r40 BURST 4th–6th | 4 279–4 288 | 4 238–4 285 | **1 556–1 608** | −2 629 to −2 737 |
+| r40 OPEN-SCROLL | 3 740 | 4 185 | **1 608** | −2 151 [−2 216, −2 127] |
+| r150 RUN | 4 084 | 4 128 | **1 397** | −2 676 [−2 869, −2 220] |
+| r150 FLICK | 4 449 | 4 294 | **1 781** | −2 754 [−2 886, −2 496] |
+| r150 JUMPS 2nd, 3rd | 4 344, 4 346 | 4 344, 4 344 | **1 675, 1 672** | −2 668, −2 675 |
+| r150 BURST 3rd–6th | 946, 4 220–4 235 | 596, 4 221–4 237 | **595, 1 550–1 705** | −244; −2 528 to −2 685 |
+| r150 OPEN-SCROLL | 4 752 | 3 699 | **1 877** | −2 882 [−3 010, −2 595] |
+| c725 FLICK | 767 | 767 | **423** | −344 [−349, −338] |
+| c725 JUMPS 2nd, 3rd | 763, 762 | 762, 763 | **419, 416** | −344, −346 |
+| c725 BURST 5th, 6th | 644, 642 | 644, 642 | **298, 297** | −346, −344 |
+| f20 FLICK | 788 | 792 | **346** | −356 [−485, −299] |
+| f20 JUMPS 2nd, 3rd | 788, 788 | 788, 788 | **256, 254** | −530, −532 |
+| f20 BURST 5th, 6th | 670, 668 | 670, 668 | **314, 312** | −356, −356 |
+
+Every other judged step is **the same within the spread** for D: the far jump (r40 898 against 898 ms, r150 1 025
+against 1 010, c725 203 against 206, where the 3 ms is a gain), JUMPS's first step, BURST's first three where held, and
+every NORMAL, TURN-CLOCK step and every step at c725 and f20 that paints from memory (2–5 ms). RUN, FLICK and OPEN-SCROLL
+at c725 and f20 paint from memory, because the opening has landed before the scroll.
+
+**SMALL**, 600 × 50 kB: the jump to 599 is r40 1 136 against 175 ms (gain), r150 823 against 754 (same, [−327, +6]),
+c725 250 against 91 (same), f20 210 against 104 (same). Every frame viewable: r40 13.5 against 12.5 s, **r150 25.9 against
+13.4 s**, c725 3.8 against 2.6 s, f20 3.5 against 2.7 s, each a gain.
+
+**Under Cubic at c725** (D-cubic − T-cubic): JUMPS's 2nd and 3rd −346, −347 ms, BURST's 5th and 6th −173, −172, SMALL's
+jump −200 and every frame −911; these gains are under both controllers. FLICK has no T-cubic figure (all VOID): D-cubic
+gives 414 ms, D under `bbr-bound` 423. At c725 D's BURST gain is half under Cubic (−172 against −345 ms) but it is a gain
+under each.
+
+**TS, the shallow buffer under today's asks:** the same as T on every 2 MB gesture but four steps. It gains at r150
+OPEN-SCROLL (−1 053 [−1 118, −594]), r150 JUMPS's first (−288) and BURST's third (−9 [−287, −11]); it **loses at r40
+OPEN-SCROLL (+432 [+209, +492])**. On SMALL it gains the jump at r40, r150 and f20 (−975, −363, −77) and every frame
+viewable at r40 (−907), and **loses every frame viewable at r150 (+502 [+317, +911])**. One loss of under a millisecond
+(c725 RUN, a paint from memory, 4 against 4 ms) is reported and is below any reader's notice.
+
+**Frames twice, bytes, dials.** No frame was handed to the page twice in any arm on OPEN-SCROLL or the 2 MB gestures
+but TURN-CLOCK. There all arms alike hand 13 twice at c725 and f20 and none at r40 and r150: frames let go from memory and
+wanted back. Bytes arrived for each byte needed: SMALL under T 1.04–1.08, TS 1.002–1.038, D and D-cubic 1.000. That is
+today's double send of small frames, gone under the list. On the 2 MB cells 1.000 in every arm (f20 JUMP and OPEN-SCROLL
+0.944–0.955 in some arms: frames still arriving at the visit's end; the measure is a floor). One dial a visit in every
+arm and cell. The first picture is the same in all arms (r40 1.65–1.69 s, r150 4.3–4.5 s, c725 0.73–0.88, f20 0.66–0.76).
+
+**The link idle while a stop waits** (derived from the relay's queue): T idles where D does not at r40 FLICK and JUMPS
+(53–60 ms), r150 JUMPS's first step (333 against 78 ms) and BURST's third (160 against 0). D idles where T does not on two
+steps at r40 (BURST's 5th 16 ms, JUMPS's 3rd 51 ms) out of waits of 1.6–1.7 s.
+
+### The predictions
+
+1. **TS = T but on OPEN-SCROLL:** held on 2 MB gestures but r150 JUMPS's first and BURST's third (small gains);
+   on OPEN-SCROLL TS is **later at r40** (+0.43 s, as the model's +0.57) but **earlier at r150** (−1.05 s, the model said
+   +0.47): **refuted at r150**. Fewer twice: not seen as frames twice in any arm; on SMALL bytes, held (1.002–1.038 against
+   1.04–1.08).
+2. **D gains on T by a frame's time on RUN, FLICK, JUMPS, BURST at r40 and r150:** **held**, 2.5–2.9 s on each step the
+   model named (model 1.3–2.6 s).
+3. **D gains at c725 under `bbr-bound`** on FLICK, JUMPS, BURST: **held** (344–346 ms; model 338, 226, 114). **D-cubic
+   on T-cubic** on FLICK and JUMPS: **held on JUMPS** (346), **not measured on FLICK** (T-cubic VOID); no controller
+   failure where measured.
+4. **NORMAL, TURN-CLOCK, the far jump the same:** held; the far jump paints from the server, not from memory as written,
+   and is the same within the spread.
+5. **OPEN-SCROLL:** D gains on T, **held** (−2.15 s r40, −2.88 s r150); T landing a frame twice: **not seen** (no frame
+   handed twice, bytes 1.000 within the visit).
+6. **SMALL:** D's every frame not later than T's, **held** (earlier on every link); frames twice under T, seen as bytes
+   (1.04–1.08), not as frames handed twice (the page drops a second copy before `landed` hears it).
+7. **f20 the same within the spread, gains under a frame's time:** **refuted**: D gains 356–532 ms on FLICK, JUMPS and
+   BURST, two to three of its frames' 0.17 s.
+8. **D idle no more than T:** **refuted** on two r40 steps by 16 and 51 ms; T idles longer on four others.
+
+## 5 · Verdict, with its scope
+
+**The design is adopted by §9's rule.** No judged step on any link is slower under D than under T beyond the spread between
+rounds (the one sub-millisecond loss is TS's, not D's). Wherever today waits seconds, D gains 2.2–2.9 s at r40 and r150
+(RUN, FLICK, JUMPS, BURST, the scroll during the opening fill). At c725 and f20 it gains 0.34–0.53 s on FLICK, JUMPS and
+BURST, and on 600 small frames it ends 0.8–12.4 s sooner. The gain at c725 is there under `cubic-restart` too, where
+measured.
+
+**The shallow buffer alone is not**: it loses 0.43 s at r40 on the scroll during the opening fill and 0.5 s at r150 on
+600 small frames, and gains only where the list would have too. **The two go in together, as the design.**
+
+*Scope:* the product's viewer in headless Chromium, two trees (`8f4e57e668`, `2b7c5af0da`), the Python relay's simulated
+links (r40, r150, c725, f20), no loss but the queue's, no phone, no real radio, fixtures of trivially decoded frames
+(`dbts_b1` padded to 2.08–2.20 MB; 600 × 50 kB), one 4-core cloud container. Not measured: T-cubic on FLICK and
+OPEN-SCROLL at c725 (the relay saturates); SMALL at c725 on 5–6 rounds only. Three cells asked more rounds than the cut
+allowed (§2: BURST's third at r150 and r40, RUN at r150), and each is reported as it stands. All three have intervals
+wholly under 0 for D, so the verdict does not rest on them. The 2 MiB send window is the build's; 4 MiB was not run.
+
+## For the owner, in plain words
+
+We ran the real viewer against today's release on four simulated networks: a slow link at two distances, a fast
+cellular link with a deep buffer, and a fast steady link. Each gesture was repeated eleven times, alternating the
+versions. With the full design (the viewer sending its ordered list, the server keeping its send buffer small), every
+gesture that keeps a reader waiting today got faster, and none got slower. On the slow links, a fast scroll, a flick, a
+jump or a burst of steps now shows its image in about 1.5 seconds instead of about 4.3. Scrolling while the first images
+are still arriving takes 1.6 to 1.9 seconds instead of 3.7 to 4.8. On the fast links the same gestures gain about a third
+to a half of a second. A series of 600 small images finishes in half the time on the slower distant link. The cellular
+result also holds with the older congestion control, where we could measure it. The small server buffer on its own,
+with today's viewer, is not worth taking: it makes one early scroll and one small-image series about half a second
+slower. **Recommendation: adopt the design as a whole (list and small buffer together); do not ship the small buffer
+alone.** All of this is a simulation on one machine, not a phone on a real network.
