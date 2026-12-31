@@ -9,6 +9,8 @@ from collections import defaultdict
 
 ARM = {"TS": "A", "D": "L", "DS": "S"}
 LATE_MS = 30
+# A link with no row at 0 %: its one-way delay, which every 0 % cell's median matched to 1 ms.
+ONE_WAY_MS = {"r40": 20, "r150": 75, "c725": 13}
 
 
 def pct(xs, q):
@@ -73,7 +75,7 @@ def main(paths):
         stops = [r["steps"][-1] for r in rs if r.get("steps") and not r.get("stepError")]
         missed = sum(1 for r in rs if r.get("stepError"))
         ups = [u for u in map(last_list_up, rs) if u is not None]
-        b = base.get((link, arm))
+        b = base.get((link, arm), ONE_WAY_MS.get(link) if loss != "one dropped" else None)
         up = ""
         if ups and b is not None:
             late = sum(1 for u in ups if u > b + LATE_MS)
