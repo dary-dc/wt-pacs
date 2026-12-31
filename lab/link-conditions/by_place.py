@@ -1,0 +1,108 @@
+"""Readers' links by country borders, and the send window W each place of the server needs (docs/transport/link-conditions.md §By where the server is).
+
+Usage: by_place.py <countries.geojson> <tiles.parquet>... ; per tile, test-weighted, as wneeded.py on the ledger:
+W needed = R x (m + 25 ms) + 128 KiB, m = the tile's idle RTT + the path from the reader's country to the server's
+place (out-atlas.txt, the anchors' mesh medians, rounded). The wait W adds under a controller that fills the network
+queue is (W - R x m) / R when positive.
+"""
+import json
+import sys
+
+import numpy as np
+import pyarrow.parquet as pq
+import shapely
+
+READERS = ["UY", "AR", "BR", "PY", "BO", "CL", "PE", "CO", "EC"]
+PATH_MS = {  # reader country: server place -> mesh median, ms; PY from ordinary probes, access included
+    "UY": {"same city": 0, "in the country": 4, "Buenos Aires": 11, "Sao Paulo": 27, "Santiago": 45,
+           "Ashburn": 133, "Frankfurt": 167},
+    "AR": {"same city": 0, "in the country": 40, "Montevideo": 23, "Sao Paulo": 38, "Santiago": 36,
+           "Ashburn": 153, "Frankfurt": 238},
+    "BR": {"same city": 0, "in the country": 33, "Montevideo": 28, "Sao Paulo": 2, "Santiago": 51,
+           "Ashburn": 118, "Frankfurt": 198},
+    "PY": {"same city": 0, "in the country": None, "Montevideo": 51, "Sao Paulo": 20, "Santiago": 56,
+           "Ashburn": None, "Frankfurt": None},
+    "BO": {"same city": 0, "in the country": None, "Montevideo": 63, "Sao Paulo": 81, "Santiago": 94,
+           "Ashburn": 115, "Frankfurt": 213},
+    "CL": {"same city": 0, "in the country": 9, "Montevideo": 36, "Sao Paulo": 52, "Santiago": 1,
+           "Ashburn": 132, "Frankfurt": 217},
+    "PE": {"same city": 0, "in the country": None, "Montevideo": 100, "Sao Paulo": 94, "Santiago": 46,
+           "Ashburn": 105, "Frankfurt": 196},
+    "CO": {"same city": 0, "in the country": 22, "Montevideo": 132, "Sao Paulo": 159, "Santiago": 122,
+           "Ashburn": 82, "Frankfurt": 163},
+    "EC": {"same city": 0, "in the country": 22, "Montevideo": 130, "Sao Paulo": 162, "Santiago": 137,
+           "Ashburn": 87, "Frankfurt": 175},
+}
+WORLD_PATHS = [0, 25, 50, 100, 150, 200]
+W_MIB = [2, 4, 6, 8, 10]
+MIB = 1024 * 1024
+
+
+def wq(v, w, qs):
+    o = np.argsort(v)
+    cum = np.cumsum(w[o]) / w.sum()
+    return [v[o][min(np.searchsorted(cum, q), len(v) - 1)] for q in qs]
+
+
+def borders(path):
+    parts = {}
+    for f in json.load(open(path))["features"]:
+        code = f["properties"]["ISO_A2_EH"]
+        if code in READERS:
+            parts.setdefault(code, []).append(shapely.from_geojson(json.dumps(f["geometry"])))
+    shapes = {code: shapely.union_all(g) for code, g in parts.items()}
+    for g in shapes.values():
+        shapely.prepare(g)
+    return shapes
+
+
+def window_line(label, rate, idle, w, path_ms):
+    m = idle + path_ms / 1000.0
+    need = rate * (m + 0.025) + 128 * 1024
+    p50, p90 = wq(need, w, [0.5, 0.9])
+    cover = " ".join(f"{w[need <= x * MIB].sum() / w.sum():5.3f}" for x in W_MIB)
+    wait = " ".join(f"{wq(np.maximum(x * MIB - rate * m, 0) / rate, w, [0.5])[0] * 1000:4.0f}" for x in W_MIB)
+    print(f"    {label:16s} +{path_ms:3d} ms  W p50 {p50 / MIB:5.2f} p90 {p90 / MIB:5.2f} MiB | covered {cover}"
+          f" | wait p50 ms {wait}")
+
+
+def links(name, rate_mbit, up_mbit, idle_ms, loaded_ms, w):
+    qs = [0.10, 0.25, 0.50, 0.75, 0.90]
+    f = lambda v: " ".join(f"{x:6.1f}" for x in wq(v, w, qs))
+    print(f"  {name}: {int(w.sum())} tests; p10 p25 p50 p75 p90")
+    print(f"    down Mbit/s       {f(rate_mbit)}")
+    print(f"    up Mbit/s         {f(up_mbit)}")
+    print(f"    idle RTT ms       {f(idle_ms)}")
+    print(f"    loaded RTT ms     {f(loaded_ms)}")
+    print(f"    under 20 / 50 Mbit/s down: {w[rate_mbit < 20].sum() / w.sum():.3f} {w[rate_mbit < 50].sum() / w.sum():.3f}")
+
+
+def summarize(path, shapes):
+    t = pq.read_table(path, columns=["avg_d_kbps", "avg_u_kbps", "avg_lat_ms", "avg_lat_down_ms", "tests",
+                                     "tile_x", "tile_y"])
+    c = {k: t.column(k).to_numpy(zero_copy_only=False).astype(float) for k in t.column_names}
+    ok = ~np.isnan(c["avg_lat_ms"]) & ~np.isnan(c["avg_lat_down_ms"]) & (c["avg_d_kbps"] > 0)
+    print(path.rsplit("/", 1)[-1])
+    print(f"  columns: covered = share of tests W {W_MIB} MiB fills; wait = median wait W adds if the queue fills")
+    for code in ["world"] + READERS:
+        keep = ok.copy()
+        if code != "world":
+            x0, y0, x1, y1 = shapely.bounds(shapes[code])
+            keep &= (c["tile_x"] >= x0) & (c["tile_x"] <= x1) & (c["tile_y"] >= y0) & (c["tile_y"] <= y1)
+            inside = shapely.contains_xy(shapes[code], c["tile_x"][keep], c["tile_y"][keep])
+            keep[np.flatnonzero(keep)[~inside]] = False
+        w, rate = c["tests"][keep], c["avg_d_kbps"][keep] * 125.0
+        idle = c["avg_lat_ms"][keep] / 1000.0
+        links(code, rate / 125000.0, c["avg_u_kbps"][keep] / 1000.0, c["avg_lat_ms"][keep], c["avg_lat_down_ms"][keep], w)
+        paths = PATH_MS.get(code, {f"+{p} ms": p for p in WORLD_PATHS})
+        for place, ms in paths.items():
+            if ms is None:
+                print(f"    {place:16s} path not known")
+            else:
+                window_line(place, rate, idle, w, ms)
+
+
+if __name__ == "__main__":
+    shapes = borders(sys.argv[1])
+    for p in sys.argv[2:]:
+        summarize(p, shapes)
