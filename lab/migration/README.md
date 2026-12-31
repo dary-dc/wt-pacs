@@ -53,9 +53,11 @@ which leaves within about 0.1 s of the cut, while the server is still sending (*
 The threshold counts from what the server did, not from the quiet second's constant: emptied, that constant would move
 a threshold built on it, and an ACK's move would pass.
 
-**Packet numbers** are left out: quinn gives them only through its `qlog` feature, and the handshake count and the
-stream's numbers already separate a move from a reconnect. The non-default `qlog` feature writes them for one run
-(§*The second table*).
+**Packet numbers** are left out: the handshake count and the stream's numbers already separate a move from a
+reconnect. The non-default `qlog` feature writes them for one run (§*The second table*). *Corrected 2026-12-31:* this
+said quinn gives them only through `qlog`; its `trace` log has them too, `recv{space=Data pn=…}`, beside `migration
+initiated` (*source*, quinn-proto 0.11.19, `connection/mod.rs:2335`, `:3064`). `qlog` stays the one a program reads: its
+format is structured, the log's wording is not.
 
 ## Why it moves (*source*, quinn-proto 0.11.19 and quinn-udp 0.5.16)
 
