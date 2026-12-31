@@ -4,6 +4,16 @@ heartbeat: 2026-12-31 01:10 UTC
 by: 7h7aP9si
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: six new cases and the receive-only shares in `lab/migration/` (second table), the page `docs/transport/evidence/migration-by-the-system.md`; `lab/` and `docs/` only.
+1. Branch `claude/migration-what-decides-it` from `claude/release-v0`, PR 1104's branch merged in (--no-ff); first table untouched.
+2. Cases reuse `run.sh` (one `ip` step per case at the cut, a restore step after a gap) and `main.rs` (a case enum, one fact added at most: the longest silence on the stream). TCP: the same program's TCP twin; what the client sends is read from the server-side link counters and `ss -tin`, both iproute2, no capture tool. IPv6: the same namespaces with `nodad` addresses.
+3. Receive-only: theory and predictions written in the page and pushed before any run; 40 cuts each at 10, 50, 100 ms spacing (cut offsets k/40 of the spacing) and 40 on a full-speed download; a move within 200 ms of the cut counts as owed.
+4. qlog: a non-default `qlog` feature; one moves and one reconnects run; packet numbers beside the stream's.
+5. RFC 9000 §2, §2.2, §12.3 quoted verbatim from rfc-editor.org; quinn sentences checked at quinn-proto 0.11.19.
+Checked by: each new case passes 5 of 5 and one mutant per case fails; the shares recomputed from the pushed rows.
+
 ## Resume
 
 2026-12-31 01:10 UTC: claimed. Next: the brief.
