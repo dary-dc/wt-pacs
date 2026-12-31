@@ -1,0 +1,36 @@
+diff --git a/lab/scripts/link_impair.py b/lab/scripts/link_impair.py
+index f31a856cc4..f5e1790006 100755
+--- a/lab/scripts/link_impair.py
++++ b/lab/scripts/link_impair.py
+@@ -366,7 +366,7 @@ class Pipe:
+         link.tx.append((departure, size))
+         link.queued += size
+         if self.queue_log:
+-            self.queue_log.write("%d %d\n" % (round(now * 1e9), link.queued))
++            self.queue_log.write("%d %d %d\n" % (round(now * 1e9), link.queued, size) if self.queue_log.line_buffering else "%d %d\n" % (round(now * 1e9), link.queued))
+         self.schedule(departure, payload, to)
+ 
+     def schedule(self, departure, payload, to):
+@@ -854,6 +854,7 @@ def main():
+     for plane in udps:
+         plane.to_client.drop_log, plane.to_client.queue_log = drop_log, queue_log
+         plane.to_server.drop_log = drop_log_up
++        if os.environ.get('UP_QUEUE_LOG'): plane.to_server.queue_log = open(os.environ['UP_QUEUE_LOG'], 'w', buffering=1)
+     tcp = TcpPlane(sel, *args.tcp, args, rng, links, lateness) if args.tcp else None
+     tun = TunPlane(sel, args, rng, radio.get, lateness) if args.tun else None
+     if tun:
+diff --git a/server/src/transport/link.rs b/server/src/transport/link.rs
+index 402a5136e0..dc875e99e7 100644
+--- a/server/src/transport/link.rs
++++ b/server/src/transport/link.rs
+@@ -108,6 +108,10 @@ impl Link {
+         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
+         match self {
+             Self::Quic { media, connection, shallow, #[cfg(feature = "lab-levers")] lab, .. } => {
++                if tracing::enabled!(Level::DEBUG) {
++                    let path = connection.quic().stats().path;
++                    debug!(frame = idx, unsent = connection.quic().unsent_stream_bytes(), cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, lost = path.lost_packets, "frame begun");
++                }
+                 if ask && tracing::enabled!(Level::DEBUG) {
+                     let path = connection.quic().stats().path;
+                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");

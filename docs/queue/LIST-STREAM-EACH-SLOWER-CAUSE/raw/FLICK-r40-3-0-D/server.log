@@ -1,0 +1,42 @@
+2026-12-31T22:53:52.104780Z DEBUG wtransport::driver::worker: Started
+2026-12-31T22:53:52.148664Z DEBUG series_server::transport::link: frame begun frame=0 unsent=0 cwnd=241158 rtt_us=41682 lost=0
+2026-12-31T22:53:52.190709Z DEBUG series_server::transport::server: list read first=0
+2026-12-31T22:53:52.897614Z DEBUG series_server::transport::link: frame begun frame=1 unsent=60252 cwnd=334189 rtt_us=131058 lost=0
+2026-12-31T22:53:53.760376Z DEBUG series_server::transport::link: frame begun frame=2 unsent=51452 cwnd=334876 rtt_us=128641 lost=0
+2026-12-31T22:53:54.623273Z DEBUG series_server::transport::link: frame begun frame=3 unsent=53027 cwnd=347028 rtt_us=135577 lost=1
+2026-12-31T22:53:55.476649Z DEBUG series_server::transport::link: frame begun frame=4 unsent=52721 cwnd=356044 rtt_us=132337 lost=3
+2026-12-31T22:53:56.368836Z DEBUG series_server::transport::link: frame begun frame=5 unsent=54471 cwnd=290037 rtt_us=109646 lost=15
+2026-12-31T22:53:57.216804Z DEBUG series_server::transport::link: frame begun frame=6 unsent=57402 cwnd=342105 rtt_us=131217 lost=15
+2026-12-31T22:53:58.098742Z DEBUG series_server::transport::link: frame begun frame=7 unsent=54904 cwnd=355927 rtt_us=132776 lost=15
+2026-12-31T22:53:58.977858Z DEBUG series_server::transport::link: frame begun frame=8 unsent=60102 cwnd=299910 rtt_us=109756 lost=21
+2026-12-31T22:53:59.866126Z DEBUG series_server::transport::link: frame begun frame=9 unsent=53880 cwnd=276460 rtt_us=102206 lost=27
+2026-12-31T22:54:00.735342Z DEBUG series_server::transport::link: frame begun frame=10 unsent=54278 cwnd=285100 rtt_us=107824 lost=33
+2026-12-31T22:54:01.583367Z DEBUG series_server::transport::link: frame begun frame=11 unsent=56189 cwnd=342128 rtt_us=131084 lost=33
+2026-12-31T22:54:02.556740Z DEBUG series_server::transport::link: frame begun frame=12 unsent=38787 cwnd=339335 rtt_us=45560 lost=33
+2026-12-31T22:54:03.406883Z DEBUG series_server::transport::link: frame begun frame=13 unsent=54753 cwnd=339489 rtt_us=133468 lost=33
+2026-12-31T22:54:04.282470Z DEBUG series_server::transport::link: frame begun frame=14 unsent=55033 cwnd=339489 rtt_us=131757 lost=33
+2026-12-31T22:54:08.410414Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.411003Z DEBUG series_server::transport::link: frame begun frame=15 unsent=0 cwnd=340114 rtt_us=133247 lost=33
+2026-12-31T22:54:08.428277Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.443620Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.458420Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.476107Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.492084Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.509922Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.525347Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.542827Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.559565Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.575989Z DEBUG series_server::transport::server: list read first=15
+2026-12-31T22:54:08.585411Z DEBUG series_server::transport::server: list read first=16
+2026-12-31T22:54:08.602954Z DEBUG series_server::transport::server: list read first=17
+2026-12-31T22:54:08.618469Z DEBUG series_server::transport::server: list read first=18
+2026-12-31T22:54:08.635001Z DEBUG series_server::transport::server: list read first=19
+2026-12-31T22:54:08.651484Z DEBUG series_server::transport::server: list read first=20
+2026-12-31T22:54:08.669069Z DEBUG series_server::transport::server: list read first=21
+2026-12-31T22:54:08.685701Z DEBUG series_server::transport::server: list read first=22
+2026-12-31T22:54:08.701509Z DEBUG series_server::transport::server: list read first=23
+2026-12-31T22:54:08.718721Z DEBUG series_server::transport::server: list read first=24
+2026-12-31T22:54:09.180218Z DEBUG series_server::transport::link: frame begun frame=24 unsent=63574 cwnd=339185 rtt_us=128368 lost=33
+2026-12-31T22:54:10.073027Z DEBUG series_server::transport::link: frame begun frame=25 unsent=56850 cwnd=339158 rtt_us=132034 lost=33
+2026-12-31T22:54:10.962932Z DEBUG series_server::transport::link: frame begun frame=23 unsent=60015 cwnd=339848 rtt_us=133494 lost=33
+2026-12-31T22:54:41.362361Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=133385 cwnd=339848 sent=27839 lost=33 congestion_events=32 datagrams_tx=27838 sendmsg=3682
