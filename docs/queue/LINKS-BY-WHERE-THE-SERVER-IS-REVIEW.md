@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 21:10 UTC
-heartbeat: 2026-12-31 21:10 UTC
+heartbeat: 2026-12-31 21:13 UTC
 by: rGrsMiMd
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Ends "holds" or fix rows (each with its review) appended to `docs/queue-list-202
 
 ## Resume
 
+2026-12-31 21:13 UTC: 2026-12-31 21:20 UTC: plan pushed; sources fetched to scratch (tiles, borders, M-Lab, surrounded.pdf match SHA256SUMS; three older audit PDFs differ, not this row's); by_place.py and --options rerunning. Arithmetic of §4 and §5 recomputed: holds. Next: diff reruns, path sensitivity (anchor p90 vs median), tile-mean vs per-test, provider pages, findings
 2026-12-31 21:10 UTC: claimed. Next: the brief.
 
 ## Result
