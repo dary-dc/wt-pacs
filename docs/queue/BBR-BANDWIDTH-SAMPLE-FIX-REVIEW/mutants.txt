@@ -1,0 +1,19 @@
+ack_frames_of_two_packets_estimate_the_steady_rate, redone by the review, 2026-12-31, crates.io quinn-proto 0.11.19
+(sha256 0e750cca…befbe) with scripts/patch_crate.sh at claude/bbr-bandwidth-sample 5f37568098;
+cargo test --locked --quiet --no-default-features --lib bw_estimation.
+
+The test as pushed (one packet sent every 100 µs):
+patched:                                                        ok
+M3 prev_total_acked never moves (bytes cumulative, an overestimate): ok   <- SURVIVES
+M4 the guard inverted (==):                                     FAILED, estimate 0 B/s of a steady 12000000 B/s
+M5 the guard on prev_acked_time:                                FAILED, estimate 6000000 B/s
+M6 acked_time stuck at the first frame:                         FAILED, estimate 6000000 B/s
+Why M3 survives (read): the sample is min(send_rate, ack_rate); with one send every 100 µs send_rate is exactly
+12 MB/s, so any ack rate above the link's is capped and an overestimate cannot fail the test.
+
+Variant (bw_estimation_paired_sends.rs: the two packets of each frame sent at one `now`, as a GSO batch is, so
+send_rate is skipped as u64::MAX and the ack rate alone is tested):
+patched:                                                        ok
+M3:                                                             FAILED, estimate 1800000000 B/s
+M5:                                                             FAILED, estimate 6000000 B/s
+the published update:                                           FAILED, estimate 6000000 B/s
