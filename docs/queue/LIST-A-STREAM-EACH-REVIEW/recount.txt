@@ -1,0 +1,33 @@
+('BURST', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'D') n 8 held 0 []
+('BURST', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'DS') n 8 held 1 [(3, 112)]
+('FLICK', 'c725', 'dbts_b1', '', 'D') n 3 held 0 []
+('FLICK', 'c725', 'dbts_b1', '', 'DS') n 3 held 0 []
+('FLICK', 'c725', 'dbts_b1', '--loss 1 --loss-model iid', 'D') n 12 held 3 [(0, 76), (2, 37), (5, 159)]
+('FLICK', 'c725', 'dbts_b1', '--loss 1 --loss-model iid', 'DS') n 12 held 0 []
+('FLICK', 'c725', 'dbts_b1', '--loss 3 --loss-model ge --ge-p 1.03 --ge-r 33', 'D') n 8 held 4 [(1, 50), (2, 64), (4, 92), (6, 42)]
+('FLICK', 'c725', 'dbts_b1', '--loss 3 --loss-model ge --ge-p 1.03 --ge-r 33', 'DS') n 8 held 0 []
+('FLICK', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'D') n 20 held 6 [(2, 53), (4, 82), (5, 103), (9, 141), (10, 65), (11, 46)]
+('FLICK', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'DS') n 20 held 0 []
+('FLICK', 'r150', 'dbts_b1', '', 'D') n 3 held 0 []
+('FLICK', 'r150', 'dbts_b1', '', 'DS') n 3 held 0 []
+('FLICK', 'r150', 'dbts_b1', '--loss 3 --loss-model iid', 'D') n 12 held 3 [(0, 109), (6, 239), (9, 80)]
+('FLICK', 'r150', 'dbts_b1', '--loss 3 --loss-model iid', 'DS') n 12 held 0 []
+('FLICK', 'r150', 'small', '--loss 3 --loss-model iid', 'D') n 8 held 0 []
+('FLICK', 'r150', 'small', '--loss 3 --loss-model iid', 'DS') n 8 held 0 []
+('FLICK', 'r40', 'dbts_b1', '', 'D') n 4 held 0 []
+('FLICK', 'r40', 'dbts_b1', '', 'DS') n 4 held 0 []
+('FLICK', 'r40', 'dbts_b1', '--loss 3 --loss-model iid', 'D') n 9 held 3 [(2, 149), (5, 83), (6, 128)]
+('FLICK', 'r40', 'dbts_b1', '--loss 3 --loss-model iid', 'DS') n 9 held 1 [(7, 131)]
+('JUMPS', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'D') n 8 held 0 []
+('JUMPS', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'DS') n 8 held 0 []
+('TURN-CLOCK', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'D') n 8 held 2 [(2, 136), (7, 125)]
+('TURN-CLOCK', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'DS') n 8 held 0 []
+every lossy c725 flick: held L 13/40 (20.1–48.0 %), S 0/40 (0.0–8.8 %), one-sided Fisher p 0.000; a frame late L 5, S 0, p 0.027
+own seed: held L 6/27 (10.6–40.8 %), S 0/27 (0.0–12.5 %), one-sided Fisher p 0.011; a frame late L 2, S 0, p 0.245
+the one seed: held L 7/13 (29.1–76.8 %), S 0/13 (0.0–22.8 %), one-sided Fisher p 0.003; a frame late L 3, S 0, p 0.110
+TWO D 0 second list read 108 ms after its own write, 128 after the first's
+TWO DS 0 second list read 20 ms after its own write, 41 after the first's
+TWO DS 1 second list read 20 ms after its own write, 40 after the first's
+TWO D 1 second list read 131 ms after its own write, 152 after the first's
+TWO D 2 second list read 136 ms after its own write, 157 after the first's
+TWO DS 2 second list read 20 ms after its own write, 40 after the first's
