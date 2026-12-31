@@ -35,7 +35,7 @@ p (the fix's patch, byte-identical to the branch's), seeded order u p u p, all t
 (416 rows + 208 mode rows). Fixtures and limits as LIST-LIMIT-AND-CONTROLLER/page.md §0 (a model; no time is a reader's).
 * Spread 0: both runs of each arm identical. The fix's "2 of 416 rows move" reproduces; **plus one mode row**.
 * m1: the fix's evidence §3 says both moved rows are "the second session"; one is the first (`s0`, under-way 1 162 → 1 161 kB).
-* **The re-pointed case, slow-deep-two, W 2 MiB, session s1** (the only BBR run of the 104 that W first holds in Startup,
+* **The re-pointed case, slow-deep-two, W 2 MiB, session s1** (the only BBR run of the 80 traced that W first holds in Startup,
   both arms): W first holds at 4.49 s in Startup; **in both arms BBR is still in Startup at 10 s**, bandwidth estimate
   5.1 Mbit/s, gain × BDP 84 kB. The window: u 5 431 kB still growing, p 3 307 kB flat (peak = end). Queue 2 205 → 2 204 ms,
   loss 0.0168 and use 0.843 unchanged. Without W, or at W 4 MiB, the same session leaves Startup at 5.44 s.
