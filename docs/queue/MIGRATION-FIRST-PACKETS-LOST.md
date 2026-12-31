@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 19:59 UTC
-heartbeat: 2026-12-31 19:59 UTC
+heartbeat: 2026-12-31 20:03 UTC
 by: r9Ctr11K
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-31 20:03 UTC: 20:25 UTC: plan pushed; iproute2 installed by apt (not in the container), nft present. Next: five cases in lab/migration (main.rs, run.sh) on claude/migration-what-decides-it, then runs.
 2026-12-31 19:59 UTC: claimed. Next: the brief.
 
 ## Result
