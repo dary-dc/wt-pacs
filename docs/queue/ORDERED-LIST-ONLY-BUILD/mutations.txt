@@ -1,0 +1,7 @@
+Mutations of server/src/transport/newest_list.rs, each run against the newest_list and list_model tests (2026-12-31):
+forget ignored (bits never cleared)          : 4 failed
+written marks the list's next, not the frame : failed
+forget applied when the loop reads           : 2 failed (of 16)
+a stopped reader does not end the session    : the loop tests hang (timeout, 300 s)
+a bad list clears the last good one          : 2 failed (of 14)
+forget naming a frame past the series kept   : 1 failed (of 14)
