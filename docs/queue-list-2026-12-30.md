@@ -64,6 +64,16 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-SIMPLEST-SERVER-REVIEW | 01-01 00:00 | LIST-SIMPLEST-SERVER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | LIST-SIMPLEST-SERVER-FIX (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:10 | — | B1 and m1–m7 of `docs/queue/LIST-SIMPLEST-SERVER-REVIEW/findings.md` in `docs/queue/LIST-SIMPLEST-SERVER/page.md` on the ledger | 12-31 23:59 |
 | LIST-SIMPLEST-SERVER-FIX-REVIEW (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:10 | LIST-SIMPLEST-SERVER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
+| LIST-LIMIT-AND-CONTROLLER | 01-01 00:00 | — | `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md` on the ledger | 12-31 23:59 |
+| LIST-LIMIT-AND-CONTROLLER-REVIEW | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| LINK-DATA-AUDIT | 01-01 00:00 | — | `docs/transport/link-conditions.md` corrected in place on `claude/link-data-audit` from `claude/release-v0`, draft PR into it; the findings in `docs/queue/LINK-DATA-AUDIT/page.md` on the ledger | 12-31 23:59 |
+| LINK-DATA-AUDIT-REVIEW | 01-01 00:00 | LINK-DATA-AUDIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-NEVER-TWICE | 01-01 00:00 | — | `docs/queue/LIST-NEVER-TWICE/page.md` on the ledger; any model on `claude/list-never-twice` from `claude/list-two-gains` | 12-31 23:59 |
+| LIST-NEVER-TWICE-REVIEW | 01-01 00:00 | LIST-NEVER-TWICE done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| LIST-A-STREAM-EACH | 01-01 00:00 | — | `docs/queue/LIST-A-STREAM-EACH/page.md` on the ledger; the trial's build and rows on `claude/list-a-stream-each` from `claude/ordered-list` | 12-31 23:59 |
+| LIST-A-STREAM-EACH-REVIEW | 01-01 00:00 | LIST-A-STREAM-EACH done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-LIMIT-AND-CONTROLLER-REVIEW done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
+| ORDERED-LIST-ONLY-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD done | blind, §Reviews; ends "ready for a trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -280,6 +290,45 @@ the model's rows unchanged (no rerun needed but for a new count); a diff of the 
 
 Blind, §Reviews: each of B1, m1–m7 closed against the code, rows or source it cites, the line counts redone by function,
 nothing else on the page changed. Ends "holds" or blocked for the owner.
+
+### LIST-LIMIT-AND-CONTROLLER
+
+*The owner, 12-31:* W, the limit on what is under way (`LIST-DESIGN/page.md` §4), is sized to keep the link full even when acknowledgements come late. Does that fight the congestion controller's job, keeping the network's queue short included?
+*Question, one:* with a fixed W and L beside each controller, who decides what is under way at each moment, and does one ever undo the other's work? *Decides:* whether W stays, its size, and what the spec may promise about the network queue.
+*Plan, theory and reading; a model only where theory does not decide.* (1) From the specifications (RFC 9002, RFC 9438, the BBR drafts) and quinn's source: what each of Cubic, `cubic-restart`, quinn's BBR, `bbr-bound` and BBRv3 does when the sender is held by W or by L and not by the window: when it counts as application-limited, how its window or its rate estimate moves then and after, pacing included, and in a quiet read.
+(2) The three regions, as formulas: W under what the link needs, between that and the controller's window, and above it. In each, who binds, the network queue left, the link's idle time. Say plainly on which links W keeps the queue short, and on which it does not (a slow link with a deep queue, where 4 MB is seconds). (3) Late acknowledgements: the 25 ms, acknowledgements thinned or compressed by a radio, a loss (quinn frees a piece only once it is acknowledged whole).
+(4) Rate falls and rises, a longer round trip, two sessions on one link. (5) Without W, with L alone, what is lost and under which controller. (6) W at 2, 4 and 10 MB and one better way if found, side by side. Ends with one proposal and the plain-prose explanation for the owner.
+
+### LINK-DATA-AUDIT
+
+*The owner, 12-31:* the design's limits are sized from `docs/transport/link-conditions.md` (Ookla's open tiles, M-Lab's NDT and papers). Is that data reliable, recent, and valid for us? Then act on the answer.
+*Question, one:* which figures of §Link profiles may size a design for our readers, with what correction? *Decides:* the target links, W's size (`LIST-DESIGN/page.md` §4) and the lab's links.
+*Plan.* (1) For each source in use: who measured, when, how, what it leaves out, its publisher's own warnings quoted; pins checked, the summary scripts rerun on the pinned files. (2) *Valid for us:* a phone or a workstation reading images over one connection from one server, often far away, for minutes, not a short test with many connections to a near server. What each figure overstates or understates, and by how much where a source says so. Medians of tiles are not a spread of readers; the 90th percentile of the rate and that of the round trip are not the same link: is a joint figure to be had?
+(3) *Recent and better:* search for sources newer or closer to us (regulators, M-Lab's later data, crowdsourced studies, academic measurements of loaded latency, loss and one-flow rate), Latin America and Spain apart if data exists. Take only those with a method and a date. (4) Rebuild the profiles: rate, idle and loaded round trip, loss, queue, by link kind, each with its confidence, and "not known" where it is. (5) *Act:* correct the page in place on the branch; list every place that uses a changed figure (the spec's W table, the lab's r40, r150, c725 and fast link, `controllers.md`, `links-and-needs.md`), with the new value; append a fix row for each that would change a decision.
+No figure from our own devices or sites goes into the page. Ends with the plain-prose explanation for the owner.
+
+### LIST-NEVER-TWICE
+
+*The owner, 12-31:* LIST-SIMPLEST-SERVER proposes a mark on each entry of the list in its place; it still sends a frame twice when the reader jumps away and back while the frame is on its way. That is not good enough yet; more rounds are needed. They want few messages, little state, and the loop they described.
+*Question, one:* what is the simplest design, page and server together, in which no frame is sent twice while on its way and none is ever missing? *Decides:* the spec's §4 and what ORDERED-LIST-ONLY-BUILD builds.
+*Known (`LIST-SIMPLEST-SERVER/page.md` §2, reviewed):* a server that reads only writes, lists and acknowledgements cannot tell "left out and back" from "landed and lost". So look at what the page may do differently, not only at the server. *Plan.*
+(1) How often each event happens and its cost: a jump away and back within a frame's trip; a frame lost after landing, by cause (`LIST-ONLY-MESSAGE/page.md` §1). Can a cause be removed at its root, so that a landed frame is never needed again on the same connection (its compressed bytes kept until it is decoded and stored; a device with no store told apart)?
+(2) The ways, none preferred, and better ones if found: the page goes on naming a frame that may be on its way, at the end of its list, until it lands; the same only once its first bytes have come; the marks cleared only with the acknowledgement; every frame written remembered and a lost one asked on a new connection, or by a field, or by two lists; a count; the page never needing a landed frame again. For each: twice, never, bytes nobody wanted, messages, fields, state on each side, lines, the WebSocket.
+(3) Prove the survivors: write the page's and the server's rules as a small state machine and check **every** order of events exhaustively for a few frames and lists (a lost, late or replaced list; a landing; a loss; an eviction; a reconnection), not random runs only; then LIST-TWO-GAINS's model for bytes and waits, AWAY-BACK included. Put each known fault back and see it caught.
+(4) One proposal, or two if the choice is the owner's, each as at most twenty lines of pseudocode. If nothing gives both without a field, say so with the smallest field. Nothing is built in the product. Ends with the plain-prose explanation for the owner, with the jump away and back followed step by step.
+
+### LIST-A-STREAM-EACH
+
+*The owner, 12-31:* evaluate by theory and by a run whether a stream for each list makes a difference on an uplink that loses packets. The design keeps the one ordered stream meanwhile. *Known:* `LIST-ON-A-LOSSY-UPLINK/page.md`, reviewed: the theory and a replay of send times; no run ever lost a packet on the way up.
+*Question, one:* on a real QUIC connection with loss on the uplink, how much later is the stop's frame with one ordered stream than with a stream for each list, against today's asks? *Decides:* whether the carrier changes.
+*Plan.* (1) Gather the theory's predictions, per gesture, link and loss, with sign and size, and push them before any counted run. (2) Build the carrier on the branch behind a lab switch, off by default: a unidirectional stream for each list, the newest told by QUIC's stream number, what Chromium does when no stream is free handled; tests, each mutated. (3) Check first that the relay loses packets on the way up alone, and that a lost list does hold back the next (an intervention: drop that one packet).
+(4) Arms interleaved and seeded: today's asks, the list on one stream, the list on a stream each. Uplink loss 0, 0.1, 1 and 3 %, single and in bursts; FLICK, BURST, TURN-CLOCK and JUMPS; frames of 50 KB and 2 MB; r40, r150 and c725. A pilot sets the visits. Report how often the last list is late, by how much, and what the reader waits, the distribution and not the mean alone. (5) Against the theory: each disagreement explained. Limits stated: a relay, no phone. Ends with the plain-prose explanation for the owner.
+
+### ORDERED-LIST-ONLY-BUILD
+
+*The owner, 12-31:* the new version has lists only: no queue for asks, one place for the newest list. The two kinds of message live side by side in `claude/ordered-list` only because today's asks were kept there to be compared. *Question, one:* does the design hold with the list as the only message that asks for frames?
+*Plan.* On its own branch: the server keeps the one place for the newest list and the loop of `LIST-DESIGN/page.md` §4; what it remembers, and what a lost frame does, is exactly LIST-NEVER-TWICE's reviewed proposal, and W is LIST-LIMIT-AND-CONTROLLER's; if either ends with a choice for the owner, stop there and say so. `request_frame`, `stream_frames`, `end_stream`, the channel of eight, `asks.rs`, the server's fill and the page's four asks and runs go. The exact frame is an entry of the list and the opening ask a first list, as `LIST-ONLY-MESSAGE/page.md` §4.
+The page and server ship together, so nothing of today's wire is kept for older pages. *Wider* and *whole series* are not offered **on this branch**: their place in the release is still open, and nothing about them is decided here. The WebSocket speaks the same list. Tests: the promises' model test over the new loop, LIST-NEVER-TWICE's orders of events as tests, each mutated; the exact press checked. Lines removed and added, product and test apart, and what the lab and the WASM client need to follow. Not timed. Never merged by the row.
 
 ### WIDER-AND-WHOLE-REMOVAL-DRAFT
 
