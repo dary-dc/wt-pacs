@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-30 (a connection that moves without rebind, `lab/migration`); 2026-12-27 (a redial asks only what is owed); 2026-12-26 (how the relay names its series, a proposal, #969 in gather 12); 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-31 (what decides whether a connection that never rebinds goes on, `lab/migration` second table); 2026-12-30 (a connection that moves without rebind, `lab/migration`); 2026-12-27 (a redial asks only what is owed); 2026-12-26 (how the relay names its series, a proposal, #969 in gather 12); 2026-12-25 (the browser under test named by its package; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -15,6 +15,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   found two causes removable without a failure; fixed 2026-12-30 (each connection keeps its port; the silent move is the
   keep-alive's), the rebind and pause-dropped mutants now fail; the fix's blind review queued.
   The gate here stopped at its prerequisites (the WASM client unbuilt in the container); CI on the PR is the gate's run.
+* **What decides whether it goes on, and how soon** (2026-12-31): [`../transport/evidence/migration-by-the-system.md`](../transport/evidence/migration-by-the-system.md),
+  the README's second table on `claude/migration-what-decides-it` (PR 1104 merged in), draft PR into `claude/release-v0`;
+  six cases 30 of 30, the receive-only shares, one mutant per case, qlog packet numbers; `moves-ipv6` owed a host with
+  IPv6. Its blind review queued.
 
 Each page below was reviewed blind to no blocker and is gathered on `claude/app-docs-gather`, a draft PR into
 `claude/release-v0` that replaces the stack of PRs named; the minors each review left are in its findings on the work ledger.

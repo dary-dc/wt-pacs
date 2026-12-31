@@ -1,8 +1,21 @@
 # A client that never calls `rebind` loses its network: what decides whether its connection goes on, and how soon?
 
-*2026-12-31. Lab only: `lab/migration/`, one cloud container, veth links, quinn 0.11.11 / quinn-proto 0.11.19 as the
-release locks them. Behaviour, not a phone's times. Builds on [`lab/migration/README.md`](../../../lab/migration/README.md)
-(its first table: a wildcard-bound quinn client moves to the other link without `Endpoint::rebind`).*
+*2026-12-31. Lab only: [`lab/migration/`](../../../lab/migration/README.md) §The second table, one cloud container,
+veth links, quinn 0.11.11 / quinn-proto 0.11.19 as the release locks them, a debug build. Behaviour, not a phone's times.
+Builds on that README's first table (a wildcard-bound quinn client moves to the other link without `Endpoint::rebind`).
+Labels: **source** (a pinned file or a standard, quoted verbatim, fetched 2026-12-31), **theory**, **derived**,
+**measured**. What exists beside it: the switch client that moves with `rebind` and reconnects,
+[`lab/switch-client/`](../../../lab/switch-client/README.md), and its emulated arms,
+[`../../native/evidence/migration-arms-emulated.md`](../../native/evidence/migration-arms-emulated.md).*
+
+**The answer (scope: the fixture above).** The expected answer holds: the connection goes on at the client's next packet
+sent once a route exists, if its idle limit has not passed first (*measured*, every case below 5 of 5). What decides
+*how soon* is what the client has to send. A client that writes moves within its next write (6–12 ms here). A client
+that only reads has nothing of its own to send: it moves at once only if it owes an acknowledgement at the cut
+(13 to 26 cuts of 40 by the traffic's spacing, 40 of 40 on a full-speed download), and otherwise at its keep-alive, or
+never if it has none. A keep-alive that fires into the gap is not lost: quinn sends it again at doubling intervals, so
+the move comes at the first of those after the return (22–382 ms after it here). A TCP connection sends nothing at all
+over the new link: its source address is gone, the kernel finds no route, and it keeps trying until it times out.
 
 ## 1. The question and the expected answer
 
@@ -14,6 +27,8 @@ and how long a reader waits.
 
 A client that sends nothing of its own moves only when it sends something the server sees from the new address. With no
 keep-alive, the only thing it sends unprompted is an acknowledgement it still owes, or a flow-control update.
+*Corrected 2026-12-31, after the run, of one citation only:* a flow-control update is resent when its packet is lost
+(RFC 9000 §13.3, below); RFC 9002 §6.2 is the probe timeout that sends any unacknowledged ack-eliciting packet's probes.
 
 *Source, quinn-proto 0.11.19:* the default `ack_eliciting_threshold` is 1 (`config/transport.rs:546`), and an immediate
 ACK is required once the ack-eliciting packets since the last ACK *exceed* it
@@ -30,9 +45,128 @@ time an ACK is owed:
 | one each 10 ms | half the time (after the odd packet, 10 ms) | 1/2, 20 of 40 |
 | one each 50 ms | 25 ms of each 50 | 1/2, 20 of 40 |
 | one each 100 ms | 25 ms of each 100 | 1/4, 10 of 40 |
-| a download at full speed | almost always; flow-control updates are owed too, and an unanswered one is sent again (RFC 9002 §6.2) | close to 40 of 40 |
+| a download at full speed | almost always; flow-control updates are owed too, and an unanswered one is sent again | close to 40 of 40 |
 
 The share is a property of the traffic, not of quinn: any stack that delays its ACKs has such a window; its size is
 its ACK delay and its threshold.
 
-*Results: §3, once run.*
+
+## 3. A client that only receives: results (*measured*, 2026-12-31)
+
+`receives-10`, `-50`, `-100`, `-full` in `lab/migration/`: the client writes only its first number and has no keep-alive;
+`wifi` is deleted at 40 moments spread evenly over the server's spacing (k/40 of it), in four rounds of ten, the four
+cases side by side in each (40 runs at once). Raw rows: `lab/migration/rows/2026-12-31-receives.txt`.
+
+| server's packets | moved, of 40 | predicted | its move, after the cut's start |
+| --- | --- | --- | --- |
+| one each 10 ms | 26 (65%) | 20 | 32–92 ms |
+| one each 50 ms | 26 (65%) | 20 | 30–110 ms |
+| one each 100 ms | 13 (33%) | 10 | 76–152 ms |
+| full speed | 40 (100%) | about 40 | 6–88 ms |
+
+Every run that did not move timed out, 3 s after the cut. **What the prediction missed:** the full-speed case and the
+direction are as predicted; the three spaced cases moved more often than the share of time an ACK is owed, by 6, 6 and
+3 of 40. Alone each is within two standard deviations of its prediction (binomial, 40 draws: ±3.2 at 1/2, ±2.7 at
+1/4); together, 65 moves where 50 were predicted is 2.9 standard deviations over (one is 5.2 moves). The 50 and 100 ms shares fit an owed window about
+7.5 ms longer than 25 ms after each lone packet, the 10 ms share an ACK at the second packet leaving about 3 ms after it
+(*derived* from the shares: (25 + 7.5)/50 = 0.65, (25 + 7.5)/100 = 0.325, (10 + 3)/20 = 0.65). Untested candidates: the
+ACK leaving late in a debug build with 80 processes at once, its timer or its sending. Neither changes the
+answer: a reader that moves at once does so by luck of the moment, between a quarter and two thirds of the time here
+for spaced traffic.
+
+The share is a property of the traffic, not of quinn: any stack that delays acknowledgements has the window, sized by
+its delay and its threshold; quinn's are the defaults quoted in §2. A reader in the middle of a download owes one almost
+always, so a reader is most exposed when it is idle, between asks.
+
+## 4. Losing the network for a while (*measured*, 2026-12-31)
+
+`lab/migration/rows/2026-12-31.txt`, 5 runs a case, 30 at once; idle limit 3 s on both ends. The longest wait is the
+longest time between two of the stream's numbers, the server's reading or the client's, whichever is longer.
+
+| case | expected (the brief) | seen, 5 of 5 |
+| --- | --- | --- |
+| no network for 1 s, then `lte` (`gap-short`), the client writing every 10 ms | moves on the first packet sent after `lte` is up | moved 6–12 ms after `lte`'s route came back: the client's next write; the longest wait 1.05–1.07 s, every number in order |
+| no network for 4 s (`gap-long`), over the idle limit | closed before `lte` is up | timed out 3.00–3.03 s after the cut, 1.02–1.06 s before `lte` came back |
+| no network for 2 s (`gap-reader`), the client only reading, keep-alive 1.5 s | a keep-alive, or a probe whose interval has been doubling | moved 22–382 ms after the return, by a probe: in one run traced with qlog, the PING left about 1.5 s after the last packet received, into the gap, then probe pairs at +33, +66, +131, +260 and +517 ms, the last after the return and the move with it (`rows/2026-12-31-gap-reader-qlog.txt`) |
+| the route moves to `lte`, `wifi` stays up (`route-moves`) | moves, no number late | moved 6–14 ms after the route went; the longest wait 13–17 ms either way, as in a run with no cut |
+| `wifi` goes for 1 s and comes back with the same address (`same-address`) | goes on with no new address | the same address throughout, the longest wait 1.02–1.03 s, every number in order: it survived; it did not move |
+| a TCP connection across the same loss of `wifi` (`tcp`) | one SYN; the same bytes sent again from the old address over `lte`, at growing intervals, never answered | one connection opened (`TcpActiveOpens` 1, `TcpPassiveOpens` 1); **nothing sent over `lte`**: the server's `lte` received 0 packets, the client's `TcpRetransSegs` 0, its `IpOutNoRoutes` 698–711 in 7 s, its socket's `backoff` 5 |
+| `moves`, over IPv6 | as over IPv4 | **not run**: this container's kernel has no IPv6 (`/proc/sys/net/ipv6` absent; adding `fd00:9::1/128` answers `RTNETLINK answers: Operation not supported`). The case is in the program and the script; a host with IPv6 runs it with `./run.sh moves-ipv6` |
+
+One mutant per case, 3 runs each, fails every run (`rows/2026-12-31-mutants.txt`): `lte` never back, a 1 s gap for
+`gap-long`, no keep-alive for `gap-reader`, `lte` gone 0.6 s as the route moves, `lte` left up for `same-address` (it
+moves to `lte`, and in one run back to `wifi` when `wifi` returns), `wifi` never cut for `tcp`.
+
+**TCP, what the brief's expectation missed.** The retransmissions are made but never leave: the socket keeps its source
+address, 10.1.0.2, which no interface holds after the cut, and the kernel refuses a route for a source it does not hold.
+*Source*, Linux v6.18 (`net/ipv4/route.c`, sha256 `1d27c1cd8ee7…`, `ip_route_output_key_hash_rcu`):
+
+> `rth = ERR_PTR(-ENETUNREACH);` … `if (!(fl4->flowi4_flags & FLOWI_FLAG_ANYSRC)) {` /
+> `/* It is equivalent to inet_addr_type(saddr) == RTN_LOCAL */` / `if (!__ip_dev_find(net, fl4->saddr, false))` /
+> `goto out;`
+
+and `net/ipv4/ip_output.c` (sha256 `3d74fc3ec79d…`, `__ip_queue_xmit`): "If this fails, retransmit mechanism of transport
+layer will keep trying until route appears or the connection times itself out." The failure counts in `IpOutNoRoutes`
+(`IP_INC_STATS(net, IPSTATS_MIB_OUTNOROUTES)`, same file), which is what the run reads. So "from the old address over
+`lte`" does not happen on Linux with the address gone; it could where the old address stays on the host (a link down
+with its address kept), which this run did not try. Either way the server never answers and TCP has no way to change
+the connection's address: a TCP client reconnects.
+
+## 5. Can the stream's numbers be trusted as a move's proof? Packet numbers beside them (*measured*, *source*)
+
+*Source*, RFC 9000 (<https://www.rfc-editor.org/rfc/rfc9000.txt>), on streams, §2: "Streams in QUIC provide a
+lightweight, ordered byte-stream abstraction to an application." §2.2: "Endpoints MUST be able to deliver stream data
+to an application as an ordered byte stream." On packet numbers, §12.3: "Packet numbers in each space start at packet
+number 0. Subsequent packets sent in the same packet number space MUST increase the packet number by at least one."
+And: "A QUIC endpoint MUST NOT reuse a packet number within the same packet number space in one connection."
+
+*Measured* (quinn's `qlog` feature, a non-default build; `lab/migration/rows/2026-12-31-qlog.txt`, raw files beside it):
+
+| run | 1-RTT packet numbers the server received | the stream's numbers |
+| --- | --- | --- |
+| `moves` | one connection, 0..326, no restart across the move (at about 2.11 s, its stream numbers 205–207); 14, 106 and 230 missing, never sent: quinn skips a number now and then against optimistic-ACK attacks (*source*, `connection/spaces.rs:833–848`) | 0..307, in order, 102 after the move |
+| `reconnects` | two connections: 0..220, then 0..114 | 0..205, then 0 again: 0..101 |
+
+**What each proves.** The stream's numbers in order across the change prove that no byte was lost or repeated *for the
+application* (§2.2 makes the stack deliver them so); they do not prove one connection: a reconnecting application that
+resumed its numbers where it stopped would look the same. Packet numbers that go on without restarting prove the same
+packet number space, that is, one connection (§12.3: "start at packet number 0", never reused in one connection); they
+do not prove the application's data arrived, and since a sender may skip numbers, a gap in them is not a loss. Neither
+alone separates a move from a resumed reconnect without counting handshakes; the lab's proof is the three facts read
+together (one handshake, a new address, the stream's numbers neither skipping nor restarting), and the packet numbers
+agree with it in both runs.
+
+## 6. What it means for a client of ours
+
+*Derived from §3–§4, scope as above.* A native client that leaves its socket on the wildcard address needs no `rebind`
+to move, but a reader must give itself something to send: a keep-alive under the server's idle limit. Its interval is
+the longest a reader waits after a network change when it owes nothing (here 1.5 s after the last packet received);
+if the keep-alive fires while there is no network, the wait stretches to the next doubling probe after the network
+returns, up to about the probe interval reached by then. Shorter keep-alives shorten both, at the cost of a packet per
+interval while idle. The idle limit bounds the gap a connection survives: here 3 s; quinn's default 30 s. TCP has no
+such path: it reconnects. *How it serves the value statement:* a reader that changes network keeps its connection and
+its place, its wait bounded by a number we choose, instead of a re-dial. On these links the link binds, not the decode:
+nothing here decodes.
+
+## 7. Limits, each with how it was found
+
+* One container, veth, no loss and no delay, a debug build, up to 80 processes at once: times are this machine's, not a
+  phone's or a radio's (the fixture, as the first table's).
+* IPv6 not run: the kernel has none (§4, found by the first `moves-ipv6` run).
+* The cut is an `ip` command; its start is the time counted from, so every time includes the command's own (found when
+  the cut's time taken after the command came after the move).
+* The server sees a move at its send tick, 10 ms, or the receiver's spacing (`lab/migration/src/main.rs`).
+* The receive-only shares exceed their prediction; the cause is untested (§3).
+* TCP's "from the old address" untried where the address stays on the host (§4).
+* Android's routing (per-network sockets, its own rules) and a NAT are not modelled (as the first table's README says).
+
+## For the owner, in plain words
+
+When a phone's app loses Wi-Fi and has another network, its QUIC connection can carry on without the app doing
+anything special, as long as the app sends something soon. An app that is writing sends within milliseconds and is
+moved at once. An app that is only reading, like our viewer between asks, may have nothing to send; then the
+connection carries on only when its keep-alive fires. So our client should set a keep-alive, and its length is the
+longest the reader waits: 1.5 s here. If the network is gone for longer than the idle limit (3 s in this test, 30 s by
+default) the connection is gone and the app must reconnect. A plain TCP connection cannot do any of this: it keeps
+trying from an address that no longer exists and never reaches the server. None of this was measured on a phone; it
+is the behaviour of the real Linux network stack and the real quinn library on one machine.

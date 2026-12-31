@@ -54,7 +54,8 @@ The threshold counts from what the server did, not from the quiet second's const
 a threshold built on it, and an ACK's move would pass.
 
 **Packet numbers** are left out: quinn gives them only through its `qlog` feature, and the handshake count and the
-stream's numbers already separate a move from a reconnect.
+stream's numbers already separate a move from a reconnect. The non-default `qlog` feature writes them for one run
+(§*The second table*).
 
 ## Why it moves (*source*, quinn-proto 0.11.19 and quinn-udp 0.5.16)
 
@@ -106,6 +107,71 @@ packet leaves from which address, whether the server moves, whether a stream goe
 (no radio, no loss, no delay, one machine), how Android routes when Wi-Fi goes (its own routing rules and per-network
 sockets), a move between an IPv4-only and an IPv6-only network (a wildcard IPv4 socket cannot reach an IPv6 server),
 and a NAT between client and server.
+
+## The second table: what decides whether it goes on, and how soon
+
+What each case asks and why: [`docs/transport/evidence/migration-by-the-system.md`](../../docs/transport/evidence/migration-by-the-system.md).
+The same program and script; each case changes only what `run.sh` does at the cut (2 s after the client connects) and,
+after a gap, what it brings back. `run.sh` writes the cut's and the return's times (`cut`, `restored`) beside each run,
+and the server prints its move or its end against them (read at its 10 ms send tick).
+
+```bash
+./run.sh gap-short gap-long gap-reader route-moves same-address tcp
+RUNS=10 ROUNDS=4 ROUND=0 ./run.sh receives-10 receives-50 receives-100 receives-full   # then ROUND=1, 2, 3
+```
+
+| case | client | at the cut, then | asserted by the server |
+| --- | --- | --- | --- |
+| `gap-short` | as `moves` | `lte` down, `wifi` deleted; 1 s later `lte` up and its route back | a new address, the client's numbers in order and some after the move, closed with 0; the longest wait between numbers, either way, 500 ms or more |
+| `gap-long` | as `moves` | the same, `lte` back after 4 s (the idle limit is 3 s) | no new address, timed out |
+| `gap-reader` | wildcard, writes only its 0, keep-alive 1.5 s; the server never pauses | as `gap-short`, `lte` back after 2 s | a new address, closed with 0, the longest wait 500 ms or more |
+| `route-moves` | as `moves` | the default route over `wifi` deleted, `wifi` up | a new address, in order, closed with 0, no wait between numbers of 100 ms or more, either way |
+| `same-address` | as `moves` | `lte` down, `wifi` down; 1 s later `wifi` up and its route back | no new address, in order, closed with 0 (the server finishes at 6 s), the longest wait 500 ms or more |
+| `tcp` | a TCP connection, both sides a number each 10 ms (`src/tcp.rs`) | `wifi` deleted | one connection accepted, nothing read from the client after the cut (100 ms allowed for numbers already on their way) |
+| `moves-ipv6` | `moves` over IPv6 (`[::]:0` to `[fd00:9::1]`) | `wifi` deleted | as `moves` |
+| `receives-10`, `-50`, `-100`, `-full` | wildcard, writes only its 0, no keep-alive; the server writes a number each 10, 50, 100 ms, or as fast as it can | `wifi` deleted, at moments spread over the spacing | nothing: it prints `moved` or `stayed`, counted |
+
+For `tcp`, `run.sh` also prints what the server's `lte` link received after the cut (`ip -s link`), the client socket's
+`backoff` (`ss -tin`) and the namespaces' counters `IpOutNoRoutes`, `TcpActiveOpens`, `TcpRetransSegs`,
+`TcpPassiveOpens` (`nstat`).
+
+### Results (*measured*, 2026-12-31)
+
+Fixture: as the first table's (one cloud container, Linux 6.18, 4 cores, veth, no loss, no delay, debug build), with
+30 runs at once for the table below and 40 for each receive round. Raw output: [`rows/2026-12-31.txt`](rows/2026-12-31.txt)
+(with the first table's 25 runs again, 25 of 25 pass), [`rows/2026-12-31-receives.txt`](rows/2026-12-31-receives.txt),
+[`rows/2026-12-31-mutants.txt`](rows/2026-12-31-mutants.txt), [`rows/2026-12-31-qlog.txt`](rows/2026-12-31-qlog.txt),
+[`rows/2026-12-31-gap-reader-qlog.txt`](rows/2026-12-31-gap-reader-qlog.txt).
+
+| case | runs | what the server saw |
+| --- | --- | --- |
+| `gap-short` | 5 of 5 pass | moved 6–12 ms after `lte` came back (1.06–1.08 s after the cut): the client's next number |
+| `gap-long` | 5 of 5 pass | timed out 3.00–3.03 s after the cut, 1.02–1.06 s before `lte` came back |
+| `gap-reader` | 5 of 5 pass | moved 22–382 ms after `lte` came back: the keep-alive's PING left into the gap, and its probes, doubling, reached the first after the return |
+| `route-moves` | 5 of 5 pass | moved 6–14 ms after the route went; the longest wait 13–17 ms |
+| `same-address` | 5 of 5 pass | the same address throughout; the longest wait 1.02–1.03 s; every number in order |
+| `tcp` | 5 of 5 pass | one connection; nothing read after the cut; the server's `lte` received 0 packets; the client's `IpOutNoRoutes` 698–711, `TcpRetransSegs` 0, `backoff` 5 |
+| `moves-ipv6` | **not run** | this container's kernel has no IPv6 (`/proc/sys/net/ipv6` absent; `ip addr add fd00:9::1/128` answers `RTNETLINK answers: Operation not supported`) |
+
+| receive case | moved, of 40 | predicted |
+| --- | --- | --- |
+| `receives-10` | 26 | 20 |
+| `receives-50` | 26 | 20 |
+| `receives-100` | 13 | 10 |
+| `receives-full` | 40 | about 40 |
+
+Every move came 6–152 ms after the cut's start; every `stayed` timed out. One mutant per new case, 3 runs each, every
+run fails: `lte` never back (`gap-short`), a 1 s gap (`gap-long`), no keep-alive (`gap-reader`), `lte` away 0.6 s as
+the route goes (`route-moves`, the longest wait 0.6 s), `lte` left up (`same-address`: it moves to `lte`, and in one run
+back to `wifi` when `wifi` returns), `wifi` never cut (`tcp`: the server reads to the end).
+
+**Packet numbers** (`cargo build --features qlog`, `BIN=<that build> RUNS=1 ./run.sh moves reconnects`; the files are
+`server.qlog`, `client.qlog` and `server-numbers.txt` beside each run, the raw ones in `rows/2026-12-31-qlog/`, runs
+listed by `python3 qlog_runs.py FILE`): in `moves` the server received one connection's 1-RTT packets 0..326 with no
+restart across the move (at about 2.11 s on the qlog clock, the client's stream numbers 205–207), only 14, 106 and 230
+missing, which the client never sent (quinn skips a number now and then against optimistic ACKs,
+`connection/spaces.rs:833–848`); in `reconnects` a second connection's numbers start again at 0, and so do its stream
+numbers.
 
 ## For the owner, in plain words
 
