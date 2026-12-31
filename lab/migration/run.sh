@@ -158,14 +158,32 @@ held_report() {
        END { print "  in the 2 s after the cut the server sent over lte " sent " (" how "), received " received " (IP bytes)" }' "$1/held"
 }
 
+held_received() { awk '/iifname/ { for (i = 1; i <= NF; i++) if ($i == "packets") print $(i + 1) }' "$1/held"; }
+
+# A lost-owed-ack run that stayed counts only if nothing of its client's reached the server over lte; a batch needs one that moved.
+owed_ack_verdict() {
+  if ! grep -q '^LostOwedAck *stayed' "$1/server.txt"; then
+    owed_ack_moved=$((owed_ack_moved + 1))
+  elif [[ $(held_received "$1") != 0 ]]; then
+    echo "  FAIL: stayed, yet the hold counted the client's packets arriving over lte"
+    return 1
+  fi
+}
+
 failed=0
+owed_ack_moved=0
 for case in "${CASES[@]}"; do
   for ((run = 1; run <= RUNS; run++)); do
     cat "$OUT/$case-$run/server.txt"
     [[ $case != tcp ]] || tcp_report "$OUT/$case-$run"
     [[ ! -f $OUT/$case-$run/held ]] || held_report "$OUT/$case-$run"
     grep -q pass "$OUT/$case-$run/verdict" || failed=1
+    [[ $case != lost-owed-ack ]] || owed_ack_verdict "$OUT/$case-$run" || failed=1
   done
 done
+if [[ " ${CASES[*]} " == *" lost-owed-ack "* ]] && ((owed_ack_moved == 0)); then
+  echo "FAIL: no lost-owed-ack run moved first, so none was counted"
+  failed=1
+fi
 echo "each run's output: $OUT"
 exit "$failed"

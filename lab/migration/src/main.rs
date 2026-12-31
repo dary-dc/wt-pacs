@@ -1,5 +1,6 @@
 //! One QUIC connection kept across a network change without `Endpoint::rebind`: README.md.
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::sync::atomic::Ordering::Relaxed;
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
@@ -228,7 +229,7 @@ struct Facts {
     in_order: bool,
     ended: Ended,
     longest_silence: Option<Silence>,
-    /// The server went back to the first address at least once: quinn's path validation timer ended unanswered.
+    /// quinn logged "path validation failed" at least once: its timer ended unanswered and it went back to the first address.
     given_up: Option<bool>,
 }
 
@@ -304,6 +305,50 @@ mod qlog {
     }
 }
 
+/// Counts two of quinn-proto's own log lines (0.11.19, `connection/mod.rs`): README.md §The third table.
+mod quinn_log {
+    use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
+    use tracing::field::{Field, Visit};
+    use tracing_subscriber::layer::{Context, Layer, SubscriberExt};
+
+    /// `trace!("migration initiated")` in `migrate`: a packet came from a new address.
+    pub static MIGRATIONS: AtomicU32 = AtomicU32::new(0);
+    /// `debug!("path validation failed")` at `Timer::PathValidation`: quinn went back to the previous path.
+    pub static VALIDATIONS_FAILED: AtomicU32 = AtomicU32::new(0);
+
+    struct Count;
+
+    impl<S: tracing::Subscriber> Layer<S> for Count {
+        fn enabled(&self, metadata: &tracing::Metadata<'_>, _: Context<'_, S>) -> bool {
+            metadata.target() == "quinn_proto::connection"
+        }
+
+        fn on_event(&self, event: &tracing::Event<'_>, _: Context<'_, S>) {
+            let mut message = Message(String::new());
+            event.record(&mut message);
+            match message.0.as_str() {
+                "migration initiated" => MIGRATIONS.fetch_add(1, Relaxed),
+                "path validation failed" => VALIDATIONS_FAILED.fetch_add(1, Relaxed),
+                _ => 0,
+            };
+        }
+    }
+
+    struct Message(String);
+
+    impl Visit for Message {
+        fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+            if field.name() == "message" {
+                self.0 = format!("{value:?}");
+            }
+        }
+    }
+
+    pub fn count() {
+        tracing::subscriber::set_global_default(tracing_subscriber::registry().with(Count)).unwrap();
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -324,6 +369,7 @@ async fn main() -> Result<()> {
 }
 
 async fn server(case: Case) -> Result<()> {
+    quinn_log::count();
     let key = rcgen::generate_simple_self_signed(vec![case.server().ip().to_string()])?;
     let cert = key.cert.der().clone();
     let private_key = PrivatePkcs8KeyDer::from(key.key_pair.serialize_der());
@@ -386,7 +432,7 @@ fn print_against_run_sh(last: &Seen) {
     }
 }
 
-/// Moves seen at the send tick, quinn's challenges and their answers, and the longest wait between the server's numbers as the client read them.
+/// Moves seen at the send tick and in quinn's log, quinn's challenges and their answers, and the longest wait between the server's numbers as the client read them.
 fn print_path_validation(s: &Seen) {
     let clients = match &s.end {
         ConnectionError::ApplicationClosed(c) => std::str::from_utf8(&c.reason).ok().and_then(|r| r.parse::<u64>().ok()),
@@ -395,8 +441,10 @@ fn print_path_validation(s: &Seen) {
     let changes: Vec<String> =
         s.changes.iter().map(|(at, new)| format!("{} {:.2} s", if *new { "moved" } else { "back" }, at.as_secs_f64())).collect();
     print!(
-        " | {}; PATH_CHALLENGE sent {}, PATH_RESPONSE received {}; the client's longest wait {}",
+        " | at the send tick {}; quinn's log: migration initiated {}, path validation failed {}; PATH_CHALLENGE sent {}, PATH_RESPONSE received {}; the client's longest wait {}",
         if changes.is_empty() { "no move".into() } else { changes.join(", ") },
+        quinn_log::MIGRATIONS.load(Relaxed),
+        quinn_log::VALIDATIONS_FAILED.load(Relaxed),
         s.stats.frame_tx.path_challenge,
         s.stats.frame_rx.path_response,
         clients.map_or("unknown".into(), |us| format!("{} ms", us / 1000)),
@@ -416,7 +464,7 @@ fn facts(seen: &[Seen], case: Case, with_silence: bool) -> Result<Facts> {
     let last = seen.last().context("no connection")?;
     Ok(Facts {
         handshakes: seen.len(),
-        new_address: seen.iter().any(|s| s.last != seen[0].from || s.changes.iter().any(|c| c.1)),
+        new_address: seen.iter().any(|s| s.last != seen[0].from) || quinn_log::MIGRATIONS.load(Relaxed) > 0,
         same_port: seen.iter().all(|s| s.last.port() == s.from.port()),
         quiet_until_the_keep_alive: last
             .moved_after
@@ -429,7 +477,7 @@ fn facts(seen: &[Seen], case: Case, with_silence: bool) -> Result<Facts> {
             other => Ended::Other(other.to_string()),
         },
         longest_silence: with_silence.then(|| Silence::of(longest_silence(last))),
-        given_up: case.long_idle().then_some(last.changes.iter().any(|c| !c.1)),
+        given_up: case.long_idle().then_some(quinn_log::VALIDATIONS_FAILED.load(Relaxed) > 0),
     })
 }
 
