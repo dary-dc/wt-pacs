@@ -16,6 +16,7 @@ Output: `docs/queue/LIST-A-STREAM-EACH-REVIEW/findings.md` on the ledger; ends "
 
 ## Resume
 
+2026-12-31 22:51 UTC: plan pushed. Next: order check, recompute from rows, code check.
 2026-12-31 22:51 UTC: claimed. Next: the brief.
 
 ## Result
