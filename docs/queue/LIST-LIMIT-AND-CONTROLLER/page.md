@@ -47,9 +47,8 @@ once per packet of an ACK frame with one `now` (`connection/mod.rs:1529`, `:1620
 a packet ÷ the gap between frames and the rest read 0 (`bw_from_delta` gives `None`, taken as 0). With k packets a
 frame the estimate is about R ÷ k (model, `modes.txt`: R ÷ 2 on all eight links; 10.3 of 103 Mbit/s with a frame per
 10 packets; 0.5 Mbit/s, a packet per 20 ms, with frames every 20 ms). Acknowledgements then come faster than the
-estimate, `update_ack_aggregation_bytes` never resets its epoch, and `max_ack_height` grows at R − R ÷ k (derived:
-6.4 MB/s at c725, 62 MB by 9.7 s; model 62.7 MB at 10 s; at 5 and 309 Mbit/s, 3.0 and 183 MB derived, 3.0 and 183 to
-186 MB modelled). In ProbeBw and Drain the window's target is gain × BDP + `max_ack_height` (`congestion/bbr/mod.rs`
+estimate, `update_ack_aggregation_bytes` never resets its epoch, and `max_ack_height` grows at R − R ÷ k (derived,
+(R − R ÷ 2) × 10 s: 64 MB at c725, 3.1 MB at 5 Mbit/s, 193 MB at 309; model at 10 s: 62.7, 3.0, 183 to 186 MB). In ProbeBw and Drain the window's target is gain × BDP + `max_ack_height` (`congestion/bbr/mod.rs`
 `:313`–`:316`), so without W only losses bound it. Open: k under a real receiver (not modelled), and why no run of the
 product has shown such loss, as this page first said (not re-checked here). No time from the model is a reader's.
 
@@ -113,7 +112,7 @@ mode. **Model, mode traced** (`modes.tsv`, `modes.txt`): BBR enters **ProbeRtt a
 records it), sets `is_at_full_bandwidth` there after three rounds at a 4-packet window, and goes to **ProbeBw**
 without Startup. Only where rounds are long (far; mid-short and far with late acknowledgements; two sessions on
 slow-deep) does it pass through Startup, and it leaves through Drain. So W first holds BBR in ProbeBw or Drain, on every
-run but one. **Held Startup is shown on one of the model's 104 BBR session-runs:** two sessions on slow-deep
+run but one. **Held Startup is shown on one of the model's 80 BBR session-runs:** two sessions on slow-deep
 (5 Mbit/s, 40 ms, B 2 MB) at 2 MiB, the second session in Startup from 0.27 s, held by W from 4.49 s, still in Startup
 at 10 s with a 5.4 MB window (`two_sessions.tsv`): behind the first session's queue its rounds take seconds, so
 Startup outlasts the time W takes to fill. **What grows the window everywhere else is the bandwidth sample (§0):** in
@@ -250,7 +249,7 @@ So **W stays**: under the controllers the server has, nothing else bounds the qu
 | idles (region 1), of §2's eight links | 4: down to 90 Mbit/s at 150 ms | 1: US cellular p90, to 406 | none |
 | the queue it allows under Cubic, 5 / 20 / 103 Mbit/s | 3.3 / 0.80 / 0.14 s | 6.7 / 1.6 / 0.30 s | 16 / 4.0 / 0.75 s |
 | beside a 725 ms neighbour | 21 Mbit/s | 43 | 105 |
-| quinn's BBR held in Startup (model, mode traced; *Corrected 2026-12-31*: this said c725, far, fast / c725, near-short / c725, fast) | 1 of 104 session-runs: slow-deep, the second of two sessions | none | none |
+| quinn's BBR held in Startup (model, mode traced; *Corrected 2026-12-31*: this said c725, far, fast / c725, near-short / c725, fast) | 1 of 80 session-runs: slow-deep, the second of two sessions | none | none |
 | memory, 1 000 sessions with 2 MB frames (W + two frames) | 6 GB | 8 GB | 14 GB |
 
 **No fixed W keeps the queue short on a slow link and the link full on a fast far one** (as `LIST-IN-THEORY/page.md`
