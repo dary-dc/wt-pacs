@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 15:02 UTC
-heartbeat: 2026-12-31 15:02 UTC
+heartbeat: 2026-12-31 15:06 UTC
 by: 5DZWeCjN
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "holds", or fix rows (with their reviews) appended to the queue file and fi
 
 ## Resume
 
+2026-12-31 15:06 UTC: page read; model rerun in progress (grid.sh on claude/list-two-gains 6b5bc3e411 + mem.diff, matches mem.mjs); next: reading claims at 2b7c5af0da
 2026-12-31 15:02 UTC: plan pushed; next: read page.md, check reading claims at 2b7c5af0da, rerun model
 2026-12-31 15:02 UTC: claimed. Next: the brief.
 
