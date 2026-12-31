@@ -2,13 +2,15 @@
 
 *Queue row 162, LINKREAL, 2026-10-13. Research only: nothing here was timed on this repository's rig. The numbers are
 other people's measurements, read from pinned copies, plus two summaries of open datasets run here
-([`../../lab/link-conditions/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/README.md)).*
+([`../../lab/link-conditions/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/README.md)).
+Audited 2026-12-31 (§Audited): the pins and summaries reproduce; the tails, the pairings and the rate's scope are
+corrected in place below.*
 
 **The question.** The target's 5–50 Mbit/s and 30–150 ms ([`transport-conclusions.md`](transport-conclusions.md), The
 target; [`../native/quic.md`](../native/quic.md) §7) were set as an assumption. What do real links measure?
 
 **The answer, short.** The band is the **slow tail**, not the typical link. A phone on cellular measures a median of
-~100 Mbit/s down (p10 18, p90 309) to a nearby test server, and a phone on Wi-Fi ~220 (p10 40); one TCP stream to an
+~100 Mbit/s down (p10 18, p90 309, *corrected 2026-12-31:* means of ~610 m tiles, whose p10 overstates a reader's: per test it lies between 4 and 18) to a nearby test server with many connections, and a phone on Wi-Fi ~220 (p10 40); one TCP stream to an
 off-net server, which is closer to one session to a cloud PACS, measures 27–85 Mbit/s at the country median and 7–26
 at the lower quartile. Idle round trips to a nearby server are 16–55 ms on cellular (p10–p90) and 5–26 on Wi-Fi; to a
 cloud region add the path: a wired minimum under 10 ms where the country has a region, 10–40 ms in most others. **Under load the round trip is not 30–150 ms but
@@ -31,8 +33,11 @@ Down/up are the client's download and upload. p10 · p50 · p90 unless marked; "
 
 | link | rate down | rate up | idle RTT | RTT under load | loss | variation | source, where, when |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Cellular, phone** (all generations) | 18 · 103 · 309 Mbit/s (world); 29 · 212 · 625 (US); 19 · 115 · 342 (Europe) | 4.3 · 19 · 43 (world); 2.2 · 19 · 61 (US) | 17 · 26 · 52 ms (world); 17 · 27 · 55 (US) | down phase 405 · 825 · 1 879 ms (world); 432 · 745 · 1 765 (US); 354 · 742 · 1 801 (Europe) | — | 11 % of tests in tiles under 20 Mbit/s, 28 % under 50 (world); 7 % and 16 % (US) | Ookla open tiles, 2026 Q3 (M) |
-| **Wi-Fi or wired, phone** (Ookla's "fixed") | 40 · 218 · 468 (world); 135 · 387 · 618 (US); 63 · 265 · 474 (Europe) | 20 · 116 · 303 (world) | 5 · 10 · 26 ms (world) | down phase 116 · 251 · 526 ms (world); 80 · 205 · 486 (US) | — | 4.5 % of tests in tiles under 20 Mbit/s, 12 % under 50 (world) | Ookla open tiles, 2026 Q3 (M) |
+| **Cellular, phone** (all generations) | 18 · 103 · 309 Mbit/s (world); 29 · 212 · 625 (US); 19 · 115 · 342 (Europe); per test the p10 is 4.4–18 (§Audited) | 4.3 · 19 · 43 (world); 2.2 · 19 · 61 (US) | 17 · 26 · 52 ms (world); 17 · 27 · 55 (US) | down phase 405 · 825 · 1 879 ms (world); 432 · 745 · 1 765 (US); 354 · 742 · 1 801 (Europe) | — | 11 % of tests in tiles under 20 Mbit/s, 28 % under 50 (world); 7 % and 16 % (US) | Ookla open tiles, 2026 Q3 (M) |
+| **Wi-Fi or wired, phone** (Ookla's "fixed") | 40 · 218 · 468 (world); 135 · 387 · 618 (US); 63 · 265 · 474 (Europe); per test the p10 is 9.5–40 (§Audited) | 20 · 116 · 303 (world) | 5 · 10 · 26 ms (world) | down phase 116 · 251 · 526 ms (world); 80 · 205 · 486 (US) | — | 4.5 % of tests in tiles under 20 Mbit/s, 12 % under 50 (world) | Ookla open tiles, 2026 Q3 (M) |
+| **Cellular, the slowest and the fastest tenth of tiles** (a p10 rate and a p90 RTT are not one link) | medians 10.1 and 412 | — | 36 (p90 85) and 20 (p90 38) ms | medians 1 800 and 529 ms | — | — | Ookla open tiles, 2026 Q3 (M), added 2026-12-31 |
+| **Cellular, Spain · South America · Mexico, Central America and the Caribbean** (boxes) | 17 · 133 · 376 · 19 · 117 · 356 · 11.5 · 52 · 175 | — | 17 · 31 · 65 · 16 · 26 · 50 · 17 · 31 · 65 ms | medians 820 · 889 · 1 063 ms | — | 26 %, 26 %, 48 % of tests in tiles under 50 Mbit/s | Ookla open tiles, 2026 Q3 (M), added 2026-12-31 |
+| **Wi-Fi, Spain · South America · Mexico's box** | 109 · 328 · 514 · 115 · 288 · 398 · 57 · 170 · 257 | — | medians 9 · 7 · 9 ms | medians 236 · 233 · 309 ms | — | — | Ookla open tiles, 2026 Q3 (M), added 2026-12-31 |
 | **One TCP stream, any access** (NDT) | country medians 27 (IN) · 38 (BR) · 46 (DE) · 53 (ES) · 54 (GB) · 85 (US); Q25 7–26, Q75 73–207 | medians 7.6–43 | min-RTT medians 11.5 (GB) – 32 (IN) ms | — | — | — | M-Lab NDT, 2024-01-01 to 03-26 (M) |
 | **5G mmWave, stationary** (Verizon, Minneapolis and Chicago) | median 1 467 Mbit/s on 5G and 167 on 4G at 8 TCP streams, line of sight | ≤ ~60 Mbit/s | ~56 ms to an east-coast server, first hop ~28 ms, 4G alike | 4G inflates "drastically" under a bulk transfer, 5G much less | p50 0.01 %, p75 0.1 %, p99 1.2 % | 30+ 4G/5G handoffs in under 8 minutes while walking | Narayanan et al., WWW 2020, §4–5 and Table 2, 2019 |
 | **5G mid-band, PHY** (EU and US operators) | average 557–771 Mbit/s PHY in good channel (CQI ≥ 12, Spain); theoretical 1 213–1 352 | "well below 120 Mbit/s" PHY | PHY user-plane 2.1–6.9 ms | — | — | a second active user halves one's rate (595 → 284 Mbit/s): the cell's resource blocks are split | Fezeu et al., SIGCOMM 2024, §3, §4.1–4.3, §5 |
@@ -53,14 +58,22 @@ Down/up are the client's download and upload. p10 · p50 · p90 unless marked; "
   "mobile" is a cellular connection, "fixed" a phone on Wi-Fi or Ethernet, so the second row is mostly **a phone on
   Wi-Fi** (the dataset's README, "Layers"). The summary is the test-weighted percentile of tile means
   ([`ookla_tiles.py`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/ookla_tiles.py)), **narrower than the per-test spread**, which the
-  dataset does not publish. Biases: tests are user-initiated (people test new or failing links), multi-connection to a
+  dataset does not publish (by how much: §Audited). A tile's rate is a mean, not a median: "Download speed, upload
+  speed, and latency are collected via the Speedtest by Ookla applications for Android and iOS and averaged for each
+  tile" (README). Biases: tests are user-initiated (people test new or failing links), multi-connection to a
   nearby, often on-net server, so they read capacity, not one flow to a distant one; the loaded latency is Ookla's
-  saturating test, a worst case for one flow; regions are latitude/longitude boxes; Ookla trimmed the regions it
+  saturating test, a worst case for one flow: "the interquartile mean … of the latency tests taken during the download
+  and upload portions of a Speedtest", "measured when the connection's bandwidth is fully saturated by another flow"
+  (Ookla's methodology guide, last updated 2025-10-15), so it reads the buffer's depth, not the queue one controller
+  builds (theory); regions are latitude/longitude boxes; Ookla trimmed the regions it
   publishes on 2026-04-16 (the README's change log), so quarters before and after are not like for like.
 * **M-Lab NDT** (CC0): one TCP stream to an M-Lab server off the access network, from many integrations; it mixes
   fixed and mobile access. The statistics API's 2024 series stops on 2024-03-26 and has no loss; the summary is the
   median over days of each day's quartiles ([`mlab_stats.py`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/mlab_stats.py)). Bias: one
-  stream reads lower than multi-stream tests, which is the direction of one session.
+  stream reads lower than multi-stream tests, which is the direction of one session — *corrected 2026-12-31:* by
+  little at our round trips (NDT7 90 % of a 100 Mbit/s link at 100 ms, 83 % at 200, Ookla ~100 %, MacMillan et al.,
+  lab), so NDT's lower medians are mostly another population and date, not the one stream (derived). The statistics
+  API holds no 2025 or 2026 series (404, 2026-12-31): these are the newest NDT figures to be had without an account.
 * The regulators' reports (FCC MBA; Ofcom's home broadband reports were 403 to a scripted fetch and are not used)
   measure at the router, so they exclude Wi-Fi, and report idle latency by ISP, not distributions.
 
@@ -80,6 +93,8 @@ The target.
   NDT's lower quartile is 7–26 Mbit/s and its median 27–85 by country. A session's rate is therefore **5 Mbit/s to
   ~600 Mbit/s, with a typical phone at ~100 on cellular and ~200 on Wi-Fi to a near server, and 27–85 on one stream
   to a far one**.
+  *Corrected 2026-12-31:* one session to a far server reads ~0.8–1.0 × the near-server rate at RTT ≤ 200 ms, not
+  27–85 (that is another population, §Audited); the slow tail per test reaches ~5 Mbit/s on cellular, not 18.
 * **Round trip: two regimes, not one range.** Idle, 16–55 ms (p10–p90) to a near server on cellular and 5–26 on Wi-Fi,
   plus the path to the region (a wired minimum under 10 ms in-country, 10–100 ms elsewhere). **Under a saturating transfer,
   0.7–0.8 s median and ~2 s at p90 on cellular, 0.2–0.3 s on Wi-Fi.** The assumed 30–150 ms is the idle regime; a fill
@@ -545,6 +560,91 @@ frame checked against the encoder's input, each arm's full settings printed and 
 * **The native client's window (item 4)** needs no rig: when the native client is built, it opens with a 6 MiB stream
   window; its cost is memory only while its reader lags, which its own row measures.
 
+## Audited
+
+*2026-12-31, research and arithmetic only.* (M) here is a summary of the same 2026 Q3 tiles by the scripts beside the
+raw rows ([`joint.py`, `wneeded.py`, `cond.py` and their outputs](https://github.com/dary-dc/wt-pacs/tree/1ada7f9c97c213b507d4bb2e5f8ad6976ae79a46/docs/queue/LINK-DATA-AUDIT)); the reasoning in full is the page there.
+
+**Reliable.** Both parquets, the six M-Lab files, both FCC reports and five papers hash as `SHA256SUMS` pins them;
+`ookla_tiles.py` and `mlab_stats.py` rerun give every figure of §Link profiles. Three PDFs (Walelgne, Lauridsen,
+Gimenez) come back with other bytes from the same URLs; the figures quoted from them were found again verbatim. Sui
+et al. refuses a scripted fetch (403) and was not re-read.
+
+**Recent.** The tiles are the newest quarter. NDT's are 2024-01-01 to 03-26 and nothing newer is served without an
+account. Ofcom's *Mobile Matters* 2026 (crowdsourced, Aug 2025 – Jul 2026) refuses a scripted fetch, as its home
+broadband reports did; no later FCC fixed report, and no Spanish or Latin American regulator's distribution with a
+method, was found (searched 2026-12-31).
+
+**Valid for one reader on one connection to a far server: the medians, not the tails or the pairings.**
+
+* *Tails.* Tiles holding a single test, a per-test sample of sparse places, give a cellular p10 of 4.4 Mbit/s and 30 %
+  of tests under 20 Mbit/s, against 18 and 11 % for tile means; on Wi-Fi 9.5 against 40, and 19 % against 4.5 % (M).
+  A reader's p10 lies between (theory: sparse places are slower than the mean). Confidence low.
+* *Pairings.* The fastest tenth of cellular tiles has an idle RTT of 20 ms at its median, 38 at its p90; the slowest
+  tenth 36 and 85, with 1.8 s loaded (M). Tiles at or under the p10 rate and at or over the p90 RTT hold 2.7 % of
+  tests, 2.7 times independence (M). A tile's idle BDP is 70 · 336 · 1 051 kB (p10 · p50 · p90), against 2.0 MB for
+  the p90 rate times the p90 RTT (M, derived). The joint figure is per tile; per test it is not published.
+* *One flow, far.* "Ookla and NDT7 report similar speeds when the latency between the client and server is low. When
+  latency is high (>200ms), NDT7 and Ookla report speeds that differ by at least 12% and up to 56%." (MacMillan et
+  al., SIGMETRICS 2023, lab and 126 US homes); NDT7 read 90 % of a 100 Mbit/s link at 100 ms, 83 % at 200. One session
+  is ~0.8–1.0 × the tile rate at our round trips (derived, moderate); the idle RTT adds the path of §Link profiles'
+  last row.
+* *Loaded RTT* is the buffer under a saturating many-flow load: a bound on what Cubic builds (item 2), not what `bbr`
+  is built to build (theory). The queue it implies is 2.4 · 9.6 · 28 MB per tile on cellular, 1.3 · 6.0 · 14 on Wi-Fi (M).
+
+**What a fixed send window W needs** (`R × (m + 25 ms) + 128 KB` per tile, p50 · p90, M; *m* the tile's idle RTT plus
+the path beyond the near server):
+
+| path beyond the near server | cellular, world | Wi-Fi, world | Wi-Fi, US | tests 4 MiB covers, cellular / Wi-Fi |
+| --- | --- | --- | --- | --- |
+| + 0 ms | 0.77 · 2.0 MiB | 1.0 · 2.1 | 1.8 · 2.9 | 98.5 % / 99.3 % |
+| + 20 ms | 1.0 · 2.8 | 1.6 · 3.2 | 2.8 · 4.3 | 96.2 / 95.7 |
+| + 50 ms | 1.4 · 3.9 | 2.3 · 4.9 | 4.1 · 6.5 | 90.7 / 80.5 |
+| + 100 ms | 2.0 · 5.7 | 3.7 · 7.7 | 6.5 · 10.2 | 79.0 / 54.7 |
+
+The server's distance, not the link's percentile, decides W; one flow's rate lowers each figure by up to a fifth
+(derived). Spain needs more than the world at every distance, Mexico's box less (M).
+
+**The lab's links.** 20 Mbit/s (40 and 150 ms) is near the per-test p25, not the slow tail (~5–10 Mbit/s, ~36 ms
+idle, ~1.8 s loaded, M); 103 Mbit/s behind 725 ms is the cellular median; 218 Mbit/s the Wi-Fi median.
+
+## By where the server is
+
+*2026-12-31, research and arithmetic only; nothing measured on our machines.* Scripts, outputs and per-pair rows in
+[`../../lab/link-conditions/`](../../lab/link-conditions/README.md) (`by_place.py`, `atlas_rtt.py`, `out-*.txt`,
+`pairs-*.tsv`). (M) as in §Audited, cut by **country borders** (Natural Earth 1:10m, v5.1.2); the path beyond the
+reader's near server from RIPE Atlas's anchoring mesh, one day (2026-12-30), datacenter to datacenter.
+
+* **Where a server may be, from Uruguay (M):** in the city 0 ms beyond the reader's own; across the country 4 (Argentina
+  40, Brazil 33, Chile 9, the p90 to the main city); Buenos Aires 11; São Paulo 27; Santiago 45; Ashburn 133;
+  Frankfurt 167. The providers' own pages (read 2026-12-31) list regions in São Paulo (four providers), Santiago (three),
+  Querétaro, Bogotá and Valparaíso, none in Uruguay, Argentina, Paraguay or Bolivia; AWS's Local Zones in Buenos Aires,
+  Santiago, Lima and Bogotá have their parent region in Virginia. No anchor sits in a provider's region there:
+  datacenter anchors in the same cities stand in for them.
+* **Readers (M, tile means, p50):** cellular 191 Mbit/s in Uruguay, 50 in Argentina, 245 in Brazil, 38 in Paraguay, 60 in
+  Bolivia, idle 22–30 ms, loaded 539–1 508 ms; fixed 110–308 Mbit/s, idle 6–11 ms, loaded 209–314 ms. **Uruguay's fixed
+  uplink is narrow**: 45 Mbit/s at the median, against 130–192 in its neighbours. No business line's distribution was
+  found (not known); loss under load is not known.
+* **W needed** (`R × (m + 25 ms) + 128 KiB`, *m* the tile's idle RTT plus the path; M, derived): **6 MiB fills ≥ 89 %
+  of tile means at the median path, ≥ 81 % at the p90, cellular and fixed, in every Mercosur member with the server
+  anywhere measured in South America; ≥ 95 % for a server in São Paulo at either** (rounded: the lows are 80.9 and
+  94.8 %). The path's spread is wide to Santiago (Uruguay 34–79 ms, p10–p90), and which datacenter a provider's region
+  sits nearest is not known. 4 MiB falls to 71 % at the median path, 38 % at the p90 (Brazil's fixed lines, server in
+  Santiago), and 86 · 84 % (Uruguay's phones, São Paulo). *Corrected 2026-12-31:* the margin was first stated at the
+  median path only, and "tests" for tile means. With the
+  server in North America or Europe 8–10 MiB is needed for 90 % in most cells, and 6 MiB caps a reader at 230–301
+  Mbit/s (derived). Behind an ordinary Uruguayan fixed line a reader needs only 0.28–0.71 MiB, and a larger W queues
+  in the server's own router under a controller that fills the queue.
+* **The rules compared:** one fixed W fits the region; a per-deployment setting gains only abroad; a W picked once from
+  the handshake's round trip (one `set_send_window` call) keeps coverage flat with distance and is the one to try if a
+  server on another continent becomes a target.
+* **The links proposed** (theory on (M)): r40 and c725 kept; c55 (c725 with the server a neighbour away); f230 (230
+  Mbit/s, 10 ms, 200 ms queue: the fixed median near) in place of f20; f140 (the same, 140 ms: a North American region);
+  r150 last. Whether the lab host sustains 230 Mbit/s is owed before f230 and f140 run.
+
+Limits: tile means, not tests; one day of datacenter pings; Paraguay's paths from ordinary probes, access included; no
+phone, no loss.
+
 ## Sources
 
 Read 2026-10-13; SHA-256 of each fetch in [`SHA256SUMS`](https://github.com/dary-dc/wt-pacs/tree/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/link-conditions/SHA256SUMS).
@@ -552,6 +652,10 @@ Read 2026-10-13; SHA-256 of each fetch in [`SHA256SUMS`](https://github.com/dary
 * Ookla, Speedtest Global Fixed and Mobile Network Performance Maps, 2026 Q3 parquet tiles (`ookla-open-data` on AWS),
   and its README at `teamookla/ookla-open-data` `71a1575a`.
 * M-Lab, NDT daily statistics, `statistics.measurementlab.net/v0/<continent>/<country>/2024/histogram_daily_stats.json`.
+* RIPE Atlas, anchoring mesh and anchoring probe ping measurements, `atlas.ripe.net/api/v2`, 2026-12-30.
+* Natural Earth, 1:10m Admin 0 Countries, v5.1.2.
+* AWS, Google Cloud, Azure and Oracle region pages, read 2026-12-31 (URLs in `lab/link-conditions/README.md`).
+* L. Corneo et al., "Surrounded by the Clouds: A Comprehensive Cloud Reachability Study", WWW 2021.
 * FCC, *Thirteenth Measuring Broadband America Fixed Broadband Report*, 2023 (data Sep–Oct 2022).
 * FCC, *OBI Technical Paper No. 5: Health Care Broadband in America*, 2010.
 * A. Narayanan et al., "A First Look at Commercial 5G Performance on Smartphones", WWW 2020 (arXiv 1909.07532).
@@ -561,16 +665,21 @@ Read 2026-10-13; SHA-256 of each fetch in [`SHA256SUMS`](https://github.com/dary
 * M. Lauridsen et al., "From LTE to 5G for Connected Mobility", IEEE Communications Magazine 2017 (the authors' copy).
 * K. Sui et al., "Characterizing and Improving WiFi Latency in Large-Scale Operational Networks", MobiSys 2016.
 * R. Sharma et al., "Measuring the Prevalence of WiFi Bottlenecks in Home Access Networks", arXiv 2311.05499v2.
-* L. Corneo et al., "Surrounded by the Clouds: A Comprehensive Cloud Reachability Study", WWW 2021.
 * T. K. Dang, N. Mohan et al., "Cloudy with a Chance of Short RTTs: Analyzing Cloud Connectivity in the Internet",
   IMC 2021 (the authors' copy).
 * Added 2026-12-26, pinned in [`links-and-needs.md`](links-and-needs.md) §Read: A. Hassan et al., "Vivisecting Mobility
   Management in 5G Cellular Networks", SIGCOMM 2022; J. Huang, dissertation, University of Michigan, 2013; T. Flach et
   al., "An Internet-Wide Analysis of Traffic Policing", SIGCOMM 2016.
 
+* Added 2026-12-31: K. MacMillan et al., "A Comparative Analysis of Ookla Speedtest and Measurement Labs Network
+  Diagnostic Test (NDT7)", Proc. ACM Meas. Anal. Comput. Syst. 7(1), 2023 (arXiv 2205.12376v2); Ookla, *Speedtest
+  Methodology* guide, last updated 2025-10-15; M-Lab, "How fast is my Internet?", blog, 2019-03-26; S. Ray et al.,
+  "Characterizing the Impact of Active Queue Management on Speed Test Measurements", arXiv 2511.19213v2, 2026.
+
 Row BANDRECHECK read code, not data: Chromium `141.0.7390.37` `net/quic/quic_context.cc` (SHA-256 of the file
 `fe93bc18…`) and `net/quic/dedicated_web_transport_http3_client.cc` (`50c0821a…`) from chromium.googlesource.com;
 quinn-proto 0.11.18 and quinn 0.11.11 as `scripts/patch_crate.sh` pins them (crates.io, `a9746dbd…`, `0c1a41e4…`).
 
-Not used: Huang et al., "An In-depth Study of LTE", SIGCOMM 2013 (the authors' host failed TLS verification), and
-Ofcom's home broadband reports (403); both are named so a later reader can add them.
+Not used: Huang et al., "An In-depth Study of LTE", SIGCOMM 2013 (the authors' host failed TLS verification),
+Ofcom's home broadband reports and *Mobile Matters* 2026 (403), Cloudflare Radar's quality figures and NDT after
+2024-03 (an account needed); all are named so a later reader can add them.

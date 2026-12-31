@@ -87,7 +87,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   ~83 Mbit/s, HTJ2K wire-bound almost everywhere if its phone decode keeps the cloud's ratio (unmeasured).
   *Decides:* the phone's HTJ2K decode per frame, the loss a radio leaves, loaded RTT per profile.
   *Evidence:* `claude/link-targets:docs/transport/link-profiles.md` (theory, sources; a draft PR), building on
-  [`link-conditions.md`](link-conditions.md). The phone's HTJ2K decode a frame: pre-registered, not run
+  [`link-conditions.md`](link-conditions.md), audited 2026-12-31 (§Audited: medians hold for one far session at ~0.8–1.0×; the
+  slow tail per test reaches ~5 Mbit/s; the server's distance sizes a fixed send window; §By where the server is: 6 MiB fills ≥ 89 %
+  of the Mercosur members' tile means at the median path, ≥ 81 % at the p90, for a server anywhere in South America, proposed). The phone's HTJ2K decode a frame: pre-registered, not run
   ([`../client/evidence/exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q1).
 * **HTJ2K alone over WebTransport against TCP-based stacks (HTTP/2 `fetch`, WebSocket) and HTTP/3 `fetch`**, on the
   profiles above, the codec fixed so only the transport varies. *Theory so far, not measured:* HTTP/3 `fetch` in

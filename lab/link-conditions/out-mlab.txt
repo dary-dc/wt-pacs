@@ -1,0 +1,72 @@
+UY 2024: 86 days, 10269 download tests
+  download_Q25             22.9 Mbit/s
+  download_MED             82.7 Mbit/s
+  download_Q75            299.3 Mbit/s
+  download_minRTT_MED      15.9 ms
+  upload_Q25                9.4 Mbit/s
+  upload_MED               28.8 Mbit/s
+  upload_Q75               41.0 Mbit/s
+AR 2024: 86 days, 717419 download tests
+  download_Q25              6.1 Mbit/s
+  download_MED             22.1 Mbit/s
+  download_Q75             61.2 Mbit/s
+  download_minRTT_MED      20.3 ms
+  upload_Q25                1.6 Mbit/s
+  upload_MED                9.0 Mbit/s
+  upload_Q75               29.4 Mbit/s
+BR 2024: 86 days, 9153944 download tests
+  download_Q25             11.7 Mbit/s
+  download_MED             38.3 Mbit/s
+  download_Q75             97.5 Mbit/s
+  download_minRTT_MED      22.4 ms
+  upload_Q25                4.7 Mbit/s
+  upload_MED               27.3 Mbit/s
+  upload_Q75               73.5 Mbit/s
+PY 2024: 86 days, 13669 download tests
+  download_Q25              6.4 Mbit/s
+  download_MED             23.8 Mbit/s
+  download_Q75             58.8 Mbit/s
+  download_minRTT_MED      50.0 ms
+  upload_Q25                4.9 Mbit/s
+  upload_MED               14.4 Mbit/s
+  upload_Q75               25.1 Mbit/s
+BO 2024: 86 days, 40896 download tests
+  download_Q25              6.4 Mbit/s
+  download_MED             14.8 Mbit/s
+  download_Q75             28.9 Mbit/s
+  download_minRTT_MED      56.2 ms
+  upload_Q25                4.4 Mbit/s
+  upload_MED                8.1 Mbit/s
+  upload_Q75               14.0 Mbit/s
+CL 2024: 86 days, 195667 download tests
+  download_Q25              5.3 Mbit/s
+  download_MED             26.1 Mbit/s
+  download_Q75            100.4 Mbit/s
+  download_minRTT_MED      21.7 ms
+  upload_Q25                2.3 Mbit/s
+  upload_MED               11.5 Mbit/s
+  upload_Q75               63.7 Mbit/s
+PE 2024: 86 days, 377062 download tests
+  download_Q25              6.9 Mbit/s
+  download_MED             26.3 Mbit/s
+  download_Q75             76.4 Mbit/s
+  download_minRTT_MED      35.8 ms
+  upload_Q25                2.9 Mbit/s
+  upload_MED               17.6 Mbit/s
+  upload_Q75               46.4 Mbit/s
+CO 2024: 86 days, 409370 download tests
+  download_Q25              5.6 Mbit/s
+  download_MED             20.9 Mbit/s
+  download_Q75             69.2 Mbit/s
+  download_minRTT_MED      55.5 ms
+  upload_Q25                2.9 Mbit/s
+  upload_MED               12.1 Mbit/s
+  upload_Q75               30.9 Mbit/s
+EC 2024: 86 days, 96597 download tests
+  download_Q25              9.5 Mbit/s
+  download_MED             27.7 Mbit/s
+  download_Q75             63.1 Mbit/s
+  download_minRTT_MED     112.3 ms
+  upload_Q25                8.1 Mbit/s
+  upload_MED               23.4 Mbit/s
+  upload_Q75               49.3 Mbit/s

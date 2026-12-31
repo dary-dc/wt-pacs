@@ -1,0 +1,122 @@
+day 2026-12-30; source anchors UY 2 AR 10 BR 16 PY 0 BO 1 CL 9 PE 2 CO 6 EC 8
+reader  place          pairs    median  p10   p90   lost
+target anchors not answering half their pings, left out: [1403, 3367, 4177]
+UY      Montevideo         4     2.7   0.7   3.8 0.0000
+UY      Buenos Aires       6    11.1  10.1  15.2 0.0000
+UY      Sao Paulo          8    26.8  25.4  28.5 0.0004
+UY      Santiago           8    45.3  33.9  78.9 0.0017
+UY      Bogota             2   125.4 122.7 128.0 0.0000
+UY      Miami              2   126.7 125.8 127.5 0.0000
+UY      Ashburn            4   132.8 132.3 135.1 0.0000
+UY      Frankfurt          2   166.7 165.3 168.1 0.0000
+UY      Madrid             4   133.2 133.0 133.4 0.0002
+AR      Montevideo        16    23.4  10.8  50.1 0.0005
+AR      Buenos Aires      24    10.6   0.2  39.7 0.0004
+AR      Sao Paulo         32    40.2  29.3  66.2 0.0013
+AR      Santiago          32    36.3  22.3 129.4 0.0015
+AR      Bogota             8   134.0 102.0 193.9 0.0004
+AR      Miami              8   143.1 119.2 158.4 0.0005
+AR      Ashburn           16   153.1 141.2 187.5 0.0002
+AR      Frankfurt          8   238.3 223.5 280.1 0.0001
+AR      Madrid            16   237.1 225.9 273.3 0.0004
+BR      Montevideo        28    28.4  25.7  68.5 0.0002
+BR      Buenos Aires      42    30.9  28.8  62.0 0.0003
+BR      Sao Paulo         55     1.7   0.5  33.0 0.0000
+BR      Santiago          56    51.6  48.7  82.7 0.0013
+BR      Bogota            14   133.0 115.0 160.8 0.0004
+BR      Miami             14   106.4  83.9 118.1 0.0000
+BR      Ashburn           28   118.4 109.0 135.2 0.0007
+BR      Frankfurt         14   197.6 191.3 215.7 0.0009
+BR      Madrid            28   214.6 186.7 227.4 0.0007
+PY      Montevideo     not known
+PY      Buenos Aires   not known
+PY      Sao Paulo      not known
+PY      Santiago       not known
+PY      Bogota         not known
+PY      Miami          not known
+PY      Ashburn        not known
+PY      Frankfurt      not known
+PY      Madrid         not known
+BO      Montevideo         2    65.6  62.9  68.3 0.0005
+BO      Buenos Aires       3    54.4  53.8  60.4 0.0013
+BO      Sao Paulo          4    81.5  57.6 134.7 0.0007
+BO      Santiago           4    94.1  32.4 158.3 0.0050
+BO      Bogota             1    98.3  98.3  98.3 0.0019
+BO      Miami              1    85.2  85.2  85.2 0.0000
+BO      Ashburn            2   114.8 112.5 117.1 0.0010
+BO      Frankfurt          1   212.7 212.7 212.7 0.0000
+BO      Madrid             2   207.8 204.9 210.8 0.0000
+CL      Montevideo        18    36.3  34.2  61.4 0.0009
+CL      Buenos Aires      27    51.5  22.3 255.1 0.0006
+CL      Sao Paulo         36    51.9  48.8 210.3 0.0010
+CL      Santiago          36     1.9   0.7   8.8 0.0008
+CL      Bogota             9   113.5  67.1 145.1 0.0012
+CL      Miami              9    98.1  95.2 129.9 0.0007
+CL      Ashburn           18   131.6 121.7 175.2 0.0010
+CL      Frankfurt          9   216.9 203.7 241.9 0.0027
+CL      Madrid            18   215.1 201.2 241.7 0.0005
+PE      Montevideo         2   101.0  99.7 102.4 0.0019
+PE      Buenos Aires       3    66.3  66.0  67.8 0.0006
+PE      Sao Paulo          4    93.8  92.2  94.2 0.0012
+PE      Santiago           4    46.0  45.8  46.4 0.0015
+PE      Bogota             1    53.5  53.5  53.5 0.0039
+PE      Miami              1    82.9  82.9  82.9 0.0019
+PE      Ashburn            2   104.6 103.8 105.5 0.0005
+PE      Frankfurt          1   196.0 196.0 196.0 0.0000
+PE      Madrid             2   210.1 198.0 222.3 0.0029
+CO      Montevideo         6   132.7 122.7 188.5 0.0005
+CO      Buenos Aires       9   160.7 128.2 206.1 0.0004
+CO      Sao Paulo         12   159.2 115.1 162.1 0.0002
+CO      Santiago          12   132.6  67.8 175.4 0.0032
+CO      Bogota             3    22.4   0.3  86.4 0.0010
+CO      Miami              3    50.9  45.5  92.3 0.0000
+CO      Ashburn            6    82.4  75.1  96.2 0.0000
+CO      Frankfurt          3   162.5 160.2 173.1 0.0007
+CO      Madrid             6   171.2 161.0 181.4 0.0000
+EC      Montevideo        16   130.6  97.3 204.1 0.0003
+EC      Buenos Aires      24   148.0  96.3 164.1 0.0002
+EC      Sao Paulo         32   154.9 122.3 185.8 0.0009
+EC      Santiago          32   132.6 107.2 176.8 0.0021
+EC      Bogota             8    21.8  14.2  93.6 0.0000
+EC      Miami              8    64.6  56.6  71.7 0.0004
+EC      Ashburn           16    86.7  76.7  98.8 0.0001
+EC      Frankfurt          8   175.4 152.2 185.5 0.0005
+EC      Madrid            16   170.7 156.8 177.7 0.0000
+
+ordinary probes (access included), towards the anchors' probe measurements
+UY      Montevideo        34     4.4   1.4  13.6 0.0001
+UY      Buenos Aires      17    14.2   9.4  18.2 0.0000
+UY      Sao Paulo         15    26.5  25.2  32.1 0.0000
+UY      Santiago          16    41.6  32.7  61.8 0.0007
+AR      Montevideo        35    27.7  13.7  63.3 0.0023
+AR      Buenos Aires     107    13.3   2.5  55.0 0.0019
+AR      Sao Paulo         21    40.8  31.6  99.3 0.0041
+AR      Santiago          35    29.0  20.3  90.7 0.0049
+BR      Montevideo        22    33.6  27.0  49.5 0.0026
+BR      Buenos Aires      23    51.2  31.1 150.6 0.0034
+BR      Sao Paulo        255     5.3   1.2  24.0 0.0109
+BR      Santiago          45    57.9  48.7 135.8 0.0096
+PY      Montevideo         7    51.1  43.6  60.8 0.0029
+PY      Buenos Aires       5    22.1  19.4  24.7 0.0121
+PY      Sao Paulo         20    20.2  13.3  47.6 0.0144
+PY      Santiago           6    56.0  46.3  62.7 0.0022
+BO      Montevideo     not known
+BO      Buenos Aires       5    67.9  53.8  80.4 0.0098
+BO      Sao Paulo         14    77.7  47.3 152.4 0.0014
+BO      Santiago          20    59.2  49.4 154.8 0.0073
+CL      Montevideo         8    38.0  33.2  82.5 0.0008
+CL      Buenos Aires      33    31.7  25.2 131.3 0.0007
+CL      Sao Paulo         39    57.5  48.8  75.6 0.0007
+CL      Santiago         234     5.5   1.4  50.3 0.0054
+PE      Montevideo     not known
+PE      Buenos Aires       5    65.4  51.2  70.3 0.0052
+PE      Sao Paulo         11    92.9  77.0 185.3 0.0048
+PE      Santiago          28    31.2  30.4  50.4 0.0031
+CO      Montevideo     not known
+CO      Buenos Aires       2   120.9 102.3 139.5 0.0005
+CO      Sao Paulo          3   139.3 121.3 168.2 0.0000
+CO      Santiago           4    79.3  75.3 109.2 0.0002
+EC      Montevideo     not known
+EC      Buenos Aires       2   117.1  95.3 139.0 0.0000
+EC      Sao Paulo          6   169.1 125.6 183.1 0.0006
+EC      Santiago           3   131.5 129.3 162.4 0.0000
