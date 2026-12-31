@@ -1,0 +1,42 @@
+## lte back after 4 s, not 1 s: RUNS=3 ./run.sh gap-short
+ lab/migration/run.sh | 2 +-
+GapShort          FAIL | connection 1: 10.1.0.2:35295 -> 10.1.0.2:35295, client's 0..207 (0 after the move), timed out | ended 3014 ms after the cut | ended -1027 ms after the return | longest silence 10.838745ms
+GapShort          FAIL | connection 1: 10.1.0.2:34156 -> 10.1.0.2:34156, client's 0..207 (0 after the move), timed out | ended 3011 ms after the cut | ended -1047 ms after the return | longest silence 10.784329ms
+GapShort          FAIL | connection 1: 10.1.0.2:38667 -> 10.1.0.2:38667, client's 0..207 (0 after the move), timed out | ended 3012 ms after the cut | ended -1042 ms after the return | longest silence 10.896428ms
+
+## idle limit 6 s, not 3 s: RUNS=3 ./run.sh gap-long
+ lab/migration/src/main.rs | 2 +-
+GapLong           FAIL | connection 1: 10.1.0.2:38838 -> 10.2.0.2:38838 at 6.56 s, client's 0..758 (551 after the move), closed by peer: 4505125 (code 0) | moved 4513 ms after the cut | moved 478 ms after the return
+GapLong           FAIL | connection 1: 10.1.0.2:41334 -> 10.2.0.2:41334 at 6.53 s, client's 0..755 (548 after the move), closed by peer: 4476732 (code 0) | moved 4486 ms after the cut | moved 427 ms after the return
+GapLong           FAIL | connection 1: 10.1.0.2:55837 -> 10.2.0.2:55837 at 6.38 s, client's 0..740 (533 after the move), closed by peer: 4327498 (code 0) | moved 4333 ms after the cut | moved 279 ms after the return
+
+## keep-alive 3.5 s, past the 3 s idle limit: RUNS=3 ./run.sh gap-reader
+ lab/migration/src/main.rs | 2 +-
+GapReader         FAIL | connection 1: 10.1.0.2:49072 -> 10.1.0.2:49072, client's 0..1 (0 after the move), timed out | ended 3019 ms after the cut | ended 983 ms after the return | longest silence 0ns
+GapReader         FAIL | connection 1: 10.1.0.2:58901 -> 10.1.0.2:58901, client's 0..1 (0 after the move), timed out | ended 3022 ms after the cut | ended 964 ms after the return | longest silence 0ns
+GapReader         FAIL | connection 1: 10.1.0.2:51146 -> 10.1.0.2:51146, client's 0..1 (0 after the move), timed out | ended 3022 ms after the cut | ended 966 ms after the return | longest silence 0ns
+
+## the client bound to its wifi address: RUNS=3 ./run.sh route-moves
+ lab/migration/src/main.rs | 2 +-
+RouteMoves        FAIL | connection 1: 10.1.0.2:34911 -> 10.1.0.2:34911, client's 0..1001 (0 after the move), closed | ended 7953 ms after the cut | longest silence 18.397948ms
+RouteMoves        FAIL | connection 1: 10.1.0.2:46618 -> 10.1.0.2:46618, client's 0..1002 (0 after the move), closed | ended 7956 ms after the cut | longest silence 15.755663ms
+RouteMoves        FAIL | connection 1: 10.1.0.2:57862 -> 10.1.0.2:57862, client's 0..1002 (0 after the move), closed | ended 7957 ms after the cut | longest silence 15.638262ms
+
+## wifi back with another address, 10.1.0.3: RUNS=3 ./run.sh same-address
+ lab/migration/run.sh | 2 +-
+SameAddress       FAIL | connection 1: 10.1.0.2:56106 -> 10.1.0.3:56106 at 3.07 s, client's 0..409 (202 after the move), closed by peer: 1021408 (code 0) | moved 1024 ms after the cut | moved 7 ms after the return | longest silence 1.021408s
+SameAddress       FAIL | connection 1: 10.1.0.2:42682 -> 10.1.0.3:42682 at 3.08 s, client's 0..410 (203 after the move), closed by peer: 1022249 (code 0) | moved 1032 ms after the cut | moved 16 ms after the return | longest silence 1.022249s
+SameAddress       FAIL | connection 1: 10.1.0.2:45100 -> 10.1.0.3:45100 at 3.08 s, client's 0..409 (203 after the move), closed by peer: 1021676 (code 0) | moved 1032 ms after the cut | moved 12 ms after the return | longest silence 1.021691239s
+
+## tcp: wifi down and back up after 1 s, not deleted: RUNS=3 ./run.sh tcp
+ lab/migration/run.sh | 2 +-
+Tcp               FAIL | connections accepted: 1, from 10.1.0.2:53602, client's 0..1000 in order: true, the last read 7936 ms after the cut
+  server's lte received 5 packets after the cut; client: 
+  IpOutNoRoutes 0  TcpActiveOpens 1  TcpRetransSegs 3  TcpPassiveOpens 1  TcpInSegs 753
+Tcp               FAIL | connections accepted: 1, from 10.1.0.2:53614, client's 0..1001 in order: true, the last read 7947 ms after the cut
+  server's lte received 5 packets after the cut; client: 
+  IpOutNoRoutes 0  TcpActiveOpens 1  TcpRetransSegs 3  TcpPassiveOpens 1  TcpInSegs 752
+Tcp               FAIL | connections accepted: 1, from 10.1.0.2:53600, client's 0..1000 in order: true, the last read 7935 ms after the cut
+  server's lte received 5 packets after the cut; client: unacked:1 
+  IpOutNoRoutes 0  TcpActiveOpens 1  TcpRetransSegs 2  TcpPassiveOpens 1  TcpInSegs 817
+
