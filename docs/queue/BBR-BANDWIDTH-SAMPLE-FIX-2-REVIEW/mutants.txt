@@ -1,0 +1,40 @@
+Mutants, 2026-12-31 20:52 UTC, by this review (none of FIX-2's D1–D8): crates.io quinn-proto 0.11.19 (sha256 0e750cca…befbe) patched by scripts/patch_crate.sh at claude/bbr-bandwidth-sample 172c116c81, with review_probes.rs appended to bw_estimation.rs; python3 -I mutants.py CRATE_DIR (cargo test --locked --quiet --no-default-features --lib bw_estimation: FIX-2's two tests and the two probes).
+
+patched:
+    ok (survives)
+R1 the record before the acknowledged packet's, not its own:
+    ok (survives)
+R2 records never drained:
+    ok (survives)
+R3 send interval from the packet's own record time (always 0):
+    ok (survives)
+R4 delivered is this packet's bytes only:
+    FAILED ack_frames_of_two_packets_estimate_the_steady_rate, a_sender_faster_than_the_link_estimates_the_link, acknowledgements_held_for_a_varying_time_estimate_the_link, ack_frames_released_in_bunches_estimate_the_link
+     estimate 118811 B/s of a steady 12 MB/s
+     estimate 118811 B/s of a 12 MB/s link
+     estimate 117647 B/s of a 12 MB/s link
+R5 the sum of the two intervals, not the longer:
+    FAILED ack_frames_of_two_packets_estimate_the_steady_rate, a_sender_faster_than_the_link_estimates_the_link, ack_frames_released_in_bunches_estimate_the_link, acknowledgements_held_for_a_varying_time_estimate_the_link
+     estimate 6000000 B/s of a steady 12 MB/s
+     estimate 8013029 B/s of a 12 MB/s link
+     burst 1: estimate 6000000 B/s of a 12 MB/s link
+R6 ties with the newest delivered send time rejected:
+    ok (survives)
+R7 the newest delivered send time set before the sample (send interval from itself):
+    ok (survives)
+R8 the application-limited flag ignored:
+    ok (survives)
+R9 the ack interval doubled (an underestimate by half):
+    FAILED ack_frames_of_two_packets_estimate_the_steady_rate, a_sender_faster_than_the_link_estimates_the_link, ack_frames_released_in_bunches_estimate_the_link, acknowledgements_held_for_a_varying_time_estimate_the_link
+     estimate 6000000 B/s of a steady 12 MB/s
+     estimate 6000000 B/s of a 12 MB/s link
+     burst 1: estimate 6000000 B/s of a 12 MB/s link
+R10 the ack interval 0.8x (an overestimate by a quarter):
+    FAILED a_sender_faster_than_the_link_estimates_the_link
+     estimate 15000000 B/s of a 12 MB/s link
+R11 the send interval 0.8x:
+    ok (survives)
+
+Without the probes (FIX-2's two tests alone), R10 survives too:
+R10 the ack interval 0.8x (an overestimate by a quarter):
+    ok (survives)
