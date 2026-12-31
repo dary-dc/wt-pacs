@@ -626,8 +626,12 @@ reader's near server from RIPE Atlas's anchoring mesh, one day (2026-12-30), dat
   uplink is narrow**: 45 Mbit/s at the median, against 130–192 in its neighbours. No business line's distribution was
   found (not known); loss under load is not known.
 * **W needed** (`R × (m + 25 ms) + 128 KiB`, *m* the tile's idle RTT plus the path; M, derived): **6 MiB fills ≥ 89 %
-  of tests, cellular and fixed, in every Mercosur member with the server anywhere measured in South America**; 4 MiB
-  falls to 71 % (Uruguay's and Brazil's phones, server in Santiago) and 86 % (Uruguay's phones, São Paulo). With the
+  of tile means at the median path, ≥ 81 % at the p90, cellular and fixed, in every Mercosur member with the server
+  anywhere measured in South America; ≥ 95 % for a server in São Paulo at either** (rounded: the lows are 80.9 and
+  94.8 %). The path's spread is wide to Santiago (Uruguay 34–79 ms, p10–p90), and which datacenter a provider's region
+  sits nearest is not known. 4 MiB falls to 71 % at the median path, 38 % at the p90 (Brazil's fixed lines, server in
+  Santiago), and 86 · 84 % (Uruguay's phones, São Paulo). *Corrected 2026-12-31:* the margin was first stated at the
+  median path only, and "tests" for tile means. With the
   server in North America or Europe 8–10 MiB is needed for 90 % in most cells, and 6 MiB caps a reader at 230–301
   Mbit/s (derived). Behind an ordinary Uruguayan fixed line a reader needs only 0.28–0.71 MiB, and a larger W queues
   in the server's own router under a controller that fills the queue.
