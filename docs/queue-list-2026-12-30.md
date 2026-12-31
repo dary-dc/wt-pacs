@@ -68,6 +68,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-LIMIT-AND-CONTROLLER-REVIEW | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | BBR-HELD-STARTUP-FIX (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 18:25 | — | `claude/bbr-held-startup` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-HELD-STARTUP-FIX/` on the ledger | 01-01 23:59 |
 | BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 18:25 | BBR-HELD-STARTUP-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 01-01 23:59 |
+| BBR-HELD-STARTUP-FIX-2 (appended by BBR-HELD-STARTUP-FIX-REVIEW, 12-31) | 12-31 19:20 | — | B1, m1, m2 of `docs/queue/BBR-HELD-STARTUP-FIX-REVIEW/findings.md` on `claude/bbr-held-startup`, PR #1107 | 01-01 23:59 |
+| BBR-HELD-STARTUP-FIX-2-REVIEW (appended by BBR-HELD-STARTUP-FIX-REVIEW, 12-31) | 12-31 19:20 | BBR-HELD-STARTUP-FIX-2 done | blind, §Reviews; ends "holds" or fix rows; not merged | 01-01 23:59 |
 | LIST-LIMIT-AND-CONTROLLER-FIX (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31) | 01-01 00:00 | — | B1 and m1–m5 of `docs/queue/LIST-LIMIT-AND-CONTROLLER-REVIEW/findings.md` in `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md` on the ledger, a mode trace per BBR run beside it; BBR-HELD-STARTUP-FIX's premise replaced or the row withdrawn | 12-31 23:59 |
 | LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31) | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | BBR-BANDWIDTH-SAMPLE-FIX (appended by LIST-LIMIT-AND-CONTROLLER-FIX, 12-31) | 01-01 00:00 | — | `claude/bbr-bandwidth-sample` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-BANDWIDTH-SAMPLE-FIX/` on the ledger; not merged | 12-31 23:59 |
@@ -322,6 +324,15 @@ nothing else on the page changed. Ends "holds" or blocked for the owner.
 Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER nor the fix: the patch read against `congestion/bbr/mod.rs` and RFC 9002 §7.8, the test mutated again, the model's rows recomputed from `wsim.rs`. Ends "holds" or fix rows; not merged.
 *Re-pointed (LIST-LIMIT-AND-CONTROLLER-FIX, 12-31):* the model's held Startup is slow-deep-two at 2 MiB, session s1 (`LIST-LIMIT-AND-CONTROLLER/modes.tsv`), not c725; check the patch there, with the trace (`WSIM_MODES=1`, `run.sh`).
 
+
+### BBR-HELD-STARTUP-FIX-2 (appended by BBR-HELD-STARTUP-FIX-REVIEW, 12-31)
+
+*Plan, simplest first.* On `claude/bbr-held-startup` (PR #1107), from `docs/queue/BBR-HELD-STARTUP-FIX-REVIEW/findings.md`. (1) B1: `bbr_held_in_startup_by_the_send_window_grows_no_window` asserts `cwnd == initial` in place of `cwnd < 2 * initial`, the claim its doc comment already makes; nothing else in the test changes. (2) m1, m2: `docs/transport/evidence/bbr-held-startup.md` §3 corrected in place (one moved row is session s0), and §3, §4 and the Decided line of `docs/transport/design.md` say, from the review's mode trace (`rows.tsv`), that at slow-deep-two W 2 MiB s1 BBR stays in Startup while W holds in both arms, the patch keeping its window flat at 3 307 kB (5 431 kB growing without), queue, loss and use unchanged. Ruled out: changing the patch, W, or a W that follows the window (the owner, 12-31).
+*Checked by:* the review's surviving mutant (`mutants.txt`, gate on the first disjunct only) killed by the new assertion, the inverted gate still killed, the fix as pushed passing, each run named; gate or its named steps green.
+
+### BBR-HELD-STARTUP-FIX-2-REVIEW (appended by BBR-HELD-STARTUP-FIX-REVIEW, 12-31)
+
+Blind, §Reviews, by a session that wrote none of BBR-HELD-STARTUP-FIX, its review or the fix: both mutants redone, the evidence's new lines checked against `BBR-HELD-STARTUP-FIX-REVIEW/rows.tsv`. Ends "holds" or fix rows; not merged.
 
 ### LIST-LIMIT-AND-CONTROLLER-FIX (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31)
 
