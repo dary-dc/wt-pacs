@@ -16,6 +16,7 @@ Ends "holds", or fix rows (with their reviews) appended to the queue file and fi
 
 ## Resume
 
+2026-12-31 15:02 UTC: plan pushed; next: read page.md, check reading claims at 2b7c5af0da, rerun model
 2026-12-31 15:02 UTC: claimed. Next: the brief.
 
 ## Result
