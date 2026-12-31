@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-31 19:59 UTC
-heartbeat: 2026-12-31 20:09 UTC
+heartbeat: 2026-12-31 20:12 UTC
 by: r9Ctr11K
-outputs: claude/migration-what-decides-it, ca24b23a08, PR 1105
+outputs: claude/migration-what-decides-it, c3d531cf2e, PR 1105
 
 ## Plan
 
@@ -14,6 +14,7 @@ outputs: claude/migration-what-decides-it, ca24b23a08, PR 1105
 
 ## Resume
 
+2026-12-31 20:12 UTC: 21:20 UTC: §8, README third table, app.md pushed (c3d531cf2e); mutants 15 of 15 fail. Next: scripts/gate.sh --quick --no-browser --brief, then ledger done.
 2026-12-31 20:09 UTC: 21:00 UTC: rows pushed (ca24b23a08): 25 of 25 pass, lost-owed-ack 6 of 15 moved first, all 6 timed out. Next: mutants (one temporary edit per case, RUNS=3), then §8 and README.
 2026-12-31 20:06 UTC: 20:45 UTC: cases pushed at 4231946653 (nft hold, 30 s idle, moves and returns at the send tick). Next: cd lab/migration && cargo build && ./run.sh lost-writes lost-padded lost-keep-alive lost-owed-ack writes-slowly, rows into rows/2026-12-31-first-packets-lost.txt; extra lost-owed-ack rounds until 5 moved; then mutants.
 2026-12-31 20:03 UTC: 20:25 UTC: plan pushed; iproute2 installed by apt (not in the container), nft present. Next: five cases in lab/migration (main.rs, run.sh) on claude/migration-what-decides-it, then runs.
