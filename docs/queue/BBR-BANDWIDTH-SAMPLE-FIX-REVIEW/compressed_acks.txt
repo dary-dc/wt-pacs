@@ -1,0 +1,12 @@
+Review probe, 2026-12-31 (compressed_acks_probe.rs, appended to bw_estimation.rs in crates.io quinn-proto 0.11.19 with
+the patches, then with the published on_ack; cargo test --locked --no-default-features --lib review_compressed).
+Fixture: a unit stand-in, not a receiver: 12 MB/s, ACK frames of 2 packets held and released 10 at a time, 10 µs apart,
+every 2 ms (an aggregating radio's pattern, theory); sends one per 100 µs, or in pairs at one `now`.
+
+                         sends one per 100 µs     sends in pairs at one now
+patched (per frame)      12 000 000 B/s           240 000 000 B/s  (20x the link)
+published (per packet)   12 000 000 B/s           120 000 000 B/s  (10x the link)
+
+Read: send_rate is min'd in only when the last two on_sent calls differ in time; quinn's poll_transmit calls
+on_sent once per datagram with one `now` (connection/mod.rs 934-937, a GSO batch), and wsim.rs's sender sends a pacer
+burst at one `now` (wsim.rs 234), so under bursts nothing bounds an ack rate taken over a short interval.
