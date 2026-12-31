@@ -82,8 +82,9 @@ Block 3 opens with FLICK c725 3 % again under it, 8 rounds, so block 1's main ce
   3.0–3.1 % under the others; `link_impair_check.sh`'s new count, 5 % one way over 4 000 echoes, read 3 780 delivered (3 760–3 840 wanted).
 * **A lost list holds the next on one stream, not on a stream each** (**measured**, `TWO`, r40, 3 rounds, the first list's
   packet dropped by hand with `drop-up 60`; rows `stream-each-two.jsonl`): the datagram dropped left with the first list,
-  1–4 ms after its write, 64 bytes (the second list's, in the earlier probe, was 120). **L:** the second list read 131, 154 and 158 ms after its write
-  (one way is 20), together with the first's resend, so held 111–138 ms; **S:** the second read 20 ms after its write
+  1–4 ms after its write, 64 bytes (the second list's, in the earlier probe, was 120). **L:** the second list read 108, 131 and 136 ms after its own write
+  (one way is 20), together with the first's resend, so held 88–116 ms (*corrected 2027-01-01*: the 131, 154 and 158 ms
+  and the 111–138 ms first given here were counted from the first list's write); **S:** the second read 20 ms after its write
   each time, the first's resend dropped as older. The stop: L 999 / 1023 / 1063 ms, S 912 / 1031 / 913 ms.
 
 ## 4 · Results
@@ -104,7 +105,7 @@ one way, ms; *stop:* the stop's wait, p50 / p90 / max, ms. A has no list, so onl
 | FLICK r150 0 % (3) | 0/3 | 0/3 | 1630 / 1880 / 1880 | 1629 / 2217 / 2217 | 4291 / 4707 / 4707 |
 | FLICK r150 3 % (12, the one seed) | 3/12, 9–53 % (80, 109, 239) | 0/12, 0–24 % | 1631 / 1888 / 2239 | 1641 / 1830 / 1861 | 4291 / 4373 / 4827 |
 | FLICK r150 3 %, 50 kB frames (8) | – (no list in the window: the flick ran from memory) | – | 9 / 13 / 13 | 9 / 13 / 13 | 9 / 13 / 13 |
-| FLICK r40 0 % (4; L 3, S 4, exploratory, after the rest) | 0/3 | 0/4 | 1521 / 1718 / 1718 | 1516 / 1621 / 1621 | – |
+| FLICK r40 0 % (4, exploratory, after the rest; *corrected 2027-01-01*: L was given as 3, p50 1521) | 0/4 | 0/4 | 1518 / 1718 / 1718 | 1516 / 1621 / 1621 | – |
 | FLICK r40 3 % (9: rounds 0–7 and 11) | 3/9, 12–65 % (83, 128, 149) | 1/9, 2–44 % (131, its own) | 1515 / 1518 / 1518 | 1626 / 1760 / 1760 | 4265 / 4486 / 4486 |
 
 *Where the reader saw it, c725 (frames of 0.16 s):* of the 40 lossy flicks on L, 13 held the stop's list, and the 5 whose
@@ -117,7 +118,7 @@ protocol predicted. **Today's asks are slower than both lists in every cell that
 
 **Seen, not asked, owed a cause:** S's stop was later than L's with S's own list on time in two cells: FLICK r40 3 %
 (p50 1626 against 1515 ms, 8 of 9 visits above L's slowest, one of them held) and BURST c725 3 % (3 of 8 a frame
-late with no hold, L 1 of 8). At 0 % on r40 the two were the same (S 1516, L 1521, exploratory). Nothing read here
+late with no hold, L 1 of 8). At 0 % on r40 the two were the same (S 1516, L 1518, exploratory). Nothing read here
 explains it; the row appended for it: §5.
 
 ## 5 · Against the theory
@@ -142,7 +143,11 @@ explains it; the row appended for it: §5.
 
 **By the pre-registered rule, the first outcome:** on FLICK c725 S left fewer stop lists late than L, beyond the
 interval at 3 % (0/20, 0–16 %, against 6/20 with its point at 30 %) and over every lossy c725 flick (0/40 against 13/40),
-and the stop's tail on c725 showed it (5 of 40 a frame later on L, 0 on S; p90 589 against 422 ms at 3 %). So the
+and the stop's tail on c725 showed it (5 of 40 a frame later on L, 0 on S; p90 589 against 422 ms at 3 %).
+*Corrected 2027-01-01* (the review, its §4): that tail rests on the one seed. Three of the five frame-late flicks are
+rounds under the relay's one drop sequence, which are not independent draws; on own seeds it is 2 of 27 against 0 of 27
+(one-sided Fisher p 0.25). The held share passes on own seeds alone (6/27 against 0/27, p 0.011); the tail condition is
+**not shown** beyond chance, and is rerun on fresh seeds (§The tail on fresh seeds). So the
 **stream per list is proposed to the owner as the carrier, provisionally**: S was also seen slower than L with its list
 on time on r40 and in c725's bursts (§3), and until that is read the proposal does not say S never loses. Its cost, as
 built (**read**, this branch): the page 37 lines (32 in `session.ts`), the server about 35 (`server.rs` `beside_lists`,
@@ -168,6 +173,28 @@ the 4-core host held the browser, server and relay together, and the pre-existin
 the base as well (six of `link_impair_check.sh`'s timing checks). Not run, of the brief's grid: 0.1 %, bursts on r40 and
 r150, NORMAL, RUN, the 50 kB fixture on c725 and r40, today's asks' lateness up.
 
+## The tail on fresh seeds (2027-01-01)
+
+**Pre-registered** 2027-01-01, by the row that reruns it, pushed before its first visit. *Question:* on FLICK c725,
+with losses drawn fresh for every round, is the stop a frame late more often with one stream (L) than with a stream
+each (S)? It decides whether the verdict's second condition, the reader's tail, holds.
+
+* **Arms:** L (`?list=1`) and S (`?list=streams`), as §2, one tree, binary and flags. S as of `5d31e190bb`: an open
+  takes the newest list when it resolves, so only the newest is sent (`docs/WIRE.md`), where the runs above sent the
+  list waiting at the open and then the newest.
+* **Cells:** FLICK c725, loss up alone, independent per packet, 1 % and 3 %; 24 rounds each (rounds 300–323), every
+  round its own relay seed (`seedOf` in `against-today.mjs`: 1 + 1000 × round + the link and cell's hash, so none
+  repeats a seed above), the same for both arms. Within a round the two losses alternate which runs first; the arms'
+  order is `lab/order.mjs`'s by round. 96 visits. A visit that fails is reported and not replaced.
+* **Measure:** *a frame late*: the stop's wait over **502 ms** (0 % L's median, 422, plus half a 0.16 s frame);
+  *held*: as §2. Read by `lab/want-message/fresh_tail.py` (on `claude/list-a-stream-each`) (one-sided Fisher exact) and
+  `stream_each.py`.
+* **Predicted** (theory, from §5's holds: about one in three lossy flicks held on L, a frame lost when the hold passes
+  ~80 ms): L a frame late on 10–15 % of flicks, S on about 0.
+* **Refuted** if L's frame-late count over its 48 visits is not above S's by one-sided Fisher p < 0.05. *Power*
+  (**derived**, simulated): 53 % at 10 % against 0, 86 % at 15 %; at 0 against 48, L needs 5 to pass.
+* **Rig:** `BLOCK=4 FX=target/fx lab/want-message/stream-each.sh`, rows `lab/want-message/rows/stream-each-fresh.jsonl`.
+
 ## For the owner, in plain words
 
 You asked whether giving each list its own lane changes anything when packets going up are lost. It does, in the way
@@ -178,7 +205,8 @@ second here. That happened at the end of about one flick in three at 3 in 100 pa
 on the fast cellular test link. With a lane for each list it never happened in 40 flicks: the server read the newest
 list on time every time. You see the wait only if it is long enough to make the server start one more old frame first;
 with this link's short frames that cost one frame, about a sixth of a second, on 5 of 40 flicks with one lane and on none
-with a lane each. On the 20 Mbit/s links with the large frames, where each frame takes most of a second, the stop
+with a lane each, but three of those five were runs that repeated one pattern of lost packets; on fresh patterns it was
+2 of 27 against none, which chance gives easily (*corrected 2027-01-01*), so that difference is rerun. On the 20 Mbit/s links with the large frames, where each frame takes most of a second, the stop
 depends mostly on where the server was in its current frame, and a dozen flicks could not show a difference.
 
 Two things to weigh. First, the lane for each list was itself slower than one lane in two cells, with its own list on
