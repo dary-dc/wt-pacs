@@ -4,6 +4,18 @@ heartbeat: 2026-12-31 18:36 UTC
 by: cHTSjUa6
 outputs: (none yet)
 
+## Plan
+
+Decided: whether LIST-NEVER-TWICE's page holds against its brief (plan items 1 to 4) and §Reviews; nothing built.
+Checks, cheapest first: (1) rerun `check/orders.py` and its wider run, results byte-compared with the pushed ones;
+(2) read the checker's rules against the page's pseudocode and the claim "every order": the events the brief lists
+(lost, late, replaced list; landing; loss; eviction; reconnection) each present, the bounds stated; (3) redo the
+seven faults and add mutants of my own to each survivor (`forget`, count, new connection), each must be caught;
+(4) the model rerun (LIST-TWO-GAINS, LIST-SIMPLEST-SERVER arms) recomputed, and the derived 0.16 s / 0.87 s from
+their inputs; (5) the simpler form looked for, the proposal under twenty lines, the jump away and back followed.
+Ends "holds" or fix rows (a fix row and its review appended, needs of ORDERED-LIST-ONLY-BUILD extended).
+Findings in `docs/queue/LIST-NEVER-TWICE-REVIEW/findings.md` on the ledger.
+
 ## Resume
 
 2026-12-31 18:36 UTC: claimed. Next: the brief.
