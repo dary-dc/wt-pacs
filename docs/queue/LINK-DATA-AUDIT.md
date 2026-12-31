@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 18:12 UTC
-heartbeat: 2026-12-31 18:17 UTC
+heartbeat: 2026-12-31 18:22 UTC
 by: 34NCNWmm
 outputs: (none yet)
 
 ## Resume
 
+2026-12-31 18:22 UTC: 18:22 raw rows on the ledger (docs/queue/LINK-DATA-AUDIT/: joint, wneeded, cond, reruns, fetched hashes). Sources read: Ookla methodology (2025-10-15) and tiles README, M-Lab blog 2019, MacMillan et al. SIGMETRICS 2023, Ray et al. 2026; Ofcom 2026 403; M-Lab stats API has no 2025/2026. Next: page.md on the ledger, link-conditions.md corrected on claude/link-data-audit, fix rows.
 2026-12-31 18:17 UTC: 18:25 pins fetched to scratch (parquets, M-Lab JSON, FCC, 5 papers OK; walelgne, commag-ho, gimenez-ho PDFs differ from SHA256SUMS; sui2016 403); ookla_tiles.py and mlab_stats.py rerun: every page figure reproduces. Next: sources' warnings, joint and per-test checks on the tiles, LatAm/Spain boxes, newer sources; branch claude/link-data-audit from claude/release-v0 not yet pushed.
 2026-12-31 18:12 UTC: claimed. Next: the brief.
 
