@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 20:29 UTC
-heartbeat: 2026-12-31 20:31 UTC
+heartbeat: 2026-12-31 20:39 UTC
 by: 1xCznbtH
-outputs: claude/ordered-list-only, 22aaf3a925, PR 1110
+outputs: claude/ordered-list-only, ed67c3cb7e, PR 1110
 
 ## Resume
 
+2026-12-31 20:39 UTC: B1 22aaf3a925; B2 WASM want 7aaab3b754 (host cargo check only; no wasm32 target here), wasm rigs back in run_browser.sh; m1-m3 + tests mutated; refusals.html/ask-during-fill.html ported to want. Next: other wasm callers (viewer/lab?), docs, gate --no-browser, PR 1110 CI read.
 2026-12-31 20:31 UTC: B1 done at 22aaf3a925 (opening ask checked by arrive; WT+WS tests, mutant killed). Next: B2 the WASM session speaks want {order, forget}, session-adapter.js; then m1-m3 in downloader.js/frame-session.ts; m4 the build page; gate; PR 1110 CI.
 2026-12-31 20:29 UTC: claimed. Next: the brief.
 
