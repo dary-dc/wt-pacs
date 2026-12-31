@@ -34,6 +34,8 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-BUILD-FIX-REVIEW (appended by ORDERED-LIST-BUILD-REVIEW, 12-30) | 01-01 00:00 | ORDERED-LIST-BUILD-FIX done | blind, §Reviews; ends "ready for the trial: branch, commit" or blocked for the owner; not merged | 12-31 23:59 |
 | ORDERED-LIST-TRIAL | 01-01 00:00 | ORDERED-LIST-BUILD-REVIEW done, ORDERED-LIST-BUILD-FIX-REVIEW done, LIST-TWO-GAINS-REVIEW done, LIST-TWO-GAINS-FIX-REVIEW done, ORDERED-LIST-LIMITS-BUILD-REVIEW done | `docs/queue/ORDERED-LIST-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-trial` from `claude/ordered-list` | 12-31 23:59 |
 | ORDERED-LIST-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-TRIAL-FIX (appended by ORDERED-LIST-TRIAL-REVIEW, 12-31) | 01-01 00:00 | — | B1 and m1–m5 of `docs/queue/ORDERED-LIST-TRIAL-REVIEW/findings.md` on `claude/ordered-list-trial`, PR 1109 updated; the ledger page copied again | 12-31 23:59 |
+| ORDERED-LIST-TRIAL-FIX-REVIEW (appended by ORDERED-LIST-TRIAL-REVIEW, 12-31) | 01-01 00:00 | ORDERED-LIST-TRIAL-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | LIST-UNDER-WAY-LIMIT | 01-01 00:00 | — | `docs/queue/LIST-UNDER-WAY-LIMIT/page.md` on the ledger; the model on `claude/list-under-way-limit` from `claude/list-two-gains` | 12-31 23:59 |
 | LIST-UNDER-WAY-LIMIT-REVIEW | 01-01 00:00 | LIST-UNDER-WAY-LIMIT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-UNDER-WAY-LIMIT-FIX (appended by LIST-UNDER-WAY-LIMIT-REVIEW, 12-30) | 12-30 21:38 | — | B1, B2 and m1–m3 of `docs/queue/LIST-UNDER-WAY-LIMIT-REVIEW/findings.md` on `claude/list-under-way-limit`, PR 1103 updated; the ledger page copied again | 12-31 16:00 |
@@ -179,6 +181,14 @@ Blind, §Reviews: B1–B3 and m1–m4 closed by the findings' words, the seven s
 both. Only in the cells noted: `again` against *acknowledged* (small frames, the link with a long network queue); today with `claude/fill-frames-twice-release` (the scroll during the fill); today and both under `cubic-restart` (that link's flick and jumps, against the earlier rows). *Cells:* those of `docs/design/evidence/list-under-cubic.md` §2 on `claude/list-under-cubic`, the opening, and a scroll during the opening
 fill. *Links:* r40, r150, c725, and one fast and steady (100 Mbit/s, 20 ms). *Plan.* Protocol with predictions from LIST-TWO-GAINS pushed before the first counted row; arms interleaved, seeded; every burst and stop reported apart, never only a cell's mean (a mean hid 9.4 s before). Report the wait at each stop, whether it was a paint from memory or a frame from the server, bytes sent for each
 byte needed, frames twice, frames that never came, the time the link was idle. *Rule:* §9's. A gain or loss is judged by the pairs' interval, and the visits a cell needs are set by a pilot, not by habit. *Limits to state:* fixtures, simulated links, no phone. Ends with the plain-prose explanation for the owner.
+
+### ORDERED-LIST-TRIAL-FIX (appended by ORDERED-LIST-TRIAL-REVIEW, 12-31)
+
+*Plan.* From `docs/queue/ORDERED-LIST-TRIAL-REVIEW/findings.md`. Decided: the trial's protocol, rig, trees and flags unchanged; no new VOID rule. (1) B1: at c725, T-cubic and D-cubic only, cells FLICK, OPEN-SCROLL and SMALL, with f20 SMALL (T, TS, D) beside them; new rounds from 200, seeded and interleaved by `lab/order.mjs` as before, each cell until it has 6 non-VOID pairs; rows in their own file. Simplest first: nothing else runs in the container while a visit runs. Ruled out when T-cubic is VOID in more than one in four of its visits after 6 rounds: stop, name the relay's lateness, and write the controller check on FLICK as **not measured**, with the verdict provisional on it. (2) m1–m5 in place in the page, the rerun in a dated section; §5, the Result and the plain-prose paragraph changed only where a figure moves. Checked by: `against_today.py` on the new rows, its output committed; the page pushed before the first rerun row with the cells, the stop rule and the predictions (B1: D-cubic gains on T-cubic on FLICK). Limits as the trial's.
+
+### ORDERED-LIST-TRIAL-FIX-REVIEW (appended by ORDERED-LIST-TRIAL-REVIEW, 12-31)
+
+Blind, §Reviews: the addendum pushed before the rerun's first row; the new rows recomputed by the reviewer's own script; the stop rule applied as written; m1–m5 closed in the page's words. Ends "holds" or blocked for the owner.
 
 ### LIST-UNDER-WAY-LIMIT
 
