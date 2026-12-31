@@ -48,6 +48,8 @@ From the kept rows `lab/want-message/rows/fixed-tip-{gestures,small,opening}.jso
 
 **A congested or lossy uplink (theory).** All messages share one reliable, ordered control stream, today's asks too. If a packet carrying list k is lost, every later list waits for its recovery: about 9/8 of a round trip when later packets are acknowledged, or a probe timeout when not. Meanwhile the server goes on from the older list it holds. Under the shallow buffer, that is at most the frame being written plus L, one frame at 20 Mbit/s with 2 MB frames. Today has the same wait for the same loss, and four committed asks besides. The list adds no new wait, and it sends more messages only on flicks and turns (20 against 10, 27 against 9), when a loss among them is a little more likely to fall in the last round trip.
 
+*Corrected 2026-12-31 (LIST-ON-A-LOSSY-UPLINK §1):* "about 9/8 of a round trip" is wrong for the browser twice: while frames flow the packet threshold fires first, at about one round trip plus a few ACK intervals, and Chromium's time threshold is 5/4, not 9/8. "The list adds no new wait" holds for the wait's length; on flicks and bursts it comes several times as often (`LIST-ON-A-LOSSY-UPLINK/page.md` §2).
+
 **A long round trip (theory).** Nothing on the page waits for an answer. A list in flight older than the newest is replaced when the newest arrives, and the server never acts on a list it has not received yet. The only staleness is the one-way delay itself, the same for today's asks.
 
 **Is a stale list ever acted on?** Yes, in two cases. The first is the fault above, which the fix removes. The second is any list overtaken in the network, which no rule removes: the server can act only on what has reached it.
