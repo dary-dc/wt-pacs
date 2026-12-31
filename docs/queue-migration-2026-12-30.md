@@ -14,6 +14,8 @@ Closes 2027-01-08 23:59 UTC.
 | MIGRATION-WITHOUT-REBIND-REVIEW | 01-01 00:00 | MIGRATION-WITHOUT-REBIND done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | MIGRATION-WITHOUT-REBIND-FIX (appended by MIGRATION-WITHOUT-REBIND-REVIEW, 12-30) | 01-01 00:00 | — | two assertions on `claude/migration-without-rebind`, PR 1104 updated | 12-31 23:59 |
 | MIGRATION-WITHOUT-REBIND-FIX-REVIEW (appended by MIGRATION-WITHOUT-REBIND-REVIEW, 12-30) | 01-01 00:00 | MIGRATION-WITHOUT-REBIND-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| MIGRATION-WHAT-DECIDES-IT | 01-01 00:00 | MIGRATION-WITHOUT-REBIND-FIX-REVIEW done | `docs/transport/evidence/migration-by-the-system.md` and its cases in `lab/migration/`, on `claude/migration-what-decides-it`, draft PR into `claude/release-v0` | 12-31 23:59 |
+| MIGRATION-WHAT-DECIDES-IT-REVIEW | 01-01 00:00 | MIGRATION-WHAT-DECIDES-IT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -65,3 +67,27 @@ already holds; nothing else in the program's shape changes.
 Blind, §Reviews. Run first, then read. *Asks:* do the rebind and pause-dropped mutants now fail `moves` and
 `silent-keep-alive`; does every as-written case still pass 5 of 5; is the threshold clear of both measured clusters;
 did anything outside `lab/migration/` change. Ends "holds" or appends one fix row and its review.
+
+### MIGRATION-WHAT-DECIDES-IT
+
+*Question, one:* a client that never calls `rebind` loses its network: what decides whether its connection goes on, and how soon?
+*Expected answer, to be tried and not assumed:* it goes on when the client sends its next packet, if by then a route exists and the idle limit has not passed. *Decides:* what a client of ours must set (a keep-alive, how long) and what a reader waits.
+*Builds on* `claude/migration-without-rebind` (PR 1104), merged in. Its five cases and its README's first table stay as they are; the new cases reuse its script and program, in a second table, and are left out if one would need a new mechanism.
+
+| case | expected |
+| --- | --- |
+| a gap shorter than the idle limit: no network, then `lte` | moves, on the first packet sent after `lte` is up: a keep-alive, or a probe whose interval has been doubling |
+| a gap longer than the idle limit | closed before `lte` is up |
+| the route moves to `lte`, `wifi` stays up | moves, no number late |
+| `wifi` goes and comes back with the same address | goes on with no new address: survived, not a migration |
+| a TCP connection across the same loss of `wifi` | one SYN in the whole run; the same bytes sent again from the old address over `lte`, at growing intervals, never answered |
+| `moves`, over IPv6 | as over IPv4 |
+
+*A client that only receives,* theory first, its predictions pushed before a run. In quinn an ACK leaves at the second packet, or 25 ms (`max_ack_delay`) after a lone one; an owed ACK is what moves such a client at once. So the share of cuts that find one owed should be the share of time one is owed: about 1/2 for single packets 10 ms apart, 25 ms over the spacing for packets further apart than 25 ms (1/2 at 50 ms, 1/4 at 100 ms).
+Run 40 cuts at each of the three spacings, at moments spread evenly over the spacing, and 40 on a download at full speed, where flow-control updates may also be owed: they are not only acknowledgements, so an unanswered one is sent again (RFC 9002 §6.2). Give each share with its count and say what the prediction missed. The share is a property of the traffic, not of quinn: say so in the page.
+*Packet numbers, once:* with quinn's `qlog` feature, one `moves` run and one `reconnects` run, showing that packet numbers go on in the first and restart in the second, beside the stream's own numbers. It answers whether the stream's numbers can be trusted: quote RFC 9000 on both (§2 and §2.2 for streams, §12.3 for packet numbers) and say what each proves and what neither does without the handshake count. The feature stays out of the default build.
+*Limits:* `lab/` and `docs/` only; not in the gate; no change to `server/` or `client/`; behaviour, not a phone's times; the page names the fixture. The page also points at what exists: `lab/switch-client`, `docs/native/evidence/migration-arms-emulated.md`. Ends with the plain-prose explanation for the owner.
+
+### MIGRATION-WHAT-DECIDES-IT-REVIEW
+
+Blind, §Reviews. Run first, then read. Recompute each share from the rows; one mutant per new case; each sentence on quinn, TCP or the kernel checked at its source. Says what could be cut. Ends "holds" or one fix row and its review.
