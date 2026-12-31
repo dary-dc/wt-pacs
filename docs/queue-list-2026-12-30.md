@@ -96,7 +96,7 @@ Closes 2027-01-08 23:59 UTC.
 | LINKS-BY-WHERE-THE-SERVER-IS-REVIEW | 01-01 00:00 | LINKS-BY-WHERE-THE-SERVER-IS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LINKS-BY-WHERE-THE-SERVER-IS-FIX (appended by LINKS-BY-WHERE-THE-SERVER-IS-REVIEW, 12-31) | 01-01 00:00 | — | the page corrected in place on the ledger; `by_place.py`, its outputs and §By where the server is on `claude/link-data-audit`, PR 1106 | 12-31 23:59 |
 | LINKS-BY-WHERE-THE-SERVER-IS-FIX-REVIEW (appended by LINKS-BY-WHERE-THE-SERVER-IS-REVIEW, 12-31) | 01-01 00:00 | LINKS-BY-WHERE-THE-SERVER-IS-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
-| ORDERED-LIST-ONLY-TRIAL | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD-REVIEW done, ORDERED-LIST-TRIAL-FIX-REVIEW done | `docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-only-trial` from `claude/ordered-list-only` | 12-31 23:59 |
+| ORDERED-LIST-ONLY-TRIAL | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD-REVIEW done, ORDERED-LIST-TRIAL-FIX-REVIEW done, ORDERED-LIST-ONLY-BUILD-FIX-REVIEW done | `docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-only-trial` from `claude/ordered-list-only` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
