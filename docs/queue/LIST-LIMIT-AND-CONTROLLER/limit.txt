@@ -1,0 +1,10 @@
+| link | N, MB | W = 2 MiB: region, ceiling Mbit/s, queue it allows s | W = 4 MiB: region, ceiling Mbit/s, queue it allows s | W = 10 MB: region, ceiling Mbit/s, queue it allows s |
+| --- | --- | --- | --- | --- |
+| 5 Mbit/s, 40 ms | 0.17 | 2, 5 (full), 3.32 | 2, 5 (full), 6.67 | 2, 5 (full), 15.96 |
+| 20 Mbit/s, 40 ms | 0.29 | 2, 20 (full), 0.80 | 2, 20 (full), 1.64 | 2, 20 (full), 3.96 |
+| cellular median | 0.79 | 2, 103 (full), 0.14 | 2, 103 (full), 0.30 | 2, 103 (full), 0.75 |
+| cellular p90 | 3.11 | 1, 204, 0.00 | 2, 309 (full), 0.06 | 2, 309 (full), 0.21 |
+| Wi-Fi median | 1.08 | 2, 218 (full), 0.07 | 2, 218 (full), 0.14 | 2, 218 (full), 0.36 |
+| Wi-Fi p90 | 3.11 | 1, 308, 0.01 | 2, 468 (full), 0.05 | 2, 468 (full), 0.14 |
+| cellular median, far server | 2.38 | 1, 90, 0.01 | 2, 103 (full), 0.18 | 2, 103 (full), 0.63 |
+| US cellular p90 | 6.38 | 1, 197, 0.00 | 1, 406, 0.00 | 2, 625 (full), 0.07 |
