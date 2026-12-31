@@ -207,13 +207,16 @@ function idleSpans(file, anchor, rateBps) {
   return spans;
 }
 
-async function visit(arm, link, cell) {
+/** The relay's loss pattern: one a round, cell and link, the same for each arm (SEED=fixed keeps the relay's seed 1). */
+const seedOf = (round, link, cell) => env.SEED === "fixed" ? 1 : 1 + round * 1000 + [...`${link} ${cell}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 0);
+
+async function visit(arm, link, cell, round) {
   const c = CELLS[cell];
   const [tree, flags, query] = ARMS[arm], key = keyOf(arm);
   const log = serverLog(key);
   const dropLog = path.join(RUN, "drops.log"), queueLog = path.join(RUN, "queue.log"), upLog = path.join(RUN, "drops-up.log");
   const relay = run("taskset", ["-c", RELAY_CPU, "python3", path.join(BASE, "lab/scripts/link_impair.py"), "--self-timing", "--drop-log", dropLog,
-    "--queue-log", queueLog, "--drop-log-up", upLog, "--udp", `5433:${SERVERS[key]}`, "--tcp", `9700:${HOSTS[tree]}`, ...LINKS[link], ...LOSS, ...(env.DROP_UP ? ["--control-port", "5599"] : [])], BASE);
+    "--queue-log", queueLog, "--drop-log-up", upLog, "--udp", `5433:${SERVERS[key]}`, "--tcp", `9700:${HOSTS[tree]}`, ...LINKS[link], ...LOSS, "--seed", String(seedOf(round, link, cell)), ...(env.DROP_UP ? ["--control-port", "5599"] : [])], BASE);
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
   relay.stderr.on("data", (d) => (tally += d));
@@ -221,7 +224,7 @@ async function visit(arm, link, cell) {
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
-  const row = { arm, link, cell, loss: LOSS.join(" "), fixture: env.FIXTURE || "dbts_b1", frames: N, tree: tree === TODAY ? "today" : "list", flags, query, gestures: c.path };
+  const row = { arm, link, cell, loss: LOSS.join(" "), seed: seedOf(round, link, cell), fixture: env.FIXTURE || "dbts_b1", frames: N, tree: tree === TODAY ? "today" : "list", flags, query, gestures: c.path };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
@@ -321,7 +324,7 @@ for (let k = FIRST; k < FIRST + RUNS; k++) {
     for (const cell of CELLS_ASKED) {
       let prev = null;
       for (const arm of order(UNITS, k)) {
-        const row = { round: k, prev, t: new Date().toISOString(), ...(await visit(arm, link, cell)) };
+        const row = { round: k, prev, t: new Date().toISOString(), ...(await visit(arm, link, cell, k)) };
         appendFileSync(OUT, JSON.stringify(row) + "\n");
         process.stderr.write(`${k} ${link} ${cell} ${arm}: first ${row.firstPicture} steps ${row.steps?.join(" ")} dials ${row.dials} ${row.void ? "VOID " : ""}${row.stepError ?? ""}${row.error ?? ""}\n`);
         prev = arm;

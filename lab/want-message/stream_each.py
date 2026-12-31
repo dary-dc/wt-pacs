@@ -85,5 +85,19 @@ def main(paths):
         print("%s %s %s %s %s | %d%s | %s | %s" % (cell, link, fx, loss, arm, len(rs), " (%d never shown)" % missed if missed else "", stop, up))
 
 
+def relay_loss(paths):
+    """Per loss setting: the relay's client->server and server->client datagrams lost, of those sent."""
+    tally = defaultdict(lambda: [0, 0, 0, 0])
+    for r in (json.loads(l) for p in paths for l in open(p)):
+        t = (r.get("relayTally") or "").split()
+        if "client->server" in t:
+            k = tally[loss_of(r)]
+            up, down = t.index("client->server"), t.index("server->client")
+            k[0] += int(t[up + 2]); k[1] += int(t[up + 4]); k[2] += int(t[down + 2]); k[3] += int(t[down + 4])
+    for loss, (us, ul, ds, dl) in sorted(tally.items()):
+        print("loss %s: up lost %d of %d (%.2f %%), down lost %d of %d" % (loss, ul, us, 100 * ul / max(1, us), dl, ds))
+
+
 if __name__ == "__main__":
+    relay_loss(sys.argv[1:])
     main(sys.argv[1:])

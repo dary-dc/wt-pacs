@@ -22,6 +22,7 @@ case "${BLOCK:-1}" in
     done ;;
   3)
     for k in $(seq 0 7); do
+      DIR=$FX/dbts CELLS=FLICK LINKS=c725 FIRST=$((100 + k)) RUNS=1 LOSS=3 OUT=$R/stream-each.jsonl rig
       DIR=$FX/dbts CELLS=TURN-CLOCK,JUMPS LINKS=c725 FIRST=$k RUNS=1 LOSS=3 OUT=$R/stream-each.jsonl rig
       DIR=$FX/dbts CELLS=FLICK LINKS=r40 FIRST=$k RUNS=1 LOSS=3 OUT=$R/stream-each.jsonl rig
     done ;;
