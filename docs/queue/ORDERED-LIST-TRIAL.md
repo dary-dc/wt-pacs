@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-30 23:34 UTC
-heartbeat: 2026-12-31 19:43 UTC
+heartbeat: 2026-12-31 19:55 UTC
 by: 5Z7fNt8C
-outputs: claude/ordered-list-trial 1c0cd1c874
+outputs: claude/ordered-list-trial b867763911, PR 1109 (draft into claude/ordered-list), docs/queue/ORDERED-LIST-TRIAL/page.md
 
 ## Resume
 
@@ -70,3 +70,11 @@ outputs: claude/ordered-list-trial 1c0cd1c874
 2026-12-30 23:34 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-31: the design (list + shallow buffer, 2 MiB window, `2b7c5af0da`) against today as deployed (`8f4e57e668`, bbr-bound, iw 240000) and the shallow buffer alone, on the product's viewer. Page: `docs/queue/ORDERED-LIST-TRIAL/page.md` (= `docs/transport/evidence/list-against-today.md` on `claude/ordered-list-trial` `b867763911`, draft PR 1109 into `claude/ordered-list`).
+Protocol and predictions pushed first (`11bfb806fa`); pilot rounds 100–101 uncounted set the rounds (39 asked, cut at 20:00 gave 11); saturation rule amended after the pilot, before any counted row (VOID > 1 in 4).
+Measured, 1 386 counted visits, 11 rounds interleaved: the design is slower than today on no judged step on any link. It is 2.2–2.9 s faster on RUN, FLICK, JUMPS, BURST and a scroll during the opening fill at r40 and r150 (about 4.3 s to 1.5 s), 0.34–0.53 s at c725 and f20, and 0.8–12.4 s sooner to every frame of 600 small ones. At c725 the gain holds under cubic-restart where measured (JUMPS −346, BURST −172 ms).
+The shallow buffer alone loses 0.43 s (r40 scroll during the fill) and 0.5 s (r150, 600 small frames).
+Refuted: TS later at r150 OPEN-SCROLL (it is 1.05 s earlier); f20 the same (D gains 0.36–0.53 s); D never idler (16 and 51 ms on two r40 steps). Today's double send seen as bytes on small frames (1.04–1.08), not as frames handed twice.
+Limits: simulated links (Python relay), headless Chromium, trivially decoded fixtures, one 4-core container, no phone. T-cubic saturates the relay (52/99 VOID; FLICK, OPEN-SCROLL unmeasured); c725 SMALL on 5–6 rounds.
+For the owner: adopt the design whole, list and small buffer together; do not ship the small buffer alone. On the slow test links a fast scroll, jump or burst shows its image in about 1.5 s instead of 4.3; on fast links about a third to half a second sooner; nothing got slower. The 2 or 4 MiB window remains your call (4 MiB not run).
