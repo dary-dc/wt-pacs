@@ -122,7 +122,10 @@ lab or another population; **low** a bracket; **not known**.
 * **The lab's links.** r40 and r150 (20 Mbit/s): near the per-test p25 (15 Mbit/s in single-test tiles), **not the
   slow tail**, which is ~5–10 Mbit/s with ~36 ms idle and ~1.8 s loaded (M). c725 (103 Mbit/s, 725 ms buffer): the
   cellular median, holds (825 − 26 ms ≈ 0.8 s of queue, D). The fast link (218 Mbit/s): the Wi-Fi median, holds.
-  **Fix row appended:** LINK-DATA-SLOW-TAIL.
+  **No fix row:** the decisions that the slow tail could move were taken on theory that already has a 5 Mbit/s
+  column (`LIST-FINISH-OR-CANCEL/page.md`, the finish rule's saving: 1.7 / 3.4 s for a 2.15 MB frame, derived), and
+  W does not bind below ~90 Mbit/s at 150 ms; what the rows measured at 20 Mbit/s is scoped to 20 Mbit/s, the p25.
+  A trial that wants the slow tail adds a cell of ~5 Mbit/s, ~36 ms idle, ~1.8 s buffer.
 * **`controllers.md` §The links:** "the cellular p10 18 Mbit/s, 52 ms" pairs the p10 rate with the p90 RTT; the
   slowest tenth is 10 Mbit/s, 36 ms idle, 1.8 s loaded (M). Its p10 cells assume a 725 ms buffer; the slow tail's is
   ~1.8 s. That deepens Cubic's queue there and moves no choice (`bbr` stays the default, T).
@@ -142,4 +145,4 @@ tenth may be at 5 Mbit/s, not 18. A fast link and a long round trip were treated
 together, which made the window look bigger than it needs to be. And what decides the window is how far the server is
 from the reader: with the server in the reader's region, 4 MiB is enough for nearly everyone; with it an ocean away,
 no window up to 8 MiB is enough for the fastest Wi-Fi, and whether that matters depends on what a reader needs, not on
-what the link can carry. The lab's slowest links are not the slow tail; one row is queued to check the design there.
+what the link can carry. The lab's slowest links are not the slow tail, but the design's choices there already rest on arithmetic that includes 5 Mbit/s, so nothing has to be rerun for them.
