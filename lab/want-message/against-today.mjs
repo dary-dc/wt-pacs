@@ -245,7 +245,11 @@ async function visit(arm, link, cell) {
     row.firstPicture = Math.round(started.firstPicture);
     await page.evaluate(({ start, afterMs }) => new Promise((ok) => setTimeout(ok, start + afterMs - performance.now())), { start: started.t, afterMs: c.afterMs });
     row.before = await telemetry(page);
-    if (env.DROP_UP) await new Promise((ok) => createSocket("udp4").send(`drop-up ${env.DROP_UP}`, 5599, "127.0.0.1", function () { this.close(); ok(); }));
+    if (env.DROP_UP) {
+      const sock = createSocket("udp4");
+      await new Promise((ok) => sock.send(`drop-up ${env.DROP_UP}`, 5599, "127.0.0.1", ok));
+      sock.close();
+    }
     row.gesturesAt = Math.round(await page.evaluate(() => performance.timeOrigin + performance.now()));
     const r = await page.evaluate(async ({ path, dwell, gap, stepMs }) => {
       const el = document.getElementById("slice");
