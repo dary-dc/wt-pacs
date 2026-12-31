@@ -48,6 +48,10 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-LIMITS-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-LIMITS-BUILD done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-DRAFT | 01-01 00:00 | — | `claude/wider-and-whole-removal` from `claude/release-v0`, draft PR into it; the count in `docs/queue/WIDER-AND-WHOLE-REMOVAL-DRAFT/page.md` on the ledger | 12-31 23:59 |
 | WIDER-AND-WHOLE-REMOVAL-DRAFT-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-REMOVAL-DRAFT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-IN-THEORY | 01-01 00:00 | — | `docs/queue/LIST-IN-THEORY/page.md` on the ledger | 12-31 23:59 |
+| LIST-IN-THEORY-REVIEW | 01-01 00:00 | LIST-IN-THEORY done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
+| LIST-ON-A-LOSSY-UPLINK | 01-01 00:00 | — | `docs/queue/LIST-ON-A-LOSSY-UPLINK/page.md` on the ledger | 12-31 23:59 |
+| LIST-ON-A-LOSSY-UPLINK-REVIEW | 01-01 00:00 | LIST-ON-A-LOSSY-UPLINK done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH | 01-01 00:00 | — | `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH-REVIEW | 01-01 00:00 | WIDER-AND-WHOLE-WORTH done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | WIDER-AND-WHOLE-WORTH-FIX (appended by WIDER-AND-WHOLE-WORTH-REVIEW, 12-30) | 12-30 19:45 | — | B1, m1, m2 of `docs/queue/WIDER-AND-WHOLE-WORTH-REVIEW/findings.md` in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` on the ledger | 12-31 16:00 |
@@ -208,6 +212,24 @@ blocked for the owner.
 
 *Question, one:* does the branch hold the spec's promises with the limit on what is under way and the sending rule the two reviewed rows name? *Plan.* On `claude/ordered-list`, off by default as the rest: exactly what LIST-UNDER-WAY-LIMIT and LIST-MESSAGES-UNDER-OVERLOAD propose after their reviews, and no more; a row that ends "nothing needed" adds nothing. If one of them ends without one proposal, stop and say so.
 Tests: the model test checks the limit after every write, with frames of 50 KB to 4.8 MB, and that the link is never idle while the list has frames; each new test mutated. Lines added and removed, product and test apart. Not timed.
+
+### LIST-IN-THEORY
+
+*The owner, 12-31:* they want the theory of today against the ordered list first; measurements support it, since an implementation or a rig can be wrong, and do not decide alone.
+*Question, one:* by theory alone, where is the ordered list (`LIST-DESIGN/page.md`, newest draft) better than today, where worse, and what decides each? *Decides:* whether the design stands without the trial, and W's size (§4).
+*Rule of evidence:* specifications, the QUIC library's documentation and source, our code as read, and arithmetic shown. No figure from our models, rows or trial supports a claim, and **ORDERED-LIST-TRIAL's rows are not opened**; the page is pushed before that trial ends if it can be.
+*Plan.* (1) Each design as a small set of quantities (rate, round trip, acknowledgement delay, frame size, frames asked at once, L, W, the controller's window, the network queue): who paces, the page or the server, and what each of the page, the server and the controller is answerable for. Say plainly whether today's four asks are pacing, flow control or something else, by the specifications' words.
+(2) A formula for each, today and the list: the wait at a jump; at a scroll that outruns the link; at a turn back; during the opening fill; the link's idle time; bytes never looked at; what one session, and a thousand, commit the server to; what is lost when the controller is Cubic, a BBR with a short queue, or a perfect one that keeps no queue. With the perfect one, is any limit still needed, and which?
+(3) The same by link and frame: 5 to 1 000 Mbit/s, 10 to 200 ms, 50 KB to 5 MB; give the regions where each wins, ties or loses, not chosen cells. (4) W: the sizes that keep each link full against the wait they add, a fixed one against one set from what the server can read at no patch, and what happens on a fast long link. (5) What would refute each claim, as a prediction with its sign and size, for the trial's reader to check.
+Then, last and apart, compare with LIST-TWO-GAINS and LIST-UNDER-WAY-LIMIT: each disagreement explained, by the theory's fault or the model's. Ends with the plain-prose explanation for the owner, one worked example in it.
+
+### LIST-ON-A-LOSSY-UPLINK
+
+*The owner, 12-31:* a lost old list that holds back the newest is a real problem; is there a counter or a generation? *Known (read):* there is none. Lists share one reliable, ordered stream, so the last to arrive is the newest. `LIST-MESSAGES-UNDER-OVERLOAD/page.md` §3 and §4 name the wait and two other carriers, without their chances or costs worked out; no run had a loss on the way up. The owner refuses a cap on lists in flight.
+*Question, one:* how often, and for how long, does a reader wait because an older list was lost, and is there a carrier for the list whose gain is worth its code? *Decides:* the spec's §3.
+*Plan, theory and reading.* (1) From RFC 9000 and 9002: what happens when the packet with an older list is lost, when the last one is, and when a burst of packets is; the wait in round trips and probe timeouts. (2) The chance for each gesture from the messages counted there, at 0.1, 1 and 3 % loss, single and in bursts, at 20 to 200 ms; and what the server writes from the older list meanwhile, a whole frame included. The same for today's asks.
+(3) The ways, none preferred: as built; a stream for each list with a number; a datagram with a number, and what repeats the last one; the older list's stream reset once a newer is sent; the list repeated once after a gesture; better ones found. Quote what the WebTransport specification and Chromium allow. For each: the wait left, what is new on the wire, the state and the lines on both sides, and what the WebSocket does. Why the wire's earlier `generation` was removed (`docs/adr/reject-server-cancel.md`) and whether that reason holds here.
+Ends "as built", with the numbers, or one way proposed; and the plain-prose explanation for the owner.
 
 ### WIDER-AND-WHOLE-REMOVAL-DRAFT
 

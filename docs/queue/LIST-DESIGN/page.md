@@ -1,8 +1,9 @@
 # The ordered list: its design
 
-Draft 5, 2026-12-30, from the owner's corrections of drafts 1 to 4 (in git at `c9f704fdd`, `05ef4650c`, `523bca257`, `1845d9cb04`) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
+Draft 6, 2026-12-31, from the owner's corrections of drafts 1 to 5 (in git at `c9f704fdd`, `05ef4650c`, `523bca257`, `1845d9cb04`, `0e0dccd4a`) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
 trials are corrected from it, never the reverse. The owner, 12-30: apply it on a branch, study it and compare it with today; nothing is merged or turned on. It replaces the rules spread over
 `docs/queue/LIST-PROPOSAL/page.md`, `list-every-gesture.md` §1 and `docs/WIRE.md` §The list.
+**Theory decides, a run checks (the owner, 12-31).** A model or a trial shows that the build does what the theory says and finds what the theory forgot; a figure alone decides no rule here, and one that contradicts the theory is explained before either is changed.
 Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**, **derived**, **theory**, **open**.
 
 ## 1 · Words
@@ -11,7 +12,7 @@ Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**
 | --- | --- |
 | **the window, D** | the frames around the reader the page keeps decoded, D of them, the reader's own included. A count, not a radius (§6) |
 | **the list** | the window's frames the page has not received, in the order it wants them. At most D |
-| **written** | the server has given the whole frame to the QUIC library. It cannot be taken back |
+| **written** | the server has begun to give the frame to the QUIC library, and finishes it. It cannot be taken back |
 | **the QUIC send buffer** | on the server: bytes written and not yet sent on the network, all frames together. *Shallow* means little is kept there |
 | **the network queue** | in the network, at its slowest link: bytes sent and waiting there. Only the congestion controller shortens it. The test link c725 has a long one, 725 ms |
 | **under way** | written and not acknowledged: in the QUIC send buffer, in the network queue or on the link |
@@ -23,7 +24,7 @@ Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**
 2. **A full link.** The QUIC send buffer never runs empty while the list has frames to write.
 3. **Once.** A list never makes the server write a frame twice.
 4. **A short wait after a jump.** Ahead of the new frame there is only what is already written (**decided**), and the QUIC send buffer is kept shallow so that this is little.
-5. **Whatever the congestion controller (decided).** The four above hold under any controller. L alone does not give this: where the controller fills a long network queue, bytes leave the QUIC send buffer at once and L never binds. So what is under way needs a limit too; today's page has one, its four asks. Which one is **open**: LIST-UNDER-WAY-LIMIT, the owner's four frames among the candidates.
+5. **Whatever the congestion controller (decided).** The four above hold under any controller. L alone does not give this: where the controller fills a long network queue, bytes leave the QUIC send buffer at once and L never binds. So what is under way has its own limit, W, and the server keeps it: today the page does, with its four asks, which is the wrong side for it (§4).
 6. **Simpler than today (decided).** The list exists to simplify the messages and the code behind them, on both sides. A new message, field or state in the server must be shown to be the only way. That it also does not load a server or a network already overloaded is **open** (§3).
 
 ## 3 · The page
@@ -37,14 +38,15 @@ Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**
 Which frames, and their order, are one thing and travel together. Either can change alone: with a whole series inside the window, every step changes the order and not the frames; at a slow scroll the
 frames change at the far end and the rest keep their order. One message covers both, so neither needs its own rule.
 
-**When a list is sent (open).** A list commits the server to nothing: it replaces the last, and the server's work is paced by its own limits. But there can be more lists than today's asks, and an old one can hold back the newest on a bad uplink. Whether that is a problem, and the least rule against it (one list in flight is the owner's), is LIST-MESSAGES-UNDER-OVERLOAD.
+**When a list is sent (decided, 12-31): each time it changes, with no cap.** A list commits the server to nothing; it replaces the last. A cap of one list in flight would add up to a round trip at every jump and need an answer from the server; the owner refuses that cost. Lists carry no number: they travel on one reliable, ordered stream, so the last to arrive is the newest.
+On an uplink that loses packets a lost list holds back the ones after it, as a lost ask does today. **Open:** LIST-ON-A-LOSSY-UPLINK.
 
 ## 4 · The server
 
 It keeps the newest list, the frames it has *written in this connection*, and one counter. It repeats:
 
-1. **A message arrived?** The new list replaces the old. Nothing is written because of a message (rule 2 alone decides that).
-2. **Is the QUIC send buffer under L**, and what is under way under its own limit (**open**, §2.5)? If not, wait.
+1. **A message arrived?** The new list replaces the old, and a list never waits behind other messages in the server (LIST-MESSAGES-UNDER-OVERLOAD found and fixed that: with eight messages waiting it acted on an old list). Nothing is written because of a message (rule 2 alone decides that).
+2. **Is the QUIC send buffer under L**, and what is under way under W? If not, wait.
 3. **Write**, whole, the first frame of the list not yet written.
 
 **Priority: first written, first sent (decided).** Each frame's stream ranks one below the one before it, whichever list it came from. The last frame of an old list ends, then the new list's first
@@ -69,6 +71,15 @@ first written, first sent, every waiting byte is ahead. One number says it all.
 **L = 64 KB up to 100 Mbit/s (theory and model,** LIST-FINISH-OR-CANCEL**):** 1.25 × the link's rate × the time to wake and read the next frame, and not under one batch of 35 KB. At 300 Mbit/s the next frame must be read ahead, or L be about 250 KB.
 It does not grow with the round trip: bytes sent and awaiting their acknowledgement are not in it. The server counts it itself (a small patch to the QUIC library, built).
 
+**W, the limit on what is under way (theory, then model;** LIST-UNDER-WAY-LIMIT**, reviewed):** a link at rate R with shortest round trip m, whose receiver acknowledges up to a later, is full while at least R × (m + a) is under way. Anything over R × m only waits ahead of the next frame. So a count of frames cannot be right: four frames of 50 KB are too few, four of 2 MB too many.
+W is the QUIC library's own send window, a setting, with each frame handed over in 64 KB pieces, since the library frees room only when a whole piece is acknowledged. It needs no controller and no patch. A limit that follows the measured rate was refused: it needs a patch and leaves the link idle once the round trip lengthens.
+**Its size is open.** A fixed W is a ceiling on the link's rate, (W − 64 KB) ÷ (m + 25 ms) (**derived**):
+
+| W | m = 26 ms | 40 ms | 150 ms |
+| --- | --- | --- | --- |
+| 2 MiB (in the build) | 319 Mbit/s | 250 | **93** |
+| 4 MiB | 648 | 508 | 189 |
+
 **What finishing costs (derived).** A frame is written whole, so at a jump up to one frame plus L is ahead: with L small, half a frame on average.
 
 | a frame of 1.64 MB | today, up to 10 MB written ahead | this design, at most | on average |
@@ -76,7 +87,7 @@ It does not grow with the round trip: bytes sent and awaiting their acknowledgem
 | 20 Mbit/s | 4.0 s | 0.66 s | 0.33 s |
 | 100 Mbit/s | 0.80 s | 0.13 s | 0.07 s |
 
-What the network itself has queued comes on top, in both; the limit on what is under way is to bound it (§2.5).
+What the network itself has queued comes on top, in both; W bounds it here.
 
 **Finish, decided and tested (model):** cancelling or pausing the frame being sent would save 0.2 to 0.5 s a stop at 20 Mbit/s with 2 MB frames, and loses more elsewhere: a cancel 1.1 s when the reader turns back onto the frame, a pause 0.3 to 0.4 s on a run.
 
@@ -91,7 +102,7 @@ LIST-TWO-GAINS, reviewed; a model, no reader's time. The wait at the stop in ms,
 | jumps | 3 145 | 3 145 | 2 561 | **1 397** |
 | bursts | 2 153 | 2 153 | 1 861 | **842** |
 
-* **The list alone** ties with today, and wins on jumps and bursts, as the owner predicted: one message, where today a new ask waits for one of the four to land. It lost once: a scroll during the opening fill at 150 ms, 4 022 against 3 524 ms, because it finishes the opening's frames already written, which today's asks overtake; together with the shallow buffer that scroll takes 1 479 ms. On small frames four under way leave the link idle.
+* **The list alone** ties with today, and wins on jumps and bursts, as the owner predicted: one message, where today a new ask waits for one of the four to land. It lost once: a scroll during the opening fill at 150 ms, 4 022 against 3 524 ms, because it finishes the opening's frames already written, which today's asks overtake; together with the shallow buffer that scroll takes 1 479 ms (settled, the owner, 12-31). On small frames four under way leave the link idle.
 * **The shallow QUIC send buffer alone** changes no wait: the page paces, and each of its four asks must be served whatever the reader does next; the buffer only moves where they wait. It stops frames being sent twice.
 * **They go in together.** The gain is in the pair: the list tells the server what is wanted now, the shallow buffer lets it decide late.
 
@@ -114,16 +125,16 @@ LIST-LOSSES-TRACED, reviewed: causes read from every kept visit and the code; th
 | --- | --- | --- |
 | turning back to frame 17, 40 and 150 ms links: 4 → 1 608 and 1 302 ms | 4 ms is a paint from memory: today 15 to 20 had landed, in order, before the turn. In the build 17 was started, then passed by every later frame, so it had not landed and had to come from the server | gone: 17 is in memory at the turn |
 | the third burst, same links: 486 → 9 382 ms, hidden by the cell's mean | the same: the frame begun first waited for ten begun after it | gone |
-| flick and jumps, the link with a long network queue, under Cubic: 762 → 934, 577 → 689 ms | six frames ahead of the stop's instead of five. Today never fills the network queue: its page asks four at a time. The list keeps the link full, and Cubic lets up to 11 MB out, so bytes leave the QUIC send buffer at once and wait in the network, where nothing can be taken back and L does not reach | **stays under Cubic with L alone**, one frame (0.17 s): the limit on what is under way is for this (§2.5). With the short queue `bbr-bound` keeps (deployed): 739 → **401** and 563 → **337** ms, faster than today |
+| flick and jumps, the link with a long network queue, under Cubic: 762 → 934, 577 → 689 ms | six frames ahead of the stop's instead of five. Today never fills the network queue: its page asks four at a time. The list keeps the link full, and Cubic lets up to 11 MB out, so bytes leave the QUIC send buffer at once and wait in the network, where nothing can be taken back and L does not reach | **stays under Cubic with L alone**, one frame (0.17 s); gone with W at 2 MB (400 and 337 ms, model). With the short queue `bbr-bound` keeps (deployed): 739 → **401** and 563 → **337** ms, faster than today |
 | burst, that link: 282 → 319 ms | frames written past the stop | gone |
 | 7 % of bytes twice, that link, small frames | the build let a list resend a frame once acknowledged; not reproduced | cannot happen: no list resends |
 
 ## 8 · To investigate
 
-1. The limit on what is under way (LIST-UNDER-WAY-LIMIT), when a list is sent (LIST-MESSAGES-UNDER-OVERLOAD), the list as the only message (LIST-ONLY-MESSAGE); then the trial, ORDERED-LIST-TRIAL.
+1. Today and the list side by side in theory, W's size in it (LIST-IN-THEORY); lists on a lossy uplink (LIST-ON-A-LOSSY-UPLINK); the list as the only message: LIST-ONLY-MESSAGE proposes one field, `forget`, for the owner; the trial, ORDERED-LIST-TRIAL, running.
 2. **Small frames** (600 of 50 KB), where the list won most and the model does not reproduce the rows.
 3. **The WebSocket**, whose send buffer is TCP's: how the server reads it.
-4. ***Wider* and *whole series***: the options are in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` §5, for the owner; WIDER-AND-WHOLE-REMOVAL-DRAFT shows all that would go. Until then the list serves *nearby* and *on demand*, and those two keep today's requests.
+4. ***Wider* and *whole series***: the options are in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` §5, for the owner; WIDER-AND-WHOLE-REMOVAL-DRAFT (PR 1102) shows all that would go. Left open by the owner, 12-31. Until then the list serves *nearby* and *on demand*, and those two keep today's requests.
 
 ## 9 · How it is checked
 
