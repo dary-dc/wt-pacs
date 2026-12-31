@@ -60,6 +60,12 @@ struct Stats {
     cwnd_end: u64,
     under_way_sum: f64,
     under_way_n: u64,
+    bbr_mode_end: String,
+    bbr_full_end: bool,
+    bbr_bw_end: u64,
+    bbr_gain_bdp_end: u64,
+    bbr_ack_height_end: u64,
+    bbr_ack_height_max: u64,
 }
 
 struct Sender {
@@ -80,6 +86,8 @@ struct Sender {
     app_limited: bool,
     wake_at: Option<u64>,
     last_ack: u64,
+    bbr_modes: Vec<(u64, String)>,
+    bbr_held_at: Option<(u64, String)>,
     // receiver
     rx_pending: Vec<u64>,
     rx_count: u64,
@@ -130,6 +138,8 @@ impl Sim {
                     app_limited: false,
                     wake_at: None,
                     last_ack: 0,
+                    bbr_modes: Vec::new(),
+                    bbr_held_at: None,
                     rx_pending: Vec::new(),
                     rx_count: 0,
                     rx_gen: 0,
@@ -291,6 +301,7 @@ impl Sim {
         let now = self.now;
         let ni = self.inst(now);
         let ph = self.phase();
+        let quiet = self.cfg.phases[ph].quiet;
         let x = &mut self.senders[s];
         x.last_ack = now;
         let largest = *pns.iter().max().unwrap();
@@ -314,6 +325,18 @@ impl Sim {
             }
         }
         x.cc.on_end_acks(ni, x.in_flight, x.app_limited, x.largest_acked);
+        if let Some(b) = x.cc.bbr_state() {
+            let mode = format!("{}{}", b.mode, if b.full { "+" } else { "" });
+            if x.bbr_modes.last().map_or(true, |m| m.1 != mode) {
+                x.bbr_modes.push((now, mode.clone()));
+            }
+            if x.bbr_held_at.is_none() && x.app_limited && !quiet {
+                x.bbr_held_at = Some((now, mode.clone()));
+            }
+            let st = &mut x.stats[ph];
+            (st.bbr_mode_end, st.bbr_full_end, st.bbr_bw_end, st.bbr_gain_bdp_end, st.bbr_ack_height_end) = (b.mode, b.full, b.bw, b.gain_bdp, b.ack_height);
+            st.bbr_ack_height_max = st.bbr_ack_height_max.max(b.ack_height);
+        }
         let la = x.largest_acked.unwrap();
         let thresh = (x.rtt.get().max(Duration::from_nanos(1)).as_nanos() as u64) * 9 / 8;
         let mut lost = Vec::new();
@@ -434,6 +457,31 @@ impl Sim {
                     st.cwnd_end / 1000,
                     st.under_way_sum / st.under_way_n.max(1) as f64 / 1000.0,
                 );
+                if std::env::var("WSIM_MODES").is_ok() && c.cc == "bbr" {
+                    // `+` marks is_at_full_bandwidth; held = the first acknowledgement application-limited outside a quiet phase
+                    let span = |t: u64| (start * NS) as u64 <= t && t < (p.until_s * NS) as u64;
+                    let changes: Vec<String> = x.bbr_modes.iter().filter(|m| span(m.0)).map(|m| format!("{:.2}:{}", m.0 as f64 / NS, m.1)).collect();
+                    let held = match &x.bbr_held_at {
+                        Some((t, m)) if span(*t) => format!("{:.2}:{}", *t as f64 / NS, m),
+                        _ => "-".to_string(),
+                    };
+                    println!(
+                        "modes\t{}\tbbr\t{}\ts{}\tph{}\tmode_end={}{}\tbw_Mbit={:.1}\tgain_bdp_kB={}\tack_height_end_kB={}\tack_height_max_kB={}\tcwnd_end_kB={}\tfirst_held={}\tchanges={}",
+                        c.name,
+                        if c.w == u64::MAX { "none".to_string() } else { format!("{}", c.w) },
+                        si,
+                        i,
+                        st.bbr_mode_end,
+                        if st.bbr_full_end { "+" } else { "" },
+                        st.bbr_bw_end as f64 * 8.0 / 1e6,
+                        st.bbr_gain_bdp_end / 1000,
+                        st.bbr_ack_height_end / 1000,
+                        st.bbr_ack_height_max / 1000,
+                        st.cwnd_end / 1000,
+                        held,
+                        if changes.is_empty() { "-".to_string() } else { changes.join(",") },
+                    );
+                }
                 start = p.until_s;
             }
         }

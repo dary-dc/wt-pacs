@@ -1,0 +1,58 @@
+diff --git a/src/congestion.rs b/src/congestion.rs
+index 391e4d1..9bf601a 100644
+--- a/src/congestion.rs
++++ b/src/congestion.rs
+@@ -10,6 +10,8 @@ mod cubic;
+ mod new_reno;
+ 
+ pub use bbr::{Bbr, BbrConfig};
++#[cfg(test)]
++pub(crate) use bbr::BbrState;
+ pub use cubic::{Cubic, CubicConfig};
+ pub use new_reno::{NewReno, NewRenoConfig};
+ 
+@@ -82,6 +84,12 @@ pub trait Controller: Send + Sync {
+ 
+     /// Returns Self for use in down-casting to extract implementation details
+     fn into_any(self: Box<Self>) -> Box<dyn Any>;
++
++    /// BBR's state, for the W model's mode trace
++    #[cfg(test)]
++    fn bbr_state(&self) -> Option<BbrState> {
++        None
++    }
+ }
+ 
+ /// Common congestion controller metrics
+diff --git a/src/congestion/bbr/mod.rs b/src/congestion/bbr/mod.rs
+index c46bc4e..1205b86 100644
+--- a/src/congestion/bbr/mod.rs
++++ b/src/congestion/bbr/mod.rs
+@@ -510,6 +510,27 @@ impl Controller for Bbr {
+     fn into_any(self: Box<Self>) -> Box<dyn Any> {
+         self
+     }
++
++    #[cfg(test)]
++    fn bbr_state(&self) -> Option<BbrState> {
++        Some(BbrState {
++            mode: format!("{:?}", self.mode),
++            full: self.is_at_full_bandwidth,
++            bw: self.max_bandwidth.get_estimate(),
++            gain_bdp: self.get_target_cwnd(self.cwnd_gain),
++            ack_height: self.ack_aggregation.max_ack_height.get(),
++        })
++    }
++}
++
++/// BBR's state, for the W model's mode trace: bw in bytes a second, gain_bdp and ack_height in bytes
++#[cfg(test)]
++pub(crate) struct BbrState {
++    pub(crate) mode: String,
++    pub(crate) full: bool,
++    pub(crate) bw: u64,
++    pub(crate) gain_bdp: u64,
++    pub(crate) ack_height: u64,
+ }
+ 
+ /// Configuration for the [`Bbr`] congestion controller
