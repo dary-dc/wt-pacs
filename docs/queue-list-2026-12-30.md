@@ -88,6 +88,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-A-STREAM-EACH-REVIEW | 01-01 00:00 | LIST-A-STREAM-EACH done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-STREAM-EACH-SLOWER-CAUSE (appended by LIST-A-STREAM-EACH, 12-31: a stream each, its list on time, slower than one stream on FLICK r40 and BURST c725 at 3 %) | 01-01 00:00 | — | a cause section in `docs/queue/LIST-STREAM-EACH-SLOWER-CAUSE/page.md`; a fix on `claude/list-a-stream-each` if the cause is in the carrier, a draft PR into `claude/ordered-list`; not merged | 12-31 23:59 |
 | LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW | 01-01 00:00 | LIST-STREAM-EACH-SLOWER-CAUSE done | blind, §Reviews; the cause reproduced on one visit; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-A-STREAM-EACH-FIX (appended by LIST-A-STREAM-EACH-REVIEW, 12-31: the reader's tail rests on the one seed; the pin) | 01-01 00:00 | LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW done | on `claude/list-a-stream-each`: the pin, the page's newest-only open, the TWO and verdict lines corrected in place, the tail rerun on fresh seeds; draft PR into `claude/ordered-list`; not merged | 12-31 23:59 |
+| LIST-A-STREAM-EACH-FIX-REVIEW (appended by LIST-A-STREAM-EACH-REVIEW, 12-31) | 01-01 00:00 | LIST-A-STREAM-EACH-FIX done | blind, §Reviews; the tail recomputed from the new rows; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-NEVER-TWICE-FIX-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD done | blind, §Reviews; ends "ready for a trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD-FIX (appended by ORDERED-LIST-ONLY-BUILD-REVIEW, 12-31) | 01-01 00:00 | — | B1, B2 and m1–m4 of `docs/queue/ORDERED-LIST-ONLY-BUILD-REVIEW/findings.md` on `claude/ordered-list-only`, PR 1110 updated; the build's page corrected in place | 12-31 23:59 |
@@ -444,6 +446,27 @@ is at fault, its fix timed interleaved against its parent. Rig: `FX=target/fx la
 ### LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW (appended by LIST-A-STREAM-EACH, 12-31)
 
 Blind, §Reviews: the cause reproduced on one visit from the rows and the rig named; a fix, if any, timed interleaved against its parent.
+
+### LIST-A-STREAM-EACH-FIX (appended by LIST-A-STREAM-EACH-REVIEW, 12-31)
+
+*Plan.* From `docs/queue/LIST-A-STREAM-EACH-REVIEW/findings.md`. Decided: the server-side claim (a lost list holds the
+next on one stream, not on a stream each) holds on fresh seeds; the reader's tail does not yet (2 of 27 against 0 of 27
+frame-late stops on own seeds; 3 of the 5 are one-seed rounds). On `claude/list-a-stream-each`, after the cause row's
+fix if any, simplest first: (1) `client/transport/ts/manifest.sha256` repinned to the rebuilt `dist/session.js`;
+(2) `sendList` takes the waiting list after the open resolves, so only the newest is sent, as `docs/WIRE.md` says
+(`aSlowOpenIsNeverOvertaken` then wants `uni:3`; mutated); (3) corrected in place, as `docs/adr/disk-access.md` §2
+does, in the evidence page and `page.md`: TWO's L holds 88–116 ms from the second list's own write; r40 0 % L n = 4;
+the verdict's tail condition and the owner paragraph's "5 of 40" restated as one-seed-dependent; (4) a pre-registered
+section, pushed before its first visit: FLICK c725 at 1 % and 3 %, L and S only, 16 rounds each, every round its own
+seed, the same for both arms, interleaved; predicted (theory, from §4's holds): L a frame late on 10–15 % of flicks, S
+on ~0; refuted if L's frame-late share is not above S's by one-sided Fisher p < 0.05 over the 64 visits of each arm;
+then §6 restated with every figure's run named. Rig as there (`FX=target/fx lab/want-message/stream-each.sh`).
+Checked by: `recount.py` from the review run on the new rows; the gate's pin step; tests and the one new mutant.
+
+### LIST-A-STREAM-EACH-FIX-REVIEW (appended by LIST-A-STREAM-EACH-REVIEW, 12-31)
+
+Blind, §Reviews: the section pushed before its rows; the tail recomputed from the new rows by a script of the
+reviewer's own; the pin and the newest-only open checked by the gate's steps and a mutant. Ends "holds" or fix rows.
 
 ### ORDERED-LIST-ONLY-BUILD
 
