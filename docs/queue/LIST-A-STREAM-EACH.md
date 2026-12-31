@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-31 18:16 UTC
-heartbeat: 2026-12-31 19:04 UTC
+heartbeat: 2026-12-31 19:16 UTC
 by: yizxFR3f
-outputs: claude/list-a-stream-each 2d0a716f06
+outputs: claude/list-a-stream-each f2983dc8e6
 
 ## Plan
 
@@ -16,6 +16,7 @@ Anything the container cannot run is named, and the row ends blocked rather than
 
 ## Resume
 
+2026-12-31 19:16 UTC: 19:16 UTC: block 1 running (16 of 90 visits, pushed at f2983dc8e6); FX=target/fx BLOCK=1 lab/want-message/stream-each.sh; reader python3 lab/want-message/stream_each.py lab/want-message/rows/stream-each.jsonl. Next: block 2, then evidence.
 2026-12-31 19:04 UTC: 19:05 UTC: checks done (TWO r40, 3 rounds, rows at 2d0a716f06: L's second list held 106-136 ms behind the dropped first, S's on time). Block 1 running: FX=target/fx BLOCK=1 lab/want-message/stream-each.sh, rows to lab/want-message/rows/stream-each.jsonl. Next: blocks 2, 3; reader; WIRE.md section; evidence.
 2026-12-31 18:53 UTC: 18:53 UTC: protocol pushed (ledger da55d5ff6b); build, relay levers, rig at 187c7b586d (tests mutated: page 3, server 2, relay 2; 6 relay checks fail on the base too, this container). Next: server --release build, the checks (TWO with DROP_UP, loss up alone), then block 1 by page.md §2. Rig: DIR=target/fx/dbts ARMS=A?,L,DS LOSS=3 node lab/want-message/against-today.mjs
 2026-12-31 18:16 UTC: claimed. Next: the brief.
