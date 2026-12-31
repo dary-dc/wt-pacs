@@ -1,10 +1,10 @@
 {
- "input": 236,
- "read": 20573038,
+ "input": 238,
+ "read": 20885180,
  "w5m": 0,
- "w1h": 1594716,
- "out": 185136,
- "requests": 107,
+ "w1h": 1601738,
+ "out": 186565,
+ "requests": 108,
  "side_requests": 0,
  "start_load": 42158,
  "peak_context": 359442,
@@ -48,35 +48,35 @@
    "cause": "idle>1h"
   }
  ],
- "usd_list": 30.8633,
+ "usd_list": 31.1253,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-6"
  ],
  "first": "2026-12-30T14:48:28.607Z",
- "through": "2026-12-31T20:18:24.425Z",
+ "through": "2026-12-31T20:19:25.098Z",
  "session_id": "8572a974-9c0d-4fe7-83be-cd460e55bcf4",
- "line": "usage: 107 requests (0 subagent), read 20573k, write 0 5m + 1595k 1h, input 236, output 185k, start load 42k, peak context 359k, 6 misses (929k rewritten), 13 waits over 5 min, 1 compactions, ~$30.86 at list price, claude-opus-5-6, through 2026-12-31 20:18 UTC",
+ "line": "usage: 108 requests (0 subagent), read 20885k, write 0 5m + 1602k 1h, input 238, output 187k, start load 42k, peak context 359k, 6 misses (929k rewritten), 13 waits over 5 min, 1 compactions, ~$31.13 at list price, claude-opus-5-6, through 2026-12-31 20:19 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-31T20:19:25Z",
+  "utc": "2026-12-31T20:58:53Z",
   "seven_day_pct": 11,
   "seven_day_resets_at": 1799121600,
-  "five_hour_pct": 29,
-  "five_hour_resets_at": 1798749600
+  "five_hour_pct": null,
+  "five_hour_resets_at": null
  },
  "prompt_cache": {
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1798751889,
-  "requests": 35,
+  "expires_at": 1798752154,
+  "requests": 36,
   "misses": 2,
   "expected_rebuilds": 0,
-  "hit_ratio": 0.9143300580115921,
-  "cache_write_tokens": 737758,
+  "hit_ratio": 0.9166049673328478,
+  "cache_write_tokens": 744780,
   "miss_recache_tokens": 451715,
   "last_miss_at": 1798748156,
   "last_miss_cause": {
@@ -87,6 +87,6 @@
   "miss_causes": {
    "ttl_expired_1h": 2
   },
-  "recache_tokens_if_cold": 312144
+  "recache_tokens_if_cold": 319166
  }
 }
