@@ -17,12 +17,17 @@ const HEADROOM: f64 = 0.85;
 /// The bandwidth filter's length, in rounds.
 const ROUNDS: usize = 10;
 const MIN_PACKETS: u64 = 4;
+/// quinn's pacer sends 1.25 windows per smoothed round trip, whatever the controller's pacing rate (`connection/pacing.rs`).
+const PACER_GAIN: f64 = 1.25;
 
 pub struct LossBound {
     inner: Box<dyn Controller>,
     mtu: u16,
     min_rtt: Duration,
+    srtt: Duration,
     in_flight: u64,
+    /// When the last batch of acknowledgements left nothing in flight, until the next send.
+    empty_since: Option<Instant>,
     /// A round ends with the first acknowledgement of a packet sent after it began, once it has
     /// delivered the window's floor; it is judged at the end of that acknowledgement's batch.
     round_start: Option<Instant>,
@@ -43,7 +48,9 @@ impl LossBound {
             inner: bbr.build(now, mtu),
             mtu,
             min_rtt: Duration::ZERO,
+            srtt: Duration::ZERO,
             in_flight: 0,
+            empty_since: None,
             round_start: None,
             round_ends: false,
             round_delivered: 0,
@@ -90,9 +97,29 @@ impl LossBound {
         self.round_app_limited = false;
     }
 
+    /// BBR's restart from idle under quinn's pacer: a cap that paces the best rate, regrown as a lossy round's is, and a
+    /// round begun at the restart. `docs/transport/evidence/restart-after-idle.md`.
+    fn restart(&mut self, now: Instant) {
+        let paced = (self.best_rate() * self.srtt.as_secs_f64() / PACER_GAIN).max(self.bdp());
+        if paced > 0.0 {
+            let hi = (paced / HEADROOM) as u64;
+            self.inflight_hi = Some(self.inflight_hi.map_or(hi, |h| h.min(hi)));
+            self.growth = 1;
+        }
+        self.round_start = Some(now);
+        self.round_delivered = 0;
+        self.round_lost = 0;
+        self.round_app_limited = false;
+    }
+
+    /// Bytes per second.
+    fn best_rate(&self) -> f64 {
+        self.rates.iter().copied().fold(0.0, f64::max)
+    }
+
     /// The best rate of the last rounds × the minimum round trip, in bytes; 0 before a round closes.
     fn bdp(&self) -> f64 {
-        self.rates.iter().copied().fold(0.0, f64::max) * self.min_rtt.as_secs_f64()
+        self.best_rate() * self.min_rtt.as_secs_f64()
     }
 
     fn floor(&self) -> u64 {
@@ -107,16 +134,21 @@ impl LossBound {
 
 impl Controller for LossBound {
     fn on_sent(&mut self, now: Instant, bytes: u64, last_packet_number: u64) {
+        if self.empty_since.take().is_some_and(|t| now.duration_since(t) > self.srtt) {
+            self.restart(now);
+        }
         self.inner.on_sent(now, bytes, last_packet_number);
     }
 
     fn on_ack(&mut self, now: Instant, sent: Instant, bytes: u64, app_limited: bool, rtt: &RttEstimator) {
+        self.srtt = rtt.get();
         self.note_ack(now, sent, bytes, app_limited, rtt.min());
         self.inner.on_ack(now, sent, bytes, app_limited, rtt);
     }
 
     fn on_end_acks(&mut self, now: Instant, in_flight: u64, app_limited: bool, largest: Option<u64>) {
         self.in_flight = in_flight;
+        self.empty_since = if in_flight == 0 { self.empty_since.or(Some(now)) } else { None };
         if let (true, Some(start)) = (std::mem::take(&mut self.round_ends), self.round_start) {
             self.end_round(now, start);
         }
@@ -149,7 +181,9 @@ impl Controller for LossBound {
             inner: self.inner.clone_box(),
             mtu: self.mtu,
             min_rtt: self.min_rtt,
+            srtt: self.srtt,
             in_flight: self.in_flight,
+            empty_since: self.empty_since,
             round_start: self.round_start,
             round_ends: self.round_ends,
             round_delivered: self.round_delivered,
@@ -315,5 +349,51 @@ mod tests {
             now = round(&mut b, now, 100, 0, 80);
         }
         assert!(b.cap().is_some(), "the cap was lost");
+    }
+
+    /// Five rounds of 100 packets a round trip, then nothing in flight from `idle_at`, the smoothed round trip twice the
+    /// minimum.
+    fn emptied(idle_at: Instant) -> LossBound {
+        let mut b = bound();
+        let mut now = idle_at - 5 * RTT;
+        for _ in 0..5 {
+            now = round(&mut b, now, 100, 0, 80);
+        }
+        b.srtt = 2 * RTT;
+        b.on_end_acks(idle_at, 0, true, None);
+        b
+    }
+
+    /// **The first send after an idle longer than a smoothed round trip caps the window where quinn's pacer sends the
+    /// best rate**: 100 packets a round trip × 2 round trips / 1.25 = 160 packets, and a round begins at it.
+    #[test]
+    fn a_send_after_an_idle_caps_the_window_at_the_rate() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        b.on_sent(t + 4 * RTT, PKT, 1);
+        let cap = b.cap().expect("the restart set no cap") as f64;
+        assert!((cap / (160 * PKT) as f64 - 1.0).abs() < 0.01, "cap {cap} is not 160 packets");
+        assert_eq!(b.window(), b.inner.window().min(cap as u64));
+        assert_eq!(b.round_start, Some(t + 4 * RTT), "the restart began no round");
+    }
+
+    /// A send within a smoothed round trip of the last acknowledgement is no restart.
+    #[test]
+    fn a_send_soon_after_emptying_sets_no_cap() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        b.on_sent(t + RTT, PKT, 1);
+        assert_eq!(b.cap(), None);
+    }
+
+    /// Before any round has measured a rate, an idle leaves the window BBR's.
+    #[test]
+    fn an_idle_before_a_rate_sets_no_cap() {
+        let mut b = bound();
+        let t = Instant::now();
+        b.srtt = RTT;
+        b.on_end_acks(t, 0, true, None);
+        b.on_sent(t + 4 * RTT, PKT, 1);
+        assert_eq!(b.cap(), None);
     }
 }
