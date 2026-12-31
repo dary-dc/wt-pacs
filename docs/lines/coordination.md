@@ -74,8 +74,8 @@ The workers read these in order, each until its closing time, and take the first
    LIST-ONLY-MESSAGE-FIX-REVIEW done 12-30: holds; B1 and m1–m3 closed against the code at `36a13101a6`, nothing else on the page changed, no blocker; n1 (a line range one too wide) in `docs/queue/LIST-ONLY-MESSAGE-FIX-REVIEW/findings.md`. The proposal C′ waits on the owner.
    LIST-MESSAGES-UNDER-OVERLOAD-FIX-REVIEW done 12-30: holds; B1 closed by `way.diff` (the newest list beside a full channel): the asserting probe fails on `36a13101a6` and on `probe.diff` alone (35 first), passes with the way (95 first, 18 of 18); five mutants killed, 225 tests pass; m1–m3 closed; n1, n2 (wording) in `docs/queue/LIST-MESSAGES-UNDER-OVERLOAD-FIX-REVIEW/findings.md`. ORDERED-LIST-LIMITS-BUILD builds `way.diff`.
    LIST-SIMPLEST-SERVER-FIX-REVIEW done 12-31: holds; B1 and m1–m7 closed against `claude/ordered-list` `2b7c5af0da`, the rows and RFC 9000, line counts redone by function, nothing else on the page changed, no blocker; n1 (3a's TURN-CLOCK twice is way 7's too) in `docs/queue/LIST-SIMPLEST-SERVER-FIX-REVIEW/findings.md`.
-
    LIST-LIMIT-AND-CONTROLLER done 12-31: W never lengthens a queue the controller keeps short (in flight is min(C, W − U)); it caps Cubic's at (W − R m) ÷ R, seconds below 100 Mbit/s; W holds quinn's BBR in Startup, whose window then grows without end (read, model): BBR-HELD-STARTUP-FIX and its review appended; proposed W fixed at 4 MiB and the promise reworded; `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md`.
+
 A new queue file is added here, not to the workers' prompts.
 
 **Leaner workers, since 2026-12-12 (the owner: cut waste, never checks).** `due.py` lists only rows a worker can take
