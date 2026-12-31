@@ -9,7 +9,7 @@ counted row; the pilot (rounds 100–101) runs uncounted beside its writing.
 
 | arm | tree, binary and page | server flags | page |
 | --- | --- | --- | --- |
-| **T**, today as deployed | `claude/release-v0` at `8f4e57e668` | `--congestion bbr-bound --initial-window-bytes 240000` | as served |
+| **T**, today's release with the trial's flags (its default controller is `bbr`; `bbr-bound` is opt-in, and no release on its defaults was run) | `claude/release-v0` at `8f4e57e668` | `--congestion bbr-bound --initial-window-bytes 240000` | as served |
 | **TS**, the shallow buffer alone | `claude/ordered-list` at `2b7c5af0da` (this branch adds the rig only) | T's and `--shallow-send-buffer` | as served: today's asks |
 | **D**, the design | the same | TS's | `?list=1` |
 | **T-cubic**, **D-cubic** (c725 only) | T's, D's | `cubic-restart` in place of `bbr-bound` | T's, D's |
@@ -54,12 +54,17 @@ if no gesture on any link is a loss against T, and it gains where T waits second
 the controller). A VOID visit (the relay late, p99 over 1 ms) is kept and reported, not counted; a link with more than
 one in ten VOID is where the host saturates, and nothing is claimed there.
 
-**After the pilot, before any counted row** (2026-12-31 02:55 UTC, the trial's session). The pilot's two rounds
+**After the pilot, before any counted row** (pushed 2026-12-31 02:51:00 UTC, `598aff2a70`, the trial's session; the first counted visit is stamped 02:51:06). The pilot's two rounds
 (`against-today-pilot.jsonl`, read by `against_today.py --visits`) ask for 39 rounds, driven by BURST's third burst at r150
 (39) and r40 (22) and RUN at r150 (14); every other judged step asks for 6 to 8. At about 1.5 h a round, the cut allows
 about 11, so those three are reported as they stand. VOID visits ran 13 of 90 at c725 (T-cubic 6 of 18, the other arms 0
 to 3 of 18), 3 of 54 at f20, and none at r40 or r150. *Amended:* VOID visits are still left out of the counts, and are now
 reported by arm. A link is where the host saturates when more than one visit in four is VOID, not one in ten.
+*Corrected 2026-12-31 (review):* the rule was loosened 85 s after the pilot's last visit, having seen the pilot's 13 of 90 at
+c725. Under the rule as first registered (one in ten) c725 (103 of 495, 21 %) and f20 (32 of 297, 10.8 %) are past
+saturation, and nothing at c725 or f20 would be claimed. Sensitivity (**derived**, not a claim: the protocol leaves VOID
+visits out), the VOID visits put back: no verdict of D − T or TS − T moves on any link; their relay lateness is p99
+1.1–1.6 ms by arm, against effects of 170–2 900 ms (the review's `recompute-with-void.txt` on the ledger).
 
 ## 3 · Predictions, before any counted row
 
@@ -123,7 +128,8 @@ against 1 010, c725 203 against 206, where the 3 ms is a gain), JUMPS's first st
 every NORMAL, TURN-CLOCK step and every step at c725 and f20 that paints from memory (2–5 ms). RUN, FLICK and OPEN-SCROLL
 at c725 and f20 paint from memory, because the opening has landed before the scroll.
 
-**SMALL**, 600 × 50 kB: the jump to 599 is r40 1 136 against 175 ms (gain), r150 823 against 754 (same, [−327, +6]),
+**SMALL**, 600 × 50 kB (*corrected 2026-12-31:* at c725 D − T and D-cubic − T-cubic pair 2 rounds and TS − T 4, at f20
+every pair 4: each short of §2's 6, and its verdict below stands on those pairs only; §6 reruns c725 under Cubic and f20): the jump to 599 is r40 1 136 against 175 ms (gain), r150 823 against 754 (same, [−327, +6]),
 c725 250 against 91 (same), f20 210 against 104 (same). Every frame viewable: r40 13.5 against 12.5 s, **r150 25.9 against
 13.4 s**, c725 3.8 against 2.6 s, f20 3.5 against 2.7 s, each a gain.
 
@@ -155,8 +161,10 @@ steps at r40 (BURST's 5th 16 ms, JUMPS's 3rd 51 ms) out of waits of 1.6–1.7 s.
    on OPEN-SCROLL TS is **later at r40** (+0.43 s, as the model's +0.57) but **earlier at r150** (−1.05 s, the model said
    +0.47): **refuted at r150**. Fewer twice: not seen as frames twice in any arm; on SMALL bytes, held (1.002–1.038 against
    1.04–1.08).
-2. **D gains on T by a frame's time on RUN, FLICK, JUMPS, BURST at r40 and r150:** **held**, 2.5–2.9 s on each step the
-   model named (model 1.3–2.6 s).
+2. **D gains on T by a frame's time on RUN, FLICK, JUMPS, BURST at r40 and r150:** **held on the steps' means and on every
+   step after the first two**, 2.5–2.9 s on the late steps (*corrected 2026-12-31:* step by step the first fall short of a
+   frame's 0.86 s: r150 JUMPS's 1st −167 [−327, +21], the same; r150 BURST's 3rd −244; r40 JUMPS's 1st and BURST's 3rd
+   the same) (model 1.3–2.6 s).
 3. **D gains at c725 under `bbr-bound`** on FLICK, JUMPS, BURST: **held** (344–346 ms; model 338, 226, 114). **D-cubic
    on T-cubic** on FLICK and JUMPS: **held on JUMPS** (346), **not measured on FLICK** (T-cubic VOID); no controller
    failure where measured.
@@ -187,6 +195,29 @@ links (r40, r150, c725, f20), no loss but the queue's, no phone, no real radio, 
 OPEN-SCROLL at c725 (the relay saturates); SMALL at c725 on 5–6 rounds only. Three cells asked more rounds than the cut
 allowed (§2: BURST's third at r150 and r40, RUN at r150), and each is reported as it stands. All three have intervals
 wholly under 0 for D, so the verdict does not rest on them. The 2 MiB send window is the build's; 4 MiB was not run.
+
+## 6 · The Cubic check rerun (protocol 2026-12-31, before its first row)
+
+*Why:* §4 has no T-cubic figure on FLICK or OPEN-SCROLL at c725 (VOID in all 11 rounds), and SMALL at c725 and f20 stands on
+2 to 4 pairs. *Decides:* whether the design's gain at c725 holds under `cubic-restart` on FLICK, as §2's rule asks; if not
+measurable, the verdict is provisional on it.
+
+*Run:* protocol, rig, trees, flags and VOID rule of §1–§2 unchanged. At c725, T-cubic and D-cubic only, cells FLICK,
+OPEN-SCROLL and SMALL; at f20, SMALL under T, TS and D beside them. Rounds from 200, seeded and interleaved by
+`lab/order.mjs` as before, each round every cell, by [`against-today-rerun.sh`](../../../lab/want-message/against-today-rerun.sh),
+until each cell has 6 counted pairs (both arms of the pair not VOID in the same round), at most rounds 200–215. Nothing else
+runs in the container while a visit runs. Rows in their own file,
+[`against-today-cubic.jsonl`](../../../lab/want-message/rows/against-today-cubic.jsonl), read by `against_today.py`.
+
+*Stop rule:* after 6 rounds, if T-cubic is VOID in more than one in four of its visits, the rerun stops; the relay
+cannot carry Cubic's queue at c725, its lateness is named, and the controller check on FLICK is **not measured**, the
+verdict provisional on it.
+
+*Predictions* (from §4's figures and the VOID-back sensitivity, not a measurement): **FLICK**, D-cubic gains on T-cubic, by
+about 0.35 s (sensitivity −346 ms); **OPEN-SCROLL** at c725 paints from memory in both, the same within the spread; **SMALL
+at c725**, D-cubic's every frame viewable sooner than T-cubic's, the jump the same or sooner; **SMALL at f20**, D's every
+frame viewable sooner than T's, TS's the same as T's. *Refuted by* a FLICK without a gain under Cubic (the controller failure
+of §2), or a loss on any of these.
 
 ## For the owner, in plain words
 
