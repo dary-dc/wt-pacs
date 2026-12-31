@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # The rigs that need a browser but no server, in headless Chromium: `downloader` (the clauses through
 # the downloader, its transport faked inside its worker) and `dispatch` (its ordering and per-decoder
-# bound against a stalling fake decoder); `-wasm` runs one through the WASM client, which speaks no `want` yet, so
-# none runs by default. Needs playwright, Chromium, the decoder vendor, and for `-wasm` the WASM client's build.
-#   usage: run_browser.sh [rig ...]   (default: dispatch downloader)
+# bound against a stalling fake decoder); `-wasm` runs one through the WASM client. Needs playwright,
+# Chromium, the decoder vendor and the WASM client's build.
+#   usage: run_browser.sh [rig ...]   (default: dispatch downloader downloader-wasm dispatch-wasm)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 source client/contract/browser_env.sh
 RIGS=("$@")
-[[ ${#RIGS[@]} -gt 0 ]] || RIGS=(dispatch downloader)
+[[ ${#RIGS[@]} -gt 0 ]] || RIGS=(dispatch downloader downloader-wasm dispatch-wasm)
 
 require_browser
 require_vendor
-[[ " ${RIGS[*]}" != *-wasm* ]] || require_transport_wasm
+require_transport_wasm
 for run in "${RIGS[@]}"; do
   rig=${run%-wasm}
   if [[ ! -f "client/contract/dist/$rig-rig.js" ]]; then
