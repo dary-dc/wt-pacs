@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 18:53 UTC
-heartbeat: 2026-12-31 18:53 UTC
+heartbeat: 2026-12-31 18:56 UTC
 by: Hbxq4xFS
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of LINK-DATA-AUDIT (page.md on the ledger, PR 1106 on claude/link-d
 
 ## Resume
 
+2026-12-31 18:56 UTC: 19:05 pins hash OK; joint.py, wneeded.py, cond.py rerun on the pinned tiles: outputs identical to the pushed out-*.txt. Next: trace every page figure to a row, the quotes, the D lines, PR 1106's diff.
 2026-12-31 18:53 UTC: claimed. Next: the brief.
 
 ## Result
