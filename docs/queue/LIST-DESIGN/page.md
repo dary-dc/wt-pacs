@@ -1,6 +1,6 @@
 # The ordered list: its design
 
-Draft 7, 2026-12-31, from the owner's corrections of drafts 1 to 6 (drafts in this file's git history) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
+Draft 8, 2026-12-31, from the owner's corrections of drafts 1 to 7 (drafts in this file's git history) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
 trials are corrected from it, never the reverse. The owner, 12-30: apply it on a branch, study it and compare it with today; nothing is merged or turned on. It replaces the rules spread over
 `docs/queue/LIST-PROPOSAL/page.md`, `list-every-gesture.md` §1 and `docs/WIRE.md` §The list.
 Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**, **derived**, **theory**, **open**.
@@ -23,7 +23,7 @@ Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**
 2. **A full link.** The QUIC send buffer never runs empty while the list has frames to write.
 3. **Once.** A list never makes the server write a frame twice.
 4. **A short wait after a jump.** Ahead of the new frame there is only what is already written (**decided**), and the QUIC send buffer is kept shallow so that this is little.
-5. **Whatever the congestion controller (decided).** The four above hold under any controller. L alone does not give this: where the controller fills a long network queue, bytes leave the QUIC send buffer at once and L never binds. So what is under way has its own limit, W, and the server keeps it: today the page does, with its four asks, which is the wrong side for it (§4).
+5. **Whatever the congestion controller (decided).** Not by preference: none we have can be relied on for our links. The four above hold under any controller. L alone does not give this: where the controller fills a long network queue, bytes leave the QUIC send buffer at once and L never binds. So what is under way has its own limit, W, and the server keeps it: today the page does, with its four asks, which is the wrong side for it (§4).
 6. **Simpler than today (decided).** The list exists to simplify the messages and the code behind them, on both sides. A new message, field or state in the server must be shown to be the only way. That it also does not load a server or a network already overloaded is **open** (§3).
 
 ## 3 · The page
@@ -39,13 +39,14 @@ frames change at the far end and the rest keep their order. One message covers b
 
 **When a list is sent (decided, 12-31): each time it changes, with no cap.** A list commits the server to nothing; it replaces the last. A cap of one list in flight would add up to a round trip at every jump and need an answer from the server; the owner refuses that cost. Lists carry no number: they travel on one reliable, ordered stream, so the last to arrive is the newest.
 On an uplink that loses packets the stream holds a newer list until the lost one is sent again, about one round trip: never out of order, sometimes late (LIST-ON-A-LOSSY-UPLINK, reviewed, theory and a replay). Today's asks wait the same way, less often: at 1 % loss a flick's last list is late in 8, 13 and 18 % of flicks (r40, r150, c725), today's last ask in 1, 1 and 4 %; the mean cost is 5, 13 and 86 ms a flick.
-A datagram is worse: a lost last list is never sent again. A stream for each list, ordered by QUIC's own stream number, brings it to about 1 % for about 60 lines and nothing on the WebSocket. **As built until the owner says otherwise.**
+A datagram is worse: a lost last list is never sent again. A stream for each list, ordered by QUIC's own stream number, brings it to about 1 % for about 60 lines and nothing on the WebSocket. **Decided (the owner, 12-31): the one ordered stream, as built; more only if a measurement on a real link asks for it.**
 
 ## 4 · The server
 
 **The loop the owner describes (12-31), the target:** one place for the newest list, each arrival replacing what is there; what is written finishes; when there is room, the first frame of the list there is written, and so on. The build does this, but today's asks share its way in, a queue of eight, so the list needs a place beside that queue (`asks.rs`, about 60 lines, **read**). With the list as the only message the queue goes and the one place is left.
 
-**What it remembers is open.** The build keeps the frames it has *written in this connection*, because a list names frames still on their way. The owner has not accepted that state (12-31): LIST-SIMPLEST-SERVER compares the ways, none included. It repeats:
+**What it remembers: open, one proposal (LIST-SIMPLEST-SERVER, reviewed; theory and model).** With no memory each list makes the server send again what is still on its way: up to three bytes sent for one needed. The least that prevents it is **a mark on each entry of the list in its place**: *written*. A new list keeps the marks of the frames it still names; the rest go. A frame lost on the page: a list without it, then a list with it.
+No field, no second message, nothing for the connection's life. It gives up one case: a frame left out and named again while still on its way goes twice (1 to 5 frames of 2 MB in a jump away and back; also a turn on c725). It replaces the build's record of every frame written, `request_frame` for a lost frame, and `forget`. **For the owner.** The build repeats:
 
 1. **A message arrived?** The new list replaces the old, and a list never waits behind other messages in the server (LIST-MESSAGES-UNDER-OVERLOAD found and fixed that: with eight messages waiting it acted on an old list). Nothing is written because of a message (rule 2 alone decides that).
 2. **Is the QUIC send buffer under L**, and what is under way under W? If not, wait.
@@ -57,7 +58,7 @@ begins. No bands by list, no rank changed afterwards. It is what the fill does t
 **When a newer list arrives, the old one is discarded whole (decided).** The new list alone says what is sent and in which order; nothing of the old one is carried over or compared. So a frame not written has
 no state: it is sent if the newest list names it. A frame written finishes, and no list makes it be written again.
 
-**When is a frame written a second time? Open.** The owner refused the first way below, 12-30: the list is there to simplify the messages. LIST-ONLY-MESSAGE proposes a field, `forget`, not accepted either; the branch keeps the first way until LIST-SIMPLEST-SERVER answers. The three weighed so far:
+**When is a frame written a second time? Open.** The owner refused the first way below, 12-30: the list is there to simplify the messages. LIST-ONLY-MESSAGE proposes a field, `forget`, not accepted either; LIST-SIMPLEST-SERVER proposes a mark on each entry (above); the branch keeps the first way until the owner decides. The three weighed so far:
 
 | | new on the wire | what the server remembers | what goes wrong |
 | --- | --- | --- | --- |
@@ -83,8 +84,20 @@ W is the QUIC library's own send window, a setting, with each frame handed over 
 | 4 MiB | 637 | 500 | 186 |
 
 Theory (LIST-IN-THEORY §4, reviewed): under a controller that keeps the network queue short W is never reached, so it costs memory only, and today's 10 MB (quinn's default) would do. Under Cubic on a long network queue every byte over R × m waits there, so a smaller one is better. No fixed W is best at both ends.
+**Its size follows the links we target (derived** from `docs/transport/link-conditions.md` §Link profiles, Ookla's tiles, idle round trips to a near server; R × (m + 25 ms) + 128 KB**):**
 
-**The one loss the theory finds:** a jump while the window is still filling. Today's ask passes the fill's frame being sent; the list finishes it first, half a frame and L later: 1.27 against 0.84 s with 2 MB at 20 Mbit/s. It fails §9 as written. **For the owner.** On the other side, a flick's stop: 1.27 against 3.6 s.
+| link | rate, round trip | W needed |
+| --- | --- | --- |
+| cellular, median | 103 Mbit/s, 26 ms | 0.8 MB |
+| cellular, the 90th percentiles | 309, 52 | 3.1 MB |
+| Wi-Fi, median | 218, 10 | 1.1 MB |
+| Wi-Fi, the 90th percentiles | 468, 26 | 3.1 MB |
+| cellular median, a far server | 103, 150 | 2.4 MB |
+| cellular in the US, the 90th percentiles | 625, 55 | 6.4 MB |
+
+**Proposed: 4 MiB**, which fills all but the last. The build has 2 MiB, and the trial runs with it.
+
+**The one loss the theory finds:** a jump while the window is still filling. Today's ask passes the fill's frame being sent; the list finishes it first, half a frame and L later: 1.27 against 0.84 s with 2 MB at 20 Mbit/s. **Accepted (the owner, 12-31), with no exception to the finish rule.** On the other side, a flick's stop: 1.27 against 3.6 s.
 
 **What finishing costs (derived).** A frame is written whole, so at a jump up to one frame plus L is ahead: with L small, half a frame on average.
 
@@ -137,7 +150,7 @@ LIST-LOSSES-TRACED, reviewed: causes read from every kept visit and the code; th
 
 ## 8 · To investigate
 
-1. The simplest server: what it must remember and what a lost frame needs (LIST-SIMPLEST-SERVER). For the owner: the jump during the fill (§4), W's size, lists on a lossy uplink (§3). The trial, ORDERED-LIST-TRIAL, is running, with W at 2 MiB.
+1. For the owner: the mark on each entry (§4) and W at 4 MiB. The trial, ORDERED-LIST-TRIAL, is running, with W at 2 MiB.
 2. **Small frames** (600 of 50 KB), where the list won most and the model does not reproduce the rows.
 3. **The WebSocket**, whose send buffer is TCP's: how the server reads it.
 4. ***Wider* and *whole series***: the options are in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` §5, for the owner; WIDER-AND-WHOLE-REMOVAL-DRAFT (PR 1102) shows all that would go. Left open by the owner, 12-31. Until then the list serves *nearby* and *on demand*, and those two keep today's requests.
@@ -147,4 +160,4 @@ LIST-LOSSES-TRACED, reviewed: causes read from every kept visit and the code; th
 * **A model first:** random runs of gestures against §4's loop and a pretend link with a clock. After every write: it was the first of the newest list (1), the link was not idle (2), no frame twice but for a `request_frame` (3),
   at most L and one frame ahead (4). The build's faults go back in one at a time and each must be caught.
 * **Then the trial**, on the product's viewer under the deployed controller (`bbr-bound`), and under Cubic on the link with a long network queue: today as deployed, today with the shallow buffer, and the design, with a scroll *during the opening fill* added to the gestures, since that is where today sends frames twice.
-* **Adopted if** no gesture on any link is slower than today beyond the spread between rounds, and it is faster where today waits seconds.
+* **Adopted if** no gesture on any link is slower than today beyond the spread between rounds, but for the jump while the window is still filling (§4, accepted), and it is faster where today waits seconds.
