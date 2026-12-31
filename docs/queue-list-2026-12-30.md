@@ -452,14 +452,14 @@ Blind, §Reviews: the cause reproduced on one visit from the rows and the rig na
 *Plan.* From `docs/queue/LIST-A-STREAM-EACH-REVIEW/findings.md`. Decided: the server-side claim (a lost list holds the
 next on one stream, not on a stream each) holds on fresh seeds; the reader's tail does not yet (2 of 27 against 0 of 27
 frame-late stops on own seeds; 3 of the 5 are one-seed rounds). On `claude/list-a-stream-each`, after the cause row's
-fix if any, simplest first: (1) `client/transport/ts/manifest.sha256` repinned to the rebuilt `dist/session.js`;
+fix if any, simplest first: (1) `client/transport/ts/manifest.sha256` repinned, and `docs/lines/transport.md` given this review's line to the rebuilt `dist/session.js`;
 (2) `sendList` takes the waiting list after the open resolves, so only the newest is sent, as `docs/WIRE.md` says
 (`aSlowOpenIsNeverOvertaken` then wants `uni:3`; mutated); (3) corrected in place, as `docs/adr/disk-access.md` §2
 does, in the evidence page and `page.md`: TWO's L holds 88–116 ms from the second list's own write; r40 0 % L n = 4;
 the verdict's tail condition and the owner paragraph's "5 of 40" restated as one-seed-dependent; (4) a pre-registered
-section, pushed before its first visit: FLICK c725 at 1 % and 3 %, L and S only, 16 rounds each, every round its own
+section, pushed before its first visit: FLICK c725 at 1 % and 3 %, L and S only, 24 rounds each, every round its own
 seed, the same for both arms, interleaved; predicted (theory, from §4's holds): L a frame late on 10–15 % of flicks, S
-on ~0; refuted if L's frame-late share is not above S's by one-sided Fisher p < 0.05 over the 64 visits of each arm;
+on ~0; refuted if L's frame-late share is not above S's by one-sided Fisher p < 0.05 over the 48 visits of each arm;
 then §6 restated with every figure's run named. Rig as there (`FX=target/fx lab/want-message/stream-each.sh`).
 Checked by: `recount.py` from the review run on the new rows; the gate's pin step; tests and the one new mutant.
 
