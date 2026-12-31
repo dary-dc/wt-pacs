@@ -4,6 +4,14 @@ heartbeat: 2026-12-31 19:59 UTC
 by: r9Ctr11K
 outputs: (none yet)
 
+## Plan
+
+* Decided by the brief: five cases in `lab/migration/` on PR 1105's branch, idle limit 30 s, 5 runs each side by side, §8 rewritten in place with results; nothing in `server/`, `client/` or the gate.
+* The loss, simplest first: an `nft` drop rule in the server's namespace on `lte` egress for a fixed first while after the cut (no `tc` in the container; holding the server would stop its counting). The rule's own counter proves the first flight dropped; the `lte` link's RX counter and an accept counter prove the client's packets arrived; the same counters give the bytes received and sent on the new address while held.
+* Moves started and proven: quinn's `trace` log (`migration initiated`, `path validation failed`, `new path validated`), counted by run.sh beside each run; the server's existing facts (handshakes, order, longest wait) asserted per case.
+* Cases: `lost-writes` (4 B/s), `lost-padded` (about 1,000 B/s), `lost-keep-alive` (reads, 1.5 s keep-alive), `lost-owed-ack` (reads, no keep-alive, 10 ms spacing, rounds until 5 moved first, only those counted), `writes-slowly` (control, nothing dropped).
+* Checked by one mutant per case, each a temporary edit, seen to fail, rows kept; the keep-alive options table derived from these numbers, labelled.
+
 ## Resume
 
 2026-12-31 19:59 UTC: claimed. Next: the brief.
