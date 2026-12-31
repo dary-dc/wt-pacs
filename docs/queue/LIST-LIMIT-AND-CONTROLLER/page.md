@@ -121,8 +121,7 @@ ProbeBw and Drain the window is `target_window.min(self.cwnd + bytes_acked)` wit
 busy. Model, c725, ProbeBw at 10 s: gain × BDP 0.3 MB, `max_ack_height` 62.7 MB, window 63.0 MB, at 2 MiB, 4 MiB and
 10 MB alike (*Corrected 2026-12-31*: this said "its window grows by W's worth every round"; it is set by the ack height, not by W).
 It does shrink: as ack heights age out of their 10-round window (63.2 MB at 15.5 s, 56.6 MB at 16.5 s, the review's
-trace), and through the recovery window on a loss (`window()`, `:485`, outside Startup). **So W is the only working
-limit on quinn's BBR in the model, but not because W holds it:** its own window is far above W, with W or without.
+trace), and through the recovery window on a loss (`window()`, `:485`, outside Startup). So quinn's BBR has no bound of its own but its losses (*corrected 2026-12-31, F1*): where the network queue is deep enough to hold its window's excess (c725, far, fast, near-short), W binds it; where it is not (slow-shallow, mid-short; slow-deep at 4 MiB and over, mid-deep at 10 MB), losses do, at 11 to 50 % of packets, and the rows are the same with W and without.
 Where the network queue overflows, the loss goes on under W: near-short, 2 MiB, ProbeBw, 11 % of packets lost in
 0–10 s and 21 % at R/4, the window at the phases' ends 1.4 to 80 MB (`near_short.tsv`).
 `bbr-bound`'s cap would end that (read; its loss rule does not look at the flag for the cap), not run here.
@@ -160,7 +159,7 @@ what is in flight is never more than C; and **it can only shorten one, or idle t
 ā is the mean time a delivered byte waits for its acknowledgement (0 to a). **Where C sits (theory):** Cubic's C grows
 until the network queue overflows, so C = R m + B at its peak and 0.7 of it after a loss: on any link where B is over
 W − R m, W is below C and region 2 holds. quinn's BBR has no working C in the model (§1.2: its ack height grows while the link is busy, with W or without;
-*Corrected 2026-12-31*: this said "held in Startup"): region 2 on any link where W ≥ N. v3's C is about R m to 1.25 R m: region 3 wherever W ≥ N. **So the region is set by the controller as
+*Corrected 2026-12-31*: this said "held in Startup"): region 2 where W ≥ N and the network queue holds W − R m; elsewhere the window its losses leave it binds, region 3 (*corrected 2026-12-31, F1*). v3's C is about R m to 1.25 R m: region 3 wherever W ≥ N. **So the region is set by the controller as
 much as by the link,** and only under v3-like controllers does W stand aside.
 
 **W keeps the queue short only where (W − R m) ÷ R is short** (derived, `limit.py`, a = 25 ms, the queue W allows
@@ -259,7 +258,7 @@ Cubic; at 103 Mbit/s and 150 ms, 2.4 MB is needed.
 **The better way found is not a different W but a controller that is not held by it.** W's two faults here are the
 controllers': Cubic fills B (its design), and quinn's BBR has no working window of its own (a defect, §0 and §1.2): its
 bandwidth sample reads about half the rate, its ack-height term then grows without reset while the link is busy, and W
-is left as the only limit. *Corrected 2026-12-31*: this said the defect was BBR held in Startup by W, repaired by growing
+is left as the only limit where the network queue is deep; on shallow ones its losses are (*corrected 2026-12-31, F1*). *Corrected 2026-12-31*: this said the defect was BBR held in Startup by W, repaired by growing
 Startup's window only on acknowledgements not application-limited; that repair, RFC 9002 §7.8's rule, is built (draft
 PR 1107) and moves the one model run where held Startup shows, nothing else. The repair the trace points to (theory,
 read): take the ack rate once per ACK frame, over the bytes the frame acknowledged, so the estimate reads R and the
@@ -286,7 +285,7 @@ Proposed lines for `LIST-DESIGN/page.md` (not edited there):
   flight is min(C, W − U)); it shortens Cubic's to (W − R m) ÷ R, seconds below 100 Mbit/s (`LIST-LIMIT-AND-CONTROLLER`)."
 * §4, after "Its size is open": "W holds the controller: Cubic and quinn's BBR count every acknowledgement as
   application-limited once W binds; quinn's BBR, its bandwidth sample reading about half the rate, then has a window
-  far above W, and W is the only working limit on it (`BBR-BANDWIDTH-SAMPLE-FIX`)." (*Corrected 2026-12-31*: this ended "quinn's BBR
+  far above W, and W is the only working limit on it where the network queue is deep; on shallow ones its losses are (`BBR-BANDWIDTH-SAMPLE-FIX`)." (*Corrected 2026-12-31*: this ended "quinn's BBR
   then never leaves Startup".)
 
 ## Verdict, with its scope
@@ -296,8 +295,8 @@ under quinn's BBR it is the one deciding (read, theory; model at c725 agrees wit
 the controller never undoes W. *Corrected 2026-12-31*: this said "W undoes one thing: quinn's BBR's exit from Startup, by holding it, after which
 BBR no longer bounds anything (read; model on five links)". W undoes BBR's exit from Startup only where it holds BBR in
 Startup: read, and shown on one model run, a second session on a slow deep link. Elsewhere quinn's BBR has lost its own
-bound before W holds it, with W or without, through its bandwidth sample; W is then the only limit on it, not the
-cause (read, derived, model on all eight links). W keeps the queue short only on fast links (derived). Scope: the
+bound before W holds it, with W or without, through its bandwidth sample; W is then the only limit on it where the network queue is deep, on shallow ones its losses are (F1), and W is not the
+cause (read, derived; model: W binds on four of the eight links at 4 MiB). W keeps the queue short only on fast links (derived). Scope: the
 eight links of §2, the model's eight (*Corrected 2026-12-31*: this said seven; no phone, no real receiver, MTU 1 200, the crate as published), quinn-proto 0.11.19, the spec's draft 8.
 
 ## For the owner, in plain words
@@ -316,5 +315,5 @@ its start-up phase. Reading the controller's state inside the simulation shows t
 session joining a slow link whose queue is already full; a small fix for that is built. The larger fault does not
 depend on W. quinn's BBR measures the link's speed one packet at a time, so when each acknowledgement covers two
 packets it believes the link is half as fast as it is, counts the rest as bunched acknowledgements, and its own limit
-grows by megabytes every second. With W, W is then the only thing limiting that session; without W, only losses do.
+grows by megabytes every second. With W, W is then the only thing limiting that session where the network's queue is deep; where it is shallow, or without W, only losses do.
 Fixing that measurement is queued as its own row. With both fixes, I still propose keeping W fixed at 4 MiB.

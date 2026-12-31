@@ -7,6 +7,8 @@ Closes 2027-01-08 23:59 UTC.
 
 *Dates:* the readers take `MM-DD` in the current year, so a December date read in January waits eleven months. Every row here is `01-01 00:00` (past in either year) and `12-31 23:59` (never past): order comes from `needs` alone.
 
+*The links that count (the owner, 2026-12-31):* the design is judged on the links our readers commonly have. Extremely slow ones (5 Mbit/s with a deep queue) and rare events are not targets: name what happens there in one line, open no row for it.
+
 *A review that appends a fix* also adds the fix's review, as `NAME done`, to the needs of every row here that waits on what it reviewed, so that nothing is built or measured on a known blocker.
 
 ## Rows
@@ -68,8 +70,6 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-LIMIT-AND-CONTROLLER-REVIEW | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
 | BBR-HELD-STARTUP-FIX (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 18:25 | — | `claude/bbr-held-startup` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-HELD-STARTUP-FIX/` on the ledger | 01-01 23:59 |
 | BBR-HELD-STARTUP-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER, 12-31) | 12-31 18:25 | BBR-HELD-STARTUP-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 01-01 23:59 |
-| BBR-HELD-STARTUP-FIX-2 (appended by BBR-HELD-STARTUP-FIX-REVIEW, 12-31) | 12-31 19:20 | — | B1, m1, m2 of `docs/queue/BBR-HELD-STARTUP-FIX-REVIEW/findings.md` on `claude/bbr-held-startup`, PR #1107 | 01-01 23:59 |
-| BBR-HELD-STARTUP-FIX-2-REVIEW (appended by BBR-HELD-STARTUP-FIX-REVIEW, 12-31) | 12-31 19:20 | BBR-HELD-STARTUP-FIX-2 done | blind, §Reviews; ends "holds" or fix rows; not merged | 01-01 23:59 |
 | LIST-LIMIT-AND-CONTROLLER-FIX (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31) | 01-01 00:00 | — | B1 and m1–m5 of `docs/queue/LIST-LIMIT-AND-CONTROLLER-REVIEW/findings.md` in `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md` on the ledger, a mode trace per BBR run beside it; BBR-HELD-STARTUP-FIX's premise replaced or the row withdrawn | 12-31 23:59 |
 | LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW (appended by LIST-LIMIT-AND-CONTROLLER-REVIEW, 12-31) | 01-01 00:00 | LIST-LIMIT-AND-CONTROLLER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | BBR-BANDWIDTH-SAMPLE-FIX (appended by LIST-LIMIT-AND-CONTROLLER-FIX, 12-31) | 01-01 00:00 | — | `claude/bbr-bandwidth-sample` from `claude/release-v0`, draft PR into it; the model's rows in `docs/queue/BBR-BANDWIDTH-SAMPLE-FIX/` on the ledger; not merged | 12-31 23:59 |
@@ -82,7 +82,7 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-NEVER-TWICE-FIX-REVIEW (appended by LIST-NEVER-TWICE-REVIEW, 12-31) | 01-01 00:00 | LIST-NEVER-TWICE-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
 | LIST-A-STREAM-EACH | 01-01 00:00 | — | `docs/queue/LIST-A-STREAM-EACH/page.md` on the ledger; the trial's build and rows on `claude/list-a-stream-each` from `claude/ordered-list` | 12-31 23:59 |
 | LIST-A-STREAM-EACH-REVIEW | 01-01 00:00 | LIST-A-STREAM-EACH done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
-| ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-NEVER-TWICE-FIX-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
+| ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-NEVER-TWICE-FIX-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD done | blind, §Reviews; ends "ready for a trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
@@ -327,6 +327,8 @@ Blind, §Reviews, by a session that wrote neither LIST-LIMIT-AND-CONTROLLER nor 
 
 ### BBR-HELD-STARTUP-FIX-2 (appended by BBR-HELD-STARTUP-FIX-REVIEW, 12-31)
 
+*Withdrawn 2026-12-31, both rows taken out of the table; nothing had started:* the owner does not want edge cases served, and this one shows on 1 of 80 modelled runs, a second session on a slow link already queued, where the network sees no difference. PR 1107 stays a draft. BBR-BANDWIDTH-SAMPLE-FIX, which every link meets, goes on.
+
 *Plan, simplest first.* On `claude/bbr-held-startup` (PR #1107), from `docs/queue/BBR-HELD-STARTUP-FIX-REVIEW/findings.md`. (1) B1: `bbr_held_in_startup_by_the_send_window_grows_no_window` asserts `cwnd == initial` in place of `cwnd < 2 * initial`, the claim its doc comment already makes; nothing else in the test changes. (2) m1, m2: `docs/transport/evidence/bbr-held-startup.md` §3 corrected in place (one moved row is session s0), and §3, §4 and the Decided line of `docs/transport/design.md` say, from the review's mode trace (`rows.tsv`), that at slow-deep-two W 2 MiB s1 BBR stays in Startup while W holds in both arms, the patch keeping its window flat at 3 307 kB (5 431 kB growing without), queue, loss and use unchanged. Ruled out: changing the patch, W, or a W that follows the window (the owner, 12-31).
 *Checked by:* the review's surviving mutant (`mutants.txt`, gate on the first disjunct only) killed by the new assertion, the inverted gate still killed, the fix as pushed passing, each run named; gate or its named steps green.
 
@@ -395,7 +397,8 @@ nothing else on the page changed. Ends "holds" or blocked for the owner.
 ### ORDERED-LIST-ONLY-BUILD
 
 *The owner, 12-31:* the new version has lists only: no queue for asks, one place for the newest list. The two kinds of message live side by side in `claude/ordered-list` only because today's asks were kept there to be compared. *Question, one:* does the design hold with the list as the only message that asks for frames?
-*Plan.* On its own branch: the server keeps the one place for the newest list and the loop of `LIST-DESIGN/page.md` §4; what it remembers, and what a lost frame does, is exactly LIST-NEVER-TWICE's reviewed proposal, and W is LIST-LIMIT-AND-CONTROLLER's; if either ends with a choice for the owner, stop there and say so. `request_frame`, `stream_frames`, `end_stream`, the channel of eight, `asks.rs`, the server's fill and the page's four asks and runs go. The exact frame is an entry of the list and the opening ask a first list, as `LIST-ONLY-MESSAGE/page.md` §4.
+*Settled for this branch, 2026-12-31 (the coordinator, so that it does not stop; the owner may still change either):* what the server remembers and a lost frame are LIST-NEVER-TWICE §5's **A**, `forget`, kept in as few places as it allows so that it can be taken out; W is 4 MiB, a setting. LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW ended blocked on the wording of one claim, applied to the page the same day; the proposal did not move.
+*Plan.* On its own branch: the server keeps the one place for the newest list and the loop of `LIST-DESIGN/page.md` §4; what it remembers, and what a lost frame does, is exactly LIST-NEVER-TWICE's reviewed proposal, and W is LIST-LIMIT-AND-CONTROLLER's. `request_frame`, `stream_frames`, `end_stream`, the channel of eight, `asks.rs`, the server's fill and the page's four asks and runs go. The exact frame is an entry of the list and the opening ask a first list, as `LIST-ONLY-MESSAGE/page.md` §4.
 The page and server ship together, so nothing of today's wire is kept for older pages. *Wider* and *whole series* are not offered **on this branch**: their place in the release is still open, and nothing about them is decided here. The WebSocket speaks the same list. Tests: the promises' model test over the new loop, LIST-NEVER-TWICE's orders of events as tests, each mutated; the exact press checked. Lines removed and added, product and test apart, and what the lab and the WASM client need to follow. Not timed. Never merged by the row.
 
 ### WIDER-AND-WHOLE-REMOVAL-DRAFT
