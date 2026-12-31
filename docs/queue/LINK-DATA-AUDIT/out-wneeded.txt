@@ -1,0 +1,62 @@
+2026-07-01_performance_mobile_tiles.parquet
+world: 21003048 tests
+  path +  0 ms: W needed p50  0.77 p90  2.04 p95  2.66 p99  4.55 MiB; tests covered by 2/4/8 MiB: 0.895 0.985 0.999
+  path + 20 ms: W needed p50  1.02 p90  2.78 p95  3.62 p99  6.13 MiB; tests covered by 2/4/8 MiB: 0.797 0.962 0.997
+  path + 50 ms: W needed p50  1.40 p90  3.87 p95  5.07 p99  8.61 MiB; tests covered by 2/4/8 MiB: 0.660 0.907 0.987
+  path +100 ms: W needed p50  2.02 p90  5.71 p95  7.50 p99 12.76 MiB; tests covered by 2/4/8 MiB: 0.496 0.790 0.958
+US (contiguous box): 1699754 tests
+  path +  0 ms: W needed p50  1.49 p90  3.94 p95  5.06 p99  7.31 MiB; tests covered by 2/4/8 MiB: 0.636 0.904 0.993
+  path + 20 ms: W needed p50  2.02 p90  5.40 p95  6.95 p99  9.76 MiB; tests covered by 2/4/8 MiB: 0.497 0.803 0.978
+  path + 50 ms: W needed p50  2.79 p90  7.62 p95  9.84 p99 13.64 MiB; tests covered by 2/4/8 MiB: 0.384 0.657 0.911
+  path +100 ms: W needed p50  4.06 p90 11.32 p95 14.64 p99 20.07 MiB; tests covered by 2/4/8 MiB: 0.274 0.495 0.788
+Europe (box): 4298907 tests
+  path +  0 ms: W needed p50  0.88 p90  2.18 p95  2.70 p99  4.09 MiB; tests covered by 2/4/8 MiB: 0.872 0.989 0.999
+  path + 20 ms: W needed p50  1.16 p90  2.99 p95  3.72 p99  5.57 MiB; tests covered by 2/4/8 MiB: 0.750 0.962 0.998
+  path + 50 ms: W needed p50  1.58 p90  4.20 p95  5.25 p99  7.88 MiB; tests covered by 2/4/8 MiB: 0.603 0.886 0.991
+  path +100 ms: W needed p50  2.26 p90  6.23 p95  7.80 p99 11.77 MiB; tests covered by 2/4/8 MiB: 0.451 0.743 0.954
+Spain, mainland (box): 325669 tests
+  path +  0 ms: W needed p50  1.06 p90  2.61 p95  3.25 p99  4.73 MiB; tests covered by 2/4/8 MiB: 0.785 0.978 0.999
+  path + 20 ms: W needed p50  1.39 p90  3.50 p95  4.36 p99  6.33 MiB; tests covered by 2/4/8 MiB: 0.652 0.932 0.997
+  path + 50 ms: W needed p50  1.89 p90  4.84 p95  6.10 p99  8.86 MiB; tests covered by 2/4/8 MiB: 0.523 0.836 0.982
+  path +100 ms: W needed p50  2.70 p90  7.08 p95  8.95 p99 13.46 MiB; tests covered by 2/4/8 MiB: 0.409 0.657 0.931
+South America (box): 1300041 tests
+  path +  0 ms: W needed p50  0.86 p90  2.21 p95  2.71 p99  4.24 MiB; tests covered by 2/4/8 MiB: 0.864 0.988 0.999
+  path + 20 ms: W needed p50  1.15 p90  3.05 p95  3.70 p99  5.49 MiB; tests covered by 2/4/8 MiB: 0.735 0.963 0.998
+  path + 50 ms: W needed p50  1.57 p90  4.33 p95  5.23 p99  7.58 MiB; tests covered by 2/4/8 MiB: 0.602 0.871 0.992
+  path +100 ms: W needed p50  2.28 p90  6.45 p95  7.76 p99 11.21 MiB; tests covered by 2/4/8 MiB: 0.447 0.722 0.957
+Mexico, Central America, Caribbean (box): 503157 tests
+  path +  0 ms: W needed p50  0.49 p90  1.28 p95  1.65 p99  2.78 MiB; tests covered by 2/4/8 MiB: 0.973 0.998 1.000
+  path + 20 ms: W needed p50  0.62 p90  1.69 p95  2.17 p99  3.58 MiB; tests covered by 2/4/8 MiB: 0.936 0.993 1.000
+  path + 50 ms: W needed p50  0.81 p90  2.31 p95  2.96 p99  4.86 MiB; tests covered by 2/4/8 MiB: 0.857 0.980 0.999
+  path +100 ms: W needed p50  1.13 p90  3.35 p95  4.30 p99  7.16 MiB; tests covered by 2/4/8 MiB: 0.744 0.937 0.993
+2026-07-01_performance_fixed_tiles.parquet
+world: 104953622 tests
+  path +  0 ms: W needed p50  1.03 p90  2.13 p95  2.55 p99  3.71 MiB; tests covered by 2/4/8 MiB: 0.876 0.993 1.000
+  path + 20 ms: W needed p50  1.56 p90  3.24 p95  3.86 p99  5.41 MiB; tests covered by 2/4/8 MiB: 0.640 0.957 0.998
+  path + 50 ms: W needed p50  2.34 p90  4.90 p95  5.82 p99  8.04 MiB; tests covered by 2/4/8 MiB: 0.423 0.805 0.990
+  path +100 ms: W needed p50  3.65 p90  7.69 p95  9.09 p99 12.51 MiB; tests covered by 2/4/8 MiB: 0.279 0.547 0.914
+US (contiguous box): 17792863 tests
+  path +  0 ms: W needed p50  1.81 p90  2.87 p95  3.34 p99  4.75 MiB; tests covered by 2/4/8 MiB: 0.607 0.978 0.999
+  path + 20 ms: W needed p50  2.75 p90  4.33 p95  4.97 p99  6.84 MiB; tests covered by 2/4/8 MiB: 0.267 0.856 0.996
+  path + 50 ms: W needed p50  4.14 p90  6.52 p95  7.45 p99 10.02 MiB; tests covered by 2/4/8 MiB: 0.145 0.468 0.966
+  path +100 ms: W needed p50  6.45 p90 10.18 p95 11.62 p99 15.50 MiB; tests covered by 2/4/8 MiB: 0.075 0.219 0.718
+Europe (box): 22995018 tests
+  path +  0 ms: W needed p50  1.27 p90  2.16 p95  2.51 p99  3.52 MiB; tests covered by 2/4/8 MiB: 0.858 0.994 1.000
+  path + 20 ms: W needed p50  1.91 p90  3.28 p95  3.77 p99  5.27 MiB; tests covered by 2/4/8 MiB: 0.536 0.963 0.998
+  path + 50 ms: W needed p50  2.86 p90  4.97 p95  5.71 p99  7.95 MiB; tests covered by 2/4/8 MiB: 0.308 0.762 0.990
+  path +100 ms: W needed p50  4.44 p90  7.78 p95  8.95 p99 12.49 MiB; tests covered by 2/4/8 MiB: 0.190 0.433 0.913
+Spain, mainland (box): 1546942 tests
+  path +  0 ms: W needed p50  1.49 p90  2.25 p95  2.59 p99  3.68 MiB; tests covered by 2/4/8 MiB: 0.825 0.993 0.999
+  path + 20 ms: W needed p50  2.28 p90  3.45 p95  3.92 p99  5.45 MiB; tests covered by 2/4/8 MiB: 0.385 0.955 0.998
+  path + 50 ms: W needed p50  3.46 p90  5.27 p95  5.98 p99  8.17 MiB; tests covered by 2/4/8 MiB: 0.183 0.654 0.989
+  path +100 ms: W needed p50  5.42 p90  8.33 p95  9.43 p99 12.79 MiB; tests covered by 2/4/8 MiB: 0.102 0.287 0.877
+South America (box): 13485032 tests
+  path +  0 ms: W needed p50  1.24 p90  1.72 p95  1.89 p99  2.43 MiB; tests covered by 2/4/8 MiB: 0.968 0.999 1.000
+  path + 20 ms: W needed p50  1.94 p90  2.65 p95  2.93 p99  3.63 MiB; tests covered by 2/4/8 MiB: 0.544 0.995 1.000
+  path + 50 ms: W needed p50  2.97 p90  4.06 p95  4.51 p99  5.51 MiB; tests covered by 2/4/8 MiB: 0.207 0.890 0.999
+  path +100 ms: W needed p50  4.69 p90  6.42 p95  7.16 p99  8.71 MiB; tests covered by 2/4/8 MiB: 0.097 0.351 0.979
+Mexico, Central America, Caribbean (box): 7437437 tests
+  path +  0 ms: W needed p50  0.83 p90  1.20 p95  1.39 p99  1.85 MiB; tests covered by 2/4/8 MiB: 0.993 1.000 1.000
+  path + 20 ms: W needed p50  1.24 p90  1.79 p95  2.06 p99  2.65 MiB; tests covered by 2/4/8 MiB: 0.942 0.999 1.000
+  path + 50 ms: W needed p50  1.85 p90  2.70 p95  3.07 p99  3.92 MiB; tests covered by 2/4/8 MiB: 0.606 0.991 1.000
+  path +100 ms: W needed p50  2.87 p90  4.23 p95  4.78 p99  6.06 MiB; tests covered by 2/4/8 MiB: 0.229 0.867 0.998

@@ -1,0 +1,6 @@
+nce_mo rate <= p10 (18.0) | idle p50 36 p90 85 ms | loaded p50 1800 ms | rate p50 10.1 Mbit/s
+nce_mo rate >= p90 (309.0) | idle p50 20 p90 38 ms | loaded p50 529 ms | rate p50 411.5 Mbit/s
+nce_mo idle >= p90 (52) | idle p50 68 p90 137 ms | loaded p50 1196 ms | rate p50 48.1 Mbit/s
+nce_fi rate <= p10 (40.2) | idle p50 20 p90 57 ms | loaded p50 426 ms | rate p50 21.8 Mbit/s
+nce_fi rate >= p90 (467.9) | idle p50 9 p90 18 ms | loaded p50 163 ms | rate p50 551.5 Mbit/s
+nce_fi idle >= p90 (26) | idle p50 36 p90 77 ms | loaded p50 412 ms | rate p50 67.8 Mbit/s
