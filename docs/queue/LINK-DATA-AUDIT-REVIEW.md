@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 18:53 UTC
-heartbeat: 2026-12-31 18:56 UTC
+heartbeat: 2026-12-31 18:57 UTC
 by: Hbxq4xFS
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of LINK-DATA-AUDIT (page.md on the ledger, PR 1106 on claude/link-d
 
 ## Resume
 
+2026-12-31 18:57 UTC: 19:10 every page figure traced to out-*.txt and matches; 30 %/19 % under 20 Mbit/s recomputed (0.299/0.189) but in no pushed row; MacMillan, Ray, README quotes re-found verbatim; MacMillan's 90/83 % is BBR both ends, no loss, unstated. Next: Ookla guide, M-Lab blog, the 8 MiB sentence, uses grep, PR scope.
 2026-12-31 18:56 UTC: 19:05 pins hash OK; joint.py, wneeded.py, cond.py rerun on the pinned tiles: outputs identical to the pushed out-*.txt. Next: trace every page figure to a row, the quotes, the D lines, PR 1106's diff.
 2026-12-31 18:53 UTC: claimed. Next: the brief.
 
