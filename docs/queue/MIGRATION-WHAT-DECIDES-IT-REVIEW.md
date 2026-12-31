@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 01:32 UTC
-heartbeat: 2026-12-31 01:32 UTC
+heartbeat: 2026-12-31 01:33 UTC
 by: wq4YoEzN
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided by the brief: a blind review of `claude/migration-what-decides-it` at `9
 
 ## Resume
 
+2026-12-31 01:33 UTC: 01:50: rerun at 92784a59c9 (iproute2 installed): second table 30 of 30 pass, moves-ipv6 not runnable (no IPv6 in kernel). Next: receives rounds 0-3, then mutants, then source checks.
 2026-12-31 01:32 UTC: claimed. Next: the brief.
 
 ## Result
