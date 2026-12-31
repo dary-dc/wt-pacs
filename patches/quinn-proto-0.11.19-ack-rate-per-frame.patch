@@ -1,0 +1,55 @@
+--- a/src/congestion/bbr/bw_estimation.rs
++++ b/src/congestion/bbr/bw_estimation.rs
+@@ -33,10 +33,13 @@
+         round: u64,
+         app_limited: bool,
+     ) {
+-        self.prev_total_acked = self.total_acked;
++        // The packets of one ACK frame share `now`: the ack rate spans frames, not packets.
++        if self.acked_time != Some(now) {
++            self.prev_total_acked = self.total_acked;
++            self.prev_acked_time = self.acked_time;
++            self.acked_time = Some(now);
++        }
+         self.total_acked += bytes;
+-        self.prev_acked_time = self.acked_time;
+-        self.acked_time = Some(now);
+ 
+         let prev_sent_time = match self.prev_sent_time {
+             Some(prev_sent_time) => prev_sent_time,
+@@ -99,3 +102,35 @@
+         )
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    /// **ACK frames of two packets at a steady rate estimate that rate**: one packet sent every 100 µs, each frame
++    /// acknowledging two at one `now`, gives an estimate within 10 % of 12 MB/s, not half of it.
++    #[test]
++    fn ack_frames_of_two_packets_estimate_the_steady_rate() {
++        const MTU: u64 = 1200;
++        const RTT_GAPS: u32 = 100;
++        let gap = Duration::from_micros(100);
++        let rate = BandwidthEstimation::bw_from_delta(MTU, gap).unwrap();
++        let start = Instant::now();
++        let mut bw = BandwidthEstimation::default();
++        for i in 0..4 * RTT_GAPS {
++            let now = start + gap * i;
++            bw.on_sent(now, MTU);
++            if i > RTT_GAPS && i % 2 == 1 {
++                for p in [i - RTT_GAPS - 1, i - RTT_GAPS] {
++                    bw.on_ack(now, start + gap * p, MTU, 0, false);
++                }
++                bw.end_acks(0, false);
++            }
++        }
++        let estimate = bw.get_estimate();
++        assert!(
++            estimate.abs_diff(rate) * 10 <= rate,
++            "estimate {estimate} B/s of a steady {rate} B/s"
++        );
++    }
++}
