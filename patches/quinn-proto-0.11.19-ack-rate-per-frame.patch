@@ -1,6 +1,21 @@
 --- a/src/congestion/bbr/bw_estimation.rs
 +++ b/src/congestion/bbr/bw_estimation.rs
-@@ -33,10 +33,13 @@
+@@ -9,6 +9,8 @@
+     prev_total_acked: u64,
+     acked_time: Option<Instant>,
+     prev_acked_time: Option<Instant>,
++    acked_sent_time: Option<Instant>,
++    prev_acked_sent_time: Option<Instant>,
+     total_sent: u64,
+     prev_total_sent: u64,
+     sent_time: Option<Instant>,
+@@ -28,15 +30,20 @@
+     pub(crate) fn on_ack(
+         &mut self,
+         now: Instant,
+-        _sent: Instant,
++        sent: Instant,
+         bytes: u64,
          round: u64,
          app_limited: bool,
      ) {
@@ -10,14 +25,41 @@
 +            self.prev_total_acked = self.total_acked;
 +            self.prev_acked_time = self.acked_time;
 +            self.acked_time = Some(now);
++            self.prev_acked_sent_time = self.acked_sent_time.take();
 +        }
++        self.acked_sent_time = self.acked_sent_time.max(Some(sent));
          self.total_acked += bytes;
 -        self.prev_acked_time = self.acked_time;
 -        self.acked_time = Some(now);
  
          let prev_sent_time = match self.prev_sent_time {
              Some(prev_sent_time) => prev_sent_time,
-@@ -99,3 +102,35 @@
+@@ -52,12 +59,19 @@
+             _ => u64::MAX, // will take the min of send and ack, so this is just a skip
+         };
+ 
++        // The longer of the ack and send intervals: draft-ietf-ccwg-bbr-04 §4.1.1.2.4.
+         let ack_rate = match self.prev_acked_time {
+-            Some(prev_acked_time) => Self::bw_from_delta(
+-                self.total_acked - self.prev_total_acked,
+-                now - prev_acked_time,
+-            )
+-            .unwrap_or(0),
++            Some(prev_acked_time) => {
++                let send_elapsed = match (self.acked_sent_time, self.prev_acked_sent_time) {
++                    (Some(sent), Some(prev_sent)) => sent.saturating_duration_since(prev_sent),
++                    _ => Duration::ZERO,
++                };
++                Self::bw_from_delta(
++                    self.total_acked - self.prev_total_acked,
++                    (now - prev_acked_time).max(send_elapsed),
++                )
++                .unwrap_or(0)
++            }
+             None => 0,
+         };
+ 
+@@ -99,3 +113,68 @@
          )
      }
  }
@@ -26,30 +68,63 @@
 +mod tests {
 +    use super::*;
 +
-+    /// **ACK frames of two packets at a steady rate estimate that rate**: one packet sent every 100 µs, each frame
-+    /// acknowledging two at one `now`, gives an estimate within 10 % of 12 MB/s, not half of it.
++    const MTU: u64 = 1200;
++    const RTT_GAPS: u32 = 100;
++    const GAP: Duration = Duration::from_micros(100);
++
++    /// The send time of packet `p`, one sent every `GAP`, or two at one `now` (a GSO batch) when `paired`.
++    fn sent_at(start: Instant, p: u32, paired: bool) -> Instant {
++        start + GAP * if paired { p - p % 2 } else { p }
++    }
++
++    fn within_a_tenth(estimate: u64) -> bool {
++        let rate = BandwidthEstimation::bw_from_delta(MTU, GAP).unwrap();
++        estimate.abs_diff(rate) * 10 <= rate
++    }
++
++    /// **ACK frames of two packets sent together estimate the steady rate**: packets sent in pairs at one `now`
++    /// (so the send rate cannot cap the sample), each frame acknowledging one pair, gives an estimate within 10 % of
++    /// 12 MB/s, not half of it nor a multiple.
 +    #[test]
 +    fn ack_frames_of_two_packets_estimate_the_steady_rate() {
-+        const MTU: u64 = 1200;
-+        const RTT_GAPS: u32 = 100;
-+        let gap = Duration::from_micros(100);
-+        let rate = BandwidthEstimation::bw_from_delta(MTU, gap).unwrap();
 +        let start = Instant::now();
 +        let mut bw = BandwidthEstimation::default();
 +        for i in 0..4 * RTT_GAPS {
-+            let now = start + gap * i;
-+            bw.on_sent(now, MTU);
++            bw.on_sent(sent_at(start, i, true), MTU);
 +            if i > RTT_GAPS && i % 2 == 1 {
 +                for p in [i - RTT_GAPS - 1, i - RTT_GAPS] {
-+                    bw.on_ack(now, start + gap * p, MTU, 0, false);
++                    bw.on_ack(start + GAP * i, sent_at(start, p, true), MTU, 0, false);
 +                }
 +                bw.end_acks(0, false);
 +            }
 +        }
 +        let estimate = bw.get_estimate();
-+        assert!(
-+            estimate.abs_diff(rate) * 10 <= rate,
-+            "estimate {estimate} B/s of a steady {rate} B/s"
-+        );
++        assert!(within_a_tenth(estimate), "estimate {estimate} B/s of a steady 12 MB/s");
++    }
++
++    /// **ACK frames released in bunches do not raise the estimate above the link**: 12 MB/s, frames of two packets
++    /// held by the receiver and released ten at a time, 10 µs apart, every 2 ms, with packets sent one per `GAP` or
++    /// in pairs at one `now`: the estimate is within 10 % of 12 MB/s either way.
++    #[test]
++    fn ack_frames_released_in_bunches_estimate_the_link() {
++        for paired in [false, true] {
++            let start = Instant::now();
++            let mut bw = BandwidthEstimation::default();
++            for i in 0..20 * RTT_GAPS {
++                bw.on_sent(sent_at(start, i, paired), MTU);
++                if i > RTT_GAPS + 20 && i % 20 == 19 {
++                    for f in 0..10 {
++                        let now = start + GAP * i + Duration::from_micros(10) * f;
++                        let first = i - RTT_GAPS - 19 + 2 * f;
++                        for p in [first, first + 1] {
++                            bw.on_ack(now, sent_at(start, p, paired), MTU, 0, false);
++                        }
++                        bw.end_acks(0, false);
++                    }
++                }
++            }
++            let estimate = bw.get_estimate();
++            assert!(within_a_tenth(estimate), "paired {paired}: estimate {estimate} B/s of a 12 MB/s link");
++        }
 +    }
 +}
