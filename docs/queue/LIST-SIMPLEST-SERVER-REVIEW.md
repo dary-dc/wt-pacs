@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-31 15:02 UTC
-heartbeat: 2026-12-31 15:07 UTC
+heartbeat: 2026-12-31 15:09 UTC
 by: 5DZWeCjN
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "holds", or fix rows (with their reviews) appended to the queue file and fi
 
 ## Resume
 
+2026-12-31 15:09 UTC: code claims at 2b7c5af0da checked (asks.rs 87 lines, written, UNDER_WAY 2 MiB, L 64 KB, tokio quotes exact); mutant leftout without two lists gives never-come visits; next: findings.md
 2026-12-31 15:07 UTC: model rerun: rows.jsonl, grid.txt, stops.txt reproduce byte-identical; 3a twice is 1-5 frames not 1-4 (minor); next: code claims at 2b7c5af0da
 2026-12-31 15:06 UTC: page read; model rerun in progress (grid.sh on claude/list-two-gains 6b5bc3e411 + mem.diff, matches mem.mjs); next: reading claims at 2b7c5af0da
 2026-12-31 15:02 UTC: plan pushed; next: read page.md, check reading claims at 2b7c5af0da, rerun model
