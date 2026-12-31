@@ -90,7 +90,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (none run).
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
 * **The ordered list**, 12-30: #1101, off (WIRE.md §The list); 2 MiB under way, 64 KiB pieces; no list waits. A stream
-  each, 12-31, off: [evidence](../transport/evidence/list-a-stream-each.md).
+  each, 12-31, off: [evidence](../transport/evidence/list-a-stream-each.md); slower: r40 after idle.
 * **The page's ask order** (#936): [ask-order](../transport/evidence/ask-order.md); write-ahead.md §1 (#937).
 
 ## PRs
@@ -116,13 +116,13 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   the phone's migration and H1–H3 cells with S (#586). Six short sittings, each alone, ~10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
-  (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965. Not run.
-* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); tools built 12-26, run owed.
+  (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965; not run.
+* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); tools 12-26, run owed.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner
 
-* The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
+* The cellular sitting's reading (ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
 * A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
 * The phone round of 11-11: do its two failures under `bbr` withdraw it (T1)?
