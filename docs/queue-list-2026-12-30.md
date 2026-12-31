@@ -62,8 +62,8 @@ Closes 2027-01-08 23:59 UTC.
 | WIDER-AND-WHOLE-WORTH-FIX-REVIEW (appended by WIDER-AND-WHOLE-WORTH-REVIEW, 12-30) | 12-30 19:45 | WIDER-AND-WHOLE-WORTH-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 22:00 |
 | LIST-SIMPLEST-SERVER | 01-01 00:00 | — | `docs/queue/LIST-SIMPLEST-SERVER/page.md` on the ledger | 12-31 23:59 |
 | LIST-SIMPLEST-SERVER-REVIEW | 01-01 00:00 | LIST-SIMPLEST-SERVER done | blind, §Reviews; ends "holds" or fix rows | 12-31 23:59 |
-| LIST-SIMPLEST-SERVER-FIX (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:45 | — | B1 and m1–m7 of `docs/queue/LIST-SIMPLEST-SERVER-REVIEW/findings.md` in `docs/queue/LIST-SIMPLEST-SERVER/page.md` on the ledger | 12-31 23:59 |
-| LIST-SIMPLEST-SERVER-FIX-REVIEW (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:45 | LIST-SIMPLEST-SERVER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
+| LIST-SIMPLEST-SERVER-FIX (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:10 | — | B1 and m1–m7 of `docs/queue/LIST-SIMPLEST-SERVER-REVIEW/findings.md` in `docs/queue/LIST-SIMPLEST-SERVER/page.md` on the ledger | 12-31 23:59 |
+| LIST-SIMPLEST-SERVER-FIX-REVIEW (appended by LIST-SIMPLEST-SERVER-REVIEW, 12-31) | 12-31 15:10 | LIST-SIMPLEST-SERVER-FIX done | blind, §Reviews; ends "holds" or blocked for the owner | 12-31 23:59 |
 
 ## Briefs
 
