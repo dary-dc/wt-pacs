@@ -1,0 +1,139 @@
+# 2026-12-31, lost-keep-alive RUNS=15 x3 with a scratch build: c3d531cf2e plus a task that reads the client's address every 1 ms beside the 10 ms tick (WATCH lines: tick | 1ms, (ms since accept, to a new address)); not committed to the branch
+WATCH tick [(4064, true), (7133, false), (7613, true)] | 1ms [(4054, true), (7127, false), (7604, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:34553 -> 10.2.0.2:34553 at 4.06 s, client's 0..1 (0 after the move), closed by peer: 5055791 (code 0) | moved 1515 ms after the cut | moved 4.06 s, back 7.13 s, moved 7.61 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5055 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 9 packets, 572 bytes (IP bytes)
+WATCH tick [(2612, true), (5682, false), (6382, true)] | 1ms [(2609, true), (5680, false), (6381, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:46463 -> 10.2.0.2:46463 at 2.61 s, client's 0..1 (0 after the move), closed by peer: 3800787 (code 0) | moved 42 ms after the cut | moved 2.61 s, back 5.68 s, moved 6.38 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3800 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2601, true), (5681, false), (5981, true)] | 1ms [(2599, true), (5674, false), (5978, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:33409 -> 10.2.0.2:33409 at 2.60 s, client's 0..1 (0 after the move), closed by peer: 3407918 (code 0) | moved 40 ms after the cut | moved 2.60 s, back 5.68 s, moved 5.98 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3407 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 10 packets, 637 bytes (IP bytes)
+WATCH tick [(2584, true), (5654, false), (5694, true)] | 1ms [(2576, true), (5649, false), (5688, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:55582 -> 10.2.0.2:55582 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 3139278 (code 0) | moved 51 ms after the cut | moved 2.58 s, back 5.65 s, moved 5.69 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3139 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2545, true), (5615, false), (5895, true)] | 1ms [(2532, true), (5602, false), (5886, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:55086 -> 10.2.0.2:55086 at 2.55 s, client's 0..1 (0 after the move), closed by peer: 3357822 (code 0) | moved 22 ms after the cut | moved 2.55 s, back 5.62 s, moved 5.90 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3357 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 510 bytes (IP bytes)
+WATCH tick [(4075, true), (7145, false), (7526, true)] | 1ms [(4065, true), (7139, false), (7521, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:46741 -> 10.2.0.2:46741 at 4.08 s, client's 0..1 (0 after the move), closed by peer: 4960519 (code 0) | moved 1518 ms after the cut | moved 4.08 s, back 7.15 s, moved 7.53 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4960 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 9 packets, 572 bytes (IP bytes)
+WATCH tick [(4072, true), (7141, false), (8581, true)] | 1ms [(4066, true), (7136, false), (8572, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:55150 -> 10.2.0.2:55150 at 4.07 s, client's 0..1 (0 after the move), closed by peer: 6014268 (code 0) | moved 1529 ms after the cut | moved 4.07 s, back 7.14 s, moved 8.58 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 6014 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(4063, true), (7132, false), (7262, true)] | 1ms [(4042, true), (7116, false), (7247, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:50610 -> 10.2.0.2:50610 at 4.06 s, client's 0..1 (0 after the move), closed by peer: 4708831 (code 0) | moved 1530 ms after the cut | moved 4.06 s, back 7.13 s, moved 7.26 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4708 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(2533, true), (5602, false), (5972, true)] | 1ms [(2516, true), (5589, false), (5955, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:55869 -> 10.2.0.2:55869 at 2.53 s, client's 0..1 (0 after the move), closed by peer: 3442408 (code 0) | moved 20 ms after the cut | moved 2.53 s, back 5.60 s, moved 5.97 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3442 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 510 bytes (IP bytes)
+WATCH tick [(4071, true), (7140, false), (7250, true)] | 1ms [(4063, true), (7137, false), (7253, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:34854 -> 10.2.0.2:34854 at 4.07 s, client's 0..1 (0 after the move), closed by peer: 4692463 (code 0) | moved 1532 ms after the cut | moved 4.07 s, back 7.14 s, moved 7.25 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4692 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(4071, true), (7141, false), (8293, true)] | 1ms [(4066, true), (7139, false), (8288, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:52144 -> 10.2.0.2:52144 at 4.07 s, client's 0..1 (0 after the move), closed by peer: 5730926 (code 0) | moved 1531 ms after the cut | moved 4.07 s, back 7.14 s, moved 8.29 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5730 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(2584, true), (5664, false), (6133, true)] | 1ms [(2576, true), (5650, false), (6125, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:33855 -> 10.2.0.2:33855 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 3577943 (code 0) | moved 31 ms after the cut | moved 2.58 s, back 5.66 s, moved 6.13 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3577 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 10 packets, 637 bytes (IP bytes)
+WATCH tick [(4081, true), (7151, false), (8371, true)] | 1ms [(4066, true), (7138, false), (8358, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:55641 -> 10.2.0.2:55641 at 4.08 s, client's 0..1 (0 after the move), closed by peer: 5797638 (code 0) | moved 1517 ms after the cut | moved 4.08 s, back 7.15 s, moved 8.37 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5797 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(2563, true), (5633, false), (6072, true)] | 1ms [(2554, true), (5628, false), (6062, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:43778 -> 10.2.0.2:43778 at 2.56 s, client's 0..1 (0 after the move), closed by peer: 3537559 (code 0) | moved 51 ms after the cut | moved 2.56 s, back 5.63 s, moved 6.07 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3537 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2602, true), (5681, false), (5931, true)] | 1ms [(2601, true), (5675, false), (5925, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:39939 -> 10.2.0.2:39939 at 2.60 s, client's 0..1 (0 after the move), closed by peer: 3353614 (code 0) | moved 43 ms after the cut | moved 2.60 s, back 5.68 s, moved 5.93 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3353 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+each run's output: <tmp>
+WATCH tick [(4032, true), (7101, false), (7812, true)] | 1ms [(4024, true), (7096, false), (7801, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:47571 -> 10.2.0.2:47571 at 4.03 s, client's 0..1 (0 after the move), closed by peer: 5285189 (code 0) | moved 1509 ms after the cut | moved 4.03 s, back 7.10 s, moved 7.81 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5285 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(2581, true), (5661, false), (6391, true)] | 1ms [(2582, true), (5655, false), (6383, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:58283 -> 10.2.0.2:58283 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 3828509 (code 0) | moved 34 ms after the cut | moved 2.58 s, back 5.66 s, moved 6.39 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3828 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2581, true), (5661, false), (6091, true)] | 1ms [(2579, true), (5652, false), (6086, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:41167 -> 10.2.0.2:41167 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 3536930 (code 0) | moved 33 ms after the cut | moved 2.58 s, back 5.66 s, moved 6.09 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3536 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 10 packets, 637 bytes (IP bytes)
+WATCH tick [(2591, true), (5661, false), (6352, true)] | 1ms [(2587, true), (5659, false), (6344, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:42593 -> 10.2.0.2:42593 at 2.59 s, client's 0..1 (0 after the move), closed by peer: 3785070 (code 0) | moved 36 ms after the cut | moved 2.59 s, back 5.66 s, moved 6.35 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3785 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(4045, true), (7116, false), (7605, true)] | 1ms [(4033, true), (7107, false), (7597, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:54327 -> 10.2.0.2:54327 at 4.05 s, client's 0..1 (0 after the move), closed by peer: 5067065 (code 0) | moved 1519 ms after the cut | moved 4.05 s, back 7.12 s, moved 7.61 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5067 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(2574, true), (5652, false), (5782, true)] | 1ms [(2573, true), (5645, false), (5773, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:53583 -> 10.2.0.2:53583 at 2.57 s, client's 0..1 (0 after the move), closed by peer: 3233789 (code 0) | moved 35 ms after the cut | moved 2.57 s, back 5.65 s, moved 5.78 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3233 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(4070, true), (7141, false), (7511, true)] | 1ms [(4063, true), (7138, false), (7511, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:54938 -> 10.2.0.2:54938 at 4.07 s, client's 0..1 (0 after the move), closed by peer: 4954067 (code 0) | moved 1510 ms after the cut | moved 4.07 s, back 7.14 s, moved 7.51 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4954 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 9 packets, 572 bytes (IP bytes)
+WATCH tick [(2591, true), (5661, false), (6590, true)] | 1ms [(2590, true), (5662, false), (6581, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:59209 -> 10.2.0.2:59209 at 2.59 s, client's 0..1 (0 after the move), closed by peer: 4022341 (code 0) | moved 35 ms after the cut | moved 2.59 s, back 5.66 s, moved 6.59 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4022 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2590, true), (5661, false), (6161, true)] | 1ms [(2588, true), (5662, false), (6159, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:50026 -> 10.2.0.2:50026 at 2.59 s, client's 0..1 (0 after the move), closed by peer: 3601030 (code 0) | moved 41 ms after the cut | moved 2.59 s, back 5.66 s, moved 6.16 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3601 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 10 packets, 637 bytes (IP bytes)
+WATCH tick [(4055, true), (7126, false), (8295, true)] | 1ms [(4033, true), (7106, false), (8280, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:36269 -> 10.2.0.2:36269 at 4.06 s, client's 0..1 (0 after the move), closed by peer: 5751470 (code 0) | moved 1515 ms after the cut | moved 4.06 s, back 7.13 s, moved 8.30 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5751 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(2572, true), (5643, false), (6213, true)] | 1ms [(2558, true), (5633, false), (6195, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:37013 -> 10.2.0.2:37013 at 2.57 s, client's 0..1 (0 after the move), closed by peer: 3666016 (code 0) | moved 28 ms after the cut | moved 2.57 s, back 5.64 s, moved 6.21 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3666 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 10 packets, 637 bytes (IP bytes)
+WATCH tick [(2581, true), (5661, false), (6361, true)] | 1ms [(2576, true), (5649, false), (6351, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:46757 -> 10.2.0.2:46757 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 3803543 (code 0) | moved 41 ms after the cut | moved 2.58 s, back 5.66 s, moved 6.36 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3803 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2575, true), (5645, false), (7095, true)] | 1ms [(2568, true), (5642, false), (7087, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:53304 -> 10.2.0.2:53304 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 4548887 (code 0) | moved 36 ms after the cut | moved 2.58 s, back 5.65 s, moved 7.10 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4548 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2554, true), (5634, false), (6674, true)] | 1ms [(2551, true), (5624, false), (6670, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:51400 -> 10.2.0.2:51400 at 2.55 s, client's 0..1 (0 after the move), closed by peer: 4148267 (code 0) | moved 25 ms after the cut | moved 2.55 s, back 5.63 s, moved 6.67 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4148 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2580, true), (5651, false), (6721, true)] | 1ms [(2578, true), (5651, false), (6716, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:41480 -> 10.2.0.2:41480 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 4165414 (code 0) | moved 37 ms after the cut | moved 2.58 s, back 5.65 s, moved 6.72 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4165 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+each run's output: <tmp>
+WATCH tick [(4037, true), (7107, false), (7497, true)] | 1ms [(4025, true), (7097, false), (7487, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:47701 -> 10.2.0.2:47701 at 4.04 s, client's 0..1 (0 after the move), closed by peer: 4967688 (code 0) | moved 1509 ms after the cut | moved 4.04 s, back 7.11 s, moved 7.50 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4967 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(2579, true), (5649, false), (6499, true)] | 1ms [(2558, true), (5632, false), (6474, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:56100 -> 10.2.0.2:56100 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 3945482 (code 0) | moved 44 ms after the cut | moved 2.58 s, back 5.65 s, moved 6.50 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3945 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(4071, true), (7141, false), (7561, true)] | 1ms [(4065, true), (7137, false), (7556, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:33743 -> 10.2.0.2:33743 at 4.07 s, client's 0..1 (0 after the move), closed by peer: 4994789 (code 0) | moved 1518 ms after the cut | moved 4.07 s, back 7.14 s, moved 7.56 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4994 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 9 packets, 572 bytes (IP bytes)
+WATCH tick [(2569, true), (5649, false), (7119, true)] | 1ms [(2559, true), (5630, false), (7105, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:60113 -> 10.2.0.2:60113 at 2.57 s, client's 0..1 (0 after the move), closed by peer: 4576774 (code 0) | moved 31 ms after the cut | moved 2.57 s, back 5.65 s, moved 7.12 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4576 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(4038, true), (7107, false), (8549, true)] | 1ms [(4024, true), (7098, false), (8541, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:58218 -> 10.2.0.2:58218 at 4.04 s, client's 0..1 (0 after the move), closed by peer: 6022274 (code 0) | moved 1519 ms after the cut | moved 4.04 s, back 7.11 s, moved 8.55 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 6022 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(2570, true), (5651, false), (5770, true)] | 1ms [(2569, true), (5642, false), (5769, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:44028 -> 10.2.0.2:44028 at 2.57 s, client's 0..1 (0 after the move), closed by peer: 3229134 (code 0) | moved 34 ms after the cut | moved 2.57 s, back 5.65 s, moved 5.77 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3229 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(4051, true), (7121, false), (8211, true)] | 1ms [(4042, true), (7117, false), (8203, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:47809 -> 10.2.0.2:47809 at 4.05 s, client's 0..1 (0 after the move), closed by peer: 5667626 (code 0) | moved 1519 ms after the cut | moved 4.05 s, back 7.12 s, moved 8.21 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5667 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+WATCH tick [(2568, true), (5649, false), (6168, true)] | 1ms [(2561, true), (5632, false), (6160, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:37684 -> 10.2.0.2:37684 at 2.57 s, client's 0..1 (0 after the move), closed by peer: 3629559 (code 0) | moved 39 ms after the cut | moved 2.57 s, back 5.65 s, moved 6.17 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3629 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2562, true), (5642, false), (7123, true)] | 1ms [(2559, true), (5632, false), (7111, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:55689 -> 10.2.0.2:55689 at 2.56 s, client's 0..1 (0 after the move), closed by peer: 4582333 (code 0) | moved 43 ms after the cut | moved 2.56 s, back 5.64 s, moved 7.12 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4582 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2555, true), (5626, false), (5825, true)] | 1ms [(2542, true), (5618, false), (5817, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:34056 -> 10.2.0.2:34056 at 2.56 s, client's 0..1 (0 after the move), closed by peer: 3276729 (code 0) | moved 17 ms after the cut | moved 2.56 s, back 5.63 s, moved 5.83 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3276 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 510 bytes (IP bytes)
+WATCH tick [(4046, true), (7115, false), (8315, true)] | 1ms [(4024, true), (7098, false), (8301, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:41048 -> 10.2.0.2:41048 at 4.05 s, client's 0..1 (0 after the move), closed by peer: 5782300 (code 0) | moved 1516 ms after the cut | moved 4.05 s, back 7.12 s, moved 8.32 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5782 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 5 packets, 320 bytes (IP bytes)
+WATCH tick [(4066, true), (7136, false), (7486, true)] | 1ms [(4055, true), (7125, false), (7481, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:45426 -> 10.2.0.2:45426 at 4.07 s, client's 0..1 (0 after the move), closed by peer: 4931422 (code 0) | moved 1511 ms after the cut | moved 4.07 s, back 7.14 s, moved 7.49 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4931 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 9 packets, 572 bytes (IP bytes)
+WATCH tick [(2577, true), (5647, false), (7047, true)] | 1ms [(2568, true), (5642, false), (7031, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:47776 -> 10.2.0.2:47776 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 4492565 (code 0) | moved 40 ms after the cut | moved 2.58 s, back 5.65 s, moved 7.05 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4492 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2591, true), (5661, false), (6440, true)] | 1ms [(2591, true), (5663, false), (6438, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:36274 -> 10.2.0.2:36274 at 2.59 s, client's 0..1 (0 after the move), closed by peer: 3879737 (code 0) | moved 42 ms after the cut | moved 2.59 s, back 5.66 s, moved 6.44 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3879 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 511 bytes (IP bytes)
+WATCH tick [(2569, true), (5639, false), (6968, true)] | 1ms [(2554, true), (5626, false), (6951, true)]
+LostKeepAlive     pass | connection 1: 10.1.0.2:54174 -> 10.2.0.2:54174 at 2.57 s, client's 0..1 (0 after the move), closed by peer: 4401820 (code 0) | moved 24 ms after the cut | moved 2.57 s, back 5.64 s, moved 6.97 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4401 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 510 bytes (IP bytes)
+each run's output: <tmp>

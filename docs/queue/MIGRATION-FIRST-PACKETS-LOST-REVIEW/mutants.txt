@@ -1,0 +1,70 @@
+# 2026-12-31, the review's own mutants at c3d531cf2e, each a temporary edit, RUNS=3 (lost-owed-ack: 5), restored after
+
+## M1 lost-writes and M4 lost-owed-ack: run.sh hold(): the verdict on the input chain (what the server receives over lte), the output only counted
+## sed: 's/oifname "lte" counter $verdict;/oifname "lte" counter;/; s/iifname "lte" counter;/iifname "lte" counter $verdict;/'
+LostWrites        FAIL | connection 1: 10.1.0.2:56059 -> 10.2.0.2:56059 at 5.00 s, client's 0..17 (13 after the move), closed by peer: 2443791 (code 0) | moved 2457 ms after the cut | moved 5.00 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 2443 ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(true) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(false) }
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 13 packets, 844 bytes (IP bytes)
+LostWrites        FAIL | connection 1: 10.1.0.2:49108 -> 10.2.0.2:49108 at 5.01 s, client's 0..17 (13 after the move), closed by peer: 2452148 (code 0) | moved 2465 ms after the cut | moved 5.01 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 2452 ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(true) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(false) }
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 12 packets, 780 bytes (IP bytes)
+LostWrites        FAIL | connection 1: 10.1.0.2:52749 -> 10.2.0.2:52749 at 4.97 s, client's 0..17 (13 after the move), closed by peer: 2417607 (code 0) | moved 2420 ms after the cut | moved 4.97 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 2417 ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(true) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(false) }
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 12 packets, 780 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:47486 -> 10.1.0.2:47486, client's 0..1 (0 after the move), timed out | ended 30016 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:49466 -> 10.1.0.2:49466, client's 0..1 (0 after the move), timed out | ended 30015 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:38724 -> 10.1.0.2:38724, client's 0..1 (0 after the move), timed out | ended 30015 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+each run's output: <tmp>
+
+## M4 alone, RUNS=5: exit 0
+LostOwedAck       stayed | connection 1: 10.1.0.2:49793 -> 10.1.0.2:49793, client's 0..1 (0 after the move), timed out | ended 30018 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:52621 -> 10.1.0.2:52621, client's 0..1 (0 after the move), timed out | ended 30000 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:48221 -> 10.1.0.2:48221, client's 0..1 (0 after the move), timed out | ended 30002 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:39214 -> 10.1.0.2:39214, client's 0..1 (0 after the move), timed out | ended 30005 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:45898 -> 10.1.0.2:45898, client's 0..1 (0 after the move), timed out | ended 30011 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+each run's output: <tmp>
+
+## M2 lost-padded: NUMBERS_IN_A_PADDED_WRITE 250 -> 25; M3 lost-keep-alive: idle_limit() 3 s for LostKeepAlive only (one build)
+LostPadded        FAIL | connection 1: 10.1.0.2:48534 -> 10.2.0.2:48534 at 2.57 s, client's 0..425 (325 after the move), closed by peer: 3463557 (code 0) | moved 31 ms after the cut | moved 2.57 s, back 5.64 s, moved 6.01 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3463 ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(false) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(true) }
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 13 packets, 1041 bytes (IP bytes)
+LostPadded        FAIL | connection 1: 10.1.0.2:33526 -> 10.2.0.2:33526 at 2.57 s, client's 0..425 (325 after the move), closed by peer: 3462658 (code 0) | moved 31 ms after the cut | moved 2.57 s, back 5.65 s, moved 6.01 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3462 ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(false) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(true) }
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 11 packets, 915 bytes (IP bytes)
+LostPadded        FAIL | connection 1: 10.1.0.2:52805 -> 10.2.0.2:52805 at 2.58 s, client's 0..425 (325 after the move), closed by peer: 3459250 (code 0) | moved 31 ms after the cut | moved 2.58 s, back 5.66 s, moved 6.00 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3459 ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(false) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(true) }
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 13 packets, 1041 bytes (IP bytes)
+LostKeepAlive     FAIL | connection 1: 10.1.0.2:54326 -> 10.1.0.2:54326, client's 0..1 (0 after the move), timed out | ended 7584 ms after the cut | moved 4.05 s, back 7.12 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(true) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: false, in_order: true, ended: TimedOut, longest_silence: None, given_up: Some(true) }
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 9 packets, 572 bytes (IP bytes)
+LostKeepAlive     pass | connection 1: 10.1.0.2:57783 -> 10.2.0.2:57783 at 2.57 s, client's 0..1 (0 after the move), closed by peer: 3108194 (code 0) | moved 34 ms after the cut | moved 2.57 s, back 5.64 s, moved 5.65 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3108 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 521 bytes (IP bytes)
+LostKeepAlive     pass | connection 1: 10.1.0.2:56589 -> 10.2.0.2:56589 at 2.58 s, client's 0..1 (0 after the move), closed by peer: 3565648 (code 0) | moved 31 ms after the cut | moved 2.58 s, back 5.65 s, moved 6.12 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3565 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 10 packets, 637 bytes (IP bytes)
+each run's output: <tmp>
+
+## M5 writes-slowly: hold() drops for writes-slowly too, release() after 0.3 s instead of 2 s
+WritesSlowly      pass | connection 1: 10.1.0.2:43277 -> 10.2.0.2:43277 at 3.00 s, client's 0..17 (13 after the move), closed by peer: 449724 (code 0) | moved 457 ms after the cut | moved 3.00 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 449 ms
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+WritesSlowly      FAIL | connection 1: 10.1.0.2:54118 -> 10.2.0.2:54118 at 2.57 s, client's 0..17 (13 after the move), closed by peer: 3460376 (code 0) | moved 29 ms after the cut | moved 2.57 s, back 5.64 s, moved 6.00 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3460 ms
+  expected Some(Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(false) })
+  saw      Facts { handshakes: 1, new_address: true, same_port: true, quiet_until_the_keep_alive: false, client_sent_after_the_move: true, in_order: true, ended: ClientReadEverything, longest_silence: None, given_up: Some(true) }
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+WritesSlowly      pass | connection 1: 10.1.0.2:59882 -> 10.2.0.2:59882 at 3.00 s, client's 0..17 (13 after the move), closed by peer: 450230 (code 0) | moved 453 ms after the cut | moved 3.00 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 450 ms
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+each run's output: <tmp>
