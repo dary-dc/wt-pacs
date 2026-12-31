@@ -20,6 +20,8 @@ Closes 2027-01-08 23:59 UTC.
 | MIGRATION-WHAT-DECIDES-IT-FIX-REVIEW (appended by MIGRATION-WHAT-DECIDES-IT-REVIEW, 12-31) | 01-01 00:00 | MIGRATION-WHAT-DECIDES-IT-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | MIGRATION-FIRST-PACKETS-LOST | 01-01 00:00 | — | §8 of `docs/transport/evidence/migration-by-the-system.md` with its results, and its cases in `lab/migration/`, on `claude/migration-what-decides-it`, PR 1105 updated | 12-31 23:59 |
 | MIGRATION-FIRST-PACKETS-LOST-REVIEW | 01-01 00:00 | MIGRATION-FIRST-PACKETS-LOST done | blind, §Reviews, of §8 and its cases; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| MIGRATION-FIRST-PACKETS-LOST-FIX (appended by MIGRATION-FIRST-PACKETS-LOST-REVIEW, 12-31) | 01-01 00:00 | — | B1, B2 (and m1–m8 at no cost) on `claude/migration-what-decides-it`, PR 1105 updated | 12-31 23:59 |
+| MIGRATION-FIRST-PACKETS-LOST-FIX-REVIEW (appended by MIGRATION-FIRST-PACKETS-LOST-REVIEW, 12-31) | 01-01 00:00 | MIGRATION-FIRST-PACKETS-LOST-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -129,3 +131,15 @@ Blind, §Reviews. Are B1 and B2 closed at their sources (the kernel's v6.18 file
 ### MIGRATION-FIRST-PACKETS-LOST-REVIEW
 
 Blind, §Reviews. Run first, then read. Was the first flight really dropped, and only it; does the fourth case count only cuts that moved first; is each sentence on quinn found at 0.11.19 and each RFC quote verbatim; does §8 decide anything it should not. One mutant per case. Says what could be cut. Ends "holds" or one fix row and its review.
+
+### MIGRATION-FIRST-PACKETS-LOST-FIX (appended by MIGRATION-FIRST-PACKETS-LOST-REVIEW, 2026-12-31)
+
+*Plan:* decided by `docs/queue/MIGRATION-FIRST-PACKETS-LOST-REVIEW/findings.md`; on `claude/migration-what-decides-it`, `lab/migration/` and `docs/` only, no new case, nothing in `server/` or `client/`, not in the gate.
+1. B1: a `stayed` `lost-owed-ack` run fails when its hold counted a packet received on `lte`, and `run.sh` fails a `lost-owed-ack` batch in which no run moved. Checked by the review's M4 (the `nft` verdict on the input chain), seen to fail.
+2. B2: "given up" and "moved" counted from quinn's own log, not sampled at the send tick: `trace!("migration initiated")` (`connection/mod.rs:3064`) and `debug!("path validation failed")` (`:1223`) through `tracing-subscriber` at the release lock's version, filtered to those targets, counted in the server's output and asserted; the tick's timeline kept as the times. Simplest first; ruled out only if the subscriber cannot be filtered to those lines, then a 1 ms address reader beside the tick, labelled a sample. Rerun `lost-keep-alive` until the review's failure (`given_up` false, wait 3,105 ms) recurs or 100 runs pass, and say which reading it was. Rerun the five cases, 5 each, side by side; new rows beside the old.
+3. m1–m8 wording in §8 and the README, in place, marked corrected where a figure changes; `lost-keep-alive`'s ranges and the options table's derived figures from the new runs. The README's results table cut to a pointer to §8 and the rows. `docs/lines/app.md` updated.
+Check: M4 and one mutant of the log count fail; every changed line listed in the result; the line doc's size step on the merged tree.
+
+### MIGRATION-FIRST-PACKETS-LOST-FIX-REVIEW (appended by MIGRATION-FIRST-PACKETS-LOST-REVIEW, 2026-12-31)
+
+Blind, §Reviews. Run first, then read. Are B1 and B2 closed (M4 fails; "given up" read from quinn's log, its count recomputed from the raw output); did `lost-keep-alive`'s failure get its reading; do the new ranges and derived figures follow the rows; did anything but the named lines change. One mutant per changed assertion. Ends "holds" or one fix row and its review.
