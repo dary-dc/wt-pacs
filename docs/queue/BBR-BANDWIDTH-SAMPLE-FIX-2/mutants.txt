@@ -1,3 +1,50 @@
+Mutants, 2026-12-31, crates.io quinn-proto 0.11.19 (sha256 0e750cca…befbe) with scripts/patch_crate.sh at claude/bbr-bandwidth-sample 4c693ecc66 (delivery-rate-sample.patch); python3 -I mutants.py CRATE_DIR PUBLISHED_bw_estimation.rs ack-rate-per-frame.patch ack-rate-send-interval.patch (cargo test --locked --quiet --no-default-features --lib bw_estimation). The earlier updates run with the current tests.
+
+patched:
+    ok
+published per-packet update:
+    FAILED ack_frames_of_two_packets_estimate_the_steady_rate, ack_frames_released_in_bunches_estimate_the_link
+     estimate 6000000 B/s of a steady 12 MB/s
+     burst 2: estimate 120000000 B/s of a 12 MB/s link
+per-frame ack rate (as at 5f37568098):
+    FAILED ack_frames_released_in_bunches_estimate_the_link
+     burst 2: estimate 240000000 B/s of a 12 MB/s link
+per-frame ack rate over the longer of the frame's ack and send intervals (plan step 1, add8c70b91):
+    FAILED ack_frames_released_in_bunches_estimate_the_link
+     burst 10: estimate 240000000 B/s of a 12 MB/s link
+D1 the ack interval alone:
+    ok
+D2 the send interval alone:
+    FAILED ack_frames_of_two_packets_estimate_the_steady_rate
+     estimate 24000000 B/s of a steady 12 MB/s
+D3 the shorter interval, not the longer:
+    FAILED ack_frames_of_two_packets_estimate_the_steady_rate
+     estimate 24000000 B/s of a steady 12 MB/s
+D4 the delivered count from zero, not from the snapshot:
+    FAILED ack_frames_of_two_packets_estimate_the_steady_rate, ack_frames_released_in_bunches_estimate_the_link
+     estimate 35294117 B/s of a steady 12 MB/s
+     burst 1: estimate 188000000 B/s of a 12 MB/s link
+D5 the newest-delivered check removed:
+    ok
+D6 the newest delivered send time never moves:
+    FAILED ack_frames_released_in_bunches_estimate_the_link
+     burst 1: estimate 9056603 B/s of a 12 MB/s link
+D7 a send time's first snapshot kept, not its last:
+    ok
+D8 the ack time never moves:
+    FAILED ack_frames_of_two_packets_estimate_the_steady_rate, ack_frames_released_in_bunches_estimate_the_link
+     estimate 6089552 B/s of a steady 12 MB/s
+     burst 1: estimate 6002501 B/s of a 12 MB/s link
+
+Survivors, read:
+D1 (the ack interval alone) survives: in these fixtures the per-packet ack interval already spans at least the data it
+counts, so the send interval never binds. Theory (draft-04 §4.1.1.2.2): it binds when ACKs arrive compressed against
+the sends that preceded them; no fixture here builds that, a gap for the review.
+D5 (newest check removed) and D7 (first snapshot kept) are equivalent here: acknowledgements arrive in send order and
+no ACK is processed at the same instant as a send.
+
+Superseded: the first section below was step 1's run, at add8c70b91.
+
 Mutants, 2026-12-31 20:08 UTC, crates.io quinn-proto 0.11.19 (sha256 0e750cca…befbe) with scripts/patch_crate.sh at claude/bbr-bandwidth-sample add8c70b91; python3 -I mutants.py CRATE_DIR (cargo test --locked --quiet --no-default-features --lib bw_estimation).
 
 patched:
