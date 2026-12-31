@@ -18,6 +18,8 @@ Closes 2027-01-08 23:59 UTC.
 | MIGRATION-WHAT-DECIDES-IT-REVIEW | 01-01 00:00 | MIGRATION-WHAT-DECIDES-IT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | MIGRATION-WHAT-DECIDES-IT-FIX (appended by MIGRATION-WHAT-DECIDES-IT-REVIEW, 12-31) | 01-01 00:00 | — | B1, B2 (and m1–m5 at no cost) on `claude/migration-what-decides-it`, PR 1105 updated | 12-31 23:59 |
 | MIGRATION-WHAT-DECIDES-IT-FIX-REVIEW (appended by MIGRATION-WHAT-DECIDES-IT-REVIEW, 12-31) | 01-01 00:00 | MIGRATION-WHAT-DECIDES-IT-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| MIGRATION-FIRST-PACKETS-LOST | 01-01 00:00 | — | §8 of `docs/transport/evidence/migration-by-the-system.md` with its results, and its cases in `lab/migration/`, on `claude/migration-what-decides-it`, PR 1105 updated | 12-31 23:59 |
+| MIGRATION-FIRST-PACKETS-LOST-REVIEW | 01-01 00:00 | MIGRATION-FIRST-PACKETS-LOST done | blind, §Reviews, of §8 and its cases; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -105,3 +107,25 @@ Check: the review's B1 quotes found at v6.18; every changed line listed in the r
 ### MIGRATION-WHAT-DECIDES-IT-FIX-REVIEW (appended by MIGRATION-WHAT-DECIDES-IT-REVIEW, 2026-12-31)
 
 Blind, §Reviews. Are B1 and B2 closed at their sources (the kernel's v6.18 files, `docs/native/design.md`); did anything but the named lines change; does every derived figure say so. Ends "holds" or one fix row and its review.
+
+### MIGRATION-FIRST-PACKETS-LOST
+
+*What it is for:* the owner wants this scenario on record for a later decision, with simulations: the old network goes off and the first packets on the new one are lost. The scenario, its source and its predictions are already written in §8 of `docs/transport/evidence/migration-by-the-system.md` (PR 1105's branch). **Decide nothing about the client;** the conclusion stays as the owner worded it: sending something is probably the only guarantee that the connection moves and so survives.
+*The loss:* after the cut, everything the server sends over `lte` is dropped for a fixed first while, then let through. Use what the container has (`tc`, a drop rule, or the server's `lte` held so that the client still sends); no new framework. Prove with a count that the first flight was dropped and the client's packets arrived.
+*Idle limit:* the program's 3 s is shorter than quinn's 3.07 s validation timer, which would hide everything. These cases run with 30 s, the default the product uses.
+
+| case | expected (§8) |
+| --- | --- |
+| writes 4 bytes a second | the server gives the move up after about 3.07 s, moves again at the client's next packet; one connection, every number in order |
+| the same rate, each write padded to about 1,000 bytes | the challenge is repeated at the client's next packet; no wait for the timer |
+| only reads, keep-alive | moves again at the first doubled probe after the timer |
+| only reads, no keep-alive, cut while it owes an acknowledgement | moved once, then lost: times out. Say how many cuts did move first, and count only those |
+| writes 4 bytes a second, nothing dropped | the control: one move, no wait |
+
+*Runs:* 5 a case (the fourth: as many cuts as give 5 that moved first), interleaved, side by side as `run.sh` does. For each: handshakes, moves started, moves proven, the longest wait, bytes the server had received and sent on the new address before it could speak again. One mutant per case, seen to fail.
+*Output:* §8 rewritten in place, predictions kept beside results, what the prediction missed said plainly; the README's table; raw rows. *The keep-alive,* from these numbers only: a small table for the native client's options in §8 (15 s as it is, a shorter interval, a packet at once on a new network, small or large, re-dialling at the next ask): the longest wait and the packets each costs, *derived* where not run. No recommendation beyond what the rows show.
+*Limits:* `lab/` and `docs/` only; not in the gate; no change to `server/` or `client/`; behaviour, not a phone's times. Read `docs/lines/app.md` first and update it at the end.
+
+### MIGRATION-FIRST-PACKETS-LOST-REVIEW
+
+Blind, §Reviews. Run first, then read. Was the first flight really dropped, and only it; does the fourth case count only cuts that moved first; is each sentence on quinn found at 0.11.19 and each RFC quote verbatim; does §8 decide anything it should not. One mutant per case. Says what could be cut. Ends "holds" or one fix row and its review.
