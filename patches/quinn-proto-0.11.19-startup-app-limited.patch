@@ -1,0 +1,34 @@
+--- a/src/congestion/bbr/mod.rs
++++ b/src/congestion/bbr/mod.rs
+@@ -306,7 +306,7 @@ impl Bbr {
+         }
+     }
+ 
+-    fn calculate_cwnd(&mut self, bytes_acked: u64, excess_acked: u64) {
++    fn calculate_cwnd(&mut self, bytes_acked: u64, excess_acked: u64, app_limited: bool) {
+         if self.mode == Mode::ProbeRtt {
+             return;
+         }
+@@ -324,9 +324,11 @@ impl Bbr {
+         // time.
+         if self.is_at_full_bandwidth {
+             self.cwnd = target_window.min(self.cwnd + bytes_acked);
+-        } else if (self.cwnd_gain < target_window as f32) || (self.acked_bytes < self.init_cwnd) {
++        } else if !app_limited
++            && ((self.cwnd_gain < target_window as f32) || (self.acked_bytes < self.init_cwnd))
++        {
+             // If the connection is not yet out of startup phase, do not decrease
+-            // the window.
++            // the window. An application-limited sender does not grow it (RFC 9002 §7.8).
+             self.cwnd += bytes_acked;
+         }
+ 
+@@ -458,7 +460,7 @@ impl Controller for Bbr {
+ 
+         // After the model is updated, recalculate the pacing rate and congestion window.
+         self.calculate_pacing_rate();
+-        self.calculate_cwnd(bytes_acked, excess_acked);
++        self.calculate_cwnd(bytes_acked, excess_acked, app_limited);
+         self.calculate_recovery_window(bytes_acked, self.loss_state.lost_bytes, in_flight);
+ 
+         self.prev_in_flight_count = in_flight;

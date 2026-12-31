@@ -1394,7 +1394,7 @@ mod tests {
     /// and the server's smoothed RTT stays near the path's. `docs/transport/evidence/held-ack-rtt.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn an_ack_held_across_an_outage_leaves_the_rtt_estimate_alone() {
-        let (gate, client, connection, server) = gated_fill().await;
+        let (gate, client, connection, server) = gated_fill(TransportTuning::default()).await;
         let before = server.rtt();
         gate.set(Gate::RecvDropped);
         tokio::time::sleep(Duration::from_millis(50)).await;
@@ -1420,7 +1420,7 @@ mod tests {
     /// server, with the small ACK delay the client reports, raise the server's smoothed RTT.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn acks_late_in_the_network_raise_the_rtt_estimate() {
-        let (gate, _client, connection, server) = gated_fill().await;
+        let (gate, _client, connection, server) = gated_fill(TransportTuning::default()).await;
         let before = server.rtt();
         gate.set(Gate::RecvHeld);
         tokio::time::sleep(Duration::from_millis(300)).await;
@@ -1431,10 +1431,38 @@ mod tests {
         connection.close(0u32.into(), b"done");
     }
 
+    /// **BBR held in Startup by the send window grows no window**: with W far under BBR's initial window, and an
+    /// initial RTT that keeps the pacer from binding before the first sample, every acknowledgement finds the server
+    /// application-limited, and 16 MiB later the window is still the initial one. `docs/transport/evidence/bbr-held-startup.md`.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn bbr_held_in_startup_by_the_send_window_grows_no_window() {
+        let initial = 4 << 20;
+        let tuning = TransportTuning {
+            congestion: crate::transport::tuning::Congestion::Bbr,
+            initial_window: Some(initial),
+            send_window: Some(64 << 10),
+            initial_rtt_ms: Some(1),
+            ..TransportTuning::default()
+        };
+        let (_gate, _client, connection, server) = gated_fill(tuning).await;
+        let sent = server.stats().udp_tx.bytes;
+        tokio::time::timeout(Duration::from_secs(20), async {
+            while server.stats().udp_tx.bytes < sent + (16 << 20) {
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+        })
+        .await
+        .expect("16 MiB were not sent in 20 s");
+        let cwnd = server.stats().path.cwnd;
+        eprintln!("held Startup: window {cwnd} B after {} B sent under W = 64 KiB", server.stats().udp_tx.bytes);
+        assert!(cwnd < 2 * initial, "acknowledgements while W held the sender grew BBR's window to {cwnd} B");
+        connection.close(0u32.into(), b"done");
+    }
+
     /// A raw QUIC server behind a [`GatedSocket`], filling a stream to a quinn client that has read 2 MiB of it.
-    async fn gated_fill() -> (Arc<GatedSocket>, quinn::Endpoint, quinn::Connection, quinn::Connection) {
+    async fn gated_fill(tuning: TransportTuning) -> (Arc<GatedSocket>, quinn::Endpoint, quinn::Connection, quinn::Connection) {
         let fx = Fixture::new(1);
-        let config = ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), ..fx.config() };
+        let config = ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), tuning, ..fx.config() };
         let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
         let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
         let socket = quinn::Runtime::wrap_udp_socket(&quinn::TokioRuntime, std::net::UdpSocket::bind("127.0.0.1:0").expect("bind"));
