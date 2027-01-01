@@ -35,6 +35,7 @@ export const LAB_KEYS = {
   pixels: '"shared"',
   perDecoder: "frames outstanding on one decoder",
   askDepth: "frames of a want asked at once",
+  listStreams: "true: each list on a stream of its own, ordered by its ID (docs/WIRE.md §A stream for each list)",
 };
 
 export class DownloaderClient {

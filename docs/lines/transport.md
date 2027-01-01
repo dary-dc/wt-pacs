@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-30 (the list); 12-27 (gathers 11 to 15, #915 to #1019); 2026-12-22 to 12-25 (#624 to #869); the rest
+Last verified 01-01 (the list); 12-27 (gathers 11-15, #915-#1019); 12-22 to 12-25 (#624-#869); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave; git keeps them (`git show
 71550b59b:docs/lines/transport.md`, `f09556301`, `7d564d6a4`, `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by
@@ -38,7 +38,7 @@ WebTransport wire whose open choices are each decided by evidence on a real link
 Sources: [transport/design](../transport/design.md) §What it is, §Rules; [design/wire](../design/wire.md)
 §1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
 [transport/design](../transport/design.md) §Decided. A dial deadline that doubles up to 120 s
-(`claude/release-2026-12-07`, in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
+(in the release since 12-07): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
 
 **The lab host** (since 2026-12-08, [design/lab-host](../design/lab-host.md)): one small VM, rootful Docker, its ceiling
 [host-ceiling](../transport/evidence/host-ceiling.md); a pull runner, a
@@ -89,7 +89,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (none run).
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
-* **The ordered list**, 12-30: #1101, off (WIRE.md §The list); 2 MiB under way, 64 KiB pieces; no list waits.
+* **The ordered list**, 12-30: #1101, off (WIRE.md §The list); 2 MiB under way, 64 KiB pieces; no list waits. A stream
+  each (#1112), off: [evidence](../transport/evidence/list-a-stream-each.md); not proposed 01-01; session.js repinned
 * **The page's ask order** (#936): [ask-order](../transport/evidence/ask-order.md); write-ahead.md §1 (#937).
 
 ## PRs
@@ -109,27 +110,27 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * The congestion controller on real links (T1); a device trace for survival (T8); the stall on an iPhone (T9).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * A network change split on a phone (network-change.md §6, measurements 1–3) with #583's tools, driven by `switches.py`
-  timed from ready with §7's offsets (#614). Not run: logcat's line and `ip monitor` unseen on a phone.
+  timed from ready with §7's offsets (#614); logcat's line and `ip monitor` unseen on a phone.
 * T6's cell T, with cells D and J, on the deployed viewer (`lab/phone/viewer_cells.py`, #591 in #601); the phone's HTJ2K
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
-  the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
+  the phone's migration and H1–H3 cells with S (#586). Six short sittings, each alone, ~10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
-  (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965. Not run.
-* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); tools built 12-26, run owed.
+  (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965; not run.
+* Keep-alive (#917): the native client's own, a [phone cell](../transport/evidence/keep-alive-on-a-phone.md); tools 12-26, run owed.
 * The sent-bytes ratio on a phone (#633: `bbr` sends about twice what a 150 ms path holds; [sent-bytes](../transport/evidence/sent-bytes.md) §9).
 
 ## Waits for the owner
 
-* The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
+* The cellular sitting's reading (ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
 * A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
-* The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
+* The phone round of 11-11: do its two failures under `bbr` withdraw it (T1)?
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
 * Who wrote forum thread 795547's "No." (`apple-network-change.md` §6; a browser only); nothing is posted to Apple (12-25).
-* The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: built and checked on loopback in headless
-  Chromium only ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
+* The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: checked on loopback, headless Chromium
+  only ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
 
 ## Pointers
 
@@ -138,5 +139,5 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [adr/transport-idle-sessions](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [design/lab-host](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10: its card
-`claude/work-ledger:docs/phone-rows/run-card-2026-12.md`, its rows `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+`claude/work-ledger:docs/queue/{HOST,LAB-HOST,EGRESS}-*.md`. The cellular sitting, 2026-12-10: its card
+and rows under `claude/work-ledger:docs/phone-rows/` (`run-card-2026-12.md`, `raw/2026-12-10/sitting-cellular/`), its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.

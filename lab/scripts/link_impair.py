@@ -15,14 +15,15 @@ usage: link_impair.py {--udp 5555:4433 [--udp 5557:4435 ...] [--tcp 8443:8000] |
                       [--rate-kbit 10000] [--rate-up-kbit 2000] [--trace FILE] [--queue-pkts 50 | --queue-bytes N |
                       --queue-ms N] [--codel 5:100] [--fq-codel] [--loss 0.5 | --loss-model ge]
                       [--idle-promote 5:300]
-                      [--self-timing] [--drop-log FILE]
+                      [--self-timing] [--drop-log FILE] [--queue-log FILE] [--loss-only up] [--drop-log-up FILE]
                       [--control-port 5556]
 
 --delay-ms is ONE WAY and applies to each direction, so a round trip reads twice it, matching
 `cloud_netem.sh`'s profiles. Control datagrams on --control-port: `rebind`, `cut`, `blackout <ms>`,
-`swallow <ms>` (drops server->client for <ms> from the next server datagram: its next flight), `stats`,
+`swallow <ms>` (drops server->client for <ms> from the next server datagram: its next flight),
+`drop-up <bytes>` (drops the next client->server datagram of at least <bytes>), `stats`,
 `window` (each flow's tally since the last `window`, prefixed WINDOW, then cleared),
-`quit`; `cut`, `rebind` and `swallow` act on the first --udp. Prints READY, then REBOUND <old> -> <new>,
+`quit`; `cut`, `rebind`, `swallow` and `drop-up` act on the first --udp. Prints READY, then REBOUND <old> -> <new>,
 then a tally at exit, with each flow's packets and sojourn on the udp and tun planes' links.
 """
 import argparse
@@ -312,7 +313,7 @@ class Pipe:
         self.sent = self.lost = self.overflowed = self.managed = self.arrived = 0
         # IP bytes each way, for the tun plane's `bytes` line: sent, lost, overflowed, codel.
         self.bytes = [0, 0, 0, 0]
-        self.drop_log = None
+        self.drop_log = self.queue_log = None
         # Set on the tun plane's pipes: the log then holds the model's drops, by arrival index.
         self.direction = None
 
@@ -364,6 +365,8 @@ class Pipe:
         departure = link.depart(now, size)
         link.tx.append((departure, size))
         link.queued += size
+        if self.queue_log:
+            self.queue_log.write("%d %d\n" % (round(now * 1e9), link.queued))
         self.schedule(departure, payload, to)
 
     def schedule(self, departure, payload, to):
@@ -420,6 +423,9 @@ class UdpPlane:
         self.dead = None
         self.to_server = Pipe(args, rng, links("upstream"))
         self.to_client = Pipe(args, rng, links("client"))
+        if args.loss_only == "up":
+            self.to_client.loss, self.to_client.ge = 0.0, None
+        self.drop_up = None
         self.lateness = lateness
         self.swallow = None
         self.swallow_until = 0.0
@@ -455,10 +461,14 @@ class UdpPlane:
                 self.swallow_until, self.swallow = now + self.swallow, None
             swallowed = up and now < self.swallow_until
             self.swallowed += swallowed
+            dropped = not up and self.drop_up is not None and len(data) >= self.drop_up
+            if dropped:
+                self.drop_up = None
+                print("DROPPED-UP %d bytes" % len(data), flush=True)
             self._wake(now)
             client = which if up else addr
             flow = ("udp", ":%d" % self.down.getsockname()[1], "%s:%d" % client)
-            pipe.offer(now, data, blacked_out or swallowed, client, flow)
+            pipe.offer(now, data, blacked_out or swallowed or dropped, client, flow)
 
     def _wake(self, now):
         if self.promotion and now - self.last_packet > self.idle_after:
@@ -793,6 +803,10 @@ def main():
                     "`<CLOCK_MONOTONIC ns> loss|blackout|overflow|codel <bytes>`; not with --fq-codel. "
                     "tun: one line per packet the loss model or a blackout dropped, either way, "
                     "`<ns> client->server|server->client <arrival index that way, from 0> loss|blackout <bytes>`")
+    ap.add_argument("--queue-log", help="udp: one line per server->client datagram queued, "
+                    "`<CLOCK_MONOTONIC ns> <bytes queued, it included>`; not with --fq-codel")
+    ap.add_argument("--loss-only", choices=("up",), help="udp: --loss and --loss-model on client->server alone")
+    ap.add_argument("--drop-log-up", help="udp: --drop-log's lines for client->server")
     ap.add_argument("--rebind-ip", default="127.0.0.1",
                     help="the address a rebind moves the server's side to; another one is a new path")
     ap.add_argument("--control-port", type=int)
@@ -813,6 +827,10 @@ def main():
 
     if args.drop_log and not args.tun and (args.fq_codel or not args.udp):
         ap.error("--drop-log logs the udp plane's FIFO (--udp, without --fq-codel) or the tun plane")
+    if (args.loss_only or args.drop_log_up) and (args.tun or args.fq_codel or not args.udp):
+        ap.error("--loss-only and --drop-log-up act on the udp plane's FIFO (--udp, without --fq-codel)")
+    if args.queue_log and (args.tun or args.fq_codel or not args.udp):
+        ap.error("--queue-log logs the udp plane's FIFO (--udp, without --fq-codel)")
     if args.fq_codel and not args.codel:
         args.codel = (5, 100)
 
@@ -831,8 +849,11 @@ def main():
     udps = [UdpPlane(sel, *pair, args, rng, radio.get, lateness) for pair in args.udp or ()]
     udp = udps[0] if udps else None
     drop_log = open(args.drop_log, "w", buffering=1 << 16) if args.drop_log else None
+    queue_log = open(args.queue_log, "w", buffering=1 << 16) if args.queue_log else None
+    drop_log_up = open(args.drop_log_up, "w", buffering=1 << 16) if args.drop_log_up else None
     for plane in udps:
-        plane.to_client.drop_log = drop_log
+        plane.to_client.drop_log, plane.to_client.queue_log = drop_log, queue_log
+        plane.to_server.drop_log = drop_log_up
     tcp = TcpPlane(sel, *args.tcp, args, rng, links, lateness) if args.tcp else None
     tun = TunPlane(sel, args, rng, radio.get, lateness) if args.tun else None
     if tun:
@@ -898,6 +919,9 @@ def main():
                                 stall((radio_plane.to_server, radio_plane.to_client), now, outage)
                             print("BLACKOUT %s ms %s" % (cmd[1].decode(), args.blackout_mode),
                                   flush=True)
+                        elif head == b"drop-up" and udp:
+                            udp.drop_up = int(cmd[1])
+                            print("DROP-UP %s bytes armed" % cmd[1].decode(), flush=True)
                         elif head == b"swallow" and udp:
                             udp.swallow = float(cmd[1]) / 1000.0
                             print("SWALLOW %s ms armed" % cmd[1].decode(), flush=True)
@@ -933,8 +957,9 @@ def main():
             print(lateness.tally(), flush=True)
         if tun:
             tun.close()
-        if drop_log:
-            drop_log.close()
+        for log in (drop_log, queue_log, drop_log_up):
+            if log:
+                log.close()
 
 
 if __name__ == "__main__":

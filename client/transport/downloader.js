@@ -975,7 +975,7 @@ async function openSession(opening) {
   const first = !dialled;
   dialled = true;
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
-  const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
+  const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2, listStreams: cfg.listStreams === true };
   if (cfg.survival) options.dialMs = dialMs;
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;

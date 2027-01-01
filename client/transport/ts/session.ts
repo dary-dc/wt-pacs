@@ -23,6 +23,7 @@ export class TransportSession extends FrameSession {
     options: ConnectOptions,
   ) {
     super(options);
+    this.listStreams = options.listStreams === true;
   }
 
   static async connect(
@@ -100,7 +101,36 @@ export class TransportSession extends FrameSession {
   }
 
   protected async sendFod(msg: FodMsg) {
+    if (msg.op === "want" && this.listStreams) return this.sendList(encodeFodMsg(msg));
     await this.controlWriter.write(encodeFodMsg(msg));
+  }
+
+  private readonly listStreams: boolean;
+  /** Only the newest list waits for its stream. */
+  private listWaiting: Uint8Array | null = null;
+  private opening = false;
+
+  /** One open at a time, so stream IDs follow the lists; Chromium rejects an open when no stream is free rather than waiting. */
+  private async sendList(bytes: Uint8Array) {
+    this.listWaiting = bytes;
+    if (this.opening) return;
+    this.opening = true;
+    try {
+      while (this.listWaiting && !this.stats().closed) {
+        const stream = await this.transport.createUnidirectionalStream().catch(() => null);
+        if (!stream) {
+          await new Promise((ok) => setTimeout(ok, LIST_STREAM_RETRY_MS));
+          continue;
+        }
+        const list = this.listWaiting;
+        this.listWaiting = null;
+        const writer = stream.getWriter();
+        writer.write(list).catch(() => {});
+        writer.close().catch(() => {});
+      }
+    } finally {
+      this.opening = false;
+    }
   }
 
   close() {
@@ -111,6 +141,8 @@ export class TransportSession extends FrameSession {
     }
   }
 }
+
+const LIST_STREAM_RETRY_MS = 10;
 
 async function readFodFrom(
   reader: ReadableStreamDefaultReader<Uint8Array>,

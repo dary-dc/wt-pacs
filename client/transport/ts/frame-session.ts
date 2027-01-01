@@ -18,6 +18,8 @@ export type ConnectOptions = {
   dialMs?: number;
   /** The transport file's `ws_url`: where the WebSocket is when not on the QUIC URL's host and port. WebSocket only. */
   wsUrl?: string;
+  /** Lab: each list on a unidirectional stream of its own, ordered by the stream's ID. WebTransport only. docs/WIRE.md §A stream for each list */
+  listStreams?: boolean;
 };
 
 export type OpeningFill = {

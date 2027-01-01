@@ -9,6 +9,11 @@ export type StubLink = {
   rttMs: number; tfMs: number; bytes: number; chunk?: number; cutAfter?: number; failWrites?: boolean;
 };
 
+function decoded(chunk: Uint8Array) {
+  const len = new DataView(chunk.buffer, chunk.byteOffset, 4).getUint32(0, true);
+  return JSON.parse(new TextDecoder().decode(chunk.subarray(4, 4 + len)));
+}
+
 export class StubTransport {
   static link: StubLink = { rttMs: 0, tfMs: 0, bytes: 16 };
   static last: StubTransport | null = null;
@@ -49,11 +54,27 @@ export class StubTransport {
     return { readable, writable };
   }
 
+  /** Unidirectional opens it takes before rejecting one, as Chromium does when no stream is free. */
+  unisFree = Infinity;
+  /** Each `want` as it was written: its carrier and its first frame. */
+  readonly lists: { on: "control" | "uni"; first: number }[] = [];
+
+  /** ms each open takes, in turn; a stream's place in `lists` is its write's, as its ID would be its open's. */
+  openMs: number[] = [];
+
+  async createUnidirectionalStream() {
+    if (this.unisFree <= 0) throw new Error("no stream available");
+    this.unisFree -= 1;
+    const ms = this.openMs.shift();
+    if (ms) await new Promise((r) => setTimeout(r, ms));
+    return new WritableStream<Uint8Array>({ write: (chunk) => void this.lists.push({ on: "uni", first: decoded(chunk).order[0][0] }) });
+  }
+
   close() {}
 
   private onAsk(chunk: Uint8Array) {
-    const len = new DataView(chunk.buffer, chunk.byteOffset, 4).getUint32(0, true);
-    const msg = JSON.parse(new TextDecoder().decode(chunk.subarray(4, 4 + len)));
+    const msg = decoded(chunk);
+    if (msg.op === "want") this.lists.push({ on: "control", first: msg.order[0][0] });
     if (msg.op !== "request_frame") return;
     const { rttMs, tfMs, bytes } = this.link;
     this.askOrder.push(msg.frame);

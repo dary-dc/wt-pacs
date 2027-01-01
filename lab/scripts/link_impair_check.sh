@@ -363,6 +363,12 @@ read -r _ got _ < <(python3 "$T/probe.py" "$UDP_IN" 4000 200 0)
 want "loss 5% each way: delivered of 4000" "$got" 3554 3668
 stop_relay
 
+relay --loss 5 --loss-only up --queue-pkts 4000
+read -r _ got _ < <(python3 "$T/probe.py" "$UDP_IN" 4000 200 0)
+# One way only, so 5 % go missing; 3σ is ~1.0 %.
+want "loss 5% up alone: delivered of 4000" "$got" 3760 3840
+stop_relay
+
 # The model itself, off the wire: a blast through the echo below also counts the host's drops.
 for pr in 0.07:14 0.0286:28.57 0.2886:28.57; do
   read -r rate burst < <(python3 "$T/ge_sim.py" lab/scripts "${pr%%:*}" "${pr##*:}")
@@ -437,6 +443,14 @@ swallowed=$(grep -o "swallowed [0-9]*" "$T/relay.log" | awk '{print $2}')
 want "swallow 300 ms: server->client datagrams it took" "${swallowed:-0}" 27 33
 lost_up=$(grep -o "client->server sent [0-9]* lost [0-9]*" "$T/relay.log" | awk '{print $5}')
 want "swallow 300 ms: client->server datagrams it took" "${lost_up:-0}" 0 0
+
+relay --control-port "$CTRL"
+poke 0.3 "drop-up 150"
+read -r _ got _ < <(python3 "$T/probe.py" "$UDP_IN" 100 200 0.01)
+want "drop-up: delivered of 100" "$got" 99 99
+stop_relay
+lost_up=$(grep -o "client->server sent [0-9]* lost [0-9]*" "$T/relay.log" | awk '{print $5}')
+want "drop-up: client->server datagrams it took" "${lost_up:-0}" 1 1
 
 relay --control-port "$CTRL"
 poke 0.7 "rebind"
