@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-01 03:45 UTC
-heartbeat: 2027-01-01 03:46 UTC
+heartbeat: 2027-01-01 03:48 UTC
 by: zVPkNQKj
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Findings in `docs/queue/RESEND-HOW-OFTEN-REVIEW/findings.md`; ends "holds", or f
 
 ## Resume
 
+2027-01-01 03:48 UTC: client read at 27eebeff2a: C1-C7 reached; found a missed case (a failed exact frame pressed again is named in resend) and C7's never-asked-again wrong for exact frames. Next: open the four quoted sources, then findings.md
 2027-01-01 03:46 UTC: plan pushed. Next: read the client at claude/ordered-list-only 27eebeff2a against the page's cases
 2027-01-01 03:45 UTC: claimed. Next: the brief.
 
