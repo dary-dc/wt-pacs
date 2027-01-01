@@ -108,6 +108,41 @@ and JUMPS at 3 %, D and DS), 144 visits, the trees interleaved (§1). Rows, the 
   clean round reached before the idle, or BBR's own bandwidth filter, which quinn does not expose — or option 3 (RFC 7661).
 * *Scope:* §1's limits; the r40 late counts are 12 visits a cell.
 
+## 6 · A restart held one round (2027-01-01)
+
+*Protocol* (the review's fix row, 2027-01-01): simplest first, each replacing the last, (1) the rate's cap of §3 without
+BBR's window as its floor, held only for the round the restart begins, then the cap held before it (a loss cap smaller
+than the restart's is kept through it); (2) if (1) refills the queue when it lets go, the largest in-flight a round that
+was not lossy reached before the idle, held one round; (3) RFC 7661's cap. Checked as §4, with no overflow in the 400 ms
+after the restart and no fix visit under 535 packets queued in them (the parent's fewest). A cap that overflows in a
+screen of two rounds is stopped there, as §3's were. Rig, fixtures and limits §1; the rounds 40–43 are fresh seeds;
+[`run.sh`](../../../lab/restart-after-idle/run.sh) now takes its trees from the environment. Read by `read.py` and by the
+review's own reader (`claude/work-ledger:docs/queue/RESTART-AFTER-IDLE-FIX-REVIEW/read.py`), which agree on every count.
+
+**Measured**, r40 FLICK, D and DS at 0 % and 3 %, 2 rounds, 8 visits a tree (parent / fix):
+
+| cap held one round | rows | overflow in 400 ms | a drop in 2 s | stop over 1590 ms | fix packets in 400 ms | first overflow drop |
+| --- | --- | --- | --- | --- | --- | --- |
+| (1) the rate's | [`v4-one-round`](../../../lab/restart-after-idle/rows/v4-one-round) | 3/8 / **4/8** | 4/8 / 5/8 | 2/8 / 2/8 | 782–851 (parent 743–854) | 103–148 ms |
+| (2) the clean peak | [`v5-clean-peak`](../../../lab/restart-after-idle/rows/v5-clean-peak) | 4/8 / **2/8** | 5/8 / 4/8 | 5/8 / 3/8 | 723–857 (parent 830–859) | 146, 225 ms |
+
+* Neither is slow (no fix visit under 535 packets), and neither keeps the flight inside the queue: the fix visits queue
+  as many packets as the parent's in the 400 ms, and the overflow begins 100–225 ms after the restart.
+* *Derived:* the restart's round ends at the first acknowledgement of a packet sent after it, about one minimum round
+  trip (~40 ms here) while the queue is empty; BBR's window is then released at quinn's 1.25 windows per smoothed round
+  trip. An overflow needs more in flight than the line holds plus its queue (~100 + 247 kB), so BBR's window after the
+  idle is over that, and a cap that ends with a round only delays its release by one round. §4's cap 3 kept the flight
+  inside because it outlived the restart (m1 of the review), which is what made it slow.
+* **(3) fails on reading** RFC 7661 §4.4 (quoted): "A TCP sender that enters the non-validated phase preserves the cwnd
+  (i.e., the cwnd only increases after a sender fully uses the cwnd in this phase; otherwise, the cwnd neither grows nor
+  reduces)." Its reduction comes after the non-validated period, which "SHOULD NOT exceed five minutes", not after a 4 s
+  idle; its §4.4.2 asks for pacing, which quinn's pacer does already.
+* **Verdict:** no restart held for one round passes; none is adopted, and the branch's code (2) is not to be merged.
+  *Scope:* r40 only, 16 visits a cap, one relay in a container; c725 and the 12-round check were not run for caps that
+  failed the screen. *What would decide it* (**theory**): a window bound after the idle that lasts until the queue is
+  known empty again, such as BBR's own estimate of the pipe (quinn does not expose it), or a bound on BBR's window in
+  general rather than at the restart; neither is in this row's options.
+
 ## For the owner, in plain words
 
 After a pause, the server used to restart with a burst that overflowed the 20 Mbit/s test link's buffer in almost half
@@ -122,3 +157,10 @@ a second late, which cancels the gain.
 
 So the fix is not ready and should not be merged. The next step is a better starting estimate for the restart; until
 then nothing changes for readers. On the cellular test link nothing changed either way.
+
+*2027-01-01, the second attempt:* holding the slower restart for one round trip only, as the specification does, does
+not help: after that round trip the server lets its whole window go, and the buffer overflows as often as without the
+rule (6 of 16 visits against 7 of 16). A rule that holds longer keeps the buffer safe but restarts slowly, as the first
+attempt did. So no version of this rule is ready, and none should be merged; the gain it was after is small (a tenth of a
+second, sometimes, after a pause, on the slow test link only).
+
