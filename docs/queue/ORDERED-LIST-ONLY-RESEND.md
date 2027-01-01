@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-01 02:31 UTC
-heartbeat: 2027-01-01 03:34 UTC
+heartbeat: 2027-01-01 03:44 UTC
 by: 6gbuRRLF
 outputs: claude/ordered-list-only, 27eebeff2a, PR 1110
 
@@ -16,6 +16,7 @@ Decided by the brief: merge the release, drop a passed frame, rename `forget` to
 
 ## Resume
 
+2027-01-01 03:44 UTC: 2027-01-01 03:44 UTC: waiting on CI run 53082900938 gate (product) on 27eebeff2a; run_wire.sh ts/ws arms pass here (wasm arms need pkg/). Then the result and done
 2027-01-01 03:34 UTC: 2027-01-01 03:34 UTC: CI run 53080797161 on 3ae3ac31e9: product passed every viewer check over ts and wasm, then red at perf_counts (client asks 24 -> 0: the counter counted request_frame/stream_frames only). Counter ported to want at 27eebeff2a, 9 as in the baseline here. Next: read gate (product) on it, then done
 2027-01-01 03:32 UTC: 2027-01-01 03:32 UTC: waiting on CI run 53080797161's gate (product) on 3ae3ac31e9; then the result and done
 2027-01-01 03:14 UTC: 2027-01-01 03:14 UTC: CI on 3567e25599 red at the line-doc bound (transport.md 12341 B), trimmed at 3ae3ac31e9 (12276 B). Next: read gate (product) of the run on 3ae3ac31e9 (gh api 'repos/dary-dc/wt-pacs/actions/runs?head_sha=3ae3ac31e9...'), then done
