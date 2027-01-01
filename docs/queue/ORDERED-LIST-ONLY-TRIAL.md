@@ -1,11 +1,12 @@
 state: started
 started: 2027-01-01 04:06 UTC
-heartbeat: 2027-01-01 09:48 UTC
+heartbeat: 2027-01-01 10:18 UTC
 by: VCea7ALp
-outputs: claude/ordered-list-only-trial edef1e8f5c
+outputs: claude/ordered-list-only-trial 0c63fc2123
 
 ## Resume
 
+2027-01-01 10:18 UTC: 10:18 rows at 0c63fc2123. Counted rounds running (counted.sh from 0). Resume as before.
 2027-01-01 09:48 UTC: 09:48 rows at edef1e8f5c. Counted rounds running (counted.sh from 0). Resume as before.
 2027-01-01 09:18 UTC: 09:18 rows at fea8542bb9. Counted rounds running (counted.sh from 0). Resume as before.
 2027-01-01 08:48 UTC: 08:48 rows at 9ac81cc6d4. Pilot read pushed 09ef00f489 (up to 175 rounds asked; ~10 fit the cut 2027-01-02 08:00). Counted rounds from 0 running since 08:48 via setsid scratchpad counted.sh into rows/lists-only-against-today.jsonl. If killed: drop the last partial (link,cell) of the round in progress and run counted.sh from that round (rerun the round's rest as pilot-rest.sh did). Then: against_today.py + --kept, §4 results, verdict, plain prose, line doc, PR.
