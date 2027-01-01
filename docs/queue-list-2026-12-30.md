@@ -106,6 +106,8 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-ONLY-RESEND-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-RESEND done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD-REVIEW done, ORDERED-LIST-TRIAL-FIX-REVIEW done, ORDERED-LIST-ONLY-RESEND-REVIEW done | `docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-only-trial` from `claude/ordered-list-only` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| RESEND-HOW-OFTEN | 01-01 00:00 | — | `docs/queue/RESEND-HOW-OFTEN/page.md` on the ledger | 12-31 23:59 |
+| RESEND-HOW-OFTEN-REVIEW | 01-01 00:00 | RESEND-HOW-OFTEN done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -580,3 +582,34 @@ stops at 256 MiB in memory. Checked by: each changed figure quoted with its sect
 
 Blind, §Reviews: each of B1, m1, m2 closed against its source, nothing else on the page changed. Ends "holds" or blocked
 for the owner.
+
+### RESEND-HOW-OFTEN
+
+*Reading and arithmetic only; no build, no run.* The owner, 01-01: what justifies `resend` has to be documented, "including
+how often" each case would occur. Write one page that answers, for every case in which the page needs a second time a
+frame this connection already delivered:
+
+1. **The cases.** Start from `docs/queue/LIST-ONLY-MESSAGE/page.md` §1 and `LIST-NEVER-TWICE/page.md` §1, and check them
+   against the client on `claude/ordered-list-only`: each path that lets go of a frame's bytes, with its line. Add a case
+   they miss; strike one the code cannot reach. Say for each what the reader sees if nothing is sent again.
+2. **How often, per case**, in three parts kept apart: (a) which readers can meet it: browsers, private windows, web
+   views, a full or evicted store, each from the vendor's documentation or source, quoted; the share of readers in each
+   only where an official or published measurement exists, otherwise "not known"; (b) for such a reader, which series and
+   which gestures reach it: frames and bytes of a series (the repository's fixtures, named, with their limits) against
+   the memory copy's and the store's limits in the code; (c) from both, how many frames a visit would name in `resend`,
+   derived, as a range.
+3. **What removing a case would take**, one line each, where the client alone could (for example keeping the bytes until
+   the decode ends), and which cases are left after that.
+4. **Without `resend`:** for each case left, what a new connection costs instead (`LIST-NEVER-TWICE/page.md` §5), at
+   the frequency found in 2.
+5. **Counting it in the field:** whether the reports users agree to send already show it, and if not, the smallest count
+   that would. Propose only.
+
+Ends with a table (case, who, how often, source, removable or not), at most eight lines of plain words for the owner, and
+the few lines proposed for `docs/WIRE.md` §The list. A number not measured says so; "not known" is an answer. Do not
+recommend for or against the field: the owner decides.
+
+### RESEND-HOW-OFTEN-REVIEW
+
+Blind, §Reviews: each case reached in the code by the reviewer's own reading, each quote opened at its source, each derived
+count recomputed, and a search for a case the page misses. Ends "holds" or fix rows.
