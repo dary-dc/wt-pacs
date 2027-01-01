@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-31 23:25 UTC
-heartbeat: 2027-01-01 02:39 UTC
+heartbeat: 2027-01-01 02:45 UTC
 by: 4q9SNsK7
-outputs: claude/restart-after-idle 19306b377d, no PR yet
+outputs: claude/restart-after-idle f506af5c27, draft PR 1113 into claude/release-v0
 
 ## Resume
 
@@ -21,3 +21,15 @@ outputs: claude/restart-after-idle 19306b377d, no PR yet
 2026-12-31 23:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Option 1 read: quinn's BBR has no restart from idle, and its pacer sends 1.25 windows per smoothed RTT. It never reads BBR's pacing rate (read).
+Option 2 built in loss_bound.rs (claude/restart-after-idle f506af5c27, draft PR 1113 into claude/release-v0). After an idle longer than an srtt, the window is capped at the best rate × srtt / 1.25, at least one BDP and at least BBR's window at the restart. The cap then grows by one packet per clean round until a lossy round. 5 tests, 8 breakages caught.
+Two earlier caps were stopped after 2 rounds. The first grew 1, 2, 4… packets a round and refilled the queue 431–609 ms after the restart. The second had no BBR-window floor and started with ~15 kB flights, stop 2 s. Rows in lab/restart-after-idle/rows/v1 and v2.
+Measured, 144 visits, interleaved against list-a-stream-each 65bd28db8d, one relay in a container:
+r40 FLICK 0/3 %, D and DS, 12 rounds: overflow in the 400 ms after the restart 0/48 with the fix against 21/48; stops over 1590 ms 15/48 against 14/48.
+8 fix visits restart too slow (332–377 packets in 400 ms, stop 2024–2088 ms). 3 DS 0 % fix visits still overflowed 413–513 ms after the restart.
+c725 FLICK and JUMPS at 3 %, 6 rounds: unchanged (stop p50 414–422 ms on both trees).
+Verdict: the check fails. The overflow is gone but the stop is no earlier, so the PR is marked not ready. Next (theory): a restart estimate that is not app-limited, or RFC 7661 (option 3).
+Gate: --quick stops at check_links. Its 3 unresolved links fail on release-v0's tip too. cargo test -p series-server is green. CI's run on PR 1113 is owed.
+Evidence: docs/transport/evidence/restart-after-idle.md on the branch. The transport design's bbr-bound item and line doc were updated.
+Owner: nothing to decide. The review row reads the PR; a better starting estimate would be a new row.
