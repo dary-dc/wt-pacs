@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2027-01-01 03:57 UTC
-heartbeat: 2027-01-01 04:02 UTC
+heartbeat: 2027-01-01 04:04 UTC
 by: 9Wgyasak
-outputs: (none yet)
+outputs: claude/ordered-list-only, 27eebeff2a, PR 1110 (reviewed, not merged); docs/queue/ORDERED-LIST-ONLY-RESEND-REVIEW/
 
 ## Plan
 
@@ -22,3 +22,19 @@ Ends "ready for the trial: branch, commit" or fix rows (with their reviews, adde
 2027-01-01 03:57 UTC: claimed. Next: the brief.
 
 ## Result
+
+**Done: ready for the trial: `claude/ordered-list-only`, `27eebeff2a`** (PR 1110, draft, not merged). No blocker. Findings are in `docs/queue/ORDERED-LIST-ONLY-RESEND-REVIEW/findings.md`.
+* The merge: only the downloader and its test conflicted, and they resolved to the lists-only wire plus PR 1102's removal of the keep part. 38 of the release's 42 files are byte-equal to the release's. Each of the other 4 was also changed on the lists side.
+* The passed step: rerun here. Node test 86/86. With the settle removed, the node test fails, and the browser check (ts) fails 3 runs of 3, at page 9, 11 and 5 of 20. Nothing in the viewer needs the passed frame.
+* The rename is names only (word diff with the forms masked: both sides identical). No `forget` is left for the wire field.
+* `WIRE.md` says what the brief asks. The perf counter's port to `want` matches its unchanged baseline (CI: 9 as in the baseline).
+* CI run 53082900938 read: `gate (product)`, `deploy` and `parts` success; native and lab red, as listed. The gate here stops at the wasm pkg prerequisite, as the row's did.
+* m1 (minor, a test only): a mutant that settles even a still-wanted wait survives every check. `m1-test.patch` kills it (87/87, and 86/87 on the mutant), and goes with the next row that writes to the branch.
+Fixtures: loopback, headless Chromium with SwiftShader, a 3-frame grey series; ts here, wasm on CI only; nothing timed.
+
+**For the owner:** The lists-only version is ready for its trial. I checked the four changes one by one.
+* The release merged in cleanly: nothing of it was lost.
+* The page no longer waits for a frame the reader has stepped past. I broke that fix on purpose, and the check caught it every time.
+* The rename from `forget` to `resend` changes only names.
+* The wire doc explains why `resend` exists.
+One small gap: nothing tests that the page keeps waiting for a frame the reader still wants. I wrote that test and it is ready to add. It changes nothing the trial measures.
