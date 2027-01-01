@@ -1,8 +1,8 @@
 # The first flight after an idle, inside the path's queue
 
 *Question:* can `bbr-bound`'s first flight after an idle stay inside a 170-packet queue, so that no packet of the frame
-the reader waits for is dropped there? *Seen before this* (**measured**, `docs/queue/LIST-STREAM-EACH-SLOWER-CAUSE/page.md`
-§3 on the ledger, 2026-12-31): FLICK on r40 at 3 % loss up, after the ~4 s idle before the gesture, the server's first
+the reader waits for is dropped there? *Seen before this* (**measured**, `claude/work-ledger:docs/queue/LIST-STREAM-EACH-SLOWER-CAUSE/page.md`
+§3, 2026-12-31): FLICK on r40 at 3 % loss up, after the ~4 s idle before the gesture, the server's first
 flight filled the relay's 246.8 kB down queue to within 2–23 packets with the list on one stream and overflowed it in 5 of
 21 visits (21 of 21 with a stream for each list); a drop in the stop frame's last 300 ms made the stop 80–270 ms late in
 15 of 17 visits, none without. Labels: **read** (from code or logs), **theory**, **derived**, **measured**. By the row's
