@@ -1,0 +1,20 @@
+link cell loss arm variant | visits | stop p50 ms (steps[-1]) | late | overflowed in 400 ms | in 2 s | peak kB p50 (max)
+r40 FLICK 0 D m-fix | 2 | 1566 | 1/2 | 0/2 | 1/2 | 200 (206)
+r40 FLICK 0 D m-par | 2 | 1515 | 0/2 | 0/2 | 0/2 | 230 (232)
+r40 FLICK 0 DS m-fix | 2 | 1556 | 0/2 | 2/2 | 2/2 | 247 (247)
+r40 FLICK 0 DS m-par | 2 | 1580 | 1/2 | 1/2 | 2/2 | 216 (247)
+r40 FLICK 3 D m-fix | 2 | 1520 | 0/2 | 0/2 | 0/2 | 182 (215)
+r40 FLICK 3 D m-par | 2 | 1518 | 0/2 | 0/2 | 0/2 | 180 (197)
+r40 FLICK 3 DS m-fix | 2 | 1564 | 1/2 | 2/2 | 2/2 | 247 (247)
+r40 FLICK 3 DS m-par | 2 | 1618 | 1/2 | 2/2 | 2/2 | 247 (247)
+
+r40 visits late or dropping in the 2 s: variant round loss arm | stop ms | packets queued in the 400 ms | drops, first and last ms
+m-fix 41 0 D | 1611 | 822 | 96 [498] [1773]
+m-fix 40 0 DS | 1522 | 832 | 211 [128] [1364]
+m-fix 41 0 DS | 1589 | 847 | 439 [148] [1686]
+m-par 40 0 DS | 1516 | 796 | 221 [136] [1369]
+m-par 41 0 DS | 1643 | 743 | 176 [427] [1668]
+m-fix 40 3 DS | 1520 | 810 | 344 [103] [1369]
+m-fix 41 3 DS | 1607 | 851 | 531 [138] [1675]
+m-par 40 3 DS | 1523 | 844 | 297 [132] [1528]
+m-par 41 3 DS | 1713 | 854 | 691 [128] [1738]
