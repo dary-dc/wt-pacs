@@ -99,7 +99,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
-| #1113 | `bbr-bound`'s restart from idle: [not ready](../transport/evidence/restart-after-idle.md) | draft |
+| #1113 | `bbr-bound`'s restart from idle, not ready | draft |
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
 | gather 14 | #998 (no RTT sample from a held ACK, [held-ack-rtt](../transport/evidence/held-ack-rtt.md)); the server hunt's fixes #1026, #1029, #1030 | draft |
