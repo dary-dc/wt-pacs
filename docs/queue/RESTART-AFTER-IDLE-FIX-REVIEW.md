@@ -4,6 +4,15 @@ heartbeat: 2027-01-01 02:47 UTC
 by: wB58yqhw
 outputs: (none yet)
 
+## Plan
+
+Decided: whether PR 1113's claims hold: the overflow after the idle on the parent and gone on the fix, the stop no earlier, timed interleaved (§Reviews, blind: this session wrote none of it).
+1. Recompute §4 from `rows/v3` (rows and raw relay logs) with a reader of my own, not `read.py`'s output.
+2. Redo the mutants of the five tests on `loss_bound.rs`; look for the simpler form and anything outside the brief.
+3. Rerun: the two trees (list-a-stream-each 65bd28db8d, and it with the fix's final `loss_bound.rs`), the rig of `lab/restart-after-idle/run.sh`, r40 FLICK 0/3 % D and DS, interleaved, fresh rounds (K 12 up), as many as about 90 minutes give; read overflow in 400 ms, drops, stop.
+4. `cargo test`, gate on the branch; findings in `docs/queue/RESTART-AFTER-IDLE-FIX-REVIEW/findings.md`.
+Ends "holds" (the fix's verdict, not adopted, stands) or fix rows. Not merged.
+
 ## Resume
 
 2027-01-01 02:47 UTC: claimed. Next: the brief.
