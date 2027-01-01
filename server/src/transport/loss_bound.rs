@@ -103,12 +103,12 @@ impl LossBound {
         self.round_app_limited = false;
     }
 
-    /// BBR's restart from idle under quinn's pacer: a cap that paces the best rate, regrown a packet a clean round, and a
-    /// round begun at the restart. `docs/transport/evidence/restart-after-idle.md`.
+    /// BBR's restart from idle under quinn's pacer: a cap that paces the best rate, or BBR's window if larger, regrown a
+    /// packet a clean round, and a round begun at the restart. `docs/transport/evidence/restart-after-idle.md`.
     fn restart(&mut self, now: Instant) {
         let paced = (self.best_rate() * self.srtt.as_secs_f64() / PACER_GAIN).max(self.bdp());
         if paced > 0.0 {
-            let hi = (paced / HEADROOM) as u64;
+            let hi = (paced.max(self.inner.window() as f64) / HEADROOM) as u64;
             self.inflight_hi = Some(self.inflight_hi.map_or(hi, |h| h.min(hi)));
             self.growth = 1;
             self.growth_linear = true;
@@ -373,16 +373,32 @@ mod tests {
     }
 
     /// **The first send after an idle longer than a smoothed round trip caps the window where quinn's pacer sends the
-    /// best rate**: 100 packets a round trip × 2 round trips / 1.25 = 160 packets, and a round begins at it.
+    /// best rate**: 100 packets a round trip × 20 round trips / 1.25 = 1 600 packets, over BBR's window, and a round
+    /// begins at it.
     #[test]
     fn a_send_after_an_idle_caps_the_window_at_the_rate() {
         let t = Instant::now();
         let mut b = emptied(t);
+        b.srtt = 20 * RTT;
+        assert!(b.inner.window() < 1_600 * PKT);
+        b.on_sent(t + 21 * RTT, PKT, 1);
+        let cap = b.cap().expect("the restart set no cap") as f64;
+        assert!((cap / (1_600 * PKT) as f64 - 1.0).abs() < 0.01, "cap {cap} is not 1 600 packets");
+        assert_eq!(b.window(), b.inner.window().min(cap as u64));
+        assert_eq!(b.round_start, Some(t + 21 * RTT), "the restart began no round");
+    }
+
+    /// **Where BBR's window is over the rate's cap, the restart holds BBR's window**: 100 packets × 2 / 1.25 = 160 packets
+    /// under it here.
+    #[test]
+    fn a_restart_under_bbrs_window_holds_bbrs_window() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        let bbr = b.inner.window();
+        assert!(bbr > 160 * PKT);
         b.on_sent(t + 4 * RTT, PKT, 1);
         let cap = b.cap().expect("the restart set no cap") as f64;
-        assert!((cap / (160 * PKT) as f64 - 1.0).abs() < 0.01, "cap {cap} is not 160 packets");
-        assert_eq!(b.window(), b.inner.window().min(cap as u64));
-        assert_eq!(b.round_start, Some(t + 4 * RTT), "the restart began no round");
+        assert!((cap / bbr as f64 - 1.0).abs() < 0.01, "cap {cap} is not BBR's window {bbr}");
     }
 
     /// A send within a smoothed round trip of the last acknowledgement is no restart.
