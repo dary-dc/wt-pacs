@@ -112,6 +112,8 @@ Closes 2027-01-08 23:59 UTC.
 | RESEND-HOW-OFTEN-REVIEW | 01-01 00:00 | RESEND-HOW-OFTEN done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | RESEND-HOW-OFTEN-FIX (appended by RESEND-HOW-OFTEN-REVIEW, 01-01) | 01-01 00:00 | — | B1 and m1–m4 of `docs/queue/RESEND-HOW-OFTEN-REVIEW/findings.md`, the page corrected in place on the ledger | 12-31 23:59 |
 | RESEND-HOW-OFTEN-FIX-REVIEW (appended by RESEND-HOW-OFTEN-REVIEW, 01-01) | 01-01 00:00 | RESEND-HOW-OFTEN-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
+| LIST-ONLY-W-DEFAULT | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL-REVIEW done | `claude/ordered-list-only`, in place; PR 1110 | 12-31 23:59 |
+| LIST-ONLY-W-DEFAULT-REVIEW | 01-01 00:00 | LIST-ONLY-W-DEFAULT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -653,3 +655,15 @@ its code line at `27eebeff2a`; no other section changes.
 
 Blind, §Reviews: B1 reached in the code by the reviewer's own reading, m1–m4 each closed or said why not, nothing else in the
 page changed. Ends "holds" or blocked for the owner.
+
+### LIST-ONLY-W-DEFAULT
+
+*Build, small.* Decided (the owner, 01-01): W is 6 MiB, fixed, the default wherever the server is. On `claude/ordered-list-only`: (1) `UNDER_WAY` in
+`server/src/transport/tuning.rs` from 4 to 6 MiB, with its test, and `docs/WIRE.md`'s lines on W and why it is that size
+(`docs/queue/LINKS-BY-WHERE-THE-SERVER-IS/page.md` §4); (2) the test of `docs/queue/ORDERED-LIST-ONLY-RESEND-REVIEW/m1-test.patch`. First read
+ORDERED-LIST-ONLY-TRIAL's reviewed verdict: if 6 MiB lost to 2 MiB on a gesture beyond the spread, change nothing in (1), say so in the result and leave it
+to the owner. Checked by: the product gate on CI, and the mutants of each test.
+
+### LIST-ONLY-W-DEFAULT-REVIEW
+
+Blind, §Reviews: the diff holds only the two changes, the setting reaches quinn's send window, the docs say 6 MiB everywhere they said 4. Ends "holds" or fix rows.

@@ -1,6 +1,6 @@
 # The ordered list: its design
 
-Draft 11, 2027-01-01, from the owner's corrections of drafts 1 to 10 (drafts in this file's git history) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
+Draft 12, 2027-01-02, from the owner's corrections of drafts 1 to 11 (drafts in this file's git history) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
 trials are corrected from it, never the reverse. The owner, 12-30: apply it on a branch, study it and compare it with today; nothing is merged or turned on. It replaces the rules spread over
 `docs/queue/LIST-PROPOSAL/page.md`, `list-every-gesture.md` §1 and `docs/WIRE.md` §The list.
 Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**, **derived**, **theory**, **open**.
@@ -50,7 +50,7 @@ A datagram is worse: a lost last list is never sent again. A stream for each lis
 **What it remembers: open, one proposal (LIST-SIMPLEST-SERVER, reviewed; theory and model).** With no memory each list makes the server send again what is still on its way: up to three bytes sent for one needed. The least that prevents it is **a mark on each entry of the list in its place**: *written*. A new list keeps the marks of the frames it still names; the rest go. A frame lost on the page: a list without it, then a list with it.
 No field, no second message, nothing for the connection's life. It gives up one case: a frame left out and named again while still on its way goes twice (1 to 5 frames of 2 MB in a jump away and back; also a turn on c725). It replaces the build's record of every frame written, `request_frame` for a lost frame, and `resend`. **Not accepted (the owner, 12-31):** it still sends that case twice.
 
-**LIST-NEVER-TWICE (reviewed; every order of events checked for a few frames):** lists alone cannot keep both promises, whatever the page does: "left out and back while on its way" and "landed, then lost" look the same to the server, and only the page knows which it is. Two ways hold: one field, `resend`, naming once a frame the page let go and wants back, with one bit a frame in the server for the connection; or no field, and a new connection at each such frame (0.16 to 0.87 s, on devices with no store). **For the owner;** the lists-only branch is built with `resend` so as not to wait (it was called `forget`; the owner renamed it, 01-01). How often each case that needs it occurs is not documented yet: RESEND-HOW-OFTEN.
+**LIST-NEVER-TWICE (reviewed; every order of events checked for a few frames):** lists alone cannot keep both promises, whatever the page does: "left out and back while on its way" and "landed, then lost" look the same to the server, and only the page knows which it is. Two ways hold: one field, `resend`, naming once a frame the page let go and wants back, with one bit a frame in the server for the connection; or no field, and a new connection at each such frame (0.16 to 0.87 s, on devices with no store). **For the owner;** the lists-only branch is built with `resend` so as not to wait (it was called `forget`; the owner renamed it, 01-01). How often (RESEND-HOW-OFTEN, reviewed; reading and arithmetic): eight cases, five of which the page could remove by itself. No series of the repository reaches the commonest, which needs more than 256 MiB of compressed frames and no disk store; the others are failures, and how often they happen is not known.
 When it is needed: a frame that landed on this connection and is gone, on a device that cannot store frames, or whose stored copy is gone or damaged. On a live connection QUIC delivers every frame written, so none is lost on its way. The build repeats:
 
 1. **A message arrived?** The new list replaces the old, and a list never waits behind other messages in the server (LIST-MESSAGES-UNDER-OVERLOAD found and fixed that: with eight messages waiting it acted on an old list). Nothing is written because of a message (rule 2 alone decides that).
@@ -81,15 +81,16 @@ It does not grow with the round trip: bytes sent and awaiting their acknowledgem
 
 **W, the limit on what is under way (theory, then model;** LIST-UNDER-WAY-LIMIT**, reviewed):** a link at rate R with shortest round trip m, whose receiver acknowledges up to a later, is full while at least R × (m + a) is under way. Anything over R × m only waits ahead of the next frame. So a count of frames cannot be right: four frames of 50 KB are too few, four of 2 MB too many.
 W is the QUIC library's own send window, a setting, with each frame handed over in 64 KB pieces, since the library frees room only when a whole piece is acknowledged. It needs no controller and no patch. **Fixed, unless a dynamic one proves clearly better (the owner, 12-31):** a W that follows the link would be a second controller beside the first, each moving the other. LIST-IN-THEORY §4 worked one out: it needs no patch, but idles the link once the round trip more than doubles, or needs a floor that brings back the fixed one's queue.
-**Its size is open.** A fixed W is a ceiling on the link's rate, (W − 128 KB) ÷ (m + 25 ms) (**derived**):
+**Its size: 6 MiB, fixed, the default wherever the server is (decided, the owner, 01-01, "for now").** A fixed W is a ceiling on the link's rate, (W − 128 KB) ÷ (m + 25 ms) (**derived**):
 
 | W | m = 26 ms | 40 ms | 150 ms |
 | --- | --- | --- | --- |
-| 2 MiB (in the build) | 308 Mbit/s | 242 | **90** |
-| 4 MiB | 637 | 500 | 186 |
+| 2 MiB (the first trial) | 308 Mbit/s | 242 | **90** |
+| 4 MiB (in the build) | 637 | 500 | 186 |
+| **6 MiB** | 966 | 758 | 282 |
 
 Theory (LIST-IN-THEORY §4, reviewed): under a controller that keeps the network queue short W is never reached, so it costs memory only, and today's 10 MB (quinn's default) would do. Under Cubic on a long network queue every byte over R × m waits there, so a smaller one is better. No fixed W is best at both ends.
-**Its size: 4 MiB, fixed (proposed; LINK-DATA-AUDIT and LIST-LIMIT-AND-CONTROLLER, reviewed).** What W must be is R × (m + 25 ms) + 128 KB, computed on each tile of Ookla's 2026 Q3 data, so that a fast link is not paired with another's long round trip:
+**Why 6 (LINK-DATA-AUDIT, LIST-LIMIT-AND-CONTROLLER, LINKS-BY-WHERE-THE-SERVER-IS, reviewed).** What W must be is R × (m + 25 ms) + 128 KB, computed on each tile of Ookla's 2026 Q3 data, so that a fast link is not paired with another's long round trip:
 
 | the server, beyond the nearest one | cellular, median and 90th percentile | Wi-Fi, the same | links 4 MiB fills, cellular and Wi-Fi |
 | --- | --- | --- | --- |
@@ -98,7 +99,7 @@ Theory (LIST-IN-THEORY §4, reviewed): under a controller that keeps the network
 | + 50 ms | 1.4, 3.9 | 2.3, 4.9 | 91, 81 |
 | + 100 ms | 2.0, 5.7 | 3.7, 7.7 | 79, 55 |
 
-So the server's distance decides, and it cannot be assumed that the server is in the reader's region (the owner, 12-31): LINKS-BY-WHERE-THE-SERVER-IS (reviewed; Ookla's tiles and RIPE Atlas's paths, no phone) proposes **6 MiB, fixed**: it fills at least 89 % of links, phones and fixed, in every Mercosur country for a server anywhere measured in South America at the median path, 81 % at the slowest tenth of paths; 4 MiB falls to 71 %. From Uruguay: Buenos Aires 11 ms beyond, São Paulo 27, Santiago 45, the eastern United States 133. A server on another continent would want 8 to 10 MiB. **For the owner.** **W does not fight the controller (theory, read):** what is in flight is the smaller of the two limits, so W can shorten the network queue and never lengthen it. It does not promise a short one: under a controller that fills the queue, at most (W − R × m) ÷ R, 0.3 s at 103 Mbit/s. The build has 2 MiB, and the trial runs with it.
+So the server's distance decides, and it cannot be assumed that the server is in the reader's region (the owner, 12-31): LINKS-BY-WHERE-THE-SERVER-IS (reviewed; Ookla's tiles and RIPE Atlas's paths, no phone) finds that 6 MiB fills at least 89 % of links, phones and fixed, in every Mercosur country for a server anywhere measured in South America at the median path, 81 % at the slowest tenth of paths; 4 MiB falls to 71 %. From Uruguay: Buenos Aires 11 ms beyond, São Paulo 27, Santiago 45, the eastern United States 133. A server on another continent would want 8 to 10 MiB; with 6 nothing breaks, the rate is capped (about 300 Mbit/s from the eastern United States). **W does not fight the controller (theory, read):** what is in flight is the smaller of the two limits, so W can shorten the network queue and never lengthen it. It does not promise a short one: under a controller that fills the queue, at most (W − R × m) ÷ R, 0.3 s at 103 Mbit/s. The build has 4 MiB until LIST-ONLY-W-DEFAULT; ORDERED-LIST-ONLY-TRIAL compares 6 with 2.
 
 **The one loss the theory finds:** a jump while the window is still filling. Today's ask passes the fill's frame being sent; the list finishes it first, half a frame and L later: 1.27 against 0.84 s with 2 MB at 20 Mbit/s. **Accepted (the owner, 12-31), with no exception to the finish rule.** On the other side, a flick's stop: 1.27 against 3.6 s.
 
@@ -153,7 +154,7 @@ LIST-LOSSES-TRACED, reviewed: causes read from every kept visit and the code; th
 
 ## 8 · To investigate
 
-1. For the owner: `resend` or a new connection (§4). W at 6 MiB (§4). A stream for each list was tried with loss on the uplink (LIST-A-STREAM-EACH, reviewed, a relay, no phone): on fresh runs a stop came a frame late in 1 of 48 flicks on one stream and 0 of 48 on a stream each, so **the one ordered stream stays**. quinn's BBR read about half the link's rate in a model; the fix is reviewed and holds (PR 1108, not merged, no real link run yet).
+1. For the owner: `resend` or a new connection (§4). A stream for each list was tried with loss on the uplink (LIST-A-STREAM-EACH, reviewed, a relay, no phone): on fresh runs a stop came a frame late in 1 of 48 flicks on one stream and 0 of 48 on a stream each, so **the one ordered stream stays**. quinn's BBR read about half the link's rate in a model; the fix is reviewed and holds (PR 1108, not merged, no real link run yet).
    **The trial (ORDERED-LIST-TRIAL, reviewed, one rerun owed under Cubic; simulated links, no phone):** the design, with W at 2 MiB, is slower than today on no gesture measured and 2.2 to 2.9 s faster on fast scrolls, jumps and bursts at 20 Mbit/s, 0.3 to 0.5 s on the fast links. The shallow buffer alone loses up to 0.5 s.
    The version with lists only (**decided**, the owner, 12-31) is built, PR 1110, 702 product lines fewer; its trial is ORDERED-LIST-ONLY-TRIAL.
 2. **Small frames** (600 of 50 KB), where the list won most and the model does not reproduce the rows.
