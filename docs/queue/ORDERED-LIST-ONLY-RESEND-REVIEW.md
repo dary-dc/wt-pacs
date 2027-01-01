@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-01 03:57 UTC
-heartbeat: 2027-01-01 03:58 UTC
+heartbeat: 2027-01-01 04:02 UTC
 by: 9Wgyasak
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready for the trial: branch, commit" or fix rows (with their reviews, adde
 
 ## Resume
 
+2027-01-01 04:02 UTC: node tests rerun (controller 86/86), settle mutant killed; over-broad settle mutant survives node tests (m1 candidate); gate here stops at the wasm pkg prerequisite as the row's did; CI product green read on 27eebeff2a; next: the browser on-demand check over ts, and its mutants
 2027-01-01 03:58 UTC: read: the merge (release files kept, conflicts resolved to lists-only wire + release's keep-part removal), the settle in view/store.js, the rename (word-level pure), WIRE.md; next: node tests + mutant, cargo test, gate --quick --no-browser, the browser check and its mutant, CI read
 2027-01-01 03:57 UTC: claimed. Next: the brief.
 
