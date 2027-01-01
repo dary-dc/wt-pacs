@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-01 04:56 UTC
-heartbeat: 2027-01-01 05:13 UTC
+heartbeat: 2027-01-01 05:32 UTC
 by: vmgEkMwU
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "holds" (verdict stands) or blocked for the owner (what the owner must deci
 
 ## Resume
 
+2027-01-01 05:32 UTC: Rerun past round 45 (c725 rounds done at 46), rows pushed; next wait, recount, mutants
 2027-01-01 05:13 UTC: Rerun round 44 of 44-55 done, rows pushed to the review's rows/; run continues in /home/user/rows (run.sh K0=44 K1=55 C725_ROUNDS=3); CI read green (run 53089259210). Next: wait, recount with count.py, mutants
 2027-01-01 05:02 UTC: Recount pushed (count.py, recount.out: every FIX-2 count matches). Rerun rounds 44-55 r40 + 3 c725 running: PAR=/home/user/m-par FIX=/home/user/m-fix FX=/home/user/fx ROWS=/home/user/rows K0=44 K1=55 C725_ROUNDS=3 bash run.sh; next mutants, CI
 2027-01-01 04:57 UTC: Plan pushed; trees /home/user/m-par (65bd28db8d) and m-fix (+795ae3e815 loss_bound.rs) building; next fixtures, then run.sh K0=44 K1=55 C725_ROUNDS=0
