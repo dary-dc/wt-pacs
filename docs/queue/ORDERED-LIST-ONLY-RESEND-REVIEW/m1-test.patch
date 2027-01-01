@@ -1,0 +1,25 @@
+diff --git a/client/view/controller.test.mjs b/client/view/controller.test.mjs
+index a5bfd4ba57..eecd66d5b2 100644
+--- a/client/view/controller.test.mjs
++++ b/client/view/controller.test.mjs
+@@ -375,6 +375,20 @@ test("a step passed by a newer one is not waited for", async () => {
+   assert.deepEqual(events.filter(([t]) => t === "failed"), []);
+ });
+ 
++/** A newer want that still lists a step's frame leaves that step waiting until its frame lands: only a frame left out is passed. */
++test("a step still wanted is still waited for", async () => {
++  const wants = [];
++  const { c } = rig({ held: [0], decode: 1, wants });
++  await c.repaint();
++  let done = false;
++  const first = c.show(1).then(() => (done = true));
++  c.show(1);
++  await new Promise((r) => setTimeout(r, 50));
++  assert.equal(done, false);
++  c.take(frame(1));
++  await first;
++});
++
+ /** Each failure reaches the page as `failed` with its scope by name: a frame, the series (index -1), the paint as the worker's. */
+ test("each failure is said with its scope", async () => {
+   const wants = [];
