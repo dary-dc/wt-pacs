@@ -1,0 +1,9 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+-- LIST-A-STREAM-EACH-FIX, 2027-01-01 00:49 UTC, at 931ae8f70d: the full gate stops at its prerequisites here
+(the WASM client's pkg is not built in this container, and building it installs a target and wasm-pack, which a worker
+does not do). Run by hand instead: the TS client's build, tests and type-check (all tests passed, tsc ok); the pin check
+(session.js rebuilt to its pin); scripts/comment_budget.sh (ok); the line docs' 12 288 bytes (ok). Not run: the server
+tests (no server change in this row), the browser steps, the decoders' rebuild.
