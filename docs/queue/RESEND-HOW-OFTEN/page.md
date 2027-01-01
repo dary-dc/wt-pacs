@@ -3,6 +3,10 @@
 2027-01-01, RESEND-HOW-OFTEN. Read on `claude/ordered-list-only` `27eebeff2a` (the client; `docs/WIRE.md` §The list).
 Starts from `LIST-ONLY-MESSAGE/page.md` §1 and `LIST-NEVER-TWICE/page.md` §1 and §4. *Reading and arithmetic only:*
 nothing built, nothing run, no browser, no phone, no lab host.
+*Corrected 2027-01-01 (RESEND-HOW-OFTEN-FIX, from `RESEND-HOW-OFTEN-REVIEW/findings.md`):* B1, C8 added (a failed exact
+frame pressed again), the struck item and C7's last sentence corrected, and the table, §3, §4, the proposed `WIRE.md`
+lines and the owner's lines with it; m1 C3's count; m2 C4's citation; m3 §2(b)'s other volumes and the two-group floor;
+m4 C5's in-visit losses. Same commit, same labels.
 Labels: **read** (code at that commit), **sourced** (quoted, source and date opened), **derived** (arithmetic on what is
 cited), **theory**, **not known**. No number here is measured.
 
@@ -38,15 +42,17 @@ picture.
 | --- | --- | --- | --- | --- |
 | C1 | **no coded copy past 256 MiB**: no OPFS, or OPFS full, and the frame was decoded after the memory copy filled; then the view let it go | `cache.js` l. 60 (`!onDisk` → `remember`), l. 31–35; view eviction `store.js` l. 61; listed and named, `downloader.js` l. 397, 419 | both, "the common case" | 3 s and a re-dial per return |
 | C2 | **no coded copy at all**: `openCache` rejected (its hasher failed to load), so `cache` is null | `downloader.js` l. 734 (`.catch(() => null)`), l. 742 | **missed** (*added*) | the same, on every frame the view let go |
-| C3 | **a decoder lost** (crash, unreadable message, undelivered frame, 10 s deadline) while it held frames | `replace` l. 575–590 → `again` l. 592 → `bytesAgain` l. 616: the cache if it has the frame, else `toWire` l. 622 → `named` → listed. The bytes went to the worker by transfer (`dispatch`, l. 201–202) and are kept only on `done`, so a held frame has no copy | both | 3 s and a re-dial |
+| C3 | **a decoder lost** (crash, unreadable message, undelivered frame, 10 s deadline) while it held frames | `replace` l. 575–590 → `again` l. 592 → `bytesAgain` l. 616: the cache if it has the frame, else `toWire` l. 622 → `named` → listed. The bytes went to the worker by transfer (`dispatch`, l. 201–202) and are kept only on `done`, so a held frame has no copy. `replace` re-asks every record whose `decoder` is the lost one (l. 588), and a record stays until the page's `ack` (l. 61, l. 974): frames done and not yet acknowledged are asked again too, from the coded copy (kept on `done`, l. 704) except under C1, C2, C6 | both | 3 s and a re-dial |
 | C3′ | the same at G > 1: the group's earlier frames, re-asked for the new decoder | `fromKeyframe` l. 602–612 → `bytesAgain` | both | as C3, only for those not in the coded copy (C1, C2) |
-| C4 | **the exact decoder lost** | `replace` l. 581–584: `fail(i, reason, true)`; the controller asks it again after `RETRY_MS` 1 s while near (`controller.js` l. 9, l. 439, 470–475) → `askExact` l. 662–669: not in the cache (never `done`) → `named` → listed | both | 3 s and a re-dial |
-| C5 | **a kept copy refused** (file gone, or wrong digest) *for a frame that landed on this connection* | `read` l. 304–318 → `uncached` → `toWire`; `cache.js` `read` l. 41–55 drops the file | both | 3 s and a re-dial. A frame kept on an earlier visit or connection is not in `hadHere` and is listed plainly |
+| C4 | **the exact decoder lost** | `replace` l. 581–584: `fail(i, reason, true)`; the controller asks it again after `RETRY_MS` 1 s while near (`controller.js` l. 9; `#wait`, l. 439, l. 456–461, `setTimeout(… #askExactAhead, retryMs)`) → `askExact` l. 662–669: not in the cache (never `done`) → `named` → listed | both | 3 s and a re-dial |
+| C5 | **a kept copy refused** (file gone, or wrong digest) *for a frame that landed on this connection* | `read` l. 304–318 → `uncached` → `toWire`; `cache.js` `read` l. 41–55 drops the file | both | 3 s and a re-dial. A frame kept on an earlier visit or connection is not in `hadHere` and is listed plainly. In a visit the file goes also when another tab opens the same series under another identity (`seriesDir` empties its directory, `cache.js` l. 108–109) or the reader clears the site's data |
 | C6 | **a store write that fails other than full** (any error but `QuotaExceededError` / `NS_ERROR_FILE_NO_DEVICE_SPACE`) | `cache.js` `store`, l. 81–82: `onDisk` stays true, so the frame is neither on disk nor remembered, and `pending` drops it (l. 83–88) | **missed** (*added*) | 3 s and a re-dial, for that frame |
-| C7 | **a frame failed on its way** (a stream cut, an envelope the page cannot read) *while no longer wanted*; wanted later | `failedOnItsWay` l. 431–438: into `hadHere`; `fail` only if wanted | LIST-NEVER-TWICE (the cut) | 3 s and a re-dial. *Wanted when it fails*, it is failed, and the view withholds it for the session (`controller.js` `refused`, l. 471–480): never asked again, so `resend` never names it |
+| C7 | **a frame failed on its way** (a stream cut, an envelope the page cannot read) *while no longer wanted*; wanted later | `failedOnItsWay` l. 431–438: into `hadHere`; `fail` only if wanted | LIST-NEVER-TWICE (the cut) | 3 s and a re-dial. *Wanted when it fails*, a view frame is failed and the view withholds it for the session (`controller.js` `refused`, l. 471–480): never asked again, so `resend` never names it. An exact frame wanted when it fails is C8 |
+| C8 | **a failed exact frame pressed again**: its decode failed, its check read false, or the server refused it on its way | decode failed: `cache?.drop`, `fail` (`downloader.js` l. 717–722); check false: `done` with `exact: false`, never kept (`keep`, l. 646); refused while wanted: `failedOnItsWay` adds it to `hadHere`, then `fail` (l. 431–437). The controller marks the slice failed (`#fetchExact`, `controller.js` l. 433, l. 445–446); a press asks a failed slice again (`showExact`, l. 402 "A failed one is asked again", l. 406) → `askExact`: no copy (l. 664), `named` (l. 668), `exactHeld` false once named (l. 659) → listed; it landed here (`arrived`, l. 235), so `sendList` names it in `resend` (l. 419) | **missed** (*added*; struck before) | at least 3 s and a re-dial on the second press; with `resend`, the same bytes decoded again, most likely failing again (theory: a digest mismatch is already decoded twice on two routes, `decoder.js` l. 29–42) |
 
 **Struck (the code cannot reach them as cases of `resend`):**
-* *a failed decode of a key, G 1 or exact frame*: withheld, never listed (LIST-ONLY-MESSAGE §1 row 1, confirmed).
+* *a failed decode of a key or G 1 view frame*: withheld, never listed (LIST-ONLY-MESSAGE §1 row 1, confirmed). An exact
+  frame that fails is not struck: a press asks it again, C8.
 * *a frame landing with no record* (`landed`, l. 272–276, drops it): a record goes while a frame is on its way only by
   `fail` (withheld) or a lost connection (the old epoch's frames are ignored, l. 426; `hadHere` emptied).
 * *an exact frame landing unasked* (`exactLanded` l. 673): the ask goes only by `fail`, as above.
@@ -89,12 +95,17 @@ the decoders need WebAssembly too.
 **C5:** every reader with a store, and only for a file lost *during* the connection that brought it. MDN: Safari
 "evicts data when cross-site tracking prevention is turned on. If an origin has no user interaction … in the last seven
 days", which cannot fall inside a visit that is using the page; an LRU eviction takes the least recently used origin,
-not the one in use (sourced, as above). What is left is a disk or file-system fault: theory, rare; **not known**.
+not the one in use (sourced, as above). What is left: a disk or file-system fault, another tab opening the same series
+under another identity (which empties its directory, `cache.js` l. 108–109), or the reader clearing the site's data
+mid-visit: theory, rare; **not known**.
 
 **C6:** every reader with a store; a write error other than a full disk: **not known**; theory, rare.
 
 **C7:** every reader; the server cuts a frame on purpose only by a refusal, and QUIC or TCP deliver every byte written
 on a live connection, so by WIRE.md §The list "a framing fault of ours … not expected" (read).
+
+**C8:** everyone pressing lossless on a slice whose exact frame failed its check or its decode, or that the server
+refused. How often: **not known**; a fault of ours or of the data (theory).
 
 **Share of readers in each:** no official or published measurement of private-window, in-app-browser or no-store
 shares was found or is cited in the repository: **not known** for all of them.
@@ -113,15 +124,22 @@ them: `ct_lidc` 164 kB a frame (100), `dbt12_ea1141` 499 kB (29), `pt15_cptac` 3
 | `ct_lidc` 100 × 512² | 512 ≥ 100 | 16.4 MB | **no**, the same |
 | `usb_cine_long` 515 × 512² 8-bit | 1 024 ≥ 515 | not in the docs | **no**, the same |
 | `dbts_b1` 50 × 2560×3328 10-bit | 15 | 23.2 + 107.4 = 130.6 MB (49 % of the copy) | **no**: every frame fits the copy, lossless on every slice included |
-| `dbts_b_max` 53 × 3328×4096 | 9 | **not in the docs**; *estimate*, `dbts_b1`'s per-pixel sizes × 1.6: 39 + 182 = 221 MB (82 %) | **no** by the estimate, with little room |
+| `dbts_b_max` 53 × 3328×4096 | 9 at G 1; 16 at G 8 (the store's two-group floor, `controller.js` l. 154, `max(budget, 2g)`; `docs/adr/stream-shape.md` l. 331) | **not in the docs**; *estimate*, `dbts_b1`'s per-pixel sizes × 1.6: 39 + 182 = 221 MB (82 %) | **no** by the estimate, with little room |
 | a CT of 2 000 frames of 512², 164 kB (the size `docs/ingest/design.md` uses for "2 000 instances") | 512 | 328 MB | **yes**: the copy keeps the first 1 636 decoded; 364 are not kept |
 
-So **no series of the repository reaches C1 or C3′ beyond C3**; C1 needs a series whose coded frames pass 256 MiB *and*
+The other two largest volumes, `dbts_a_max` 84 × 1215×2761 and `dbts_c_max` 82 × 1833×2971 (`docs/FIXTURES.md` l. 509,
+511), both 12-bit, are not in the table: their coded sizes are **not in the docs**. By pixels `dbts_b_max` is the largest
+(722 Mpx against 282 and 447, derived), so it is the likeliest to reach C1, but the claim below rests on `dbts_b1` and
+one estimate, not on those two. The two-group floor moves no verdict: C1 turns on the coded total.
+
+So **no series the page sized reaches C1 or C3′ beyond C3**; C1 needs a series whose coded frames pass 256 MiB *and*
 whose decoded frames pass the view window, and a reader who returns, past the window, to a frame decoded after the copy
 filled. Which frames those are follows the reader's path: the copy keeps frames in the order they were decoded.
 Gestures: a scroll back over such a series (a second read of a thin-slice CT); a jump back to a slice read long ago.
-C3: at most `perDecoder` 2 frames a decoder lost (`downloader.js` l. 28); C3′ up to G − 1 more, and only under C1 or C2.
-C4: the exact frames on the exact decoder when it died. C5, C6, C7: one frame each event.
+C3: at most `perDecoder` 2 frames a decoder lost (`downloader.js` l. 28), plus those done and not yet acknowledged
+under C1, C2, C6; C3′ up to G − 1 more, and only under C1 or C2. C4: the exact frames on the exact decoder when it died.
+C5, C6, C7: one frame each event. C8: one frame each press again of a failed slice; `#askExactAhead` skips a failed
+slice (`owed`, `controller.js` l. 415), so only the reader's press asks it.
 
 ### (c) Frames a visit names in `resend` (derived, a range)
 
@@ -129,9 +147,10 @@ C4: the exact frames on the exact decoder when it died. C5, C6, C7: one frame ea
 | --- | --- |
 | C1 | **0** on every repository fixture, in every browser. On the 2 000-frame CT without a store: 0 if the reader never returns past the window; **up to 364 frames (59.7 MB) each pass back** over the frames not kept; a pass back over the kept ones, 0 |
 | C2 | 0 in every browser known; where it happens, up to every frame the view let go and the reader returns to (`dbts_b1`: 35 of 50 on one pass back) |
-| C3 | 0 without a decoder loss; ≤ 2 a loss (+ ≤ G − 1 under C1, C2) |
+| C3 | 0 without a decoder loss; ≤ 2 a loss, plus those done and not yet acknowledged under C1, C2, C6 (+ ≤ G − 1 under C1, C2) |
 | C4 | 0 without a loss; the exact frames it held |
 | C5, C6, C7 | 0; 1 an event |
+| C8 | 0 without a failed exact frame; 1 each press again of one |
 
 ## 3 · What removing a case would take (the client alone)
 
@@ -142,13 +161,16 @@ C4: the exact frames on the exact decoder when it died. C5, C6, C7: one frame ea
   memory. Removable, within the memory copy's 256 MiB.
 * **C2:** open the copy without its hasher when the hasher fails (memory only, unchecked frames, as `remember` is).
   Removable.
+* **C8:** ask a failed exact slice again only on a new connection, or keep its coded bytes with the failure (theory:
+  the same bytes most likely fail the same way again). Removable.
 * **C1:** not by the client alone without holding more than 256 MiB, or giving up frames the view holds; an eviction
   that keeps the frames nearest the reader (in place of "nothing is evicted") narrows it to series whose *window* of
   coded frames passes 256 MiB, but does not remove it. **Not removable.**
 * **C5:** the device lost the copy. **Not removable.**
 * **C7:** the bytes never came. **Not removable** at the page (it is a server fault).
 
-**Left after that:** C1, C5, C7: C1 on series past 256 MiB coded without a store; C5 and C7 rare by theory.
+**Left after that:** C1, C5, C7: C1 on series past 256 MiB coded without a store; C5 and C7 rare by theory. C8 is
+removable and so not left; until it is removed, it costs as §4's.
 
 ## 4 · Without `resend`: a new connection instead
 
@@ -161,6 +183,9 @@ landed on the old one, so none of them needs another until the new connection br
 | --- | --- | --- |
 | C1 | 0 on the fixtures; on a series past 256 MiB coded with no store, one re-dial each pass back | 0.15–0.87 s and ≤ W + S again, each pass back |
 | C5, C7 | not known; rare by theory | the same, each event |
+
+C8, while not removed: not known; a fault of ours or of the data; the same cost each press again, to decode bytes that
+most likely fail again (theory).
 
 ## 5 · Counting it in the field (proposal only)
 
@@ -178,11 +203,12 @@ them, C1 is `resent > 0` under `"memory"`, C5–C7 under `"disk"`, C2 under `"no
 | --- | --- | --- | --- | --- |
 | C1 no coded copy past 256 MiB | Firefox and Safari private, iOS private tabs, ephemeral web views (not run), a store full mid-visit | 0 on every fixture; ≤ 364 frames a pass back on a 2 000-frame CT; share of readers not known | pref l. 5689, WebKit l. 83, derived | no |
 | C2 no copy at all | a browser whose hasher fails | not known; theory rare | read | yes |
-| C3, C3′ decoder lost | everyone | not known; ≤ 2 frames a loss | read | yes |
+| C3, C3′ decoder lost | everyone | not known; ≤ 2 frames a loss, plus those not yet acknowledged without a copy | read | yes |
 | C4 exact decoder lost | everyone pressing lossless | not known | read | yes |
 | C5 kept copy refused, same connection | readers with a store | not known; theory rare | MDN, read | no |
 | C6 store write fails, not full | readers with a store | not known; theory rare | read | yes |
 | C7 failed on its way, wanted later | everyone | a server fault; not expected | WIRE.md | no |
+| C8 failed exact frame pressed again | everyone pressing lossless | not known; a fault of ours or of the data | read | yes |
 
 ## Fixtures and limits
 
@@ -202,7 +228,8 @@ it, so it is common only for series whose coded frames pass 256 MiB.
   connection brought and the device no longer has, in any form: past the 256 MiB the page keeps in memory where it has
   no store (a private window; a series whose coded frames pass 256 MiB and whose decoded frames pass the view's
   window), or whose kept copy was refused. A frame the view let go but the device keeps is read there and never named.
-  A lost decoder's frames, a failed write and a missing store are named today and could be kept by the page
+  A lost decoder's frames, a failed write, a missing store and a failed lossless frame pressed again are named today
+  and could be kept or held back by the page
   (`claude/work-ledger:docs/queue/RESEND-HOW-OFTEN/page.md` §3). A frame that fails on its way is a framing fault of
   ours: named the same way, not expected. How often any of these happens in the field is not known."
 
@@ -212,7 +239,8 @@ it, so it is common only for series whose coded frames pass 256 MiB.
 keeps a coded copy of each frame on disk, or in 256 MiB of memory where it has no disk (private windows in Firefox and
 Safari, and some in-app browsers). None of our test series is big enough to pass that: the largest, a breast
 tomosynthesis volume with lossless slices, fills about half of it. So with today's data, `resend` is never sent except
-when a decoder crashes, a file is lost mid-visit, or our own server sends a broken frame. It becomes routine only on a
-series over 256 MiB compressed (for example a 2 000-slice CT), read without a disk, scrolled back over. Three of the
-seven cases the page could remove itself. How many readers are in private windows or crash decoders is not known; two
+when a decoder crashes, a file is lost mid-visit, our own server sends a broken frame, or the reader presses lossless
+again on a slice whose lossless frame failed. It becomes routine only on a
+series over 256 MiB compressed (for example a 2 000-slice CT), read without a disk, scrolled back over. Four of the
+eight cases the page could remove itself. How many readers are in private windows or crash decoders is not known; two
 small report fields would tell you.
