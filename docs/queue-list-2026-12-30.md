@@ -102,7 +102,9 @@ Closes 2027-01-08 23:59 UTC.
 | LINKS-BY-WHERE-THE-SERVER-IS-REVIEW | 01-01 00:00 | LINKS-BY-WHERE-THE-SERVER-IS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LINKS-BY-WHERE-THE-SERVER-IS-FIX (appended by LINKS-BY-WHERE-THE-SERVER-IS-REVIEW, 12-31) | 01-01 00:00 | — | the page corrected in place on the ledger; `by_place.py`, its outputs and §By where the server is on `claude/link-data-audit`, PR 1106 | 12-31 23:59 |
 | LINKS-BY-WHERE-THE-SERVER-IS-FIX-REVIEW (appended by LINKS-BY-WHERE-THE-SERVER-IS-REVIEW, 12-31) | 01-01 00:00 | LINKS-BY-WHERE-THE-SERVER-IS-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
-| ORDERED-LIST-ONLY-TRIAL | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD-REVIEW done, ORDERED-LIST-TRIAL-FIX-REVIEW done, ORDERED-LIST-ONLY-BUILD-FIX-REVIEW done | `docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-only-trial` from `claude/ordered-list-only` | 12-31 23:59 |
+| ORDERED-LIST-ONLY-RESEND | 01-01 00:00 | — | `claude/ordered-list-only`, in place; PR 1110 | 12-31 23:59 |
+| ORDERED-LIST-ONLY-RESEND-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-RESEND done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-ONLY-TRIAL | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD-REVIEW done, ORDERED-LIST-TRIAL-FIX-REVIEW done, ORDERED-LIST-ONLY-RESEND-REVIEW done | `docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-only-trial` from `claude/ordered-list-only` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
@@ -529,9 +531,17 @@ and the doc section showing only these. Ends with the plain-prose explanation fo
 Blind, §Reviews: `by_place.py` rerun on the pinned files, B1's cells recomputed against `sensitivity-out.txt`, m1–m4
 each closed against its source, nothing else on the page or the branch changed. Ends "holds" or blocked for the owner.
 
+### ORDERED-LIST-ONLY-RESEND
+
+*From ORDERED-LIST-ONLY-BUILD-FIX-REVIEW, blocked on two choices, and the owner's words of 12-31 and 01-01.* *Question, one:* is the lists-only branch green and ready for its trial with these four changes, and nothing else?
+(1) **The release merged in**: PR 1102 is in `claude/release-v0`, so *wider* and *whole series*, and the check over *wider*, go with it. (2) **A frame passed is not waited for.** On demand, two quick steps send `[1]` then `[2]`; 1 was not written, so it never comes, and the page waits for it for ever. The owner's rule (12-30): what is not written and no longer wanted is dropped. So the page settles the wait for a frame its newest list leaves out, as passed and not as a failure, and the reader's own frame always comes;
+if it does come, it is kept. The check's "a replaced want keeps the frame it asked" is retired for this rule, with the evidence page's line corrected and dated; a check that the **last** step always lands takes its place, run often enough to have caught the fault (1 run in 5), and mutated. If something in the viewer needs the passed frame, stop and say what.
+(3) **`forget` is renamed `resend`** on the wire, in the page, the server, the tests and the documents: it names what is asked, not what the server does inside. Its rules do not change: a frame that landed on this connection and is gone, named once for each time it is lost, in the first list that wants it again, and applied when the list arrives. (4) **Why it exists, in `docs/WIRE.md` §The list**, in a few lines: a device that cannot store frames, or whose copy is gone;
+on a live connection QUIC delivers every frame written, so a frame that fails on its way is a framing fault of ours, handled the same way and not expected. Ends with the gate's product part green on CI, read; native and lab stay as listed.
+
 ### ORDERED-LIST-ONLY-TRIAL
 
-*Question, one:* does the version with lists only keep the gains the first trial measured against today, and does W at 4 MiB cost any of them? *Plan.* ORDERED-LIST-TRIAL's rig, protocol and cells, with ORDERED-LIST-TRIAL-FIX's corrections. Arms, interleaved: today as deployed (`8f4e57e66`, `bbr-bound`, 240 000 B); lists only at W 4 MiB; lists only at 2 MiB. The exact press added (its wait at rest and during a fill, since it is now an entry of the list), and a return to a frame let go on a page with no store (`forget` used).
+*Question, one:* does the version with lists only keep the gains the first trial measured against today, and does W at 6 MiB cost any of them? *Plan.* ORDERED-LIST-TRIAL's rig, protocol and cells, with ORDERED-LIST-TRIAL-FIX's corrections. Arms, interleaved: today as deployed (`8f4e57e66`, `bbr-bound`, 240 000 B); lists only at W 6 MiB (LINKS-BY-WHERE-THE-SERVER-IS, reviewed); lists only at 2 MiB, the first trial's. The exact press added (its wait at rest and during a fill, since it is now an entry of the list), and a return to a frame let go on a page with no store (`resend` used).
 Links: r40, r150, c725 and f20, or LINKS-BY-WHERE-THE-SERVER-IS's if its review is done before the protocol is pushed. Predictions from `LIST-IN-THEORY/page.md` first, with sign and size; a disagreement is explained before the verdict. A pilot sets the visits; judged by the pairs' interval; every stop apart. Spec §9's rule. Limits: simulated links, no phone. Ends with the plain-prose explanation for the owner.
 
 ### ORDERED-LIST-ONLY-BUILD-FIX (appended by ORDERED-LIST-ONLY-BUILD-REVIEW, 12-31)
