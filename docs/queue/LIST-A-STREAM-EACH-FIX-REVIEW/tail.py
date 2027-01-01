@@ -29,8 +29,8 @@ for k in sorted(cells):
 same_seed = all(len({s for s, _ in v}) == 1 and len(v) == 2 for v in seeds.values())
 all_seeds = [s for v in seeds.values() for s, _ in v]
 print("rounds x loss", len(seeds), "both arms same seed in each:", same_seed, "distinct seeds", len(set(all_seeds)))
-for a_arm in ("L", "S"):
-    pass
+
+
 L = cells[("1", "L")] + cells[("3", "L")]; S = cells[("1", "S")] + cells[("3", "S")]
 fl = lambda v: sum(s > 502 for s, *_ in v)
 hd = lambda v: sum(l is None or l > 30 for _, l, *_ in v)
