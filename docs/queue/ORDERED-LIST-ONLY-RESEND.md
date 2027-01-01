@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2027-01-01 02:31 UTC
-heartbeat: 2027-01-01 03:44 UTC
+heartbeat: 2027-01-01 03:54 UTC
 by: 6gbuRRLF
 outputs: claude/ordered-list-only, 27eebeff2a, PR 1110
 
@@ -29,3 +29,13 @@ Decided by the brief: merge the release, drop a passed frame, rename `forget` to
 2027-01-01 02:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+**Done: green for the trial with the four changes, and one more.** `claude/ordered-list-only` at `27eebeff2a` (PR 1110, draft). CI run 53082900938: `gate (product)` success ("GATE OK in 812 s", contract and dispatch over ts and wasm all passed), `deploy` and `parts` success; `gate (native)` and `gate (lab)` red, not ported, as listed (read).
+* (1) `claude/release-v0` merged `--no-ff` at `05b9cbd0f1`. The downloader and its test conflicted. The keep part's refusal went with the keep part.
+* (2) A passed step is not waited for. `view/store.js` ends the wait of a frame a newer want leaves out, as passed and not failed, and keeps the frame if it comes. Nothing in the viewer needs the passed frame (read: the cine's lab log records only the time). The check's "both kept" is retired, and the `frame-store-owner.md` line is corrected and dated. Its replacement, "the last step lands", runs on 20 fresh pages a run. The mutant (the settle removed) failed 3 runs of 3, at page 1, 4 and 3, and the new node test fails on it too. 5 runs (100 pages) passed with the fix (checked).
+* (3) `forget` is now `resend` across the wire, the page, the server, the WASM, the tests and the docs. `session.js` was repinned. Server tests: 206 passed, 4 ignored.
+* (4) `WIRE.md` §The list: why `resend` exists, and that a passed frame is not waited for.
+* **Outside the four:** `scripts/perf_counts.mjs` counted only the old ask messages, so the client's asks read 24 → 0 once the gate got that far. It now counts a `want`, and all 9 counts match the baseline, which is unchanged. The review should look at it.
+* Fixtures and limits: loopback. Headless Chromium with SwiftShader, on the gate's 3-frame grey series. Nothing timed. The WASM arms ran on CI only, because this container has no wasm32 target; `gate.log` stops at that prerequisite.
+
+**For the owner:** When a reader stepped quickly on demand, the page could wait for ever for a frame it no longer wanted, which the server had correctly skipped. Now the page stops waiting for a frame the reader has moved past. The frame the reader is on always comes. If the skipped frame arrives anyway, it is kept. The check for this repeats the quick steps on 20 fresh pages, so a one-in-five fault cannot slip through. The message field is now called `resend`, and the wire doc says why it exists. The automatic product checks are green, and the trial waits only on this row's review.
