@@ -388,13 +388,15 @@ mod tests {
         assert_eq!(b.round_start, Some(t + 4 * RTT), "the restart began no round");
     }
 
-    /// **A lossy round's in-flight is no clean peak**: 150 packets with 10 lost leave the restart at 80.
+    /// **A lossy round's in-flight is no clean peak**, in its round or the next: 150 packets with 10 lost leave it at 80.
     #[test]
     fn a_lossy_rounds_in_flight_is_no_clean_peak() {
         let t = Instant::now();
         let mut b = emptied(t);
-        round(&mut b, t, 90, 10, 150);
+        let now = round(&mut b, t, 90, 10, 150);
         assert_eq!(b.clean_peak, 80 * PKT, "a lossy round's in-flight set the clean peak");
+        round(&mut b, now, 100, 0, 80);
+        assert_eq!(b.clean_peak, 80 * PKT, "a lossy round's in-flight carried into the next round's peak");
     }
 
     /// **The restart's cap holds for the round it begins only**: when that round ends, the window is BBR's again.
@@ -444,9 +446,9 @@ mod tests {
         assert_eq!(b.cap(), None);
     }
 
-    /// Before any round has measured a rate, an idle leaves the window BBR's.
+    /// Before any round has ended clean, an idle leaves the window BBR's.
     #[test]
-    fn an_idle_before_a_rate_sets_no_cap() {
+    fn an_idle_before_a_clean_round_sets_no_cap() {
         let mut b = bound();
         let t = Instant::now();
         b.srtt = RTT;
