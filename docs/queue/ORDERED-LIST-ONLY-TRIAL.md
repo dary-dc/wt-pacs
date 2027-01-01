@@ -1,11 +1,12 @@
 state: started
 started: 2027-01-01 04:06 UTC
-heartbeat: 2027-01-01 04:30 UTC
+heartbeat: 2027-01-01 04:50 UTC
 by: VCea7ALp
-outputs: claude/ordered-list-only-trial bac5dffd61
+outputs: claude/ordered-list-only-trial b37f631850
 
 ## Resume
 
+2027-01-01 04:50 UTC: Pilot running (rounds 100-101, r40 done ~04:52, ~2.5 h a round); rows pushed at b37f631850. Next as before: --visits on the pilot, after-pilot paragraph, counted rounds from 0.
 2027-01-01 04:30 UTC: Protocol pushed bac5dffd61 (branch) and a15ccf7fea (ledger page) before any counted row; host check: f230 VOID 4/9, f140 0/9. Pilot rounds 100-101 running since 04:30 (~3.5 h): TODAY=/tmp/wt-today FX=/tmp/fx FIRST=100 RUNS=2 OUT=lab/want-message/rows/lists-only-against-today-pilot.jsonl lab/want-message/against-today.sh. Next: against_today.py --visits on the pilot, the after-pilot paragraph pushed, counted rounds from 0 into rows/lists-only-against-today.jsonl, cut 2027-01-02 08:00. Rebuild if resumed: see page §1 (cert: openssl P-256 into server/dev-cert, client/dev-transport.json)
 2027-01-01 04:16 UTC: Rig ported at 0b5ad85a48 on claude/ordered-list-only-trial; builds: today /tmp/wt-today (8f4e57e66) default, this branch --features lab-levers (--send-window-bytes); fixtures /tmp/fx via series.mjs; next: smoke, host ceiling at f230/f140, protocol page, pilot rounds 100-101
 2027-01-01 04:06 UTC: claimed. Next: the brief.
