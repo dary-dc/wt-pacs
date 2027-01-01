@@ -2,10 +2,13 @@
 """Lists only against today: the rows read: each step's wait by arm, the pairs' interval against T, and the visits each needs.
 docs/transport/evidence/lists-only-against-today.md §2.
 
-    python3 lab/want-message/against_today.py ROWS.jsonl [--visits]
+    python3 lab/want-message/against_today.py ROWS.jsonl [--visits] [--kept FIRST.txt]
+
+--kept: the first trial's read (`against-today.txt`); each step it found a D-T gain, with L6-T's and L2-T's verdicts here.
 """
 import json
 import math
+import re
 import statistics as st
 import sys
 from collections import defaultdict
@@ -90,6 +93,7 @@ def main():
         extra[(r["link"], r["cell"], r["arm"])].append((twice(r), bytes_per_needed(r), r.get("dials"), r.get("firstPicture"), 0 in named_again(r)))
     print("VOID or failed visits by link:", {k: f"{v[1]}/{v[0]}" for k, v in void.items() if isinstance(k, str)})
     print("  and by arm:", {"/".join(k): f"{v[1]}/{v[0]}" for k, v in void.items() if not isinstance(k, str)})
+    verdicts = {}
     need = 0
     for (link, cell, name), arms in sorted(by.items()):
         t = arms.get("T") or {}
@@ -111,6 +115,7 @@ def main():
                     continue
                 lo, hi, s = iv
                 verdict = "gain" if hi < 0 else "loss" if lo > 0 else "same"
+                verdicts[(link, cell, name, a, b)] = f"{st.median(d):+.0f} [{lo:+.0f},{hi:+.0f}] {verdict}"
                 delta = max(100, 0.1 * (st.median(w for w, _, _ in arms[b].values())))
                 n = max(6, math.ceil((2.1 * s / delta) ** 2))
                 need = max(need, n)
@@ -124,6 +129,15 @@ def main():
               + (f" resend-0 {sum(x[4] for x in v)}/{len(v)}" if cell == "RETURN" else ""))
     if visits:
         print("rounds needed:", need)
+    if "--kept" in sys.argv:
+        first = open(sys.argv[sys.argv.index("--kept") + 1]).read().splitlines()
+        print("the first trial's D-T gains, and here:")
+        for line in first:
+            m = re.match(r"(\S+)\s+(\S+)\s+(\S+)\s.*\| D-T (\S+ \S+) gain", line)
+            if m:
+                link, cell, name, was = m.groups()
+                here = [f"{a}-T {verdicts.get((link, cell, name, a, 'T'), 'not run')}" for a in ("L6", "L2")]
+                print(f"  {link:5} {cell:11} {name:6} first {was}  " + "  ".join(here))
 
 
 if __name__ == "__main__":
