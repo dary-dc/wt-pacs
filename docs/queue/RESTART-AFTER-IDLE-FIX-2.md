@@ -1,11 +1,12 @@
 state: started
 started: 2027-01-01 03:55 UTC
-heartbeat: 2027-01-01 04:37 UTC
+heartbeat: 2027-01-01 04:47 UTC
 by: R6WPuhsL
 outputs: (none yet)
 
 ## Resume
 
+2027-01-01 04:47 UTC: Still waiting on CI for 795ae3e815; result drafted; then ledger.py done
 2027-01-01 04:37 UTC: PR 1113 body updated; waiting on CI for 795ae3e815 (gh api commits/795ae3e815/check-runs), then done
 2027-01-01 04:35 UTC: All pushed (795ae3e815): caps (1) and (2) screened, both overflow; (3) by reading; evidence §6, design line, line doc. Next: PR 1113 body, CI read, gate log, done
 2027-01-01 04:31 UTC: Option (2) screened (rows/v5-clean-peak): overflow 2/8 fix vs 4/8 parent, drops from 146 ms: fails. (3) fails on reading RFC 7661 4.4. Next: mutants, gate, evidence §6, line doc, PR 1113 body, done
