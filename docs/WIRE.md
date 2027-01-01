@@ -128,7 +128,12 @@ what a frame lost on the page costs are `claude/work-ledger:docs/queue/LIST-NEVE
   refused kept copy needs again), then the want's, none held or kept on the device. A frame that landed on this
   connection, or failed on its way on it, since `resend` last named it, is named in the `resend` of the first list
   that names it again, once; a list unchanged but for a non-empty `resend` is sent. It takes any frame that comes,
-  listed or not. A *wider* or *whole series* visit is refused at start: no keep part is offered with lists only.
+  listed or not. A frame a newer list leaves out before it is written never comes: the page ends the wait of the step
+  that asked it as passed, not failed (`view/store.js`), and keeps the frame if it comes after all.
+* **Why `resend`.** A frame is written once a connection, so the page names a frame it had and needs again: on a
+  device that cannot keep frames, or whose copy is gone (the memory window let it go, a lost decoder held it, a kept
+  copy was refused). On a live connection QUIC delivers every frame written, so a frame that fails on its way is a
+  framing fault of ours: it is named in `resend` the same way, and not expected.
 * **The server** keeps one place for the newest list and one bit a frame, *written on this connection*. A list
   replaces the one in the place as it arrives, its `resend` clearing the bits it names then, never when the loop
   reads; nothing is written because of a list, and a list never waits behind another message. The loop writes the
