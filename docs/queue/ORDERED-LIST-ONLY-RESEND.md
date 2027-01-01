@@ -4,6 +4,16 @@ heartbeat: 2027-01-01 02:31 UTC
 by: 6gbuRRLF
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: merge the release, drop a passed frame, rename `forget` to `resend`, the why in `WIRE.md`.
+1. Merge `origin/claude/release-v0` (PR 1102 in it) into `claude/ordered-list-only` `--no-ff`; resolve conflicts keeping both sides' intent; push.
+2. Page: when a newer list leaves out a frame still waited for, settle that wait as passed (no error); the newest list's own frames always come; a passed frame that lands anyway is kept. Read the viewer for any need of the passed frame first (stop if one).
+3. Retire the check's "a replaced want keeps the frame it asked" (evidence page line corrected, dated); add "the last step always lands", repeated enough to catch 1 in 5 (theory: 20 runs miss with p=0.8^20 ~ 1%), mutated.
+4. Rename `forget` -> `resend` on wire, page, server, WASM, tests, docs; `git grep -i forget` checks none is left in these.
+5. `docs/WIRE.md` §The list: why `resend` exists, a few lines.
+6. Gate here (`--quick --no-browser`, what the container runs), push, read the CI product job on the PR.
+
 ## Resume
 
 2027-01-01 02:31 UTC: claimed. Next: the brief.
