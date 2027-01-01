@@ -40,6 +40,8 @@ pub struct LossBound {
     inflight_hi: Option<u64>,
     /// Packets the next clean round adds to `inflight_hi`.
     growth: u64,
+    /// Since a restart from idle and until a lossy round, clean rounds add one packet, not twice the last.
+    growth_linear: bool,
 }
 
 impl LossBound {
@@ -59,6 +61,7 @@ impl LossBound {
             rates: VecDeque::with_capacity(ROUNDS),
             inflight_hi: None,
             growth: 1,
+            growth_linear: false,
         }
     }
 
@@ -87,9 +90,12 @@ impl LossBound {
             let floor = (BETA * self.bdp()) as u64;
             self.inflight_hi = Some(self.in_flight.max(floor));
             self.growth = 1;
+            self.growth_linear = false;
         } else if let Some(hi) = self.inflight_hi {
             self.inflight_hi = Some(hi.saturating_add(self.growth.saturating_mul(u64::from(self.mtu))));
-            self.growth = self.growth.saturating_mul(2);
+            if !self.growth_linear {
+                self.growth = self.growth.saturating_mul(2);
+            }
         }
         self.round_start = Some(now);
         self.round_delivered = 0;
@@ -97,7 +103,7 @@ impl LossBound {
         self.round_app_limited = false;
     }
 
-    /// BBR's restart from idle under quinn's pacer: a cap that paces the best rate, regrown as a lossy round's is, and a
+    /// BBR's restart from idle under quinn's pacer: a cap that paces the best rate, regrown a packet a clean round, and a
     /// round begun at the restart. `docs/transport/evidence/restart-after-idle.md`.
     fn restart(&mut self, now: Instant) {
         let paced = (self.best_rate() * self.srtt.as_secs_f64() / PACER_GAIN).max(self.bdp());
@@ -105,6 +111,7 @@ impl LossBound {
             let hi = (paced / HEADROOM) as u64;
             self.inflight_hi = Some(self.inflight_hi.map_or(hi, |h| h.min(hi)));
             self.growth = 1;
+            self.growth_linear = true;
         }
         self.round_start = Some(now);
         self.round_delivered = 0;
@@ -192,6 +199,7 @@ impl Controller for LossBound {
             rates: self.rates.clone(),
             inflight_hi: self.inflight_hi,
             growth: self.growth,
+            growth_linear: self.growth_linear,
         })
     }
 
@@ -395,5 +403,24 @@ mod tests {
         b.on_end_acks(t, 0, true, None);
         b.on_sent(t + 4 * RTT, PKT, 1);
         assert_eq!(b.cap(), None);
+    }
+
+    /// **After a restart clean rounds add one packet each, and a lossy round brings back 1, 2, 4…**
+    #[test]
+    fn after_a_restart_clean_rounds_add_a_packet_each() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        b.on_sent(t + 4 * RTT, PKT, 1);
+        let hi = b.inflight_hi.unwrap();
+        let mut now = t + 4 * RTT;
+        for _ in 0..3 {
+            now = round(&mut b, now, 100, 0, 80);
+        }
+        assert_eq!(b.inflight_hi.unwrap() - hi, 3 * PKT, "the restart's cap did not regrow a packet a round");
+        now = round(&mut b, now, 90, 10, 150);
+        let hi = b.inflight_hi.unwrap();
+        now = round(&mut b, now, 100, 0, 150);
+        round(&mut b, now, 100, 0, 150);
+        assert_eq!(b.inflight_hi.unwrap() - hi, 3 * PKT, "a lossy round did not bring back the doubling");
     }
 }
