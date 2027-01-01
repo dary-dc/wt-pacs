@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2027-01-01 02:47 UTC
-heartbeat: 2027-01-01 03:33 UTC
+heartbeat: 2027-01-01 03:53 UTC
 by: wB58yqhw
-outputs: (none yet)
+outputs: claude/work-ledger d03e3ec8b0 docs/queue/RESTART-AFTER-IDLE-FIX-REVIEW/; no PR; fix rows RESTART-AFTER-IDLE-FIX-2 and its review
 
 ## Plan
 
@@ -22,3 +22,17 @@ Ends "holds" (the fix's verdict, not adopted, stands) or fix rows. Not merged.
 2027-01-01 02:47 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 1113 (claude/restart-after-idle f506af5c27). Findings: docs/queue/RESTART-AFTER-IDLE-FIX-REVIEW/findings.md.
+§4 recomputed from rows/v3 by an independent reader (read.py). Every count matches.
+Rerun (measured, 8 fresh rounds): r40 FLICK 0/3 %, D and DS, interleaved against list-a-stream-each 65bd28db8d, 64 visits, one relay in a cloud container. Rows and raw logs are beside the findings.
+Overflow in the 400 ms after the restart: 15/32 on the parent against 2/32 on the fix. Stops over 1590 ms: 13/32 against 8/32. 3 fix stops were over 2 s (slow restarts, ~364 packets in 400 ms).
+Pooled with the fix row's run: overflow 36/80 against 2/80, late 27/80 against 23/80. Neither run separates the trees on late stops.
+B1: "the overflow is gone (0/48)" does not replicate. Two D 3 % fix visits overflowed from 119 and 174 ms, with bursts over the line rate (BBR's window as the floor, derived). §4, §5 and the owner paragraph need correcting in place.
+B2: CI's gate (product) is red on PR 1113. check_personal_paths flags run.sh's /home/user paths.
+m1: after a restart the cap regrows one packet a round until a lossy round, so it lasts the whole session (read). This is the cause of the slow restarts.
+m2: the 8 named mutants fail a test. 3 new ones survive: the older cap replaced, the idle timed from the last empty batch, and the BDP floor dropped (the floor is likely removable).
+m3: the fix was timed on the list's tree, not the PR's, and today's asks were not measured with it.
+The verdict holds: not ready, not merged. c725 was not rerun.
+Appended RESTART-AFTER-IDLE-FIX-2 (B1, B2, then a restart cap held one round) and its review.
+Owner: nothing to decide.
