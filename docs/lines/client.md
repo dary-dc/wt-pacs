@@ -9,6 +9,7 @@ on lossy wireless; bit-exact; fill and latency both count.
 
 ## State now
 
+* 2027-01-01 (RESTART-AFTER-IDLE-FIX-2-REVIEW, [`findings`](../queue/RESTART-AFTER-IDLE-FIX-2-REVIEW/findings.md), PR 1113 at `795ae3e815`, rerun 12 rounds r40 + 3 c725 interleaved): holds, no blocker; cap (2) overflows 26/48 against the parent's 20/48, not slow, the stop no earlier; CI green; m1–m4 minor. PR 1113 not to merge: closing it is the owner's.
 * 2027-01-01 (RESTART-AFTER-IDLE-FIX-REVIEW, [`findings`](../queue/RESTART-AFTER-IDLE-FIX-REVIEW/findings.md), PR 1113 at `f506af5c27`, rerun 8 rounds r40 interleaved): the verdict holds (not ready); B1, the overflow after the idle is fewer, not gone (2/32 on the rerun); B2, CI red on `run.sh`'s paths; m1–m3 minor. RESTART-AFTER-IDLE-FIX-2 and its review appended.
 * 2027-01-01 (RESEND-HOW-OFTEN-FIX-REVIEW, [`findings`](../queue/RESEND-HOW-OFTEN-FIX-REVIEW/findings.md), reading at `27eebeff2a`, nothing run): holds; B1 (C8) reached in the code and by the product's own test, m1–m4 closed, nothing else changed; n1 (five cases removable by four changes, not "four"), n2 (§5 does not place C8, C3, C4) wording minors. The page waits on the owner.
 * 2027-01-01 (RESEND-HOW-OFTEN-FIX, [`page`](../queue/RESEND-HOW-OFTEN/page.md) corrected in place, reading at `27eebeff2a`, nothing run): B1 closed as C8, a failed exact frame pressed again, named in `resend`, not known how often, removable by the page; now eight cases, four removable, C1, C5, C7 left; m1–m4 closed. RESEND-HOW-OFTEN-FIX-REVIEW next.
