@@ -1,0 +1,7 @@
+('1', 'L') n 24 held 1 holds [110] frame-late 0 [] stop p50/p90/max 423 427 432 no-read 0
+('1', 'S') n 24 held 1 holds [111] frame-late 0 [] stop p50/p90/max 422 424 430 no-read 0
+('3', 'L') n 24 held 4 holds [59, 65, 94, 123] frame-late 1 [590] stop p50/p90/max 423 431 590 no-read 0
+('3', 'S') n 24 held 2 holds [73, 102] frame-late 0 [] stop p50/p90/max 421 435 440 no-read 0
+rounds x loss 48 both arms same seed in each: True distinct seeds 24
+pooled frame-late L 1 / 48 S 0 / 48 p 0.5
+pooled held L 5 / 48 S 3 / 48 p 0.357
