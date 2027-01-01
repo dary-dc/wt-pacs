@@ -22,7 +22,10 @@ pub struct LossBound {
     inner: Box<dyn Controller>,
     mtu: u16,
     min_rtt: Duration,
+    srtt: Duration,
     in_flight: u64,
+    /// When the last batch of acknowledgements left nothing in flight, until the next send.
+    empty_since: Option<Instant>,
     /// A round ends with the first acknowledgement of a packet sent after it began, once it has
     /// delivered the window's floor; it is judged at the end of that acknowledgement's batch.
     round_start: Option<Instant>,
@@ -30,11 +33,16 @@ pub struct LossBound {
     round_delivered: u64,
     round_lost: u64,
     round_app_limited: bool,
+    round_peak: u64,
+    /// The largest in-flight of a round that was not lossy.
+    clean_peak: u64,
     /// Bytes per second delivered in each of the last `ROUNDS` rounds that were not app-limited.
     rates: VecDeque<f64>,
     inflight_hi: Option<u64>,
     /// Packets the next clean round adds to `inflight_hi`.
     growth: u64,
+    /// The cap of the round begun at a restart from idle, gone when that round ends.
+    restart_cap: Option<u64>,
 }
 
 impl LossBound {
@@ -43,15 +51,20 @@ impl LossBound {
             inner: bbr.build(now, mtu),
             mtu,
             min_rtt: Duration::ZERO,
+            srtt: Duration::ZERO,
             in_flight: 0,
+            empty_since: None,
             round_start: None,
             round_ends: false,
             round_delivered: 0,
             round_lost: 0,
             round_app_limited: false,
+            round_peak: 0,
+            clean_peak: 0,
             rates: VecDeque::with_capacity(ROUNDS),
             inflight_hi: None,
             growth: 1,
+            restart_cap: None,
         }
     }
 
@@ -80,19 +93,40 @@ impl LossBound {
             let floor = (BETA * self.bdp()) as u64;
             self.inflight_hi = Some(self.in_flight.max(floor));
             self.growth = 1;
-        } else if let Some(hi) = self.inflight_hi {
-            self.inflight_hi = Some(hi.saturating_add(self.growth.saturating_mul(u64::from(self.mtu))));
-            self.growth = self.growth.saturating_mul(2);
+        } else {
+            self.clean_peak = self.clean_peak.max(self.round_peak);
+            if let Some(hi) = self.inflight_hi {
+                self.inflight_hi = Some(hi.saturating_add(self.growth.saturating_mul(u64::from(self.mtu))));
+                self.growth = self.growth.saturating_mul(2);
+            }
         }
+        self.restart_cap = None;
+        self.round_peak = 0;
         self.round_start = Some(now);
         self.round_delivered = 0;
         self.round_lost = 0;
         self.round_app_limited = false;
     }
 
+    /// For the round a restart from idle begins, the window is capped at the largest in-flight a round carried without
+    /// loss. `docs/transport/evidence/restart-after-idle.md`.
+    fn restart(&mut self, now: Instant) {
+        self.restart_cap = (self.clean_peak > 0).then_some(self.clean_peak);
+        self.round_peak = 0;
+        self.round_start = Some(now);
+        self.round_delivered = 0;
+        self.round_lost = 0;
+        self.round_app_limited = false;
+    }
+
+    /// Bytes per second.
+    fn best_rate(&self) -> f64 {
+        self.rates.iter().copied().fold(0.0, f64::max)
+    }
+
     /// The best rate of the last rounds × the minimum round trip, in bytes; 0 before a round closes.
     fn bdp(&self) -> f64 {
-        self.rates.iter().copied().fold(0.0, f64::max) * self.min_rtt.as_secs_f64()
+        self.best_rate() * self.min_rtt.as_secs_f64()
     }
 
     fn floor(&self) -> u64 {
@@ -100,23 +134,30 @@ impl LossBound {
     }
 
     fn cap(&self) -> Option<u64> {
-        let hi = self.inflight_hi?;
-        Some(((HEADROOM * hi as f64) as u64).max(self.floor()))
+        let loss_cap = self.inflight_hi.map(|hi| (HEADROOM * hi as f64) as u64);
+        let cap = loss_cap.into_iter().chain(self.restart_cap).min()?;
+        Some(cap.max(self.floor()))
     }
 }
 
 impl Controller for LossBound {
     fn on_sent(&mut self, now: Instant, bytes: u64, last_packet_number: u64) {
+        if self.empty_since.take().is_some_and(|t| now.duration_since(t) > self.srtt) {
+            self.restart(now);
+        }
         self.inner.on_sent(now, bytes, last_packet_number);
     }
 
     fn on_ack(&mut self, now: Instant, sent: Instant, bytes: u64, app_limited: bool, rtt: &RttEstimator) {
+        self.srtt = rtt.get();
         self.note_ack(now, sent, bytes, app_limited, rtt.min());
         self.inner.on_ack(now, sent, bytes, app_limited, rtt);
     }
 
     fn on_end_acks(&mut self, now: Instant, in_flight: u64, app_limited: bool, largest: Option<u64>) {
         self.in_flight = in_flight;
+        self.round_peak = self.round_peak.max(in_flight);
+        self.empty_since = if in_flight == 0 { self.empty_since.or(Some(now)) } else { None };
         if let (true, Some(start)) = (std::mem::take(&mut self.round_ends), self.round_start) {
             self.end_round(now, start);
         }
@@ -149,15 +190,20 @@ impl Controller for LossBound {
             inner: self.inner.clone_box(),
             mtu: self.mtu,
             min_rtt: self.min_rtt,
+            srtt: self.srtt,
             in_flight: self.in_flight,
+            empty_since: self.empty_since,
             round_start: self.round_start,
             round_ends: self.round_ends,
             round_delivered: self.round_delivered,
             round_lost: self.round_lost,
             round_app_limited: self.round_app_limited,
+            round_peak: self.round_peak,
+            clean_peak: self.clean_peak,
             rates: self.rates.clone(),
             inflight_hi: self.inflight_hi,
             growth: self.growth,
+            restart_cap: self.restart_cap,
         })
     }
 
@@ -315,5 +361,99 @@ mod tests {
             now = round(&mut b, now, 100, 0, 80);
         }
         assert!(b.cap().is_some(), "the cap was lost");
+    }
+
+    /// Five rounds of 100 packets a round trip, then nothing in flight from `idle_at`, the smoothed round trip twice the
+    /// minimum.
+    fn emptied(idle_at: Instant) -> LossBound {
+        let mut b = bound();
+        let mut now = idle_at - 5 * RTT;
+        for _ in 0..5 {
+            now = round(&mut b, now, 100, 0, 80);
+        }
+        b.srtt = 2 * RTT;
+        b.on_end_acks(idle_at, 0, true, None);
+        b
+    }
+
+    /// **The first send after an idle longer than a smoothed round trip caps the window at the largest in-flight a
+    /// clean round reached**, 80 packets here, under BBR's window, and a round begins at it.
+    #[test]
+    fn a_send_after_an_idle_caps_the_window_at_the_clean_peak() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        assert!(b.inner.window() > 80 * PKT);
+        b.on_sent(t + 4 * RTT, PKT, 1);
+        assert_eq!(b.window(), 80 * PKT);
+        assert_eq!(b.round_start, Some(t + 4 * RTT), "the restart began no round");
+    }
+
+    /// **A lossy round's in-flight is no clean peak**, in its round or the next: 150 packets with 10 lost leave it at 80.
+    #[test]
+    fn a_lossy_rounds_in_flight_is_no_clean_peak() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        let now = round(&mut b, t, 90, 10, 150);
+        assert_eq!(b.clean_peak, 80 * PKT, "a lossy round's in-flight set the clean peak");
+        round(&mut b, now, 100, 0, 80);
+        assert_eq!(b.clean_peak, 80 * PKT, "a lossy round's in-flight carried into the next round's peak");
+    }
+
+    /// **The restart's cap holds for the round it begins only**: when that round ends, the window is BBR's again.
+    #[test]
+    fn the_restarts_cap_ends_with_its_round() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        b.on_sent(t + 4 * RTT, PKT, 1);
+        assert!(b.cap().is_some());
+        round(&mut b, t + 4 * RTT, 100, 0, 80);
+        assert_eq!(b.cap(), None, "the restart's cap outlived its round");
+        assert_eq!(b.window(), b.inner.window());
+    }
+
+    /// **A loss cap smaller than the restart's holds through the restart and after it**: a lossy round leaves
+    /// `inflight_hi` at 70 packets (0.85 × 70 under the clean peak's 80).
+    #[test]
+    fn a_smaller_loss_cap_holds_through_a_restart() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        round(&mut b, t, 90, 10, 50);
+        b.on_end_acks(t + RTT, 0, true, None);
+        let held = b.cap().expect("the lossy round set no cap");
+        assert!(held < 80 * PKT);
+        b.on_sent(t + 5 * RTT, PKT, 1);
+        assert_eq!(b.cap(), Some(held), "the restart's cap replaced a smaller one");
+        round(&mut b, t + 5 * RTT, 100, 0, 80);
+        assert!(b.cap().is_some_and(|c| c > held), "the loss cap was not kept after the restart");
+    }
+
+    /// **The idle is timed from the first batch that left nothing in flight**, not the last.
+    #[test]
+    fn the_idle_is_timed_from_the_first_empty_batch() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        b.on_end_acks(t + 2 * RTT, 0, true, None);
+        b.on_sent(t + 3 * RTT, PKT, 1);
+        assert!(b.cap().is_some(), "an idle of 1.5 smoothed round trips was timed from its last empty batch");
+    }
+
+    /// A send within a smoothed round trip of the last acknowledgement is no restart.
+    #[test]
+    fn a_send_soon_after_emptying_sets_no_cap() {
+        let t = Instant::now();
+        let mut b = emptied(t);
+        b.on_sent(t + RTT, PKT, 1);
+        assert_eq!(b.cap(), None);
+    }
+
+    /// Before any round has ended clean, an idle leaves the window BBR's.
+    #[test]
+    fn an_idle_before_a_clean_round_sets_no_cap() {
+        let mut b = bound();
+        let t = Instant::now();
+        b.srtt = RTT;
+        b.on_end_acks(t, 0, true, None);
+        b.on_sent(t + 4 * RTT, PKT, 1);
+        assert_eq!(b.cap(), None);
     }
 }
