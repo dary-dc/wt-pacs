@@ -53,6 +53,11 @@ def twice(row):
     return sum(1 for n in seen.values() if n > 1)
 
 
+def named_again(row):
+    """Frames some list named in its `resend`, in the order named."""
+    return [int(i) for u in row.get("up") or [] if len(u) > 3 and u[3] for i in u[3].split(",")]
+
+
 def bytes_per_needed(row):
     own = {f["i"]: f.get("bytes") or 0 for f in row.get("landed") or []}
     arrived = ((row.get("telemetry") or {}).get("arrivals") or {}).get("bytes")
@@ -81,7 +86,7 @@ def main():
             continue
         for name, wait, memory, idle_ms in judged(r):
             by[(r["link"], r["cell"], name)].setdefault(r["arm"], {})[r["round"]] = (wait, memory, idle_ms)
-        extra[(r["link"], r["cell"], r["arm"])].append((twice(r), bytes_per_needed(r), r.get("dials"), r.get("firstPicture")))
+        extra[(r["link"], r["cell"], r["arm"])].append((twice(r), bytes_per_needed(r), r.get("dials"), r.get("firstPicture"), 0 in named_again(r)))
     print("VOID or failed visits by link:", {k: f"{v[1]}/{v[0]}" for k, v in void.items() if isinstance(k, str)})
     print("  and by arm:", {"/".join(k): f"{v[1]}/{v[0]}" for k, v in void.items() if not isinstance(k, str)})
     need = 0
@@ -114,7 +119,8 @@ def main():
     for (link, cell, arm), v in sorted(extra.items()):
         med = lambda xs: st.median(x for x in xs if x is not None) if any(x is not None for x in xs) else None
         tw = [x[0] for x in v]
-        print(f"  {link:5} {cell:11} {arm:7} twice {med(tw)} (max {max(tw)}) bytes {med([x[1] for x in v]) or 0:.3f} dials {med([x[2] for x in v])} first {med([x[3] for x in v])}")
+        print(f"  {link:5} {cell:11} {arm:7} twice {med(tw)} (max {max(tw)}) bytes {med([x[1] for x in v]) or 0:.3f} dials {med([x[2] for x in v])} first {med([x[3] for x in v])}"
+              + (f" resend-0 {sum(x[4] for x in v)}/{len(v)}" if cell == "RETURN" else ""))
     if visits:
         print("rounds needed:", need)
 
