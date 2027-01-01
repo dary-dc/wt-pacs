@@ -51,10 +51,6 @@ UDP-blocked network, a device's paint, rootless publish or a field rate.
 The questions, one line each (the evidence: the design's §The questions by number;
 their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
-* 2027-01-01, the first flight after an idle: a restart cap at the last rate keeps it inside r40's queue (0/48 overflows
-  against 21/48) but starts too slow in 8 of 48 visits, the stop no earlier; a better starting estimate is next
-  ([`../transport/evidence/restart-after-idle.md`](../transport/evidence/restart-after-idle.md), PR #1113).
-
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on a phone's real links. `bbr-bound` capped at its floor
   by one small loss before its first full round: fixed on `claude/bbr-bound-first-round`, not rerun ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1).
 * **Controllers and links** (12-26, gathered in #975): theory [controllers](../transport/controllers.md),
@@ -100,11 +96,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 | PR | what | state |
 | --- | --- | --- |
-| #1113 | `bbr-bound`'s restart from idle (`claude/restart-after-idle`, into `claude/release-v0`): the overflow after an idle gone, the stop no earlier; not ready, its review next | draft |
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3); the shape adopted 12-11 |
-| #975 | ten controller and link studies (#941 to #965) | draft |
+| #1113 | `bbr-bound`'s restart from idle: [not ready](../transport/evidence/restart-after-idle.md) | draft |
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
 | gather 14 | #998 (no RTT sample from a held ACK, [held-ack-rtt](../transport/evidence/held-ack-rtt.md)); the server hunt's fixes #1026, #1029, #1030 | draft |
