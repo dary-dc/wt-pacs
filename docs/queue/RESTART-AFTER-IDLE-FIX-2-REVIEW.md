@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2027-01-01 04:56 UTC
-heartbeat: 2027-01-01 06:36 UTC
+heartbeat: 2027-01-01 06:39 UTC
 by: vmgEkMwU
-outputs: (none yet)
+outputs: claude/work-ledger 67f0bdf395 docs/queue/RESTART-AFTER-IDLE-FIX-2-REVIEW/; no PR; PR 1113 not merged
 
 ## Plan
 
@@ -30,3 +30,10 @@ Ends "holds" (verdict stands) or blocked for the owner (what the owner must deci
 2027-01-01 04:56 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2027-01-01: **holds**, no blocker. FIX-2's verdict stands: no restart held one round passes; PR 1113 (`claude/restart-after-idle` at 795ae3e815) not ready, not to merge. `docs/queue/RESTART-AFTER-IDLE-FIX-2-REVIEW/findings.md`.
+Recount (**measured** rows, read by this review's own `count.py`: longest silence a flight follows): every count of v4-one-round and v5-clean-peak matches the Result and §6.
+Rerun of cap (2), the branch's code (**measured**, branch's `run.sh`, rounds 44-55 fresh seeds, interleaved against 65bd28db8d, 120 visits, none errored): r40 FLICK overflow in the 400 ms after the restart 26/48 fix against 20/48 parent; none slow (0/48 under 535 datagrams); late 16/48 against 14/48; c725 3 rounds stop p50 within 4 ms, no overflow. Both readers agree. The screen's 2/8 against 4/8 does not replicate (m1).
+Mutants: the branch's 11 each fail a test; 6 of mine survive (m3, moot while unmerged). CI green on 795ae3e815 (run 53089259210). Scope: nothing outside the brief. m2 (a wording), m4 (read, no action).
+Fixtures: one relay in a 4-core container, r40 (20 Mbit/s, 20 ms, 170 pkts), c725 (103 Mbit/s, 13 ms), dbts_b1 sizes padded, bbr-bound --initial-window-bytes 240000 --shallow-send-buffer, Chromium headless; 12 visits a cell on r40, 3 on c725.
+For the owner, in plain words: I checked the second attempt again on fresh runs. The version left on the branch does not stop the buffer overflowing after a pause (26 of 48 visits against 20 of 48 without it) and does not make the picture arrive sooner. Its earlier, smaller test only looked better by chance. The verdict stands: nothing to merge. Your decision: close PR 1113 unadopted (my recommendation), or ask for a different kind of limit that lasts beyond the first round trip after a pause.
