@@ -1,0 +1,14 @@
+('FLICK', 'c725', 'dbts_b1', '--loss 1 --loss-model iid', 'D') n 24 held 1 [(305, 110)]
+('FLICK', 'c725', 'dbts_b1', '--loss 1 --loss-model iid', 'DS') n 24 held 1 [(312, 111)]
+('FLICK', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'D') n 24 held 4 [(302, 65), (304, 59), (310, 123), (321, 94)]
+('FLICK', 'c725', 'dbts_b1', '--loss 3 --loss-model iid', 'DS') n 24 held 2 [(316, 102), (322, 73)]
+every lossy c725 flick: held L 5/48 (4.5–22.2 %), S 3/48 (2.1–16.8 %), one-sided Fisher p 0.357; a frame late L 1, S 0, p 0.500
+own seed: held L 5/48 (4.5–22.2 %), S 3/48 (2.1–16.8 %), one-sided Fisher p 0.357; a frame late L 1, S 0, p 0.500
+Traceback (most recent call last):
+  File "/tmp/wt-ledger/docs/queue/LIST-A-STREAM-EACH-REVIEW/recount.py", line 55, in <module>
+    label, hl, n, wilson(hl, n), hs, m, wilson(hs, m), fisher_one_sided(hl, n, hs, m), fl, fs, fisher_one_sided(fl, n, fs, m)))
+                  ~~~~~~^^^^^^^
+  File "/tmp/wt-ledger/docs/queue/LIST-A-STREAM-EACH-REVIEW/recount.py", line 26, in wilson
+    p, d = k / n, 1 + z * z / n
+           ~~^~~
+ZeroDivisionError: division by zero
