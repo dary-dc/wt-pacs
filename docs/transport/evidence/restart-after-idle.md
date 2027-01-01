@@ -45,17 +45,77 @@ and in the 2 s from it (the stop's frame ends within it). The **stop** is the wa
 So option 1 does not give the behaviour; the restart is built in `loss_bound.rs` (option 2), the only lever the public
 `Controller` trait offers being the window.
 
-## 3 · The fix (option 2)
+## 3 · The fix (option 2), three caps tried
 
 On the first send after an idle longer than a smoothed round trip (nothing in flight at the last acknowledgement),
 `bbr-bound` caps the window at the best delivery rate of its last ten rounds × the smoothed round trip / 1.25, and at
 least one BDP (best rate × minimum round trip): under quinn's pacer that cap sends the best rate, BBR's restart. The cap
-is `inflight_hi`'s, regrown as after a lossy round (1, 2, 4… packets a clean round), and a round begins at the restart,
-so the round that spans the idle is not measured as one. Before any round has measured a rate, nothing changes. Three
-tests (`a_send_after_an_idle_caps_the_window_at_the_rate`, `a_send_soon_after_emptying_sets_no_cap`,
-`an_idle_before_a_rate_sets_no_cap`), each failing on its mutant (the restart not called; any gap a restart; the 1.25
-dropped; no round begun; no rate guard).
+is held as `inflight_hi`, and a round begins at the restart, so the round that spans the idle is not measured as one.
+Before any round has measured a rate, nothing changes. How the cap regrows, and its floor, were changed twice on what the
+first rounds showed (**measured**, rows in [`rows/v1`](../../../lab/restart-after-idle/rows/v1) and
+[`rows/v2`](../../../lab/restart-after-idle/rows/v2), two rounds each, then stopped):
 
-*Theory:* at 2.5 MB/s and a 100 ms smoothed round trip the cap is 200 kB, of which one 40 ms BDP (100 kB) is on the wire,
-so the queue holds about 100 kB of 246.8; RFC 7661's window cap (option 3) would also bound it but restarts below the
-rate, and was not built.
+| cap | commit | what two rounds showed |
+| --- | --- | --- |
+| 1 · the rate's, regrown 1, 2, 4… packets a clean round (as after a lossy round) | `8ff7df0036` | no overflow in the 400 ms, but the doubling refilled the queue: 5 of 8 fix visits on r40 overflowed 431–609 ms after the restart |
+| 2 · the rate's, regrown one packet a clean round until a lossy round | `9202459b1e` | D at 0 %: flights of ~15 kB (the queue's peak 17–19 kB), stop 2023 and 2039 ms: the last rounds' rates were app-limited, so the rate's cap was tiny |
+| 3 · as 2, and at least BBR's window at the restart | `19306b377d` | the run of §4 |
+
+Tests (`loss_bound.rs`): `a_send_after_an_idle_caps_the_window_at_the_rate`, `a_restart_under_bbrs_window_holds_bbrs_window`,
+`after_a_restart_clean_rounds_add_a_packet_each`, `a_send_soon_after_emptying_sets_no_cap`,
+`an_idle_before_a_rate_sets_no_cap`; each fails on its mutant (the restart not called; any gap a restart; the 1.25
+dropped; no round begun; no rate guard; BBR's window not the floor; growth not linear; a lossy round not bringing back the
+doubling).
+
+*Theory:* at 2.5 MB/s and a 100 ms smoothed round trip the rate's cap is 200 kB, of which one 40 ms BDP (100 kB) is on
+the wire, so the queue holds about 100 kB of 246.8. RFC 7661's window cap (option 3) was not built.
+
+## 4 · Results: cap 3 against its parent
+
+**Measured**, 2027-01-01 00:47–02:39 UTC, 12 rounds on r40 (FLICK at 3 % and 0 % loss up, D and DS), 6 on c725 (FLICK
+and JUMPS at 3 %, D and DS), 144 visits, the trees interleaved (§1). Rows, the relay's logs and the read:
+[`rows/v3`](../../../lab/restart-after-idle/rows/v3) (`read.out` is `read.py`'s output).
+
+| r40 FLICK | overflow in the 400 ms after the restart | a drop in the 2 s after it | stop over 1590 ms | stop p50 ms |
+| --- | --- | --- | --- | --- |
+| D 0 %, parent / fix | 3/12 / **0/12** | 5/12 / 0/12 | 2/12 / 2/12 | 1516 / 1516 |
+| DS 0 % | 10/12 / **0/12** | 12/12 / 3/12 | 4/12 / 6/12 | 1518 / 1658 |
+| D 3 % | 1/12 / **0/12** | 3/12 / 2/12 | 2/12 / 4/12 | 1518 / 1516 |
+| DS 3 % | 7/12 / **0/12** | 12/12 / 2/12 | 6/12 / 3/12 | 1566 / 1519 |
+| pooled | 21/48 / **0/48** | 32/48 / 7/48 | **14/48 / 15/48** | |
+
+* **The overflow after the idle is gone** (0 of 48 fix visits within 400 ms; the parent 21 of 48), and drops in the
+  2 s fall from 32 to 7 visits.
+* **The stop is not earlier.** Late stops are 15 of 48 on the fix against 14: in **8 fix visits the restart is too
+  slow** — 332–377 packets queued in the 400 ms against the parent's 549–857 — and the stop takes 2024–2088 ms, about
+  0.5 s late, with no drop at all; the same rounds' parent visits sent 800–850. Three DS 0 % fix visits sent 584–834 and
+  still overflowed 413–513 ms after the restart (a large BBR window at the restart is the floor, cap 3). The other late
+  fix visits (1589–1668 ms) had no drop in the 2 s or one after 860 ms.
+* **c725 unchanged** (**measured**, 6 rounds): stop p50 FLICK D 419 / 422 ms, DS 420 / 420; JUMPS D 417 / 418, DS 416 /
+  414 (parent / fix); no down drop on either tree.
+
+## 5 · Verdict and scope
+
+* **Option 1 fails** (**read**, §2): quinn's BBR has no restart from idle and its pacer never reads BBR's pacing rate.
+* **Option 2, as built, does not pass the check.** It keeps the first flight after the idle inside r40's queue in every
+  visit, but the stop is no earlier (15/48 late against 14/48) because the cap it restarts at is too small in a sixth of
+  the visits: neither the rate of the last rounds (app-limited under the shallow send buffer) nor BBR's window at the
+  restart (small after an opening loss) estimates the path, and a packet a round cannot recover in a flick's 1.5 s. It
+  is **not ready to merge**; the draft PR says so.
+* **What would decide it** (**theory**): a restart cap from an estimate that is not app-limited — the largest in-flight a
+  clean round reached before the idle, or BBR's own bandwidth filter, which quinn does not expose — or option 3 (RFC 7661).
+* *Scope:* §1's limits; the r40 late counts are 12 visits a cell.
+
+## For the owner, in plain words
+
+After a pause, the server used to restart with a burst that overflowed the 20 Mbit/s test link's buffer in almost half
+the visits, and a lost packet near the end of the picture the reader waited for cost a tenth of a second.
+
+The library's congestion control has no rule for restarting after a pause, so I added one: after a pause, send no faster
+than the speed the connection last measured. That stopped the overflow completely. But the reader did not get the last
+picture sooner: in one visit in six the "speed last measured" was far too low, because during the pause-free opening the
+server was rarely sending flat out, so its measurements undercounted. Those visits restarted at half speed and were half
+a second late, which cancels the gain.
+
+So the fix is not ready and should not be merged. The next step is a better starting estimate for the restart; until
+then nothing changes for readers. On the cellular test link nothing changed either way.
