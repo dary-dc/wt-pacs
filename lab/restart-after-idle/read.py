@@ -54,6 +54,8 @@ print("\nr40 visits late or dropping in the 2 s: variant round loss arm | stop m
 for key in sorted(k for k in cells if k[0] == "r40"):
     for r, x in cells[key]:
         raw = os.path.join(ROWS, "raw", f"{r['cell']}-r40-{key[2]}-{r['round']}-{r['arm']}-{key[4]}")
+        if not os.path.exists(f"{raw}/queue.log.gz"):
+            continue
         q = [tuple(map(int, l.split()[:2])) for l in gzip.open(f"{raw}/queue.log.gz", "rt")]
         i = next(i for i in range(1, len(q) - 1000) if q[i][0] - q[i - 1][0] > 1e9)
         t0 = q[i][0]
