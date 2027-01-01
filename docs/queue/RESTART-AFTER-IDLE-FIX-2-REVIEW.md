@@ -4,6 +4,18 @@ heartbeat: 2027-01-01 04:56 UTC
 by: vmgEkMwU
 outputs: (none yet)
 
+## Plan
+
+Decided: whether FIX-2's verdict (no restart held one round passes; none adopted; PR 1113 not to merge) holds.
+1. Recount v4-one-round and v5-clean-peak (overflow in the 400 ms after the restart, packets in those 400 ms, first
+   drop, stop time) from the raw relay logs with a reader written here, not the branch's nor the last review's `read.py`;
+   a count that differs from the Result is a finding.
+2. Time the branch's code (795ae3e815, option 2) against the parent 65bd28db8d, interleaved, fresh seeds (rounds 44+),
+   r40 FLICK 0/3 %, D and DS, by the branch's `run.sh`: as many rounds as fit ~45 min (aim 6). Refutes "held one round
+   overflows as the parent" if fix overflow is well under the parent's.
+3. Mutants redone on `loss_bound`, the 11 named plus one of mine; CI's run on 795ae3e815 read; diff scope read.
+Ends "holds" (verdict stands) or blocked for the owner (what the owner must decide).
+
 ## Resume
 
 2027-01-01 04:56 UTC: claimed. Next: the brief.
