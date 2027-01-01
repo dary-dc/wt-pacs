@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 23:37 UTC
-heartbeat: 2026-12-31 23:54 UTC
+heartbeat: 2027-01-01 00:03 UTC
 by: ZevbRWhG
 outputs: (none yet)
 
 ## Resume
 
+2027-01-01 00:03 UTC: 01-01 block 4 running, 30 of 96 rows pushed at d4f0af139e; resume: rerun BLOCK=4 only for rounds missing, then fresh_tail.py
 2026-12-31 23:54 UTC: 01-01 block 4 running; first rows pushed at 0117d9e071; resume: rerun BLOCK=4 only for rounds missing from stream-each-fresh.jsonl, then fresh_tail.py
 2026-12-31 23:54 UTC: 01-01 block 4 running; rows pushed at 0117d9e071; resume: rerun BLOCK=4 only for rounds missing from stream-each-fresh.jsonl, then fresh_tail.py
 2026-12-31 23:43 UTC: 01-01 block 4 running (started 23:43, ~62 min, 96 visits) on 0e2ad6c1fb; rows lab/want-message/rows/stream-each-fresh.jsonl pushed as they land; resume: rerun BLOCK=4 for rounds not yet in the rows, then fresh_tail.py, §verdict restated, line doc, PR into claude/ordered-list
