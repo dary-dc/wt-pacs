@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-01 02:31 UTC
-heartbeat: 2027-01-01 02:31 UTC
+heartbeat: 2027-01-01 02:35 UTC
 by: 6gbuRRLF
-outputs: (none yet)
+outputs: claude/ordered-list-only, 05b9cbd0f1, PR 1110
 
 ## Plan
 
@@ -16,6 +16,7 @@ Decided by the brief: merge the release, drop a passed frame, rename `forget` to
 
 ## Resume
 
+2027-01-01 02:35 UTC: 2027-01-01 02:55 UTC: step 1 done: release merged at 05b9cbd0f1 (conflicts in downloader.js and its test resolved, keep guard dropped; client unit tests pass). Next: step 2, the passed frame in downloader.js sendList and the viewer's controller.show
 2027-01-01 02:31 UTC: claimed. Next: the brief.
 
 ## Result
