@@ -126,13 +126,13 @@ for (const [o, k] of [[MessagePort.prototype, "postMessage"], [globalThis, "post
   };
 }
 `;
-// Each message the page writes up `[epoch ms, bytes, op]`, so a visit shows whether it sent the list.
+// Each message the page writes up `[epoch ms, bytes, op, resend]`, so a visit shows whether it sent the list and named a frame again.
 const UP = `if (!globalThis.__up) {
   globalThis.__up = [];
   const write = WritableStreamDefaultWriter.prototype.write;
   const text = new TextDecoder();
   WritableStreamDefaultWriter.prototype.write = function (chunk) {
-    if (chunk?.byteLength < 4096) globalThis.__up.push([Math.round(performance.timeOrigin + performance.now()), chunk.byteLength, text.decode(chunk).match(/"op":"(\\w+)"/)?.[1] ?? null]);
+    if (chunk?.byteLength < 4096) globalThis.__up.push([Math.round(performance.timeOrigin + performance.now()), chunk.byteLength, ...[/"op":"(\\w+)"/, /"resend":\\[([\\d,]+)\\]/].map((re) => text.decode(chunk).match(re)?.[1] ?? null)]);
     return write.call(this, chunk);
   };
 }
