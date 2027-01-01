@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-01 04:56 UTC
-heartbeat: 2027-01-01 05:42 UTC
+heartbeat: 2027-01-01 06:00 UTC
 by: vmgEkMwU
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "holds" (verdict stands) or blocked for the owner (what the owner must deci
 
 ## Resume
 
+2027-01-01 06:00 UTC: Rerun at round 49 of 55 (~6.5 min a round, ends ~06:40), rows pushed; next recount, mutants
 2027-01-01 05:42 UTC: Rerun at round 48 of 55, rows pushed; next wait (~06:05), recount with count.py, mutants
 2027-01-01 05:32 UTC: Rerun past round 45 (c725 rounds done at 46), rows pushed; next wait, recount, mutants
 2027-01-01 05:13 UTC: Rerun round 44 of 44-55 done, rows pushed to the review's rows/; run continues in /home/user/rows (run.sh K0=44 K1=55 C725_ROUNDS=3); CI read green (run 53089259210). Next: wait, recount with count.py, mutants
