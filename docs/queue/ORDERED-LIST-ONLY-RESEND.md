@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-01 02:31 UTC
-heartbeat: 2027-01-01 02:56 UTC
+heartbeat: 2027-01-01 03:06 UTC
 by: 6gbuRRLF
-outputs: claude/ordered-list-only, 1b4ff975c0, PR 1110
+outputs: claude/ordered-list-only, 3567e25599, PR 1110
 
 ## Plan
 
@@ -16,6 +16,7 @@ Decided by the brief: merge the release, drop a passed frame, rename `forget` to
 
 ## Resume
 
+2027-01-01 03:06 UTC: 2027-01-01 04:55 UTC: line doc at 3567e25599. CI run 53078407349 (1b4ff975c0): deploy, parts success; native, lab failure (not ported); product running. Next: read product job of 53078407349 and of the run on 3567e25599, then done
 2027-01-01 02:56 UTC: 2027-01-01 04:40 UTC: local: server 206/4, node, TS, every ts browser check of run_check.sh green at 1b4ff975c0; gate here stops at the WASM prerequisite (log pushed). Next: read CI run 53078407349 on PR 1110 (gh api repos/dary-dc/wt-pacs/actions/runs/53078407349/jobs), then the line doc and done
 2027-01-01 02:51 UTC: 2027-01-01 04:10 UTC: step 5 done at 1b4ff975c0. Next: step 6, scripts/gate.sh --quick --no-browser --brief --log /tmp/wt-ledger/docs/queue/ORDERED-LIST-ONLY-RESEND/gate.log, the ts browser arms of run_check.sh by hand, then CI on PR 1110
 2027-01-01 02:50 UTC: 2027-01-01 04:00 UTC: step 4 done at 3b70694d49: forget renamed resend (server 206/4 ignored, TS tests, node tests pass; session.js repinned; WASM cargo check native). Next: step 5, WIRE.md §The list why resend exists; then gate --quick --no-browser and the ts browser checks, push, open CI
