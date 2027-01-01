@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 23:25 UTC
-heartbeat: 2027-01-01 01:41 UTC
+heartbeat: 2027-01-01 02:01 UTC
 by: 4q9SNsK7
 outputs: claude/restart-after-idle 19306b377d, no PR yet
 
 ## Resume
 
+2027-01-01 02:01 UTC: 02:01: third cap's run in round 6 of 12 (r40 only from here, ~7 min a round); rows pushed. Next: RUN DONE, §4, verdict.
 2027-01-01 01:41 UTC: 01:41: third cap's run in round 4; so far no overflow in 400 ms on the fix (0/20 against 8/19), but 3 of 20 fix visits restart at ~360 packets a 400 ms and stop ~2.05 s. Next: wait for RUN DONE (~03:30), then §4 and the verdict.
 2027-01-01 01:21 UTC: 01:21: third cap's run in round 2 (rows pushed to lab/restart-after-idle/rows/v3). Next: wait for RUN DONE (~03:30).
 2027-01-01 01:02 UTC: 01:02: third cap's run in round 1 ; so far no fix visit overflowed. Next: wait for RUN DONE in /home/user/m-rows/run.log (~02:50), copy rows to lab/restart-after-idle/rows/v3, evidence §4, gate, PR.
