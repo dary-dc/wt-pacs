@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-01 03:57 UTC
-heartbeat: 2027-01-01 03:57 UTC
+heartbeat: 2027-01-01 03:58 UTC
 by: 9Wgyasak
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready for the trial: branch, commit" or fix rows (with their reviews, adde
 
 ## Resume
 
+2027-01-01 03:58 UTC: read: the merge (release files kept, conflicts resolved to lists-only wire + release's keep-part removal), the settle in view/store.js, the rename (word-level pure), WIRE.md; next: node tests + mutant, cargo test, gate --quick --no-browser, the browser check and its mutant, CI read
 2027-01-01 03:57 UTC: claimed. Next: the brief.
 
 ## Result
