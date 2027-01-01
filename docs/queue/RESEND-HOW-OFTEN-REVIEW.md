@@ -4,6 +4,16 @@ heartbeat: 2027-01-01 03:45 UTC
 by: zVPkNQKj
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review of `docs/queue/RESEND-HOW-OFTEN/page.md` (by L46GAAyC; this session wrote none of it); reading only.
+1. Each case C1-C7 and each struck one reached in the client at `claude/ordered-list-only` 27eebeff2a by my own reading,
+   every cited line opened.
+2. Each quote opened at its source (Firefox pref, WebKit, Chromium quota, MDN); a quote not reachable from here says so.
+3. Each derived number recomputed (view windows, coded sizes, 364 frames / 59.7 MB, Incognito quota, §4 costs).
+4. A search for a path that lets go of a frame's bytes the page misses (grep the downloader, cache, store, controller).
+Findings in `docs/queue/RESEND-HOW-OFTEN-REVIEW/findings.md`; ends "holds", or fix rows appended (FIX, FIX-REVIEW).
+
 ## Resume
 
 2027-01-01 03:45 UTC: claimed. Next: the brief.
