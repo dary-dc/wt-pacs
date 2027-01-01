@@ -1,11 +1,12 @@
 state: started
 started: 2027-01-01 04:06 UTC
-heartbeat: 2027-01-01 08:07 UTC
+heartbeat: 2027-01-01 08:28 UTC
 by: VCea7ALp
-outputs: claude/ordered-list-only-trial 8c7332926f
+outputs: claude/ordered-list-only-trial becd188ce7
 
 ## Resume
 
+2027-01-01 08:28 UTC: 08:27 rows at becd188ce7. The worker restarted at ~08:20 and killed the pilot in round 101 at f140 TURN-CLOCK (that cell's partial rows dropped); the rest of round 101 (f140 TURN-CLOCK, BURST, OPEN-SCROLL, RETURN; SMALL on all six) running via setsid. Next: --visits on the pilot, after-pilot paragraph, counted rounds from 0.
 2027-01-01 08:07 UTC: 08:07 rows at 8c7332926f. Pilot round 101 at f230. Next: --visits on the pilot, after-pilot paragraph, counted rounds from 0.
 2027-01-01 07:38 UTC: 07:38 rows at c37e5bbf3d. Pilot round 101 at c725. Next: --visits on the pilot, after-pilot paragraph, counted rounds from 0.
 2027-01-01 07:09 UTC: 07:09 rows at dd983ae473. Pilot round 101 running; against_today.py --kept reads the first trial's gains beside L6-T and L2-T. Next: --visits on the pilot, after-pilot paragraph, counted rounds from 0.
