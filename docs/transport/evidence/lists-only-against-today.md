@@ -84,6 +84,15 @@ cut at **2027-01-02 08:00 UTC**; a cell short of its `n` is reported with its in
 same within the spread**. *The gains kept:* where the first trial found D − T a gain, L2 − T and L6 − T are each a gain.
 *W at 6 MiB costs nothing:* no gesture on any link is a loss of L6 − L2. A loss is named with its gesture and link.
 
+**After the pilot, before any counted row** (written 2027-01-01 08:50 UTC by the trial's session). The pilot's two rounds
+(`lists-only-against-today-pilot.jsonl`, read by `against_today.py --visits` into `lists-only-against-today-pilot.txt`;
+round 101 was cut by a restart of this session's container at f140 TURN-CLOCK, that cell's partial rows dropped and it
+and the rest of the round rerun, 08:28–08:47) ask for up to 175 rounds, driven by r150 SMALL's jump (175), r150 JUMP
+(73) and r150 FLICK's L6 − L2 (33); 458 of 487 judged pairs ask for 6, 16 more for 10 or fewer. At about 2.2 h a round
+the cut allows about 10; the cells past it are reported as they stand. VOID visits: r40 0, r150 0, c725 1, c55 0,
+**f230 6 and f140 9 of 60** (10 % and 15 %, under one in four, over one in ten): both fast links run; every claim there
+carries the one-in-ten reading beside it.
+
 ## 3 · Predictions, before any counted row
 
 From `docs/queue/LIST-IN-THEORY/page.md` on the ledger (**theory** and **derived** there; BBR keeps about one

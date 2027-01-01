@@ -1,0 +1,360 @@
+VOID or failed visits by link: {'r40': '0/60', 'r150': '0/60', 'c725': '1/60', 'c55': '0/60', 'f230': '6/60', 'f140': '9/60'}
+  and by arm: {'r40/L2': '0/20', 'r40/T': '0/20', 'r40/L6': '0/20', 'r150/L2': '0/20', 'r150/T': '0/20', 'r150/L6': '0/20', 'c725/L2': '0/20', 'c725/T': '0/20', 'c725/L6': '1/20', 'c55/L2': '0/20', 'c55/T': '0/20', 'c55/L6': '0/20', 'f230/L2': '1/20', 'f230/T': '3/20', 'f230/L6': '2/20', 'f140/L2': '2/20', 'f140/T': '2/20', 'f140/L6': '5/20'}
+c55   BURST       step0   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   BURST       step1   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   BURST       step2   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   BURST       step3   T    430 (2, mem 0, idle 0)  L6    435 (2, mem 0, idle 0)  L2    423 (2, mem 0, idle 0)  | L6-T +4 [-53,+62] same n=6  | L2-T -8 [-103,+88] same n=6  | L6-L2 +12 [-141,+165] same n=6
+c55   BURST       step4   T    644 (2, mem 0, idle 0)  L6    558 (2, mem 0, idle 0)  L2    472 (2, mem 0, idle 0)  | L6-T -86 [-1192,+1020] same n=7  | L2-T -172 [-172,-172] gain n=6  | L6-L2 +86 [-1020,+1192] same n=7
+c55   BURST       step5   T    644 (2, mem 0, idle 0)  L6    558 (2, mem 0, idle 0)  L2    468 (2, mem 0, idle 0)  | L6-T -86 [-1185,+1014] same n=7  | L2-T -175 [-188,-162] gain n=6  | L6-L2 +90 [-997,+1176] same n=7
+c55   FLICK       stop    T    795 (2, mem 0, idle 0)  L6    459 (2, mem 0, idle 0)  L2    458 (2, mem 0, idle 0)  | L6-T -336 [-349,-323] gain n=6  | L2-T -336 [-406,-267] gain n=6  | L6-L2 +0 [-57,+58] same n=6
+c55   JUMP        stop    T    241 (2, mem 0, idle 30)  L6    226 (2, mem 0, idle 30)  L2    229 (2, mem 0, idle 30)  | L6-T -14 [-46,+17] same n=6  | L2-T -12 [-63,+39] same n=6  | L6-L2 -2 [-22,+17] same n=6
+c55   JUMPS       step0   T    254 (2, mem 0, idle 31)  L6    242 (2, mem 0, idle 30)  L2    241 (2, mem 0, idle 30)  | L6-T -12 [-25,+1] same n=6  | L2-T -14 [-20,-7] gain n=6  | L6-L2 +2 [-18,+21] same n=6
+c55   JUMPS       step1   T    762 (2, mem 0, idle 0)  L6    589 (2, mem 0, idle 0)  L2    416 (2, mem 0, idle 0)  | L6-T -173 [-2346,+2000] same n=26  | L2-T -346 [-366,-327] gain n=6  | L6-L2 +174 [-2019,+2366] same n=27
+c55   JUMPS       step2   T    763 (2, mem 0, idle 0)  L6    592 (2, mem 0, idle 0)  L2    420 (2, mem 0, idle 0)  | L6-T -172 [-2402,+2059] same n=28  | L2-T -342 [-374,-311] gain n=6  | L6-L2 +171 [-2028,+2370] same n=27
+c55   NORMAL      step0   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T -0 [-7,+6] same n=6  | L6-L2 +0 [-6,+7] same n=6
+c55   NORMAL      step1   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+c55   NORMAL      step10  T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+c55   NORMAL      step11  T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+c55   NORMAL      step2   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   NORMAL      step3   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   NORMAL      step4   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   NORMAL      step5   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   NORMAL      step6   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   NORMAL      step7   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   NORMAL      step8   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T -0 [-7,+6] same n=6  | L2-T -0 [-7,+6] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   NORMAL      step9   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   OPEN-SCROLL stop    T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   RETURN      step0   T    234 (2, mem 0, idle 29)  L6    233 (2, mem 0, idle 30)  L2    232 (2, mem 0, idle 30)  | L6-T -2 [-21,+18] same n=6  | L2-T -2 [-142,+138] same n=6  | L6-L2 +0 [-158,+159] same n=6
+c55   RETURN      step1   T    728 (2, mem 0, idle 34)  L6    398 (2, mem 0, idle 32)  L2    396 (2, mem 0, idle 33)  | L6-T -330 [-343,-317] gain n=6  | L2-T -332 [-338,-325] gain n=6  | L6-L2 +2 [-5,+8] same n=6
+c55   RUN         stop    T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c55   SMALL       step0   T    220 (2, mem 0, idle 16)  L6    196 (2, mem 0, idle 0)  L2    173 (2, mem 0, idle 0)  | L6-T -25 [-228,+178] same n=6  | L2-T -48 [-600,+505] same n=6  | L6-L2 +22 [-327,+372] same n=6
+c55   SMALL       whole   T   6905 (2, mem 0, idle 0)  L6   3003 (2, mem 0, idle 0)  L2   2973 (2, mem 0, idle 0)  | L6-T -3902 [-4391,-3414] gain n=6  | L2-T -3932 [-4293,-3571] gain n=6  | L6-L2 +30 [-98,+157] same n=6
+c55   TURN-CLOCK  stop    T      5 (2, mem 2, idle 0)  L6      5 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T -1 [-1,-1] gain n=6  | L6-L2 +1 [+1,+1] loss n=6
+c725  BURST       step0   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  BURST       step1   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  BURST       step2   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  BURST       step3   T    398 (2, mem 0, idle 0)  L6    398 (2, mem 0, idle 0)  L2    397 (2, mem 0, idle 0)  | L6-T +0 [-51,+51] same n=6  | L2-T -0 [-7,+6] same n=6  | L6-L2 +0 [-44,+45] same n=6
+c725  BURST       step4   T    645 (2, mem 0, idle 0)  L6    385 (2, mem 0, idle 0)  L2    385 (2, mem 0, idle 0)  | L6-T -260 [-1328,+808] same n=7  | L2-T -260 [-1328,+808] same n=7  | L6-L2 +0 [+0,+0] same n=6
+c725  BURST       step5   T    642 (2, mem 0, idle 0)  L6    381 (2, mem 0, idle 0)  L2    384 (2, mem 0, idle 0)  | L6-T -260 [-1373,+852] same n=7  | L2-T -258 [-1402,+886] same n=8  | L6-L2 -2 [-34,+29] same n=6
+c725  FLICK       stop    T    767 (2, mem 0, idle 0)  L6    420 (2, mem 0, idle 0)  L2    421 (2, mem 0, idle 0)  | L6-T -346 [-353,-340] gain n=6  | L2-T -346 [-384,-308] gain n=6  | L6-L2 -0 [-32,+31] same n=6
+c725  JUMP        stop    T    206 (2, mem 0, idle 14)  L6    201 (2, mem 0, idle 16)  L2    204 (2, mem 0, idle 18)  | L6-T -5 [-56,+46] same n=6  | L2-T -2 [-27,+23] same n=6  | L6-L2 -3 [-28,+22] same n=6
+c725  JUMPS       step0   T    214 (2, mem 0, idle 14)  L6    210 (2, mem 0, idle 16)  L2    212 (2, mem 0, idle 16)  | L6-T -4 [-4,-4] gain n=6  | L2-T -2 [-33,+30] same n=6  | L6-L2 -2 [-34,+29] same n=6
+c725  JUMPS       step1   T    760 (2, mem 0, idle 0)  L6    418 (2, mem 0, idle 0)  L2    417 (2, mem 0, idle 0)  | L6-T -343 [-343,-343] gain n=6  | L2-T -344 [-350,-337] gain n=6  | L6-L2 +0 [-6,+7] same n=6
+c725  JUMPS       step2   T    764 (2, mem 0, idle 0)  L6    417 (2, mem 0, idle 0)  L2    418 (2, mem 0, idle 0)  | L6-T -346 [-366,-327] gain n=6  | L2-T -346 [-359,-333] gain n=6  | L6-L2 -0 [-7,+6] same n=6
+c725  NORMAL      step0   T      3 (2, mem 2, idle 3)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T -0 [-7,+6] same n=6  | L2-T -1 [-1,-1] gain n=6  | L6-L2 +0 [-6,+7] same n=6
+c725  NORMAL      step1   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-6,+7] same n=6
+c725  NORMAL      step10  T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  NORMAL      step11  T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  NORMAL      step2   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  NORMAL      step3   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  NORMAL      step4   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T -0 [-7,+6] same n=6  | L2-T +0 [-13,+13] same n=6  | L6-L2 -0 [-7,+6] same n=6
+c725  NORMAL      step5   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  NORMAL      step6   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  NORMAL      step7   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  NORMAL      step8   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+c725  NORMAL      step9   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  OPEN-SCROLL stop    T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  RETURN      step0   T    206 (2, mem 0, idle 14)  L6    202 (2, mem 0, idle 16)  L2    204 (2, mem 0, idle 15)  | L6-T -4 [-4,-4] gain n=6  | L2-T -2 [-27,+23] same n=6  | L6-L2 -2 [-27,+23] same n=6
+c725  RETURN      step1   T    728 (2, mem 0, idle 14)  L6    397 (2, mem 0, idle 18)  L2    397 (2, mem 0, idle 18)  | L6-T -330 [-337,-324] gain n=6  | L2-T -330 [-337,-324] gain n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  RUN         stop    T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+c725  SMALL       step0   T    184 (2, mem 0, idle 0)  L6    161 (1, mem 0, idle 0)  L2     98 (2, mem 0, idle 0)  | L2-T -86 [-1281,+1109] same n=8
+c725  SMALL       whole   T   3921 (2, mem 0, idle 0)  L6   2665 (1, mem 0, idle 0)  L2   2605 (2, mem 0, idle 0)  | L2-T -1316 [-1701,-930] gain n=6
+c725  TURN-CLOCK  stop    T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+f140  BURST       step0   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f140  BURST       step1   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+f140  BURST       step2   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f140  BURST       step3   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2    348 (2, mem 0, idle 144)  | L6-T +0 [-13,+13] same n=6  | L2-T +344 [+319,+369] loss n=6  | L6-L2 -344 [-382,-306] gain n=6
+f140  BURST       step4   T    126 (2, mem 0, idle 0)  L6    124 (2, mem 0, idle 0)  L2    362 (2, mem 0, idle 152)  | L6-T -2 [-33,+30] same n=6  | L2-T +237 [+212,+262] loss n=6  | L6-L2 -238 [-245,-232] gain n=6
+f140  BURST       step5   T    167 (2, mem 0, idle 0)  L6    164 (2, mem 0, idle 0)  L2    362 (2, mem 0, idle 152)  | L6-T -3 [-16,+10] same n=6  | L2-T +194 [+175,+214] loss n=6  | L6-L2 -198 [-229,-166] gain n=6
+f140  FLICK       stop    T    576 (2, mem 0, idle 28)  L6    344 (2, mem 0, idle 0)  L2    422 (2, mem 0, idle 192)  | L6-T -232 [-385,-79] gain n=6  | L2-T -154 [-459,+151] same n=6  | L6-L2 -78 [-536,+380] same n=6
+f140  JUMP        stop    T    252 (2, mem 0, idle 72)  L6    220 (2, mem 0, idle 72)  L2    222 (2, mem 0, idle 140)  | L6-T -32 [-395,+330] same n=6  | L2-T -30 [-367,+306] same n=6  | L6-L2 -2 [-27,+23] same n=6
+f140  JUMPS       step0   T    244 (2, mem 0, idle 74)  L6    224 (2, mem 0, idle 73)  L2    294 (2, mem 0, idle 136)  | L6-T -20 [-218,+177] same n=6  | L2-T +50 [-141,+241] same n=6  | L6-L2 -70 [-77,-64] gain n=6
+f140  JUMPS       step1   T    364 (2, mem 0, idle 0)  L6    363 (2, mem 0, idle 0)  L2    340 (2, mem 0, idle 138)  | L6-T -2 [-84,+81] same n=6  | L2-T -25 [-101,+51] same n=6  | L6-L2 +24 [+17,+30] loss n=6
+f140  JUMPS       step2   T    364 (2, mem 0, idle 0)  L6    363 (2, mem 0, idle 0)  L2    336 (2, mem 0, idle 146)  | L6-T -0 [-20,+19] same n=6  | L2-T -28 [-41,-15] gain n=6  | L6-L2 +28 [-4,+59] same n=6
+f140  NORMAL      step0   T      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L2-T +0 [-6,+7] same n=6
+f140  NORMAL      step1   T      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L2-T +0 [+0,+0] same n=6
+f140  NORMAL      step10  T      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 4)  | L2-T +0 [+0,+0] same n=6
+f140  NORMAL      step11  T      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 4)  | L2-T +0 [+0,+0] same n=6
+f140  NORMAL      step2   T      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L2-T +0 [+0,+0] same n=6
+f140  NORMAL      step3   T      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L2-T +0 [+0,+0] same n=6
+f140  NORMAL      step4   T      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L2-T +0 [+0,+0] same n=6
+f140  NORMAL      step5   T      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L2-T +0 [+0,+0] same n=6
+f140  NORMAL      step6   T      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 4)  | L2-T +0 [+0,+0] same n=6
+f140  NORMAL      step7   T      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 3)  | L2-T -0 [-7,+6] same n=6
+f140  NORMAL      step8   T      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L2-T -0 [-7,+6] same n=6
+f140  NORMAL      step9   T      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L2-T +0 [+0,+0] same n=6
+f140  OPEN-SCROLL stop    T      4 (1, mem 1, idle 4)  L2      4 (2, mem 2, idle 0)
+f140  RETURN      step0   T    233 (1, mem 0, idle 72)  L6    223 (2, mem 0, idle 73)  L2    220 (2, mem 0, idle 139)  | L6-L2 +3 [-10,+16] same n=6
+f140  RETURN      step1   T    354 (1, mem 0, idle 4)  L6    344 (2, mem 0, idle 0)  L2    375 (2, mem 0, idle 220)  | L6-L2 -31 [-31,-31] gain n=6
+f140  RUN         stop    T      4 (2, mem 2, idle 2)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f140  SMALL       step0   T    253 (2, mem 0, idle 124)  L6    152 (1, mem 0, idle 43)
+f140  SMALL       whole   T  16598 (2, mem 0, idle 0)  L6   3149 (1, mem 0, idle 0)
+f140  TURN-CLOCK  stop    T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T -0 [-7,+6] same n=6  | L2-T -0 [-7,+6] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  BURST       step0   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+f230  BURST       step1   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  BURST       step2   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  BURST       step3   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  BURST       step4   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  BURST       step5   T    154 (2, mem 0, idle 0)  L6    154 (2, mem 0, idle 0)  L2    152 (2, mem 0, idle 0)  | L6-T +0 [-38,+38] same n=6  | L2-T -2 [-27,+23] same n=6  | L6-L2 +2 [-11,+15] same n=6
+f230  FLICK       stop    T    329 (1, mem 0, idle 0)  L6    173 (2, mem 0, idle 0)  L2    173 (2, mem 0, idle 0)  | L6-L2 +0 [+0,+0] same n=6
+f230  JUMP        stop    T     95 (2, mem 0, idle 8)  L6     94 (2, mem 0, idle 8)  L2     93 (2, mem 0, idle 7)  | L6-T -2 [-21,+18] same n=6  | L2-T -2 [-27,+23] same n=6  | L6-L2 +0 [-44,+45] same n=6
+f230  JUMPS       step0   T     96 (2, mem 0, idle 6)  L6     96 (2, mem 0, idle 8)  L2     96 (2, mem 0, idle 8)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+f230  JUMPS       step1   T    364 (2, mem 0, idle 0)  L6    132 (2, mem 0, idle 0)  L2    170 (2, mem 0, idle 0)  | L6-T -232 [-257,-207] gain n=6  | L2-T -194 [-684,+295] same n=6  | L6-L2 -38 [-501,+426] same n=6
+f230  JUMPS       step2   T    362 (2, mem 0, idle 0)  L6    131 (2, mem 0, idle 0)  L2    171 (2, mem 0, idle 0)  | L6-T -232 [-251,-212] gain n=6  | L2-T -192 [-655,+272] same n=6  | L6-L2 -40 [-523,+443] same n=6
+f230  NORMAL      step0   T      3 (2, mem 2, idle 3)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T -1 [-1,-1] gain n=6  | L2-T -0 [-7,+6] same n=6  | L6-L2 -0 [-7,+6] same n=6
+f230  NORMAL      step1   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  NORMAL      step10  T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  NORMAL      step11  T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  NORMAL      step2   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  NORMAL      step3   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  NORMAL      step4   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  NORMAL      step5   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  NORMAL      step6   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  NORMAL      step7   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+f230  NORMAL      step8   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  NORMAL      step9   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+f230  OPEN-SCROLL stop    T      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L2-T +0 [-6,+7] same n=6
+f230  RETURN      step0   T     93 (2, mem 0, idle 6)  L6     93 (2, mem 0, idle 7)  L2     90 (2, mem 0, idle 7)  | L6-T +0 [+0,+0] same n=6  | L2-T -2 [-22,+17] same n=6  | L6-L2 +2 [-17,+22] same n=6
+f230  RETURN      step1   T    344 (2, mem 0, idle 0)  L6    158 (2, mem 0, idle 0)  L2    197 (2, mem 0, idle 0)  | L6-T -186 [-682,+310] same n=6  | L2-T -148 [-154,-141] gain n=6  | L6-L2 -38 [-528,+451] same n=6
+f230  RUN         stop    T      4 (1, mem 1, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-L2 -0 [-7,+6] same n=6
+f230  SMALL       step0   T     43 (1, mem 0, idle 4)  L6     55 (2, mem 1, idle 4)  L2     19 (1, mem 0, idle 9)
+f230  SMALL       whole   T   1216 (1, mem 0, idle 0)  L6   1210 (2, mem 0, idle 0)  L2   1163 (1, mem 0, idle 0)
+f230  TURN-CLOCK  stop    T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [-13,+13] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-13,+13] same n=6
+r150  BURST       step0   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-6,+7] same n=6
+r150  BURST       step1   T      4 (2, mem 2, idle 2)  L6      4 (2, mem 2, idle 2)  L2      4 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r150  BURST       step2   T    961 (2, mem 0, idle 116)  L6    956 (2, mem 0, idle 112)  L2    768 (2, mem 0, idle 82)  | L6-T -4 [-113,+104] same n=6  | L2-T -193 [-1769,+1383] same n=14  | L6-L2 +188 [-1280,+1657] same n=12
+r150  BURST       step3   T   4220 (2, mem 0, idle 0)  L6   1410 (2, mem 0, idle 0)  L2   1570 (2, mem 0, idle 5)  | L6-T -2810 [-4729,-891] gain n=6  | L2-T -2650 [-2821,-2478] gain n=6  | L6-L2 -160 [-1908,+1587] same n=7
+r150  BURST       step4   T   4170 (2, mem 0, idle 0)  L6   1556 (2, mem 0, idle 0)  L2   1554 (2, mem 0, idle 0)  | L6-T -2614 [-3491,-1737] gain n=6  | L2-T -2616 [-3544,-1688] gain n=6  | L6-L2 +2 [-49,+53] same n=6
+r150  BURST       step5   T   4132 (2, mem 0, idle 0)  L6   1652 (2, mem 0, idle 0)  L2   1650 (2, mem 0, idle 0)  | L6-T -2481 [-2557,-2405] gain n=6  | L2-T -2482 [-3588,-1376] gain n=6  | L6-L2 +1 [-1181,+1183] same n=6
+r150  FLICK       stop    T   4598 (2, mem 0, idle 135)  L6   1734 (2, mem 0, idle 0)  L2   1946 (2, mem 0, idle 138)  | L6-T -2864 [-5604,-125] gain n=6  | L2-T -2652 [-4691,-612] gain n=6  | L6-L2 -213 [-4992,+4566] same n=33
+r150  JUMP        stop    T   1411 (2, mem 0, idle 154)  L6   1010 (2, mem 0, idle 78)  L2   1220 (2, mem 0, idle 272)  | L6-T -402 [-2963,+2160] same n=18  | L2-T -190 [-5344,+4963] same n=73  | L6-L2 -211 [-2804,+2382] same n=25
+r150  JUMPS       step0   T   1448 (2, mem 0, idle 268)  L6   1448 (2, mem 0, idle 452)  L2   1041 (2, mem 0, idle 78)  | L6-T +0 [-1678,+1678] same n=8  | L2-T -408 [-2117,+1302] same n=8  | L6-L2 +408 [+376,+439] loss n=6
+r150  JUMPS       step1   T   4158 (2, mem 0, idle 0)  L6   1678 (2, mem 0, idle 0)  L2   1679 (2, mem 0, idle 4)  | L6-T -2481 [-4832,-130] gain n=6  | L2-T -2480 [-4761,-198] gain n=6  | L6-L2 -2 [-71,+68] same n=6
+r150  JUMPS       step2   T   4344 (2, mem 0, idle 0)  L6   1672 (2, mem 0, idle 0)  L2   1830 (2, mem 0, idle 16)  | L6-T -2672 [-2685,-2659] gain n=6  | L2-T -2514 [-4026,-1002] gain n=6  | L6-L2 -158 [-1683,+1367] same n=6
+r150  NORMAL      step0   T      2 (2, mem 2, idle 2)  L6      3 (2, mem 2, idle 3)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [-6,+7] same n=6  | L2-T -0 [-7,+6] same n=6  | L6-L2 +1 [+1,+1] loss n=6
+r150  NORMAL      step1   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r150  NORMAL      step10  T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 2)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+r150  NORMAL      step11  T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 2)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-6,+7] same n=6
+r150  NORMAL      step2   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r150  NORMAL      step3   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r150  NORMAL      step4   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r150  NORMAL      step5   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 2)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-6,+7] same n=6
+r150  NORMAL      step6   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 2)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-6,+7] same n=6
+r150  NORMAL      step7   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 2)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r150  NORMAL      step8   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 2)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r150  NORMAL      step9   T      5 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 2)  L2      4 (2, mem 2, idle 0)  | L6-T -1 [-1,-1] gain n=6  | L2-T -1 [-1,-1] gain n=6  | L6-L2 +0 [+0,+0] same n=6
+r150  OPEN-SCROLL stop    T   4614 (2, mem 0, idle 0)  L6   1864 (2, mem 0, idle 0)  L2   1778 (2, mem 0, idle 0)  | L6-T -2751 [-3031,-2471] gain n=6  | L2-T -2836 [-4984,-688] gain n=6  | L6-L2 +85 [-1783,+1953] same n=7
+r150  RETURN      step0   T   1033 (2, mem 0, idle 96)  L6   1334 (2, mem 0, idle 360)  L2   1007 (2, mem 0, idle 78)  | L6-T +302 [+41,+562] loss n=6  | L2-T -26 [-356,+304] same n=6  | L6-L2 +328 [+258,+397] loss n=6
+r150  RETURN      step1   T   4166 (2, mem 0, idle 80)  L6   1610 (2, mem 0, idle 80)  L2   1608 (2, mem 0, idle 80)  | L6-T -2556 [-2562,-2549] gain n=6  | L2-T -2558 [-2583,-2533] gain n=6  | L6-L2 +2 [-17,+22] same n=6
+r150  RUN         stop    T   3386 (2, mem 0, idle 0)  L6   1816 (2, mem 0, idle 0)  L2   1397 (2, mem 0, idle 0)  | L6-T -1570 [-4310,+1169] same n=6  | L2-T -1990 [-4665,+686] same n=6  | L6-L2 +419 [+355,+483] loss n=6
+r150  SMALL       step0   T    768 (2, mem 0, idle 0)  L6    696 (2, mem 0, idle 116)  L2    704 (2, mem 0, idle 0)  | L6-T -72 [-4330,+4186] same n=99  | L2-T -64 [-5714,+5585] same n=175  | L6-L2 -8 [-1399,+1384] same n=11
+r150  SMALL       whole   T  25796 (2, mem 0, idle 0)  L6  13637 (2, mem 0, idle 0)  L2  13462 (2, mem 0, idle 0)  | L6-T -12160 [-23034,-1285] gain n=6  | L2-T -12334 [-19863,-4805] gain n=6  | L6-L2 +174 [-3171,+3520] same n=6
+r150  TURN-CLOCK  stop    T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-6,+7] same n=6
+r40   BURST       step0   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-6,+7] same n=6
+r40   BURST       step1   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-6,+7] same n=6
+r40   BURST       step2   T    486 (2, mem 0, idle 0)  L6    496 (2, mem 0, idle 0)  L2    486 (2, mem 0, idle 0)  | L6-T +10 [-168,+188] same n=6  | L2-T +0 [-13,+13] same n=6  | L6-L2 +10 [-155,+175] same n=6
+r40   BURST       step3   T   4288 (2, mem 0, idle 56)  L6   1545 (2, mem 0, idle 0)  L2   1555 (2, mem 0, idle 0)  | L6-T -2742 [-2838,-2647] gain n=6  | L2-T -2732 [-2752,-2713] gain n=6  | L6-L2 -10 [-124,+104] same n=6
+r40   BURST       step4   T   4237 (2, mem 0, idle 0)  L6   1733 (2, mem 0, idle 117)  L2   1638 (2, mem 0, idle 64)  | L6-T -2504 [-3432,-1576] gain n=6  | L2-T -2598 [-2618,-2579] gain n=6  | L6-L2 +94 [-852,+1041] same n=6
+r40   BURST       step5   T   4291 (2, mem 0, idle 54)  L6   1513 (2, mem 0, idle 0)  L2   1554 (2, mem 0, idle 0)  | L6-T -2778 [-3236,-2320] gain n=6  | L2-T -2736 [-2794,-2679] gain n=6  | L6-L2 -42 [-556,+473] same n=6
+r40   FLICK       stop    T   4300 (2, mem 0, idle 88)  L6   1674 (2, mem 0, idle 0)  L2   1564 (2, mem 0, idle 0)  | L6-T -2626 [-2760,-2493] gain n=6  | L2-T -2736 [-3963,-1510] gain n=6  | L6-L2 +110 [-983,+1203] same n=6
+r40   JUMP        stop    T    896 (2, mem 0, idle 21)  L6    898 (2, mem 0, idle 22)  L2    897 (2, mem 0, idle 22)  | L6-T +2 [-18,+21] same n=6  | L2-T +1 [-12,+14] same n=6  | L6-L2 +0 [-31,+32] same n=6
+r40   JUMPS       step0   T   1001 (2, mem 0, idle 88)  L6    948 (2, mem 0, idle 36)  L2    930 (2, mem 0, idle 22)  | L6-T -53 [-1133,+1027] same n=7  | L2-T -70 [-941,+800] same n=6  | L6-L2 +18 [-192,+227] same n=6
+r40   JUMPS       step1   T   4457 (2, mem 0, idle 102)  L6   1676 (2, mem 0, idle 0)  L2   1683 (2, mem 0, idle 0)  | L6-T -2781 [-3073,-2489] gain n=6  | L2-T -2774 [-3092,-2456] gain n=6  | L6-L2 -7 [-32,+18] same n=6
+r40   JUMPS       step2   T   4346 (2, mem 0, idle 0)  L6   1896 (2, mem 0, idle 98)  L2   1733 (2, mem 0, idle 60)  | L6-T -2451 [-4523,-379] gain n=6  | L2-T -2614 [-2658,-2569] gain n=6  | L6-L2 +162 [-1865,+2190] same n=8
+r40   NORMAL      step0   T      2 (2, mem 2, idle 2)  L6      3 (2, mem 2, idle 3)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [-6,+7] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [-6,+7] same n=6
+r40   NORMAL      step1   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [-13,+13] same n=6  | L2-T -0 [-7,+6] same n=6  | L6-L2 +0 [-6,+7] same n=6
+r40   NORMAL      step10  T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r40   NORMAL      step11  T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r40   NORMAL      step2   T      2 (2, mem 2, idle 2)  L6      2 (2, mem 2, idle 2)  L2      2 (2, mem 2, idle 2)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r40   NORMAL      step3   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r40   NORMAL      step4   T      4 (2, mem 2, idle 4)  L6      4 (2, mem 2, idle 4)  L2      4 (2, mem 2, idle 4)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r40   NORMAL      step5   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T -0 [-7,+6] same n=6  | L2-T -0 [-7,+6] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r40   NORMAL      step6   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+r40   NORMAL      step7   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r40   NORMAL      step8   T      5 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T -1 [-14,+12] same n=6  | L2-T -1 [-14,+12] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r40   NORMAL      step9   T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [+0,+0] same n=6  | L6-L2 +0 [+0,+0] same n=6
+r40   OPEN-SCROLL stop    T   3750 (2, mem 0, idle 0)  L6   1620 (2, mem 0, idle 0)  L2   1599 (2, mem 0, idle 0)  | L6-T -2131 [-2296,-1966] gain n=6  | L2-T -2152 [-2171,-2132] gain n=6  | L6-L2 +20 [-126,+167] same n=6
+r40   RETURN      step0   T    961 (2, mem 0, idle 79)  L6    921 (2, mem 0, idle 22)  L2    894 (2, mem 0, idle 22)  | L6-T -40 [-1197,+1117] same n=8  | L2-T -66 [-886,+753] same n=6  | L6-L2 +26 [-310,+363] same n=6
+r40   RETURN      step1   T   4198 (2, mem 0, idle 38)  L6   1598 (2, mem 0, idle 27)  L2   1609 (2, mem 0, idle 0)  | L6-T -2600 [-3522,-1679] gain n=6  | L2-T -2590 [-2990,-2189] gain n=6  | L6-L2 -11 [-532,+510] same n=6
+r40   RUN         stop    T   4050 (2, mem 0, idle 0)  L6   1365 (2, mem 0, idle 0)  L2   1354 (2, mem 0, idle 0)  | L6-T -2686 [-3073,-2298] gain n=6  | L2-T -2697 [-2989,-2405] gain n=6  | L6-L2 +12 [-84,+107] same n=6
+r40   SMALL       step0   T   1178 (2, mem 0, idle 0)  L6    170 (2, mem 0, idle 0)  L2    166 (2, mem 0, idle 0)  | L6-T -1008 [-1326,-690] gain n=6  | L2-T -1012 [-1050,-974] gain n=6  | L6-L2 +4 [-352,+360] same n=6
+r40   SMALL       whole   T  13435 (2, mem 0, idle 0)  L6  12544 (2, mem 0, idle 0)  L2  12490 (2, mem 0, idle 0)  | L6-T -891 [-1090,-692] gain n=6  | L2-T -945 [-980,-910] gain n=6  | L6-L2 +54 [-109,+218] same n=6
+r40   TURN-CLOCK  stop    T      4 (2, mem 2, idle 0)  L6      4 (2, mem 2, idle 0)  L2      4 (2, mem 2, idle 0)  | L6-T +0 [+0,+0] same n=6  | L2-T +0 [-6,+7] same n=6  | L6-L2 -0 [-7,+6] same n=6
+twice, bytes per byte needed, dials, first picture (medians):
+  c55   BURST       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1323.0
+  c55   BURST       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1371.5
+  c55   BURST       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1351.5
+  c55   FLICK       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1369.0
+  c55   FLICK       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1385.0
+  c55   FLICK       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1362.0
+  c55   JUMP        L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1324.5
+  c55   JUMP        L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1346.5
+  c55   JUMP        T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1300.5
+  c55   JUMPS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1282.5
+  c55   JUMPS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1404.5
+  c55   JUMPS       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1351.5
+  c55   NORMAL      L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1319.0
+  c55   NORMAL      L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1404.0
+  c55   NORMAL      T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1402.0
+  c55   OPEN-SCROLL L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1334.5
+  c55   OPEN-SCROLL L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1382.0
+  c55   OPEN-SCROLL T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1246.5
+  c55   RETURN      L2      twice 1.0 (max 1) bytes 1.055 dials 1.0 first 1689.5 resend-0 2/2
+  c55   RETURN      L6      twice 1.0 (max 1) bytes 1.055 dials 1.0 first 1661.0 resend-0 2/2
+  c55   RETURN      T       twice 1.0 (max 1) bytes 1.050 dials 1.0 first 1729.0 resend-0 0/2
+  c55   RUN         L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1357.0
+  c55   RUN         L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1397.0
+  c55   RUN         T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1285.0
+  c55   SMALL       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1004.0
+  c55   SMALL       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1002.0
+  c55   SMALL       T       twice 0.0 (max 0) bytes 1.014 dials 1.0 first 1000.0
+  c55   TURN-CLOCK  L2      twice 13.0 (max 13) bytes 1.000 dials 1.0 first 1382.0
+  c55   TURN-CLOCK  L6      twice 13.0 (max 13) bytes 1.000 dials 1.0 first 1291.0
+  c55   TURN-CLOCK  T       twice 13.0 (max 13) bytes 1.000 dials 1.0 first 1366.0
+  c725  BURST       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 732.5
+  c725  BURST       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 754.0
+  c725  BURST       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 758.0
+  c725  FLICK       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 736.0
+  c725  FLICK       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 766.0
+  c725  FLICK       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 746.5
+  c725  JUMP        L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 744.5
+  c725  JUMP        L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 750.0
+  c725  JUMP        T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 742.0
+  c725  JUMPS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 785.5
+  c725  JUMPS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 749.5
+  c725  JUMPS       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 752.0
+  c725  NORMAL      L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 726.5
+  c725  NORMAL      L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 724.5
+  c725  NORMAL      T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 733.0
+  c725  OPEN-SCROLL L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 790.5
+  c725  OPEN-SCROLL L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 797.5
+  c725  OPEN-SCROLL T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 733.0
+  c725  RETURN      L2      twice 1.0 (max 1) bytes 1.055 dials 1.0 first 952.0 resend-0 2/2
+  c725  RETURN      L6      twice 1.0 (max 1) bytes 1.055 dials 1.0 first 884.0 resend-0 2/2
+  c725  RETURN      T       twice 1.0 (max 1) bytes 1.050 dials 1.0 first 1028.0 resend-0 0/2
+  c725  RUN         L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 711.5
+  c725  RUN         L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 714.0
+  c725  RUN         T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 717.0
+  c725  SMALL       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 538.5
+  c725  SMALL       L6      twice 0 (max 0) bytes 1.000 dials 1 first 528
+  c725  SMALL       T       twice 0.0 (max 0) bytes 1.052 dials 1.0 first 542.0
+  c725  TURN-CLOCK  L2      twice 13.0 (max 13) bytes 1.000 dials 1.0 first 728.0
+  c725  TURN-CLOCK  L6      twice 13.0 (max 13) bytes 1.000 dials 1.0 first 737.0
+  c725  TURN-CLOCK  T       twice 13.0 (max 13) bytes 1.000 dials 1.0 first 721.5
+  f140  BURST       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3329.5
+  f140  BURST       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3287.5
+  f140  BURST       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3321.0
+  f140  FLICK       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3259.0
+  f140  FLICK       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3348.5
+  f140  FLICK       T       twice 0.0 (max 0) bytes 0.984 dials 1.0 first 3036.5
+  f140  JUMP        L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3388.5
+  f140  JUMP        L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3296.0
+  f140  JUMP        T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3152.5
+  f140  JUMPS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3326.5
+  f140  JUMPS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3286.5
+  f140  JUMPS       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3197.0
+  f140  NORMAL      L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3286.0
+  f140  NORMAL      T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3236.5
+  f140  OPEN-SCROLL L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3263.5
+  f140  OPEN-SCROLL T       twice 0 (max 0) bytes 1.000 dials 1 first 3431
+  f140  RETURN      L2      twice 1.0 (max 1) bytes 1.055 dials 1.0 first 4209.0 resend-0 2/2
+  f140  RETURN      L6      twice 2.0 (max 2) bytes 1.095 dials 1.0 first 4180.0 resend-0 2/2
+  f140  RETURN      T       twice 2 (max 2) bytes 1.095 dials 1 first 3999 resend-0 0/1
+  f140  RUN         L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3347.0
+  f140  RUN         L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3243.0
+  f140  RUN         T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 3163.5
+  f140  SMALL       L6      twice 0 (max 0) bytes 1.000 dials 1 first 2393
+  f140  SMALL       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 2374.5
+  f140  TURN-CLOCK  L2      twice 13.0 (max 13) bytes 1.000 dials 1.0 first 3349.0
+  f140  TURN-CLOCK  L6      twice 13.0 (max 13) bytes 1.000 dials 1.0 first 3333.0
+  f140  TURN-CLOCK  T       twice 13.0 (max 13) bytes 1.000 dials 1.0 first 3146.0
+  f230  BURST       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 486.5
+  f230  BURST       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 395.0
+  f230  BURST       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 394.0
+  f230  FLICK       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 400.0
+  f230  FLICK       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 436.5
+  f230  FLICK       T       twice 0 (max 0) bytes 1.000 dials 1 first 353
+  f230  JUMP        L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 396.0
+  f230  JUMP        L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 360.0
+  f230  JUMP        T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 386.5
+  f230  JUMPS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 380.5
+  f230  JUMPS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 375.0
+  f230  JUMPS       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 427.0
+  f230  NORMAL      L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 356.5
+  f230  NORMAL      L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 389.5
+  f230  NORMAL      T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 443.5
+  f230  OPEN-SCROLL L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 349.0
+  f230  OPEN-SCROLL T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 346.5
+  f230  RETURN      L2      twice 2.0 (max 2) bytes 1.105 dials 1.0 first 406.0 resend-0 2/2
+  f230  RETURN      L6      twice 2.0 (max 2) bytes 1.107 dials 1.0 first 430.0 resend-0 2/2
+  f230  RETURN      T       twice 2.0 (max 2) bytes 1.095 dials 1.0 first 408.5 resend-0 0/2
+  f230  RUN         L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 465.5
+  f230  RUN         L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 381.0
+  f230  RUN         T       twice 0 (max 0) bytes 1.000 dials 1 first 565
+  f230  SMALL       L2      twice 0 (max 0) bytes 1.000 dials 1 first 288
+  f230  SMALL       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 300.5
+  f230  SMALL       T       twice 0 (max 0) bytes 1.000 dials 1 first 297
+  f230  TURN-CLOCK  L2      twice 13.0 (max 13) bytes 1.000 dials 1.0 first 398.0
+  f230  TURN-CLOCK  L6      twice 13.0 (max 13) bytes 1.000 dials 1.0 first 387.0
+  f230  TURN-CLOCK  T       twice 13.0 (max 13) bytes 1.000 dials 1.0 first 407.5
+  r150  BURST       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4285.0
+  r150  BURST       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4400.0
+  r150  BURST       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4410.0
+  r150  FLICK       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4373.5
+  r150  FLICK       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4233.0
+  r150  FLICK       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4372.0
+  r150  JUMP        L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4318.5
+  r150  JUMP        L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4462.5
+  r150  JUMP        T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4437.5
+  r150  JUMPS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4233.0
+  r150  JUMPS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4415.5
+  r150  JUMPS       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4441.0
+  r150  NORMAL      L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4398.5
+  r150  NORMAL      L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4450.5
+  r150  NORMAL      T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4294.0
+  r150  OPEN-SCROLL L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4503.5
+  r150  OPEN-SCROLL L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4367.5
+  r150  OPEN-SCROLL T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4445.5
+  r150  RETURN      L2      twice 1.0 (max 1) bytes 1.058 dials 1.0 first 5219.5 resend-0 2/2
+  r150  RETURN      L6      twice 1.0 (max 1) bytes 1.058 dials 1.0 first 5399.0 resend-0 2/2
+  r150  RETURN      T       twice 1.0 (max 1) bytes 1.050 dials 1.0 first 5215.0 resend-0 0/2
+  r150  RUN         L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4350.0
+  r150  RUN         L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4620.0
+  r150  RUN         T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4309.0
+  r150  SMALL       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 2545.0
+  r150  SMALL       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 2546.0
+  r150  SMALL       T       twice 0.0 (max 0) bytes 1.083 dials 1.0 first 2553.5
+  r150  TURN-CLOCK  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4492.5
+  r150  TURN-CLOCK  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4488.5
+  r150  TURN-CLOCK  T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 4312.0
+  r40   BURST       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1677.0
+  r40   BURST       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1667.5
+  r40   BURST       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1641.0
+  r40   FLICK       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1680.5
+  r40   FLICK       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1721.5
+  r40   FLICK       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1657.0
+  r40   JUMP        L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1659.0
+  r40   JUMP        L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1688.0
+  r40   JUMP        T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1690.5
+  r40   JUMPS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1629.0
+  r40   JUMPS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1633.5
+  r40   JUMPS       T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1708.0
+  r40   NORMAL      L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1683.0
+  r40   NORMAL      L6      twice 0.0 (max 0) bytes 0.970 dials 1.0 first 1655.0
+  r40   NORMAL      T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1656.0
+  r40   OPEN-SCROLL L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1668.5
+  r40   OPEN-SCROLL L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1663.5
+  r40   OPEN-SCROLL T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1645.5
+  r40   RETURN      L2      twice 1.0 (max 1) bytes 1.058 dials 1.0 first 1880.5 resend-0 2/2
+  r40   RETURN      L6      twice 1.0 (max 1) bytes 1.058 dials 1.0 first 1885.5 resend-0 2/2
+  r40   RETURN      T       twice 1.0 (max 1) bytes 1.050 dials 1.0 first 1954.0 resend-0 0/2
+  r40   RUN         L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1660.5
+  r40   RUN         L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1681.5
+  r40   RUN         T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1670.5
+  r40   SMALL       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 789.0
+  r40   SMALL       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 789.0
+  r40   SMALL       T       twice 0.0 (max 0) bytes 1.077 dials 1.0 first 792.0
+  r40   TURN-CLOCK  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1664.0
+  r40   TURN-CLOCK  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1676.0
+  r40   TURN-CLOCK  T       twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1682.0
+rounds needed: 175
