@@ -108,6 +108,8 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-ONLY-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | RESEND-HOW-OFTEN | 01-01 00:00 | — | `docs/queue/RESEND-HOW-OFTEN/page.md` on the ledger | 12-31 23:59 |
 | RESEND-HOW-OFTEN-REVIEW | 01-01 00:00 | RESEND-HOW-OFTEN done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| RESEND-HOW-OFTEN-FIX (appended by RESEND-HOW-OFTEN-REVIEW, 01-01) | 01-01 00:00 | — | B1 and m1–m4 of `docs/queue/RESEND-HOW-OFTEN-REVIEW/findings.md`, the page corrected in place on the ledger | 12-31 23:59 |
+| RESEND-HOW-OFTEN-FIX-REVIEW (appended by RESEND-HOW-OFTEN-REVIEW, 01-01) | 01-01 00:00 | RESEND-HOW-OFTEN-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -613,3 +615,18 @@ recommend for or against the field: the owner decides.
 
 Blind, §Reviews: each case reached in the code by the reviewer's own reading, each quote opened at its source, each derived
 count recomputed, and a search for a case the page misses. Ends "holds" or fix rows.
+
+### RESEND-HOW-OFTEN-FIX (appended by RESEND-HOW-OFTEN-REVIEW, 01-01)
+
+*Plan.* Reading and arithmetic only, the page corrected in place (`docs/queue/RESEND-HOW-OFTEN/page.md`, a dated line at its
+head naming what changed); no build, no run. Decided: B1 adds the case the page struck — an exact frame that failed (its
+decode, its check, or a refusal on its way) and is pressed again is named in `resend` (`downloader.js` l. 717–722, 419;
+`controller.js` l. 406) — as C8 with who, how often ("not known" where it is), what the reader sees, and whether the client
+alone can remove it; the struck item and C7's last sentence are corrected, and the table, §3's "left after that", §4, the
+proposed `docs/WIRE.md` lines and the owner's lines follow. m1–m4 as the findings give them. Checked by: every added line has
+its code line at `27eebeff2a`; no other section changes.
+
+### RESEND-HOW-OFTEN-FIX-REVIEW (appended by RESEND-HOW-OFTEN-REVIEW, 01-01)
+
+Blind, §Reviews: B1 reached in the code by the reviewer's own reading, m1–m4 each closed or said why not, nothing else in the
+page changed. Ends "holds" or blocked for the owner.
