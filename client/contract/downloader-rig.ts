@@ -28,7 +28,7 @@ type Route = {
 /** The downloader pushes frames to the callback it was opened with; `route` points it at the clause's. */
 function adapt(c: Downloader, route: Route): ConformantSession {
   return {
-    want(order, _forget, onFrame, onError) {
+    want(order, _resend, onFrame, onError) {
       route.onFrame = onFrame;
       route.onError = onError ?? (() => {});
       c.want(order.flatMap(range));

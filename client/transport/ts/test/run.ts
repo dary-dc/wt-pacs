@@ -34,14 +34,14 @@ function inOrder(v: number[]): boolean {
   return v.every((x, i) => i === 0 || v[i - 1] < x);
 }
 
-/** A list is one `want`, with no `forget` unless one names a frame, and every frame comes back in its order. */
+/** A list is one `want`, with no `resend` unless one names a frame, and every frame comes back in its order. */
 async function aListIsOneWantAndItsFramesComeInOrder() {
   const { session, stub, results } = await drive({ rttMs: 20, tfMs: 2, bytes: 16 }, 6);
-  assert(stub.lists.length === 1 && !("forget" in stub.lists[0]), `one want, no forget (${JSON.stringify(stub.lists)})`);
+  assert(stub.lists.length === 1 && !("resend" in stub.lists[0]), `one want, no resend (${JSON.stringify(stub.lists)})`);
   assert(results.length === 6 && inOrder(results.map((r) => r.frameIndex)), "all frames, in order");
   session.want([[2, 2]], [2], () => {});
   await new Promise((r) => setTimeout(r, 10));
-  assert(JSON.stringify(stub.lists[1]) === '{"order":[[2,2]],"forget":[2]}', `forget rides the list that names it (${JSON.stringify(stub.lists[1])})`);
+  assert(JSON.stringify(stub.lists[1]) === '{"order":[[2,2]],"resend":[2]}', `resend rides the list that names it (${JSON.stringify(stub.lists[1])})`);
 }
 
 const intact = (r: { frameIndex: number; bytes: Uint8Array }) => r.bytes.every((b, i) => b === codestreamByte(r.frameIndex, i));
@@ -127,7 +127,7 @@ async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
 }
 
 /** A frame cut on its way under an older list is named to the newest list's `onError`, so the page counts it had and
- *  names it in `forget` when it wants it again. */
+ *  names it in `resend` when it wants it again. */
 async function aFrameCutUnderAnOlderListIsNamed() {
   (globalThis as { WebSocket?: unknown }).WebSocket = FakeWebSocket;
   const session = await WebSocketSession.connect("https://stub/", HASH);

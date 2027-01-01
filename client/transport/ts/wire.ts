@@ -1,7 +1,7 @@
 /** FoD control messages, LE u32 length + JSON: docs/WIRE.md §FoD messages; also decoded by `client/telemetry/parse.ts`. */
 
 export type FodMsg =
-  | { op: "want"; order: [number, number][]; forget?: number[] }
+  | { op: "want"; order: [number, number][]; resend?: number[] }
   | { op: "frame_error"; frame_index: number; reason?: string };
 
 const utf8Encoder = new TextEncoder();

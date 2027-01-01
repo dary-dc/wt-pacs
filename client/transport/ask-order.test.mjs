@@ -16,12 +16,12 @@ const framesOf = (order) => order.flatMap(([a, b]) => Array.from({ length: Math.
 
 /** A session whose lists are recorded and whose frames are written by hand, each once, or never for those in `silent`. */
 function aServer(silent = new Set()) {
-  const w = { lists: [], forgets: [], owed: new Set(), written: new Set() };
+  const w = { lists: [], resends: [], owed: new Set(), written: new Set() };
   globalThis.fakeTransport = {
     connect: async () => ({
-      want: (order, forget, onFrame) => {
+      want: (order, resend, onFrame) => {
         w.lists.push(order);
-        w.forgets.push(forget);
+        w.resends.push(resend);
         w.onFrame = onFrame;
         for (const i of framesOf(order)) if (!w.written.has(i) && !silent.has(i)) w.owed.add(i);
       },
@@ -81,7 +81,7 @@ async function aJumpReplacesTheList() {
 await aJumpReplacesTheList();
 
 /**
- * A frame the server never writes, while every other lands, is never forgotten, so never written twice, and never failed
+ * A frame the server never writes, while every other lands, is never resent, so never written twice, and never failed
  * to the page: a server that drops a frame without a word costs that frame alone. Mutant: the stall watch counts silence
  * from the oldest owed frame, not from the last byte.
  */
@@ -94,7 +94,7 @@ async function aDroppedFrameIsNeverAskedAgain() {
   await new Promise((r) => setTimeout(r, 60));
   await onmessage({ data: { kind: "want", indices: wantOrder(90, 120, 1, 1).slice(0, 24) } });
   for (let n = 0; n < 40 && w.owed.size; n++) await w.serve([...w.owed][0]);
-  check(w.forgets.every((f) => !f.includes(41)), `frame 41 was never forgotten (${JSON.stringify(w.forgets)})`);
+  check(w.resends.every((f) => !f.includes(41)), `frame 41 was never resent (${JSON.stringify(w.resends)})`);
   check(!posted.some((m) => m.kind === "failed" && m.index === 41), "and never failed to the page");
   check(!posted.some((m) => m.kind === "ended"), "and no session was condemned for it");
 }

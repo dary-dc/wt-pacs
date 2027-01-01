@@ -522,8 +522,8 @@ fn closed_by_peer(connection: &quinn::Connection, err: &anyhow::Error) -> bool {
 /// The address's opening ask (`fod::ask_in_address`) as the first list, checked by `arrive` as every list is; `None`
 /// for absent or malformed, and the session then proceeds as without it.
 pub(super) fn parse_opening_ask(path: &str) -> Option<Arrival> {
-    let FodMsg::Want { order, forget } = fod::ask_in_address(path)? else { return None };
-    Some(Arrival::List { order, forget })
+    let FodMsg::Want { order, resend } = fod::ask_in_address(path)? else { return None };
+    Some(Arrival::List { order, resend })
 }
 
 /// The first `key=` of the URL's query, as sent: a value is never unescaped.
@@ -579,7 +579,7 @@ async fn read_lists(control_recv: &mut impl QuicStream<quinn::RecvStream>, arriv
 /// ends at the next frame.
 pub(super) fn forward(msg: Result<Option<FodMsg>>, arriving: &Arriving) -> ControlFlow<()> {
     let arrival = match msg {
-        Ok(Some(FodMsg::Want { order, forget })) => Arrival::List { order, forget },
+        Ok(Some(FodMsg::Want { order, resend })) => Arrival::List { order, resend },
         Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
         Ok(None) => Arrival::Goodbye,
         Err(err) => Arrival::Failed(err),
@@ -763,7 +763,7 @@ mod tests {
     }
 
     fn list(order: &[[u32; 2]]) -> Arrival {
-        Arrival::List { order: order.to_vec(), forget: vec![] }
+        Arrival::List { order: order.to_vec(), resend: vec![] }
     }
 
     /// `arrivals` handed over before the loop runs, then the reader gone once the loop idles: under paused time.
@@ -813,7 +813,7 @@ mod tests {
         let reader = tokio::spawn(async move {
             tokio::time::sleep(std::time::Duration::from_millis(20)).await;
             for k in 0..20u32 {
-                let msg = FodMsg::Want { order: vec![[k * 5, k * 5 + 4]], forget: vec![] };
+                let msg = FodMsg::Want { order: vec![[k * 5, k * 5 + 4]], resend: vec![] };
                 assert!(forward(Ok(Some(msg)), &arriving).is_continue());
             }
             tokio::time::sleep(std::time::Duration::from_millis(400)).await;
@@ -942,7 +942,7 @@ mod tests {
         let ended = one_session(TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
             control
-                .write_all(&fod::encode_fod_msg(&FodMsg::Want { order: vec![[1, 1]], forget: vec![] }).unwrap())
+                .write_all(&fod::encode_fod_msg(&FodMsg::Want { order: vec![[1, 1]], resend: vec![] }).unwrap())
                 .await
                 .expect("ask");
             let mut media = connection.accept_uni().await.expect("accept media uni");
@@ -963,7 +963,7 @@ mod tests {
     async fn a_client_that_stops_a_frames_stream_is_still_served() {
         let ended = one_session(TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
-            let ask = |frame| fod::encode_fod_msg(&FodMsg::Want { order: vec![[frame, frame]], forget: vec![] }).unwrap();
+            let ask = |frame| fod::encode_fod_msg(&FodMsg::Want { order: vec![[frame, frame]], resend: vec![] }).unwrap();
             control.write_all(&ask(0)).await.expect("ask");
             let media = connection.accept_uni().await.expect("accept frame 0's uni");
             drop(media);
@@ -978,14 +978,14 @@ mod tests {
         assert!(ended.is_ok(), "a stopped frame's stream ended the session as {ended:?}");
     }
 
-    /// **A `want` is served each listed frame once, and a frame named in its `forget` once more**, under the shallow QUIC
+    /// **A `want` is served each listed frame once, and a frame named in its `resend` once more**, under the shallow QUIC
     /// send buffer, which reads the library's unsent bytes. The order is the model's (`list_model.rs`): streams are
     /// accepted here as their headers land. `docs/WIRE.md` §The list
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn a_want_is_served_once_and_a_frame_named_in_forget_once_more() {
+    async fn a_want_is_served_once_and_a_frame_named_in_resend_once_more() {
         let ended = one_session(TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
-            let want = |order: Vec<[u32; 2]>, forget| fod::encode_fod_msg(&FodMsg::Want { order, forget }).unwrap();
+            let want = |order: Vec<[u32; 2]>, resend| fod::encode_fod_msg(&FodMsg::Want { order, resend }).unwrap();
             let mut frames = Frames(connection.clone());
             control.write_all(&want(vec![[3, 1]], vec![])).await.expect("want");
             assert_eq!(frames.whole(3).await, vec![1, 2, 3]);
@@ -993,7 +993,7 @@ mod tests {
             assert_eq!(frames.whole(2).await, vec![0, 2]);
             control.write_all(&want(vec![[0, 3]], vec![])).await.expect("want");
             let more = tokio::time::timeout(Duration::from_millis(300), frames.next()).await;
-            assert!(more.is_err(), "a frame written twice for one forget: {:?}", more.map(|f| f.0));
+            assert!(more.is_err(), "a frame written twice for one resend: {:?}", more.map(|f| f.0));
         })
         .await;
         assert!(ended.is_ok(), "the list's session ended as {ended:?}");
@@ -1013,7 +1013,7 @@ mod tests {
             .expect("write series");
         let ended = one_session_of(fx, TransportTuning::default(), |connection| async move {
             let (mut control, _recv) = open_control(&connection).await;
-            let list = FodMsg::Want { order: vec![[0, 2]], forget: vec![] };
+            let list = FodMsg::Want { order: vec![[0, 2]], resend: vec![] };
             control.write_all(&fod::encode_fod_msg(&list).unwrap()).await.expect("list");
             let mut media = connection.accept_uni().await.expect("accept frame 0's uni");
             let mut head = [0u8; 8];
@@ -1023,11 +1023,11 @@ mod tests {
             let mut frames = Frames(connection.clone());
             let after = tokio::time::timeout(Duration::from_secs(10), frames.whole(2)).await;
             assert_eq!(after.expect("the list did not go on past the stopped frame"), vec![1, 2]);
-            let again = FodMsg::Want { order: vec![[0, 0]], forget: vec![0] };
-            control.write_all(&fod::encode_fod_msg(&again).unwrap()).await.expect("forget");
+            let again = FodMsg::Want { order: vec![[0, 0]], resend: vec![0] };
+            control.write_all(&fod::encode_fod_msg(&again).unwrap()).await.expect("resend");
             let (idx, codestream) = tokio::time::timeout(Duration::from_secs(10), frames.next())
                 .await
-                .expect("the frame forgotten after its stop was not served");
+                .expect("the frame resent after its stop was not served");
             assert_eq!((idx, codestream.len()), (0, big.len()));
             connection.close(0u32.into(), b"done");
         })
@@ -1042,7 +1042,7 @@ mod tests {
         let ended = one_session(TransportTuning::default(), |connection| async move {
             let (mut control, mut recv) = open_control(&connection).await;
             recv.quic_stream_mut().stop(0u32.into()).expect("stop control");
-            let out_of_range = FodMsg::Want { order: vec![[99, 99]], forget: vec![] };
+            let out_of_range = FodMsg::Want { order: vec![[99, 99]], resend: vec![] };
             control.write_all(&fod::encode_fod_msg(&out_of_range).unwrap()).await.expect("ask");
             // Held open until the session ends: dropping it would finish it, a goodbye of its own.
             tokio::time::timeout(Duration::from_secs(5), connection.closed())
@@ -1635,7 +1635,7 @@ mod tests {
         use tokio_tungstenite::tungstenite::Message;
 
         let ended = ws_session(|mut ws| async move {
-            let ask = serde_json::to_string(&FodMsg::Want { order: vec![[1, 1]], forget: vec![] }).unwrap();
+            let ask = serde_json::to_string(&FodMsg::Want { order: vec![[1, 1]], resend: vec![] }).unwrap();
             ws.send(Message::text(ask)).await.expect("ask");
             let (want, mut got) = (8 + pattern(1).len(), 0);
             while got < want {
@@ -1669,7 +1669,7 @@ mod tests {
         let after_close = Arc::new(AtomicUsize::new(0));
         let counted = Arc::clone(&after_close);
         let ended = ws_session_over(FRAMES, |mut ws| async move {
-            let list = FodMsg::Want { order: vec![[0, FRAMES - 1]], forget: vec![] };
+            let list = FodMsg::Want { order: vec![[0, FRAMES - 1]], resend: vec![] };
             ws.send(Message::text(serde_json::to_string(&list).unwrap())).await.expect("ask");
             let mut started = 0;
             while started < 4 {
@@ -1769,10 +1769,10 @@ mod tests {
     #[test]
     fn an_opening_ask_is_taken_only_whole() {
         for (path, want) in [
-            ("/?ask=list:0-3", Some("List { order: [[0, 3]], forget: [] }")),
-            ("/?x=1&ask=list:2-2", Some("List { order: [[2, 2]], forget: [] }")),
-            ("/?ask=list:5-2", Some("List { order: [[5, 2]], forget: [] }")),
-            ("/?ask=list:7-3", Some("List { order: [[7, 3]], forget: [] }")),
+            ("/?ask=list:0-3", Some("List { order: [[0, 3]], resend: [] }")),
+            ("/?x=1&ask=list:2-2", Some("List { order: [[2, 2]], resend: [] }")),
+            ("/?ask=list:5-2", Some("List { order: [[5, 2]], resend: [] }")),
+            ("/?ask=list:7-3", Some("List { order: [[7, 3]], resend: [] }")),
             ("/?ask=fill:0-3", None),
             ("/?ask=frame:2", None),
             ("/?ask=list:abc-xyz", None),
@@ -2470,7 +2470,7 @@ mod tests {
 
                     let (mut send, mut recv) =
                         connection.open_bi().await.expect("open control").await.expect("control");
-                    write_fod_msg(&mut send, &FodMsg::Want { order: vec![[99, 99]], forget: vec![] })
+                    write_fod_msg(&mut send, &FodMsg::Want { order: vec![[99, 99]], resend: vec![] })
                         .await
                         .expect("ask out of range");
                     let refusal = tokio::time::timeout(
@@ -2934,9 +2934,9 @@ mod tests {
             .expect("session");
         let (mut control, _recv) = open_control(&connection).await;
         dark.store(true, std::sync::atomic::Ordering::Relaxed);
-        write_fod_msg(&mut control, &FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] }).await.expect("list");
+        write_fod_msg(&mut control, &FodMsg::Want { order: vec![[0, frames - 1]], resend: vec![] }).await.expect("list");
         tokio::time::sleep(Duration::from_millis(300)).await;
-        write_fod_msg(&mut control, &FodMsg::Want { order: vec![[frames - 1, frames - 1]], forget: vec![] }).await.expect("ask");
+        write_fod_msg(&mut control, &FodMsg::Want { order: vec![[frames - 1, frames - 1]], resend: vec![] }).await.expect("ask");
         tokio::time::sleep(Duration::from_millis(300)).await;
         dark.store(false, std::sync::atomic::Ordering::Relaxed);
 
@@ -2968,7 +2968,7 @@ mod tests {
             let connection = dial(port, fx.cert_hash, PAIRED).await;
             let (mut control, _recv) = open_control(&connection).await;
             for frame in [6, 1, 4] {
-                write_fod_msg(&mut control, &FodMsg::Want { order: vec![[frame, frame]], forget: vec![] }).await.expect("ask");
+                write_fod_msg(&mut control, &FodMsg::Want { order: vec![[frame, frame]], resend: vec![] }).await.expect("ask");
                 let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
                 let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
                 assert_eq!((idx, body == pattern(frame)), (frame, true), "entry {frame} did not come from its file");
@@ -2985,11 +2985,11 @@ mod tests {
         against(server, async {
             let connection = dial(port, fx.cert_hash, "TOMG/TOMG?exact=NONE").await;
             let (mut control, mut recv) = open_control(&connection).await;
-            write_fod_msg(&mut control, &FodMsg::Want { order: vec![[2, 2]], forget: vec![] }).await.expect("view ask");
+            write_fod_msg(&mut control, &FodMsg::Want { order: vec![[2, 2]], resend: vec![] }).await.expect("view ask");
             let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
             let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
             assert_eq!((idx, body == pattern(2)), (2, true), "the view was not served");
-            write_fod_msg(&mut control, &FodMsg::Want { order: vec![[4, 4]], forget: vec![] }).await.expect("exact ask");
+            write_fod_msg(&mut control, &FodMsg::Want { order: vec![[4, 4]], resend: vec![] }).await.expect("exact ask");
             let refusal = tokio::time::timeout(Duration::from_secs(5), read_fod_msg(&mut recv)).await.expect("no refusal").expect("refusal");
             assert!(matches!(refusal, Some(FodMsg::FrameError { frame_index: 4, .. })), "the exact ask got {refusal:?}");
         })
@@ -3005,7 +3005,7 @@ mod tests {
         let (port, server) = serving(ServeConfig { websocket: true, ..fx.paired(3) }).await;
         against(server, async {
             let mut ws = ws_dial(port, &fx.cert_pem, PAIRED).await;
-            let ask = serde_json::to_string(&FodMsg::Want { order: vec![[6, 6]], forget: vec![] }).unwrap();
+            let ask = serde_json::to_string(&FodMsg::Want { order: vec![[6, 6]], resend: vec![] }).unwrap();
             ws.send(Message::text(ask)).await.expect("exact ask");
             let mut wire = Vec::new();
             while wire.len() < 4 || wire.len() < 4 + u32::from_be_bytes(wire[..4].try_into().unwrap()) as usize {
@@ -3448,7 +3448,7 @@ mod tests {
         let (port, server) = serving(ServeConfig { raw_quic: true, ..fx.config() }).await;
         let connection = dial_raw(&fx, port).await.expect("raw QUIC");
         let (mut control, _recv) = connection.open_bi().await.expect("control");
-        let list = FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] };
+        let list = FodMsg::Want { order: vec![[0, frames - 1]], resend: vec![] };
         control.write_all(&fod::encode_fod_msg(&list).unwrap()).await.expect("list");
         tokio::time::sleep(Duration::from_millis(300)).await;
         control.finish().expect("finish");
@@ -3474,7 +3474,7 @@ mod tests {
         wire_test(6, |mut control, mut media| async move {
             control
                 .write_all(
-                    &fod::encode_fod_msg(&FodMsg::Want { order: vec![[1, 3]], forget: vec![] })
+                    &fod::encode_fod_msg(&FodMsg::Want { order: vec![[1, 3]], resend: vec![] })
                     .unwrap(),
                 )
                 .await
@@ -3496,7 +3496,7 @@ mod tests {
         wire_test(frames, |mut control, mut media| async move {
             control
                 .write_all(
-                    &fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] })
+                    &fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, frames - 1]], resend: vec![] })
                     .unwrap(),
                 )
                 .await
@@ -3505,7 +3505,7 @@ mod tests {
                 .await
                 .expect("at least one frame arrived");
             control
-                .write_all(&fod::encode_fod_msg(&FodMsg::Want { order: vec![], forget: vec![] }).unwrap())
+                .write_all(&fod::encode_fod_msg(&FodMsg::Want { order: vec![], resend: vec![] }).unwrap())
                 .await
                 .expect("end");
             let mut got = 1u32;
@@ -3530,7 +3530,7 @@ mod tests {
         // Past the client's 100 concurrent streams, so the list waits on the client while the FIN lands.
         let frames = 200u32;
         wire_test(frames, |mut control, mut media| async move {
-            let ask = fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] }).unwrap();
+            let ask = fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, frames - 1]], resend: vec![] }).unwrap();
             control.write_all(&ask).await.expect("ask");
             tokio::time::sleep(Duration::from_millis(300)).await;
             control.finish().await.expect("finish");
@@ -3640,7 +3640,7 @@ mod tests {
             let mut ws = ws_dial(port, &fx.cert_pem, "").await;
 
             let ask = |msg: FodMsg| Message::text(serde_json::to_string(&msg).unwrap());
-            ws.send(ask(FodMsg::Want { order: vec![[0, frames - 1]], forget: vec![] }))
+            ws.send(ask(FodMsg::Want { order: vec![[0, frames - 1]], resend: vec![] }))
                 .await
                 .expect("fill");
             let (mut wire, mut messages) = (Vec::new(), 0);
@@ -3668,7 +3668,7 @@ mod tests {
                 "{messages} messages for {frames} frames: a codestream was not split"
             );
 
-            ws.send(ask(FodMsg::Want { order: vec![[99, 99]], forget: vec![] })).await.expect("ask out of range");
+            ws.send(ask(FodMsg::Want { order: vec![[99, 99]], resend: vec![] })).await.expect("ask out of range");
             let refusal = tokio::time::timeout(Duration::from_secs(5), ws.next())
                 .await
                 .expect("no refusal")

@@ -1,4 +1,4 @@
-// node client/transport/downloader.test.mjs — decoders a start makes, the list and its forget, lost decodes; no browser.
+// node client/transport/downloader.test.mjs — decoders a start makes, the list and its resend, lost decodes; no browser.
 import v8 from "node:v8";
 import vm from "node:vm";
 import { decodedCount, wantOrder } from "../view/controller.js";
@@ -55,22 +55,22 @@ const framesOf = (order) => order.flatMap(([a, b]) => Array.from({ length: Math.
 
 /**
  * A session served as the server serves lists: each frame of the newest list not yet written on this connection comes
- * owed once, `serve(i, s)` answering it, and comes owed again only once a `forget` names it. `options.list`, the dial's
+ * owed once, `serve(i, s)` answering it, and comes owed again only once a `resend` names it. `options.list`, the dial's
  * opening list, is served first; `asks` holds every frame in the order it came owed.
  */
 function served(serve, options = {}) {
-  const s = { lists: [], forgets: [], opening: null, asks: [], owed: new Set(), written: new Set(), closed: null };
-  const take = (order, forget, onFrame, onError = () => {}) => {
+  const s = { lists: [], resends: [], opening: null, asks: [], owed: new Set(), written: new Set(), closed: null };
+  const take = (order, resend, onFrame, onError = () => {}) => {
     Object.assign(s, { onFrame, onError });
-    for (const i of forget) s.written.delete(i);
+    for (const i of resend) s.written.delete(i);
     for (const i of framesOf(order)) if (!s.written.has(i) && !s.owed.has(i)) (s.owed.add(i), s.asks.push(i), serve?.(i, s));
   };
   s.open = ({ from, to, onFrame, onError }) => take([(s.opening = [from, to])], [], onFrame, onError);
-  s.want = (order, forget, onFrame, onError) => {
+  s.want = (order, resend, onFrame, onError) => {
     if (s.closed) throw new Error(`session unavailable: ${s.closed}`);
     s.lists.push(order);
-    s.forgets.push(forget);
-    take(order, forget, onFrame, onError);
+    s.resends.push(resend);
+    take(order, resend, onFrame, onError);
   };
   s.write = (i, f = frame(i)) => (s.owed.delete(i), s.written.add(i), void s.onFrame(f));
   s.refuse = (i, reason = "refused") => (s.owed.delete(i), void s.onError(i, reason));
@@ -770,7 +770,7 @@ async function portsOutliveCollection() {
 await portsOutliveCollection();
 
 /** A transport whose frames the test writes in the order they came owed, as the server writes a list: `owed`, a writer
- *  for each frame still to write; `asks`, `lists`, `forgets` and `opening`, the newest session's. */
+ *  for each frame still to write; `asks`, `lists`, `resends` and `opening`, the newest session's. */
 function servedInOrder() {
   const w = { sessions: [] };
   globalThis.fakeTransport = {
@@ -787,7 +787,7 @@ function servedInOrder() {
     session: { get: () => w.sessions.at(-1) },
     asks: newest("asks", []),
     lists: newest("lists", []),
-    forgets: newest("forgets", []),
+    resends: newest("resends", []),
     opening: newest("opening", null),
     owed: { get: () => [...(w.session?.owed ?? [])].map((i) => () => w.session.write(i)) },
   });
@@ -858,91 +858,91 @@ async function aListIsTheWant() {
 }
 await aListIsTheWant();
 
-/** A frame landed on this connection, let go and wanted back is named in `forget` once, in the first list that names it
- *  again, and in no list after: the server writes it again once. Mutants: `forget` left empty; `hadHere` kept past its forget. */
-async function aFrameWantedBackIsForgottenOnce() {
-  const w = await listWorld("forget-once", {});
+/** A frame landed on this connection, let go and wanted back is named in `resend` once, in the first list that names it
+ *  again, and in no list after: the server writes it again once. Mutants: `resend` left empty; `hadHere` kept past its resend. */
+async function aFrameWantedBackIsResentOnce() {
+  const w = await listWorld("resend-once", {});
   await onmessage({ data: { kind: "want", indices: [40, 41] } });
   w.onFill(frame(40));
   await settle();
   await onmessage({ data: { kind: "want", indices: [10] } });
   await onmessage({ data: { kind: "want", indices: [40, 10] } });
-  check(JSON.stringify(w.forgets.at(-1)) === "[40]", `the first list naming 40 again forgets it (${JSON.stringify(w.forgets)})`);
+  check(JSON.stringify(w.resends.at(-1)) === "[40]", `the first list naming 40 again resends it (${JSON.stringify(w.resends)})`);
   await onmessage({ data: { kind: "want", indices: [10, 40] } });
   await onmessage({ data: { kind: "want", indices: [40, 11] } });
-  check(w.forgets.slice(-2).every((f) => f.length === 0), `no later list forgets it (${JSON.stringify(w.forgets)})`);
+  check(w.resends.slice(-2).every((f) => f.length === 0), `no later list resends it (${JSON.stringify(w.resends)})`);
   check(w.asks.filter((i) => i === 40).length === 2, `the server writes it twice in all (asks ${w.asks})`);
 }
-await aFrameWantedBackIsForgottenOnce();
+await aFrameWantedBackIsResentOnce();
 
-/** A frame left out of the list and named again while still on its way, never landed, is not in `forget`: the server
+/** A frame left out of the list and named again while still on its way, never landed, is not in `resend`: the server
  *  has not written it, so it writes it once. Mutant: `hadHere` marked as a frame is listed, not as it lands. */
-async function aFrameStillOnItsWayIsNotForgotten() {
-  const w = await listWorld("forget-on-its-way", {});
+async function aFrameStillOnItsWayIsNotResent() {
+  const w = await listWorld("resend-on-its-way", {});
   await onmessage({ data: { kind: "want", indices: [40, 41] } });
   await onmessage({ data: { kind: "want", indices: [10] } });
   await onmessage({ data: { kind: "want", indices: [40, 10] } });
-  check(w.lists.length === 3 && w.forgets.every((f) => f.length === 0), `no list forgets 40 (${JSON.stringify(w.forgets)})`);
+  check(w.lists.length === 3 && w.resends.every((f) => f.length === 0), `no list resends 40 (${JSON.stringify(w.resends)})`);
   check(w.asks.filter((i) => i === 40).length === 1, `the server writes it once (asks ${w.asks})`);
 }
-await aFrameStillOnItsWayIsNotForgotten();
+await aFrameStillOnItsWayIsNotResent();
 
-/** A frame that failed on its way and is wanted again is named in `forget`: the server counts it written. Mutant: the
+/** A frame that failed on its way and is wanted again is named in `resend`: the server counts it written. Mutant: the
  *  list's `onError` not marking the frame had here. */
-async function aFrameFailedOnItsWayIsForgotten() {
-  const w = await listWorld("forget-failed", {});
+async function aFrameFailedOnItsWayIsResent() {
+  const w = await listWorld("resend-failed", {});
   await onmessage({ data: { kind: "want", indices: [40, 41] } });
   w.session.refuse(40, "frame 40 unavailable: truncated: 2 of 4 bytes");
   await settle();
   check(posted.some((m) => m.kind === "failed" && m.index === 40), `frame 40 fails (${JSON.stringify(posted)})`);
   await onmessage({ data: { kind: "want", indices: [40, 41] } });
-  check(JSON.stringify(w.forgets.at(-1)) === "[40]", `wanted again, it is forgotten (${JSON.stringify(w.forgets)})`);
+  check(JSON.stringify(w.resends.at(-1)) === "[40]", `wanted again, it is resent (${JSON.stringify(w.resends)})`);
 }
-await aFrameFailedOnItsWayIsForgotten();
+await aFrameFailedOnItsWayIsResent();
 
 /** A frame that failed on its way under an older list, not the newest, is had here all the same: named again, it is in
- *  `forget`. Mutant: the frame marked had only while wanted. */
-async function aFrameFailedUnderAnOlderListIsForgotten() {
-  const w = await listWorld("forget-failed-older", {});
+ *  `resend`. Mutant: the frame marked had only while wanted. */
+async function aFrameFailedUnderAnOlderListIsResent() {
+  const w = await listWorld("resend-failed-older", {});
   await onmessage({ data: { kind: "want", indices: [40, 41] } });
   await onmessage({ data: { kind: "want", indices: [10] } });
   w.session.refuse(40, "frame 40 unavailable: truncated: 2 of 4 bytes");
   await settle();
   await onmessage({ data: { kind: "want", indices: [40] } });
-  check(JSON.stringify(w.forgets.at(-1)) === "[40]", `named again, it is forgotten (${JSON.stringify(w.forgets)})`);
+  check(JSON.stringify(w.resends.at(-1)) === "[40]", `named again, it is resent (${JSON.stringify(w.resends)})`);
 }
-await aFrameFailedUnderAnOlderListIsForgotten();
+await aFrameFailedUnderAnOlderListIsResent();
 
-/** A new connection's first list names nothing in `forget`, though it names a frame landed on the old one: its server has
+/** A new connection's first list names nothing in `resend`, though it names a frame landed on the old one: its server has
  *  written nothing. Mutant: `hadHere` kept across connections. */
-async function aNewConnectionsFirstListForgetsNothing() {
-  const w = await listWorld("forget-new-connection", { survival: { stallMs: 60_000, redialMs: 1 } });
+async function aNewConnectionsFirstListResendsNothing() {
+  const w = await listWorld("resend-new-connection", { survival: { stallMs: 60_000, redialMs: 1 } });
   await onmessage({ data: { kind: "want", indices: [40, 42, 44] } });
   w.onFill(frame(40));
   await settle();
   w.session.closed = "session closed (code 0)";
   await onmessage({ data: { kind: "want", indices: [40, 42, 44] } });
   check(w.dials === 2 && JSON.stringify(w.lists) === "[[[40,40],[42,42],[44,44]]]", `the new connection is sent the list (${w.dials} dials, ${JSON.stringify(w.lists)})`);
-  check(JSON.stringify(w.forgets) === "[[]]", `its first list forgets nothing (${JSON.stringify(w.forgets)})`);
+  check(JSON.stringify(w.resends) === "[[]]", `its first list resends nothing (${JSON.stringify(w.resends)})`);
   await onmessage({ data: { kind: "close" } });
 }
-await aNewConnectionsFirstListForgetsNothing();
+await aNewConnectionsFirstListResendsNothing();
 
-/** A list naming the frames the last one did is still sent when it forgets one: the server writes the frame again only if
- *  it hears. Mutant: a list skipped when it names what the last one named, `forget` aside. */
-async function aSameListWithAForgetIsSent() {
-  const w = await listWorld("forget-same-list", {});
+/** A list naming the frames the last one did is still sent when it resends one: the server writes the frame again only if
+ *  it hears. Mutant: a list skipped when it names what the last one named, `resend` aside. */
+async function aSameListWithAResendIsSent() {
+  const w = await listWorld("resend-same-list", {});
   await onmessage({ data: { kind: "want", indices: [40, 41] } });
   w.onFill(frame(40));
   await settle();
   await onmessage({ data: { kind: "want", indices: [40, 41] } });
-  check(w.lists.length === 2 && JSON.stringify(w.forgets.at(-1)) === "[40]", `the list is sent again, forgetting 40 (${JSON.stringify(w.lists)}, forgets ${JSON.stringify(w.forgets)})`);
+  check(w.lists.length === 2 && JSON.stringify(w.resends.at(-1)) === "[40]", `the list is sent again, resending 40 (${JSON.stringify(w.lists)}, resends ${JSON.stringify(w.resends)})`);
 }
-await aSameListWithAForgetIsSent();
+await aSameListWithAResendIsSent();
 
 /**
  * A new connection is sent the whole list: a list of one range rides the re-dial, and a frame landed on the old connection
- * and wanted back is listed on the new one with no `forget`. Mutants: the dial's opening list dropped and `adopt`'s list
+ * and wanted back is listed on the new one with no `resend`. Mutants: the dial's opening list dropped and `adopt`'s list
  * removed (the re-dial sends nothing); the frames landed kept across connections.
  */
 async function aNewConnectionIsSentTheWholeList() {
@@ -955,16 +955,16 @@ async function aNewConnectionIsSentTheWholeList() {
   const sent = w.opening ? [w.opening] : w.lists[0];
   check(w.dials === 2 && JSON.stringify(sent) === "[[41,42]]", `a re-dial is sent the whole list (${w.dials} dials, opening ${w.opening}, lists ${JSON.stringify(w.lists)})`);
   await onmessage({ data: { kind: "want", indices: [40, 41, 42] } });
-  check(JSON.stringify(w.lists.at(-1)) === "[[40,42]]" && w.forgets.at(-1)?.length === 0, `a frame landed on the old connection is listed on the new, not forgotten (lists ${JSON.stringify(w.lists)}, forgets ${JSON.stringify(w.forgets)})`);
+  check(JSON.stringify(w.lists.at(-1)) === "[[40,42]]" && w.resends.at(-1)?.length === 0, `a frame landed on the old connection is listed on the new, not resent (lists ${JSON.stringify(w.lists)}, resends ${JSON.stringify(w.resends)})`);
   for (const i of [40, 41, 42]) w.onFill(frame(i));
   await settle();
 }
 await aNewConnectionIsSentTheWholeList();
 
 /** A frame of the list riding a dial that fails on its way is had here, as one of a list sent on control is: wanted
- *  again, it is in `forget`. Mutant: the opening's `onError` not marking the frame had here. */
-async function aFrameOfTheOpeningListFailedIsForgotten() {
-  const w = await listWorld("forget-opening-failed", { survival: { stallMs: 20, redialMs: 1 } }, true);
+ *  again, it is in `resend`. Mutant: the opening's `onError` not marking the frame had here. */
+async function aFrameOfTheOpeningListFailedIsResent() {
+  const w = await listWorld("resend-opening-failed", { survival: { stallMs: 20, redialMs: 1 } }, true);
   await onmessage({ data: { kind: "want", indices: [40, 41, 42] } });
   w.onFill(frame(40));
   await settle();
@@ -974,10 +974,10 @@ async function aFrameOfTheOpeningListFailedIsForgotten() {
   w.session.refuse(41, "frame 41 unavailable: truncated: 2 of 4 bytes");
   await settle();
   await onmessage({ data: { kind: "want", indices: [41, 42] } });
-  check(JSON.stringify(w.forgets.at(-1)) === "[41]", `wanted again, it is forgotten (${JSON.stringify(w.forgets)})`);
+  check(JSON.stringify(w.resends.at(-1)) === "[41]", `wanted again, it is resent (${JSON.stringify(w.resends)})`);
   await onmessage({ data: { kind: "close" } });
 }
-await aFrameOfTheOpeningListFailedIsForgotten();
+await aFrameOfTheOpeningListFailedIsResent();
 
 /** A frame a newer list drops is no longer owed: once the newer list has landed, the silence watch has nothing to wait
  *  for and no re-dial comes. Mutant: a frame dropped from the list kept in `wanted` (a re-dial for it). */
@@ -1038,7 +1038,7 @@ async function aReplacedWantKeepsWhatIsOwed() {
   }
   const once = [...ten, 10].every((i) => dispatched.get(i) === 1);
   check(once, `each index dispatched once (${JSON.stringify(Object.fromEntries(dispatched))})`);
-  check(new Set(w.asks).size === w.asks.length && w.forgets.every((f) => f.length === 0), `no frame written twice (asks ${w.asks}, forgets ${JSON.stringify(w.forgets)})`);
+  check(new Set(w.asks).size === w.asks.length && w.resends.every((f) => f.length === 0), `no frame written twice (asks ${w.asks}, resends ${JSON.stringify(w.resends)})`);
   check(!posted.some((m) => m.kind === "failed"), `nothing failed (${posted.map((m) => m.kind)})`);
 }
 await aReplacedWantKeepsWhatIsOwed();
@@ -1068,7 +1068,7 @@ async function anExactEntryIsListedWithTheWant() {
   await settle();
   await asked;
   check(exact.decoding.map((m) => m.index).join() === "13" && !view.decoding.some((m) => m.index === 13), `entry 13 decodes on the exact decoder alone (${exact.decoding.map((m) => m.index)})`);
-  check(new Set(w.asks).size === w.asks.length && w.forgets.every((f) => f.length === 0), `nothing of the want is written again (asks ${w.asks})`);
+  check(new Set(w.asks).size === w.asks.length && w.resends.every((f) => f.length === 0), `nothing of the want is written again (asks ${w.asks})`);
   for (const m of exact.decoding.splice(0)) exact.onmessage({ data: { kind: "done", index: m.index } });
 }
 await anExactEntryIsListedWithTheWant();
@@ -1152,7 +1152,7 @@ await aOneRangeWantRidesTheDial();
 
 /**
  * Steps of the reader held behind a dial that has not opened write nothing twice once it opens: twelve steps behind a held
- * first dial and behind a re-dial an ask started, in groups of 8 and frames alone, no frame of the list forgotten.
+ * first dial and behind a re-dial an ask started, in groups of 8 and frames alone, no frame of the list resent.
  */
 async function aWantWaitingOnADialWritesNothingTwice() {
   for (const g of [8, 1]) for (const redial of [false, true]) {
@@ -1185,7 +1185,7 @@ async function aWantWaitingOnADialWritesNothingTwice() {
     for (let t = 0; t < 10; t++) await settle();
     const s = w.sessions.at(-1);
     const label = `${redial ? "a re-dial" : "the first dial"}, groups of ${g}`;
-    check(s.forgets.every((f) => f.length === 0), `${label}: no frame forgotten (${JSON.stringify(s.forgets)})`);
+    check(s.resends.every((f) => f.length === 0), `${label}: no frame resent (${JSON.stringify(s.resends)})`);
     check(s.lists.length + (s.opening ? 1 : 0) >= 1 && new Set(s.asks).size === s.asks.length, `${label}: the list is sent, each frame owed once (${s.asks})`);
   }
 }
@@ -1234,7 +1234,7 @@ async function aFrameAskedWhileListedIsDecodedOnce() {
   await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
   for (const i of [0, 1, 2]) w.onFill(frame(i));
   await onmessage({ data: { kind: "ask", index: 5 } });
-  check(w.asks.filter((i) => i === 5).length === 1 && w.forgets.every((f) => f.length === 0), `frame 5 is owed once, not forgotten (asks ${w.asks})`);
+  check(w.asks.filter((i) => i === 5).length === 1 && w.resends.every((f) => f.length === 0), `frame 5 is owed once, not resent (asks ${w.asks})`);
   for (const i of [3, 4, 5]) w.onFill(frame(i));
   await settle();
   w.session.onFrame(frame(5));
@@ -1601,7 +1601,7 @@ async function aCachedFrameInAGroupThatFailsItsDecodeFails() {
 if (built) await aCachedFrameInAGroupThatFailsItsDecodeFails();
 
 /**
- * Test 3: a decoder lost holding frames lists them again with a `forget`, each written once more, as with no cache: their
+ * Test 3: a decoder lost holding frames lists them again with a `resend`, each written once more, as with no cache: their
  * bytes went with it and no copy was taken; at G = 8, a mid-group frame whose predecessor was acknowledged is re-dispatched
  * after its keyframe, the keyframe from the cache, only the lost frame written again. Mutants: `again()` never lists; the
  * keyframe re-recorded over its record.
@@ -1690,7 +1690,7 @@ async function writesWaitForTheFill() {
   check(!during.has(0), "frame 0 is not on disk while 1 decodes and 2, 3 are owed");
   await onmessage({ data: { kind: "want", indices: [0] } });
   await tick();
-  check(w.asks.filter((i) => i === 0).length === 1 && w.forgets.every((f) => f.length === 0), `a want of frame 0 meanwhile writes nothing again (${w.asks})`);
+  check(w.asks.filter((i) => i === 0).length === 1 && w.resends.every((f) => f.length === 0), `a want of frame 0 meanwhile writes nothing again (${w.asks})`);
   w.onFill(frame(2));
   w.onFill(frame(3));
   for (let k = 0; k < 6; k++) {
@@ -3113,5 +3113,5 @@ async function anExactAskWithNoSessionIsFailed() {
 }
 await anExactAskWithNoSessionIsFailed();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, a silent session resumed, frames owed through failing dials, re-dials and their spacing, the decoder pool, lost decodes, ports held, the list: the want in its order, a forget once for a frame wanted back, none for one on its way, one for one failed, none on a new connection, a same list with a forget sent, a re-dial sent the whole list, a frame dropped not owed, a one-range want riding the dial, the lab's stamps on the telemetry, groups from their keyframe, the cache, the link and the wire time, levels, network changes, carriers, exact entries: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, a silent session resumed, frames owed through failing dials, re-dials and their spacing, the decoder pool, lost decodes, ports held, the list: the want in its order, a resend once for a frame wanted back, none for one on its way, one for one failed, none on a new connection, a same list with a resend sent, a re-dial sent the whole list, a frame dropped not owed, a one-range want riding the dial, the lab's stamps on the telemetry, groups from their keyframe, the cache, the link and the wire time, levels, network changes, carriers, exact entries: ok");
 process.exit(failed ? 1 : 0);

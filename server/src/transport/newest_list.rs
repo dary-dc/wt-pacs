@@ -8,7 +8,7 @@ use tokio::sync::Notify;
 /// What the reader hands the loop. Nothing waits: a list replaces the one in the place.
 #[derive(Debug)]
 pub enum Arrival {
-    List { order: Vec<[u32; 2]>, forget: Vec<u32> },
+    List { order: Vec<[u32; 2]>, resend: Vec<u32> },
     Goodbye,
     Failed(anyhow::Error),
 }
@@ -25,7 +25,7 @@ pub enum Step {
 
 struct Place {
     list: Vec<u32>,
-    /// Indexed by entry, for the connection's life; only a list's `forget` clears a bit.
+    /// Indexed by entry, for the connection's life; only a list's `resend` clears a bit.
     written: Vec<bool>,
     refusal: Option<(u32, String)>,
     ended: bool,
@@ -46,14 +46,14 @@ pub fn place(frames: u32) -> (Arriving, NewestList) {
 pub struct Arriving(Arc<Shared>);
 
 impl Arriving {
-    /// `forget` is applied here, as the list arrives, never when the loop reads it: a later list may replace this one first.
+    /// `resend` is applied here, as the list arrives, never when the loop reads it: a later list may replace this one first.
     pub fn arrive(&self, arrival: Arrival) {
         let mut place = self.0.place.lock().unwrap();
         let frames = place.written.len() as u32;
         match arrival {
-            Arrival::List { order, forget } => match list_frames(&order, &forget, frames) {
+            Arrival::List { order, resend } => match list_frames(&order, &resend, frames) {
                 Ok(list) => {
-                    for f in forget {
+                    for f in resend {
                         place.written[f as usize] = false;
                     }
                     place.list = list;
@@ -117,14 +117,14 @@ pub fn frame_in_range(frame: u32, frames: u32) -> Result<(), String> {
 }
 
 /// A list's frames in its order, each once; a list longer than the series, or naming a frame past it in its order or its
-/// `forget`, is refused whole.
-pub fn list_frames(order: &[[u32; 2]], forget: &[u32], frames: u32) -> Result<Vec<u32>, (u32, String)> {
+/// `resend`, is refused whole.
+pub fn list_frames(order: &[[u32; 2]], resend: &[u32], frames: u32) -> Result<Vec<u32>, (u32, String)> {
     let mut length = 0u64;
     for &[a, b] in order {
         frame_in_range(a.max(b), frames).map_err(|reason| (a.max(b), reason))?;
         length += u64::from(a.abs_diff(b)) + 1;
     }
-    for &f in forget {
+    for &f in resend {
         frame_in_range(f, frames).map_err(|reason| (f, reason))?;
     }
     if length > u64::from(frames) {
@@ -148,11 +148,11 @@ mod tests {
     use super::*;
 
     fn list(order: &[[u32; 2]]) -> Arrival {
-        Arrival::List { order: order.to_vec(), forget: vec![] }
+        Arrival::List { order: order.to_vec(), resend: vec![] }
     }
 
-    fn forgetting(order: &[[u32; 2]], forget: &[u32]) -> Arrival {
-        Arrival::List { order: order.to_vec(), forget: forget.to_vec() }
+    fn resending(order: &[[u32; 2]], resend: &[u32]) -> Arrival {
+        Arrival::List { order: order.to_vec(), resend: resend.to_vec() }
     }
 
     /// Every frame the loop would write now, in order, as if each were written at once.
@@ -234,34 +234,34 @@ mod tests {
         assert_eq!(drain(&newest), [1]);
     }
 
-    /// Landed, then lost: a frame the page had and names in `forget` is written again, in its place in the order.
+    /// Landed, then lost: a frame the page had and names in `resend` is written again, in its place in the order.
     #[test]
-    fn a_frame_named_in_forget_is_written_again_in_its_place() {
+    fn a_frame_named_in_resend_is_written_again_in_its_place() {
         let (arriving, newest) = place(10);
         arriving.arrive(list(&[[0, 2]]));
         assert_eq!(drain(&newest), [0, 1, 2]);
-        arriving.arrive(forgetting(&[[3, 3], [1, 1]], &[1]));
+        arriving.arrive(resending(&[[3, 3], [1, 1]], &[1]));
         assert_eq!(drain(&newest), [3, 1]);
     }
 
-    /// `forget` holds though a newer list replaces its own before the loop reads: it is applied as the list arrives.
+    /// `resend` holds though a newer list replaces its own before the loop reads: it is applied as the list arrives.
     #[test]
-    fn forget_holds_when_its_list_is_replaced_before_the_loop_reads() {
+    fn resend_holds_when_its_list_is_replaced_before_the_loop_reads() {
         let (arriving, newest) = place(10);
         arriving.arrive(list(&[[0, 0]]));
         assert_eq!(write_one(&newest), 0);
-        arriving.arrive(forgetting(&[[0, 1]], &[0]));
+        arriving.arrive(resending(&[[0, 1]], &[0]));
         arriving.arrive(list(&[[0, 2]]));
         assert_eq!(drain(&newest), [0, 1, 2]);
     }
 
-    /// `forget` clears a frame once: a later list naming the frame again, without `forget`, does not write it a third time.
+    /// `resend` clears a frame once: a later list naming the frame again, without `resend`, does not write it a third time.
     #[test]
-    fn forget_clears_a_frame_once() {
+    fn resend_clears_a_frame_once() {
         let (arriving, newest) = place(10);
         arriving.arrive(list(&[[0, 0]]));
         assert_eq!(write_one(&newest), 0);
-        arriving.arrive(forgetting(&[[0, 0]], &[0]));
+        arriving.arrive(resending(&[[0, 0]], &[0]));
         assert_eq!(write_one(&newest), 0);
         arriving.arrive(list(&[[4, 4]]));
         arriving.arrive(list(&[[0, 0]]));

@@ -24,7 +24,7 @@ and the downloader takes any module exporting `TransportSession` as `config.tran
 | | |
 | --- | --- |
 | `connect(url, certHash, options?)` | open a session |
-| `want(order, forget, onFrame, onError?)` | the newest list, `[from, to]` ranges either way, replacing the last; every frame that arrives goes to its `onFrame`, every one that fails to its `onError`; `forget` names frames had here, to be written again ([`WIRE.md`](WIRE.md) §The list) |
+| `want(order, resend, onFrame, onError?)` | the newest list, `[from, to]` ranges either way, replacing the last; every frame that arrives goes to its `onFrame`, every one that fails to its `onError`; `resend` names frames had here, to be written again ([`WIRE.md`](WIRE.md) §The list) |
 | `releaseWireBuffer(buffer)` | hand a delivered frame's buffer back to the session's ring ([`decode/README.md`](decode/README.md) §The wire buffer ring) |
 | `stats()` / `close()` | `closed`, `lastByteAt`, … (`inFlight` removed 2026-12-25) / end the session now |
 

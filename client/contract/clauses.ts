@@ -13,10 +13,10 @@ export type ConformantFrame = {
 };
 
 export type ConformantSession = {
-  /** The downloader's rig drops `forget`: the downloader chooses its own. docs/WIRE.md §The list */
+  /** The downloader's rig drops `resend`: the downloader chooses its own. docs/WIRE.md §The list */
   want(
     order: [number, number][],
-    forget: number[],
+    resend: number[],
     onFrame: (f: ConformantFrame) => void,
     onError?: (frameIndex: number, reason: string) => void,
   ): void;
@@ -45,7 +45,7 @@ export type FakeHandle = {
   pushTruncatedFrame(index: number, codestream: Uint8Array, sent: number): Promise<void>;
   trickleFrame(index: number, codestream: Uint8Array, chunks: number, everyMs: number): Promise<void>;
   serverClose(closeCode?: number, reason?: string, endStreams?: boolean): Promise<void>;
-  controlMessages(): Promise<{ op: string; order?: [number, number][]; forget?: number[] }[]>;
+  controlMessages(): Promise<{ op: string; order?: [number, number][]; resend?: number[] }[]>;
   didClose(): Promise<boolean>;
 };
 
@@ -97,9 +97,9 @@ function within<T>(p: Promise<T>, ms = 500): Promise<T | null> {
 /** What a list brought: each frame that landed, and each named lost with its reason. */
 type Landed = { got: ConformantFrame[]; named: [number, string][] };
 
-function listen(s: ConformantSession, order: [number, number][], forget: number[] = []): Landed {
+function listen(s: ConformantSession, order: [number, number][], resend: number[] = []): Landed {
   const l: Landed = { got: [], named: [] };
-  s.want(order, forget, (f) => l.got.push(f), (i, reason) => l.named.push([i, reason]));
+  s.want(order, resend, (f) => l.got.push(f), (i, reason) => l.named.push([i, reason]));
   return l;
 }
 
@@ -402,14 +402,14 @@ async function aSlowFrameHoldsNoOther(rig: Rig, check: Check) {
   s.close();
 }
 
-/** Call order is wire order, each list a `want` whose `forget` is left out when it names nothing. docs/WIRE.md §The list */
+/** Call order is wire order, each list a `want` whose `resend` is left out when it names nothing. docs/WIRE.md §The list */
 async function aListIsOnTheWireInCallOrder(rig: SessionRig, check: Check) {
   const s = await rig.open();
   s.want([[7, 7]], [], () => {});
   s.want([[3, 6]], [5], () => {});
   await settle();
   const wire = JSON.stringify(await rig.fake().controlMessages());
-  const want = JSON.stringify([{ op: "want", order: [[7, 7]] }, { op: "want", order: [[3, 6]], forget: [5] }]);
+  const want = JSON.stringify([{ op: "want", order: [[7, 7]] }, { op: "want", order: [[3, 6]], resend: [5] }]);
   check(wire === want, `${rig.name}: two lists reach the wire as wants, in call order (${wire})`);
   s.close();
 }

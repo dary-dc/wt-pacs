@@ -6,7 +6,7 @@ type Frame = { frameIndex: number };
 type OnError = (frameIndex: number, reason: string) => void;
 
 type SessionLike = {
-  want(order: [number, number][], forget: number[], onFrame: (f: Frame) => void, onError?: OnError): void;
+  want(order: [number, number][], resend: number[], onFrame: (f: Frame) => void, onError?: OnError): void;
 };
 
 export function wrapSession<T extends object & SessionLike>(session: T): T {
@@ -14,11 +14,11 @@ export function wrapSession<T extends object & SessionLike>(session: T): T {
     get(target, prop, receiver) {
       const v = Reflect.get(target, prop, receiver);
       if (prop === "want") {
-        return (order: [number, number][], forget: number[], onFrame: (f: Frame) => void, onError: OnError = () => {}) => {
+        return (order: [number, number][], resend: number[], onFrame: (f: Frame) => void, onError: OnError = () => {}) => {
           getTap()?.gesture();
           target.want(
             order,
-            forget,
+            resend,
             (f) => {
               getTap()?.onDelivered(f.frameIndex);
               onFrame(f);

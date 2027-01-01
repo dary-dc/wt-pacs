@@ -18,8 +18,8 @@ export class StubTransport {
   /** The session watches this to notice a closure; a stub session never closes on its own. */
   readonly closed = new Promise<void>(() => {});
   readonly incomingUnidirectionalStreams: ReadableStream<ReadableStream<Uint8Array>>;
-  /** Each `want` as it came, its `forget` included when sent. */
-  readonly lists: { order: [number, number][]; forget?: number[] }[] = [];
+  /** Each `want` as it came, its `resend` included when sent. */
+  readonly lists: { order: [number, number][]; resend?: number[] }[] = [];
   private serverFreeAt = 0;
   private media!: ReadableByteStreamController;
   private readonly link: StubLink;
@@ -55,7 +55,7 @@ export class StubTransport {
     const msg = JSON.parse(new TextDecoder().decode(chunk.subarray(4, 4 + len)));
     if (msg.op !== "want") return;
     const { rttMs, tfMs, bytes } = this.link;
-    this.lists.push({ order: msg.order, ...(msg.forget && { forget: msg.forget }) });
+    this.lists.push({ order: msg.order, ...(msg.resend && { resend: msg.resend }) });
     for (const [a, b] of msg.order as [number, number][]) {
       for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) {
         const now = performance.now();

@@ -33,7 +33,7 @@ impl TransportSessionHandle {
     pub fn want(
         &self,
         order: js_sys::Array,
-        forget: Vec<u32>,
+        resend: Vec<u32>,
         on_frame: js_sys::Function,
         on_error: Option<js_sys::Function>,
     ) -> Result<(), JsValue> {
@@ -46,7 +46,7 @@ impl TransportSessionHandle {
             }
         });
         let order = order.collect::<Result<Vec<_>, _>>()?;
-        self.inner.want(order, forget, on_frame, on_error).map_err(|e| JsValue::from_str(&e))
+        self.inner.want(order, resend, on_frame, on_error).map_err(|e| JsValue::from_str(&e))
     }
 
     #[wasm_bindgen(js_name = releaseWireBuffer)]

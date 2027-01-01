@@ -545,11 +545,11 @@ impl TransportSession {
         })
     }
 
-    /// On the wire as `want`, replacing the last list; `forget` names frames had here, to be written again.
+    /// On the wire as `want`, replacing the last list; `resend` names frames had here, to be written again.
     pub fn want(
         &self,
         order: Vec<[u32; 2]>,
-        forget: Vec<u32>,
+        resend: Vec<u32>,
         on_frame: js_sys::Function,
         on_error: Option<js_sys::Function>,
     ) -> Result<(), String> {
@@ -557,7 +557,7 @@ impl TransportSession {
             return Err(format!("session unavailable: {reason}"));
         }
         arm(&self.state, &order, on_frame, on_error);
-        let payload = encode_fod_msg(&FodMsg::Want { order, forget }).map_err(|e| format!("encode FoD: {e}"))?;
+        let payload = encode_fod_msg(&FodMsg::Want { order, resend }).map_err(|e| format!("encode FoD: {e}"))?;
         // A write that fails means the session is going, and its closure names what the list owed.
         let _ = self.req_tx.unbounded_send(payload);
         Ok(())

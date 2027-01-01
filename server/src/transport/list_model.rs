@@ -58,8 +58,8 @@ struct World {
     /// Since when the newest list may have had a frame to write: its arrival.
     writable_since: f64,
     written: HashSet<u32>,
-    /// Named in a list's `forget`: each may be written once more.
-    forgotten: u32,
+    /// Named in a list's `resend`: each may be written once more.
+    resent: u32,
     last_rank: i32,
     writes: u32,
     broken: Vec<String>,
@@ -140,7 +140,7 @@ impl World {
             self.broken.push(format!("{now:.0} ms: {frame} ranks {rank}, not under the last written's {}", self.last_rank));
         }
         if !self.written.insert(frame) {
-            self.broken.push(format!("{now:.0} ms: {frame} written twice but for a forget"));
+            self.broken.push(format!("{now:.0} ms: {frame} written twice but for a resend"));
         }
         if self.queued() >= L {
             self.broken.push(format!("{now:.0} ms: {frame} written over {:.0} bytes not yet sent", self.queued()));
@@ -220,7 +220,7 @@ fn ranges(frames: &[u32]) -> Vec<[u32; 2]> {
 }
 
 /// One visit with no store: an opening list of the series, then `gestures` moves, each sending the whole list and naming in
-/// its `forget`, once, each frame let go and wanted back (LIST-NEVER-TWICE §5 A's page).
+/// its `resend`, once, each frame let go and wanted back (LIST-NEVER-TWICE §5 A's page).
 async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
     let mut rng = Rng(seed * 2 + 1);
     let dir = std::env::temp_dir().join(format!("wtpacs-list-model-{}-{seed}", std::process::id()));
@@ -248,7 +248,7 @@ async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
         replaced: None,
         writable_since: 0.0,
         written: HashSet::new(),
-        forgotten: 0,
+        resent: 0,
         last_rank: i32::MAX,
         writes: 0,
         broken: Vec::new(),
@@ -256,7 +256,7 @@ async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
     let link = PretendLink { store, world: Arc::clone(&world), media: Media::default(), frame_size };
     let (arriving, newest) = place(FRAMES);
     world.lock().unwrap().newest = Some((0..FRAMES).collect());
-    arriving.arrive(Arrival::List { order: vec![[0, FRAMES - 1]], forget: vec![] });
+    arriving.arrive(Arrival::List { order: vec![[0, FRAMES - 1]], resend: vec![] });
     let server = tokio::spawn(async move {
         let mut link = link;
         drive(&mut link, &newest).await
@@ -271,7 +271,7 @@ async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
             _ => (at + 5).min(FRAMES - 1),
         };
         let mut list = Vec::new();
-        let mut forget = Vec::new();
+        let mut resend = Vec::new();
         {
             let mut w = world.lock().unwrap();
             w.advance();
@@ -290,15 +290,15 @@ async fn visit(seed: u64, gestures: u32, frame_size: usize) -> World {
             for f in wanted.into_iter().filter(|f| !held.contains(f)) {
                 list.push(f);
                 if let_go.remove(&f) {
-                    forget.push(f);
+                    resend.push(f);
                     w.written.remove(&f);
-                    w.forgotten += 1;
+                    w.resent += 1;
                 }
             }
             w.replaced = w.newest.replace(list.clone());
             w.writable_since = w.now();
         }
-        arriving.arrive(Arrival::List { order: ranges(&list), forget });
+        arriving.arrive(Arrival::List { order: ranges(&list), resend });
     }
     tokio::time::sleep(Duration::from_secs(5)).await;
     arriving.arrive(Arrival::Goodbye);
@@ -315,18 +315,18 @@ fn report(world: &World, seed: u64) -> String {
 /// ranked under every earlier list write, onto a link idle no longer than the loop's poll, never twice, never over L;
 /// after every chunk written, what is under way is within quinn's send window, counted as quinn counts it, and the link
 /// never sits idle while a frame waits on the window, on every link the window fills (rate × round trip + `PIECE` within
-/// it); a frame is written twice only once named in `forget`, and one so named is the list's first unwritten in its turn.
+/// it); a frame is written twice only once named in `resend`, and one so named is the list's first unwritten in its turn.
 #[tokio::test(start_paused = true)]
-async fn every_write_keeps_the_four_promises_and_a_frame_comes_again_only_by_forget() {
-    let mut forgotten = 0;
+async fn every_write_keeps_the_four_promises_and_a_frame_comes_again_only_by_resend() {
+    let mut resent = 0;
     for seed in 0..16 {
         let size = FRAME_SIZES[seed as usize % FRAME_SIZES.len()];
         let world = visit(seed, 200, size).await;
         let enough = if size < 1_000_000 { 50 } else { 4 };
         assert!(world.broken.is_empty() && world.writes > enough, "{size} B frames, {}", report(&world, seed));
-        forgotten += world.forgotten;
+        resent += world.resent;
     }
-    assert!(forgotten > 0, "no visit named a frame in forget: the test checks nothing of it");
+    assert!(resent > 0, "no visit named a frame in resend: the test checks nothing of it");
 }
 
 /// A list's ranges run either way and keep their frames' order.

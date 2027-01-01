@@ -12,7 +12,7 @@ pub enum FodMsg {
     Want {
         order: Vec<[u32; 2]>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        forget: Vec<u32>,
+        resend: Vec<u32>,
     },
     FrameError {
         frame_index: u32,
@@ -63,7 +63,7 @@ pub fn ask_in_address(address: &str) -> Option<FodMsg> {
     let query = address.split_once('?')?.1;
     let ask = query.split('&').find_map(|f| f.strip_prefix("ask="))?;
     let (from, to) = ask.strip_prefix("list:")?.split_once('-')?;
-    Some(FodMsg::Want { order: vec![[from.parse().ok()?, to.parse().ok()?]], forget: vec![] })
+    Some(FodMsg::Want { order: vec![[from.parse().ok()?, to.parse().ok()?]], resend: vec![] })
 }
 
 pub fn address_with_ask(address: &str, from: u32, to: u32) -> String {
@@ -87,14 +87,14 @@ mod tests {
         );
     }
 
-    /// A list on the wire is its ranges as pairs, and `forget` only when it names a frame.
+    /// A list on the wire is its ranges as pairs, and `resend` only when it names a frame.
     #[test]
-    fn want_is_its_ranges_as_pairs_and_forget_only_when_named() {
-        let msg = FodMsg::Want { order: vec![[24, 34], [23, 20]], forget: vec![] };
+    fn want_is_its_ranges_as_pairs_and_resend_only_when_named() {
+        let msg = FodMsg::Want { order: vec![[24, 34], [23, 20]], resend: vec![] };
         assert_eq!(&encode_fod_msg(&msg).unwrap()[4..], br#"{"op":"want","order":[[24,34],[23,20]]}"#);
         assert_eq!(decode_fod_body(br#"{"op":"want","order":[[24,34],[23,20]]}"#).unwrap(), msg);
-        let again = FodMsg::Want { order: vec![[3, 5]], forget: vec![4] };
-        assert_eq!(&encode_fod_msg(&again).unwrap()[4..], br#"{"op":"want","order":[[3,5]],"forget":[4]}"#);
+        let again = FodMsg::Want { order: vec![[3, 5]], resend: vec![4] };
+        assert_eq!(&encode_fod_msg(&again).unwrap()[4..], br#"{"op":"want","order":[[3,5]],"resend":[4]}"#);
         assert_eq!(decode_fod_msg(&encode_fod_msg(&again).unwrap()).unwrap(), again);
     }
 
@@ -127,8 +127,8 @@ mod tests {
     #[test]
     fn decode_fod_body_agrees_with_decode_fod_msg_on_every_variant() {
         let msgs = [
-            FodMsg::Want { order: vec![[2, 9]], forget: vec![] },
-            FodMsg::Want { order: vec![[9, 2]], forget: vec![3] },
+            FodMsg::Want { order: vec![[2, 9]], resend: vec![] },
+            FodMsg::Want { order: vec![[9, 2]], resend: vec![3] },
             FodMsg::FrameError {
                 frame_index: 9,
                 reason: "out of range".into(),
@@ -148,7 +148,7 @@ mod tests {
     /// before it; of two asks the first is read; a retired `fill:A-B`, a malformed range or no ask reads as none.
     #[test]
     fn an_opening_ask_reads_back_as_written() {
-        let list = |a, b| Some(FodMsg::Want { order: vec![[a, b]], forget: vec![] });
+        let list = |a, b| Some(FodMsg::Want { order: vec![[a, b]], resend: vec![] });
         for address in ["https://h:4433/s", "https://h:4433/s?exact=E", "/TOMG/TOMG"] {
             let written = address_with_ask(address, 2, 9);
             assert_eq!(ask_in_address(&written), list(2, 9), "{written}");

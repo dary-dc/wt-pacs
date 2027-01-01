@@ -661,8 +661,8 @@ function sliceRiver(
   setTap(tap);
   const sent: unknown[] = [];
   const session = wrapSession({
-    want(order: [number, number][], forget: number[], onFrame: (f: { frameIndex: number }) => void, onError?: (i: number, r: string) => void) {
-      sent.push([order, forget]);
+    want(order: [number, number][], resend: number[], onFrame: (f: { frameIndex: number }) => void, onError?: (i: number, r: string) => void) {
+      sent.push([order, resend]);
       tap.onControlWrite(fod({ op: "want", order }));
       tap.onMediaRead(tap.nextStreamId(), mediaFor(0));
       onFrame({ frameIndex: 0 });

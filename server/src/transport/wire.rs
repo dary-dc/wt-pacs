@@ -67,10 +67,10 @@ async fn read_exact(recv: &mut quinn::RecvStream, out: &mut [u8]) -> Result<bool
 mod tests {
     use super::*;
 
-    /// A list of one range with both ends at `u32::MAX`, forgetting one such frame, is 24 B a range and fits under the cap.
+    /// A list of one range with both ends at `u32::MAX`, resending one such frame, is 24 B a range and fits under the cap.
     #[test]
     fn a_one_range_list_fits() {
-        let longest = FodMsg::Want { order: vec![[u32::MAX, u32::MAX]], forget: vec![u32::MAX] };
+        let longest = FodMsg::Want { order: vec![[u32::MAX, u32::MAX]], resend: vec![u32::MAX] };
         let bytes = encode_fod_msg(&longest).unwrap();
         check_fod_len(bytes.len() - 4).unwrap();
         assert_eq!(decode_fod_body(&bytes[4..]).unwrap(), longest);

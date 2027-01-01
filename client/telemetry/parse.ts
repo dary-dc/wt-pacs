@@ -23,12 +23,12 @@ function parseFodMessages(buf: Uint8Array): { messages: FodMessage[]; consumed: 
       const msg = JSON.parse(text) as {
         op?: string;
         order?: unknown;
-        forget?: number[];
+        resend?: number[];
         frame_index?: number;
         reason?: string;
       };
       if (msg.op === "want" && isOrder(msg.order)) {
-        messages.push({ op: "want", order: msg.order, forget: msg.forget });
+        messages.push({ op: "want", order: msg.order, resend: msg.resend });
       } else if (msg.op === "frame_error" && typeof msg.frame_index === "number") {
         messages.push({ op: "frame_error", frame_index: msg.frame_index, reason: msg.reason });
       } else {

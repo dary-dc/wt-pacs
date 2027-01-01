@@ -119,12 +119,12 @@ var FrameSession = class {
     await reader.cancel().catch(() => {
     });
   }
-  /** On the wire as `want`, replacing the last list; `forget` names frames had here, to be written again. */
-  want(order, forget, onFrame, onError = () => {
+  /** On the wire as `want`, replacing the last list; `resend` names frames had here, to be written again. */
+  want(order, resend, onFrame, onError = () => {
   }) {
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
     this.arm(order, onFrame, onError);
-    this.sendFod(forget.length ? { op: "want", order, forget } : { op: "want", order }).catch(() => {
+    this.sendFod(resend.length ? { op: "want", order, resend } : { op: "want", order }).catch(() => {
     });
   }
   arm(order, onFrame, onError) {

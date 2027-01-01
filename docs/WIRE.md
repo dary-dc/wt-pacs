@@ -49,10 +49,10 @@ name (its error reads "unknown variant `end_session`"), a malformed message, so 
 
 | Message | Direction | What the server does |
 | --- | --- | --- |
-| `{"op":"want","order":[[A,B],…],"forget":[F,…]}` | client → server | the page's list, the only message that asks for frames: inclusive ranges, either way, in its order; `forget`, left out when empty, names frames the page had and needs again. Replaces the last list (§The list) |
+| `{"op":"want","order":[[A,B],…],"resend":[F,…]}` | client → server | the page's list, the only message that asks for frames: inclusive ranges, either way, in its order; `resend`, left out when empty, names frames the page had and needs again. Replaces the last list (§The list) |
 | `{"op":"frame_error","frame_index":N,"reason":"…"}` | server → client | a refusal. Ignored if a client sends one |
 
-**Refusals.** A list naming a frame past the series, in its order or its `forget`, or longer than the series, is
+**Refusals.** A list naming a frame past the series, in its order or its `resend`, or longer than the series, is
 refused whole with one `frame_error`: at the frame past the series (`frame index N out of range (count)`), or at the
 list's first frame (`list of N frames longer than the series (M)`); the list before it stays. A refusal takes no
 media stream.
@@ -126,11 +126,11 @@ what a frame lost on the page costs are `claude/work-ledger:docs/queue/LIST-NEVE
 * **The page** sends its whole list as one `want` each time the reader moves, the window changes, or a new connection
   opens; never for a landing. The list is the frames asked by name (an exact frame, a press, a frame a lost decoder or a
   refused kept copy needs again), then the want's, none held or kept on the device. A frame that landed on this
-  connection, or failed on its way on it, since `forget` last named it, is named in the `forget` of the first list
-  that names it again, once; a list unchanged but for a non-empty `forget` is sent. It takes any frame that comes,
+  connection, or failed on its way on it, since `resend` last named it, is named in the `resend` of the first list
+  that names it again, once; a list unchanged but for a non-empty `resend` is sent. It takes any frame that comes,
   listed or not. A *wider* or *whole series* visit is refused at start: no keep part is offered with lists only.
 * **The server** keeps one place for the newest list and one bit a frame, *written on this connection*. A list
-  replaces the one in the place as it arrives, its `forget` clearing the bits it names then, never when the loop
+  replaces the one in the place as it arrives, its `resend` clearing the bits it names then, never when the loop
   reads; nothing is written because of a list, and a list never waits behind another message. The loop writes the
   list's first frame whose bit is clear, whole, naming the next for the read path, and sets the bit. A goodbye, or a
   reader that stops, ends the session at the next frame.

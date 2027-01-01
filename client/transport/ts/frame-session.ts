@@ -159,17 +159,17 @@ export abstract class FrameSession {
     await reader.cancel().catch(() => {});
   }
 
-  /** On the wire as `want`, replacing the last list; `forget` names frames had here, to be written again. */
+  /** On the wire as `want`, replacing the last list; `resend` names frames had here, to be written again. */
   want(
     order: [number, number][],
-    forget: number[],
+    resend: number[],
     onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void = () => {},
   ) {
     if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
     this.arm(order, onFrame, onError);
     // A write that fails means the session is going, and its closure names what the list owed.
-    this.sendFod(forget.length ? { op: "want", order, forget } : { op: "want", order }).catch(() => {});
+    this.sendFod(resend.length ? { op: "want", order, resend } : { op: "want", order }).catch(() => {});
   }
 
   protected arm(order: [number, number][], onFrame: (f: FrameResult) => void, onError: (frameIndex: number, reason: string) => void) {

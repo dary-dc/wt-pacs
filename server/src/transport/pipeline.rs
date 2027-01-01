@@ -343,11 +343,11 @@ mod tests {
         let (arriving, newest) = place(recorded.store().frame_count());
         let rt = tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().expect("rt");
         rt.block_on(async {
-            arriving.arrive(Arrival::List { order: vec![[1, 1]], forget: vec![] });
+            arriving.arrive(Arrival::List { order: vec![[1, 1]], resend: vec![] });
             let later = async move {
                 for order in [[2, 9], [99, 99]] {
                     tokio::time::sleep(std::time::Duration::from_millis(10)).await;
-                    arriving.arrive(Arrival::List { order: vec![order], forget: vec![] });
+                    arriving.arrive(Arrival::List { order: vec![order], resend: vec![] });
                 }
                 tokio::time::sleep(std::time::Duration::from_millis(10)).await;
             };

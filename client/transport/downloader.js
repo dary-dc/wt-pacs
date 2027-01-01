@@ -408,22 +408,22 @@ const waitedOn = (index) => {
 /** Frames asked by name, ahead of the want in the list until they land or fail: an exact frame, a press, one a decoder lost. */
 const named = new Set();
 let listSent = { session: null, frames: [] };
-/** Frames that landed, or failed on their way, on this connection since `forget` last named them. LIST-NEVER-TWICE §5 A */
+/** Frames that landed, or failed on their way, on this connection since `resend` last named them. LIST-NEVER-TWICE §5 A */
 let hadHere = new Set();
 
-/** One `want`; a frame of it had here goes in its `forget`, once, so the server writes it again. */
+/** One `want`; a frame of it had here goes in its `resend`, once, so the server writes it again. */
 function sendList(list) {
   if (listSent.session !== session) hadHere = new Set();
   const owed = listSent.session === session ? listSent.frames.filter((i) => wanted.has(i)) : [];
   if (owed.length === list.length && owed.every((i, k) => i === list[k])) return;
-  const forget = list.filter((i) => hadHere.delete(i));
+  const resend = list.filter((i) => hadHere.delete(i));
   // A frame dropped keeps its record: the server finishes what it has written, and it lands if it comes.
   for (const i of wanted) if (!list.includes(i)) wanted.delete(i);
   for (const i of list) if (!records.has(i) && !(exact && i >= exact.from)) record(i, "fill", now());
   for (const i of list) wanted.add(i);
   listSent = { session, frames: list };
   const ep = epoch;
-  session.want(ranges(list), forget, (f) => ep === epoch && arrived(f.frameIndex, f), failedOnItsWay(ep));
+  session.want(ranges(list), resend, (f) => ep === epoch && arrived(f.frameIndex, f), failedOnItsWay(ep));
   watch();
 }
 

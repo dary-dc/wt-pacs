@@ -22,7 +22,7 @@ type Downloader = {
 type DownloaderCtor = {
   connect(url: string, certHash: string, opts: Record<string, unknown>): Promise<Downloader>;
 };
-type Wire = { op: string; order?: [number, number][]; forget?: number[] };
+type Wire = { op: string; order?: [number, number][]; resend?: number[] };
 type Log = (line: string) => void;
 type Clause = (DownloaderClient: DownloaderCtor, check: Check, log: Log) => Promise<void>;
 type RealDecoder = { glue: string; wasm: string; dir: string; codec?: string; depth?: number; offset?: number };
@@ -125,15 +125,15 @@ async function open(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
   return { c: await started(connect), fake, hold };
 }
 
-/** The wire as a readable sequence: `want 50-50,4-7`, `want 0-3 forget 2`, … */
+/** The wire as a readable sequence: `want 50-50,4-7`, `want 0-3 resend 2`, … */
 const wireOf = (msgs: Wire[]) =>
   msgs.map((m) =>
-    m.op === "want" ? `want ${m.order!.map(([a, b]) => `${a}-${b}`).join(",")}${m.forget?.length ? ` forget ${m.forget}` : ""}` : m.op,
+    m.op === "want" ? `want ${m.order!.map(([a, b]) => `${a}-${b}`).join(",")}${m.resend?.length ? ` resend ${m.resend}` : ""}` : m.op,
   );
 
 const frames = ([a, b]: [number, number]) => Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => (a <= b ? a + k : a - k));
 
-/** As the server writes a list, until stopped: a frame listed once, and again once a `forget` names it. What was
+/** As the server writes a list, until stopped: a frame listed once, and again once a `resend` names it. What was
  *  listed before the call is the caller's to push. */
 function answeringAsks(fake: WorkerFake, bytesOf: (i: number) => Uint8Array | Promise<Uint8Array>) {
   let stopped = false;
@@ -143,7 +143,7 @@ function answeringAsks(fake: WorkerFake, bytesOf: (i: number) => Uint8Array | Pr
     while (!stopped) {
       const msgs = (await fake.controlMessages()) as Wire[];
       for (const m of msgs.slice(Math.max(seen, 0))) {
-        for (const i of m.forget ?? []) written.delete(i);
+        for (const i of m.resend ?? []) written.delete(i);
         for (const i of (m.order ?? []).flatMap(frames)) {
           if (written.has(i)) continue;
           written.add(i);
@@ -243,8 +243,8 @@ async function promoteBeatsQueuedFill(DownloaderClient: DownloaderCtor, check: C
 
   check(promotedSeq === perDecoder + 1, `dispatch: a promoted frame starts ${perDecoder + 1}th (was ${promotedSeq})`);
   check(behind.every((i) => (bySeq.get(i) ?? Infinity) > promotedSeq), `dispatch: it starts before the fill frames behind it`);
-  const asks = (wire as Wire[]).filter((m) => m.forget?.includes(7)).length;
-  check(asks === 0, `dispatch: promoting asks the wire no second time (${asks} lists forget 7)`);
+  const asks = (wire as Wire[]).filter((m) => m.resend?.includes(7)).length;
+  check(asks === 0, `dispatch: promoting asks the wire no second time (${asks} lists resend 7)`);
   c.close();
 }
 

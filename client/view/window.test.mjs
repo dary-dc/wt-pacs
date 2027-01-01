@@ -10,7 +10,7 @@ const settle = async () => { for (let k = 0; k < 20; k++) await new Promise((r) 
 
 /**
  * A controller over the real downloader on a series of `n` frames in groups of `g`, its window `budget` frames; `wire` counts each frame the
- * transport delivers. A list's frames are written once a connection but for its `forget`, and a list pauses before frame `pauseAt` until
+ * transport delivers. A list's frames are written once a connection but for its `resend`, and a list pauses before frame `pauseAt` until
  * `resume()`; a later list replaces it, as the server's does (docs/WIRE.md §The list). `decodeIn(ms)` makes each later decode take `ms`; `drop()` closes the session and holds the re-dial until the function it returns is called.
  */
 async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
@@ -24,9 +24,9 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   let dialHeld = null;
   const send = (index, cb) => (wire.push(index), cb({ frameIndex: index, bytes: new Uint8Array(4), timing: {} }));
   const frames = (order) => order.flatMap(([a, b]) => Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => (a <= b ? a + k : a - k)));
-  const serve = (written) => async (order, forget, onFrame) => {
+  const serve = (written) => async (order, resend, onFrame) => {
     const list = ++lists;
-    for (const i of forget) written.delete(i);
+    for (const i of resend) written.delete(i);
     for (const i of frames(order)) {
       if (written.has(i)) continue;
       if (i === pauseAt) await new Promise((r) => ((paused = r), (pauseAt = -1)));
