@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2027-01-01 03:55 UTC
-heartbeat: 2027-01-01 04:47 UTC
+heartbeat: 2027-01-01 04:54 UTC
 by: R6WPuhsL
-outputs: (none yet)
+outputs: claude/restart-after-idle, 795ae3e815, PR 1113 (draft, CI green)
 
 ## Resume
 
@@ -17,3 +17,14 @@ outputs: (none yet)
 2027-01-01 03:55 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2027-01-01: no restart held one round passes; none adopted, PR 1113 (`claude/restart-after-idle` at 795ae3e815) not to merge.
+B2: `run.sh` takes PAR, FIX, FX and ROWS from the environment (check_personal_paths green). B1: evidence §4, §5 and owner paragraph corrected in place (overflow 2/80 pooled, not gone); design.md's line too.
+(1) the rate's cap, no BBR-window floor, one round (**measured**, r40 FLICK D/DS 0/3 %, rounds 40-41, 8 visits a tree, interleaved against `65bd28db8d`): overflow in 400 ms 4/8 fix vs 3/8 parent; rows/v4-one-round.
+(2) the largest clean in-flight, one round (rounds 42-43): overflow 2/8 vs 4/8; fix packets in 400 ms 723-857 (none slow, parent 830-859); first drop 100-225 ms after the restart; rows/v5-clean-peak.
+(3) RFC 7661 §4.4 preserves cwnd through a 4 s idle: no cap (**read**).
+*Derived:* the round ends ~one min RTT after the restart, then BBR's window (over line + queue) is released: a one-round cap only delays the overflow. The first fix avoided it only by outliving the restart, which is what made it slow.
+Code left at (2): growth_linear and the PACER_GAIN/BDP rate term removed; 15 tests; 11 mutants each fail (m2's M9, M10 pinned). Both readers (the branch's and the review's) agree on every count.
+Not run: the 12-round check and c725 for caps that failed the 2-round screen (as §3's caps were stopped); the full gate here (no WASM toolchain, not installed); CI green on PR 1113 at 795ae3e815 (run 53089259210).
+Fixtures: one relay in a 4-core container, r40 (20 Mbit/s, 20 ms, 170 pkts), dbts_b1 sizes padded, bbr-bound --initial-window-bytes 240000 --shallow-send-buffer, Chromium headless.
+For the owner, in plain words: holding the slower restart for just one round trip, as the specification does, does not help. After that round trip the server releases its whole window and the buffer overflows as often as before. Holding it longer keeps the buffer safe but makes the restart slow. The possible gain is small: sometimes a tenth of a second after a pause, and only on the slow test link. I recommend closing PR 1113 unadopted, unless you want a different bound on BBR's window in general (not in this row's options).
