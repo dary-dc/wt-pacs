@@ -104,7 +104,16 @@ explains it; the row appended for it: §5.
 
 ## 5 · Verdict
 
-**By the pre-registered rule, the first outcome:** on FLICK c725 S left fewer stop lists late than L, beyond the
+**Restated 2027-01-01, every figure's run named** (the first outcome given on 12-31 is withdrawn; as first given, below).
+The first outcome needs both: S's fewer held lists beyond the interval, *and* the stop's tail on the short-frame link.
+*Held:* over every own-seed round (the first run's 27 and the fresh run's 48, §The tail on fresh seeds) L 11 of 75 and
+S 3 of 75 (p 0.023): the first condition holds there, though not on the fresh run alone (5 of 48 against 3). *Tail:* the
+fresh run, pre-registered, refuted it: a frame late on 1 of 48 with one stream, 0 of 48 with a stream each (p 0.50);
+pooled, 3 of 75 against 0 (p 0.12). So **the stream per list is not proposed as the carrier**: on these fixtures a lost
+list does hold the next on one stream (TWO; the held shares pooled), and a reader does not see it beyond chance, on the
+short-frame link nor on the 2 MB links. The one ordered stream stays, as the design keeps it.
+
+*As first given, 12-31 (withdrawn):* **By the pre-registered rule, the first outcome:** on FLICK c725 S left fewer stop lists late than L, beyond the
 interval at 3 % (0/20, 0–16 %, against 6/20 with its point at 30 %) and over every lossy c725 flick (0/40 against 13/40),
 and the stop's tail on c725 showed it (5 of 40 a frame later on L, 0 on S; p90 589 against 422 ms at 3 %).
 *Corrected 2027-01-01* (the review, its §4): that tail rests on the one seed. Three of the five frame-late flicks are
@@ -121,7 +130,7 @@ flick in eight; on the 2 MB frames, nothing measurable in 9–12 visits.
 **Appended for the problem found** (the standing rule): `LIST-STREAM-EACH-SLOWER-CAUSE`, its cause read on one visit
 of each cell named in §3 with the server's frame begins logged, and `LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW`.
 
-*Proposed for the spec's §3, if the owner takes the carrier* (proposed, not edited): "Each list leaves on a stream of its
+*Proposed for the spec's §3, if the owner takes the carrier* (withdrawn 2027-01-01 with the first outcome; was proposed, not edited): "Each list leaves on a stream of its
 own, the newest told by its stream's ID; every other message stays on the control stream. A lost list then holds back
 only itself (LIST-A-STREAM-EACH)."
 
@@ -158,6 +167,29 @@ each (S)? It decides whether the verdict's second condition, the reader's tail, 
   (**derived**, simulated): 53 % at 10 % against 0, 86 % at 15 %; at 0 against 48, L needs 5 to pass.
 * **Rig:** `BLOCK=4 FX=target/fx lab/want-message/stream-each.sh`, rows `lab/want-message/rows/stream-each-fresh.jsonl`.
 
+**Results** (**measured**, 2027-01-01, rows `stream-each-fresh.jsonl` at `6ca2dab503`, 96 visits, none failed; the
+relay took 1.01 % and 3.12 % of the up datagrams, none down). *Hold:* lateness up less one way (13 ms), ms.
+
+| loss | a frame late, L | S | p | held, L (holds) | S (holds) | p | stop L, p50 / p90 / max | stop S |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 % (24) | 0 | 0 | 1 | 1 (110) | 1 (111) | 0.76 | 422 / 427 / 432 | 422 / 424 / 430 |
+| 3 % (24) | 1 (590 ms) | 0 | 0.50 | 4 (59, 65, 94, 123) | 2 (73, 102) | 0.33 | 423 / 431 / 590 | 421 / 435 / 440 |
+| both (48) | 1, 0.4–11 % | 0, 0–7 % | 0.50 | 5, 4–22 % | 3, 2–17 % | 0.36 | | |
+
+Recounted by the review's `recount.py` (ledger, `docs/queue/LIST-A-STREAM-EACH-FIX/recount.txt`): the same counts.
+
+* **Refuted, as pre-registered:** L was a frame late on 1 of 48 flicks (predicted 10–15 %), not above S's 0 of 48
+  (p 0.50). The held share did not separate in this run either.
+* **S held three times by its own loss, as far as read:** in each, an up datagram was dropped within 2 ms of the stop's
+  list's write (not matched by packet number); a stream each cannot spare a list its own loss.
+* **Against the theory:** fewer lists held on L than §4's one in three (5 of 48), and of its three holds of 94 ms or
+  more one cost a frame, where in §3 every hold over ~80 ms did. Not explained here: whether a hold costs a frame turns
+  on how far the server is into the frame in hand when the list lands (§4), which these rows do not read.
+* **Pooled, every round under its own seed** (**derived**: §3's 27 lossy c725 flicks, 1 % rounds 1–11, bursts and 3 %
+  rounds 100–107, with these 48): held L 11 of 75 against S 3 of 75 (p 0.023); a frame late 3 of 75 against 0 (p 0.12).
+  Scope: one fixture, c725 only, FLICK only; the seed is by round, link and cell, so a round's 1 % and 3 % visits share
+  one random sequence at two rates.
+
 ## For the owner, in plain words
 
 You asked whether giving each list its own lane changes anything when packets going up are lost. It does, in the way
@@ -180,3 +212,9 @@ faster than today's asks in every gesture that waited, lossy or not.
 So: the lane for each list does what it promises and costs about 70 lines on the page and the server; I propose it,
 once the slower cases are explained. Whether a reader's real uplink loses this much is still not known: this was a test
 relay in a container, not a phone.
+
+*Corrected 2027-01-01, after a rerun with fresh losses:* I no longer propose it. Run again 48 times each way, with a new
+pattern of lost packets every time, the flick's last picture came a frame late once with one lane and never with a lane
+each: chance gives that easily, and far fewer than the one in eight I expected. A lost list does still make the next
+wait on one lane, but on these links a reader does not see it. So the one lane stays, and the 70 lines are not worth
+adding for what these runs can show.
