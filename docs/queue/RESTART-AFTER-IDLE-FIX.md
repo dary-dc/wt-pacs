@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-31 23:25 UTC
-heartbeat: 2027-01-01 01:02 UTC
+heartbeat: 2027-01-01 01:21 UTC
 by: 4q9SNsK7
 outputs: claude/restart-after-idle 19306b377d, no PR yet
 
 ## Resume
 
+2027-01-01 01:21 UTC: 01:21: third cap's run in round 2 (rows pushed to lab/restart-after-idle/rows/v3). Next: wait for RUN DONE (~03:30).
 2027-01-01 01:02 UTC: 01:02: third cap's run in round 1 ; so far no fix visit overflowed. Next: wait for RUN DONE in /home/user/m-rows/run.log (~02:50), copy rows to lab/restart-after-idle/rows/v3, evidence §4, gate, PR.
 2027-01-01 00:47 UTC: 00:47: second cap (rows/v2) held D 0 % to ~15 kB flights (rates app-limited), stop 2 s; third cap (at least BBR's window at the restart) at 19306b377d, tests mutated; its full run started (m-fix at the three commits, rows /home/user/m-rows). Next: read after round 0.
 2027-01-01 00:21 UTC: 00:21: first cap (regrown 1,2,4…) still overflowed 430–610 ms after the restart (rows/v1, 2 rounds), stopped; second cap (a packet a clean round until a lossy round) at 9202459b1e, tests mutated; its run started (nohup /tmp/claude-0/m/run.sh, rows /home/user/m-rows, m-fix at 8ff615ad57). Next: read after round 0; results into evidence §4.
