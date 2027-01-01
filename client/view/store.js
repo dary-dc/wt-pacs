@@ -71,6 +71,8 @@ export class FrameStore {
   want(order) {
     this.#order = order;
     this.#wanted = new Set(order);
+    // A frame no longer wanted is passed: its wait ends, and it is kept if it comes. docs/WIRE.md §The list
+    for (const i of this.#waiting.keys()) if (!this.#wanted.has(i)) this.#settle(i);
     const misses = order.filter((i) => !this.#frames.has(i) && !this.withheld.has(i) && !this.exactSlices.has(i));
     if (same(misses, this.#owed)) return misses;
     this.asked = this.#owed = misses;

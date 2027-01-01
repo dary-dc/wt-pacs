@@ -70,7 +70,9 @@ shape, beside today's path and chosen by one setting, the page's own `?view=page
   ends that run with the head's ask (WIRE §An ask during a fill); the run's frames not yet here are asked again only
   once an ask lands behind it, when what it wrote has arrived. A replaced want changes the order and nothing else:
   what is owed stays owed, a frame of the series that lands after it is kept and acked, and no generation steps (one
-  series and one metadata version per session, so a frame is its index). Today's `fill`, `ask` and `cancel`, and the
+  series and one metadata version per session, so a frame is its index). *Corrected 2027-01-01, lists only:* what the
+  newer want leaves out and the server has not written is not sent, so it is no longer owed; the store ends its step's
+  wait as passed, not failed, and the newer step's frame comes ([`WIRE.md`](../../WIRE.md) §The list). Today's `fill`, `ask` and `cancel`, and the
   page view, are unchanged; the page view asks and cancels as before.
 * **`askDepth` is 4, a constant**, inside the 2–5 that [`client-window-depth.md`](../../adr/client-window-depth.md) measured as
   `D_min` on its grid; it is not derived from the link. **Not timed:** a fill whose want stops ascending (a step during
@@ -123,7 +125,8 @@ under `worker` across tabs for each writer (`client/viewer/run_check.sh`), and b
 | a replaced want dispatches no index to a decoder twice or in a new generation, and asks no frame its run delivered | *aReplacedWantKeepsWhatIsOwed* | the want as a cancel; the ended run forgotten at once; never released by a landing; its head not asked |
 | the store sends the misses alone, in the controller's order, and the same misses once | the node test; the check's on-demand steps under `worker` | held frames sent; the same misses sent again; the want not nearest first |
 | a held frame is painted with no downloader message, on demand and filling | the node test; the check's `heldStep` | a held step sending a want |
-| a frame of a replaced want is kept | the node test; the check's "both kept" | the store dropping it |
+| a frame of a replaced want is kept, when it comes | the node test | the store dropping it |
+| a step a newer one passed is not waited for, and the last step lands (2027-01-01, lists only: this replaces the check's "both kept", retired, since a passed frame not yet written never comes) | the node test *a step passed by a newer one is not waited for*; the check's on-demand steps on 20 fresh pages a run | the store's settle removed: the node test fails, and the check fails on 3 runs of 3, at page 1, 4 and 3 |
 | each `failed` scope reaches the page by name; a view-worker `error` or `messageerror` after start is fatal and shown | `view.test.mjs`; the node test for frame, series and worker | each scope renamed; no `messageerror`; said twice; not ended; the downloader left running; a waiting or later call left hanging |
 | under `worker` no pixel, `SharedArrayBuffer` or port reaches the page, and the downloader posts it nothing | the check's count of the page's messages | the frame's pixels in `shown`; the downloader not linked |
 | a step to a held frame paints it and sends the downloader nothing | the check's `heldStep` at the port; the node test | a held frame asked anyway; a held step sending `check` |

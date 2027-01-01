@@ -702,7 +702,8 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   series' frames, `view/controller.js`) the frame farthest from the current one leaves memory and is wanted again on
   return, from the cache; the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here wants it ahead of the fill. With `?preset=on-demand`
   there is no fill, and each step wants its frame alone; a frame a replaced want had asked is kept when it comes
-  (*corrected 2026-12-02*: until the one view, the page view asked each step's frame, the newest ask alone kept).
+  (*corrected 2026-12-02*: until the one view, the page view asked each step's frame, the newest ask alone kept), and
+  on lists only a step a newer one passed is not waited for (*corrected 2027-01-01*: it may never come).
 * **Where the frames are.** In the view worker (`view/view-worker.js`), the one view since 2026-12-02
   ([`docs/lines/client.md`](../docs/lines/client.md) §One view; a `?view=` link opens it, *corrected 2026-12-22*: refused by name until then). There
   `view/controller.js` holds the current frame and paints over `view/store.js`'s frames with the paint worker's code as
