@@ -125,7 +125,7 @@ function record(steps) {
 const STEPS = ["refuse", "dialChecked", "dialEarly", "startOf", "delivered", "pairFetched", "connectView", "connectExact", "panelsOn"];
 const ARMS = {
   pair: "", dialling: `?series=view&port=${grey.port}&n=${N}&size=160x160&bits=16&lossy=8.1.16&fp=${exact.sourceFingerprint}`,
-  exact: "?delivery=exact", level: "?delivery=level", "on demand": "?preset=on-demand", wider: "?preset=wider",
+  exact: "?delivery=exact", level: "?delivery=level", "on demand": "?preset=on-demand",
   "after the connect": "?delivery=exact&preset=on-demand&metrics=1",
 };
 const browser = await chromium.launch({ args: ["--ignore-certificate-errors"] });

@@ -102,20 +102,20 @@ const c = new Controller({ meta: { frameCount: N, width: 3, height: 2 }, decode:
 const info = () => ({ pixels: new Uint16Array(6).buffer, width: 3, height: 2, bits: 16, components: 1, signed: false, min: 0, max: 0, exact: true, stamps: {} });
 const take = (i) => (note("arrived", { i, wanted: c.store.asked.includes(i) || c.store.has(i) }), c.take({ frameIndex: i, info: info() }));
 globalThis.postMessage = (m) => m.kind === "frame" && take(m.index);
-const first = openingWant(N, { decode: Infinity, keepMs: 0 }, WINDOW);
+const first = openingWant(N, { decode: Infinity }, WINDOW);
 if (realPage) {
   await import("../../client/transport/downloader.js");
   const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport;";
   await onmessage({ data: { kind: "start", config: { transport, decode: false, decoders: 0, survival: false, askDepth: ASK_DEPTH, want: first } } });
 }
 c.store.downloader = {
-  want: (indices, decodeFirst) => {
+  want: (indices) => {
     note("want", { current: c.current, misses: indices.slice() });
-    if (realPage) onmessage({ data: { kind: "want", indices, decodeFirst } });
+    if (realPage) onmessage({ data: { kind: "want", indices } });
     else newWant(indices);
   },
 };
-c.store.want(c.want(), c.decodeFirst);
+c.store.want(c.want());
 if (realPage) await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
 await settle();
 

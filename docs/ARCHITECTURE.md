@@ -172,7 +172,7 @@ sequenceDiagram
   participant D as downloader
   participant V as series-server
   participant K as decoders
-  C->>D: want {indices in order, decodeFirst} (replaces the last want, nothing owed is dropped)
+  C->>D: want {indices in order} (replaces the last want, nothing owed is dropped)
   D->>D: serveWant: a kept frame is read from the cache, never asked
   D->>D: head first, a run while the want ascends ≥ askDepth (4) and nothing is owed
   D->>V: stream_frames {from, to}  (or up to 4 request_frame asks)
@@ -492,7 +492,7 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 | `link` | a `MessagePort`: the consumer's messages come on it from now on, and its replies go back on it | the page (`View.dial`), port 1 to the downloader, port 2 to the view worker |
 | `start` | config, and optionally `want`: the first want, all of it decoded (the start option `decodeFirst` removed 2026-12-25) | the page (`View.dial`, the first want riding it) |
 | `dial` | url, cert hash | the same |
-| `want` | frame indices in the order wanted, `decodeFirst`; replaces the last want | the view's store (`FrameStore.want`, `link`) |
+| `want` | frame indices in the order wanted, all of them decoded; replaces the last want | the view's store (`FrameStore.want`, `link`) |
 | `ask` | one frame index, `N + i` for slice i's exact frame | the controller (`#fetchExact`) |
 | `exact` | `from` (N), the exact decoder, the exact series' digests | the view worker (`exactOnView`), once the pair's check passed |
 | `ack` | index: the record is forgotten | the view worker's client, once the store holds the frame (`heldAcks`), or at once |
@@ -515,7 +515,7 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 | `closed` | — : the consumer names the reason | the answer to `close` |
 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
-not answered, `start {canvas, meta, decode, keepMs, size}` (a data usage preset's two numbers, `client/view/presets.js`), `show {i}`, `exact`, `display`, `size`, `play {fps,
+not answered, `start {canvas, meta, decode, size}` (a data usage preset's number, `client/view/presets.js`), `show {i}`, `exact`, `display`, `size`, `play {fps,
 t0, source}`, `pause`, `trigger` (forwarded to the downloader as `check`), and a lab's `tick`; **calls**, answered
 by id, `connect`, `exactOnView`, `repaint`, `telemetry`, `strip`, `close`, and a lab's `ledger`, `cine`,
 `check`; **events**, `renderer`, `progress`, `shown`, `withheld`, `waiting`, `failed {scope}`.
@@ -1098,7 +1098,7 @@ in the downloader — is [`docs/client/design.md`](client/design.md)'s, built an
 `port` the page linked to the downloader, and the page forwards its triggers to it.
 
 `DownloaderClient.connect(url, certHash, { onFrame, onError, want, survival, … })` →
-`requestFrame(index)`, `want(indices, decodeFirst)`, `stats()`, `telemetry()`, `close()`. A want replaces the one
+`requestFrame(index)`, `want(indices)`, `stats()`, `telemetry()`, `close()`. A want replaces the one
 before; what is owed stays owed, and nothing is cancelled. A refused **wanted** frame has no waiter, so it reaches
 the consumer through `onError({ frameIndex, reason, lost })`; a refused *asked* frame rejects its own promise. The
 consumer keeps no timer: the downloader settles every ask. A downloader whose script does not load (a 404, a policy

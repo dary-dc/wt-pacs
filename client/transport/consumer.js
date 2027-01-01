@@ -22,7 +22,6 @@ export const PRODUCT_KEYS = {
   frameCount: "frames in the series",
   levels: "a level series' layout, `frames` its level pictures",
   cache: "the series' cache key and identity, or false",
-  keepMs: "ms of the link's goodput kept coded past the decoded frames; Infinity to the series' end",
   want: "frame indices, the first want",
 };
 /** The lab's, from its pages and the viewer's `?opts` (lab/viewer/levers.js), which the deployed host refuses. */
@@ -48,8 +47,8 @@ export class DownloaderClient {
   #rejectReady;
   #started = false;
   #telemetry = [];
-  /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
-  #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
+  /** Frames the downloader's cache took, and the most bytes that waited for a write. */
+  #cached = { frames: 0, waitingPeak: 0 };
   #overWebSocket = false;
   /** The frames the downloader's cache holds, by index, as it tells them: those an earlier visit left, then each kept or dropped. */
   kept = new Set();
@@ -129,9 +128,9 @@ export class DownloaderClient {
     if (m.kind === "closed") return void this.#end(CLOSED);
   }
 
-  #cache({ index, ahead, kept, waitingPeak }) {
+  #cache({ index, kept, waitingPeak }) {
     if (kept) this.kept.add(index);
-    this.#cached[ahead ? "ahead" : "decoded"] += 1;
+    this.#cached.frames += 1;
     this.#cached.waitingPeak = waitingPeak;
   }
 
@@ -194,10 +193,10 @@ export class DownloaderClient {
     return p;
   }
 
-  /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/client/evidence/frame-store-owner.md §3, *Built* */
-  want(indices, decodeFirst = indices.length) {
+  /** The frames wanted, in order, replacing the last want; what is owed stays owed. docs/client/evidence/frame-store-owner.md §3, *Built* */
+  want(indices) {
     for (const i of indices) this.#delivered.delete(i);
-    this.#worker.postMessage({ kind: "want", indices, decodeFirst });
+    this.#worker.postMessage({ kind: "want", indices });
   }
 
   stats() {

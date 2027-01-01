@@ -50,7 +50,7 @@ function aStepAsksOnlyTheFrameItUncovers() {
   const sent = [];
   c.store.downloader = { want: (misses) => sent.push({ at: c.current, misses: misses.slice() }) };
   for (let i = 0; i < 24; i++) c.take({ frameIndex: i, info: info() });
-  c.store.want(c.want(), c.decodeFirst);
+  c.store.want(c.want());
   for (let i = 1; i <= 8; i++) {
     c.show(i);
     for (const k of c.store.owed.slice()) c.take({ frameIndex: k, info: info() });

@@ -31,7 +31,7 @@ export class View {
    * `emit(type, event)` hears renderer, progress, shown, withheld `{i, reason}`, step `{i, held, filling}` at each show, restored (the painter's context back), ended `{cause, code}` and failed `{scope: frame | series | cache | worker, reason}`.
    * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
    */
-  constructor(booted, canvas, { meta, decode, keepMs, size, emit, lab = {} }) {
+  constructor(booted, canvas, { meta, decode, size, emit, lab = {} }) {
     const { watch, settle, check, logCine, held } = lab;
     this.#n = meta.frameCount;
     this.#worker = booted;
@@ -51,7 +51,7 @@ export class View {
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, lab: { settle, check, logCine, held } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, size, lab: { settle, check, logCine, held } }, [offscreen]);
     this.#emit = emit;
     this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);

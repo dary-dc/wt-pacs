@@ -96,7 +96,7 @@ async function visit(arm, bin, state, round, n) {
   const row = { visit: name, arm, state, round, frames: total };
   const lines = [];
   try {
-    await tab.goto(`http://127.0.0.1:${httpPort}/?preset=${state === "fill" ? "whole-series" : "on-demand"}`);
+    await tab.goto(`http://127.0.0.1:${httpPort}/?preset=${state === "fill" ? "nearby" : "on-demand"}`);
     const ready = state === "fill" ? (r) => r >= 2 && r < total : (r) => r >= 1;
     const t0 = Date.now();
     while (!ready(await received())) {

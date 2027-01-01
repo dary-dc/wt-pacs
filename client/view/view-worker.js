@@ -50,9 +50,9 @@ function paint(frame, display, { read = false } = {}) {
   return gl.ready ? draw() : gl.promise.then(draw);
 }
 
-function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
+function start({ canvas, meta, decode, size, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, decode, keepMs, paint, emit, size, ...(lab.held && { budget: lab.held }) });
+  controller = new Controller({ meta, decode, paint, emit, size, ...(lab.held && { budget: lab.held }) });
   settling = lab.settle && import(lab.settle).then((m) => (settle = m.settle), (e) => emit("failed", { scope: "worker", reason: `settle: ${e.message}` }));
   checks = lab.check && import(lab.check);
   logCine = Boolean(lab.logCine);
@@ -84,7 +84,7 @@ async function connect({ port, issuedAt, sent }) {
   downloader = port;
   controller.issuedAt = issuedAt;
   const { store } = controller;
-  store.want(controller.want(), controller.decodeFirst);
+  store.want(controller.want());
   const connecting = DownloaderClient.join({
     port,
     heldAcks: true,

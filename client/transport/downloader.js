@@ -81,7 +81,6 @@ let quietNow = null;
 const regrouped = new Set();
 /** Entries from `from` are the view's exact frames, named in the list on a decoder of their own. docs/client/evidence/exact-frames-as-further-indexes.md */
 let exact = null;
-/** Every frame arrived. */
 const arrivals = { bytes: 0, frames: 0 };
 
 /** Ends the wait after a failed dial: a network to dial on has arrived. */
@@ -318,17 +317,11 @@ async function read(index, rec) {
 }
 
 /** A want replaces the order and nothing else: a frame named stays named. */
-function setWant(indices, decodeFirst = indices.length) {
-  order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
+function setWant(indices) {
+  order = new Set(wholeGroups(indices));
   decodeAt = new Map([...order].map((i, at) => [i, at]));
   keptForWant = true;
   serveWant();
-}
-
-function toCache(index, bytes, ahead) {
-  cache.write(index, bytes);
-  keptForWant ||= order.has(index);
-  toConsumer({ kind: "cached", index, ahead, kept: cache.has(index), waitingPeak: cache.waitingPeak() });
 }
 
 /**
@@ -650,7 +643,10 @@ function askFor(index) {
 
 /** A frame is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
 function keep({ index, exact, bytes }) {
-  if (cache && !cache.has(index) && (exact === true || exact === "unchecked")) toCache(index, bytes.slice(), false);
+  if (!cache || cache.has(index) || (exact !== true && exact !== "unchecked")) return;
+  cache.write(index, bytes.slice());
+  keptForWant ||= order.has(index);
+  toConsumer({ kind: "cached", index, kept: cache.has(index), waitingPeak: cache.waitingPeak() });
 }
 
 /** The exact frames' decoder, up before any press; their digests by entry, as a level series' are. */
@@ -734,7 +730,6 @@ async function start(m) {
   boot.downloaderStart = now();
   // A config field the consumer left out must not clobber the default with `undefined`.
   for (const [k, v] of Object.entries(m.config ?? {})) if (v !== undefined) cfg[k] = v;
-  if (cfg.keepMs > 0) throw new Error("refused: a keep part is not offered with lists only (docs/WIRE.md §The list)");
   // Awaited before the first want and the dial, so a reopen's opening run asks nothing kept. cache-plan.md §11.6 item 3
   opened = cfg.cache ? openCache(cfg.cache, { quiet }).catch(() => null) : null;
   const count = cfg.decode ? cfg.decoders : 0;
@@ -969,7 +964,7 @@ async function command(e) {
     }
     if (m.kind === "want") {
       // Set in its place among the acks, before any wait: set after a dial, it asks again what was acked meanwhile. docs/client/evidence/nearby-small-window.md
-      setWant(m.indices, m.decodeFirst);
+      setWant(m.indices);
       await live();
       return void serveWant();
     }

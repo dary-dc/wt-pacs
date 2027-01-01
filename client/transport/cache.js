@@ -97,10 +97,7 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
     if (listed.delete(i)) await dir.removeEntry(String(i)).catch(() => {});
   }
 
-  /** Bytes the store can still take: unbounded on disk, else what memory has left. */
-  const room = () => (onDisk ? Infinity : MEMORY_BYTES - inMemory);
-
-  return { has, kept, read, write, drop, room, onDisk: () => onDisk, waitingPeak: () => waitingPeak };
+  return { has, kept, read, write, drop, onDisk: () => onDisk, waitingPeak: () => waitingPeak };
 }
 
 /** The series' directory, emptied when its manifest names another identity; `listed` gets the frames it holds. */
