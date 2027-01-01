@@ -67,7 +67,7 @@ the one-in-ten reading the first trial first registered is reported beside it. *
 f140** (LINKS-BY-WHERE-THE-SERVER-IS §6) is the pilot's VOID count on those two links with a 230 Mbit/s fill measured
 beside it; a link the pilot finds past one in four is **not run** in the counted rounds and is reported as not
 measured.
-*The host check, run 2027-01-01 04:24–04:36 UTC before the pilot* (round 910, JUMP, FLICK and OPEN-SCROLL, each arm once,
+*The host check, run 2027-01-01 04:19–04:30 UTC before the pilot* (round 910, JUMP, FLICK and OPEN-SCROLL, each arm once,
 [`rows/lists-only-host-check.jsonl`](../../../lab/want-message/rows/lists-only-host-check.jsonl), **measured**): f230
 VOID 4 of 9 (relay p99 0.48–12.2 ms), f140 0 of 9 (p99 under 0.6 ms). The opening fill of 15 frames (32 MB) took
 1.23–1.27 s at f230, against 1.12 s at 230 Mbit/s with nothing else, so the relay carries the rate; it is late at it.
