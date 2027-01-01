@@ -174,14 +174,14 @@ async function telemetryIsAnswered() {
   };
   globalThis.crossOriginIsolated = true;
   const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker() });
-  worker.onmessage({ data: { kind: "cached", index: 3, ahead: true, waitingPeak: 0 } });
+  worker.onmessage({ data: { kind: "cached", index: 3, waitingPeak: 0 } });
   const m = await client.telemetry();
-  check(m.link?.rttMs === 9 && m.arrivals?.bytes === 5 && m.cached.ahead === 1 && m.cached.decoded === 0, `the downloader's answer and the frames cached (${JSON.stringify(m)})`);
+  check(m.link?.rttMs === 9 && m.arrivals?.bytes === 5 && m.cached.frames === 1, `the downloader's answer and the frames cached (${JSON.stringify(m)})`);
   worker.mute = true;
   const waiting = client.telemetry();
   worker.onmessage({ data: { kind: "closed" } });
   const after = await Promise.race([waiting, new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
-  check(after?.link === null && after.arrivals === null && after.cached?.ahead === 1, `an ended client answers with no link counters (${JSON.stringify(after)})`);
+  check(after?.link === null && after.arrivals === null && after.cached?.frames === 1, `an ended client answers with no link counters (${JSON.stringify(after)})`);
   check(after?.resumedAt === null, `nor stamps, said as null (${JSON.stringify(after)})`);
   const late = await Promise.race([client.telemetry(), new Promise((r) => setTimeout(() => r("still waiting"), 50))]);
   check(late?.link === null, `an ask after the end is answered at once (${JSON.stringify(late)})`);

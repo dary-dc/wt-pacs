@@ -114,7 +114,7 @@ assert.deepEqual(markOf({ exact: true }), { className: "", text: "" });
  * and loss only where the browser counts them (Firefox's `getStats`; Chromium 158 has none); the first poll has no bandwidth; the decode
  * time by kind, only the kinds decoded.
  */
-const poll = { at: 1000, have: 30, total: 50, decodedAhead: 12, decodedBehind: 4, cached: { ahead: 10, decoded: 30 }, fromCache: 3, wireMs: 21.4, decodeMs: { view: 6.6, level: null, exact: 40.2 }, paintMs: null, arrivals: { bytes: 250_000, frames: 5 }, link: { rttMs: 18.2, packetsSent: 400, packetsLost: 2 } };
+const poll = { at: 1000, have: 30, total: 50, decodedAhead: 12, decodedBehind: 4, cached: { frames: 40 }, fromCache: 3, wireMs: 21.4, decodeMs: { view: 6.6, level: null, exact: 40.2 }, paintMs: null, arrivals: { bytes: 250_000, frames: 5 }, link: { rttMs: 18.2, packetsSent: 400, packetsLost: 2 } };
 const next = { ...poll, at: 2000, arrivals: { bytes: 1_500_000, frames: 30 } };
 assert.equal(telemetryText(next, poll), [
   "window: 12 ahead, 4 behind",

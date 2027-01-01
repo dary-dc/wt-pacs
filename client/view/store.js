@@ -12,11 +12,8 @@ export class FrameStore {
   #wanted = new Set();
   /** The misses last sent, in their order. */
   asked = [];
-  /** Of those, how many lead the rest as the frames to decode: keep-ahead's, the downloader keeps the rest coded. */
-  askedDecoded = 0;
   /** Of those, the ones not yet arrived or withheld: a want whose misses equal these is not sent again. */
   #owed = [];
-  #owedDecoded = 0;
   /** Frames refused or failed, by index, with why: never asked again (a lost frame is not withheld: it is owed again). */
   withheld = new Map();
   /** The index the memory window is centred on; past the budget, the frame farthest from it goes first. */
@@ -70,33 +67,27 @@ export class FrameStore {
     this.#frames.delete(i);
   }
 
-  /** The controller's want, in its order, its first `decodeFirst` frames the ones held: its misses replace the last ones sent, unless they are the same. Returns them. */
-  want(order, decodeFirst = order.length) {
+  /** The controller's want, in its order: its misses replace the last ones sent, unless they are the same. Returns them. */
+  want(order) {
     this.#order = order;
-    this.#wanted = new Set(order.slice(0, decodeFirst));
+    this.#wanted = new Set(order);
     const misses = order.filter((i) => !this.#frames.has(i) && !this.withheld.has(i) && !this.exactSlices.has(i));
-    const decoded = misses.filter((i) => this.#wanted.has(i)).length;
-    if (same(misses, this.#owed) && decoded === this.#owedDecoded) return misses;
+    if (same(misses, this.#owed)) return misses;
     this.asked = this.#owed = misses;
-    this.askedDecoded = this.#owedDecoded = decoded;
-    this.downloader?.want(misses, decoded);
+    this.downloader?.want(misses);
     return misses;
   }
 
   /** The downloader from now on; `sent`, the want that rode its start, followed by any miss found since. */
   link(downloader, sent) {
     this.downloader = downloader;
-    if (!same(this.#owed, sent)) downloader.want(this.#owed, this.#owedDecoded);
+    if (!same(this.#owed, sent)) downloader.want(this.#owed);
   }
 
   #forget(i) {
-    const at = this.#owed.indexOf(i);
-    if (at < 0) return;
     this.#owed = this.#owed.filter((k) => k !== i);
-    if (at < this.#owedDecoded) this.#owedDecoded -= 1;
   }
 
-  /** Resolves once frame `i` is here or has failed. */
   arrival(i) {
     if (this.#frames.has(i)) return Promise.resolve();
     if (!this.#waiting.has(i)) this.#waiting.set(i, Promise.withResolvers());

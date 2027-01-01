@@ -14,16 +14,16 @@ const info = { width: 1, height: 1, bits: 8, components: 1, signed: false, min: 
 
 /**
  * One preset's trace on series `s`: the opening want, then for each step of an open, steps both ways, two far jumps and
- * frames arriving, the frame shown, the want the store is sent (order | decodeFirst) and each progress event (have/total, fill timed).
+ * frames arriving, the frame shown, the want the store is sent and each progress event (have/total, fill timed).
  * `make(meta, budget)` builds the controller, `opening(n, w, g)` the page's first want.
  */
 export async function trace({ make, opening }, s) {
-  const log = [`open ${opening(s.n, s.budget, s.g)?.join() ?? "none"}`];
+  const log = [`open ${opening(s.n, s.budget, s.g).join()}`];
   const c = make({ frameCount: s.n, width: 1, height: 1, ...(s.g > 1 && { codec: "av1", lossy: { g: s.g } }) }, s.budget, (type, e) => {
     if (type === "progress") log.push(`progress ${e.have}/${e.total}${e.fillMs === null ? "" : " filled"}`);
   });
   const want = c.store.want.bind(c.store);
-  c.store.want = (order, d) => (log.push(`want ${order.join()} | ${d}`), want(order, d));
+  c.store.want = (order) => (log.push(`want ${order.join()}`), want(order));
   const arrive = (i) => c.take({ frameIndex: i, info: { ...info, pixels: new Uint8Array(1).buffer } });
   const steps = [0, 1, 2, 3, 4, 5, 4, 3, 2, s.n - 10, s.n - 9, s.n - 8, 3];
   for (const [k, i] of steps.entries()) {
@@ -34,11 +34,10 @@ export async function trace({ make, opening }, s) {
   return log;
 }
 
-/** The controller of the release before the presets: fillMode and keepAhead. */
+/** The controller of the release before the presets: fillMode. */
 const oldArms = {
   "on-demand": { fillMode: false },
   window: { fillMode: true },
-  "read-ahead": { fillMode: true, keepAhead: true },
 };
 
 async function main() {
@@ -48,7 +47,7 @@ async function main() {
   const arms = old ? oldArms : (await import(pathToFileURL(`${dir}/presets.js`))).PRESETS;
   for (const [name, arm] of Object.entries(arms)) {
     const make = (meta, budget, emit) => new Controller({ meta, ...arm, budget, emit, size: { width: 1, height: 1, dpr: 1 }, paint: async () => ({}) });
-    const opening = old ? (n, w, g) => (arm.keepAhead ? undefined : wantFrom(0, n, arm.fillMode, w, g)) : (n, w, g) => openingWant(n, arm, w, g);
+    const opening = old ? (n, w, g) => wantFrom(0, n, arm.fillMode, w, g) : (n, w, g) => openingWant(n, arm, w, g);
     for (const s of SERIES) console.log(`${name} · ${s.name}\n${(await trace({ make, opening }, s)).join("\n")}`);
   }
 }

@@ -58,7 +58,7 @@ async function run(kind) {
     if (type === "shown") rows.shown.push({ i: data.i, exact: data.exact, at: now() });
     if (type === "failed") rows.errors.push(data);
   };
-  const controller = new Controller({ meta, decode: n, keepMs: 0, paint, emit, size: { width: SIDE / dpr, height: SIDE / dpr, dpr } });
+  const controller = new Controller({ meta, decode: n, paint, emit, size: { width: SIDE / dpr, height: SIDE / dpr, dpr } });
   controller.setDisplay({ pose: ONE_TO_ONE });
   const downloader = { want: (misses) => Core.want(JSON.stringify(misses)).then(answer) };
 
@@ -102,7 +102,7 @@ async function run(kind) {
     controller.store.link(downloader, []);
     // The change visit asks frame 0 alone, then the rest once the runner has taken Wi-Fi away.
     if (kind === "change") controller.store.want([0], 1);
-    else controller.store.want(controller.want(), controller.decodeFirst);
+    else controller.store.want(controller.want());
     await until("first frame", () => rows.shown.some((s) => s.i === 0), SECONDS(120));
     step("first", { exact: rows.shown.find((s) => s.i === 0).exact });
     await save();
@@ -110,7 +110,7 @@ async function run(kind) {
       await Core.write("ready-change.json", "{}");
       await until("the runner's go", () => gone, SECONDS(120));
       step("go");
-      controller.store.want(controller.want(), controller.decodeFirst);
+      controller.store.want(controller.want());
     }
     await until("fill", () => controller.fillMs !== null, SECONDS(600));
     step("fill", { fillMs: controller.fillMs, seen: controller.seen, received: controller.received });

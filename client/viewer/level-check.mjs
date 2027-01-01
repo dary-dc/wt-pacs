@@ -71,7 +71,7 @@ const [, port] = await started(http, /port=(\d+)/);
 const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const failures = [];
 /** The page in `context`: its status line once the fill has ended and `parts` files are kept, and every mark it showed on the way. */
-async function load(context, parts, query = "") {
+async function load(context, parts) {
   const tab = await context.newPage();
   tab.on("pageerror", (e) => failures.push(`page error: ${e.message}`));
   await tab.addInitScript(() => {
@@ -81,7 +81,7 @@ async function load(context, parts, query = "") {
       if (mark) __marks.add(mark.textContent);
     }).observe(document, { childList: true, characterData: true, subtree: true });
   });
-  await tab.goto(`http://127.0.0.1:${port}/?delivery=level&telemetry=1${query}`);
+  await tab.goto(`http://127.0.0.1:${port}/?delivery=level&telemetry=1`);
   await tab.waitForFunction(() => /fill \d+ ms|error/.test(document.getElementById("status").textContent), null, { timeout: 60_000 });
   // Every part on disk before the tab closes: the cache writes once the fill is quiet.
   await tab.waitForFunction(async (want) => {
@@ -106,13 +106,11 @@ for (const visit of ["first", "second"]) {
   say1(r.marks.some((m) => m === "resolution preview · level 1"), `no level picture was marked: ${JSON.stringify(r.marks)}`);
   if (visit === "second") say1(new RegExp(`read from the cache ${2 * N}\\b`).test(r.telemetry), `not every part read from the cache: ${r.telemetry}`);
 }
-const v0 = await load(small, 0, "&preset=wider");
-say(/error: refused: wider under delivery level/.test(v0.status), `wider under a level series was not refused by name: ${v0.status}`);
 await small.close();
 /** 1024 × 768: the frame does not shrink by 2, so the page shows the exact series and says why. */
 const large = await load(await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 }), N);
 say(/delivery exact \(resolution preview not used: the frame shrinks by under 2\^1/.test(large.status), `the large canvas did not fall back by name: ${large.status}`);
 say(new RegExp(`received ${N}, exact ${N}`).test(large.status), `the exact series did not fill: ${large.status}`);
 await browser.close();
-console.log(failures.length ? `level check: ${failures.join("; ")}` : `level check: level pictures first, then ${N} exact wholes, and again from the cache; wider refused under it; a canvas that does not need them, the exact series by name`);
+console.log(failures.length ? `level check: ${failures.join("; ")}` : `level check: level pictures first, then ${N} exact wholes, and again from the cache; a canvas that does not need them, the exact series by name`);
 process.exit(failures.length ? 1 : 0);

@@ -112,7 +112,7 @@ const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && togg
 const on = viewEvents();
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check, logCine: Boolean(levers.cine), held: levers.held } });
+view = new View(booted, canvas, { meta, decode: preset.decode, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check, logCine: Boolean(levers.cine), held: levers.held } });
 // A browser may end a left page's sessions only at the idle timeout, or keep them past its check of the page, and a page
 // restored from the back-forward cache has none: docs/transport/evidence/admission.md §2026-12-22, §2026-12-27.
 addEventListener("beforeunload", () => view.close());
@@ -339,7 +339,6 @@ async function startOf(m, url, file, levels) {
     ...(m.lossy?.g > 1 && { groupLength: m.lossy.g, frameCount: n }),
     ...(levels && { levels }),
     cache: cacheOf(url, m),
-    keepMs: preset.keepMs,
     ...forDownloader,
     decoder,
     firstWant: openingWant(n, preset, levers.held ?? memoryWindow(m), m.lossy?.g),
@@ -361,7 +360,6 @@ async function delivered(name, fellBack) {
   const dpr = self.devicePixelRatio || 1;
   const screen = { width: canvas.clientWidth * dpr, height: canvas.clientHeight * dpr };
   if (!levelOn(m, screen, level)) return delivered("exact", `the frame shrinks by under 2^${level} onto ${screen.width}×${screen.height}`);
-  if (preset.keepMs) throw new Error(`refused: ${preset.name} under delivery level — a keep part is not built for a level series`);
   return { name, meta: m, transport, transportFile: at.transport };
 }
 /**

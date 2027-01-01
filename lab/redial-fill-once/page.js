@@ -32,7 +32,7 @@ worker.postMessage({ kind: "ask", index: 1 });
 for (let c = 40; c < 52; c++) {
   await sleep(STEP_MS);
   const order = wantOrder(c, FRAMES, GROUP, 1);
-  worker.postMessage({ kind: "want", indices: order, decodeFirst: decodedCount(order, 16, GROUP) });
+  worker.postMessage({ kind: "want", indices: order.slice(0, decodedCount(order, 16, GROUP)) });
 }
 const run = Array.from({ length: 16 }, (_, k) => 48 + k);
 const served = await until(() => got(1) && run.every(got), 20_000);

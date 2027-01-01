@@ -153,7 +153,7 @@ client = undefined;
 }
 
 /** The page's own refusals, each by its words, and in their order: the series' name, the data usage preset, the dialling link. */
-const RETIRED = (name) => `refused: ?${name} — ?preset= names the data usage: on-demand, nearby, wider, whole-series`;
+const RETIRED = (name) => `refused: ?${name} — ?preset= names the data usage: on-demand, nearby`;
 const ORDER = [
   [{ fill: "0" }, RETIRED("fill")],
   [{ window: "v0" }, RETIRED("window")],

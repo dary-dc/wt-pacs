@@ -65,9 +65,8 @@ export function decodedCount(order, d, g) {
   return past < 0 ? order.length : past;
 }
 
-/** The want the page dials with, frame 0's under preset `{ decode, keepMs }` and memory window `w`; none where a keep part shapes it. */
-export function openingWant(n, { decode, keepMs }, w, g = 1) {
-  if (keepMs > 0) return undefined;
+/** The want the page dials with, frame 0's under preset `{ decode }` and memory window `w`. */
+export function openingWant(n, { decode }, w, g = 1) {
   const order = wantOrder(0, n, g);
   return order.slice(0, decodedCount(order, Math.min(decode, w), g));
 }
@@ -120,9 +119,6 @@ export class Controller {
   #oneFrame;
   /** Frames of the order decoded and held: the preset's, at most the memory window. */
   #decode;
-  /** A keep part, where the memory window holds less than the series: the want is the whole order, its first `decodeFirst` frames decoded. ask-model.md §14.2 */
-  #keepAhead;
-  decodeFirst = Infinity;
   #emit;
   #voi = null;
   #invert = false;
@@ -151,8 +147,8 @@ export class Controller {
   #times = { wire: [0, 0], paint: [0, 0], view: [0, 0], level: [0, 0], exact: [0, 0] };
   #fromCache = 0;
 
-  /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames; `decode`, `keepMs`: view/presets.js. */
-  constructor({ meta, decode, keepMs = 0, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
+  /** `paint(frame, display, { read })` draws a held frame, and a null one as the cleared canvas; `emit(type, event)` tells the page; `size` is the canvas's CSS size and DPR; `budget` in frames; `decode`: view/presets.js. */
+  constructor({ meta, decode, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
     this.#retryMs = retryMs;
     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
     this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget, frames: meta.frameCount });
@@ -162,7 +158,6 @@ export class Controller {
     this.#cutShift = cutShift(meta);
     this.#oneFrame = decode === 1;
     this.#decode = Math.min(decode, budget);
-    this.#keepAhead = keepMs > 0 && budget < this.#n;
     this.paint = paint;
     this.#emit = emit;
     this.size = size;
@@ -297,7 +292,7 @@ export class Controller {
     }
     this.current = (i + n) % n;
     this.store.near = this.current;
-    this.store.want(this.want(), this.decodeFirst);
+    this.store.want(this.want());
     if (this.#asked.size) this.#askExactAhead();
     if (this.#paintable(this.current)) return this.repaint();
     if (this.#asked.get(this.current)?.waiting) this.#emit("waiting", { i: this.current });
@@ -312,15 +307,11 @@ export class Controller {
 
   /** The want stops at the window: a frame let go is asked again, and the downloader reads it from its cache. */
   want() {
-    const { order, decode } = this.#parts();
-    this.#heldGroups = new Set(order.slice(0, decode).map((i) => Math.floor(i / this.#group)));
-    this.#fill = order.slice(0, decode);
-    if (!this.#level) {
-      this.decodeFirst = decode;
-      return order;
-    }
+    const order = this.#order();
+    this.#heldGroups = new Set(order.map((i) => Math.floor(i / this.#group)));
+    this.#fill = order;
+    if (!this.#level) return order;
     const levels = order.filter((i) => !this.store.has(this.#whole(i)));
-    this.decodeFirst = levels.length + order.length;
     return [...levels, ...order.map((i) => this.#whole(i))];
   }
 
@@ -328,11 +319,9 @@ export class Controller {
     return this.#level ? this.#n + i : i;
   }
 
-  /** The one order, and how many of it are decoded: all of it sent under a keep part, else the decoded part alone. */
-  #parts() {
+  #order() {
     const order = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#turned ? this.#heldGroups : new Set());
-    const decode = decodedCount(order, this.#decode, this.#group);
-    return { order: this.#keepAhead ? order : order.slice(0, decode), decode };
+    return order.slice(0, decodedCount(order, this.#decode, this.#group));
   }
 
   #time(kind, ms) {
@@ -424,8 +413,7 @@ export class Controller {
   #askExactAhead() {
     if (this.#fetching.has(this.#askedAhead)) return;
     const owed = (i) => this.#asked.has(i) && !this.#asked.get(i).failed && !this.#fetching.has(i) && !this.#exactFrames.has(this.store.get(i));
-    const { order, decode } = this.#parts();
-    const next = owed(this.current) ? this.current : order.slice(0, decode).find(owed);
+    const next = owed(this.current) ? this.current : this.#order().find(owed);
     if (next === undefined) return;
     this.#askedAhead = next;
     this.#fetchExact(next);
@@ -458,7 +446,7 @@ export class Controller {
       slice.failed = failed;
       this.store.exactSlices.delete(i);
       this.#emit("failed", { scope: "frame", i, reason: `lossless: ${failed}` });
-      this.store.want(this.want(), this.decodeFirst);
+      this.store.want(this.want());
     }
     this.#askExactAhead();
     if (i === this.current) return this.repaint();
@@ -486,7 +474,7 @@ export class Controller {
       this.store.lost(i);
       if (this.#rewant) return;
       this.#emit("failed", { scope: "frame", i: i % this.#n, reason: `${reason}; asked again` });
-      this.#rewant = setTimeout(() => ((this.#rewant = null), this.store.want(this.want(), this.decodeFirst)), this.#retryMs);
+      this.#rewant = setTimeout(() => ((this.#rewant = null), this.store.want(this.want())), this.#retryMs);
       return;
     }
     this.store.withhold(i, reason);
