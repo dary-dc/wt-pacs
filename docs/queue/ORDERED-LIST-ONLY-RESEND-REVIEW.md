@@ -4,6 +4,17 @@ heartbeat: 2027-01-01 03:57 UTC
 by: 9Wgyasak
 outputs: (none yet)
 
+## Plan
+
+Blind, §Reviews (queue-measure-2026-12-22.md), on `claude/ordered-list-only` at `27eebeff2a` against its parent before the row (`ed67c3cb7e`/`50ede1eddb`).
+1. (1) The merge: diff the merge against both parents; the conflict resolution (downloader and its test) keeps both sides' intent; nothing of PR 1102 lost.
+2. (2) The passed step: read `view/store.js`'s settle against the brief (passed, not failed; newest always comes; a late frame kept); grep the viewer for a need of the passed frame; rerun the new node test and the mutant (settle removed) and see it fail; the evidence line corrected and dated.
+3. (3) `git grep -i forget` over wire, page, server, WASM, tests, docs; the rename's rules unchanged (diff of server logic beyond names).
+4. (4) `WIRE.md` §The list: a few lines, what the brief says, nothing more.
+5. Outside the four: `scripts/perf_counts.mjs` counts a `want`; the baseline unchanged; nothing else outside the brief.
+6. Server tests and node tests rerun here; `gate.sh --quick --no-browser --brief`; CI's product job read on `27eebeff2a`.
+Ends "ready for the trial: branch, commit" or fix rows (with their reviews, added to ORDERED-LIST-ONLY-TRIAL's needs). Not merged.
+
 ## Resume
 
 2027-01-01 03:57 UTC: claimed. Next: the brief.
