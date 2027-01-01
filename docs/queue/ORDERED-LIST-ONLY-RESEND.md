@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-01 02:31 UTC
-heartbeat: 2027-01-01 02:46 UTC
+heartbeat: 2027-01-01 02:50 UTC
 by: 6gbuRRLF
-outputs: claude/ordered-list-only, 9e8ebedec8, PR 1110
+outputs: claude/ordered-list-only, 3b70694d49, PR 1110
 
 ## Plan
 
@@ -16,6 +16,7 @@ Decided by the brief: merge the release, drop a passed frame, rename `forget` to
 
 ## Resume
 
+2027-01-01 02:50 UTC: 2027-01-01 04:00 UTC: step 4 done at 3b70694d49: forget renamed resend (server 206/4 ignored, TS tests, node tests pass; session.js repinned; WASM cargo check native). Next: step 5, WIRE.md §The list why resend exists; then gate --quick --no-browser and the ts browser checks, push, open CI
 2027-01-01 02:46 UTC: 2027-01-01 03:35 UTC: step 2-3 done at 9e8ebedec8: store settles a passed step (node test + check on 20 fresh pages, mutant killed 3/3, 100 pages green with the fix); evidence line corrected. Next: step 4, rename forget -> resend (git grep -n -i forget -- server client docs/WIRE.md common)
 2027-01-01 02:35 UTC: 2027-01-01 02:55 UTC: step 1 done: release merged at 05b9cbd0f1 (conflicts in downloader.js and its test resolved, keep guard dropped; client unit tests pass). Next: step 2, the passed frame in downloader.js sendList and the viewer's controller.show
 2027-01-01 02:31 UTC: claimed. Next: the brief.
