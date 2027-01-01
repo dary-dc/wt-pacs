@@ -1,3 +1,10 @@
+#!/usr/bin/env python3
+"""The review's own reader of the restart after idle, written without read.py: per tree, arm and loss on r40, the restart
+found as the longest silence in the 3 s before the gesture (the gesture placed on the relay's clock from the row's pageAt
+and gesturesAt), the overflow drops in 400 ms and 2 s from it, packets queued in the 400 ms, and the stop (steps[-1]).
+
+  python3 read.py ROWS_DIR   (ROWS_DIR holds m-par.jsonl, m-fix.jsonl and raw/ as run.sh writes them)
+"""
 import gzip, json, os, sys, statistics as st
 R = sys.argv[1]
 out = {}

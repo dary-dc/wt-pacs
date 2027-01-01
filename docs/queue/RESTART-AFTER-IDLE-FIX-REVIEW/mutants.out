@@ -1,0 +1,13 @@
+M0 unmutated: test result: ok.
+M1 restart not called: transport::loss_bound::tests::a_restart_under_bbrs_window_holds_bbrs_window --- FAILED transport::loss_bound::tests::a_send_after_an_idle_caps_the_window_at_the_rate --- FAILED 
+M2 any gap a restart: transport::loss_bound::tests::a_send_soon_after_emptying_sets_no_cap --- FAILED thread 'transport::loss_bound::tests::a_send_soon_after_emptying_sets_no_cap' (2958) panicked at s
+M3 1.25 dropped: transport::loss_bound::tests::a_send_after_an_idle_caps_the_window_at_the_rate --- FAILED thread 'transport::loss_bound::tests::a_send_after_an_idle_caps_the_window_at_the_rate' (3256
+M4 no round begun: transport::loss_bound::tests::a_send_after_an_idle_caps_the_window_at_the_rate --- FAILED thread 'transport::loss_bound::tests::a_send_after_an_idle_caps_the_window_at_the_rate' (35
+M5 no rate guard: transport::loss_bound::tests::an_idle_before_a_rate_sets_no_cap --- FAILED thread 'transport::loss_bound::tests::an_idle_before_a_rate_sets_no_cap' (3857) panicked at server/src/tran
+M6 BBR window not floor: transport::loss_bound::tests::a_restart_under_bbrs_window_holds_bbrs_window --- FAILED thread 'transport::loss_bound::tests::a_restart_under_bbrs_window_holds_bbrs_window' (41
+M7 growth not linear: transport::loss_bound::tests::after_a_restart_clean_rounds_add_a_packet_each --- FAILED thread 'transport::loss_bound::tests::after_a_restart_clean_rounds_add_a_packet_each' (445
+M8 lossy round keeps linear: transport::loss_bound::tests::after_a_restart_clean_rounds_add_a_packet_each --- FAILED thread 'transport::loss_bound::tests::after_a_restart_clean_rounds_add_a_packet_eac
+M9 min with old cap dropped: test result: ok.
+M10 idle start reset each batch: test result: ok.
+M11 headroom not undone: transport::loss_bound::tests::a_send_after_an_idle_caps_the_window_at_the_rate --- FAILED transport::loss_bound::tests::a_restart_under_bbrs_window_holds_bbrs_window --- FAILE
+M12 bdp floor dropped: test result: ok.

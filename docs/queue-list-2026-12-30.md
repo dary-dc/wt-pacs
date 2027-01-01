@@ -90,6 +90,8 @@ Closes 2027-01-08 23:59 UTC.
 | LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW | 01-01 00:00 | LIST-STREAM-EACH-SLOWER-CAUSE done | blind, §Reviews; the cause reproduced on one visit; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | RESTART-AFTER-IDLE-FIX (appended by LIST-STREAM-EACH-SLOWER-CAUSE, 12-31: the first flight after an idle overflows r40's 170-packet queue, L 5/21, S 21/21; a drop in the stop frame's tail costs ~1 srtt) | 01-01 00:00 | — | `claude/restart-after-idle` from `claude/release-v0`, draft PR into it; timed interleaved against its parent; not merged | 12-31 23:59 |
 | RESTART-AFTER-IDLE-FIX-REVIEW (appended by LIST-STREAM-EACH-SLOWER-CAUSE, 12-31) | 01-01 00:00 | RESTART-AFTER-IDLE-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| RESTART-AFTER-IDLE-FIX-2 (appended by RESTART-AFTER-IDLE-FIX-REVIEW, 01-01: the restart's cap overflowed 2/32 and was too slow 3/32 on the rerun; CI red) | 01-01 00:00 | — | `claude/restart-after-idle` in place, PR 1113 updated; timed interleaved against its parent; not merged | 12-31 23:59 |
+| RESTART-AFTER-IDLE-FIX-2-REVIEW (appended by RESTART-AFTER-IDLE-FIX-REVIEW, 01-01) | 01-01 00:00 | RESTART-AFTER-IDLE-FIX-2 done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | LIST-A-STREAM-EACH-FIX (appended by LIST-A-STREAM-EACH-REVIEW, 12-31: the reader's tail rests on the one seed; the pin) | 01-01 00:00 | LIST-STREAM-EACH-SLOWER-CAUSE-REVIEW done | on `claude/list-a-stream-each`: the pin, the page's newest-only open, the TWO and verdict lines corrected in place, the tail rerun on fresh seeds; draft PR into `claude/ordered-list`; not merged | 12-31 23:59 |
 | LIST-A-STREAM-EACH-FIX-REVIEW (appended by LIST-A-STREAM-EACH-REVIEW, 12-31) | 01-01 00:00 | LIST-A-STREAM-EACH-FIX done | blind, §Reviews; the tail recomputed from the new rows; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-BUILD | 01-01 00:00 | LIST-NEVER-TWICE-REVIEW done, LIST-NEVER-TWICE-FIX-REVIEW done, LIST-LIMIT-AND-CONTROLLER-FIX done | `claude/ordered-list-only` from `claude/ordered-list`; draft PR into `claude/release-v0` | 12-31 23:59 |
@@ -474,6 +476,27 @@ names (`diagnostic.patch`).
 
 Blind, §Reviews: the overflow after the idle reproduced on the parent from the rig named and gone on the fix; the fix
 timed interleaved against its parent.
+
+### RESTART-AFTER-IDLE-FIX-2 (appended by RESTART-AFTER-IDLE-FIX-REVIEW, 01-01)
+
+*Plan.* From `docs/queue/RESTART-AFTER-IDLE-FIX-REVIEW/findings.md`. Decided: whether a restart that paces one round and
+then lets go keeps the first flight after an idle inside r40's queue without the slow restarts. On
+`claude/restart-after-idle`, first: B2, `run.sh`'s paths from the environment; B1, the evidence's §4, §5 and owner
+paragraph corrected in place as `docs/adr/disk-access.md` §2 does (overflow 2 of 80 on the fix, not gone). Then,
+simplest first, each removing what it replaces: (1) BBR's restart held one round: the rate's cap (no BBR-window floor)
+only for the round begun at the restart, then the cap held before it restored; `growth_linear` removed, and the BDP
+term if it never binds (m2's M12); (2) if (1) refills the queue when it lets go, the cap from the largest in-flight a
+clean round reached before the idle, held one round; (3) RFC 7661's cap. Tests pin m2's M9 and M10. Checked: r40 FLICK
+0 % and 3 %, D and DS, against the parent `65bd28db8d`, interleaved, 12 fresh rounds by the branch's `run.sh`: no
+overflow in the 400 ms after the restart, no fix visit under the parent's fewest packets in those 400 ms (535), late
+stops not more than the parent's; c725 FLICK and JUMPS at 3 %, 6 rounds, unchanged; tests mutated; CI green on PR 1113.
+Rig and readers: the branch's, and the review's `read.py`. What it gives a reader (theory): on a 20 Mbit/s link with a
+170-packet queue, fewer stops a recovery (~100–270 ms) late after a pause; nil elsewhere.
+
+### RESTART-AFTER-IDLE-FIX-2-REVIEW (appended by RESTART-AFTER-IDLE-FIX-REVIEW, 01-01)
+
+Blind, §Reviews: the overflow and the slow restart counted from the new rows by a reader of the reviewer's own; the
+fix timed interleaved against its parent on fresh seeds; mutants redone; CI read. Ends "holds" or blocked for the owner.
 
 ### LIST-A-STREAM-EACH-FIX (appended by LIST-A-STREAM-EACH-REVIEW, 12-31)
 

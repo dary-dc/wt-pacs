@@ -1,0 +1,10 @@
+m-fix D 0 8 ov400 0 drop2s 0 late 1 p50 1519 gap min 3.09 off ms -614 -584
+m-fix D 3 8 ov400 2 drop2s 2 late 3 p50 1518 gap min 3.07 off ms -601 -580
+m-fix DS 0 8 ov400 0 drop2s 4 late 3 p50 1519 gap min 3.08 off ms -601 -579
+m-fix DS 3 8 ov400 0 drop2s 0 late 1 p50 1520 gap min 3.09 off ms -603 -585
+m-par D 0 8 ov400 1 drop2s 3 late 2 p50 1518 gap min 3.06 off ms -614 -590
+m-par D 3 8 ov400 3 drop2s 4 late 2 p50 1519 gap min 3.08 off ms -600 -583
+m-par DS 0 8 ov400 5 drop2s 8 late 4 p50 1567 gap min 3.08 off ms -611 -595
+m-par DS 3 8 ov400 6 drop2s 8 late 5 p50 1639 gap min 3.09 off ms -601 -588
+fix stops >2000: 3 [(364, 2055, 'D', '3', 14), (364, 2078, 'DS', '3', 15), (365, 2038, 'D', '0', 18)]
+par n400 range 535 857 fix n400 range 364
