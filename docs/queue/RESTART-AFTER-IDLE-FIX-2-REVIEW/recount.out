@@ -1,0 +1,60 @@
+== v4-one-round
+link cell loss arm variant | n | overflow<400ms | drop<2s | late>1590 | slow<535 pkts | errors
+r40 FLICK 0 D m-fix | 2 | 0 | 1 | 1 | 0 | 0
+r40 FLICK 0 D m-par | 2 | 0 | 0 | 0 | 0 | 0
+r40 FLICK 0 DS m-fix | 2 | 2 | 2 | 0 | 0 | 0
+r40 FLICK 0 DS m-par | 2 | 1 | 2 | 1 | 0 | 0
+r40 FLICK 3 D m-fix | 2 | 0 | 0 | 0 | 0 | 0
+r40 FLICK 3 D m-par | 2 | 0 | 0 | 0 | 0 | 0
+r40 FLICK 3 DS m-fix | 2 | 2 | 2 | 1 | 0 | 0
+r40 FLICK 3 DS m-par | 2 | 2 | 2 | 1 | 0 | 0
+pooled m-fix | n 8 | ovf400 4 | drop2s 5 | late 2 | slow 0 | err 0
+pooled m-par | n 8 | ovf400 3 | drop2s 4 | late 2 | slow 0 | err 0
+
+variant round loss arm | idle s | datagrams in 400 ms | drops 400ms | drops 2s | first drop ms | stop ms
+m-fix 40 0 D 3.09 807 0 0 None 1520
+m-fix 40 0 DS 3.1 832 171 211 128 1522
+m-fix 40 3 D 3.12 782 0 0 None 1522
+m-fix 40 3 DS 3.13 810 291 344 103 1520
+m-fix 41 0 D 3.13 822 0 96 498 1611
+m-fix 41 0 DS 3.09 847 316 439 148 1589
+m-fix 41 3 D 3.09 821 0 0 None 1519
+m-fix 41 3 DS 3.09 851 366 531 138 1607
+m-par 40 0 D 3.09 835 0 0 None 1515
+m-par 40 0 DS 3.09 796 144 221 136 1516
+m-par 40 3 D 3.12 816 0 0 None 1520
+m-par 40 3 DS 3.09 844 187 297 132 1523
+m-par 41 0 D 3.09 839 0 0 None 1515
+m-par 41 0 DS 3.1 743 0 176 427 1643
+m-par 41 3 D 3.09 787 0 0 None 1516
+m-par 41 3 DS 3.09 854 466 691 128 1713
+== v5-clean-peak
+link cell loss arm variant | n | overflow<400ms | drop<2s | late>1590 | slow<535 pkts | errors
+r40 FLICK 0 D m-fix | 2 | 0 | 1 | 1 | 0 | 0
+r40 FLICK 0 D m-par | 2 | 0 | 0 | 0 | 0 | 0
+r40 FLICK 0 DS m-fix | 2 | 0 | 0 | 0 | 0 | 0
+r40 FLICK 0 DS m-par | 2 | 2 | 2 | 2 | 0 | 0
+r40 FLICK 3 D m-fix | 2 | 1 | 1 | 1 | 0 | 0
+r40 FLICK 3 D m-par | 2 | 0 | 1 | 1 | 0 | 0
+r40 FLICK 3 DS m-fix | 2 | 1 | 2 | 1 | 0 | 0
+r40 FLICK 3 DS m-par | 2 | 2 | 2 | 2 | 0 | 0
+pooled m-fix | n 8 | ovf400 2 | drop2s 4 | late 3 | slow 0 | err 0
+pooled m-par | n 8 | ovf400 4 | drop2s 5 | late 5 | slow 0 | err 0
+
+variant round loss arm | idle s | datagrams in 400 ms | drops 400ms | drops 2s | first drop ms | stop ms
+m-fix 42 0 D 3.16 723 0 194 477 1664
+m-fix 42 0 DS 3.09 842 0 0 None 1516
+m-fix 42 3 D 3.05 847 0 0 None 1520
+m-fix 42 3 DS 3.14 810 0 153 504 1649
+m-fix 43 0 D 3.09 838 0 0 None 1515
+m-fix 43 0 DS 3.09 845 0 0 None 1518
+m-fix 43 3 D 3.12 857 266 486 225 1629
+m-fix 43 3 DS 3.12 846 293 414 146 1520
+m-par 42 0 D 3.09 843 0 0 None 1518
+m-par 42 0 DS 3.09 854 414 680 130 1595
+m-par 42 3 D 3.09 834 0 0 None 1517
+m-par 42 3 DS 3.09 859 449 665 133 1610
+m-par 43 0 D 3.09 830 0 0 None 1517
+m-par 43 0 DS 3.09 852 280 420 135 1614
+m-par 43 3 D 3.15 852 0 129 427 1612
+m-par 43 3 DS 3.12 858 465 688 127 1647
