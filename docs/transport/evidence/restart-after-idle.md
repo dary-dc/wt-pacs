@@ -84,8 +84,10 @@ and JUMPS at 3 %, D and DS), 144 visits, the trees interleaved (§1). Rows, the 
 | DS 3 % | 7/12 / **0/12** | 12/12 / 2/12 | 6/12 / 3/12 | 1566 / 1519 |
 | pooled | 21/48 / **0/48** | 32/48 / 7/48 | **14/48 / 15/48** | |
 
-* **The overflow after the idle is gone** (0 of 48 fix visits within 400 ms; the parent 21 of 48), and drops in the
-  2 s fall from 32 to 7 visits.
+* **The overflow after the idle is rarer, not gone** (0 of 48 fix visits within 400 ms; the parent 21 of 48), and drops
+  in the 2 s fall from 32 to 7 visits. *Corrected 2027-01-01, by the review's rerun* (**measured**, 8 rounds on fresh
+  seeds, `claude/work-ledger:docs/queue/RESTART-AFTER-IDLE-FIX-REVIEW/findings.md`): 2 of 32 fix visits overflowed in the
+  400 ms (both D 3 %, 284 and 305 packets queued in 100 ms), the parent 15 of 32; pooled, **2 of 80 against 36 of 80**.
 * **The stop is not earlier.** Late stops are 15 of 48 on the fix against 14: in **8 fix visits the restart is too
   slow** — 332–377 packets queued in the 400 ms against the parent's 549–857 — and the stop takes 2024–2088 ms, about
   0.5 s late, with no drop at all; the same rounds' parent visits sent 800–850. Three DS 0 % fix visits sent 584–834 and
@@ -97,8 +99,8 @@ and JUMPS at 3 %, D and DS), 144 visits, the trees interleaved (§1). Rows, the 
 ## 5 · Verdict and scope
 
 * **Option 1 fails** (**read**, §2): quinn's BBR has no restart from idle and its pacer never reads BBR's pacing rate.
-* **Option 2, as built, does not pass the check.** It keeps the first flight after the idle inside r40's queue in every
-  visit, but the stop is no earlier (15/48 late against 14/48) because the cap it restarts at is too small in a sixth of
+* **Option 2, as built, does not pass the check.** It keeps the first flight after the idle inside r40's queue in all but
+  2 of 80 visits (*corrected 2027-01-01*: "in every visit" held for this run's 48, not the review's rerun), but the stop is no earlier (15/48 late against 14/48) because the cap it restarts at is too small in a sixth of
   the visits: neither the rate of the last rounds (app-limited under the shallow send buffer) nor BBR's window at the
   restart (small after an opening loss) estimates the path, and a packet a round cannot recover in a flick's 1.5 s. It
   is **not ready to merge**; the draft PR says so.
@@ -112,7 +114,8 @@ After a pause, the server used to restart with a burst that overflowed the 20 Mb
 the visits, and a lost packet near the end of the picture the reader waited for cost a tenth of a second.
 
 The library's congestion control has no rule for restarting after a pause, so I added one: after a pause, send no faster
-than the speed the connection last measured. That stopped the overflow completely. But the reader did not get the last
+than the speed the connection last measured. That made the overflow rare (*corrected 2027-01-01*: not "stopped it completely" — a second run on new seeds still
+saw it in 2 of 32 visits, against 15 of 32 without the rule). But the reader did not get the last
 picture sooner: in one visit in six the "speed last measured" was far too low, because during the pause-free opening the
 server was rarely sending flat out, so its measurements undercounted. Those visits restarted at half speed and were half
 a second late, which cancels the gain.
