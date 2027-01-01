@@ -1,11 +1,12 @@
 state: started
 started: 2027-01-01 04:06 UTC
-heartbeat: 2027-01-01 08:28 UTC
+heartbeat: 2027-01-01 08:48 UTC
 by: VCea7ALp
-outputs: claude/ordered-list-only-trial becd188ce7
+outputs: claude/ordered-list-only-trial 9ac81cc6d4
 
 ## Resume
 
+2027-01-01 08:48 UTC: 08:48 rows at 9ac81cc6d4. Pilot read pushed 09ef00f489 (up to 175 rounds asked; ~10 fit the cut 2027-01-02 08:00). Counted rounds from 0 running since 08:48 via setsid scratchpad counted.sh into rows/lists-only-against-today.jsonl. If killed: drop the last partial (link,cell) of the round in progress and run counted.sh from that round (rerun the round's rest as pilot-rest.sh did). Then: against_today.py + --kept, §4 results, verdict, plain prose, line doc, PR.
 2027-01-01 08:28 UTC: 08:27 rows at becd188ce7. The worker restarted at ~08:20 and killed the pilot in round 101 at f140 TURN-CLOCK (that cell's partial rows dropped); the rest of round 101 (f140 TURN-CLOCK, BURST, OPEN-SCROLL, RETURN; SMALL on all six) running via setsid. Next: --visits on the pilot, after-pilot paragraph, counted rounds from 0.
 2027-01-01 08:07 UTC: 08:07 rows at 8c7332926f. Pilot round 101 at f230. Next: --visits on the pilot, after-pilot paragraph, counted rounds from 0.
 2027-01-01 07:38 UTC: 07:38 rows at c37e5bbf3d. Pilot round 101 at c725. Next: --visits on the pilot, after-pilot paragraph, counted rounds from 0.
