@@ -24,10 +24,10 @@ def judged(row):
     """Each judged step `(name, wait ms, from memory, idle ms while waiting)`; a step never shown waits the cap."""
     paths = row["gestures"]
     steps, at = row.get("steps") or [], row.get("stepAt") or []
-    landed = {}
+    landed = defaultdict(list)
     for f in row.get("landed") or []:
         if f.get("lastByte"):
-            landed.setdefault(f["i"], f["lastByte"])
+            landed[f["i"]].append(f["lastByte"])
     idle = row.get("idle") or []
     out = []
     for k, p in enumerate(paths):
@@ -35,7 +35,8 @@ def judged(row):
         if k < len(steps):
             wait, t0 = steps[k], at[k]
             frame = p[-1] if isinstance(p, list) else p
-            memory = landed.get(frame, math.inf) < t0
+            # From memory: landed before the input and not again while it waited (RETURN's frame lands twice).
+            memory = any(t < t0 for t in landed[frame]) and not any(t0 <= t <= t0 + wait for t in landed[frame])
             idle_ms = sum(max(0, min(b, t0 + wait) - max(a, t0)) for a, b in idle)
             out.append((name, wait, memory, idle_ms))
         else:
