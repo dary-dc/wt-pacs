@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 13:44 UTC
-heartbeat: 2027-01-02 13:44 UTC
+heartbeat: 2027-01-02 13:45 UTC
 by: DFPbZoxw
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "holds" or fix rows, in `docs/queue/LARGE-SERIES-FIXTURES-FIX-REVIEW/findin
 
 ## Resume
 
+2027-01-02 13:45 UTC: Diff read (dad878767f..c93c61da6e, ledger dada44eece); coded size recomputed from ingest.log (4.82:1 holds); licence quotes found verbatim on the portal page (zenodo 429). One minor so far: page §1 CT row says the rest are 1.0-1.6 GB but m1.txt has a second single-frame VHP series, 1734 objects, 3432 MB. Next: sample rerun of from_dicom.py + check.mjs on demand in a worktree of c93c61da6e.
 2027-01-02 13:44 UTC: claimed. Next: the brief.
 
 ## Result
