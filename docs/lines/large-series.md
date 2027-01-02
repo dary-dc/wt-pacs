@@ -8,7 +8,7 @@ Series of several GB coded, the product's target, taken into account and then op
 
 ## In flight
 
-* **Fixtures** (2027-01-02, branch `claude/large-series-fixtures`, draft PR into `claude/release-v0`): `lab/scripts/gen_large_series.py`, sizes-only
+* **Fixtures** (2027-01-02, branch `claude/large-series-fixtures`, draft PR 1120 into `claude/release-v0`): `lab/scripts/gen_large_series.py`, sizes-only
   and decodable forms, seeded; [`../FIXTURES.md`](../FIXTURES.md) §Large series. Review owed (LARGE-SERIES-FIXTURES-REVIEW).
 * The map, the run through the whole product and the plan: rows of `claude/work-ledger:docs/queue-large-series-2027-01-02.md`.
 
