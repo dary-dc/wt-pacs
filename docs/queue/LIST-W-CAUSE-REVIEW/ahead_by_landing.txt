@@ -1,0 +1,18 @@
+('c55', 'FLICK', 0, 'L2') 10 {2: 10} x med 95 wantAt med 440
+('c55', 'FLICK', 0, 'L6') 10 {2: 4, 3: 5, 4: 1} x med 102 wantAt med 614
+('c55', 'JUMPS', 1, 'L2') 9 {2: 9} x med 67 wantAt med 413
+('c55', 'JUMPS', 1, 'L6') 10 {2: 5, 3: 4, 4: 1} x med 68 wantAt med 500
+('c55', 'JUMPS', 2, 'L2') 9 {2: 9} x med 70 wantAt med 414
+('c55', 'JUMPS', 2, 'L6') 10 {2: 6, 3: 2, 4: 2} x med 70 wantAt med 414
+('c725', 'FLICK', 0, 'L2') 10 {1: 1, 2: 9} x med 70 wantAt med 416
+('c725', 'FLICK', 0, 'L6') 10 {1: 1, 2: 9} x med 70 wantAt med 416
+('c725', 'JUMPS', 1, 'L2') 10 {1: 1, 2: 9} x med 66 wantAt med 412
+('c725', 'JUMPS', 1, 'L6') 10 {1: 2, 2: 6, 3: 2} x med 66 wantAt med 412
+('c725', 'JUMPS', 2, 'L2') 10 {1: 3, 2: 7} x med 70 wantAt med 413
+('c725', 'JUMPS', 2, 'L6') 10 {1: 2, 2: 7, 3: 1} x med 70 wantAt med 413
+('f140', 'FLICK', 0, 'L2') 9 {2: 9} x med 127 wantAt med 420
+('f140', 'FLICK', 0, 'L6') 9 {3: 1, 4: 8} x med 66 wantAt med 375
+('f140', 'JUMPS', 1, 'L2') 10 {2: 10} x med 42 wantAt med 334
+('f140', 'JUMPS', 1, 'L6') 9 {4: 9} x med 51 wantAt med 359
+('f140', 'JUMPS', 2, 'L2') 10 {2: 10} x med 42 wantAt med 331
+('f140', 'JUMPS', 2, 'L6') 9 {4: 9} x med 51 wantAt med 360
