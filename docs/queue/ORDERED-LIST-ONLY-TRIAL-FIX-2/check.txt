@@ -1,0 +1,12 @@
+cells with an arm past one in four VOID (VOID of visits, T L6 L2):
+  f140 NORMAL: T 2/10, L6 5/10, L2 3/10
+  f140 SMALL: T 0/10, L6 7/10, L2 3/10
+  f230 FLICK: T 1/10, L6 0/10, L2 3/10
+  f230 SMALL: T 1/10, L6 2/10, L2 4/10
+c725, frames landed in each step's wait, per counted visit:
+  FLICK step 1: L6 2 frames in 1, 3 frames in 9
+  FLICK step 1: L2 2 frames in 1, 3 frames in 9
+  JUMPS step 2: L6 2 frames in 2, 3 frames in 6, 4 frames in 2
+  JUMPS step 2: L2 2 frames in 1, 3 frames in 9
+  JUMPS step 3: L6 2 frames in 2, 3 frames in 7, 4 frames in 1
+  JUMPS step 3: L2 2 frames in 3, 3 frames in 7
