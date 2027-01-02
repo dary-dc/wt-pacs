@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 12:57 UTC
-heartbeat: 2027-01-02 13:05 UTC
+heartbeat: 2027-01-02 13:16 UTC
 by: 9YrVN7NW
-outputs: claude/list-exact-press
+outputs: claude/list-exact-press 27f35b581b
 
 ## Plan
 
@@ -20,6 +20,7 @@ outputs: claude/list-exact-press
 
 ## Resume
 
+2027-01-02 13:16 UTC: 13:16: protocol and predictions pushed (27f35b581b; ledger page.md). Pilot rounds 100-101 running via setsid against-today.sh PAIR=scratchpad/pair VIEW=dbts_b1-q8-g8 LINKS=r40,c725,c55 into rows/exact-press-pilot.jsonl. Next: against_today.py --visits, after-pilot paragraph, counted rounds from 0.
 2027-01-02 13:05 UTC: 13:25: rig's PRESS and PRESS-FILL cells on --root pushed (c1b30b7443 and next); the pair's exact and q8-g1 built, q8-g8 building; T built, L building. Next: smoke run, theory section, pilot.
 2027-01-02 13:00 UTC: 12:57-13:15: plan pushed; building the pair (scripts/demo-series.sh into scratchpad/pair, dbts_b1) and T's server (8f4e57e668 worktree). Next: L's build (this branch, lab-levers), the rig's press cells on --root, theory, pilot.
 2027-01-02 12:57 UTC: claimed. Next: the brief.
