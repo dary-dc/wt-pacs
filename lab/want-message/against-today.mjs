@@ -34,11 +34,17 @@ const meta = JSON.parse(readFileSync(path.join(DIR, "metadata.json")));
 const N = meta.frameCount;
 const DEPLOYED = ["--initial-window-bytes", "240000"];
 /** An arm's tree and its server's flags: T today as deployed, L6 and L2 lists only at a send window W of 6 and 2 MiB. */
+const L = (w) => ["--congestion", "bbr-bound", ...DEPLOYED, ...w];
+const MIB = (n) => ["--send-window-bytes", String(n << 20)], HANDSHAKE = ["--send-window-from-handshake", "400"];
+// B*: the same with PR 1108's BBR from the tree WITH1108: docs/transport/evidence/w-arms.md §1.
 const ARMS = {
   T: [TODAY, ["--congestion", "bbr-bound", ...DEPLOYED]],
-  L6: [BASE, ["--congestion", "bbr-bound", ...DEPLOYED, "--send-window-bytes", String(6 << 20)]],
-  L2: [BASE, ["--congestion", "bbr-bound", ...DEPLOYED, "--send-window-bytes", String(2 << 20)]],
+  L6: [BASE, L(MIB(6))], L4: [BASE, L(MIB(4))], L2: [BASE, L(MIB(2))], LH: [BASE, L(HANDSHAKE)],
+  B6: [env.WITH1108, L(MIB(6))], B4: [env.WITH1108, L(MIB(4))], B2: [env.WITH1108, L(MIB(2))], BH: [env.WITH1108, L(HANDSHAKE)],
 };
+// Arms run on these links only (ARMS_LINKS=B6,B4,B2,BH:c55,c725,f140); every other arm on every link.
+const ONLY = Object.fromEntries((env.ARMS_LINKS ? env.ARMS_LINKS.split(" ") : []).flatMap((g) => { const [a, l] = g.split(":"); return a.split(",").map((x) => [x, l.split(",")]); }));
+const armsOn = (link) => UNITS.filter((a) => !ONLY[a] || ONLY[a].includes(link));
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 // `afterMs` after the opening's fill (`fromFirst`: after the first picture); one step each `dwell` ms after its frame is
 // shown. A step that is a list is a burst: its frames `gap` ms apart, the step's wait taken from its last.
@@ -80,18 +86,22 @@ const ready = (c, re) => new Promise((ok, no) => {
 const cert = path.join(BASE, "server/dev-cert");
 const sha = JSON.parse(readFileSync(path.join(BASE, "client/dev-transport.json"))).cert_sha256;
 writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: "https://127.0.0.1:5433/", cert_sha256: sha }));
-const keyOf = (arm) => `${ARMS[arm][0] === TODAY ? "today" : "list"}-${ARMS[arm][1].join("_")}`;
+const TREE_NAME = (tree) => (tree === TODAY ? "today" : tree === env.WITH1108 ? "with1108" : "list");
+const keyOf = (arm) => `${TREE_NAME(ARMS[arm][0])}-${ARMS[arm][1].join("_")}`;
 const SERVERS = Object.fromEntries([...new Set(UNITS.map(keyOf))].map((key, k) => [key, 4450 + k]));
 const HOSTS = Object.fromEntries([...new Set(UNITS.map((a) => ARMS[a][0]))].map((tree, k) => [tree, 8765 + k]));
 const serverLog = (key) => path.join(RUN, `server-${key}.log`);
-for (const arm of UNITS) {
+// One server alive at a time (PER_VISIT=1), started before its visit and stopped after: fewer processes at f230 and f140.
+const serve = (arm) => {
   const [tree, flags] = ARMS[arm], key = keyOf(arm);
-  if (kids.some((c) => c.key === key)) continue;
   writeFileSync(serverLog(key), "");
   const s = run("taskset", ["-c", CPU, path.join(tree, "target/release/series-server"), "--port", String(SERVERS[key]), "--series", path.join(DIR, "series.sbnd"),
     "--cert-pem", path.join(cert, "cert.pem"), "--key-pem", path.join(cert, "key.pem"), ...flags], tree, serverLog(key), { RUST_LOG: env.SERVER_LOG || "info,wtransport::driver::worker=debug" });
   s.key = key;
-}
+  return s;
+};
+const PER_VISIT = env.PER_VISIT === "1";
+for (const arm of PER_VISIT ? [] : UNITS) if (!kids.some((c) => c.key === keyOf(arm))) serve(arm);
 const hosts = Object.entries(HOSTS).map(([tree, port]) => run("taskset", ["-c", CPU, "python3", "server/dev-server.py", "--port", String(port), "--metadata", path.join(DIR, "metadata.json"),
   "--transport", path.join(RUN, "transport.json")], tree, path.join(RUN, `host-${port}.log`)));
 await Promise.all([...kids.filter((c) => c.key).map((s) => ready(s, /transport=/)), ...hosts.map((h) => ready(h, /port=87/))]);
@@ -152,7 +162,9 @@ function serverSide(log, from) {
   const passedDelivered = lines.filter((l) => l.includes("want skipped a frame delivered")).map((l) => field(l, "frame"));
   const begins = lines.filter((l) => l.includes("frame begun")).map((l) => [Date.parse(l.split(" ")[0]), field(l, "frame"), field(l, "unsent"), field(l, "cwnd")]);
   const dials = lines.filter((l) => l.includes("wtransport::driver::worker: Started")).length;
-  return { asks, path, skipped, passedDelivered, begins, dials };
+  const h = lines.find((l) => l.includes("send window from the handshake"));
+  const handshakeW = h ? { bytes: field(h, "bytes"), rtt_ms: field(h, "rtt_ms") } : undefined;
+  return { asks, path, skipped, passedDelivered, begins, dials, handshakeW };
 }
 
 /** The relay's server->client drops as bursts `[first, last, count, bytes]` (epoch ms, from `CLOCK_MONOTONIC` ns by an
@@ -202,6 +214,8 @@ function idleSpans(file, anchor, rateBps) {
 async function visit(arm, link, cell) {
   const c = CELLS[cell];
   const [tree, flags] = ARMS[arm], key = keyOf(arm), query = c.query ?? "";
+  const server = PER_VISIT ? serve(arm) : null;
+  if (server) await ready(server, /transport=/);
   const log = serverLog(key);
   const dropLog = path.join(RUN, "drops.log"), queueLog = path.join(RUN, "queue.log");
   const relay = run("taskset", ["-c", RELAY_CPU, "python3", path.join(BASE, "lab/scripts/link_impair.py"), "--self-timing", "--drop-log", dropLog,
@@ -213,7 +227,7 @@ async function visit(arm, link, cell) {
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
-  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, tree: tree === TODAY ? "today" : "list", flags, query, gestures: c.path };
+  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, tree: TREE_NAME(tree), flags, query, gestures: c.path };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
@@ -290,6 +304,7 @@ async function visit(arm, link, cell) {
   await sessionEnded(log, logFrom);
   await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
   Object.assign(row, serverSide(log, logFrom));
+  if (server) await new Promise((done) => (server.exitCode != null ? done() : (server.once("exit", done), process.kill(-server.pid, "SIGKILL"))));
   row.drops = drops(dropLog, anchor);
   row.idle = idleSpans(queueLog, anchor, RATE_BPS[link]);
   row.void = /VOID/.test(tally);
@@ -302,7 +317,7 @@ for (let k = FIRST; k < FIRST + RUNS; k++) {
   for (const link of LINKS_ASKED) {
     for (const cell of CELLS_ASKED) {
       let prev = null;
-      for (const arm of order(UNITS, k)) {
+      for (const arm of order(armsOn(link), k)) {
         const row = { round: k, prev, t: new Date().toISOString(), ...(await visit(arm, link, cell)) };
         appendFileSync(OUT, JSON.stringify(row) + "\n");
         process.stderr.write(`${k} ${link} ${cell} ${arm}: first ${row.firstPicture} steps ${row.steps?.join(" ")} dials ${row.dials} ${row.void ? "VOID " : ""}${row.stepError ?? ""}${row.error ?? ""}\n`);
