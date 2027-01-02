@@ -1,0 +1,42 @@
+overflowed visits (link, SMALL?): over / all
+  ('r150', False): 525 / 525
+  ('r150', True): 60 / 60
+  ('r40', False): 194 / 532
+  ('r40', True): 40 / 59
+link arm n | rest ms | jump ms, ahead, ahead x 50 KB vs cwnd MB | drops spanning the jump | all s rows, model, model/rows
+  c55 L2 n=8 | 6 | 152, 37, 1.85 vs 2.37 | 0 of 8 (0 overflowed) | 2.54 2.5 0.98
+  c55 L6 n=8 | 9 | 224, 56, 2.78 vs 2.89 | 0 of 8 (0 overflowed) | 2.56 2.5 0.97
+  c55 T n=10 | 11 | 310, 77, 3.85 vs 1.80 | 0 of 10 (0 overflowed) | 5.90 6.8 1.15
+  c725 D n=5 | 6 | 91, 22, 1.10 vs 1.16 | 0 of 5 (0 overflowed) | 2.41 2.4 0.98
+  c725 L2 n=10 | 6 | 130, 32, 1.60 vs 1.68 | 0 of 10 (0 overflowed) | 2.45 2.4 0.97
+  c725 L6 n=9 | 6 | 129, 31, 1.55 vs 2.04 | 0 of 9 (0 overflowed) | 2.41 2.4 0.98
+  c725 T n=15 | 7 | 189, 47, 2.35 vs 1.03 | 0 of 15 (0 overflowed) | 3.74 4.0 1.07
+  c725 TS n=6 | 6 | 96, 23, 1.15 vs 0.88 | 0 of 6 (0 overflowed) | 3.75 3.6 0.96
+  f20 D n=5 | 4 | 104, 25, 1.25 vs 1.04 | 0 of 5 (2 overflowed) | 2.50 2.4 0.97
+  f20 T n=8 | 8 | 210, 50, 2.53 vs 0.85 | 1 of 8 (2 overflowed) | 3.34 3.7 1.10
+  f20 TS n=5 | 10 | 107, 24, 1.20 vs 0.64 | 1 of 5 (1 overflowed) | 3.30 3.2 0.98
+  r150 D n=9 | 131 | 754, 30, 1.50 vs 0.76 | 9 of 9 (9 overflowed) | 12.47 12.3 0.99
+  r150 L2 n=9 | 110 | 611, 25, 1.25 vs 0.55 | 9 of 9 (9 overflowed) | 12.53 12.3 0.98
+  r150 L6 n=10 | 100 | 778, 30, 1.48 vs 0.60 | 10 of 10 (10 overflowed) | 12.49 12.3 0.98
+  r150 T n=21 | 30 | 823, 40, 2.00 vs 2.57 | 21 of 21 (21 overflowed) | 24.91 27.6 1.11
+  r150 TS n=11 | 169 | 461, 14, 0.70 vs 2.98 | 11 of 11 (11 overflowed) | 25.57 24.8 0.97
+  r40 D n=9 | 16 | 175, 8, 0.40 vs 0.28 | 0 of 9 (5 overflowed) | 12.22 12.0 0.98
+  r40 L2 n=10 | 13 | 176, 8, 0.40 vs 0.30 | 0 of 10 (4 overflowed) | 12.27 12.0 0.98
+  r40 L6 n=10 | 13 | 171, 8, 0.40 vs 0.25 | 1 of 10 (9 overflowed) | 12.20 12.0 0.98
+  r40 T n=19 | 37 | 1151, 56, 2.80 vs 0.46 | 12 of 19 (12 overflowed) | 13.16 14.4 1.09
+  r40 TS n=11 | 34 | 151, 6, 0.30 vs 0.48 | 2 of 11 (10 overflowed) | 12.26 12.2 1.00
+rest (jump - ahead x F/R), median by link and side, bbr-bound arms only:
+  ('c55', 'list'): n=16 7 ms
+  ('c55', 'today'): n=10 11 ms
+  ('c725', 'list'): n=24 6 ms
+  ('c725', 'today'): n=21 7 ms
+  ('f20', 'list'): n=5 4 ms
+  ('f20', 'today'): n=13 8 ms
+  ('r150', 'list'): n=28 112 ms
+  ('r150', 'today'): n=32 86 ms
+  ('r40', 'list'): n=29 13 ms
+  ('r40', 'today'): n=30 36 ms
+today's idle bound, derived from 4F / (RTT + F/R) < R, that is F < R x RTT / 3 (page: / 4):
+  r150: /3 125 KB, /4 94 KB
+  c55: /3 236 KB, /4 177 KB
+  230 Mbit/s, 140 ms: /3 1342 KB, /4 1006 KB
