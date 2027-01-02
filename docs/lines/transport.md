@@ -48,24 +48,24 @@ UDP-blocked network, a device's paint, rootless publish or a field rate.
 
 ## In flight
 
-The questions, one line each (the evidence: the design's §The questions by number;
+The questions, one line each (evidence: the design's §The questions by number;
 their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on a phone's real links. `bbr-bound` capped at its floor
   by one small loss before its first full round: fixed on `claude/bbr-bound-first-round`, not rerun ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1).
+  Bound by delivery: #1117 (`claude/bbr-bound-delivered`), a trade; needs #1108 ([model](../transport/evidence/bound-over-a-short-queue.md)).
 * **Controllers and links** (12-26, gathered in #975): theory [controllers](../transport/controllers.md),
   [in code](../transport/controllers-in-code.md), [links-and-needs](../transport/links-and-needs.md), [the QUIC stack](../transport/server-quic-stack.md);
   measured [reordering](../transport/evidence/reordering-on-quinn.md), [recordings](../transport/evidence/links-from-recordings.md),
   [the candidate](../transport/evidence/candidate-on-a-relay.md) (`lab-levers`), [K1, K2](../transport/evidence/controller-tests.md); [deep queue](../transport/cubic-on-a-deep-queue.md) (theory).
 * **T2** initial window: `bbr`'s 240 000 B; 38 400 was against Cubic's 12 000 (#915); `--initial-rtt-ms`. Decides: the cells at loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
-  streams, interleaved; a wire change is the owner's. The relay. The cap also cut a session's memory through the relay; on a fast link unmeasured (PR 631).
+  streams, interleaved; a wire change is the owner's. The relay. It also cut a session's memory through the relay; a fast link unmeasured (PR 631).
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
-* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (`claude/exact-race-run:lab/exact-race/README.md`,
+* **T5** the exact frame on its own session (A) or first in the view's (C): raced 12-06 (`claude/exact-race-run:lab/exact-race/README.md`,
   outside the release). *Measured*, one cloud host, `dbts_b1`: C about half A's first press during a download; not decided
   by the protocol's rule; provisional on reading B, which the owner has not chosen.
-* **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
-  (the cellular sitting's cell T).
+* **T6** the WebSocket fallback, built (#650, #679): its cost to the readers it moves, on a phone's real link (cell T).
 * **A vanished WebSocket reader** (#779, #781): its place back in 31 s (**measured**, `claude/ws-dead-reader-run` §7.1), 12 s behind nginx.
 * **Fill cut cost** (#612): a cut frame re-asked whole against resumed by offset, over 100 ms on 262 kB–1 MB frames; open
   for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md)).
@@ -77,8 +77,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [safari-session](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
-* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
-  PR 494's branch was merged; the owner's call on the data cost on a metered link.
+* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release
+  (PR 494); the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([adr/telemetry-in-production](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
@@ -112,7 +112,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   timed from ready with §7's offsets (#614). Not run: logcat's line and `ip monitor` unseen on a phone.
 * T6's cell T, with cells D and J, on the deployed viewer (`lab/phone/viewer_cells.py`, #591 in #601); the phone's HTJ2K
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
-  the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
+  the phone's migration and H1–H3 cells with S (#586). Six short sittings, each alone, ~10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, reviewed.
 * T1's links on the phone: sitting C restated, `cubic-restart` alone, three facts at the server
   (`claude/work-ledger:docs/queue/PHONE-SITTING-C.md`), its tools #965. Not run.
@@ -128,8 +128,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
 * Who wrote forum thread 795547's "No." (`apple-network-change.md` §6; a browser only); nothing is posted to Apple (12-25).
-* The WebSocket fallback (T6) on a phone's real link and a Safari on macOS 15: built and checked on loopback in headless
-  Chromium only ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
+* T6's fallback on a phone's real link and on macOS 15's Safari: checked on loopback in headless Chromium only
+  ([websocket-fallback](../transport/evidence/websocket-fallback.md) §Built).
 
 ## Pointers
 
@@ -138,5 +138,5 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [adr/transport-idle-sessions](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [design/lab-host](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10: its card
-`claude/work-ledger:docs/phone-rows/run-card-2026-12.md`, its rows `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10, on `claude/work-ledger`: its card
+`docs/phone-rows/run-card-2026-12.md`, its rows `docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
