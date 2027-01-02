@@ -58,6 +58,11 @@ L6 − L2) and cell, the paired difference by round, its median and a 95 % t-int
 **loss** when wholly over, else **the same within the spread**. Read by
 [`against_today.py`](../../../lab/want-message/against_today.py) (a press cell's one judged step is `press`).
 
+**After the pilot, before any counted row** (pushed 2027-01-02 13:37 UTC, this row's session). The pilot's
+two rounds ([`rows/exact-press-pilot.jsonl`](../../../lab/want-message/rows/exact-press-pilot.jsonl), read by
+`against_today.py --visits` into `exact-press-pilot.txt`) ask for **7 rounds** (c55 PRESS-FILL's L6 − L2; every other
+pair 6). VOID: r40 0, c725 0, c55 1 of 12. Counted rounds 0–6 run.
+
 ## 3 · Predictions, before any counted row
 
 m the round trip, R the rate, F = 2.11 MB the exact frame 0, f ≈ 0.47 MB a view frame; d the exact frame's decode,

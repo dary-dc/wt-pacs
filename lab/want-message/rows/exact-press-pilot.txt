@@ -1,0 +1,28 @@
+VOID or failed visits by link: {'r40': '0/12', 'c725': '0/12', 'c55': '1/12'}
+  and by arm: {'r40/L2': '0/4', 'r40/T': '0/4', 'r40/L6': '0/4', 'c725/L2': '0/4', 'c725/T': '0/4', 'c725/L6': '0/4', 'c55/L2': '0/4', 'c55/T': '0/4', 'c55/L6': '1/4'}
+c55   PRESS       press   T    338 (2, mem 0, idle 84)  L6    329 (1, mem 0, idle 99)  L2    327 (2, mem 0, idle 83)  | L2-T -10 [-208,+187] same n=6
+c55   PRESS-FILL  press   T    512 (2, mem 0, idle 54)  L6    510 (2, mem 0, idle 81)  L2    482 (2, mem 0, idle 50)  | L6-T -2 [-796,+793] same n=6  | L2-T -30 [-360,+300] same n=6  | L6-L2 +28 [-1096,+1153] same n=7
+c725  PRESS       press   T    300 (2, mem 0, idle 52)  L6    307 (2, mem 0, idle 40)  L2    332 (2, mem 0, idle 40)  | L6-T +6 [-25,+38] same n=6  | L2-T +32 [-13,+76] same n=6  | L6-L2 -25 [-38,-12] gain n=6
+c725  PRESS-FILL  press   T    435 (2, mem 0, idle 38)  L6    436 (2, mem 0, idle 40)  L2    458 (2, mem 0, idle 37)  | L6-T +1 [-50,+52] same n=6  | L2-T +22 [-22,+67] same n=6  | L6-L2 -22 [-117,+74] same n=6
+r40   PRESS       press   T   1062 (2, mem 0, idle 116)  L6   1016 (2, mem 0, idle 26)  L2   1082 (2, mem 0, idle 97)  | L6-T -46 [-776,+685] same n=6  | L2-T +20 [-260,+300] same n=6  | L6-L2 -66 [-1076,+945] same n=6
+r40   PRESS-FILL  press   T   1182 (2, mem 0, idle 0)  L6   1255 (2, mem 0, idle 0)  L2   1240 (2, mem 0, idle 0)  | L6-T +74 [+4,+143] loss n=6  | L2-T +59 [-246,+364] same n=6  | L6-L2 +14 [-221,+250] same n=6
+twice, bytes per byte needed, dials, first picture (medians):
+  c55   PRESS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1578.0
+  c55   PRESS       L6      twice 0 (max 0) bytes 1.000 dials 1 first 1569
+  c55   PRESS       T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 1541.5
+  c55   PRESS-FILL  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1552.0
+  c55   PRESS-FILL  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1545.0
+  c55   PRESS-FILL  T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 1559.0
+  c725  PRESS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 938.5
+  c725  PRESS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 900.0
+  c725  PRESS       T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 923.0
+  c725  PRESS-FILL  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 943.0
+  c725  PRESS-FILL  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 937.5
+  c725  PRESS-FILL  T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 880.0
+  r40   PRESS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1349.5
+  r40   PRESS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1329.0
+  r40   PRESS       T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 1312.5
+  r40   PRESS-FILL  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1349.0
+  r40   PRESS-FILL  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1318.0
+  r40   PRESS-FILL  T       twice 0.0 (max 0) bytes 0.747 dials 1.0 first 1310.5
+rounds needed: 7
