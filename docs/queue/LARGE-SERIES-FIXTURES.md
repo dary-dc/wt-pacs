@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:00 UTC
-heartbeat: 2027-01-02 12:08 UTC
+heartbeat: 2027-01-02 12:10 UTC
 by: VQa3Jv9M
 outputs: claude/large-series-fixtures d0c1df2963
 
@@ -15,6 +15,7 @@ Decided by the brief: survey real data, compare four synthetic forms, build one 
 
 ## Resume
 
+2027-01-02 12:10 UTC: 13:10 viewer check passes within the 256 MiB window; past it readbacks read the store only (check's limit). Running 1/4/10 GB series in /tmp/claude-0/big (log /tmp/claude-0/s/big.log, lost if container ends: rerun with the commands in page §4). Next: page §2-4, FIXTURES.md
 2027-01-02 12:08 UTC: 12:50 generator lab/scripts/gen_large_series.py pushed (d0c1df2963). Next: viewer check (node client/viewer/check.mjs --series OUT/series.sbnd --decoder htj2k) on small series, then sizes 1/4/10 GB in container, then page §2-§4, FIXTURES.md section, gate, PR
 2027-01-02 12:04 UTC: 12:25 page §1 real data pushed on ledger. Next: §2 forms compared, then the generator lab/scripts/gen_large_series.py on claude/large-series-fixtures; tools: .venv (ingest/requirements.txt), ingest/.build/openjph (as ingest/tools.sh), cargo build --release -p pack-series -p series-server
 2027-01-02 12:00 UTC: claimed. Next: the brief.
