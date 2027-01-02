@@ -48,16 +48,16 @@ UDP-blocked network, a device's paint, rootless publish or a field rate.
 
 ## In flight
 
-The questions, one line each (the evidence: the design's §The questions by number;
+The questions, one line each (evidence: the design's §The questions by number;
 their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on a phone's real links. `bbr-bound` capped at its floor
   by one small loss before its first full round: fixed on `claude/bbr-bound-first-round`, not rerun ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1).
-  Bound by delivery: `claude/bbr-bound-delivered` ([model](../transport/evidence/bound-over-a-short-queue.md)).
+  Bound by delivery: #1117 (`claude/bbr-bound-delivered`), a trade; needs #1108 ([model](../transport/evidence/bound-over-a-short-queue.md)).
 * **Controllers and links** (12-26, gathered in #975): theory [controllers](../transport/controllers.md),
   [in code](../transport/controllers-in-code.md), [links-and-needs](../transport/links-and-needs.md), [the QUIC stack](../transport/server-quic-stack.md);
   measured [reordering](../transport/evidence/reordering-on-quinn.md), [recordings](../transport/evidence/links-from-recordings.md),
-  [the candidate](../transport/evidence/candidate-on-a-relay.md) [K1, K2](../transport/evidence/controller-tests.md); [deep queue](../transport/cubic-on-a-deep-queue.md) (theory).
+  [the candidate](../transport/evidence/candidate-on-a-relay.md) (`lab-levers`), [K1, K2](../transport/evidence/controller-tests.md); [deep queue](../transport/cubic-on-a-deep-queue.md) (theory).
 * **T2** initial window: `bbr`'s 240 000 B; 38 400 was against Cubic's 12 000 (#915); `--initial-rtt-ms`. Decides: the cells at loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay. It also cut a session's memory through the relay; a fast link unmeasured (PR 631).
@@ -77,14 +77,14 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [safari-session](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
-* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
-  PR 494's branch was merged; the owner's call on the data cost on a metered link.
+* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release
+  (PR 494); the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([adr/telemetry-in-production](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
 * **The exact frame pauses the download** (the owner, 12-03): an off switch on `claude/exact-levers` only.
-* **Transport stacks** (#403): H3 and H2 `fetch` answer an ask mid-fill faster (**measured**, `stacks.md` §6).
+* **Transport stacks** (#403): H3 and H2 `fetch` answer an ask mid-fill faster (**measured**, `stacks.md` §6); a decision page next.
 * **Short transfers against nginx's HTTP/3** (#610): W 5.4 % behind a cold nginx, all pacing
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (none run).
@@ -138,5 +138,5 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [adr/transport-idle-sessions](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [design/lab-host](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10: its card
-`claude/work-ledger:docs/phone-rows/run-card-2026-12.md`, its rows `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10, on `claude/work-ledger`: its card
+`docs/phone-rows/run-card-2026-12.md`, its rows `docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
