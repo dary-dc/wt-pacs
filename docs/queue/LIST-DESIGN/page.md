@@ -1,6 +1,6 @@
 # The ordered list: its design
 
-Draft 12, 2027-01-02, from the owner's corrections of drafts 1 to 11 (drafts in this file's git history) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
+Draft 13, 2027-01-02, from the owner's corrections of drafts 1 to 12 (drafts in this file's git history) and the results of LIST-LOSSES-TRACED, LIST-FINISH-OR-CANCEL and LIST-TWO-GAINS. This page is the spec: code, tests and
 trials are corrected from it, never the reverse. The owner, 12-30: apply it on a branch, study it and compare it with today; nothing is merged or turned on. It replaces the rules spread over
 `docs/queue/LIST-PROPOSAL/page.md`, `list-every-gesture.md` §1 and `docs/WIRE.md` §The list.
 Labels: **decided** (the owner, 12-30), **read** (in code or rows), **measured**, **derived**, **theory**, **open**.
@@ -99,7 +99,7 @@ Theory (LIST-IN-THEORY §4, reviewed): under a controller that keeps the network
 | + 50 ms | 1.4, 3.9 | 2.3, 4.9 | 91, 81 |
 | + 100 ms | 2.0, 5.7 | 3.7, 7.7 | 79, 55 |
 
-So the server's distance decides, and it cannot be assumed that the server is in the reader's region (the owner, 12-31): LINKS-BY-WHERE-THE-SERVER-IS (reviewed; Ookla's tiles and RIPE Atlas's paths, no phone) finds that 6 MiB fills at least 89 % of links, phones and fixed, in every Mercosur country for a server anywhere measured in South America at the median path, 81 % at the slowest tenth of paths; 4 MiB falls to 71 %. From Uruguay: Buenos Aires 11 ms beyond, São Paulo 27, Santiago 45, the eastern United States 133. A server on another continent would want 8 to 10 MiB; with 6 nothing breaks, the rate is capped (about 300 Mbit/s from the eastern United States). **W does not fight the controller (theory, read):** what is in flight is the smaller of the two limits, so W can shorten the network queue and never lengthen it. It does not promise a short one: under a controller that fills the queue, at most (W − R × m) ÷ R, 0.3 s at 103 Mbit/s. The build has 4 MiB until LIST-ONLY-W-DEFAULT; ORDERED-LIST-ONLY-TRIAL compares 6 with 2.
+So the server's distance decides, and it cannot be assumed that the server is in the reader's region (the owner, 12-31): LINKS-BY-WHERE-THE-SERVER-IS (reviewed; Ookla's tiles and RIPE Atlas's paths, no phone) finds that 6 MiB fills at least 89 % of links, phones and fixed, in every Mercosur country for a server anywhere measured in South America at the median path, 81 % at the slowest tenth of paths; 4 MiB falls to 71 %. From Uruguay: Buenos Aires 11 ms beyond, São Paulo 27, Santiago 45, the eastern United States 133. A server on another continent would want 8 to 10 MiB; with 6 nothing breaks, the rate is capped (about 300 Mbit/s from the eastern United States). **W does not fight the controller (theory, read):** what is in flight is the smaller of the two limits, so W can shorten the network queue and never lengthen it. It does not promise a short one: under a controller that fills the queue, at most (W − R × m) ÷ R, 0.3 s at 103 Mbit/s. **Measured since (ORDERED-LIST-ONLY-TRIAL, reviewed; simulated links, `bbr-bound`, no phone):** at c55 6 MiB is 0.17 s slower than 2 MiB on a flick and on a jump, because one or two more passed frames arrive first; at f140 2 MiB is up to 0.33 s slower than today and 6 MiB is not. So W is reached, or nearly, where the theory above said it would not be: LIST-W-CAUSE explains it, LIST-W-ARMS compares the ways. The build keeps 4 MiB, which never ran, until the owner chooses.
 
 **The one loss the theory finds:** a jump while the window is still filling. Today's ask passes the fill's frame being sent; the list finishes it first, half a frame and L later: 1.27 against 0.84 s with 2 MB at 20 Mbit/s. **Accepted (the owner, 12-31), with no exception to the finish rule.** On the other side, a flick's stop: 1.27 against 3.6 s.
 
@@ -154,12 +154,14 @@ LIST-LOSSES-TRACED, reviewed: causes read from every kept visit and the code; th
 
 ## 8 · To investigate
 
-1. For the owner: `resend` or a new connection (§4). A stream for each list was tried with loss on the uplink (LIST-A-STREAM-EACH, reviewed, a relay, no phone): on fresh runs a stop came a frame late in 1 of 48 flicks on one stream and 0 of 48 on a stream each, so **the one ordered stream stays**. quinn's BBR read about half the link's rate in a model; the fix is reviewed and holds (PR 1108, not merged, no real link run yet).
+1. For the owner, on LIST-DECISION-PAGE: adopting lists only, `resend` (RESEND-FINAL-EVALUATION first; they lean to yes) and W. A stream for each list was tried with loss on the uplink (LIST-A-STREAM-EACH, reviewed, a relay, no phone): on fresh runs a stop came a frame late in 1 of 48 flicks on one stream and 0 of 48 on a stream each, so **the one ordered stream stays**. quinn's BBR read about half the link's rate in a model; the fix is reviewed and holds (PR 1108, not merged, no real link run yet).
    **The trial (ORDERED-LIST-TRIAL, reviewed, one rerun owed under Cubic; simulated links, no phone):** the design, with W at 2 MiB, is slower than today on no gesture measured and 2.2 to 2.9 s faster on fast scrolls, jumps and bursts at 20 Mbit/s, 0.3 to 0.5 s on the fast links. The shallow buffer alone loses up to 0.5 s.
-   The version with lists only (**decided**, the owner, 12-31) is built, PR 1110, 702 product lines fewer; its trial is ORDERED-LIST-ONLY-TRIAL.
-2. **Small frames** (600 of 50 KB), where the list won most and the model does not reproduce the rows.
-3. **The WebSocket**, whose send buffer is TCP's: how the server reads it.
+   The version with lists only (**decided**, the owner, 12-31) is built, PR 1110, 702 product lines fewer; its trial (reviewed) keeps 25 of the first trial's 28 gains; the three not kept are a third burst at r150, now a tie, and two of 1 to 4 ms.
+2. **Small frames** (LIST-SMALL-FRAMES; 600 of 50 KB), where the list won most and the model does not reproduce the rows.
+3. **The WebSocket** (LIST-ON-A-WEBSOCKET), whose send buffer is TCP's: how the server reads it.
 4. ***Wider* and *whole series***: the options are in `docs/queue/WIDER-AND-WHOLE-WORTH/page.md` §5, for the owner; WIDER-AND-WHOLE-REMOVAL-DRAFT (PR 1102) shows all that goes. **Decided (the owner, 12-31): both are gone**, PR 1102, merged into `claude/release-v0` on 01-01. Until then the list serves *nearby* and *on demand*, and those two keep today's requests.
+5. **Series of several GB**, the target (the owner, 01-02), with no fixture yet: `docs/queue-large-series-2027-01-02.md`. There the memory copy of 256 MiB is always passed, so a page with no disk store needs `resend` in ordinary use.
+6. **Cubic on a long queue** (LIST-UNDER-CUBIC-AGAIN), **the exact press** (LIST-EXACT-PRESS), **the native client** (LIST-ONLY-NATIVE-PORT).
 
 ## 9 · How it is checked
 

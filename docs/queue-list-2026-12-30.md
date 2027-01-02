@@ -3,7 +3,7 @@
 Opened by the list's session at the owner's word. The spec is [`queue/LIST-DESIGN/page.md`](queue/LIST-DESIGN/page.md), at its newest draft; a row that finds it wrong says so and proposes the line, it does not edit the page.
 The rules of [`queue-measure-2026-12-22.md`](queue-measure-2026-12-22.md) §Rules of this file and what it refers to hold here unchanged. The list is built on its own branch, off by default; nothing is merged and no default changes.
 
-Closes 2027-01-08 23:59 UTC.
+Closes 2027-01-31 23:59 UTC.
 
 *Dates:* the readers take `MM-DD` in the current year, so a December date read in January waits eleven months. Every row here is `01-01 00:00` (past in either year) and `12-31 23:59` (never past): order comes from `needs` alone.
 
@@ -118,6 +118,24 @@ Closes 2027-01-08 23:59 UTC.
 | RESEND-HOW-OFTEN-FIX-REVIEW (appended by RESEND-HOW-OFTEN-REVIEW, 01-01) | 01-01 00:00 | RESEND-HOW-OFTEN-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | LIST-ONLY-W-DEFAULT | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL-REVIEW done, ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW done, ORDERED-LIST-ONLY-TRIAL-FIX-2-REVIEW done | `claude/ordered-list-only`, in place; PR 1110 | 12-31 23:59 |
 | LIST-ONLY-W-DEFAULT-REVIEW | 01-01 00:00 | LIST-ONLY-W-DEFAULT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-W-CAUSE | 01-01 00:00 | — | `docs/queue/LIST-W-CAUSE/page.md` on the ledger | 12-31 23:59 |
+| LIST-W-CAUSE-REVIEW | 01-01 00:00 | LIST-W-CAUSE done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| RESEND-FINAL-EVALUATION | 01-01 00:00 | — | `docs/queue/RESEND-FINAL-EVALUATION/page.md` on the ledger; the scenarios in `docs/WIRE.md` on `claude/ordered-list-only`, in place, PR 1110 | 12-31 23:59 |
+| RESEND-FINAL-EVALUATION-REVIEW | 01-01 00:00 | RESEND-FINAL-EVALUATION done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-W-ARMS | 01-01 00:00 | LIST-W-CAUSE-REVIEW done | `docs/queue/LIST-W-ARMS/page.md` on the ledger; rows on `claude/list-w-arms` from `claude/ordered-list-only-trial`, draft PR | 12-31 23:59 |
+| LIST-W-ARMS-REVIEW | 01-01 00:00 | LIST-W-ARMS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-DECISION-PAGE | 01-01 00:00 | RESEND-FINAL-EVALUATION-REVIEW done, LIST-W-ARMS-REVIEW done | `docs/queue/LIST-DECISION-PAGE/page.md` on the ledger | 12-31 23:59 |
+| LIST-DECISION-PAGE-REVIEW | 01-01 00:00 | LIST-DECISION-PAGE done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-UNDER-CUBIC-AGAIN | 01-01 00:00 | — | `docs/queue/LIST-UNDER-CUBIC-AGAIN/page.md` on the ledger; rows on `claude/list-under-cubic-again` from `claude/ordered-list-only-trial`, draft PR | 12-31 23:59 |
+| LIST-UNDER-CUBIC-AGAIN-REVIEW | 01-01 00:00 | LIST-UNDER-CUBIC-AGAIN done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-ONLY-NATIVE-PORT | 01-01 00:00 | — | `claude/ordered-list-only`, in place; PR 1110 | 12-31 23:59 |
+| LIST-ONLY-NATIVE-PORT-REVIEW | 01-01 00:00 | LIST-ONLY-NATIVE-PORT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-SMALL-FRAMES | 01-01 00:00 | — | `docs/queue/LIST-SMALL-FRAMES/page.md` on the ledger | 12-31 23:59 |
+| LIST-SMALL-FRAMES-REVIEW | 01-01 00:00 | LIST-SMALL-FRAMES done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-ON-A-WEBSOCKET | 01-01 00:00 | — | `docs/queue/LIST-ON-A-WEBSOCKET/page.md` on the ledger | 12-31 23:59 |
+| LIST-ON-A-WEBSOCKET-REVIEW | 01-01 00:00 | LIST-ON-A-WEBSOCKET done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-EXACT-PRESS | 01-01 00:00 | LIST-ONLY-NATIVE-PORT-REVIEW done | `docs/queue/LIST-EXACT-PRESS/page.md` on the ledger; rows on `claude/list-exact-press` from `claude/ordered-list-only-trial`, draft PR | 12-31 23:59 |
+| LIST-EXACT-PRESS-REVIEW | 01-01 00:00 | LIST-EXACT-PRESS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -687,3 +705,60 @@ to the owner. Checked by: the product gate on CI, and the mutants of each test.
 ### LIST-ONLY-W-DEFAULT-REVIEW
 
 Blind, §Reviews: the diff holds only the two changes, the setting reaches quinn's send window, the docs say 6 MiB everywhere they said 4. Ends "holds" or fix rows.
+
+### The rows of 2027-01-02
+
+*Two names kept apart.* **Lists only** is the version whose one message that asks for frames is the list; it always has the shallow QUIC send buffer, and it is the design. **The list alone**, without the shallow buffer, was dropped on
+12-31 and is not built or run. Every `-REVIEW` below is blind, per §Reviews, with its row's checks redone independently; a fix it appends also goes, with its review, into the needs of the rows that wait. No row merges, and none decides for the owner.
+
+### LIST-W-CAUSE
+
+*Theory and the trial's rows; no new run.* ORDERED-LIST-ONLY-TRIAL (measured) found that at c55 W at 6 MiB lets one or two more passed frames arrive before the wanted one than W at 2 MiB (+0.17 s on FLICK and on JUMPS's second step). `LIST-IN-THEORY/page.md` §4 said that
+under a controller that keeps the network queue short W is never reached. One of the two is incomplete. Explain it: what was in flight, in the network queue and in the QUIC send buffer at the stop, from the rows (`path.cwnd`, the relay's queue log, `landed`), the controller's
+code and quinn's window accounting; why c55 and not c725, and the unexplained +24 and +27 ms at f140. Say whether PR 1108's ack-rate fix would change it, and how. Then, as theory, each way to bound what is ahead of a wanted frame: one fixed W at 2, 4, 6 MiB; W set once from
+the handshake's round trip (`LINKS-BY-WHERE-THE-SERVER-IS/page.md` §5); any simpler way the cause suggests. For each: what it gives on every link of that study, its worst case, its code, and what it assumes of the controller (the design may not depend on it). Ends with predictions, sign and
+size, for LIST-W-ARMS.
+
+### LIST-W-ARMS
+
+*Question, one:* which way of setting W costs least over the six links? The trial's rig, fixtures and corrections; arms as LIST-W-CAUSE-REVIEW leaves them (at least 2, 4 and 6 MiB; 4 is the branch's value and never ran), today beside them, interleaved; the same arms again with PR 1108 merged in, as a second
+factor, on the links where the cause says it matters. Cells: FLICK, JUMPS, BURST, OPEN-SCROLL, RETURN. Protocol and predictions pushed before any counted row; every stop apart; each disagreement explained before the verdict. f140 and f230 saturated the host in the trial: fewer processes, or say what cannot be claimed.
+
+### RESEND-FINAL-EVALUATION
+
+*Brief: reading and arithmetic, two screens.* The owner leans to accepting `resend` and wants a last evaluation before the word. (1) **The scenarios, as the field's reason.** `docs/queue/RESEND-HOW-OFTEN/page.md` (corrected, reviewed) has eight; `docs/WIRE.md` §The list has a few lines. Write into WIRE.md, in its
+style, a short table of the real scenarios in which the page needs a frame again that this connection already delivered: what happened, what the reader would see without a second copy, how often or "not known". Mark the ones the page could remove by itself. (2) **The target is large:** series of several GB, of
+which the repository has no fixture. Redo the frequency for 1, 4 and 10 GB, with and without a disk store, against the memory copy's 256 MiB and each browser's documented storage limit (quoted). (3) **The alternatives once more, at those frequencies:** `resend`; a new connection; the server's mark dropped for frames
+acknowledged long ago; no second copy. Cost to the reader, bytes, code on both sides, state in the server. (4) One paragraph: what would make the answer change.
+
+### LIST-DECISION-PAGE
+
+*Reading only; for the owner's decision on adopting lists only, `resend` and W.* One page, at most three screens, plain words with the formal terms defined once, every number labelled theory, model or measured with its limits. It holds: what the design is, in five lines; what it gains against today, theory beside measurement,
+by gesture and link; **every case where it is still worse than today, or not measured, each with why, how common the gesture and link are, and what would remove it**: at least the jump while the window fills (theory, accepted), the late last list on an uplink with loss, the frame being finished at a jump, the losses
+ORDERED-LIST-ONLY-TRIAL and LIST-W-ARMS name, Cubic on a long queue, small frames, the exact press, several-GB series, no phone; the code it removes and what does not work with it yet; then the three decisions, each with its options and what each costs. Read the rows' newest corrected pages, and add the results of the other
+rows here that are done. Where a figure was corrected, only the corrected one. Ends with what adopting would take, in order, up to the merge.
+
+### LIST-UNDER-CUBIC-AGAIN
+
+*Question, one:* does the design keep its gains under Cubic on links with a long network queue (c725, c55)? The design may not depend on the controller, and FLICK under Cubic on c725 was void in the first trial (the relay). Theory first: what is ahead of a wanted frame under Cubic for W at 2, 4 and 6 MiB. Then the run, today and lists only at those
+W, interleaved, on an emulator that holds its rate under this load (the kernel's `tc netem` if the container allows it, checked before any counted row; else the relay with its lateness rule, and say so).
+
+### LIST-ONLY-NATIVE-PORT
+
+*Build.* On `claude/ordered-list-only` the native client and the lab's Rust harnesses do not compile (`FodMsg::RequestFrame`, `StreamFrames` are gone; CI's native and lab parts are red). Port them to the list, with the page's own behaviour as the reference (`client/transport/downloader.js`), or remove a harness that
+only measured the old asks: name each removal in the result with what it was for, and remove none that the product or a guide uses. Done when `gate (native)` and `gate (lab)` are green on CI beside product. Nothing is merged: adopting lists only is the owner's.
+
+### LIST-SMALL-FRAMES
+
+*Theory, then the rows on file.* 600 frames of 50 KB is where the list won most, and the model does not reproduce those rows (`LIST-DESIGN/page.md` §8). Find what the model leaves out (per-frame costs, acknowledgements, pacing, the relay, the page's own time), correct it, and say what the design does for a series of many small frames: whether L,
+W and the 64 KiB pieces are right for it, and from what frame size they stop being so. A run only if a prediction cannot be checked on the rows on file.
+
+### LIST-ON-A-WEBSOCKET
+
+*Specification and code; no run unless the theory leaves one question open.* On the WebSocket the frames share one TCP connection, whose send buffer the kernel owns. How does the server keep what is written and unsent shallow there, and bound what is under way, so that the newest list decides late? Compare the documented
+ways on Linux, each by its documentation and by what our server's libraries expose; what each costs at a full link; what the loop of `LIST-DESIGN/page.md` §4 needs to change; and what today's code does. Ends with the line for the spec and, if code is needed, its size.
+
+### LIST-EXACT-PRESS
+
+*Question, one:* how long does a lossless press wait with lists only against today, at rest and during a fill? ORDERED-LIST-ONLY-TRIAL could not run it: no series with both forms in its container. Make one with the repository's ingest from a public or generated series, name its limits, then the trial's rig on r40, c55 and c725 with theory's
+prediction first.

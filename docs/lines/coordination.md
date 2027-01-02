@@ -68,7 +68,7 @@ The workers read these in order, each until its closing time, and take the first
    PHONE-PLAN-NATIVE done 12-24: `docs/queue/PHONE-PLAN-NATIVE/page.md`, nothing run: the 12-23 order rewritten for the native direction, long sittings A (the page in an app, Wi-Fi), B (the network change, cell S's *nearby* repaired with frames owed at the loss), C, then the browser-only R and V; H and sitting 6 dropped; about 6.7 GB for A–C; five build rows and their reviews appended.
    PHONE-PLAN-NATIVE-REVIEW done 12-24: two blockers, B1 (the repaired cell's `t` ≤ 0.67 s lets the window land before the loss in 9 of 10 of cell S's opens, and its check reads the command, not the loss) and B2 (A3 has no bound that rules a route out and voids a kill); M1–M5; PHONE-PLAN-NATIVE-FIX and its review appended, three build briefs amended: `docs/queue/PHONE-PLAN-NATIVE-REVIEW/findings.md`.
    PHONE-PLAN-NATIVE-FIX-REVIEW done 12-24: one blocker, B1 (the void rule `held = window` counts frames decoded, not arrived; the page restates a design other than PHONE-SWITCH-FRAMES-OWED's pushed one), M1, m1–m3; the rest closed and the totals hold; PHONE-PLAN-NATIVE-FIX-2 and its review appended: `docs/queue/PHONE-PLAN-NATIVE-FIX-REVIEW/findings.md`.
-11. `docs/queue-list-2026-12-30.md`, closes 2027-01-08 23:59 UTC: the ordered list only, by its own session (the owner, 12-30): the spec is `docs/queue/LIST-DESIGN/page.md`, draft 12; what the first build lost and its two gains apart (done), then the build on `claude/ordered-list`, off by default, and its trial against today. Nothing merged.
+11. `docs/queue-list-2026-12-30.md`, closes 2027-01-31 23:59 UTC: the ordered list only, by its own session (the owner, 12-30): the spec is `docs/queue/LIST-DESIGN/page.md`, draft 12; what the first build lost and its two gains apart (done), then the build on `claude/ordered-list`, off by default, and its trial against today. Nothing merged.
 12. `docs/queue-migration-2026-12-30.md`, closes 2027-01-08 23:59 UTC: a small lab test that shows a quinn connection migrating without `rebind` (the owner, 12-30), with its controls, and its review. Nothing merged, no device.
     *12-31: every row done and reviewed, both PRs drafts, CI green, waiting for the owner's read:* PR 1104 (`c12bea52c2`, the test) and PR 1105 (`901b19d2b4`, holds it; `docs/transport/evidence/migration-by-the-system.md`). The owner's words, not a decision: with the old network off, sending something is probably the only guarantee that the connection moves and so survives. Open, to evaluate (§8 there): how soon the native client sends after a change. Its 15 s PING, if the first packets on the new network are lost, could take about 33 s (*derived*, not run), past the 30 s idle limit; at 1.5 s it took 3.1–6.0 s (105 lab runs).
    LIST-ONLY-MESSAGE-FIX done 12-30: `docs/queue/LIST-ONLY-MESSAGE/page.md` corrected in place for B1 and m1–m3 of its review (the page keeps `landedHere` for `forget`; the exact decoder's loss; the transport contract and telemetry wrapper; `forget` as `again` restored under a rule); its blind review LIST-ONLY-MESSAGE-FIX-REVIEW is next.
@@ -83,6 +83,7 @@ The workers read these in order, each until its closing time, and take the first
    LIST-LIMIT-AND-CONTROLLER-REVIEW done 12-31: fix rows; B1: in the page's own model quinn's BBR is never held in Startup (ProbeRtt at its first acknowledgement, then ProbeBw on every link named) and its window grows through `max_ack_height` over a halved bandwidth estimate, with W or without, so BBR-HELD-STARTUP-FIX's premise fails (a note under its brief); the regions, sources and rows hold (rows reproduce byte for byte); LIST-LIMIT-AND-CONTROLLER-FIX and its review appended, ORDERED-LIST-ONLY-BUILD re-pointed: `docs/queue/LIST-LIMIT-AND-CONTROLLER-REVIEW/findings.md`.
    LIST-LIMIT-AND-CONTROLLER-FIX done 12-31: B1 and m1–m5 closed in place on `docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md`, with BBR's mode traced per run (`bbr-modes.patch`, `modes.tsv`, `modes.txt`; the 416 rows unmoved): held Startup shown on 1 of 80 BBR session-runs (two sessions on slow-deep, 2 MiB); elsewhere ProbeBw or Drain, the window gain × BDP + `max_ack_height` over an estimate of R ÷ k (quinn's per-packet ack rate, read), with W or without; BBR-HELD-STARTUP-FIX's premise replaced (its patch, PR 1107, moves that one run), its review re-pointed, BBR-BANDWIDTH-SAMPLE-FIX and its review appended; W stays fixed at 4 MiB.
    LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW blocked 12-31, for the owner: the trace reproduces byte for byte, m1–m5 closed, held Startup shown on the one run; F1: "W is the only working limit on quinn's BBR on all eight links" is false on slow-shallow, mid-short (every W), slow-deep (4 MiB, 10 MB) and mid-deep (10 MB), where losses bind and the rows are the same without W; wording fix proposed, the proposal (W 4 MiB) unmoved: `docs/queue/LIST-LIMIT-AND-CONTROLLER-FIX-REVIEW/findings.md`.
+13. `docs/queue-large-series-2027-01-02.md`, closes 2027-01-31 23:59 UTC: series of several GB, the target: what grows, synthetic fixtures, the whole product run on them, a plan. Nothing merged.
 
 A new queue file is added here, not to the workers' prompts.
 
@@ -107,6 +108,15 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 (D at :15, B at :25, E at :35, C at :45) and the coordination check: each idle firing re-reads the queue files, so four are
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
+
+## Resume 2027-01-02, 12:00 UTC (the list and the large series go on in the cloud)
+
+* **Start here**, then the spec `docs/queue/LIST-DESIGN/page.md` (draft 13), then queue files 11 and 13. The ordered list's local session is closed; its work, and the large series, go on in cloud sessions. Rows start by themselves once their needs are done.
+* **Decided by the owner:** lists only, with the shallow QUIC send buffer, is the design and the two go in together; "the list alone" is not worked on. One ordered stream. No cap on lists. Finish what is written. One loss accepted: a jump while the window is still filling. *Wider* and *whole series* are gone. W at 6 MiB "for now" (01-01), before the trial
+  found it 0.17 s slower than 2 MiB at c55; the branch still has 4 MiB. PR 1111 ("theory first" in `CLAUDE.md`) is merged.
+* **Waits for the owner, on LIST-DECISION-PAGE once it is reviewed:** adopting lists only (PR 1110); `resend` (they lean to yes, and want RESEND-FINAL-EVALUATION first); W. They asked to see where the list is still worse than today, and why.
+* **Not to merge:** PR 1113 (a restart from idle; its review found no gain). PR 1108 (BBR's rate sample) holds and waits for the controller goal. PR 1107 stays a draft.
+* **Not for a cloud session:** phone runs, deployments, the December phone scripts (they wait for the next phone run).
 
 ## Resume 2026-12-30, 15:00 UTC (the ordered list has its own session)
 
@@ -637,6 +647,17 @@ what is due and still at its listed tip, and commits the list. First removal: 20
   and both a faster fill and lower latency count; a low-resolution preview is never re-proposed (the preview is a
   tiny full-size frame); comparisons use client telemetry only; the device kit is kept and reusable.
 
+**Reading a result before it is relayed** (the owner, 2026-12-23 to 2027-01-02).
+
+* **Theory leads.** Options are compared in one frame: how each works by its specification and code, what it needs, its pros and cons, its worst case. A run supports or contradicts a prediction; where they differ, the difference is explained before either changes.
+* **A loss is explained against what ships.** Before a "refuted" or "lost" is passed on: open the page, name the arm it lost to and whether we ship it, the mechanism, what was void or never ran.
+* **A figure is checked first.** Look for a newer run of the same arm, open the raw samples, read what a ratio sums. If the thing under test did not run, there is no result. A limit with no derivation is no limit; the owner says what difference is significant.
+* **When the goal changes, what was ruled out is read again:** it was ruled out for another goal. Option labels are not a ranking.
+* **A change is adopted for a clear gain to the reader on a common gesture,** good for the common case and safe for the rest; the loss, who pays it and how often stand beside every gain. Extreme links and rare events may be studied, not built for.
+* **A platform's fault is reproduced without our code**, and every documented way compared, before a workaround is proposed.
+* **A removal is asked in one plain line:** what it is, what it was for, yes or no; not left inside a long page. A new path does not always replace the old one: the owner says what stays (`docs/queue/what-stays-list.md`).
+* **The list's rules:** a new message, field or state in the server is shown to be the only way; the design does not depend on the congestion controller; the links are those readers commonly have, and the server is not assumed to be in the reader's region; never say a bare "buffer": the QUIC send buffer, or the network queue.
+
 **Merges and the repository.**
 
 * A merge needs the owner's word naming it ("merge #N"), except where a queue's amendment gives a standing yes (phase
@@ -661,6 +682,8 @@ what is due and still at its listed tip, and commits the list. First removal: 20
 * Explain in prose before asking: the background, the mechanism, the numbers, the cost, and what each option changes,
   in simple words; the owner learning is a goal. Never cram that into a question form. Lead with the theory, label
   each number source, theory, derived or measured, and show the comparison.
+* Use the formal term, defined in a clause the first time, and keep it. Explain a design on its plainest case (one step while a frame is on its way), not on its hardest.
+* A new name for a version or an arm says what differs from the others; two that sound alike ("lists only", "the list alone") are told apart each time.
 * Give commands, not conditions: a sequence handed over is complete from any state, fallbacks included. Anything
   needing sudo goes to the owner as a command. Tool plumbing is not asked about.
 * Documents: essential, diagram-first, a claim with its proof chain on one screen, official sources quoted verbatim;

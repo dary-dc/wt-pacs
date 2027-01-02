@@ -1,11 +1,16 @@
 # The remote coordinator's run
 
-One run is one fresh cloud session, started on a schedule. It reads what ended since the last run, adds the rows those
+*Brought up to date 2027-01-02. The schedule of 12-26 is off; a run starts when the owner opens a session with this page, or on a schedule they ask for.*
+
+**What it is for.** Rows start by themselves once their needs are done, and a review appends its own fixes. What nobody does without a coordinator: join results into one picture, see a question that no row asks, keep the spec true, and say what waits for the owner.
+
+One run is one fresh cloud session. It reads what ended since the last run, adds the rows those
 results ask for, puts the ready rows in order, writes one log entry and ends. **It dispatches and forgets:** it never waits
 for a row, watches no row, session or PR, and asks no worker to report back. The next run reads the ledger instead.
 
 ## Each run
 
+0. Read `docs/lines/coordination.md`: its newest §Resume, and §How the coordinator works.
 1. `date -u`; `git fetch origin --prune`; work on `claude/work-ledger`, pulled. Read the last entry of
    `docs/queue/remote-coordinator-log.md`: its time is where this run starts reading.
 2. The rows in `docs/queue/DONE.log` since that time. Of each, only its `## Result` (`awk '/^## Result/{f=1} f'`), and
@@ -22,7 +27,7 @@ for a row, watches no row, session or PR, and asks no worker to report back. The
 4. Blocked rows (`grep -l '^state: blocked' docs/queue/*.md`) that ended since the last run: name the cause; append a
    row only if a cloud session can remove it.
 5. Put the ready rows in the order below: move their lines, unchanged, to the top of the Rows table of
-   `docs/queue-measure-2026-12-22.md`. The repository's starter takes ready rows in the table's order, up to eight
+   their own queue file. The repository's starter takes ready rows in the table's order, up to eight
    running at once, at each push of a queue file or of `DONE.log` and on its own schedule. **A run starts no row
    itself:** the trial of 12-26 found no tool for it in a cloud session; do not look for one. Push the queue file at
    every run, even when only the order changed; with nothing to change, push only the log.
@@ -33,22 +38,18 @@ for a row, watches no row, session or PR, and asks no worker to report back. The
 
 ## Order
 
-*From 2026-12-26 18:30 UTC; the order before it is in git.*
+*From 2027-01-02; the orders before it are in git.*
 
-0. **The deploy, before everything, also before running rows of item 2 are followed up:** DEPLOY-CANDIDATE, DEPLOY-LAB-HOST, DEPLOY-BY-HAND-PROOF,
-   DEPLOY-BROWSERS, DEPLOY-CANDIDATE-REVIEW, the fixes and reviews they append, DEPLOY-READY. Then the list for the same deploy, in the table's order: LIST-OPENING-REDIALS-CAUSE to DEPLOY-WITH-LIST. Their briefs are not reworded. `docs/queue/DEPLOY-READY/notice.md` is written by DEPLOY-READY, then by DEPLOY-WITH-LIST, and by no one else.
-1. The release: RELEASE-GATHER-13-FIX-REVIEW, RELEASE-NEXT-WHOLE, DEFECT-HUNT-SERVER-2, DEFECT-HUNT-PAGE-2, their reviews and
-   the fixes these append, then TEST-GAPS-2 and OPEN-PRS-AFTER-GATHER-13. Then the list and the controller:
-   CUBIC-ON-A-DEEP-QUEUE,
-   their reviews and fixes.
-2. The app's routes, beside them and not behind: one row of item 1, then one of these, in the order their session gave them.
-3. Other fixes, then other reviews, then the rest in `due.py`'s order.
+1. What the owner's decision on the list waits for: LIST-W-CAUSE, RESEND-FINAL-EVALUATION, LIST-W-ARMS, LIST-DECISION-PAGE, with their reviews and fixes.
+2. Beside them, LARGE-SERIES-MAP and LARGE-SERIES-FIXTURES, then LARGE-SERIES-RUN and LARGE-SERIES-PLAN.
+3. The list's other rows, then other fixes and reviews, then the rest in `due.py`'s order.
+
+**The spec** is `docs/queue/LIST-DESIGN/page.md`. A run brings a reviewed result into it, labelled, and raises its draft number; only the owner's own words make a line **decided**.
 
 ## Leave alone
 
-* KEEP-ALIVE-IDLE-CELL-REVIEW: not started, KEEP-ALIVE-IDLE-CELL-FIX-REVIEW replaces it.
-* The briefs of LIST-*, CONTROLLER*, LINKS-AND-NEEDS and SERVER-REFILL-WHEN-BUSY are not reworded; `-FIX` and
-  `-FIX-REVIEW` rows may be appended.
+* The spec's **decided** lines, and the briefs of rows that run. `-FIX` and `-FIX-REVIEW` rows may be appended to any.
+* Deployments, phone runs, the app routes: other sessions' work.
 
 ## Never in a run
 
