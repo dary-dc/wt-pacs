@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:57 UTC
-heartbeat: 2027-01-02 12:57 UTC
+heartbeat: 2027-01-02 13:00 UTC
 by: 9YrVN7NW
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ outputs: (none yet)
 
 ## Resume
 
+2027-01-02 13:00 UTC: 12:57-13:15: plan pushed; building the pair (scripts/demo-series.sh into scratchpad/pair, dbts_b1) and T's server (8f4e57e668 worktree). Next: L's build (this branch, lab-levers), the rig's press cells on --root, theory, pilot.
 2027-01-02 12:57 UTC: claimed. Next: the brief.
 
 ## Result
