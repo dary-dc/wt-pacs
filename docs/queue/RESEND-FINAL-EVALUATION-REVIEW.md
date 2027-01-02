@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:03 UTC
-heartbeat: 2027-01-02 12:03 UTC
+heartbeat: 2027-01-02 12:05 UTC
 by: iq6RH41v
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: each finding names the line and the source; minors only for wording.
 
 ## Resume
 
+2027-01-02 12:05 UTC: 2027-01-02 12:25 UTC: read done (WIRE diff, page §1-4, cache.js/downloader.js at 5eef317407, MDN reopened, arithmetic recomputed): holds, minors only. Next: findings.md, line doc, done.
 2027-01-02 12:03 UTC: claimed. Next: the brief.
 
 ## Result
