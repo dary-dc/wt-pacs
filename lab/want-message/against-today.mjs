@@ -3,13 +3,14 @@
 //
 //   TODAY=release-tree DIR=series-dir ARMS=T,L6,L2 CELLS=JUMP,RUN LINKS=r40,c725 RUNS=4 OUT=rows.jsonl \
 //     NODE_PATH=$(npm root -g) node lab/want-message/against-today.mjs
+//   PAIR=demo-series-dir VIEW=id instead of DIR: an AV1 view and its exact series under --root, for the press cells.
 import { spawn } from "node:child_process";
-import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
 const env = process.env;
-const BASE = path.resolve(import.meta.dirname, "../.."), TODAY = env.TODAY, DIR = env.DIR;
+const BASE = path.resolve(import.meta.dirname, "../.."), TODAY = env.TODAY, DIR = env.DIR, PAIR = env.PAIR;
 const CELLS_ASKED = (env.CELLS || "JUMP").split(",");
 const LINKS_ASKED = (env.LINKS || "r40").split(",");
 const RUNS = Number(env.RUNS || 4), FIRST = Number(env.FIRST || 0);
@@ -30,7 +31,8 @@ const STEP_MS = Number(env.STEP_MS || 15000);
 const { order } = await import(path.join(BASE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const meta = JSON.parse(readFileSync(path.join(DIR, "metadata.json")));
+const metaPath = PAIR ? path.join(PAIR, `${env.VIEW}.metadata.json`) : path.join(DIR, "metadata.json");
+const meta = JSON.parse(readFileSync(metaPath));
 const N = meta.frameCount;
 const DEPLOYED = ["--initial-window-bytes", "240000"];
 /** An arm's tree and its server's flags: T today as deployed, L6 and L2 lists only at a send window W of 6 and 2 MiB. */
@@ -56,6 +58,9 @@ const CELLS = {
   "OPEN-SCROLL": { fromFirst: true, afterMs: 300, path: [up(0, 8)], dwell: 100, gap: 215 },
   // With no store, frame 0 is let go once the view moves past its memory window, and asked again on the return.
   RETURN: { afterMs: 3000, path: [N - 1, 0], dwell: 100, query: `&opts=${encodeURIComponent(JSON.stringify({ cache: null }))}` },
+  // The lossless press on the frame in view (PAIR only): at rest, and during the opening's fill. Judged: press to "✓ Lossless".
+  PRESS: { afterMs: 3000, path: [], dwell: 0, press: true },
+  "PRESS-FILL": { fromFirst: true, afterMs: 300, path: [], dwell: 0, press: true },
 };
 const RUN = path.join(BASE, "target/against-today");
 mkdirSync(RUN, { recursive: true });
@@ -79,7 +84,14 @@ const ready = (c, re) => new Promise((ok, no) => {
 // A server for each tree and flags in use, a static host for each tree, all on one certificate.
 const cert = path.join(BASE, "server/dev-cert");
 const sha = JSON.parse(readFileSync(path.join(BASE, "client/dev-transport.json"))).cert_sha256;
-writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: "https://127.0.0.1:5433/", cert_sha256: sha }));
+// Under --root a series is dialled by its id's bytes in hex, as scripts/demo-pair.sh lays them.
+const hex = (id) => Buffer.from(id).toString("hex");
+const exactId = PAIR && meta.exactSeries;
+if (PAIR) {
+  mkdirSync(path.join(RUN, "root/id"), { recursive: true });
+  for (const id of [env.VIEW, exactId]) rmSync(path.join(RUN, `root/id/${hex(id)}.sbnd`), { force: true }), symlinkSync(path.resolve(PAIR, `${id}.sbnd`), path.join(RUN, `root/id/${hex(id)}.sbnd`));
+}
+writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: `https://127.0.0.1:5433/${PAIR ? `id/${hex(env.VIEW)}` : ""}`, cert_sha256: sha }));
 const keyOf = (arm) => `${ARMS[arm][0] === TODAY ? "today" : "list"}-${ARMS[arm][1].join("_")}`;
 const SERVERS = Object.fromEntries([...new Set(UNITS.map(keyOf))].map((key, k) => [key, 4450 + k]));
 const HOSTS = Object.fromEntries([...new Set(UNITS.map((a) => ARMS[a][0]))].map((tree, k) => [tree, 8765 + k]));
@@ -88,17 +100,23 @@ for (const arm of UNITS) {
   const [tree, flags] = ARMS[arm], key = keyOf(arm);
   if (kids.some((c) => c.key === key)) continue;
   writeFileSync(serverLog(key), "");
-  const s = run("taskset", ["-c", CPU, path.join(tree, "target/release/series-server"), "--port", String(SERVERS[key]), "--series", path.join(DIR, "series.sbnd"),
+  const s = run("taskset", ["-c", CPU, path.join(tree, "target/release/series-server"), "--port", String(SERVERS[key]), ...(PAIR ? ["--root", path.join(RUN, "root")] : ["--series", path.join(DIR, "series.sbnd")]),
     "--cert-pem", path.join(cert, "cert.pem"), "--key-pem", path.join(cert, "key.pem"), ...flags], tree, serverLog(key), { RUST_LOG: env.SERVER_LOG || "info,wtransport::driver::worker=debug" });
   s.key = key;
 }
-const hosts = Object.entries(HOSTS).map(([tree, port]) => run("taskset", ["-c", CPU, "python3", "server/dev-server.py", "--port", String(port), "--metadata", path.join(DIR, "metadata.json"),
-  "--transport", path.join(RUN, "transport.json")], tree, path.join(RUN, `host-${port}.log`)));
+const hosts = Object.entries(HOSTS).map(([tree, port]) => run("taskset", ["-c", CPU, "python3", "server/dev-server.py", "--port", String(port), "--metadata", metaPath,
+  "--transport", path.join(RUN, "transport.json"), ...(PAIR ? ["--exact-metadata", path.join(PAIR, `${exactId}.metadata.json`)] : [])], tree, path.join(RUN, `host-${port}.log`)));
 await Promise.all([...kids.filter((c) => c.key).map((s) => ready(s, /transport=/)), ...hosts.map((h) => ready(h, /port=87/))]);
 
 /** The view worker's events as the page hears them; its telemetry reply kept apart. */
 function watch() {
   globalThis.__events = [];
+  globalThis.__quality = [];
+  addEventListener("DOMContentLoaded", () => {
+    const el = document.getElementById("quality");
+    new MutationObserver(() => globalThis.__quality.push({ t: performance.now(), text: el.hidden ? "" : el.textContent }))
+      .observe(el, { childList: true, characterData: true, subtree: true, attributes: true });
+  });
   const d = Object.getOwnPropertyDescriptor(Worker.prototype, "onmessage");
   Object.defineProperty(Worker.prototype, "onmessage", {
     get() { return d.get.call(this); },
@@ -199,6 +217,20 @@ function idleSpans(file, anchor, rateBps) {
   return spans;
 }
 
+/** `l` on the frame in view, to "✓ Lossless" written (the page writes it only once the exact frame's digest matched). */
+async function press(page) {
+  const t0 = await page.evaluate(() => performance.now());
+  await page.keyboard.press("l");
+  for (;;) {
+    const q = await page.evaluate((t0) => globalThis.__quality.filter((e) => e.t >= t0), t0);
+    const done = q.find((e) => /^✓ Lossless/.test(e.text)), failed = q.find((e) => /failed/.test(e.text));
+    if (done) return { pressMs: Math.round(done.t - t0), pressAt: Math.round(await page.evaluate((t) => performance.timeOrigin + t, t0)), labels: q.map((e) => e.text) };
+    if (failed) return { pressError: failed.text, labels: q.map((e) => e.text) };
+    if ((await page.evaluate(() => performance.now())) - t0 > STEP_MS) return { pressError: `no lossless in ${STEP_MS / 1000} s`, labels: q.map((e) => e.text) };
+    await new Promise((ok) => setTimeout(ok, 5));
+  }
+}
+
 async function visit(arm, link, cell) {
   const c = CELLS[cell];
   const [tree, flags] = ARMS[arm], key = keyOf(arm), query = c.query ?? "";
@@ -213,7 +245,7 @@ async function visit(arm, link, cell) {
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
-  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, tree: tree === TODAY ? "today" : "list", flags, query, gestures: c.path };
+  const row = { arm, link, cell, fixture: env.FIXTURE || (PAIR ? env.VIEW : "dbts_b1"), frames: N, tree: tree === TODAY ? "today" : "list", flags, query, gestures: c.path };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
@@ -273,6 +305,7 @@ async function visit(arm, link, cell) {
     if (r.error) row.stepError = r.error;
     row.steps = r.steps;
     row.stepAt = r.stepAt;
+    if (c.press && !r.error) Object.assign(row, await press(page));
     await page.waitForTimeout(1000);
     // Every frame viewable, up to 120 s: the fill's time.
     for (let k = 0; c.whole && row.allViewableMs == null && k < 1200; k++) row.allViewableMs = (await telemetry(page))?.allViewableMs ?? (await page.waitForTimeout(100), null);
@@ -305,7 +338,7 @@ for (let k = FIRST; k < FIRST + RUNS; k++) {
       for (const arm of order(UNITS, k)) {
         const row = { round: k, prev, t: new Date().toISOString(), ...(await visit(arm, link, cell)) };
         appendFileSync(OUT, JSON.stringify(row) + "\n");
-        process.stderr.write(`${k} ${link} ${cell} ${arm}: first ${row.firstPicture} steps ${row.steps?.join(" ")} dials ${row.dials} ${row.void ? "VOID " : ""}${row.stepError ?? ""}${row.error ?? ""}\n`);
+        process.stderr.write(`${k} ${link} ${cell} ${arm}: first ${row.firstPicture} steps ${row.steps?.join(" ")} dials ${row.dials} ${row.pressMs != null ? `press ${row.pressMs} ` : ""}${row.void ? "VOID " : ""}${row.pressError ?? ""}${row.stepError ?? ""}${row.error ?? ""}\n`);
         prev = arm;
       }
     }
