@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 06:01 UTC
-heartbeat: 2027-01-02 06:01 UTC
+heartbeat: 2027-01-02 06:04 UTC
 by: dz9gPGHv
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "holds" or fix rows (+ their reviews) appended to `queue-list-2026-12-30.md
 
 ## Resume
 
+2027-01-02 06:04 UTC: 06:25 recomputed the 1 800 rows with an own script (matches the page's figures, VOID counts); findings: c55 cause misattributed (extra whole frames land, measured), f140 SMALL L6 7/10 VOID, r40 JUMPS 1st loss unnamed. Next: findings.md, fix rows, done.
 2027-01-02 06:01 UTC: claimed. Next: the brief.
 
 ## Result
