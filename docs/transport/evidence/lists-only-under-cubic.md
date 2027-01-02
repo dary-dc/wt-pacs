@@ -192,8 +192,8 @@ No arm landed a frame twice on SMALL, and every arm arrived 1.000 bytes for each
 ### Predictions against the results
 
 1. **Held on FLICK, JUMPS's 2nd and 3rd and RETURN's 2nd**, in sign and size: T 728–787 ms (predicted 0.75 s), L2
-   398–444 (0.39), L4 564–618 (0.55), L6 728–788 (0.71); every measured size within the 0.1 s the page allowed, each
-   0.01 to 0.08 s over the formula. L6 − T the same within the spread everywhere; no L − T loss anywhere. **Missed at
+   398–444 (0.39), L4 564–618 (0.55), L6 728–788 (0.71); every measured size within the 0.1 s the page allowed, the L
+   arms 0.01 to 0.08 s over the formula, T up to 0.02 s under it. L6 − T the same within the spread everywhere; no L − T loss anywhere. **Missed at
    BURST's later bursts for L4:** predicted a gain of 0.20 s, measured the same as T (+4 to −2 ms), and L6 − L4 the same,
    not a loss. The cause, from the rows (`ahead.py`): the burst had three frames to put ahead of its last, and W of
    4 MiB already lets all three go.
@@ -213,12 +213,13 @@ links no W lost to today on any step claimed. What it gains there depends on W.*
 the trial found them:
 
 * **W = 2 MiB keeps every gain** the trial measured at c725 and c55 that is larger than 12 ms: −0.33 to −0.35 s on
-  FLICK, JUMPS, RETURN's return, −0.17 s on BURST's later bursts, the SMALL jump and its every frame viewable. Two
-  1–12 ms gains of the trial on RETURN's first step are the same within the spread here.
+  FLICK, JUMPS and RETURN's return (c55's return not claimed), −0.17 s on BURST's later bursts, the SMALL jump and
+  its every frame viewable. The trial's two gains of 2 and 12 ms on RETURN's first step: c725's is the same within
+  the spread here, c55's not claimed.
 * **W = 4 MiB keeps half:** −0.17 s on FLICK, JUMPS and RETURN's return, the SMALL jump (smaller) and every frame
   viewable; BURST's later bursts only the same as today.
 * **W = 6 MiB keeps only SMALL** (every frame viewable, and the jump at c725): FLICK, JUMPS, BURST and RETURN's return
-  are the same as today. Under `bbr-bound` (the trial) the same W kept −0.19 to −0.35 s on those steps.
+  are the same as today. Under `bbr-bound` (the trial) the same W kept −0.17 to −0.35 s on those steps.
 
 **Why (measured and derived agree):** Cubic fills the network queue up to what the sender holds, so lists only has W
 − R (m + a) queued ahead of a wanted frame, where today has the three frames its page keeps asked. Each 2 MiB of W is
@@ -227,8 +228,8 @@ reached, so W did not matter there.
 
 **Scope.** Two links, 103 Mbit/s with a 725 ms queue and 26 or 55 ms round trips, emulated by the user-space relay
 (no `tc netem` in this container), no loss but the queue's; frames of 2.08–2.20 MB, for SMALL of 50 kB; `cubic-restart`
-only; one 4-core cloud container, headless Chromium, the product's viewer; 6 rounds a cell; no phone. Past these: with
-smaller frames each 2 MiB of W is more frames ahead, not fewer (theory); on a shorter queue Cubic cuts first and W
+only; one 4-core cloud container, headless Chromium, the product's viewer; 6 rounds a cell; no phone. Past these: what W
+adds ahead of a wanted frame is W ÷ R whatever the frame's size (theory); on a shorter queue Cubic cuts first and W
 binds less (theory); not measured.
 
 ## For the owner, in plain words
