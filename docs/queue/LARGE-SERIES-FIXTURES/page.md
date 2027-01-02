@@ -17,14 +17,19 @@ Labels: **measured** (run here, named fixture), **derived** (arithmetic on measu
   access), a gastric ultrasound set published as MP4, the Duke DBT set (TCIA's Breast-Cancer-Screening-DBT, CC BY-NC 4.0, already in
   `docs/FIXTURES.md` §Provenance) and a 558-patient DBT set behind a registration whose licence the results did not state. None is new or larger.
 
-**What IDC holds at 1 GB or more as stored, CC BY 3.0 or 4.0 (measured, the index's `series_size_MB`):**
+**What IDC holds at 1 GB or more as stored, CC BY 3.0 or 4.0 (measured, the index's `series_size_MB`; corrected 2027-01-02 by
+LARGE-SERIES-FIXTURES-FIX, which added the CT series outside the projection data and the modalities first left out, from its `m1.py`):**
 
 | modality | series ≥ 1 GB | ≥ 4 GB | largest | what it is |
 | --- | --- | --- | --- | --- |
-| US | 91 | 18 | 6 631 MB | 87 of them `b_mode_and_ceus_liver`: every series 4 to 55 multi-frame objects, RGB or YBR_FULL, Explicit VR Little Endian (uncompressed) |
+| US | 91 | 18 | 6 631 MB | 87 of them `b_mode_and_ceus_liver`: every series 4 to 55 multi-frame objects, RGB or YBR_FULL, Explicit VR Little Endian (uncompressed); the other 4 are 21 to 59 multi-frame objects, RGB or YBR_FULL among them (`cmb_crc` 2 at 5 136 MB, `cptac_ucec` 3 416 MB, `cmb_mel` 1 573 MB): refused by the same two rules |
 | MG | 29 | 0 | 1 445 MB | EA1141 tomosynthesis, one or two objects, uncompressed; the lab already holds this collection's volumes (`dbts_*`) |
-| CT | 399 | 63 | 9 120 MB | 351 of them `ldct_and_projection_data`: raw detector projections, not images a reader scrolls |
+| CT | 399 | 63 | 9 120 MB | 351 `ldct_and_projection_data`: raw detector projections, not images a reader scrolls. The other 48 are MONOCHROME2, uncompressed, single-frame but for two multi-frame twins of the Visible Human series; the largest, `nlm_visible_human_project`, 1 877 objects and 3 437 MB, is ingested whole below; the rest are 1.0 to 1.6 GB stored |
 | SM | 12 716 | 1 073 | 150 143 MB | slide microscopy: tiled pyramids of one picture, not a series of frames; not the product's shape |
+| MR | 22 | 0 | 1 367 MB | `ispy2`, `tcga_brca`, `cptac_ccrcc`, `ea1141`, 200 to 2 000 objects: under 1.4 GB stored, so well under 1 GB coded at a ratio like the CT's below (derived) |
+| XC | 12 | 0 | 1 558 MB | `nlm_visible_human_project`'s cryosection photographs, up to 1 878 objects; under the CT below in size |
+| SEG | 2 558 | 0 | 2 285 MB | segmentations of slide microscopy (TCGA collections), at most 5 objects: masks, not a series a reader scrolls |
+| ANN | 82 | 0 | 1 656 MB | annotations of slide microscopy, one object each: not images |
 
 Every one is stored uncompressed, so its coded size is smaller by the lossless ratio. **Measured** on one object of the largest US series
 (`1.3.6.1.4.1.14519.5.2.1.1188.2803.168820641347849389019394883204`, object of 100 234 204 B, 44 frames of 1170×649, 3 × 8 bits, YBR_FULL read as RGB by
@@ -32,11 +37,28 @@ pydicom, `LossyImageCompression` 01): 22 frames coded with the product's HTJ2K s
 give **4.57 : 1**. **Derived:** the 6 631 MB series is about 1.45 GB coded, and 14 of the collection's series pass 1 GB coded at that ratio
 (one object sampled of 37; the ratio of the others is not measured).
 
-**Verdict (scope: IDC at `idc-index-data` 26.0.0 and the two searches):** a real public series of about **1.4 GB coded** exists under CC BY 4.0:
-the liver ultrasound collection's largest, captured from a scanner's screen and flagged lossy-sourced (`docs/FIXTURES.md` §AV1 data, `us_liver`).
-Nothing near 4 or 10 GB coded was found. **The product's ingest refuses it today**, twice by its own rules (`docs/FIXTURES.md` §From DICOM, *Refused*):
-a series of several multi-frame objects ("a multi-frame object in a folder"), and YBR_FULL on 48 of the 87 series. Each object alone is accepted only if RGB.
-That is a break for the map, not a fixture question: see §5.
+**The largest real series the ingest takes (measured, 2027-01-02, LARGE-SERIES-FIXTURES-FIX):** `nlm_visible_human_project`'s whole-body CT,
+"Whole-body CT stitched from 3 series, 0.527344 mm, single-frame" (quoted, `SeriesDescription`), series
+`1.2.826.0.1.3680043.8.498.10164859018672801577886717887326215870`: 1 877 objects of 984×929, 16 bits stored, signed, MONOCHROME2, Explicit VR
+Little Endian, `LossyImageCompression` 00, `ImageType` `DERIVED\SECONDARY\AXIAL`; 3 437 284 480 B stored, fetched whole from IDC's bucket in 17 s.
+`ingest/from-dicom/from_dicom.py --jobs 4` at `dad878767f`, whole, twice: "vhp: 1877 frames, 712989532 B htj2k, every one exact" (quoted, its
+line); 26.3 and 27.9 s; the largest process 5 100 MB resident, the host's used memory at most 8 862 MB above its start; the two bundles
+byte-identical, 713 055 738 B. So **0.713 GB coded** (3.43 GB decoded; 4.82 : 1 against the stored bytes). The viewer check on demand
+(`client/viewer/check.mjs --series vhp.sbnd --decoder htj2k --preset on-demand`, headless Chromium, SwiftShader, the TypeScript client): "3/1877
+received, 3 exact … viewer check: every frame complete, exact and drawn" (quoted). Raw: `../LARGE-SERIES-FIXTURES-FIX/ingest.log`,
+`viewer-check.log`. **Licence:** the index says CC BY 4.0; the collection's own page says "As of 2019, a license is no longer required to access the
+VHP datasets. Courtesy of the U.S. National Library of Medicine." and that "the VHP provides a public-domain library of cross-sectional
+cryosection, CT, and MRI images" (quoted, `portal.imaging.datacommons.cancer.gov/collections/nlm_visible_human_project`, read 2027-01-02,
+`licence.txt`); this series is the collection's analysis result VHP-WholeBody-Volumes (doi 10.5281/zenodo.24544425, named on that page), whose
+own record's licence was not read (the record answered 429). Its limits: a cadaver CT of one body, not a tomosynthesis or an ultrasound series;
+0.7 GB, under the target's several GB; one frame shape.
+
+**Verdict (scope: IDC at `idc-index-data` 26.0.0 and the two searches):** a real, lossless-sourced series the product ingests today exists at
+**0.71 GB coded** (measured), the whole-body CT above: the real series for the run's first size. Larger real series exist but the ingest
+refuses them: the liver ultrasound collection's largest, about **1.4 GB coded** (derived), CC BY 4.0, captured from a scanner's screen and
+flagged lossy-sourced (`docs/FIXTURES.md` §AV1 data, `us_liver`), refused twice by the ingest's own rules (`docs/FIXTURES.md` §From DICOM,
+*Refused*): a series of several multi-frame objects ("a multi-frame object in a folder"), and YBR_FULL on 48 of the 87 series; each object alone
+is accepted only if RGB. That is a break for the map, not a fixture question: see §5. Nothing near 4 or 10 GB coded was found.
 
 ## 2. Synthetic forms, compared before one was built
 
@@ -46,12 +68,12 @@ Theory unless marked. "Fooled" means a cache, a digest or a compressor treats tw
 | --- | --- | --- | --- | --- |
 | **sizes only**: seeded random bytes of the right lengths in a valid bundle | the index and the list at any frame count; disk, page cache and reads; messages; the transport's fill; the device's store filling | decode, decoded memory, paint; the viewer shows an error per frame; no `digests` (frames arrive unchecked) | disk-bound; **measured** 10 GB in 34 s here, 2× the coded size on disk at the peak (loose frames, then the bundle) | none: every frame random, nothing compresses |
 | **decodable**: generated pictures coded as real HTJ2K codestreams | all of the above, plus decode time, decoded memory, the memory window, paint, digests checked by the client | how a *real* picture codes, decodes and looks; the order and motion of a real series | encode-bound; **measured** about 1 GB in 150 s with 4 processes here; 2× disk at the peak | none if each frame's content is its own (seeded noise per frame): **measured** 450 distinct codestreams and 450 distinct digests of 450 |
-| **a real public series repeated or varied** | as decodable, with a real picture's coding ratio | more than the one series' content; repeated verbatim it **fools** a cache keyed by content, the digest (same digest, same bytes) and any compressor or deduplicating store; varied, it must be re-coded, so it costs what decodable costs plus the fetch | fetch (**measured** 100 MB in 2.1 s from IDC's bucket here) + re-code; its licence's attribution travels with it; today's ingest refuses the one big candidate (§1) | verbatim: all repeats share; varied: none |
+| **a real public series repeated or varied** | as decodable, with a real picture's coding ratio | more than the one series' content; repeated verbatim it **fools** a cache keyed by content, the digest (same digest, same bytes) and any compressor or deduplicating store; varied, it must be re-coded, so it costs what decodable costs plus the fetch | fetch (**measured** 100 MB in 2.1 s from IDC's bucket here) + re-code; its licence's attribution travels with it; today's ingest takes a 0.71 GB CT and refuses the larger ultrasound (§1) | verbatim: all repeats share; varied: none |
 | **generated on the fly by the server** | any size at no disk cost; the messages and the transport | the disk, the page cache and the reads, which are what the server's part of the map asks; it is a second path in the server that the product would carry or the lab would fork | none | as its generator chooses |
 
 **Chosen:** sizes only *and* decodable, as one generator's two forms. Sizes only reaches 10 GB in seconds for every question that never decodes;
 decodable is needed for decode, memory and paint, and it passes through the product's own ingest core, so its frames are checked exactly as a real
-series' are. Repeated real data is left out (it fools or it costs as much as decodable, and the candidate is refused by the ingest); on the fly is
+series' are. Repeated real data is left out (it fools or it costs as much as decodable, and the real series the ingest takes is 0.71 GB, under every size but the first); on the fly is
 ruled out by "the real thing" rule (the product's server must serve from its disk).
 
 ## 3. What was built
@@ -110,9 +132,11 @@ The viewer's gate step, `client/viewer/run_check.sh`, was run by hand on the bra
 
 ## Result, in plain words
 
-There is no public series near the product's target. The biggest usable one we could find is a liver ultrasound series of about 6.6 GB as
-stored, which would be about 1.4 GB once coded the way we store it (worked out from one of its 37 parts); and our ingest refuses it, because it
-is split into several multi-frame files and partly stored in a colour form we do not take. So, for now, we make our own. The new tool makes a
+There is no public series near the product's target. The biggest one our ingest takes is a whole-body CT of 3.4 GB as stored, free to use:
+we fetched it, ingested it whole in under half a minute, and it came to 0.71 GB as we store it, with every frame checked exact and the viewer
+opening it; it is the real series for the first size of the run. A bigger one, a liver ultrasound of about 1.4 GB once coded (worked out from one of
+its 37 parts), is refused by our ingest, because it is split into several multi-frame files and partly stored in a colour form we do not take.
+So, past 0.7 GB, we make our own. The new tool makes a
 series of any size from a seed: either plain bytes of the right sizes, which is quick (10 GB in about half a minute) and good for anything that
 never decodes, or real HTJ2K pictures made by our own ingest code, which is slower (about 1 GB every two and a half minutes here) but can be
 decoded, checked and drawn. In this cloud container we made and checked series of 1, 4 and 10 GB: the packer took all of them, the server sent
