@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:54 UTC
-heartbeat: 2027-01-02 12:54 UTC
+heartbeat: 2027-01-02 12:57 UTC
 by: TU2UCXBd
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "holds" or fix rows (LARGE-SERIES-VIEW-FIX-FIX and its review, appended wit
 
 ## Resume
 
+2027-01-02 12:57 UTC: 2027-01-02 12:57 UTC: findings pushed (holds, m1 m2); next: ledger.py done
 2027-01-02 12:54 UTC: claimed. Next: the brief.
 
 ## Result
