@@ -136,6 +136,8 @@ Closes 2027-01-31 23:59 UTC.
 | LIST-ON-A-WEBSOCKET-REVIEW | 01-01 00:00 | LIST-ON-A-WEBSOCKET done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-EXACT-PRESS | 01-01 00:00 | LIST-ONLY-NATIVE-PORT-REVIEW done | `docs/queue/LIST-EXACT-PRESS/page.md` on the ledger; rows on `claude/list-exact-press` from `claude/ordered-list-only-trial`, draft PR | 12-31 23:59 |
 | LIST-EXACT-PRESS-REVIEW | 01-01 00:00 | LIST-EXACT-PRESS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| STORE-FREES-OLD-SERIES (appended by RESEND-FINAL-EVALUATION, 01-02) | 01-02 12:30 | — | `client/transport/cache.js` and its test on `claude/store-frees-old-series` from `claude/ordered-list-only`, draft PR into it | 12-31 23:59 |
+| STORE-FREES-OLD-SERIES-REVIEW (appended by RESEND-FINAL-EVALUATION, 01-02) | 01-02 12:30 | STORE-FREES-OLD-SERIES done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -762,3 +764,21 @@ ways on Linux, each by its documentation and by what our server's libraries expo
 
 *Question, one:* how long does a lossless press wait with lists only against today, at rest and during a fill? ORDERED-LIST-ONLY-TRIAL could not run it: no series with both forms in its container. Make one with the repository's ingest from a public or generated series, name its limits, then the trial's rig on r40, c55 and c725 with theory's
 prediction first.
+
+### STORE-FREES-OLD-SERIES (appended by RESEND-FINAL-EVALUATION, 01-02)
+
+*Plan.* Found (read, `RESEND-FINAL-EVALUATION/page.md` §2): the coded copy never frees a series (`cache.js` l. 13,
+104–115; no `persist()`), so once earlier series fill the origin's quota (Firefox: 6.4 GB on a 64 GB phone), every later
+series is kept in 256 MiB of memory, and a pass back over a several-GB one is named in `resend`, most of it. Decided: the
+simplest form that frees room, one series at a time, the least recently opened first, and only other series, never the
+one being read; no new setting. Simplest first: (1) on a write refused as full, remove the least recently opened other
+series' directory (its manifest's time, or a `recent` list beside `coded/`) and retry once; (2) the same before opening a
+series from `navigator.storage.estimate()`; (1) is preferred unless it cannot tell the order. Removes: the rest of the
+visit going to memory while another series holds the room. Checked by: a test with `root`'s stand-in full after two series,
+the third kept on disk and the first gone; mutated (no removal, the current series removed); `scripts/gate.sh`. Lines added
+and removed, product and test apart; ends with the plain-prose explanation for the owner.
+
+### STORE-FREES-OLD-SERIES-REVIEW (appended by RESEND-FINAL-EVALUATION, 01-02)
+
+Blind, §Reviews: the order of removal read in the code by the reviewer, the series in use never removed (a test that fails
+if it is), the mutations redone, nothing else changed. Ends "holds" or fix rows.
