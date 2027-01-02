@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 11:50 UTC
-heartbeat: 2027-01-02 11:50 UTC
+heartbeat: 2027-01-02 11:57 UTC
 by: cPHH1eCq
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: each derived number recomputed from the rows by a script kept beside
 
 ## Resume
 
+2027-01-02 11:57 UTC: 12:10 UTC: cwnd.py/ahead.py and their .txt pushed in docs/queue/LIST-W-CAUSE/ (ledger). Cause found: c55's window 3.6 BDP under published BBR, over 2 MiB; next: write page.md (cause, f140, PR 1108, ways, predictions).
 2027-01-02 11:50 UTC: claimed. Next: the brief.
 
 ## Result
