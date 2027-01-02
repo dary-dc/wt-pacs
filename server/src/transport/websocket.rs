@@ -5,6 +5,7 @@
 use crate::transport::admission::{Admission, Admitted};
 use crate::transport::link::Link;
 use crate::transport::reports::{self, Answer, Reports};
+use crate::transport::tuning::SHALLOW_SEND_BUFFER;
 use crate::transport::server::{bind_any, forward, log_origin_refusal, log_series_refusal, parse_opening_ask, unbound_socket, Sessions};
 use fod::MAX_FOD_LEN;
 use anyhow::{bail, Context, Result};
@@ -55,6 +56,9 @@ const KEEPALIVE: TcpKeepalive = TcpKeepalive::new()
 
 /// A peer silent this long, written to or probed, ends its session: QUIC's idle timeout. docs/WIRE.md
 const USER_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// `TCP_NOTSENT_LOWAT`: bytes written and not yet sent past which a write waits, 2 L. docs/WIRE.md §The list
+const UNSENT_LIMIT: u32 = 2 * SHALLOW_SEND_BUFFER as u32;
 
 /// An accept that fails, as on `EMFILE`, fails again at once: this pause is what keeps the loop off a core.
 const ACCEPT_RETRY: Duration = Duration::from_millis(100);
@@ -145,7 +149,9 @@ pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Ses
 async fn accept(listener: &TcpListener) -> std::io::Result<(TcpStream, SocketAddr)> {
     let (tcp, peer) = listener.accept().await?;
     tcp.set_nodelay(true)?;
-    SockRef::from(&tcp).set_tcp_keepalive(&KEEPALIVE)?;
+    let socket = SockRef::from(&tcp);
+    socket.set_tcp_keepalive(&KEEPALIVE)?;
+    socket.set_tcp_notsent_lowat(UNSENT_LIMIT)?;
     Ok((tcp, peer))
 }
 
@@ -332,7 +338,8 @@ mod tests {
         assert!(!on_the_socket(&read), "a failed read from disk was taken for the client's close");
     }
 
-    /// Every accepted socket probes a silent peer on `KEEPALIVE`'s schedule, with Nagle off.
+    /// Every accepted socket probes a silent peer on `KEEPALIVE`'s schedule, with Nagle off, and
+    /// holds a write once `UNSENT_LIMIT` bytes wait unsent.
     #[tokio::test]
     async fn an_accepted_socket_probes_a_silent_peer() {
         let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
@@ -343,5 +350,6 @@ mod tests {
         assert_eq!(socket.tcp_keepalive_time().expect("TCP_KEEPIDLE"), Duration::from_secs(20));
         assert_eq!(socket.tcp_keepalive_interval().expect("TCP_KEEPINTVL"), Duration::from_secs(5));
         assert!(tcp.nodelay().expect("TCP_NODELAY"), "Nagle is on");
+        assert_eq!(socket.tcp_notsent_lowat().expect("TCP_NOTSENT_LOWAT"), 128 * 1024);
     }
 }

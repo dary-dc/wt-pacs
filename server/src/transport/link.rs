@@ -72,7 +72,7 @@ impl Link {
         }
     }
 
-    /// Room for another frame: the QUIC send buffer under L. A WebSocket's send buffer is TCP's, which is not read.
+    /// Room for another frame: the QUIC send buffer under L. A WebSocket's is held by `TCP_NOTSENT_LOWAT` on the socket.
     /// docs/WIRE.md §The list
     pub(crate) fn room(&self) -> bool {
         match self {

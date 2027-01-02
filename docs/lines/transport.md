@@ -36,7 +36,7 @@ WebTransport wire whose open choices are each decided by evidence on a real link
 ```
 
 Sources: [transport/design](../transport/design.md) §What it is, §Rules; [design/wire](../design/wire.md)
-§1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
+§1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, with evidence:
 [transport/design](../transport/design.md) §Decided. A dial deadline that doubles up to 120 s
 (`claude/release-2026-12-07`, in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
 
@@ -48,12 +48,12 @@ UDP-blocked network, a device's paint, rootless publish or a field rate.
 
 ## In flight
 
-The questions, one line each (the evidence: the design's §The questions by number;
-their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
+The questions (evidence: the design's §The questions by number;
+rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on a phone's real links. `bbr-bound` capped at its floor
   by one small loss before its first full round: fixed on `claude/bbr-bound-first-round`, not rerun ([`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1).
-* **Controllers and links** (12-26, gathered in #975): theory [controllers](../transport/controllers.md),
+* **Controllers and links** (#975): theory [controllers](../transport/controllers.md),
   [in code](../transport/controllers-in-code.md), [links-and-needs](../transport/links-and-needs.md), [the QUIC stack](../transport/server-quic-stack.md);
   measured [reordering](../transport/evidence/reordering-on-quinn.md), [recordings](../transport/evidence/links-from-recordings.md),
   [the candidate](../transport/evidence/candidate-on-a-relay.md) (`lab-levers`), [K1, K2](../transport/evidence/controller-tests.md); [deep queue](../transport/cubic-on-a-deep-queue.md) (theory).
@@ -63,7 +63,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
 * **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (`claude/exact-race-run:lab/exact-race/README.md`,
   outside the release). *Measured*, one cloud host, `dbts_b1`: C about half A's first press during a download; not decided
-  by the protocol's rule; provisional on reading B, which the owner has not chosen.
+  by the protocol's rule; provisional on reading B.
 * **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
   (the cellular sitting's cell T).
 * **A vanished WebSocket reader** (#779, #781): its place back in 31 s (**measured**, `claude/ws-dead-reader-run` §7.1), 12 s behind nginx.
@@ -102,6 +102,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #975 | ten controller and link studies (#941 to #965) | draft |
 | gather 12 | #921 (dial at a new network, §6; recycle gone), #958 (Chrome on loopback, T1), #973 (K3: missed), #924 (no type: `online` and a return count as a switch) | draft |
 | gather 13 | #991 (a restart resets the old sessions), #917 (keep-alive tools) | draft |
+| #1119 | WebSocket unsent bytes under 2 L (`TCP_NOTSENT_LOWAT`), lists only | draft |
 | gather 14 | #998 (no RTT sample from a held ACK, [held-ack-rtt](../transport/evidence/held-ack-rtt.md)); the server hunt's fixes #1026, #1029, #1030 | draft |
 
 ## Owed runs
