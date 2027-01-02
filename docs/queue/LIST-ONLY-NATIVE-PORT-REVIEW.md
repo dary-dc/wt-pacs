@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:43 UTC
-heartbeat: 2027-01-02 12:43 UTC
+heartbeat: 2027-01-02 12:44 UTC
 by: jc38soHj
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Findings to `docs/queue/LIST-ONLY-NATIVE-PORT-REVIEW/findings.md`; blockers appe
 
 ## Resume
 
+2027-01-02 12:44 UTC: Reading the port's diff eb9e5198e4..8e382b232b (fod::want, view.rs Asking match the page's ranges/sendList); tests running in /tmp/wt-rev. Next: view tests, lab diff, mutants, CI.
 2027-01-02 12:43 UTC: claimed. Next: the brief.
 
 ## Result
