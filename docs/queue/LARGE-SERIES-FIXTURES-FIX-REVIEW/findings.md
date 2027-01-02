@@ -6,7 +6,7 @@ ledger page's change at `dada44eece`, against the brief and `../LARGE-SERIES-FIX
 **derived**, **quoted**, **theory**.
 
 **Fixtures of this review and their limits:** one cloud container (4 CPU, 15 GB); 65 of the series' 1 877 objects (every 29th bucket key from
-the 8th, so spread over the whole body and none of the 32 the first review took by design of the step; 119 MB stored); headless Chromium with
+the 8th, so spread over the whole body, drawn apart from the first review's 32; 119 MB stored); headless Chromium with
 SwiftShader and the TypeScript client only; IDC's index not rerun here (its licence field is read from the fix's and the first review's rows).
 No time here is the product's or a phone's.
 
