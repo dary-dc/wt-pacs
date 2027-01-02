@@ -110,11 +110,13 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-ONLY-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL-FIX (appended by ORDERED-LIST-ONLY-TRIAL-REVIEW, 01-02) | 01-01 00:00 | — | B1, B2 and m1–m3 of `docs/queue/ORDERED-LIST-ONLY-TRIAL-REVIEW/findings.md`, in the page in place on `claude/ordered-list-only-trial` (PR 1114) and its ledger copy; no new run | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW (appended by ORDERED-LIST-ONLY-TRIAL-REVIEW, 01-02) | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-ONLY-TRIAL-FIX-2 (appended by ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW, 01-02) | 01-01 00:00 | — | B1, m1, m2 of `docs/queue/ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW/findings.md`, in the page in place on `claude/ordered-list-only-trial` (PR 1114) and its ledger copy; no new run | 12-31 23:59 |
+| ORDERED-LIST-ONLY-TRIAL-FIX-2-REVIEW (appended by ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW, 01-02) | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL-FIX-2 done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | RESEND-HOW-OFTEN | 01-01 00:00 | — | `docs/queue/RESEND-HOW-OFTEN/page.md` on the ledger | 12-31 23:59 |
 | RESEND-HOW-OFTEN-REVIEW | 01-01 00:00 | RESEND-HOW-OFTEN done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | RESEND-HOW-OFTEN-FIX (appended by RESEND-HOW-OFTEN-REVIEW, 01-01) | 01-01 00:00 | — | B1 and m1–m4 of `docs/queue/RESEND-HOW-OFTEN-REVIEW/findings.md`, the page corrected in place on the ledger | 12-31 23:59 |
 | RESEND-HOW-OFTEN-FIX-REVIEW (appended by RESEND-HOW-OFTEN-REVIEW, 01-01) | 01-01 00:00 | RESEND-HOW-OFTEN-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
-| LIST-ONLY-W-DEFAULT | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL-REVIEW done, ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW done | `claude/ordered-list-only`, in place; PR 1110 | 12-31 23:59 |
+| LIST-ONLY-W-DEFAULT | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL-REVIEW done, ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW done, ORDERED-LIST-ONLY-TRIAL-FIX-2-REVIEW done | `claude/ordered-list-only`, in place; PR 1110 | 12-31 23:59 |
 | LIST-ONLY-W-DEFAULT-REVIEW | 01-01 00:00 | LIST-ONLY-W-DEFAULT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
@@ -582,6 +584,14 @@ Links: r40, r150, c725 and f20, or LINKS-BY-WHERE-THE-SERVER-IS's if its review 
 ### ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW (appended by ORDERED-LIST-ONLY-TRIAL-REVIEW, 01-02)
 
 Blind, §Reviews: B1, B2 and m1–m3 closed in the page's words, each new figure recomputed from the rows by the reviewer's own script, nothing else changed. Ends "holds" or fix rows; not merged.
+
+### ORDERED-LIST-ONLY-TRIAL-FIX-2 (appended by ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW, 01-02)
+
+*Plan.* From `docs/queue/ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW/findings.md`. Decided: rows, rig, rule and every W figure unchanged; no new run; the page corrected in place (`docs/adr/disk-access.md` §2's model) on `claude/ordered-list-only-trial` (PR 1114) and in its ledger copy. (1) B1: §4 *Where the host saturates* names the four cells past one in four by cell and arm (f140 SMALL, f230 SMALL, f230 FLICK L2 3 of 10, f140 NORMAL L6 5, L2 3 of 10); f230 FLICK restated on its unsaturated arms (L6 − T stands; L2 − T and L6 − L2 not claimed) in §4's table and prediction 4; f140 NORMAL not claimed in prediction 5 and §5. (2) m1: prediction 2's c725 sentence says FLICK, and that on JUMPS 2nd and 3rd L6 lands 4 frames in 2 and 1 visits, under the spread. (3) m2: §5's f140 gains list RETURN 2nd (−17 ms) or says "six steps". Simplest first: edit only those lines. Checked by: each figure recomputed from the committed rows; nothing else changed. Limits as the trial's.
+
+### ORDERED-LIST-ONLY-TRIAL-FIX-2-REVIEW (appended by ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW, 01-02)
+
+Blind, §Reviews: B1, m1 and m2 closed in the page's words, each changed figure recomputed from the rows by the reviewer's own script, nothing else changed. Ends "holds" or fix rows; not merged.
 
 ### ORDERED-LIST-ONLY-BUILD-FIX (appended by ORDERED-LIST-ONLY-BUILD-REVIEW, 12-31)
 
