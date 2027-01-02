@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 11:53 UTC
-heartbeat: 2027-01-02 12:24 UTC
+heartbeat: 2027-01-02 12:45 UTC
 by: t1e2urAi
 outputs: claude/list-under-cubic-again 478049f902, PR 1115 (draft)
 
@@ -16,6 +16,7 @@ Checked by: the page's predictions against every cell; the reader script's test 
 
 ## Resume
 
+2027-01-02 12:45 UTC: 12:45 UTC: pilot round 100 whole (40 visits, 0 VOID), round 101 running; rows pushed. Next: pilot read, counted rounds FIRST=0.
 2027-01-02 12:24 UTC: 12:24 UTC: pinned pilot running, 0 VOID in its first 16 visits; rows pushed. Next: pilot read, counted rounds FIRST=0.
 2027-01-02 12:14 UTC: 12:22 UTC: first pilot ran with node and Chromium on the relay's core (5 of 19 VOID), kept apart as rows/under-cubic-pilot-unpinned.jsonl; script now pins node to 0-2; pilot rerun from round 100 into rows/under-cubic-pilot.jsonl (log /tmp/claude-0/pilot.log). Next: pilot read, then counted rounds FIRST=0, OUT=rows/under-cubic.jsonl, same env, UNTIL 23:30 UTC.
 2027-01-02 12:03 UTC: 12:04 UTC (the 12:20 above was a slip: it was 12:00): protocol, theory and predictions pushed at 478049f902 before any counted row; draft PR 1115 into claude/ordered-list-only-trial; pilot rounds 100-101 running (log /tmp/claude-0/pilot.log, rows lab/want-message/rows/under-cubic-pilot.jsonl). Next: the pilot's read (against_today.py --visits), then counted rounds FIRST=0 by against-today.sh, same env, OUT=rows/under-cubic.jsonl, UNTIL 2027-01-02 23:30 UTC.
