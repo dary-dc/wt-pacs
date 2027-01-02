@@ -16,6 +16,8 @@ Closes 2027-01-31 23:59 UTC.
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
 | LARGE-SERIES-MAP | 01-01 00:00 | — | `docs/queue/LARGE-SERIES-MAP/page.md` on the ledger | 12-31 23:59 |
+| LARGE-SERIES-VIEW-FIX | 01-01 00:00 | — | `claude/large-series-view-fix` from `claude/release-v0`, draft PR into it; `docs/queue/LARGE-SERIES-VIEW-FIX/page.md` on the ledger | 12-31 23:59 |
+| LARGE-SERIES-VIEW-FIX-REVIEW | 01-01 00:00 | LARGE-SERIES-VIEW-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LARGE-SERIES-MAP-REVIEW | 01-01 00:00 | LARGE-SERIES-MAP done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LARGE-SERIES-FIXTURES | 01-01 00:00 | — | `docs/queue/LARGE-SERIES-FIXTURES/page.md` on the ledger; the generator on `claude/large-series-fixtures` from `claude/release-v0`, draft PR | 12-31 23:59 |
 | LARGE-SERIES-FIXTURES-REVIEW | 01-01 00:00 | LARGE-SERIES-FIXTURES done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
@@ -33,6 +35,19 @@ shapes to design for. (2) **Every part, in the order the bytes travel:** ingest 
 the study's links, sleep and network changes during it); the page (first picture, metadata parsing, the frames' bookkeeping, memory); the device's store (each browser's documented quota and eviction, quoted; number of files; what happens when it fills in the middle); decoding; the slider and the other views; telemetry. For each: the
 term that grows, with what, the line of code, the predicted first size at which it breaks or the reader notices, and a label. (3) **What changes in kind, not only in size:** for example a fill that no reader waits for, so that what is asked first decides everything; a store that cannot hold one series; a memory copy that is always passed.
 (4) The ten items most worth checking, in order, with the run that would settle each. What `docs/adr/disk-access.md` and others already measured at several GB on the server is cited, not repeated.
+
+### LARGE-SERIES-VIEW-FIX
+
+*Plan.* Decided: two clear, local breaks in `client/view/controller.js` found by LARGE-SERIES-MAP (its page §2 *The page*, §5).
+(1) `wantOrder` with a direction is O(n²) in the groups: `ahead.shift()` and `behind.shift()` inside the loop (`:52-55`);
+measured as a function, 173 ms at 50k frames and 4.2 s at 200k a call, against 49 ms with no direction. Simplest form: two
+read indices into `ahead` and `behind` in place of `shift()`, the order unchanged frame for frame; nothing else moves.
+(2) A decoded frame over 256 MiB gives `memoryWindow` 0 (`:81`), so the want is empty and nothing is shown. Simplest form:
+the window is at least one frame. It removes the empty want; it adds no flag. Checked by: the existing order tests pass
+unchanged; a new test that the order at n = 200k with a direction equals the old code's on a small n and runs under 100 ms
+(mutated: restore `shift()` and see it fail on time, or break the order and see it fail on equality); a test that a
+12000² 16-bit frame's opening want is `[0]`, mutated. `scripts/gate.sh --brief`. The line doc the controller belongs to
+gets its date. No default changes; nothing merged.
 
 ### LARGE-SERIES-FIXTURES
 
