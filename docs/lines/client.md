@@ -31,7 +31,6 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-26, gather 14: the page's second hunt's fixes, reviewed: two left sessions (#1034), exact decodes failed, crashed or hung (#1032,
   #1037), the restore's two (#1035), the unknown renderer (#1036).
 12-27, gather 15: #1043, #1048, #1051 (a change during a resume's dial; an overtaken dial changes nothing); the viewer cells' switch test (#886).
-01-02, large series: #1116 (a directed want order linear in the groups; a window of at least one frame for a frame over the budget).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
@@ -53,7 +52,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 | PR | what |
 | --- | --- |
-| #1116 | a directed want order in linear time; a frame over 256 MiB held alone; review owed (LARGE-SERIES-VIEW-FIX-REVIEW) |
+| #1116 | large series: a linear directed want; a frame over 256 MiB shown; review owed |
 | #1102 | *wider* and *whole series* removed (the owner, 12-31); their names open *nearby*; draft until its review, merged by the coordinator |
 | #979 | what is owed never failed by the re-dials; 12-26 rig clauses fixed; reviewed, in gather 13 |
 | #822 | a dial's run issued once; review owed |
