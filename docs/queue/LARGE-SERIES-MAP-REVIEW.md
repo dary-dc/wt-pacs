@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:39 UTC
-heartbeat: 2027-01-02 12:39 UTC
+heartbeat: 2027-01-02 12:47 UTC
 by: vhrGuoVz
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Output `docs/queue/LARGE-SERIES-MAP-REVIEW/findings.md`. Ends "holds" (minors li
 
 ## Resume
 
+2027-01-02 12:47 UTC: code lines, arithmetic, wantOrder rerun and three sources checked; the list's size at a jump found over the cap at F 1 GB; next: findings.md, then the fix row
 2027-01-02 12:39 UTC: claimed. Next: the brief.
 
 ## Result
