@@ -146,6 +146,8 @@ Closes 2027-01-31 23:59 UTC.
 | LIST-EXACT-PRESS-REVIEW | 01-01 00:00 | LIST-EXACT-PRESS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | STORE-FREES-OLD-SERIES (appended by RESEND-FINAL-EVALUATION, 01-02) | 01-02 12:30 | — | `client/transport/cache.js` and its test on `claude/store-frees-old-series` from `claude/ordered-list-only`, draft PR into it | 12-31 23:59 |
 | STORE-FREES-OLD-SERIES-REVIEW (appended by RESEND-FINAL-EVALUATION, 01-02) | 01-02 12:30 | STORE-FREES-OLD-SERIES done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| STORE-FREES-OLD-SERIES-FIX (appended by STORE-FREES-OLD-SERIES-REVIEW, 01-02) | 01-02 12:45 | — | B1, m1, m2 of `docs/queue/STORE-FREES-OLD-SERIES-REVIEW/findings.md` on `claude/store-frees-old-series`, PR 1121 updated | 12-31 23:59 |
+| STORE-FREES-OLD-SERIES-FIX-REVIEW (appended by STORE-FREES-OLD-SERIES-REVIEW, 01-02) | 01-02 12:45 | STORE-FREES-OLD-SERIES-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 
 ## Briefs
 
@@ -790,6 +792,24 @@ and removed, product and test apart; ends with the plain-prose explanation for t
 
 Blind, §Reviews: the order of removal read in the code by the reviewer, the series in use never removed (a test that fails
 if it is), the mutations redone, nothing else changed. Ends "holds" or fix rows.
+
+### STORE-FREES-OLD-SERIES-FIX (appended by STORE-FREES-OLD-SERIES-REVIEW, 01-02)
+
+*Plan.* From `docs/queue/STORE-FREES-OLD-SERIES-REVIEW/findings.md`. Decided: B1, the open's writes (`manifest`, `recent`)
+refused as full free the least recently opened other series and retry, as a frame's write does; one helper for the three
+writes, no new setting. Simplest first: (1) the order from each manifest's `getFile().lastModified`, the manifest touched at
+open, `recent` and its prune removed (m2), only if the File System and File API specs, quoted, give an OPFS file's
+`lastModified` as its last write; (2) else keep `recent`, its write through the same helper. Removes: the series opened last
+freed first, and a new series in memory on a full open. Checked by: probe P1 and P2 as tests (each fails on `2ab444294`);
+m1's two tests (a directory missing from the order freed first, two series freed for one write); each new test mutated;
+`node client/transport/cache.test.mjs`; `scripts/gate.sh` (name the steps it cannot run). §11.20 corrected in place. Lines
+added and removed, product and test apart; ends with the plain-prose explanation for the owner.
+
+### STORE-FREES-OLD-SERIES-FIX-REVIEW (appended by STORE-FREES-OLD-SERIES-REVIEW, 01-02)
+
+Blind, §Reviews: B1's two probes rerun as tests and failing on `2ab444294`, the order re-read in the code, the series in
+use never removed (test 6 and its mutant), the mutations redone, the spec quote checked if (1) was taken, nothing else
+changed. Ends "holds" or blocked for the owner.
 
 ### BBR-OVER-A-SHORT-QUEUE (appended by LIST-SMALL-FRAMES, 01-02)
 

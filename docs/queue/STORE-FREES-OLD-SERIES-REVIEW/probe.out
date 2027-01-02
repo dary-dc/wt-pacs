@@ -1,0 +1,3 @@
+P1 full at open: new series onDisk=false kept= a freed=false
+P2 recent="https%3A%2F%2Fh.invalid%2Fid%2Fb" c onDisk=true kept=1
+P2 then d: d kept=1 c (opened just before d) freed=true
