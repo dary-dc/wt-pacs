@@ -31,7 +31,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-26, gather 14: the page's second hunt's fixes, reviewed: two left sessions (#1034), exact decodes failed, crashed or hung (#1032,
   #1037), the restore's two (#1035), the unknown renderer (#1036).
 12-27, gather 15: #1043, #1048, #1051 (a change during a resume's dial; an overtaken dial changes nothing); the viewer cells' switch test (#886).
-01-02: a full store frees the oldest other series (`claude/store-frees-old-series`, §11.20).
+01-02: a full store frees the oldest other series (#1121, §11.20).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
