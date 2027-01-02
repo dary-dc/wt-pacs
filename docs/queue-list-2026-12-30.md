@@ -108,11 +108,13 @@ Closes 2027-01-08 23:59 UTC.
 | ORDERED-LIST-ONLY-RESEND-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-RESEND done | blind, §Reviews; ends "ready for the trial: branch, commit" or fix rows; not merged | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL | 01-01 00:00 | ORDERED-LIST-ONLY-BUILD-REVIEW done, ORDERED-LIST-TRIAL-FIX-REVIEW done, ORDERED-LIST-ONLY-RESEND-REVIEW done | `docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md` on the ledger; rows on `claude/ordered-list-only-trial` from `claude/ordered-list-only` | 12-31 23:59 |
 | ORDERED-LIST-ONLY-TRIAL-REVIEW | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| ORDERED-LIST-ONLY-TRIAL-FIX (appended by ORDERED-LIST-ONLY-TRIAL-REVIEW, 01-02) | 01-01 00:00 | — | B1, B2 and m1–m3 of `docs/queue/ORDERED-LIST-ONLY-TRIAL-REVIEW/findings.md`, in the page in place on `claude/ordered-list-only-trial` (PR 1114) and its ledger copy; no new run | 12-31 23:59 |
+| ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW (appended by ORDERED-LIST-ONLY-TRIAL-REVIEW, 01-02) | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | RESEND-HOW-OFTEN | 01-01 00:00 | — | `docs/queue/RESEND-HOW-OFTEN/page.md` on the ledger | 12-31 23:59 |
 | RESEND-HOW-OFTEN-REVIEW | 01-01 00:00 | RESEND-HOW-OFTEN done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | RESEND-HOW-OFTEN-FIX (appended by RESEND-HOW-OFTEN-REVIEW, 01-01) | 01-01 00:00 | — | B1 and m1–m4 of `docs/queue/RESEND-HOW-OFTEN-REVIEW/findings.md`, the page corrected in place on the ledger | 12-31 23:59 |
 | RESEND-HOW-OFTEN-FIX-REVIEW (appended by RESEND-HOW-OFTEN-REVIEW, 01-01) | 01-01 00:00 | RESEND-HOW-OFTEN-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
-| LIST-ONLY-W-DEFAULT | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL-REVIEW done | `claude/ordered-list-only`, in place; PR 1110 | 12-31 23:59 |
+| LIST-ONLY-W-DEFAULT | 01-01 00:00 | ORDERED-LIST-ONLY-TRIAL-REVIEW done, ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW done | `claude/ordered-list-only`, in place; PR 1110 | 12-31 23:59 |
 | LIST-ONLY-W-DEFAULT-REVIEW | 01-01 00:00 | LIST-ONLY-W-DEFAULT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 
 ## Briefs
@@ -572,6 +574,14 @@ on a live connection QUIC delivers every frame written, so a frame that fails on
 
 *Question, one:* does the version with lists only keep the gains the first trial measured against today, and does W at 6 MiB cost any of them? *Plan.* ORDERED-LIST-TRIAL's rig, protocol and cells, with ORDERED-LIST-TRIAL-FIX's corrections. Arms, interleaved: today as deployed (`8f4e57e66`, `bbr-bound`, 240 000 B); lists only at W 6 MiB (LINKS-BY-WHERE-THE-SERVER-IS, reviewed); lists only at 2 MiB, the first trial's. The exact press added (its wait at rest and during a fill, since it is now an entry of the list), and a return to a frame let go on a page with no store (`resend` used).
 Links: r40, r150, c725 and f20, or LINKS-BY-WHERE-THE-SERVER-IS's if its review is done before the protocol is pushed. Predictions from `LIST-IN-THEORY/page.md` first, with sign and size; a disagreement is explained before the verdict. A pilot sets the visits; judged by the pairs' interval; every stop apart. Spec §9's rule. Limits: simulated links, no phone. Ends with the plain-prose explanation for the owner.
+
+### ORDERED-LIST-ONLY-TRIAL-FIX (appended by ORDERED-LIST-ONLY-TRIAL-REVIEW, 01-02)
+
+*Plan.* From `docs/queue/ORDERED-LIST-ONLY-TRIAL-REVIEW/findings.md`. Decided: the trial's rows, rig and rule unchanged; no new run; the page corrected in place (`docs/adr/disk-access.md` §2's model), on `claude/ordered-list-only-trial` (PR 1114) and in its ledger copy. (1) B1: c55's cost of W 6 MiB restated from the rows' `landed` (frames landed in each wait, per visit, by the findings' `landed.py` or the rig's reader): one or two frames written for gestures passed delivered before the wanted one, about one frame's time each (**measured**; the rate's arithmetic **derived**); the start-up theory retracted in prediction 2, §5 and the plain-prose paragraph; f140 JUMPS 2nd and 3rd given the same count beside "not explained"; "no congestion window was logged" corrected (`path.cwnd`, at each visit's end). (2) B2: f140 SMALL (L6 7 of 10 VOID) and f230 SMALL (L2 4 of 10) claimed nowhere, reported as where the host saturates; VOID by arm beside f140's figures; §5's "five steps" and the Result's list changed where a figure moves. (3) m1–m3 as the findings word them. Simplest first: edit only the lines these name. Checked by: every figure in the diff recomputed from the committed rows; nothing else changed. Limits as the trial's.
+
+### ORDERED-LIST-ONLY-TRIAL-FIX-REVIEW (appended by ORDERED-LIST-ONLY-TRIAL-REVIEW, 01-02)
+
+Blind, §Reviews: B1, B2 and m1–m3 closed in the page's words, each new figure recomputed from the rows by the reviewer's own script, nothing else changed. Ends "holds" or fix rows; not merged.
 
 ### ORDERED-LIST-ONLY-BUILD-FIX (appended by ORDERED-LIST-ONLY-BUILD-REVIEW, 12-31)
 
