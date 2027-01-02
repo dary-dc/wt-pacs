@@ -112,6 +112,10 @@ if part product; then
   run 1 scripts/patch_crate.sh quinn --check
   run 1 bash scripts/patch_crate_test.sh
 
+  step "quinn-proto: the patched bandwidth sample's own test, in the crates.io crate (docs/transport/evidence/bbr-bandwidth-sample.md)"
+  run 1 bash -c 'd="$(mktemp -d)"; trap "rm -rf \"$d\"" EXIT; scripts/patch_crate.sh quinn-proto "$d" &&
+    cd "$d/quinn-proto-0.11.19" && cargo test --locked --quiet --no-default-features --lib bw_estimation'
+
   step "deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else"
   run 1 bash deploy/seccomp-uring.sh --check
 
