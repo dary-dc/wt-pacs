@@ -109,6 +109,12 @@ hand): 5 of 19 VOID, relay p99 up to 1.36 ms. They are kept apart
 ([`rows/under-cubic-pilot-unpinned.jsonl`](../../../lab/want-message/rows/under-cubic-pilot-unpinned.jsonl)), counted
 nowhere; the script now runs node on cores 0–2, as §1 says, and the pilot reran from round 100.
 
+**After the pilot, before any counted row** (this page's session). The pinned pilot's two rounds
+([`rows/under-cubic-pilot.jsonl`](../../../lab/want-message/rows/under-cubic-pilot.jsonl), read by
+`against_today.py --visits` into `under-cubic-pilot.txt`) ask for 6 rounds on every one of their 138 judged pairs, so
+**6 counted rounds (0–5)** run. VOID visits: c725 2 of 40, c55 1 of 40 (L2 and L6 one each at c725, L2 one at c55),
+under one in ten: both links run.
+
 **Rule** (the trial's). For each pair (L2 − T, L4 − T, L6 − T, L4 − L2, L6 − L4, L6 − L2) and judged step, the
 difference by round (a step never shown counted at 15 s), its median and a 95 % t-interval: a **gain** when wholly
 under 0, a **loss** when wholly over, otherwise **the same within the spread**. *The gains kept at W:* every step
