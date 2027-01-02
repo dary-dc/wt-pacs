@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 11:53 UTC
-heartbeat: 2027-01-02 12:01 UTC
+heartbeat: 2027-01-02 12:03 UTC
 by: t1e2urAi
-outputs: claude/list-under-cubic-again 3c1220027f
+outputs: claude/list-under-cubic-again 478049f902, PR 1115 (draft)
 
 ## Plan
 
@@ -16,6 +16,7 @@ Checked by: the page's predictions against every cell; the reader script's test 
 
 ## Resume
 
+2027-01-02 12:03 UTC: 12:04 UTC (the 12:20 above was a slip: it was 12:00): protocol, theory and predictions pushed at 478049f902 before any counted row; draft PR 1115 into claude/ordered-list-only-trial; pilot rounds 100-101 running (log /tmp/claude-0/pilot.log, rows lab/want-message/rows/under-cubic-pilot.jsonl). Next: the pilot's read (against_today.py --visits), then counted rounds FIRST=0 by against-today.sh, same env, OUT=rows/under-cubic.jsonl, UNTIL 2027-01-02 23:30 UTC.
 2027-01-02 12:01 UTC: 12:20 UTC: rig at 3c1220027f (CONGESTION, L4); builds T 8f4e57e668 at /home/user/today, L lab-levers here; fixtures /home/user/fx (series.mjs); pilot rounds 100-101 running into lab/want-message/rows/under-cubic-pilot.jsonl (log /tmp/claude-0/pilot.log). Next: the page's theory and predictions pushed before any counted row; then the pilot's read and counted rounds 0.. by against-today.sh with ARMS=T,L2,L4,L6 CONGESTION=cubic-restart LINKS=c725,c55 GESTURES=FLICK,JUMPS,BURST,RETURN.
 2027-01-02 11:53 UTC: claimed. Next: the brief.
 
