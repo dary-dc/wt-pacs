@@ -13,7 +13,7 @@
 //   ... --url http://host/ --restart CMD   (on demand; CMD restarts the host's server and prints its `transport=` line)
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, mkdtempSync, openSync, readSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -52,8 +52,16 @@ async function freeUdpPort() {
 
 /** The bundle's own metadata, which the page reads at /series/metadata. */
 function metadataOf(sbnd) {
-  const b = readFileSync(sbnd);
-  return JSON.parse(b.subarray(16 + 12 * b.readUInt32LE(12), 16 + 12 * b.readUInt32LE(12) + b.readUInt32LE(8)).toString());
+  const fd = openSync(sbnd, "r");
+  try {
+    const head = Buffer.alloc(16);
+    readSync(fd, head, 0, 16, 0);
+    const meta = Buffer.alloc(head.readUInt32LE(8));
+    readSync(fd, meta, 0, meta.length, 16 + 12 * head.readUInt32LE(12));
+    return JSON.parse(meta.toString());
+  } finally {
+    closeSync(fd);
+  }
 }
 
 /** The certificates a beacon to a server keeping reports must trust, by their keys' SPKI hashes. */
