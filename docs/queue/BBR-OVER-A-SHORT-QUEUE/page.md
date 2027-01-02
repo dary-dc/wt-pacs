@@ -7,7 +7,7 @@ fix, or why is there none? Written 2027-01-02 by this row's session. Plan as the
 only where the rows cannot answer. **There is no new run on a link.** Labels: **read** (code), **sourced** (quoted), **measured** (rows),
 **model**, **derived**.
 
-Fix: `claude/bbr-bound-delivered` `6c9a782fb4` (the code; its words corrected at `f38d47a37f` by BBR-OVER-A-SHORT-QUEUE-FIX, as here),
+Fix: `claude/bbr-bound-delivered` `6c9a782fb4` (the code; its words corrected at `a8f8f61ae8` by BBR-OVER-A-SHORT-QUEUE-FIX, as here),
 draft PR 1117 into `claude/ordered-list-only`. Its evidence is in
 `docs/transport/evidence/bound-over-a-short-queue.md` there (the same findings, shorter). Files here: `drops.py` → `drops.txt`, `steps.py` → `steps.txt` (rows),
 `run.sh`, `wsim.rs`, `wsim_bound.rs` → `model.tsv` (model), `mutants.txt`, `gate.log`, `draft-ietf-ccwg-bbr-04.txt` (fetched
