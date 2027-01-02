@@ -136,6 +136,8 @@ Closes 2027-01-31 23:59 UTC.
 | BBR-OVER-A-SHORT-QUEUE-REVIEW | 01-01 00:00 | BBR-OVER-A-SHORT-QUEUE done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-ON-A-WEBSOCKET | 01-01 00:00 | — | `docs/queue/LIST-ON-A-WEBSOCKET/page.md` on the ledger | 12-31 23:59 |
 | LIST-ON-A-WEBSOCKET-REVIEW | 01-01 00:00 | LIST-ON-A-WEBSOCKET done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| WEBSOCKET-UNSENT-MARK (appended by LIST-ON-A-WEBSOCKET, 01-02) | 01-01 00:00 | LIST-ON-A-WEBSOCKET-REVIEW done | `server/src/transport/websocket.rs` and its test on `claude/websocket-unsent-mark` from `claude/ordered-list-only`, draft PR into it | 12-31 23:59 |
+| WEBSOCKET-UNSENT-MARK-REVIEW (appended by LIST-ON-A-WEBSOCKET, 01-02) | 01-01 00:00 | WEBSOCKET-UNSENT-MARK done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-EXACT-PRESS | 01-01 00:00 | LIST-ONLY-NATIVE-PORT-REVIEW done | `docs/queue/LIST-EXACT-PRESS/page.md` on the ledger; rows on `claude/list-exact-press` from `claude/ordered-list-only-trial`, draft PR | 12-31 23:59 |
 | LIST-EXACT-PRESS-REVIEW | 01-01 00:00 | LIST-EXACT-PRESS done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | STORE-FREES-OLD-SERIES (appended by RESEND-FINAL-EVALUATION, 01-02) | 01-02 12:30 | — | `client/transport/cache.js` and its test on `claude/store-frees-old-series` from `claude/ordered-list-only`, draft PR into it | 12-31 23:59 |
@@ -794,3 +796,21 @@ if it is), the mutations redone, nothing else changed. Ends "holds" or fix rows.
 Say from quinn's BBR code and the rows what window `bbr-bound` keeps against R × m + B, whether PR 1108's 2 R × m (750 KB at r150, derived) still overflows, what it costs the reader and the network by gesture and frame size, and the simplest fix, or why none.
 A fix names what it removes; nothing is merged and no default changes without the owner.
 
+### WEBSOCKET-UNSENT-MARK (appended by LIST-ON-A-WEBSOCKET, 01-02)
+
+*Plan.* Found (read and derived, `LIST-ON-A-WEBSOCKET/page.md` §2, a loopback check in §5): on the WebSocket nothing
+bounds what is written and unsent; the kernel holds up to its send buffer, `tcp_wmem[2]` (4 MiB by default), so a newer
+list waits behind up to about a second at 20 Mbit/s. Decided: the simplest form, on the lists-only branch only, no new
+setting and no new flag: `TCP_NOTSENT_LOWAT` = 2 × `tuning::SHALLOW_SEND_BUFFER` on each accepted socket in
+`websocket.rs` `accept` (socket2 `set_tcp_notsent_lowat`), `room()`'s comment and `docs/WIRE.md` §The list's WebSocket
+line corrected to it; W unchanged (TCP's own, inside `tcp_wmem[2]`). If the review changes the mark, its value. Removes:
+the megabytes of old frames ahead of a newest list on the WebSocket. Checked by: an assertion in
+`an_accepted_socket_probes_a_silent_peer` that the option reads back, mutated (the line removed, the value halved);
+optionally a loopback test that a held write leaves at most the mark and one 64 KiB segment unsent (SIOCOUTQNSD);
+`scripts/gate.sh`. Today's product is not touched: that is the owner's. Lines added and removed, product and test
+apart; ends with the plain-prose explanation for the owner.
+
+### WEBSOCKET-UNSENT-MARK-REVIEW (appended by LIST-ON-A-WEBSOCKET, 01-02)
+
+Blind, §Reviews: the kernel's rule re-read (ip-sysctl.rst `tcp_notsent_lowat`, `tcp_stream_memory_free`'s half-mark
+wake), the option shown set on an accepted socket, the mutations redone, nothing else changed. Ends "holds" or fix rows.
