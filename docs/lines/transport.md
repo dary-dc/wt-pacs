@@ -66,7 +66,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by the protocol's rule; provisional on reading B, which the owner has not chosen.
 * **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
   (the cellular sitting's cell T).
-* **A vanished WebSocket reader** (#779, #781): its place back in 31 s (**measured**, `claude/ws-dead-reader-run` §7.1), 12 s behind nginx.
 * **Fill cut cost** (#612): a cut frame re-asked whole against resumed by offset, over 100 ms on 262 kB–1 MB frames; open
   for a design ([fill-cut-cost](../transport/evidence/fill-cut-cost.md)).
 * **T8** survival on a device (handover, screen lock, idle radio, long outage): a device trace by a pre-registered
@@ -89,7 +88,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (none run).
 * **The stall at a reading pace** (#668, [evidence](../transport/evidence/stall-at-a-reading-pace.md)). Owed: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
-* **The ordered list**: #1101 both messages; #1110 lists only; #1114 its trial at W 6 and 2 MiB (01-02), corrected in place 01-02 after its review and again after the fix's review; the second fix's review is owed.
+* **The ordered list**: #1101 both messages; #1110 lists only; #1114 its trial at W 6 and 2 MiB (01-02, corrected twice); #1115 [under Cubic](../transport/evidence/lists-only-under-cubic.md) (01-02): W 2 MiB keeps its gains, 4 half, 6 none; review owed.
 * **The page's ask order** (#936): [ask-order](../transport/evidence/ask-order.md); write-ahead.md §1 (#937).
 
 ## PRs

@@ -1,0 +1,15 @@
+c55   BURST   step1  L2 0  L4 0  L6 0  T 0
+c55   BURST   step3  L2 2  L4 2  L6 2  T 2
+c55   BURST   step4  L2 2  L4 3  L6 3  T 3
+c55   BURST   step5  L2 2  L4 3  L6 3  T 3
+c55   FLICK   step0  L2 2  L4 3  L6 4  T 4
+c55   JUMPS   step1  L2 2  L4 3  L6 4  T 4
+c55   JUMPS   step2  L2 2  L4 3  L6 4  T 4
+c55   RETURN  step1  L2 2  L4 3  L6 4  T 4
+c725  BURST   step3  L2 2  L4 2  L6 2  T 2
+c725  BURST   step4  L2 2  L4 3  L6 3  T 3
+c725  BURST   step5  L2 2  L4 3  L6 3  T 3
+c725  FLICK   step0  L2 2  L4 3  L6 4  T 4
+c725  JUMPS   step1  L2 2  L4 3  L6 4  T 4
+c725  JUMPS   step2  L2 2  L4 3  L6 4  T 4
+c725  RETURN  step1  L2 2  L4 3  L6 4  T 4
