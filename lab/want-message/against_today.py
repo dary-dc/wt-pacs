@@ -2,7 +2,7 @@
 """Lists only against today: the rows read: each step's wait by arm, the pairs' interval against T, and the visits each needs.
 docs/transport/evidence/lists-only-against-today.md §2.
 
-    python3 lab/want-message/against_today.py ROWS.jsonl [--visits] [--kept FIRST.txt]
+    python3 lab/want-message/against_today.py ROWS.jsonl [--visits] [--kept FIRST.txt] [--pairs L2-L6,B6-L6,...]
 
 --kept: the first trial's read (`against-today.txt`); each step it found a D-T gain, with L6-T's and L2-T's verdicts here.
 """
@@ -78,6 +78,8 @@ def interval(d):
 
 def main():
     rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+    pairs = [tuple(p.split("-")) for p in sys.argv[sys.argv.index("--pairs") + 1].split(",")] if "--pairs" in sys.argv else PAIRS
+    shown = list(dict.fromkeys(a for p in pairs for a in (p[1], p[0])))
     visits = "--visits" in sys.argv
     void = defaultdict(lambda: [0, 0])
     by = defaultdict(dict)
@@ -96,18 +98,16 @@ def main():
     verdicts = {}
     need = 0
     for (link, cell, name), arms in sorted(by.items()):
-        t = arms.get("T") or {}
-        if not t:
+        if not any(a in arms for a in shown):
             continue
-        med_t = st.median(w for w, _, _ in t.values())
         line = [f"{link:5} {cell:11} {name:6}"]
-        for arm in ("T", "L6", "L2"):
+        for arm in shown:
             if arm in arms:
                 v = arms[arm].values()
                 mem = sum(1 for _, m, _ in v if m)
                 idle = [i for _, _, i in v if i is not None]
                 line.append(f"{arm} {st.median(w for w, _, _ in v):6.0f} ({len(v)}, mem {mem}, idle {st.median(idle) if idle else 0:.0f})")
-        for a, b in PAIRS:
+        for a, b in pairs:
             if a in arms and b in arms:
                 d = [arms[a][k][0] - arms[b][k][0] for k in arms[a] if k in arms[b]]
                 iv = interval(d)
