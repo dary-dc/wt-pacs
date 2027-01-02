@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:00 UTC
-heartbeat: 2027-01-02 12:00 UTC
+heartbeat: 2027-01-02 12:04 UTC
 by: VQa3Jv9M
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided by the brief: survey real data, compare four synthetic forms, build one 
 
 ## Resume
 
+2027-01-02 12:04 UTC: 12:25 page §1 real data pushed on ledger. Next: §2 forms compared, then the generator lab/scripts/gen_large_series.py on claude/large-series-fixtures; tools: .venv (ingest/requirements.txt), ingest/.build/openjph (as ingest/tools.sh), cargo build --release -p pack-series -p series-server
 2027-01-02 12:00 UTC: claimed. Next: the brief.
 
 ## Result
