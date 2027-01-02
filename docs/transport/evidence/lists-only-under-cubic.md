@@ -103,6 +103,12 @@ claimed there; so is a cell whose arm has more than one in four VOID (the trial'
 cell needs `n = ⌈(2.1·s/δ)²⌉` rounds, at least 6. Rounds run whole, as many as the largest `n` asks, cut at **2027-01-02
 23:30 UTC** (no round starts that cannot end by then); a cell short of its `n` is reported as it stands and says so.
 
+*The pilot restarted pinned (2027-01-02 12:20 UTC).* Its first 19 visits ran with node and Chromium free to use core 3,
+where the relay runs (`against-today.sh` pinned only the servers and the relay; the trial's session pinned node by
+hand): 6 of 19 VOID, relay p99 up to 1.36 ms. They are kept apart
+([`rows/under-cubic-pilot-unpinned.jsonl`](../../../lab/want-message/rows/under-cubic-pilot-unpinned.jsonl)), counted
+nowhere; the script now runs node on cores 0–2, as §1 says, and the pilot reran from round 100.
+
 **Rule** (the trial's). For each pair (L2 − T, L4 − T, L6 − T, L4 − L2, L6 − L4, L6 − L2) and judged step, the
 difference by round (a step never shown counted at 15 s), its median and a 95 % t-interval: a **gain** when wholly
 under 0, a **loss** when wholly over, otherwise **the same within the spread**. *The gains kept at W:* every step

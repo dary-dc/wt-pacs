@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 GESTURES=${GESTURES:-JUMP,NORMAL,RUN,FLICK,JUMPS,TURN-CLOCK,BURST,OPEN-SCROLL,RETURN}
-rig() { NODE_PATH=$(npm root -g) node lab/want-message/against-today.mjs; }
+rig() { NODE_PATH=$(npm root -g) taskset -c "${CPU:-0-2}" node lab/want-message/against-today.mjs; }  # Chromium inherits the cores; the relay alone on 3
 for k in $(seq "$FIRST" $((FIRST + RUNS - 1))); do
   (( $(date +%s) + ${ROUND_S:-7200} <= ${UNTIL:-9999999999} )) || break
   export FIRST=$k RUNS=1 OUT TODAY ARMS=${ARMS:-T,L6,L2} LINKS=${LINKS:-r40,r150,c725,c55,f230,f140}
