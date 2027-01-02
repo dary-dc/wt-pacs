@@ -1,0 +1,10 @@
+c55 list  n=16 jump - ahead*F/R: median 7 ms, quartiles 5..9
+c55 today n=10 jump - ahead*F/R: median 11 ms, quartiles 7..13
+c725 list  n=29 jump - ahead*F/R: median 6 ms, quartiles 5..7
+c725 today n=26 jump - ahead*F/R: median 7 ms, quartiles 6..11
+f20 list  n=5 jump - ahead*F/R: median 4 ms, quartiles 4..6
+f20 today n=13 jump - ahead*F/R: median 8 ms, quartiles 6..12
+r150 list  n=28 jump - ahead*F/R: median 112 ms, quartiles 26..184
+r150 today n=32 jump - ahead*F/R: median 86 ms, quartiles -27..202
+r40 list  n=29 jump - ahead*F/R: median 13 ms, quartiles 10..17
+r40 today n=30 jump - ahead*F/R: median 36 ms, quartiles 31..46

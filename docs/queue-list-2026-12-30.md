@@ -132,6 +132,8 @@ Closes 2027-01-31 23:59 UTC.
 | LIST-ONLY-NATIVE-PORT-REVIEW | 01-01 00:00 | LIST-ONLY-NATIVE-PORT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-SMALL-FRAMES | 01-01 00:00 | — | `docs/queue/LIST-SMALL-FRAMES/page.md` on the ledger | 12-31 23:59 |
 | LIST-SMALL-FRAMES-REVIEW | 01-01 00:00 | LIST-SMALL-FRAMES done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| BBR-OVER-A-SHORT-QUEUE (appended by LIST-SMALL-FRAMES, 01-02: every r150 visit of both trials overflowed the relay's queue under `bbr-bound`) | 01-01 00:00 | — | `docs/queue/BBR-OVER-A-SHORT-QUEUE/page.md` on the ledger; a fix, if any, on its own branch from `claude/ordered-list-only`, draft PR | 12-31 23:59 |
+| BBR-OVER-A-SHORT-QUEUE-REVIEW | 01-01 00:00 | BBR-OVER-A-SHORT-QUEUE done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-ON-A-WEBSOCKET | 01-01 00:00 | — | `docs/queue/LIST-ON-A-WEBSOCKET/page.md` on the ledger | 12-31 23:59 |
 | LIST-ON-A-WEBSOCKET-REVIEW | 01-01 00:00 | LIST-ON-A-WEBSOCKET done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-EXACT-PRESS | 01-01 00:00 | LIST-ONLY-NATIVE-PORT-REVIEW done | `docs/queue/LIST-EXACT-PRESS/page.md` on the ledger; rows on `claude/list-exact-press` from `claude/ordered-list-only-trial`, draft PR | 12-31 23:59 |
@@ -782,3 +784,13 @@ and removed, product and test apart; ends with the plain-prose explanation for t
 
 Blind, §Reviews: the order of removal read in the code by the reviewer, the series in use never removed (a test that fails
 if it is), the mutations redone, nothing else changed. Ends "holds" or fix rows.
+
+### BBR-OVER-A-SHORT-QUEUE (appended by LIST-SMALL-FRAMES, 01-02)
+
+*Plan.* Decided: theory and the rows on file first; a run only if a prediction cannot be checked on them. Options, simplest first: (a) nothing, if a queue shorter than the round trip is not among the links that count (say which data shows it);
+(b) a setting quinn's BBR already has; (c) a change to `bbr-bound`. Checked by: each option's window against R × m + the queue on r40 and r150, and the rows.
+*Brief.* `LIST-SMALL-FRAMES/page.md` §2.2: every r150 visit of ORDERED-LIST-TRIAL and ORDERED-LIST-ONLY-TRIAL (585 of 585, every cell and arm) and 40 of 59 r40 SMALL visits overflowed the relay's 170-packet queue
+(8–9 % of SMALL's downlink packets under the list), because the window the server keeps (0.55–2.9 MB at the visit's end) is over what the path holds (621 KB at r150). A small frame's jump then waits a loss round (model: 284 → 852 ms past C = 621 KB).
+Say from quinn's BBR code and the rows what window `bbr-bound` keeps against R × m + B, whether PR 1108's 2 R × m (750 KB at r150, derived) still overflows, what it costs the reader and the network by gesture and frame size, and the simplest fix, or why none.
+A fix names what it removes; nothing is merged and no default changes without the owner.
+

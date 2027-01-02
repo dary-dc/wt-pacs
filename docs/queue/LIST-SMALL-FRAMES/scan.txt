@@ -1,0 +1,14 @@
+r150 cwnd 400000 jump 204 ahead 10 drops 0 all 12269
+r150 cwnd 500000 jump 244 ahead 12 drops 0 all 12269
+r150 cwnd 600000 jump 284 ahead 14 drops 0 all 12269
+r150 cwnd 650000 jump 852 ahead 38 drops 820 all 12269
+r150 cwnd 700000 jump 854 ahead 36 drops 2255 all 12297
+r150 cwnd 800000 jump 853 ahead 36 drops 5086 all 12334
+r150 cwnd 1000000 jump 854 ahead 28 drops 10641 all 12327
+r40 cwnd 400000 jump 190 ahead 9 drops 2808 all 12032
+r40 cwnd 500000 jump 190 ahead 7 drops 7927 all 11997
+r40 cwnd 600000 jump 343 ahead 15 drops 12984 all 11997
+r40 cwnd 650000 jump 808 ahead 37 drops 15490 all 11997
+r40 cwnd 700000 jump 646 ahead 34 drops 18045 all 11997
+r40 cwnd 800000 jump 659 ahead 34 drops 23030 all 11997
+r40 cwnd 1000000 jump 656 ahead 29 drops 32943 all 11997
