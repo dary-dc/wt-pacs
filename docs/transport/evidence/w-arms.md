@@ -39,7 +39,8 @@ not); every other arm on every link. The handshake rule's W, **theory** (the cau
 `lab/scripts/link_impair.py` and its lateness rule; one 4-core cloud container, node, Chromium and the servers on cores
 0–2, the relay on core 3). **One change, for the host:** one server process alive at a time, started before its visit
 and stopped after it (the trial kept every arm's server up, three then, nine here). The static hosts, one per tree,
-stay up.
+stay up. **And one after the host check, before any counted row:** node and the Chromium it launches pinned to cores
+0–2 (`w-arms.sh`; the trial pinned the servers and the relay but not the browser, which ran on the relay's core too).
 
 **Links** the trial's six: r40 and r150 (20 Mbit/s, 20 and 75 ms one way, 170 packets), c725 and c55 (103 Mbit/s, 13
 and 27.5 ms, 725 ms), f230 and f140 (230 Mbit/s, 5 and 70 ms, 200 ms). No loss but the queue's. **Fixture:** `dbts_b1`'s
@@ -59,6 +60,11 @@ counted. A link or a cell-and-arm past one in four VOID is where the host satura
 one-in-ten reading is reported beside it. *The host check* (uncounted, round 900, FLICK and OPEN-SCROLL at f230 and
 f140, arms T, L6, L2, B6 where run): its VOID count against the trial's (f230 4 of 9, f140 0 of 9 in its check; 9 % and
 11.3 % counted) says whether one server a visit helped; a link past one in four in it is not run.
+*Run 2027-01-02 12:27–12:50 UTC* ([`rows/w-arms-host-check.jsonl`](../../../lab/want-message/rows/w-arms-host-check.jsonl),
+**measured**, arms T, L6, L2, LH and B6 at f140). Round 900, one server a visit, browser unpinned: f230 VOID 5 of 8,
+f140 6 of 9 (relay p99 up to 5.9 ms), worse than the trial's check on this container's slower host: one server a visit
+did not help. Round 901, the browser pinned off the relay's core: **f230 2 of 8, f140 0 of 10** (p99 under 1 ms in
+every f140 visit). Both links run, every claim there with its VOID count by arm.
 
 **Rounds.** No pilot: the trial's pilot and counted rounds on these cells, links and the arms it shared (L6, L2, T) are
 the spread; its pilot asked 6 rounds for 458 of 487 pairs and its ten rounds carried every claim above. **Ten rounds,
