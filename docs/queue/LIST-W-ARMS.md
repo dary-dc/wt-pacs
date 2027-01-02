@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 12:13 UTC
-heartbeat: 2027-01-02 12:23 UTC
+heartbeat: 2027-01-02 12:28 UTC
 by: xP8MEh5K
-outputs: claude/list-w-arms
+outputs: claude/list-w-arms 86af05e527
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: the lever's test mutated; the rule of the trial's §2 on every pair;
 
 ## Resume
 
+2027-01-02 12:28 UTC: protocol pushed 86af05e527 (docs/transport/evidence/w-arms.md) before any counted row; builds T /tmp/wt-today, L here, B /tmp/wt-1108 done; host check round 900 running into lab/want-message/rows/w-arms-host-check.jsonl. Next: counted rounds 0-9: . $S/env.sh; FIRST=0 RUNS=10 OUT=lab/want-message/rows/w-arms.jsonl UNTIL=<2027-01-03 16:00 epoch> lab/want-message/w-arms.sh
 2027-01-02 12:23 UTC: lever 60e7b8259e (test mutated), 1108 tree claude/list-w-arms-with-1108 5dcf175691, rig on claude/list-w-arms. Next: builds (T 8f4e57e668 in /tmp/wt-today, L, 1108), clients, fixture, host check, protocol page before counted rows.
 2027-01-02 12:13 UTC: claimed. Next: the brief.
 
