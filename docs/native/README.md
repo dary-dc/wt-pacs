@@ -986,16 +986,19 @@ native branches are merged in (#206 painter, #209 cache, #216 window, #218 fill 
 * **`core`** (N2): the same two loops as two futures on one `current_thread` runtime on the core thread — `N + 2`.
   Its present is `Mailbox` or `Immediate`; a surface with neither refuses to start.
 
-Settings: `--credits` (K, 4), `--decoders` (N, `min(3, cores)`), `--asks` (on the wire at once, 8: a setting, not
-derived from the link as [`client-window-depth.md`](../adr/client-window-depth.md) would), `--budget`, and in every
+Settings: `--credits` (K, 4), `--decoders` (N, `min(3, cores)`), `--budget`, and in every
 paint thread the lab's two levers this section asked for: `--cache-write-delay-ms` (`Cache::slow_writes`) and
-`--stamp-painted` (`step at_ms`, then `painted at_ms` after `on_submitted_work_done`).
+`--stamp-painted` (`step at_ms`, then `painted at_ms` after `on_submitted_work_done`). *Corrected 2027-01-02
+(`claude/ordered-list-only`):* `--asks` (asks on the wire at once, 8) is gone. The downloader sends the view's want as
+one list, as the page does, whenever it changes but by a landing, a frame had on the connection named in `resend`; the
+server bounds what is under way (`docs/WIRE.md` §The list).
 
 **Proved.** `client/paint/window.mjs` under Xvfb on lavapipe runs each paint thread, and `view` and `core` again with a
 two-frame budget over a cold and then a warm cache: every paint read back equals the CPU reference (0 at 1:1, ≤ 1
 fitted) and every painted frame's samples hash to their digest — a check the reference alone misses, since a mutant
 storing each frame under the next index paints at |Δ| 0. `view::tests`, each mutated and the mutant failing: the
-ordered want reaches the wire in order; an ascending want is one fill and an ask ends it; the store's eviction, and
+ordered want reaches the wire in order; an ascending want is one fill and an ask ends it (on lists only, 2027-01-02:
+the want is one list, a frame had here resent once, a kept frame read and never listed); the store's eviction, and
 at equal distance what the want ranks last, never the frame shown (added in independent review (2026-10-30)); credits
 bound the frames the view has not received; the cache write lands after the view has the frame; twelve frames over
 raw QUIC reach the store once each and the downloader ends owing none.

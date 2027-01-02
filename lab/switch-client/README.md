@@ -24,8 +24,8 @@ switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnec
 | `--zero-rtt` | reconnect only: the new connection's first ask in 0-RTT when the session ticket allows it |
 | `--trigger os` | an rtnetlink message (links, addresses, routes, policy rules) after which the route to the server leaves from another address |
 | `--trigger stall` | `--silence-ms` with a frame owed and no media byte since the oldest owed ask was written; the connection closed; a failed write on the control stream; or a failed send on the current socket |
-| `--ask pace` | one `request_frame` every `--pace-ms`, each frame of `--frames` once, in order: the viewer's one-at-a-time ask |
-| `--ask fill` | one `stream_frames` of `--frames` |
+| `--ask pace` | one more frame every `--pace-ms`, each frame of `--frames` once, in order, each list naming every frame owed: the viewer's one-at-a-time ask |
+| `--ask fill` | one list of `--frames` |
 | `--network` | Android: the first socket bound to that `netId` by `android_setsocknetwork`; absent, to the default network's (§The phone) |
 | `--standby` | Android: a network up beside the default (mobile kept up); a change moves to it while the default has no route |
 | `--switch` | `sh -c CMD` once, at `MS` on the rows' clock (from the client's start, its dial included) or right after frame `F`'s first byte; repeatable |
