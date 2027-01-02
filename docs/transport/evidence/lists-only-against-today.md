@@ -122,7 +122,122 @@ trip, R the rate, F ≈ 2.15 MB a frame, a = 25 ms.
 7. **SMALL:** T lands frames twice at r40 and r150, L none; L's every frame viewable not later than T's.
 8. **The link idle while a stop waits:** L no more than T on any cell.
 
-## 4 · Results
+## 4 · Results (measured, 2027-01-01 08:48 to 2027-01-02 05:55 UTC)
 
-*Rows land in [`rows/lists-only-against-today.jsonl`](../../../lab/want-message/rows/lists-only-against-today.jsonl)
-as they are measured; this section is written after the last counted round.*
+Counted rounds 0–9 (ten; round 9 ended 05:55, and no eleventh could end by the cut), 1 800 visits in
+[`lists-only-against-today.jsonl`](../../../lab/want-message/rows/lists-only-against-today.jsonl), read by
+`against_today.py --kept` into [`lists-only-against-today.txt`](../../../lab/want-message/rows/lists-only-against-today.txt):
+every judged step, each arm's median with its visits, those painted from memory and the link's idle while waiting; each
+pair's median difference by round, its 95 % interval and the verdict; then each step the first trial found a gain, with
+L6 − T and L2 − T beside it ([`first-trial-against-today.txt`](../../../lab/want-message/rows/first-trial-against-today.txt),
+copied from `claude/ordered-list-trial` `44aaa7deb7`). The pilot's rows are apart and not counted. Every cell has its 10
+rounds less its VOID visits; the cells whose pilot asked for more (§2) are reported as they stand.
+
+**Where the host saturates.** VOID visits: r40 1, r150 4, c725 3, c55 9 of 300; **f230 27 (9 %), f140 34 (11.3 %)** of
+300; by arm at f140 T 8, L6 17, L2 9, at f230 T 9, L6 7, L2 11 of 100. Every link is under one in four, so every link is
+claimed. Under the one-in-ten reading first registered for the first trial, f140 is past saturation: its figures below
+stand under this protocol's rule and not under that one.
+
+**The gains kept.** Of the 28 steps the first trial found D − T a gain on r40, r150 and c725 (f20 is not run here), L6 − T
+and L2 − T are both gains on 25, with medians within 0.1 s of the first trial's on every 2 MB gesture but r150 FLICK
+(L6 −2.28 s against −2.75). Not kept: r150 BURST's third burst (first −0.24 s; here L6 +4 ms, L2 −133 ms, both the same
+within the spread) and two gains of a few milliseconds (r150 NORMAL's third step, −1 ms; c725 JUMP, −4 ms, kept by L2,
+the same for L6). The stop, ms, median of the counted visits, for the gestures that wait on the wire (every 2 MB stop
+here is a frame from the server):
+
+| link, step | T | L6 | L2 | L6 − T | L2 − T | L6 − L2, 95 % |
+| --- | --- | --- | --- | --- | --- | --- |
+| r40 FLICK | 4 263 | 1 524 | 1 530 | −2 739 | −2 732 | same |
+| r40 OPEN-SCROLL | 3 736 | 1 628 | 1 629 | −2 112 | −2 112 | same |
+| r40 RETURN | 4 231 | 1 608 | 1 608 | −2 632 | −2 622 | same |
+| r150 OPEN-SCROLL | 4 894 | 1 686 | 1 831 | −3 156 | −3 033 | same |
+| r150 RETURN | 4 166 | 1 607 | 1 606 | −2 559 | −2 563 | same |
+| c725 FLICK, JUMPS 2nd | 767, 763 | 421, 417 | 423, 417 | −346 | −344, −346 | same |
+| c725 RETURN | 728 | 397 | 397 | −331 | −331 | same |
+| **c55 FLICK** | 799 | 618 | 446 | −186 | −351 | **+174 [+46, +207] loss** |
+| **c55 JUMPS 2nd** | 762 | 504 | 417 | −259 | −345 | **+172 [+22, +210] loss** |
+| c55 JUMPS 3rd, BURST 6th | 762, 642 | 418, 471 | 418, 470 | −344, −172 | −344, −172 | same |
+| f230 FLICK | 329 | 173 | 174 | −156 | −154 | same |
+| f230 JUMPS 2nd, 3rd | 363, 364 | 132, 132 | 132, 132 | −231, −232 | −230 | same |
+| f140 FLICK | 379 | 379 | 423 | same | **+46 loss** | −44 [−75, −30] gain |
+| f140 BURST 4th–6th | 13–165 | 4–164 | 347–360 | same or −41 | **+193 to +331 loss** | −194 to −342 gain |
+| f140 JUMPS 1st | 238 | 224 | 293 | −16 | **+56 loss** | −70 [−71, −69] gain |
+| f140 JUMPS 2nd, 3rd | 366, 364 | 363, 364 | 340, 336 | −5, same | −28 | **+24, +27 loss** |
+
+**SMALL, every frame viewable** (ms): r40 T 13 452, L6 12 493, L2 12 561; r150 25 886, 13 446, 13 485; c725 3 932, 2 598,
+2 641; c55 6 266, 2 924, 2 904; f230 1 255, 1 167, 1 203 (the same within the spread); f140 14 382, 3 059, 3 648. L6 − L2
+is a gain at r40 (−66 ms) and f140 (−609 ms), the same elsewhere.
+
+**Losses against today** (the rule names every one): L2 at f140 on FLICK, JUMPS's first and BURST's fourth to sixth
+(+46 to +331 ms), its window bound as §3.3 predicted; L6 at r150 on JUMPS's first (+84 ms [+4, +299], median 1 453
+against 1 126, one visit in three slow), and at f230 on RUN (+0.4 ms [+0.0, +1.0]: a paint from memory of 4 ms).
+
+**RETURN.** Every arm asks frame 0 again; on L6 and L2 the list that wants it names 0 in `resend` in every counted visit
+(58 of 58 each), on T never (T has no `resend`). Frame 0 lands twice in every arm, as designed.
+
+**Frames twice, bytes, dials, idle.** No frame is handed to the page twice in any arm but on RETURN (by design) and
+TURN-CLOCK (13 at c55 and the fast links in every arm alike, as in the first trial). On SMALL, T's bytes are 1.07–1.08
+for each byte needed at r40 and r150, L's 1.000: T's second copies are seen as bytes, not as frames handed twice, as in
+the first trial. One dial a visit everywhere. The link idle while a stop waits (derived): L2 more than T at f140 on
+every step (139–211 ms against 0–72), L6 more than T at r150 on FLICK (136 ms) and JUMPS's first (382 ms), and both
+L arms 50–80 ms more on two r40 steps.
+
+### Predictions against the results
+
+1. **L2 keeps the first trial's gains: held** on 25 of 28 steps; r150 BURST's third burst (−0.24 s there) is the same
+   within the spread here, and the other three were gains of 1 to 4 ms.
+2. **W does not bind on r40, r150, c725, c55 or f230: refuted at c55.** L6 − L2 is a loss there on FLICK (+174 ms) and
+   JUMPS's second step (+172 ms), and by 8 and 40 ms on RETURN's first step and SMALL's jump; the same on every other
+   link. **Theory, not measured** (no congestion window was logged): BBR's startup sends at a gain of 2.89, so its
+   window reaches about 2.89 × R m, 2.05 MB at c55 (R m 0.71 MB) and 0.97 MB at c725. At c55 that is where W = 2 MiB
+   cuts it; W = 6 MiB does not, and the surplus waits in the 725 ms network buffer, about (2.05 − 0.71) MB ÷ R = 0.10 s,
+   against 0.17 s measured. At c725 neither W binds, and L6 − L2 is the same on every step, as this predicts. Whether
+   `bbr-bound` queues past one bandwidth-delay product after startup is open.
+3. **W binds at f140 at 2 MiB, not at 6: held.** L6 − L2 is a gain on FLICK (−44 ms), JUMPS's first (−70), BURST's later
+   bursts (−194 to −342) and SMALL (−609 ms); L2 loses to T there, by up to 331 ms, past the 0.27 s §3 allowed. Against
+   it, L6 − L2 is a loss of 24 and 27 ms on JUMPS's second and third steps: **not explained.**
+4. **f230 and c55, gains on T by at most 3F ÷ R − m: refuted in size, held in sign.** The gains are larger: f230 FLICK
+   −0.16 s and JUMPS −0.23 s against 0.21 s allowed; c55 FLICK and JUMPS −0.35 s (L2) against 0.45 s. Today's asks cost
+   it more than a frame's time here; the formula's bound is not a bound on the asks' queue.
+5. **NORMAL, TURN-CLOCK and JUMP paint from memory: held for NORMAL and TURN-CLOCK, refuted for JUMP.** The last frame is
+   outside the opening's 15, so JUMP is a frame from the server in every arm; the arms are the same within the spread
+   on every link (L2 gains 2–12 ms at c725 and c55).
+6. **RETURN: held.** L6 and L2 gain on T on every link but f140 (where all three are the same within the spread): −2.6 s
+   at r40 and r150, −0.33 s at c725 and c55, −0.15 to −0.22 s at f230; `resend` names 0 in every L visit.
+7. **SMALL: held in time, refuted as written.** L's every frame viewable is earlier than T's or the same on every link;
+   T's second copies are bytes (1.07–1.08), not frames handed twice.
+8. **The link idle while a stop waits, L no more than T: refuted** at f140 for L2 (its window binds: the link waits on
+   acknowledgements), and for L6 at r150 on FLICK and JUMPS's first step.
+
+## 5 · Verdict, with its scope
+
+**Lists only keeps the first trial's gains.** On every link and gesture where the first trial found the list faster than
+today by a frame's time or more, L2 and L6 are faster by about as much (−2.1 to −3.2 s at 20 Mbit/s, −0.33 to −0.35 s
+at c725), and the new return to a frame let go on a page with no store is faster by the same order (−2.6 s at
+20 Mbit/s), each time asked with `resend`.
+
+**W of 6 MiB costs something at c55, and 2 MiB costs more at f140.** Against 2 MiB, 6 MiB is 0.17 s slower at c55 on two
+gestures (FLICK, the second of three jumps), and 24–27 ms slower on two jumps at f140; it is 0.04 to 0.61 s faster at f140
+on five steps, where 2 MiB also loses to today by up to 0.33 s. On r40, r150, c725 and f230 the two are the same within
+the spread. Neither W is loss-free against today: L2 loses at f140, L6 on one step at r150 (+84 ms) and, by under 1 ms, on
+a paint from memory at f230.
+
+**Scope.** Simulated links through one user-space relay, no loss but the queue's; synthetic fixtures (dbts_b1's sizes,
+trivial decode; 600 × 50 kB); one 4-core container; Chromium headless; `bbr-bound` only; ten rounds, the pilot asking
+up to 175 for the noisiest cells (r150 SMALL's jump, r150 JUMP, r150 FLICK's L6 − L2); f140 is past the one-in-ten
+saturation reading. The exact press is **not measured** (§1). No phone.
+
+## For the owner, in plain words
+
+I ran the version where the list is the only message that asks for frames against today's release, on the six
+simulated links chosen for where our readers are, at two sizes of the send window: 6 MiB, the one proposed, and 2 MiB,
+the one the first trial used. Ten interleaved rounds, 1 800 page visits. The lists-only version keeps everything the
+first trial found: on a 20 Mbit/s line a fast scroll, a jump or a scroll during the opening shows its frame about
+2.1 to 3.2 seconds sooner than today, and about a third of a second sooner on the fast cellular link. Going back to a
+frame the page had to let go, with nothing stored, also comes about 2.6 seconds sooner on the slow lines, and the page
+asks for it again exactly as designed. The window size matters on two links only. With the server a neighbouring country
+away on cellular (55 ms), the 6 MiB window makes two gestures 0.17 s slower than 2 MiB, probably because it lets the
+controller's start-up burst sit in the network's long queue; with the server in North America on a fast line (140 ms),
+2 MiB is too small and is up to a third of a second slower than today, while 6 MiB matches or beats today. So 6 MiB is
+the better single choice for the far server and costs a little on the near-neighbour cellular link; I did not measure
+the lossless press, because no paired test series exists here. These are simulated links on one machine, not phones.
