@@ -132,6 +132,8 @@ Closes 2027-01-31 23:59 UTC.
 | LIST-ONLY-NATIVE-PORT-REVIEW | 01-01 00:00 | LIST-ONLY-NATIVE-PORT done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-SMALL-FRAMES | 01-01 00:00 | — | `docs/queue/LIST-SMALL-FRAMES/page.md` on the ledger | 12-31 23:59 |
 | LIST-SMALL-FRAMES-REVIEW | 01-01 00:00 | LIST-SMALL-FRAMES done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LIST-SMALL-FRAMES-FIX (appended by LIST-SMALL-FRAMES-REVIEW, 01-02) | 01-01 00:00 | — | m1–m6 and the nits of `docs/queue/LIST-SMALL-FRAMES-REVIEW/findings.md`: `LIST-SMALL-FRAMES/page.md` and its Result in place on the ledger; `docs/client/evidence/frame-store-owner.md` l. 75 on `claude/small-frames-fix` from `claude/release-v0`, draft PR into it; no run | 12-31 23:59 |
+| LIST-SMALL-FRAMES-FIX-REVIEW (appended by LIST-SMALL-FRAMES-REVIEW, 01-02) | 01-01 00:00 | LIST-SMALL-FRAMES-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | BBR-OVER-A-SHORT-QUEUE (appended by LIST-SMALL-FRAMES, 01-02: every r150 visit of both trials overflowed the relay's queue under `bbr-bound`) | 01-01 00:00 | — | `docs/queue/BBR-OVER-A-SHORT-QUEUE/page.md` on the ledger; a fix, if any, on its own branch from `claude/ordered-list-only`, draft PR | 12-31 23:59 |
 | BBR-OVER-A-SHORT-QUEUE-REVIEW | 01-01 00:00 | BBR-OVER-A-SHORT-QUEUE done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LIST-ON-A-WEBSOCKET | 01-01 00:00 | — | `docs/queue/LIST-ON-A-WEBSOCKET/page.md` on the ledger | 12-31 23:59 |
@@ -795,6 +797,16 @@ if it is), the mutations redone, nothing else changed. Ends "holds" or fix rows.
 (8–9 % of SMALL's downlink packets under the list), because the window the server keeps (0.55–2.9 MB at the visit's end) is over what the path holds (621 KB at r150). A small frame's jump then waits a loss round (model: 284 → 852 ms past C = 621 KB).
 Say from quinn's BBR code and the rows what window `bbr-bound` keeps against R × m + B, whether PR 1108's 2 R × m (750 KB at r150, derived) still overflows, what it costs the reader and the network by gesture and frame size, and the simplest fix, or why none.
 A fix names what it removes; nothing is merged and no default changes without the owner.
+
+*Note* (LIST-SMALL-FRAMES-REVIEW m4, 01-02): the end-of-visit windows under the list at r150 are 0.55 (L2), 0.60 (L6) and 0.76 MB (D), two of three under 621 KB; the overflow is shown by the rows' timed `drops`, an episode spanning the jump in 60 of 60 r150 SMALL visits. Read the window at the overflow, not at the visit's end.
+
+### LIST-SMALL-FRAMES-FIX (appended by LIST-SMALL-FRAMES-REVIEW, 01-02)
+
+*Plan.* From `docs/queue/LIST-SMALL-FRAMES-REVIEW/findings.md`. Decided: rows, model and verdict unchanged; no run; corrected in place (`docs/adr/disk-access.md` §2's model). Simplest first: edit only the named lines. (1) m1: §1 and §2.4 give the list's rest 4–13 ms, today's 7–11 but r40's 36, "without drops at the jump"; §3's refutation likewise. (2) m2: "within 15 %". (3) m3: F < R × RTT ÷ 3 (125 KB, 236 KB, 1.34 MB), in §1, §4's proposed §8.2 line and the Result. (4) m4: §2.2 rests on the timed drops (60 of 60 r150 SMALL visits, the review's `review.txt`), not on end-of-visit C. (5) m5: today's frames ahead exceed its window on r40, c725, c55 and f20; §2.3, "Corrected in this page" and the Result say so and cite `docs/client/evidence/far-jump-two-modes.md`, distinguished. (6) m6: `docs/client/evidence/frame-store-owner.md` l. 75's "Not timed" replaced by the measured figure and its run, on `claude/small-frames-fix` from `claude/release-v0`, draft PR; `scripts/gate.sh --quick` (docs only). (7) the nits. Checked by: each changed figure recomputed from the rows; nothing else changed. Ends with the plain-prose explanation for the owner.
+
+### LIST-SMALL-FRAMES-FIX-REVIEW (appended by LIST-SMALL-FRAMES-REVIEW, 01-02)
+
+Blind, §Reviews: m1–m6 and the nits closed in the page's words, each changed figure recomputed from the rows by the reviewer's own script, the client doc's line against its run, nothing else changed. Ends "holds" or blocked for the owner; not merged.
 
 ### WEBSOCKET-UNSENT-MARK (appended by LIST-ON-A-WEBSOCKET, 01-02)
 

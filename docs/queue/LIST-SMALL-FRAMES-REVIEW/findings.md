@@ -36,8 +36,8 @@ running row's brief and one in a product doc:** fix rows appended, no blocker.
   rest is **36 ms** (quartiles 31–46; T 37, TS 34), not ≤ 13; and r40 is not a link without drops (40 of 59 SMALL visits
   overflowed, in the opening). Fix: say the list's rest is 4–13 ms, today's 7–11 except r40's 36, and "without drops at
   the jump" (review.txt's column). The refutation criterion in §3 takes the same words.
-* **m2 · §1 "today within 10 %".** The model's today over the rows' every-frame time: c55 +15 %, r150 +11 %, f20 +10 %
-  (A's T +11 %), c725 +7 to +11 %, r40 +9 %. Fix: "within 15 %" (and in the Result).
+* **m2 · §1 "today within 10 %".** The model's today over the rows' every-frame time: c55 +15 %, r150 +11 %, f20 +11 %,
+  c725 +7 to +11 % (pooled T, A's T), r40 +9 %. Fix: "within 15 %" (and in the Result).
 * **m3 · §1's idle bound, and the proposed §8.2 line.** From the page's own 4F ÷ (RTT + F ÷ R) < R follows
   **F < R × RTT ÷ 3**, not ÷ 4: 125 KB at r150 (not 94), 236 KB at c55 (not 177), 1.34 MB at 230 Mbit/s and 140 ms (not 1)
   (derived). No cell on file falls between the two, so no measured figure moves; the spec line must carry ÷ 3.
