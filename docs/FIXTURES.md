@@ -318,10 +318,12 @@ frames — under a temp dir (`client/contract/run_wire.sh`).
 
 ## Large series
 
-What stands in for a series of several GB coded until a real one is found (the largest public one found is about 1.4 GB coded, *derived*,
-and the ingest refuses it: `claude/work-ledger:docs/queue/LARGE-SERIES-FIXTURES/page.md` §1). `lab/scripts/gen_large_series.py OUT` writes `OUT/series.sbnd` and
+What stands in for a series of several GB coded until a real one is found. The largest public series the ingest takes is a whole-body CT,
+`nlm_visible_human_project`'s 1 877 single-frame objects, 3.4 GB stored and **0.71 GB coded** (*measured*, ingested whole); a liver ultrasound of
+about 1.4 GB coded (*derived*) is refused by the ingest ([the survey of public large series](https://github.com/dary-dc/wt-pacs/blob/dada44eecec300e9de3f6f72e0bc91e7a4046229/docs/queue/LARGE-SERIES-FIXTURES/page.md) §1). `lab/scripts/gen_large_series.py OUT` writes `OUT/series.sbnd` and
 `OUT/metadata.json` through the product's packer; the loose frames are removed once packed, so the disk it needs at its peak is twice the coded size.
-Every byte follows from `--seed`: the same arguments give the same bundle on any machine.
+Every byte follows from `--seed`: the same arguments gave the same bundle on one machine, across job counts (*measured*); across machines it is
+not checked, since the volume is float32 `exp` and a matrix product through numpy, whose rounding may differ by CPU and BLAS build (*theory*).
 
 * `--form bytes --frames N --frame-bytes B [--spread S]`: each frame seeded random bytes, its length within ±S of B. No decoder takes
   them and the metadata carries no `digests`: for disk, index, messages, transport and the device's store, never for decode, memory or paint.
@@ -330,7 +332,8 @@ Every byte follows from `--seed`: the same arguments give the same bundle on any
   seeded Gaussian noise whose sigma is within ±S of SIGMA a frame; coded by the ingest's core (`ingest/coded-frames/ingest.py`, OpenJPH at the
   product's settings), every frame decoded back in-process against its samples, and `digests` and `sourceFingerprint` written as the ingest
   writes them. Needs `ingest/tools.sh`'s build and `ingest/requirements.txt`. The coded size follows from the noise, not from an argument:
-  at 2560×3328, 10 bits, `--noise 0.5` gives about 2.2 MB a frame (the DBT series `dbts_b1` is 2.1 MB a frame); at 1024×768 RGB, `--noise 2`,
+  at 2560×3328, 10 bits, `--noise 0.5` gives about 2.2 MB a frame (`dbts_b1` is 2.1 MB a frame, *derived*: 107.41 MB exact over 50 frames,
+[`server/session-cost.md`](server/session-cost.md) T1); at 1024×768 RGB, `--noise 2`,
   about 1.1 MB.
 
 What neither can tell: how a real picture codes, decodes and looks (the content is smooth blobs and noise), and the order and motion of a real

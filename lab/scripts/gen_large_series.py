@@ -111,6 +111,8 @@ def main():
     a = ap.parse_args()
     if a.form == "bytes" and not a.frame_bytes:
         ap.error("--form bytes needs --frame-bytes")
+    if not 0 <= a.spread < 1:
+        ap.error("--spread is a share in [0, 1)")
     if a.channels == 3 and a.bits != 8:
         ap.error("RGB is 8 bits, as the ingest takes it")
     if not PACK.exists():
