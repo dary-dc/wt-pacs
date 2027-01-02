@@ -4,6 +4,17 @@ heartbeat: 2027-01-02 12:13 UTC
 by: xP8MEh5K
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: arms 2, 4, 6 MiB and the handshake rule (LIST-W-CAUSE §4, reviewed "holds"), today (T) beside them; PR 1108 merged as a second factor at c55, c725, f140 only; cells FLICK, JUMPS, BURST, OPEN-SCROLL, RETURN; the trial's rig, fixtures and corrections.
+1. Branch `claude/list-w-arms` from `claude/ordered-list-only-trial`; a lab lever for the handshake rule (`--send-window-from-handshake`, lab-levers only), with a test and its mutant.
+2. A second tree: that branch with PR 1108's branch merged (the 1108 arms). Builds: T (release-v0 8f4e57e668), L, L+1108.
+3. Rig: arms from env, one server process alive per visit (fewer processes than the trial at f140/f230).
+4. Protocol page with decision, outcomes, predictions (LIST-W-CAUSE §5), rounds and cut, pushed before any counted row; the trial's pilot sets n (no new pilot); a host check at f230/f140 uncounted.
+5. Rounds interleaved (lab/order.mjs, seeded by round), raw rows pushed as they land; read with against_today.py extended to the new pairs.
+6. Results, each disagreement with the predictions explained, verdict with scope, plain-prose paragraph; page copied to docs/queue/LIST-W-ARMS/page.md on the ledger; draft PR into claude/ordered-list-only-trial.
+Checked by: the lever's test mutated; the rule of the trial's §2 on every pair; VOID by the one-in-four rule.
+
 ## Resume
 
 2027-01-02 12:13 UTC: claimed. Next: the brief.
