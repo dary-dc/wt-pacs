@@ -10,8 +10,8 @@ const full = (e) => e?.name === "QuotaExceededError" || e?.name === "NS_ERROR_FI
 
 /**
  * `key` names the series' directory; `identity`, a string, its contents: a different identity drops what is kept.
- * Nothing is evicted; a full store keeps later frames in memory. Each write to disk waits for `quiet()`; `root` is a
- * test's stand-in for OPFS.
+ * A full store frees the least recently opened other series, one at a time, then keeps later frames in memory.
+ * Each write to disk waits for `quiet()`; `root` is a test's stand-in for OPFS.
  */
 export async function openCache({ key, identity }, { quiet = async () => {}, root = () => navigator.storage.getDirectory() } = {}) {
   const xxh3 = await hasher();
@@ -21,7 +21,9 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
   const memory = new Map();
   let inMemory = 0;
   const named = String(digest(new TextEncoder().encode(identity)));
-  const dir = await Promise.resolve().then(root).then((r) => seriesDir(r, key, named, listed)).catch(() => null);
+  const own = encodeURIComponent(key);
+  const top = await Promise.resolve().then(root).catch(() => null);
+  const dir = top && (await seriesDir(top, own, named, listed).catch(() => null));
   let onDisk = dir !== null;
 
   /** Bytes waiting for their write to disk, and the most that ever did: beside the view's 256 MiB, ask-model.md §12.12 R1. */
@@ -69,12 +71,14 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
     const current = () => pending.get(i) === bytes;
     try {
       if (!onDisk) throw new DOMException("the store is full", "QuotaExceededError");
-      const sum = new Uint8Array(DIGEST);
-      new DataView(sum.buffer).setBigUint64(0, digest(bytes));
-      const out = await (await dir.getFileHandle(String(i), { create: true })).createWritable();
-      await out.write(bytes);
-      await out.write(sum);
-      await out.close();
+      for (;;) {
+        try {
+          await put(i, bytes);
+          break;
+        } catch (e) {
+          if (!full(e) || !(await freeOldest(top, own).catch(() => false))) throw e;
+        }
+      }
       if (current()) listed.add(i);
       else await dir.removeEntry(String(i)).catch(() => {});
     } catch (e) {
@@ -86,6 +90,15 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
         waiting -= bytes.length;
       }
     }
+  }
+
+  async function put(i, bytes) {
+    const sum = new Uint8Array(DIGEST);
+    new DataView(sum.buffer).setBigUint64(0, digest(bytes));
+    const out = await (await dir.getFileHandle(String(i), { create: true })).createWritable();
+    await out.write(bytes);
+    await out.write(sum);
+    await out.close();
   }
 
   /** Forgets frame `i`, its write too if it waits. */
@@ -100,10 +113,13 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
   return { has, kept, read, write, drop, onDisk: () => onDisk, waitingPeak: () => waitingPeak };
 }
 
-/** The series' directory, emptied when its manifest names another identity; `listed` gets the frames it holds. */
-async function seriesDir(root, key, identity, listed) {
+/**
+ * The series' directory, emptied when its manifest names another identity; `listed` gets the frames it holds. The
+ * series goes last in `recent`, the directories' names in the order their series were last opened.
+ */
+async function seriesDir(root, name, identity, listed) {
   const coded = await root.getDirectoryHandle("coded", { create: true });
-  const dir = await coded.getDirectoryHandle(encodeURIComponent(key), { create: true });
+  const dir = await coded.getDirectoryHandle(name, { create: true });
   const kept = await dir.getFileHandle("manifest").then((h) => h.getFile()).then((f) => f.text(), () => null);
   if (kept !== identity) {
     for await (const name of dir.keys()) await dir.removeEntry(name);
@@ -111,6 +127,29 @@ async function seriesDir(root, key, identity, listed) {
     await out.write(identity);
     await out.close();
   }
-  for await (const name of dir.keys()) if (/^\d+$/.test(name)) listed.add(Number(name));
+  for await (const frame of dir.keys()) if (/^\d+$/.test(frame)) listed.add(Number(frame));
+  await saveRecent(root, [...(await readRecent(root)).filter((n) => n !== name), name]).catch(() => {});
   return dir;
+}
+
+/** Removes the least recently opened series but `own`, one missing from `recent` first; false when none is removed. */
+async function freeOldest(root, own) {
+  const coded = await root.getDirectoryHandle("coded");
+  const recent = await readRecent(root);
+  const others = [];
+  for await (const name of coded.keys()) if (name !== own) others.push(name);
+  const [oldest] = others.sort((a, b) => recent.indexOf(a) - recent.indexOf(b));
+  if (oldest === undefined) return false;
+  const removed = await coded.removeEntry(oldest, { recursive: true }).then(() => true, () => false);
+  if (removed) await saveRecent(root, recent.filter((n) => n !== oldest)).catch(() => {});
+  return removed;
+}
+
+const readRecent = (root) =>
+  root.getFileHandle("recent").then((h) => h.getFile()).then((f) => f.text()).then((t) => t.split("\n").filter(Boolean), () => []);
+
+async function saveRecent(root, names) {
+  const out = await (await root.getFileHandle("recent", { create: true })).createWritable();
+  await out.write(names.join("\n"));
+  await out.close();
 }
