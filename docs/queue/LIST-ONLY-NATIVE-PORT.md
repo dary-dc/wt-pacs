@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 11:54 UTC
-heartbeat: 2027-01-02 11:54 UTC
+heartbeat: 2027-01-02 12:01 UTC
 by: bMq2ULP1
-outputs: (none yet)
+outputs: claude/ordered-list-only, b3a7fca227, PR 1110
 
 ## Plan
 Decided by the brief: the list (`want {order, resend}`) is the only ask; the page's `client/transport/downloader.js` is the reference; done = CI's `gate (native)` and `gate (lab)` green beside product on PR 1110.
@@ -11,6 +11,7 @@ Decided by the brief: the list (`want {order, resend}`) is the only ask; the pag
 3. Checked by: `cargo test -p native-client`, the gate's lab cargo line, then `scripts/gate.sh --parts native,lab` locally (a step the container cannot run named), and CI on PR 1110. Every new or changed test mutated once.
 ## Resume
 
+2027-01-02 12:01 UTC: Native client ported (b3a7fca227: Session::want, Asking on lists, mutated). Next: lab harnesses: window-harness (client.rs, stall.rs, bins), disk-access-bench server_ab (pgo_build.sh uses it), then the gate's lab cargo line; cd lab && cargo test --locked -p window-harness -p disk-access-bench ...
 2027-01-02 11:54 UTC: claimed. Next: the brief.
 
 ## Result
