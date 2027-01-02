@@ -83,13 +83,22 @@ async fn connect(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8
     Ok(Session { endpoint, connection, control, events })
 }
 
-impl Session {
-    pub async fn ask(&mut self, frame: u32) -> Result<()> {
-        self.send(&FodMsg::RequestFrame { frame }).await
+/// Distinct frames as inclusive ranges in their order, each a run of neighbours in one direction.
+pub fn ranges(frames: &[u32]) -> Vec<[u32; 2]> {
+    let mut out: Vec<[u32; 2]> = Vec::new();
+    for &i in frames {
+        match out.last_mut() {
+            Some(r) if i.abs_diff(r[1]) == 1 && (r[0] == r[1] || (r[1] > r[0]) == (i > r[1])) => r[1] = i,
+            _ => out.push([i, i]),
+        }
     }
+    out
+}
 
-    pub async fn fill(&mut self, from: u32, to: u32) -> Result<()> {
-        self.send(&FodMsg::StreamFrames { from, to }).await
+impl Session {
+    /// The whole list, replacing the last; `resend` names the frames of it had on this connection. `docs/WIRE.md` §The list
+    pub async fn want(&mut self, list: &[u32], resend: Vec<u32>) -> Result<()> {
+        self.send(&FodMsg::Want { order: ranges(list), resend }).await
     }
 
     /// `None` once the session has ended and every frame read has been handed on.
@@ -287,14 +296,22 @@ pub(crate) mod tests {
         layout.index.iter().map(read).collect()
     }
 
-    /// What each client is sent, one at a time: a fill of the whole series, then asks out of
-    /// order; and how many frames each brings.
-    fn phases() -> [(FodMsg, usize); 4] {
-        let ask = |frame| (FodMsg::RequestFrame { frame }, 1);
-        [(FodMsg::StreamFrames { from: 0, to: 2 }, 3), ask(2), ask(0), ask(1)]
+    /// A list goes out as the page's ranges: each run of neighbours in one direction one range, a frame alone `[i, i]`.
+    #[test]
+    fn a_list_is_its_runs_in_one_direction() {
+        assert_eq!(ranges(&[24, 25, 26, 23, 22, 20, 7]), [[24, 26], [23, 22], [20, 20], [7, 7]]);
+        assert_eq!(ranges(&[5, 4, 5, 6]), [[5, 4], [5, 6]]);
+        assert_eq!(ranges(&[]), Vec::<[u32; 2]>::new());
     }
 
-    /// `(index, codestream)` in phase order; per-frame streams may land in any order within a fill.
+    /// What each client is sent, one at a time: a list of the whole series, then lists of one frame out of
+    /// order, each naming its frame in `resend`; and how many frames each brings.
+    fn phases() -> [(FodMsg, usize); 4] {
+        let again = |frame| (FodMsg::Want { order: vec![[frame, frame]], resend: vec![frame] }, 1);
+        [(FodMsg::Want { order: vec![[0, 2]], resend: vec![] }, 3), again(2), again(0), again(1)]
+    }
+
+    /// `(index, codestream)` in phase order; per-frame streams may land in any order within a list.
     async fn native_frames(url: &str, hash: [u8; 32]) -> Vec<(u32, Vec<u8>)> {
         let windows = Windows::default();
         let mut session = until_up(|| dial(url, hash, &windows)).await;
@@ -308,9 +325,9 @@ pub(crate) mod tests {
             phase.sort();
             got.extend(phase);
         }
-        session.ask(99).await.expect("ask");
+        session.want(&[99], vec![]).await.expect("want");
         let refused = tokio::time::timeout(Duration::from_secs(10), session.next()).await.expect("no refusal");
-        assert!(matches!(refused, Some(Ok(Event::Refused { frame: 99, .. }))), "an out-of-range ask was not refused by name");
+        assert!(matches!(refused, Some(Ok(Event::Refused { frame: 99, .. }))), "an out-of-range frame was not refused by name");
         session.close().await;
         got
     }
@@ -365,10 +382,10 @@ pub(crate) mod tests {
         panic!("the server never answered");
     }
 
-    /// **The two ALPNs get the same bytes.** On the committed fixture, a fill and out-of-order
-    /// asks reach the native client over raw QUIC exactly as they reach a
+    /// **The two ALPNs get the same bytes.** On the committed fixture, a list of the series and out-of-order
+    /// lists of one frame had before reach the native client over raw QUIC exactly as they reach a
     /// WebTransport client from the same server, each frame byte-identical to the bundle's; an
-    /// out-of-range ask is refused by name. `docs/native/README.md` §8.5.
+    /// out-of-range frame is refused by name. `docs/native/README.md` §8.5.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn the_native_client_gets_webtransports_bytes() {
         let bundle = bundle_frames();
@@ -385,8 +402,8 @@ pub(crate) mod tests {
         }
     }
 
-    /// **A session dropped mid-fill closes its connection, and only its own.** As the trial apps hand over at a
-    /// network change: a second session dialled, the first one's task aborted while the server fills it; the first
+    /// **A session dropped mid-list closes its connection, and only its own.** As the trial apps hand over at a
+    /// network change: a second session dialled, the first one's task aborted while the server writes its list; the first
     /// connection is closed by the client within 5 s, the second stays open.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_dropped_session_closes_its_connection() {
@@ -394,7 +411,7 @@ pub(crate) mod tests {
         let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
         let windows = Windows::default();
         let mut old = until_up(|| dial(&url, hash, &windows)).await;
-        old.fill(0, 2).await.expect("fill");
+        old.want(&[0, 1, 2], vec![]).await.expect("want");
         next_frame(&mut old).await;
         let (old_connection, new) = (old.connection.clone(), until_up(|| dial(&url, hash, &windows)).await);
         let task = tokio::spawn(async move { let _old = old; std::future::pending::<()>().await });
@@ -416,7 +433,7 @@ pub(crate) mod tests {
         let mut session = until_up(|| dial(&url, hash, &windows)).await;
         tokio::time::sleep(Duration::from_secs(35)).await;
         let lost = session.connection.close_reason();
-        let asked = session.ask(1).await;
+        let asked = session.want(&[1], vec![]).await;
         let frame = if lost.is_none() && asked.is_ok() { Some(next_frame(&mut session).await.0) } else { None };
         std::fs::remove_dir_all(&dir).ok();
         assert_eq!(frame, Some(1), "the quiet session was lost: {lost:?}, {asked:?}");
@@ -424,7 +441,7 @@ pub(crate) mod tests {
 
     /// **A restarted server ends the session its predecessor held.** The server dies sending nothing (its runtime
     /// dropped, as when its close is lost) and starts again on the same port and key file; the session it held ends at
-    /// the client's next ask within 5 s, not at the 30 s idle timeout. `docs/transport/evidence/server-restart.md`.
+    /// the client's next list within 5 s, not at the 30 s idle timeout. `docs/transport/evidence/server-restart.md`.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_restarted_server_resets_its_predecessors_session() {
         let dir = temp_dir("restart");
@@ -449,7 +466,7 @@ pub(crate) mod tests {
         let url = format!("https://{addr}/");
         let windows = Windows::default();
         let mut held = until_up(|| dial(&url, hash, &windows)).await;
-        held.fill(0, 0).await.expect("fill");
+        held.want(&[0], vec![]).await.expect("want");
         next_frame(&mut held).await;
 
         kill.send(()).expect("the first server is running");
@@ -459,7 +476,7 @@ pub(crate) mod tests {
         until_up(|| dial(&url, hash, &windows)).await.close().await;
 
         let asked = std::time::Instant::now();
-        let _ = held.ask(1).await;
+        let _ = held.want(&[1], vec![]).await;
         let ended = tokio::time::timeout(Duration::from_secs(5), async { while let Some(Ok(_)) = held.next().await {} }).await;
         std::fs::remove_dir_all(&dir).ok();
         assert!(ended.is_ok(), "the held session outlived the restart by {:?}", asked.elapsed());
