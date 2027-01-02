@@ -16,8 +16,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::{mpsc, watch, Mutex};
 
-/// Asks on the wire at once in a session `sessions` dials.
-pub const DEPTH: usize = 8;
+/// Coded frames held for the decoders, as the trial apps size their `jobs`.
+pub const JOBS_HELD: usize = 8;
 const RETRY: Duration = Duration::from_millis(500);
 
 /// A frame for a decoder: its coded bytes from the wire, or `None` to read them from the cache.
@@ -42,67 +42,54 @@ pub struct Done {
 }
 
 pub enum Wire {
-    Fill(u32, u32),
-    Ask(u32),
+    /// The whole list and the frames of it had on this connection: `Session::want`.
+    List(Vec<u32>, Vec<u32>),
     Cached(u32),
 }
 
-/// The downloader's records: the want, newest first replacing the last, and what is owed against it.
+/// The downloader's records on one connection: the want, newest first replacing the last, and the list sent for it.
+#[derive(Default)]
 pub struct Asking {
     want: Vec<u32>,
-    asked: Vec<u32>,
-    fill: Option<(u32, u32)>,
+    /// The last list sent, less the frames that came or were refused since.
+    listed: Vec<u32>,
+    /// Frames that came, or were refused, on this connection since a `resend` last named them.
+    had: BTreeSet<u32>,
     decoding: BTreeSet<u32>,
     /// Frames sent to a decoder from the cache under the current want.
     read: BTreeSet<u32>,
-    depth: usize,
 }
 
 impl Asking {
-    /// At most `depth` asks on the wire at once.
-    pub fn new(depth: usize) -> Self {
-        Self { want: Vec::new(), asked: Vec::new(), fill: None, decoding: BTreeSet::new(), read: BTreeSet::new(), depth: depth.max(1) }
-    }
-
     pub fn want(&mut self, want: Vec<u32>) {
         self.want = want;
         self.read.clear();
     }
 
-    /// What to send next, in the want's order: one fill where the misses are ascending and nothing is owed, else asks
-    /// up to `depth`; a frame `on_disk` goes to a decoder instead. Any message ends a running fill on the server, so
-    /// its frames not yet here stop being owed. `docs/WIRE.md` §An ask during a fill.
+    /// What to do next: the list when it has changed but by a landing, as the page's `sendList`; else the want's
+    /// first frame `on_disk` to a decoder. The list is the want less what is decoding or on disk. `docs/WIRE.md` §The list
     pub fn next(&mut self, on_disk: impl Fn(u32) -> bool) -> Option<Wire> {
-        let misses: Vec<u32> = self.want.iter().copied().filter(|i| !self.asked.contains(i) && !self.decoding.contains(i)).collect();
-        let (&first, &last) = (misses.first()?, misses.last()?);
-        if on_disk(first) {
-            self.dispatched(first);
-            self.read.insert(first);
-            return Some(Wire::Cached(first));
+        let misses: Vec<u32> = self.want.iter().copied().filter(|i| !self.decoding.contains(i)).collect();
+        let list: Vec<u32> = misses.iter().copied().filter(|&i| !on_disk(i)).collect();
+        if list != self.listed {
+            let resend = list.iter().copied().filter(|i| self.had.remove(i)).collect();
+            self.listed.clone_from(&list);
+            return Some(Wire::List(list, resend));
         }
-        if let Some((from, to)) = self.fill.take() {
-            self.asked.retain(|i| !(from..=to).contains(i));
-        }
-        let ascending = misses.windows(2).all(|w| w[1] == w[0] + 1);
-        if self.asked.is_empty() && self.decoding.is_empty() && misses.len() > 1 && ascending {
-            self.fill = Some((first, last));
-            self.asked = misses;
-            return Some(Wire::Fill(first, last));
-        }
-        if self.asked.len() >= self.depth {
+        let first = *misses.first()?;
+        if !on_disk(first) {
             return None;
         }
-        self.asked.push(first);
-        Some(Wire::Ask(first))
+        self.dispatched(first);
+        self.read.insert(first);
+        Some(Wire::Cached(first))
     }
 
-    /// False for a frame no longer owed, which is decoded and kept all the same.
+    /// False for a frame no longer listed, which is decoded and kept all the same.
     pub fn arrived(&mut self, index: u32) -> bool {
-        let owed = self.asked.contains(&index);
-        self.asked.retain(|&i| i != index);
-        if self.asked.is_empty() {
-            self.fill = None;
-        }
+        let owed = self.listed.contains(&index);
+        self.listed.retain(|&i| i != index);
+        self.had.insert(index);
         self.dispatched(index);
         owed
     }
@@ -121,12 +108,13 @@ impl Asking {
     }
 
     pub fn refused(&mut self, index: u32) {
-        self.asked.retain(|&i| i != index);
+        self.listed.retain(|&i| i != index);
         self.want.retain(|&i| i != index);
+        self.had.insert(index);
     }
 
     pub fn idle(&self) -> bool {
-        self.asked.is_empty() && self.decoding.is_empty()
+        self.listed.is_empty() && self.decoding.is_empty()
     }
 }
 
@@ -138,16 +126,14 @@ pub async fn download(
     jobs: mpsc::Sender<Sent<Job>>,
     done: &mut mpsc::UnboundedReceiver<Sent<Done>>,
     cache: Option<Arc<Cache>>,
-    depth: usize,
 ) -> Result<()> {
-    let mut asking = Asking::new(depth);
+    let mut asking = Asking::default();
     asking.want(want.borrow_and_update().clone());
     let (mut pending, mut viewing, mut late) = (None, true, 0);
     loop {
         while pending.is_none() {
             match asking.next(|i| cache.as_ref().is_some_and(|c| c.has(i))) {
-                Some(Wire::Fill(from, to)) => session.fill(from, to).await?,
-                Some(Wire::Ask(index)) => session.ask(index).await?,
+                Some(Wire::List(list, resend)) => session.want(&list, resend).await?,
                 Some(Wire::Cached(index)) => pending = Some(Job { index, coded: None }),
                 None => break,
             }
@@ -195,11 +181,10 @@ pub async fn redialling(
     jobs: mpsc::Sender<Sent<Job>>,
     mut done: mpsc::UnboundedReceiver<Sent<Done>>,
     cache: Option<Arc<Cache>>,
-    depth: usize,
 ) -> Result<()> {
     loop {
         let session = dial_bounded(url, hash, &Windows::default(), held).await?;
-        match download(session, want.clone(), jobs.clone(), &mut done, cache.clone(), depth).await {
+        match download(session, want.clone(), jobs.clone(), &mut done, cache.clone()).await {
             Ok(()) => return Ok(()),
             Err(e) if jobs.is_closed() => return Err(e),
             Err(e) => println!("ended scope=session reason={e:#}"),
@@ -273,7 +258,7 @@ pub async fn sessions(
         let (tx, mut rx) = mpsc::unbounded_channel();
         *current.lock().unwrap() = Some(tx);
         let (w, j) = (want.clone(), jobs.clone());
-        let mut task = tokio::spawn(async move { download(session, w, j, &mut rx, None, DEPTH).await });
+        let mut task = tokio::spawn(async move { download(session, w, j, &mut rx, None).await });
         tokio::select! {
             ended = &mut task => {
                 let why = match ended { Ok(Ok(())) => "closed".to_owned(), Ok(Err(e)) => format!("{e:#}"), Err(e) => e.to_string() };
@@ -435,86 +420,82 @@ mod tests {
         (jobs, frames, finished)
     }
 
-    /// **The ordered want reaches the wire in order.** A want that is not ascending goes out as asks in the want's
-    /// order, at most `depth` at once, topped up as frames land; a replacing want's order is followed from then on,
-    /// a frame asked under the old one is not asked again, and when it lands it is kept though no longer owed.
+    fn list(wire: Option<Wire>) -> (Vec<u32>, Vec<u32>) {
+        match wire {
+            Some(Wire::List(list, resend)) => (list, resend),
+            _ => panic!("not a list"),
+        }
+    }
+
+    /// **The ordered want reaches the wire as one list, in order.** The want goes out whole as the list; a frame that
+    /// lands sends nothing; a replacing want is a new list, less what has come; a frame listed by an old want that
+    /// lands after a newer one left it out is kept though no longer owed.
     #[test]
-    fn the_ordered_want_reaches_the_wire_in_order() {
-        let mut asking = Asking::new(2);
-        let mut sent = Vec::new();
-        let drain = |asking: &mut Asking, sent: &mut Vec<u32>| {
-            while let Some(wire) = asking.next(|_| false) {
-                match wire {
-                    Wire::Ask(i) => sent.push(i),
-                    _ => panic!("not an ask"),
-                }
-            }
-        };
+    fn the_ordered_want_reaches_the_wire_as_one_list() {
+        let mut asking = Asking::default();
         asking.want(vec![5, 2, 7, 0, 3]);
-        drain(&mut asking, &mut sent);
-        assert_eq!(sent, [5, 2]);
+        assert_eq!(list(asking.next(|_| false)), (vec![5, 2, 7, 0, 3], vec![]));
+        assert!(asking.next(|_| false).is_none(), "an unchanged list was sent again");
         for landed in [5, 2] {
             assert!(asking.arrived(landed));
-            drain(&mut asking, &mut sent);
+            assert!(asking.next(|_| false).is_none(), "a landing sent a list");
         }
-        assert_eq!(sent, [5, 2, 7, 0]);
         asking.want(vec![9, 0, 8]);
-        assert!(asking.arrived(7));
-        drain(&mut asking, &mut sent);
-        assert_eq!(sent, [5, 2, 7, 0, 9]);
-        assert!(asking.arrived(0) && asking.arrived(9));
-        drain(&mut asking, &mut sent);
-        assert_eq!(sent, [5, 2, 7, 0, 9, 8]);
-        assert!(!asking.arrived(3), "a frame asked under no want was owed");
-    }
-
-    /// An ascending want with nothing owed is one fill; a frame the cache holds goes to a decoder, not the wire; a
-    /// later want that needs an ask ends the fill, and the fill's frames not yet here are owed no longer.
-    #[test]
-    fn an_ascending_want_is_one_fill_and_an_ask_ends_it() {
-        let mut asking = Asking::new(4);
-        asking.want(vec![0, 1, 2, 3]);
-        assert!(matches!(asking.next(|i| i == 0), Some(Wire::Cached(0))));
-        assert!(matches!(asking.next(|_| false), Some(Wire::Ask(1))));
-        asking.done(0, false);
-
-        let mut asking = Asking::new(4);
-        asking.want(vec![0, 1, 2, 3]);
-        assert!(matches!(asking.next(|_| false), Some(Wire::Fill(0, 3))));
+        assert_eq!(list(asking.next(|_| false)), (vec![9, 0, 8], vec![]));
+        assert!(!asking.arrived(7), "a frame the newer list left out was owed");
+        assert!(asking.arrived(0) && asking.arrived(9) && asking.arrived(8));
         assert!(asking.next(|_| false).is_none());
-        assert!(asking.arrived(0));
-        asking.want(vec![7, 2]);
-        assert!(matches!(asking.next(|_| false), Some(Wire::Ask(7))));
-        assert!(matches!(asking.next(|_| false), Some(Wire::Ask(2))));
-        assert!(!asking.arrived(3), "a frame of an ended fill was still owed");
     }
 
-    /// A frame read from the cache that fails its check is asked of the wire first while the want it was read for
-    /// stands; once the view has replaced that want, the frame keeps the place the new want gives it, or none.
+    /// A frame the cache holds goes to a decoder and never into the list; a frame had on this connection and wanted
+    /// again is named in the `resend` of the first list that names it, once; a refused frame leaves the want.
+    #[test]
+    fn a_kept_frame_is_read_and_a_frame_had_here_is_resent_once() {
+        let mut asking = Asking::default();
+        asking.want(vec![0, 1, 2, 3]);
+        assert_eq!(list(asking.next(|i| i == 0)), (vec![1, 2, 3], vec![]));
+        assert!(matches!(asking.next(|i| i == 0), Some(Wire::Cached(0))));
+        assert!(asking.next(|i| i == 0).is_none());
+        assert!(asking.arrived(1));
+        asking.done(0, false);
+        asking.done(1, false);
+        asking.want(vec![1, 2, 3]);
+        assert_eq!(list(asking.next(|_| false)), (vec![1, 2, 3], vec![1]));
+        asking.want(vec![3, 2, 1]);
+        assert_eq!(list(asking.next(|_| false)), (vec![3, 2, 1], vec![]), "a frame was resent twice");
+        asking.refused(3);
+        asking.want(vec![3, 2, 1]);
+        assert_eq!(list(asking.next(|_| false)), (vec![3, 2, 1], vec![3]));
+        asking.refused(3);
+        assert!(asking.next(|_| false).is_none(), "a refusal sent a list");
+    }
+
+    /// A frame read from the cache that fails its check is listed first while the want it was read for stands; once
+    /// the view has replaced that want, the frame keeps the place the new want gives it, or none.
     #[test]
     fn a_refetch_follows_the_want_it_was_read_for() {
-        let mut asking = Asking::new(4);
+        let mut asking = Asking::default();
         asking.want(vec![1, 3]);
+        assert_eq!(list(asking.next(|i| i == 1)), (vec![3], vec![]));
         assert!(matches!(asking.next(|i| i == 1), Some(Wire::Cached(1))));
         asking.done(1, true);
-        assert!(matches!(asking.next(|_| false), Some(Wire::Ask(1))));
+        assert_eq!(list(asking.next(|_| false)), (vec![1, 3], vec![]));
 
-        let mut asking = Asking::new(4);
+        let mut asking = Asking::default();
         asking.want(vec![1, 3]);
+        list(asking.next(|i| i == 1));
         assert!(matches!(asking.next(|i| i == 1), Some(Wire::Cached(1))));
         asking.want(vec![9, 8]);
         asking.done(1, true);
-        assert!(matches!(asking.next(|_| false), Some(Wire::Ask(9))));
-        assert!(matches!(asking.next(|_| false), Some(Wire::Ask(8))));
-        assert!(asking.next(|_| false).is_none(), "a frame the view no longer wants was asked");
+        assert_eq!(list(asking.next(|_| false)), (vec![9, 8], vec![]), "a frame the view no longer wants was listed");
 
-        let mut asking = Asking::new(4);
+        let mut asking = Asking::default();
         asking.want(vec![1, 3]);
+        list(asking.next(|i| i == 1));
         assert!(matches!(asking.next(|i| i == 1), Some(Wire::Cached(1))));
         asking.want(vec![9, 1]);
         asking.done(1, true);
-        assert!(matches!(asking.next(|_| false), Some(Wire::Ask(9))));
-        assert!(matches!(asking.next(|_| false), Some(Wire::Ask(1))));
+        assert_eq!(list(asking.next(|_| false)), (vec![9, 1], vec![]));
     }
 
     /// Over the budget the store drops the frame farthest from the one shown, never that one, and never a frame
@@ -625,7 +606,7 @@ mod tests {
         let (done, mut finished) = mpsc::unbounded_channel();
         decoders(3, &metadata, digests(&metadata), None, queued, decoded, done).unwrap();
         let (want, wanted) = watch::channel((0..12).collect());
-        let downloader = tokio::spawn(async move { download(session, wanted, jobs, &mut finished, None, 4).await });
+        let downloader = tokio::spawn(async move { download(session, wanted, jobs, &mut finished, None).await });
         let mut store = Store::new(usize::MAX);
         for _ in 0..12 {
             let f = tokio::time::timeout(Duration::from_secs(10), received.recv()).await.expect("a frame stalled").unwrap().received("decoded");
@@ -730,7 +711,7 @@ mod tests {
         let (want, wanted) = watch::channel(vec![0]);
         let (jobs, mut queued) = mpsc::channel(4);
         let (done, finished) = mpsc::unbounded_channel();
-        let downloader = tokio::spawn(async move { redialling(&url, hash, 1, wanted, jobs, finished, None, 4).await });
+        let downloader = tokio::spawn(async move { redialling(&url, hash, 1, wanted, jobs, finished, None).await });
         let mut arrives = async |index: u32| {
             let job = tokio::time::timeout(Duration::from_secs(10), queued.recv()).await.expect("no frame arrived").unwrap();
             assert_eq!(job.received("job").index, index);

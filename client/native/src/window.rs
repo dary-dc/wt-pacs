@@ -48,9 +48,6 @@ struct Args {
     /// N, the decoder threads; `min(3, cores)` when absent.
     #[arg(long)]
     decoders: Option<usize>,
-    /// Asks on the wire at once.
-    #[arg(long, default_value_t = 8)]
-    asks: usize,
     /// Every frame fetched `true` is written here; with a view or core paint thread, also read first.
     #[arg(long, requires_all = ["series", "version"])]
     cache: Option<PathBuf>,
@@ -400,7 +397,7 @@ impl App {
             None => None,
         };
         let n = a.decoders.unwrap_or_else(|| std::thread::available_parallelism().map_or(3, |c| c.get().min(3)));
-        println!("decoders={n} credits={} budget={} asks={} cache={}", a.credits, a.budget, a.asks, a.cache.as_ref().map_or("none".into(), |c| c.display().to_string()));
+        println!("decoders={n} credits={} budget={} cache={}", a.credits, a.budget, a.cache.as_ref().map_or("none".into(), |c| c.display().to_string()));
         let (intents, inbox) = mpsc::unbounded_channel();
         let (want, wanted) = watch::channel(Vec::new());
         let (jobs, queued) = mpsc::channel(a.credits);
@@ -411,8 +408,8 @@ impl App {
         let frame_bytes = (s.width * s.height * s.components) as usize * if s.bits > 8 { 2 } else { 1 };
         let cine = a.cine_hz.map(|hz| Cine::new(hz, s.count, Instant::now()));
         let view = Viewer { gpu, series: s.clone(), look: self.look, store: Store::new(a.budget), frame_bytes, want, notes: self.proxy.clone(), cine };
-        let (url, hash, asks) = (a.url.clone(), cert_hash(&a.cert_sha256)?, a.asks);
-        let downloading = async move { redialling(&url, hash, 1, wanted, jobs, finished, cache, asks).await };
+        let (url, hash) = (a.url.clone(), cert_hash(&a.cert_sha256)?);
+        let downloading = async move { redialling(&url, hash, 1, wanted, jobs, finished, cache).await };
         let viewing = view.run(inbox, frames);
         match a.paint_thread {
             PaintThread::Core => on_thread("core", async { tokio::try_join!(downloading, viewing).map(|_| ()) })?,
@@ -626,7 +623,7 @@ async fn load(args: Args, metadata: String, count: usize, proxy: EventLoopProxy<
         None => None,
     };
     let mut session = dial(&args.url, cert_hash(&args.cert_sha256)?, &Windows::default()).await?;
-    session.fill(0, count as u32 - 1).await?;
+    session.want(&(0..count as u32).collect::<Vec<_>>(), vec![]).await?;
     for _ in 0..count {
         match session.next().await.context("the session ended with frames owed")?? {
             Event::Frame { index, body, .. } => {

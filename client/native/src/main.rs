@@ -134,15 +134,8 @@ async fn fill(args: &Args, session: &mut Option<Session>) -> Result<()> {
     if !missing.is_empty() {
         let session = session.insert(dial(&args.url, hash, &windows).await?);
         start = Instant::now();
-        match fill {
-            Some((from, to)) if missing.len() == owed.len() => session.fill(from, to).await?,
-            _ if args.in_turn => session.ask(turns.next().context("no ask")?).await?,
-            _ => {
-                for &frame in &missing {
-                    session.ask(frame).await?;
-                }
-            }
-        }
+        let list = if args.in_turn { vec![turns.next().context("no ask")?] } else { missing.clone() };
+        session.want(&list, vec![]).await?;
     }
     let mut asked = start;
     let shown = fill.map(|(from, _)| from);
@@ -191,7 +184,7 @@ async fn fill(args: &Args, session: &mut Option<Session>) -> Result<()> {
         println!("{row}");
         if let (Some(session), Some(next)) = (session.as_mut().filter(|_| args.in_turn && source == "server"), turns.next()) {
             asked = Instant::now();
-            session.ask(next).await?;
+            session.want(&[next], vec![]).await?;
         }
     }
     let ms = |t: Instant| (t - start).as_secs_f64() * 1e3;

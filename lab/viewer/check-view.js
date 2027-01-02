@@ -11,16 +11,19 @@ function listen(port) {
   return { sent, undo: () => delete port.postMessage };
 }
 
-/** On demand, the controller's own steps: a replaced want keeps the frame it had asked, and a want is sent once a step. */
+/** On demand, the controller's own steps: the last step's frame lands however fast the steps, and a want is sent once a step. */
 async function stepsOnDemand(n, controller, port) {
-  if (n < 3) return { raced: `a series of ${n} frames, under the 3 this needs` };
+  if (n < 3) return { lastStep: `a series of ${n} frames, under the 3 this needs` };
   const { store } = controller;
   const [a, b] = [n >> 1, n - 1];
   const heard = listen(port);
-  await Promise.all([controller.show(a), controller.show(a), controller.show(b)]);
+  const steps = Promise.all([controller.show(a), controller.show(a), controller.show(b)]).then(() => true);
+  const settled = await Promise.race([steps, new Promise((r) => setTimeout(r, 10000, false))]);
   heard.undo();
-  const raced = store.has(a) && store.has(b) ? "both kept" : `held ${[...store.keys()].join(", ")}`;
-  return { raced, twice: heard.sent.filter((k) => k !== "ack").join(", "), asked: new Set([0, a, b]).size };
+  const lastStep = !settled ? "a step still waited after 10 s" : store.has(b) ? "landed" : `held ${[...store.keys()].join(", ")}`;
+  // A passed frame need not come; what follows reads every frame.
+  if (settled && !store.has(a)) (await controller.show(a), await controller.show(b));
+  return { lastStep, twice: heard.sent.filter((k) => k !== "ack").join(", "), asked: new Set([0, a, b]).size };
 }
 
 /** A held frame stepped to is painted, and nothing is sent to the downloader. */

@@ -1,5 +1,4 @@
-//! FoD control messages on the WebTransport **bidirectional control stream**.
-//! Wire: LE u32 length + JSON body.
+//! FoD control messages on the WebTransport **bidirectional control stream**; wire: LE u32 length + JSON body.
 //! Media-complete: frame completion is one envelope payload on a server uni stream.
 
 use anyhow::{bail, Context, Result};
@@ -8,16 +7,13 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum FodMsg {
-    /// Interactive / real-time path — one frame per message (depth = outstanding asks).
-    RequestFrame {
-        frame: u32,
+    /// The page's list: the frames it wants, as inclusive ranges in its order, and the frames it had and needs again.
+    /// `docs/WIRE.md` §The list
+    Want {
+        order: Vec<[u32; 2]>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        resend: Vec<u32>,
     },
-    /// `from..=to`, both required.
-    StreamFrames {
-        from: u32,
-        to: u32,
-    },
-    EndStream,
     FrameError {
         frame_index: u32,
         #[serde(default)]
@@ -25,7 +21,7 @@ pub enum FodMsg {
     },
 }
 
-/// Largest FoD message either side will read; a client's longest is 56 B. `docs/WIRE.md` §FoD messages
+/// Largest FoD message either side will read; a client's longest is a `want`, at most 24 B a range. `docs/WIRE.md` §FoD messages
 pub const MAX_FOD_LEN: usize = 64 * 1024;
 
 /// The wire-supplied length is checked before a single byte is allocated for it.
@@ -62,17 +58,31 @@ pub fn decode_fod_body(body: &[u8]) -> Result<FodMsg> {
     serde_json::from_slice(body).context("deserialize FodMsg")
 }
 
-/// `ask=fill:A-B` in the address's query, never unescaped, as the fill it asks: `docs/WIRE.md` §The opening ask
+/// `ask=list:A-B` in the address's query, never unescaped, as the first list: `docs/WIRE.md` §The opening ask
 pub fn ask_in_address(address: &str) -> Option<FodMsg> {
     let query = address.split_once('?')?.1;
     let ask = query.split('&').find_map(|f| f.strip_prefix("ask="))?;
-    let (from, to) = ask.strip_prefix("fill:")?.split_once('-')?;
-    Some(FodMsg::StreamFrames { from: from.parse().ok()?, to: to.parse().ok()? })
+    let (from, to) = ask.strip_prefix("list:")?.split_once('-')?;
+    Some(FodMsg::Want { order: vec![[from.parse().ok()?, to.parse().ok()?]], resend: vec![] })
+}
+
+/// A `want` of `frames` in their order, each run of neighbours in one direction one range, a frame listed twice
+/// taken at its first place: the page's `ranges`.
+pub fn want(frames: &[u32], resend: Vec<u32>) -> FodMsg {
+    let mut seen = std::collections::HashSet::new();
+    let mut order: Vec<[u32; 2]> = Vec::new();
+    for &i in frames.iter().filter(|&&i| seen.insert(i)) {
+        match order.last_mut() {
+            Some(r) if i.abs_diff(r[1]) == 1 => r[1] = i,
+            _ => order.push([i, i]),
+        }
+    }
+    FodMsg::Want { order, resend }
 }
 
 pub fn address_with_ask(address: &str, from: u32, to: u32) -> String {
     let sep = if address.contains('?') { '&' } else { '?' };
-    format!("{address}{sep}ask=fill:{from}-{to}")
+    format!("{address}{sep}ask=list:{from}-{to}")
 }
 
 #[cfg(test)]
@@ -91,11 +101,15 @@ mod tests {
         );
     }
 
+    /// A list on the wire is its ranges as pairs, and `resend` only when it names a frame.
     #[test]
-    fn roundtrip_request_frame() {
-        let msg = FodMsg::RequestFrame { frame: 7 };
-        let enc = encode_fod_msg(&msg).unwrap();
-        assert_eq!(decode_fod_msg(&enc).unwrap(), msg);
+    fn want_is_its_ranges_as_pairs_and_resend_only_when_named() {
+        let msg = FodMsg::Want { order: vec![[24, 34], [23, 20]], resend: vec![] };
+        assert_eq!(&encode_fod_msg(&msg).unwrap()[4..], br#"{"op":"want","order":[[24,34],[23,20]]}"#);
+        assert_eq!(decode_fod_body(br#"{"op":"want","order":[[24,34],[23,20]]}"#).unwrap(), msg);
+        let again = FodMsg::Want { order: vec![[3, 5]], resend: vec![4] };
+        assert_eq!(&encode_fod_msg(&again).unwrap()[4..], br#"{"op":"want","order":[[3,5]],"resend":[4]}"#);
+        assert_eq!(decode_fod_msg(&encode_fod_msg(&again).unwrap()).unwrap(), again);
     }
 
     #[test]
@@ -108,24 +122,30 @@ mod tests {
         assert_eq!(decode_fod_msg(&enc).unwrap(), msg);
     }
 
+    /// A list goes out as the page's ranges: each run of neighbours in one direction one range, a frame alone
+    /// `[i, i]`, a frame listed twice only at its first place.
     #[test]
-    fn stream_frames_range_and_end_stream_roundtrip() {
-        let msg = FodMsg::StreamFrames { from: 2, to: 9 };
-        let enc = encode_fod_msg(&msg).unwrap();
-        assert_eq!(decode_fod_msg(&enc).unwrap(), msg);
-        let stop = encode_fod_msg(&FodMsg::EndStream).unwrap();
-        assert_eq!(decode_fod_msg(&stop).unwrap(), FodMsg::EndStream);
+    fn a_list_is_its_runs_in_one_direction() {
+        let order = |frames: &[u32]| match want(frames, vec![]) {
+            FodMsg::Want { order, .. } => order,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(order(&[24, 25, 26, 23, 22, 20, 7]), [[24, 26], [23, 22], [20, 20], [7, 7]]);
+        assert_eq!(order(&[5, 4, 5, 6]), [[5, 4], [6, 6]]);
+        assert_eq!(order(&[3, 4, 3, 5]), [[3, 5]]);
+        assert_eq!(order(&[]), Vec::<[u32; 2]>::new());
+        assert_eq!(want(&[1], vec![1]), FodMsg::Want { order: vec![[1, 1]], resend: vec![1] });
     }
 
-    /// A retired ask is refused, and the refusal names it: `end_session` (a client closes instead) and a
-    /// `stream_frames` without both ends.
+    /// A retired ask is refused, and the refusal names it: the asks the list replaced, and `end_session` (a client
+    /// closes instead).
     #[test]
     fn retired_asks_are_refused_by_name() {
         for (body, named) in [
             (r#"{"op":"end_session"}"#, "end_session"),
-            (r#"{"op":"stream_frames"}"#, "from"),
-            (r#"{"op":"stream_frames","from":2}"#, "to"),
-            (r#"{"op":"stream_frames","to":9}"#, "from"),
+            (r#"{"op":"request_frame","frame":7}"#, "request_frame"),
+            (r#"{"op":"stream_frames","from":2,"to":9}"#, "stream_frames"),
+            (r#"{"op":"end_stream"}"#, "end_stream"),
         ] {
             let err = format!("{:#}", decode_fod_body(body.as_bytes()).expect_err(body));
             assert!(err.contains(named), "{body}: {err}");
@@ -136,9 +156,8 @@ mod tests {
     #[test]
     fn decode_fod_body_agrees_with_decode_fod_msg_on_every_variant() {
         let msgs = [
-            FodMsg::RequestFrame { frame: 7 },
-            FodMsg::StreamFrames { from: 2, to: 9 },
-            FodMsg::EndStream,
+            FodMsg::Want { order: vec![[2, 9]], resend: vec![] },
+            FodMsg::Want { order: vec![[9, 2]], resend: vec![3] },
             FodMsg::FrameError {
                 frame_index: 9,
                 reason: "out of range".into(),
@@ -154,17 +173,19 @@ mod tests {
         }
     }
 
-    /// An opening ask written onto an address reads back as the same fill, with or without a query
-    /// before it; of two asks the first is read; a retired `frame:N`, a malformed range or no ask reads as none.
+    /// An opening ask written onto an address reads back as the same one-range list, with or without a query
+    /// before it; of two asks the first is read; a retired `fill:A-B`, a malformed range or no ask reads as none.
     #[test]
     fn an_opening_ask_reads_back_as_written() {
+        let list = |a, b| Some(FodMsg::Want { order: vec![[a, b]], resend: vec![] });
         for address in ["https://h:4433/s", "https://h:4433/s?exact=E", "/TOMG/TOMG"] {
             let written = address_with_ask(address, 2, 9);
-            assert_eq!(ask_in_address(&written), Some(FodMsg::StreamFrames { from: 2, to: 9 }), "{written}");
+            assert_eq!(ask_in_address(&written), list(2, 9), "{written}");
         }
-        assert_eq!(ask_in_address("/?x=1&ask=fill:0-55"), Some(FodMsg::StreamFrames { from: 0, to: 55 }));
-        assert_eq!(ask_in_address("/?ask=fill:1-2&ask=fill:5-6"), Some(FodMsg::StreamFrames { from: 1, to: 2 }));
-        for address in ["/?ask=frame:7", "/?ask=frame:2-3", "/?ask=fill:a-3", "/?ask=fill:3-", "/?ask=fill:-", "/?ask=whole", "/?other=1", "/s", "ask=fill:0-1"] {
+        assert_eq!(ask_in_address("/?x=1&ask=list:0-55"), list(0, 55));
+        assert_eq!(ask_in_address("/?ask=list:9-3"), list(9, 3));
+        assert_eq!(ask_in_address("/?ask=list:1-2&ask=list:5-6"), list(1, 2));
+        for address in ["/?ask=fill:0-2", "/?ask=frame:7", "/?ask=list:a-3", "/?ask=list:3-", "/?ask=list:-", "/?ask=whole", "/?other=1", "/s", "ask=list:0-1"] {
             assert_eq!(ask_in_address(address), None, "{address}");
         }
     }

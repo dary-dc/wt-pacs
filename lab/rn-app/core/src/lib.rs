@@ -11,7 +11,7 @@ use native_client::count::Sent;
 use native_client::paint::{Frame, Painter};
 use native_client::transport::cert_hash;
 use native_client::verify::{digests, Exact};
-use native_client::view::{decoders, sessions, Decoded, DEPTH};
+use native_client::view::{decoders, sessions, Decoded, JOBS_HELD};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::{mpsc as std_mpsc, Arc, Mutex};
@@ -60,7 +60,7 @@ pub fn open(url: &str, cert_sha256: &str, metadata: &str) -> Result<()> {
     let (want, want_rx) = watch::channel(Vec::new());
     let (network, network_rx) = mpsc::unbounded_channel();
     let (events_tx, events) = std_mpsc::channel();
-    let (jobs_tx, jobs_rx) = mpsc::channel(DEPTH);
+    let (jobs_tx, jobs_rx) = mpsc::channel(JOBS_HELD);
     let (decoded_tx, decoded_rx) = mpsc::channel(2);
     let (done_tx, done_rx) = mpsc::unbounded_channel();
     decoders(1, metadata, digests(metadata)?, None, jobs_rx, decoded_tx, done_tx)?;

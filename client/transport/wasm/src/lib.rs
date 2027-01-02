@@ -28,34 +28,30 @@ impl TransportSessionHandle {
         Ok(Self { inner })
     }
 
-    /// `on_head` runs once the frame's envelope head is read, before its body.
-    #[wasm_bindgen(js_name = requestFrame)]
-    pub fn request_frame(&self, frame_index: u32, on_head: Option<js_sys::Function>) -> js_sys::Promise {
-        let asked = self.inner.request_frame(frame_index, on_head);
-        wasm_bindgen_futures::future_to_promise(async move { asked.map_err(named)?.await.map_err(named) })
-    }
-
-    #[wasm_bindgen(js_name = fillFrames)]
-    pub fn fill_frames(
+    /// `order` is `[from, to]` pairs, each either way, as the TypeScript client's `want` takes it.
+    #[wasm_bindgen(js_name = want)]
+    pub fn want(
         &self,
-        from: u32,
-        to: u32,
+        order: js_sys::Array,
+        resend: Vec<u32>,
         on_frame: js_sys::Function,
         on_error: Option<js_sys::Function>,
-    ) -> Result<f64, JsValue> {
-        self.inner
-            .fill_frames(from, to, on_frame, on_error)
-            .map_err(|e| JsValue::from_str(&e))
+    ) -> Result<(), JsValue> {
+        let order = order.iter().map(|pair| {
+            let pair = js_sys::Array::from(&pair);
+            let end = |k| pair.get(k).as_f64().filter(|v| v.fract() == 0.0 && (0.0..=f64::from(u32::MAX)).contains(v));
+            match (pair.length(), end(0), end(1)) {
+                (2, Some(a), Some(b)) => Ok([a as u32, b as u32]),
+                _ => Err(JsValue::from_str("want: each range is [from, to], frame numbers")),
+            }
+        });
+        let order = order.collect::<Result<Vec<_>, _>>()?;
+        self.inner.want(order, resend, on_frame, on_error).map_err(|e| JsValue::from_str(&e))
     }
 
     #[wasm_bindgen(js_name = releaseWireBuffer)]
     pub fn release_wire_buffer(&self, buffer: js_sys::ArrayBuffer) {
         self.inner.release_wire_buffer(buffer);
-    }
-
-    #[wasm_bindgen(js_name = endStream)]
-    pub async fn end_stream(&self) -> Result<(), JsValue> {
-        self.inner.end_stream().map_err(|e| JsValue::from_str(&e))
     }
 
     #[wasm_bindgen(js_name = stats)]
@@ -69,16 +65,12 @@ impl TransportSessionHandle {
     }
 }
 
-/// The two errors the downloader tells apart by name, named as transport-ts names them.
+/// The dial's timeout by the name the downloader tells it apart by, as transport-ts names it.
 fn named(e: String) -> JsValue {
-    let name = if e.starts_with("timeout waiting for frame") {
-        "FrameTimeoutError"
-    } else if e.starts_with("the dial did not settle") {
-        "DialTimeoutError"
-    } else {
+    if !e.starts_with("the dial did not settle") {
         return JsValue::from_str(&e);
-    };
+    }
     let error = js_sys::Error::new(&e);
-    error.set_name(name);
+    error.set_name("DialTimeoutError");
     error.into()
 }

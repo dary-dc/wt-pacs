@@ -1,9 +1,7 @@
 /** FoD control messages, LE u32 length + JSON: docs/WIRE.md §FoD messages; also decoded by `client/telemetry/parse.ts`. */
 
 export type FodMsg =
-  | { op: "request_frame"; frame: number }
-  | { op: "stream_frames"; from: number; to: number }
-  | { op: "end_stream" }
+  | { op: "want"; order: [number, number][]; resend?: number[] }
   | { op: "frame_error"; frame_index: number; reason?: string };
 
 const utf8Encoder = new TextEncoder();
@@ -22,9 +20,9 @@ export function decodeFodBody(body: Uint8Array): FodMsg {
   return JSON.parse(utf8Decoder.decode(body)) as FodMsg;
 }
 
-/** The fill as the address's opening ask, the form `fod::ask_in_address` reads: docs/WIRE.md §The opening ask. */
-export function openingAskUrl(url: string, fill: { from: number; to: number }): string {
-  return `${url}${url.includes("?") ? "&" : "?"}ask=fill:${fill.from}-${fill.to}`;
+/** A first list of one range as the address's opening ask, the form `fod::ask_in_address` reads: docs/WIRE.md §The opening ask. */
+export function openingAskUrl(url: string, list: { from: number; to: number }): string {
+  return `${url}${url.includes("?") ? "&" : "?"}ask=list:${list.from}-${list.to}`;
 }
 
 /** Max `envelope_len`; the definition is docs/WIRE.md §The envelope. */

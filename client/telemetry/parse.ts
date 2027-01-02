@@ -22,18 +22,13 @@ function parseFodMessages(buf: Uint8Array): { messages: FodMessage[]; consumed: 
     try {
       const msg = JSON.parse(text) as {
         op?: string;
-        frame?: number;
-        from?: number;
-        to?: number;
+        order?: unknown;
+        resend?: number[];
         frame_index?: number;
         reason?: string;
       };
-      if (msg.op === "request_frame" && typeof msg.frame === "number") {
-        messages.push({ op: "request_frame", frame: msg.frame });
-      } else if (msg.op === "stream_frames" && typeof msg.from === "number" && typeof msg.to === "number") {
-        messages.push({ op: "stream_frames", from: msg.from, to: msg.to });
-      } else if (msg.op === "end_stream") {
-        messages.push({ op: "end_stream" });
+      if (msg.op === "want" && isOrder(msg.order)) {
+        messages.push({ op: "want", order: msg.order, resend: msg.resend });
       } else if (msg.op === "frame_error" && typeof msg.frame_index === "number") {
         messages.push({ op: "frame_error", frame_index: msg.frame_index, reason: msg.reason });
       } else {
@@ -46,14 +41,16 @@ function parseFodMessages(buf: Uint8Array): { messages: FodMessage[]; consumed: 
   return { messages, consumed: off };
 }
 
-/** Kind comes from the op, not the frame count: a `stream_frames` of one frame is still a fill. */
+const isOrder = (order: unknown): order is [number, number][] =>
+  Array.isArray(order) && order.every((r) => Array.isArray(r) && r.length === 2 && r.every((i) => typeof i === "number"));
+
+/** Kind comes from the op, not the frame count: a list's frames are pushed, so a `want` of one frame is still a fill. */
 export function parseFodAsks(chunk: Uint8Array): FodAsk[] {
   const asks: FodAsk[] = [];
   for (const m of parseFodMessages(chunk).messages) {
-    if (m.op === "request_frame") asks.push({ kind: "ask", frames: [m.frame] });
-    else if (m.op === "stream_frames") {
-      asks.push({ kind: "fill", frames: Array.from({ length: m.to - m.from + 1 }, (_, i) => m.from + i) });
-    }
+    if (m.op !== "want") continue;
+    const frames = m.order.flatMap(([a, b]) => Array.from({ length: Math.abs(b - a) + 1 }, (_, k) => (a <= b ? a + k : a - k)));
+    asks.push({ kind: "fill", frames });
   }
   return asks;
 }

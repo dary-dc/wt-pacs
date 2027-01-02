@@ -4,7 +4,6 @@
 use crate::media::frame_store::{FrameSpan, FrameStore};
 use crate::media::read_path::{FillReader, ReadMode, ReadStats, TileReader, TILE_SLOTS};
 use crate::transport::link::Link;
-use crate::transport::planner::Next;
 use anyhow::Result;
 use bytes::Bytes;
 use std::sync::Arc;
@@ -19,31 +18,32 @@ use frame_envelope::INDEX_LEN;
 pub(crate) trait FramePipeline: Send {
     fn store(&self) -> &Arc<FrameStore>;
 
-    /// `frame` and `next` come from the planner, which has already refused anything out of range.
-    async fn serve(&mut self, frame: u32, next: &Next) -> Result<()> {
-        let body = self.read(frame, next).await?;
-        self.write(frame, body, matches!(next, Next::Tiles(_))).await
+    /// `frame` and `after`, the list's next frame not written, are in range: the newest list refused anything else.
+    async fn serve(&mut self, frame: u32, after: Option<u32>) -> Result<()> {
+        let body = self.read(frame, after).await?;
+        self.write(frame, body).await
     }
 
-    /// The frame's bytes, by the reader `next` names, with `next`'s reads started underneath.
-    async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes>;
+    /// The frame's bytes, with `after`'s read started underneath.
+    async fn read(&mut self, frame: u32, after: Option<u32>) -> Result<Bytes>;
 
-    /// `ask` is a frame asked by name, not one a fill recites.
-    async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()>;
+    async fn write(&mut self, frame: u32, body: Bytes) -> Result<()>;
 
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()>;
 
     /// However the session ended. `Link::finish`.
     async fn finish(&mut self);
 
-    /// `Link::exact_room`.
-    fn exact_room(&mut self) -> bool {
+    /// `Link::room`.
+    fn room(&mut self) -> bool {
         true
     }
 
-    /// `Link::exact_write_ended`.
-    async fn exact_write_ended(&mut self) {
-        std::future::pending().await
+    /// Polled, as the QUIC library tells nothing when its send buffer drains.
+    async fn room_opened(&mut self) {
+        while !self.room() {
+            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        }
     }
 }
 
@@ -51,14 +51,9 @@ pub(crate) struct ProductPipeline {
     store: Arc<FrameStore>,
     exact: Option<ExactFile>,
     link: Link,
-    /// Built on the first frame of its kind, so a session pays for neither reader it
-    /// does not use. `docs/adr/disk-access.md`.
+    /// Built on the first frame, so a session that serves none pays for no reader. `docs/adr/disk-access.md`.
     fill: Option<FillReader>,
-    tile: Option<TileReader>,
     mode: ReadMode,
-    #[cfg(feature = "lab-levers")]
-    advise_past_slots: bool,
-    fills: u64,
     #[cfg(feature = "lab-frame-cache")]
     lab_session: u64,
 }
@@ -76,21 +71,10 @@ impl ProductPipeline {
             exact: None,
             link,
             fill: None,
-            tile: None,
             mode,
-            #[cfg(feature = "lab-levers")]
-            advise_past_slots: false,
-            fills: 0,
             #[cfg(feature = "lab-frame-cache")]
             lab_session: crate::media::lab_frame_cache::session(),
         }
-    }
-
-    /// Lab arm T1, `--advise-tile-names`. docs/adr/disk-access.md §9
-    #[cfg(feature = "lab-levers")]
-    pub(crate) fn advising_past_slots(mut self, on: bool) -> Self {
-        self.advise_past_slots = on;
-        self
     }
 
     pub(crate) fn with_exact(mut self, exact: Option<Arc<FrameStore>>) -> Self {
@@ -104,13 +88,9 @@ impl ProductPipeline {
     }
 }
 
-/// The spans the read path starts on: the planner's names that are entries `from..` of `store`, through its index.
-fn ahead(store: &FrameStore, from: u32, next: &Next) -> Vec<FrameSpan> {
-    let span = |f: &u32| f.checked_sub(from).filter(|&i| i < store.frame_count()).map(|i| store.frame_span(i));
-    match next {
-        Next::Fill { after, .. } => after.iter().filter_map(span).collect(),
-        Next::Tiles(names) => names.iter().filter_map(span).collect(),
-    }
+/// The span the read path starts on: `after`, if it is an entry `from..` of `store`, through its index.
+fn ahead(store: &FrameStore, from: u32, after: Option<u32>) -> Option<FrameSpan> {
+    after.and_then(|f| f.checked_sub(from)).filter(|&i| i < store.frame_count()).map(|i| store.frame_span(i))
 }
 
 impl FramePipeline for ProductPipeline {
@@ -119,19 +99,19 @@ impl FramePipeline for ProductPipeline {
     }
 
     #[cfg(feature = "lab-frame-cache")]
-    async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
+    async fn read(&mut self, frame: u32, after: Option<u32>) -> Result<Bytes> {
         use crate::media::lab_frame_cache as cache;
         if frame >= self.store.frame_count() {
-            return self.read_store(frame, next).await;
+            return self.read_store(frame, after).await;
         }
         if let Some(bytes) = cache::get(frame) {
             return Ok(bytes);
         }
         let len = self.store.frame_span(frame).len as usize;
         if !cache::claim_fill(frame, len, self.lab_session) {
-            return self.read_store(frame, next).await;
+            return self.read_store(frame, after).await;
         }
-        let read = self.read_store(frame, next).await;
+        let read = self.read_store(frame, after).await;
         match &read {
             Ok(bytes) => cache::admit(frame, bytes.clone()),
             Err(_) => cache::abandon_fill(frame),
@@ -140,12 +120,12 @@ impl FramePipeline for ProductPipeline {
     }
 
     #[cfg(not(feature = "lab-frame-cache"))]
-    async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
-        self.read_store(frame, next).await
+    async fn read(&mut self, frame: u32, after: Option<u32>) -> Result<Bytes> {
+        self.read_store(frame, after).await
     }
 
-    async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()> {
-        self.link.send_frame(frame, body, ask).await
+    async fn write(&mut self, frame: u32, body: Bytes) -> Result<()> {
+        self.link.send_frame(frame, body).await
     }
 
     async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
@@ -156,46 +136,23 @@ impl FramePipeline for ProductPipeline {
         self.link.finish().await;
     }
 
-    fn exact_room(&mut self) -> bool {
-        self.link.exact_room()
+    fn room(&mut self) -> bool {
+        self.link.room()
     }
 
-    async fn exact_write_ended(&mut self) {
-        self.link.exact_write_ended().await
-    }
 }
 
 impl ProductPipeline {
-    async fn read_store(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
-        #[cfg(feature = "lab-levers")]
-        let advise_past_slots = self.advise_past_slots;
-        let Self { store, exact, fill, tile, mode: read_mode, fills, .. } = self;
+    async fn read_store(&mut self, frame: u32, after: Option<u32>) -> Result<Bytes> {
+        let Self { store, exact, fill, mode: read_mode, .. } = self;
         let n = store.frame_count();
         if let Some(ExactFile { store, reader }) = exact.as_mut().filter(|_| frame >= n) {
-            let ahead = ahead(store, n, next);
+            let ahead: Vec<FrameSpan> = ahead(store, n, after).into_iter().collect();
             let reader = reader.get_or_insert_with(|| TileReader::new(*read_mode, Arc::clone(store), TILE_SLOTS));
             return reader.read(store.frame_span(frame - n), &ahead).await;
         }
         let span = store.frame_span(frame);
-        let ahead = ahead(store, 0, next);
-        match next {
-            Next::Fill { first, .. } => {
-                *fills += u64::from(*first);
-                fill.get_or_insert_with(|| FillReader::new(Arc::clone(store)))
-                    .read(span, ahead.first().copied())
-                    .await
-            }
-            Next::Tiles(_) => {
-                tile.get_or_insert_with(|| {
-                    let reader = TileReader::new(*read_mode, Arc::clone(store), TILE_SLOTS);
-                    #[cfg(feature = "lab-levers")]
-                    let reader = if advise_past_slots { reader.advising_past_slots() } else { reader };
-                    reader
-                })
-                .read(span, &ahead)
-                .await
-            }
-        }
+        fill.get_or_insert_with(|| FillReader::new(Arc::clone(store))).read(span, ahead(store, 0, after)).await
     }
 }
 
@@ -204,11 +161,8 @@ impl Drop for ProductPipeline {
     /// report is worse than none. `docs/adr/disk-access.md` §Reporting.
     fn drop(&mut self) {
         let fill = self.fill.as_ref().map(FillReader::stats).unwrap_or_default();
-        let tile = self
-            .tile
-            .as_ref()
-            .map(TileReader::stats)
-            .unwrap_or_default();
+        let exact = self.exact.as_ref().and_then(|e| e.reader.as_ref());
+        let tile = exact.map(TileReader::stats).unwrap_or_default();
         let (hits, misses) = (fill.hits + tile.hits, fill.misses + tile.misses);
         let Some(miss_rate) = ReadStats { hits, misses, ..Default::default() }.miss_rate() else {
             return;
@@ -223,8 +177,7 @@ impl Drop for ProductPipeline {
             tile_misses = tile.misses,
             named = tile.peak_named.max(fill.peak_named),
             in_flight = tile.peak_in_flight.max(fill.peak_in_flight),
-            ring = self.tile.as_ref().is_some_and(TileReader::ring_built),
-            fills = self.fills,
+            ring = exact.is_some_and(TileReader::ring_built),
             "session reads"
         );
     }
@@ -250,9 +203,9 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
         self.inner.store()
     }
 
-    async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
+    async fn read(&mut self, frame: u32, after: Option<u32>) -> Result<Bytes> {
         self.tap.begin_frame(frame);
-        let read = self.inner.read(frame, next).await;
+        let read = self.inner.read(frame, after).await;
         match &read {
             Ok(_) => self.tap.boundary_read_done(),
             Err(_) => self.tap.emit_failed(),
@@ -260,9 +213,9 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
         read
     }
 
-    async fn write(&mut self, frame: u32, body: Bytes, ask: bool) -> Result<()> {
+    async fn write(&mut self, frame: u32, body: Bytes) -> Result<()> {
         let envelope_len = INDEX_LEN + body.len();
-        let written = self.inner.write(frame, body, ask).await;
+        let written = self.inner.write(frame, body).await;
         match &written {
             Ok(()) => self.tap.emit_sent(envelope_len),
             Err(_) => self.tap.emit_failed(),
@@ -279,12 +232,8 @@ impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
         self.inner.finish().await;
     }
 
-    fn exact_room(&mut self) -> bool {
-        self.inner.exact_room()
-    }
-
-    async fn exact_write_ended(&mut self) {
-        self.inner.exact_write_ended().await
+    fn room(&mut self) -> bool {
+        self.inner.room()
     }
 }
 
@@ -316,11 +265,11 @@ mod tests {
             &self.store
         }
 
-        async fn read(&mut self, _frame: u32, _next: &Next) -> Result<Bytes> {
+        async fn read(&mut self, _frame: u32, _after: Option<u32>) -> Result<Bytes> {
             Ok(Bytes::new())
         }
 
-        async fn write(&mut self, _frame: u32, _body: Bytes, _ask: bool) -> Result<()> {
+        async fn write(&mut self, _frame: u32, _body: Bytes) -> Result<()> {
             if !self.write_delay.is_zero() {
                 tokio::time::sleep(self.write_delay).await;
             }
@@ -341,18 +290,16 @@ mod tests {
         (path, StubPipeline { store, write_delay: std::time::Duration::ZERO })
     }
 
-    /// **The seam.** The planner's frame indexes become the spans the read path starts on, a
-    /// fill's one frame ahead included. Nothing on the wire and no other test can see that
-    /// line, so this one owns it. `docs/adr/disk-access.md`.
+    /// **The seam.** The list's next frame becomes the span the read path starts on. Nothing on the wire and no other
+    /// test can see that line, so this one owns it. `docs/adr/disk-access.md`.
     #[test]
-    fn every_named_frame_reaches_the_read_path_as_its_span() {
+    fn the_next_frame_reaches_the_read_path_as_its_span() {
         let (path, rec) = recorder("seam", 4);
         let store = &rec.store;
-        let want: Vec<FrameSpan> = [1u32, 2, 3].iter().map(|&f| store.frame_span(f)).collect();
-        assert_eq!(ahead(store, 0, &Next::Tiles(vec![1, 2, 3])), want, "the planner's names did not reach the read path");
-        let fill = Next::Fill { after: Some(3), first: true };
-        assert_eq!(ahead(store, 0, &fill), vec![store.frame_span(3)], "a fill's next frame was lost");
-        assert_eq!(ahead(store, 0, &Next::Fill { after: None, first: false }), vec![]);
+        assert_eq!(ahead(store, 0, Some(3)), Some(store.frame_span(3)), "the list's next frame was lost");
+        assert_eq!(ahead(store, 0, None), None);
+        assert_eq!(ahead(store, 2, Some(3)), Some(store.frame_span(1)), "an exact entry is not its file's frame");
+        assert_eq!(ahead(store, 0, Some(4)), None, "an entry past the store reached its index");
         let _ = std::fs::remove_file(&path);
     }
 
@@ -367,7 +314,7 @@ mod tests {
         let (tx, rows) = std::sync::mpsc::sync_channel(64);
         let mut recorded = RecordedPipeline::new(rec, Tap::new(1, Some(tx), &Live::default()));
         let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
-        rt.block_on(recorded.serve(0, &Next::Tiles(vec![]))).expect("serve");
+        rt.block_on(recorded.serve(0, None)).expect("serve");
         drop(recorded);
         let row = rows
             .try_iter()
@@ -383,25 +330,30 @@ mod tests {
         let _ = std::fs::remove_file(&path);
     }
 
-    /// **A refusal is its own row.** The planner refuses a `stream_frames` range and a frame
-    /// outside the series before any frame opens; each row carries the refused frame, not the
-    /// last one served, and every row opened is closed. `docs/adr/telemetry-server-pipeline.md`.
+    /// **A refusal is its own row.** A list naming a frame outside the series is refused before any frame opens; the row
+    /// carries the refused frame, not the last one served, and every row opened is closed. `docs/adr/telemetry-server-pipeline.md`.
     #[cfg(feature = "telemetry")]
     #[test]
-    fn a_refused_range_records_a_row_of_its_own() {
+    fn a_refused_list_records_a_row_of_its_own() {
         use crate::record::tap::{Live, Record};
-        use crate::transport::planner::{Command, ASKS_AHEAD};
+        use crate::transport::newest_list::{place, Arrival};
         let (path, rec) = recorder("refused-row", 4);
         let (tx, rows) = std::sync::mpsc::sync_channel(64);
         let mut recorded = RecordedPipeline::new(rec, Tap::new(1, Some(tx), &Live::default()));
-        let (asks_tx, mut asks) = tokio::sync::mpsc::channel(ASKS_AHEAD);
-        asks_tx.try_send(Command::Frame(1)).expect("queue ask");
-        asks_tx.try_send(Command::Fill { from: 6, to: 9 }).expect("queue fill");
-        asks_tx.try_send(Command::Frame(99)).expect("queue ask");
-        drop(asks_tx);
-        let plan = crate::transport::planner::Planner::new(recorded.store().frame_count());
-        let rt = tokio::runtime::Builder::new_current_thread().build().expect("rt");
-        rt.block_on(crate::transport::server::drive(&mut recorded, &mut asks, plan)).expect("drive");
+        let (arriving, newest) = place(recorded.store().frame_count());
+        let rt = tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().expect("rt");
+        rt.block_on(async {
+            arriving.arrive(Arrival::List { order: vec![[1, 1]], resend: vec![] });
+            let later = async move {
+                for order in [[2, 9], [99, 99]] {
+                    tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+                    arriving.arrive(Arrival::List { order: vec![order], resend: vec![] });
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            };
+            let (served, ()) = tokio::join!(crate::transport::server::drive(&mut recorded, &newest), later);
+            served.expect("drive");
+        });
         drop(recorded);
 
         let records: Vec<Record> = rows.try_iter().flatten().collect();
@@ -412,34 +364,13 @@ mod tests {
                 Record::Session(_) => None,
             })
             .collect();
-        assert_eq!(frames, vec![(1, 0), (6, 2), (99, 2)], "a refusal's row is not its own");
+        assert_eq!(frames, vec![(1, 0), (9, 2), (99, 2)], "a refusal's row is not its own");
         let Some(Record::Session(session)) = records.last() else { panic!("no session row") };
         assert_eq!(
             (session.rows_opened, session.rows_closed),
             (3, 3),
             "rows opened and rows closed disagree"
         );
-        let _ = std::fs::remove_file(&path);
-    }
-
-    /// `--advise-tile-names` reaches the tile reader: past its slots the planner's names are
-    /// advised with the flag and not without it. Row 259.
-    #[cfg(feature = "lab-levers")]
-    #[test]
-    fn the_tile_advice_flag_reaches_the_tile_reader() {
-        let path = std::env::temp_dir().join(format!("wtpacs-advise-names-{}.sbnd", std::process::id()));
-        series(&path, 8);
-        let store = Arc::new(FrameStore::open(&path).expect("open store"));
-        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
-        let past: Vec<(u64, u64)> = (TILE_SLOTS as u32..8)
-            .map(|f| store.frame_span(f))
-            .map(|s| (s.offset, u64::from(s.len)))
-            .collect();
-        for (flag, want) in [(false, vec![]), (true, past)] {
-            let mut pipeline = ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto).advising_past_slots(flag);
-            rt.block_on(pipeline.read(0, &Next::Tiles((1..8).collect()))).expect("read");
-            assert_eq!(store.take_advice(), want, "advise_tile_names={flag}");
-        }
         let _ = std::fs::remove_file(&path);
     }
 

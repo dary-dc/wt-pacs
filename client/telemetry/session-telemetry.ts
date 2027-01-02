@@ -30,24 +30,24 @@ export class TransportSession {
   }
 }
 
-/** An opening fill's frames are delivered from inside the session, past the wrapper. */
+/** An opening list's frames are delivered from inside the session, past the wrapper. */
 function wrapOpening(options: ConnectOptions): ConnectOptions {
-  const fill = options.fill;
-  if (!fill) return options;
+  const list = options.list;
+  if (!list) return options;
   tap.gesture();
   // It rides the session URL, so no control write opens its rows.
-  tap.onControlWrite(encodeFodMsg({ op: "stream_frames", from: fill.from, to: fill.to }));
+  tap.onControlWrite(encodeFodMsg({ op: "want", order: [[list.from, list.to]] }));
   return {
     ...options,
-    fill: {
-      ...fill,
+    list: {
+      ...list,
       onFrame: (f) => {
         tap.onDelivered(f.frameIndex);
-        fill.onFrame(f);
+        list.onFrame(f);
       },
       onError: (i, reason) => {
         tap.onAskFailed(i, reason);
-        fill.onError(i, reason);
+        list.onError(i, reason);
       },
     },
   };

@@ -96,7 +96,7 @@ branch's change on top of it. The branch's changes in them are almost all row 84
 | `server/src/transport/frame_out.rs` | moved into `link.rs` | `within` and `take_priority` taken out, with two tests (`050548a3`) | applied to `link.rs`: the stall's cut through `within`, `Media::send` through `take_priority`, both tests |
 | `server/src/transport/mod.rs` | `link` for `frame_out` | `cc_trace`, `loss_bound` | all three |
 | `server/src/transport/pipeline.rs` | read then write through `Link`; the late-control test moved to `link.rs` | `FillReader`, `INDEX_LEN`, *series* | PR #34's code under the branch's names |
-| `server/src/transport/planner.rs` | the planner checks every range; `Next`, `Fill` | `Command`; `050548a3` drops the `end_stream` pop after a cut fill, holds the flood test to `<`, adds a look-ahead test | PR #34's planner under `Command`, the pop dropped (its loop takes an `EndStream` with `continue`), the new test against `Step::Serve { next }`, "series is empty" |
+| `server/src/transport/planner.rs` (at `2b7c5af0da`) | the planner checks every range; `Next`, `Fill` | `Command`; `050548a3` drops the `end_stream` pop after a cut fill, holds the flood test to `<`, adds a look-ahead test | PR #34's planner under `Command`, the pop dropped (its loop takes an `EndStream` with `continue`), the new test against `Step::Serve { next }`, "series is empty" |
 | `server/src/transport/server.rs` | `parse_open_ask` checks ranges; `ControlFlow` | `Command` | PR #34's code under `Command` |
 | `server/src/transport/tuning.rs` | the knobs are `clap` arguments with help text | quinn's default numbers out of the comments | PR #34's `#[arg]`s, the numbers out |
 | `server/src/transport/websocket.rs` | `Link` | `parse_opening_ask` | both |
@@ -160,7 +160,7 @@ removed it), and that commit's subject as the reason.
 | `server/src/transport/link.rs` | same path | changed by the branch, 5 hunks |
 | `server/src/transport/mod.rs` | same path | changed by the branch, 2 hunks |
 | `server/src/transport/pipeline.rs` | same path | changed by the branch, 17 hunks |
-| `server/src/transport/planner.rs` | same path | changed by the branch, 39 hunks |
+| `server/src/transport/planner.rs` (at `2b7c5af0da`) | same path | changed by the branch, 39 hunks |
 | `server/src/transport/server.rs` | same path | changed by the branch, 82 hunks |
 | `server/src/transport/tuning.rs` | same path | changed by the branch, 11 hunks |
 | `server/src/transport/websocket.rs` | same path | changed by the branch, 2 hunks |
@@ -358,7 +358,7 @@ removed it), and that commit's subject as the reason.
 * `server/src/transport/pipeline.rs`
   * +5, +16, +44, +63, +83, +112, +170, +307, +312: `8df7c964` NAMES: one name a concept in the server — the planner's Ask enum (asks, fills and ends) is Command, SeqReader is FillReader beside …
   * +194, +209, +213, +218, +253, +301, +338, +344: `1457ed81` NAMES: "study" is the series it serves — --series, /series/metadata, pack-series, series-bundle (in common/, beside the wire crates the …
-* `server/src/transport/planner.rs`
+* `server/src/transport/planner.rs` (at `2b7c5af0da`)
   * +6, −83, +293, +308: `050548a3` GATE: every server send-path and bundle decision a mutant reached is held by a test
   * +11, +46, +60, +70, +86, +93, +100, +102, +147, +157, +168, +193, +195, +203, +205, +213, +215, +225, +238, +248, +252, +259, +264, +272, +281, +290, +303, +333, +347: `8df7c964` NAMES: one name a concept in the server — the planner's Ask enum (asks, fills and ends) is Command, SeqReader is FillReader beside …
   * +126, +220, +234, +236, +242: `1457ed81` NAMES: "study" is the series it serves — --series, /series/metadata, pack-series, series-bundle (in common/, beside the wire crates the …

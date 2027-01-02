@@ -359,6 +359,36 @@ test("a frame of a replaced want is kept", async () => {
   assert.equal(painted.at(-1).f, c.store.get(2));
 });
 
+/** On demand, a step passed by a newer one before its frame came ends its wait without a failure, and the newer step's frame lands and is painted. */
+test("a step passed by a newer one is not waited for", async () => {
+  const wants = [];
+  const { c, painted, events } = rig({ held: [0], decode: 1, wants });
+  await c.repaint();
+  const passed = c.show(1);
+  const last = c.show(2);
+  assert.equal(await Promise.race([passed.then(() => "settled"), new Promise((r) => setTimeout(r, 50, "waiting"))]), "settled");
+  c.take(frame(2));
+  await last;
+  await c.repaint();
+  assert.deepEqual(wants, ["1", "2"]);
+  assert.equal(painted.at(-1).f, c.store.get(2));
+  assert.deepEqual(events.filter(([t]) => t === "failed"), []);
+});
+
+/** A newer want that still lists a step's frame leaves that step waiting until its frame lands: only a frame left out is passed. */
+test("a step still wanted is still waited for", async () => {
+  const wants = [];
+  const { c } = rig({ held: [0], decode: 1, wants });
+  await c.repaint();
+  let done = false;
+  const first = c.show(1).then(() => (done = true));
+  c.show(1);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(done, false);
+  c.take(frame(1));
+  await first;
+});
+
 /** Each failure reaches the page as `failed` with its scope by name: a frame, the series (index -1), the paint as the worker's. */
 test("each failure is said with its scope", async () => {
   const wants = [];

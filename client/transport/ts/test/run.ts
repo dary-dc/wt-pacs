@@ -1,11 +1,11 @@
 /**
- * Tests for the TypeScript client's asks and reads, against the Node stub — run with:
+ * Tests for the TypeScript client's lists and reads, against the Node stub — run with:
  *   bash client/transport/ts/build.sh && node client/transport/ts/test/run.mjs
  */
 
 import { TransportSession } from "../session.ts";
 import { TransportSession as WebSocketSession } from "../ws-session.ts";
-import { codestreamByte, StubTransport, type StubLink } from "./stub.ts";
+import { codestreamByte, envelope, StubTransport, type StubLink } from "./stub.ts";
 
 (globalThis as { WebTransport?: unknown }).WebTransport = StubTransport;
 const HASH = "00".repeat(32);
@@ -20,13 +20,13 @@ function assert(cond: boolean, msg: string) {
   }
 }
 
-async function drive(link: StubLink, asks: number, options?: Parameters<typeof TransportSession.connect>[2]) {
+/** One list of frames `0..frames`, until all have come. */
+async function drive(link: StubLink, frames: number) {
   StubTransport.link = link;
-  const session = await TransportSession.connect("https://stub/", HASH, options);
+  const session = await TransportSession.connect("https://stub/", HASH);
   const stub = StubTransport.last!;
-  const results = await Promise.all(
-    Array.from({ length: asks }, (_, i) => session.requestFrame(i)),
-  );
+  const results: { frameIndex: number; bytes: Uint8Array }[] = [];
+  await new Promise<void>((done) => session.want([[0, frames - 1]], [], (f) => results.push(f) === frames && done()));
   return { session, stub, results };
 }
 
@@ -34,11 +34,14 @@ function inOrder(v: number[]): boolean {
   return v.every((x, i) => i === 0 || v[i - 1] < x);
 }
 
-/** Every ask goes out at once, and every frame comes back in ask order. */
-async function everyAskGoesOutAtOnce() {
-  const { stub, results } = await drive({ rttMs: 20, tfMs: 2, bytes: 16 }, 6);
-  assert(stub.maxInFlight === 6, `6 asks in flight, saw ${stub.maxInFlight}`);
+/** A list is one `want`, with no `resend` unless one names a frame, and every frame comes back in its order. */
+async function aListIsOneWantAndItsFramesComeInOrder() {
+  const { session, stub, results } = await drive({ rttMs: 20, tfMs: 2, bytes: 16 }, 6);
+  assert(stub.lists.length === 1 && !("resend" in stub.lists[0]), `one want, no resend (${JSON.stringify(stub.lists)})`);
   assert(results.length === 6 && inOrder(results.map((r) => r.frameIndex)), "all frames, in order");
+  session.want([[2, 2]], [2], () => {});
+  await new Promise((r) => setTimeout(r, 10));
+  assert(JSON.stringify(stub.lists[1]) === '{"order":[[2,2]],"resend":[2]}', `resend rides the list that names it (${JSON.stringify(stub.lists[1])})`);
 }
 
 const intact = (r: { frameIndex: number; bytes: Uint8Array }) => r.bytes.every((b, i) => b === codestreamByte(r.frameIndex, i));
@@ -54,28 +57,36 @@ async function aFrameIsReadAPieceARead() {
 async function aCutFrameIsNamedWithItsBytes() {
   StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 10_000, chunk: 1000, cutAfter: 5008 };
   const session = await TransportSession.connect("https://stub/", HASH);
-  const why = await session.requestFrame(0).then(() => "delivered", (e) => String(e.message));
+  const why = await new Promise<string>((r) => session.want([[0, 0]], [], () => r("delivered"), (_, reason) => r(reason)));
   assert(why.includes("truncated: 5000 of 10000 bytes"), `a cut frame is named, saw "${why}"`);
 }
 
-/** A control write that fails takes its waiter with it: the same frame asked again is a fresh
- *  ask, not "already requested", and neither it nor a fill leaves a rejection unobserved. */
-async function aFailedAskWriteDisarmsItsWaiter() {
+/** A list whose control write fails leaves no rejection unobserved, and its frames owed are named once the session goes. */
+async function aFailedListWriteLeavesNoRejectionUnobserved() {
   const unobserved: string[] = [];
   const onUnobserved = (e: unknown) => void unobserved.push(String(e));
   process.on("unhandledRejection", onUnobserved);
   StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16, failWrites: true };
   const session = await TransportSession.connect("https://stub/", HASH);
-  const why = (p: Promise<unknown>) => p.then(() => "delivered", (e) => String(e.message));
-  const first = await why(session.requestFrame(4));
-  const again = await why(session.requestFrame(4));
-  session.fillFrames(0, 1, () => {});
+  session.want([[0, 1]], [1], () => {});
   await new Promise((r) => setTimeout(r, 50));
   process.off("unhandledRejection", onUnobserved);
-  assert(/reset/.test(first), `failed ask write: the ask rejects with the write's error, saw "${first}"`);
-  assert(/reset/.test(again), `failed ask write: asking again is a fresh ask, saw "${again}"`);
-  assert(session["waiters"].size === 0, `failed ask write: no waiter is left armed (${session["waiters"].size})`);
-  assert(unobserved.length === 0, `failed ask write: no rejection goes unobserved (${unobserved.join("; ") || "none"})`);
+  assert(unobserved.length === 0, `failed list write: no rejection goes unobserved (${unobserved.join("; ") || "none"})`);
+}
+
+/** A frame the server wrote under an older list and finishes after a newer list dropped it reaches the newest
+ *  list's callback: the server will not write it again, so dropping it would lose it. docs/WIRE.md §The list */
+async function aFrameFinishedAfterTheListDroppedItIsTaken() {
+  // Writes fail, so the stub serves nothing of its own: only the frame the test sends.
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 16, failWrites: true };
+  const session = await TransportSession.connect("https://stub/", HASH);
+  const older: number[] = [];
+  const newest: number[] = [];
+  session.want([[0, 3]], [], (f) => older.push(f.frameIndex));
+  session.want([[5, 6]], [], (f) => newest.push(f.frameIndex));
+  StubTransport.last!["send"](envelope(2, 16));
+  await new Promise((r) => setTimeout(r, 20));
+  assert(older.length === 0 && newest.join() === "2", `a frame the newest list does not name is taken by it (${newest})`);
 }
 
 /** A WebSocket that opens at once and takes its server's messages and close from the test. */
@@ -93,14 +104,14 @@ class FakeWebSocket {
   close() {}
 }
 
-/** A WebSocket reset inside a fill's frame: the session reads closed when that frame's cut is named, so the
+/** A WebSocket reset inside a list's frame: the session reads closed when that frame's cut is named, so the
  *  downloader resumes rather than failing the run as refused; the whole frame before it is delivered. */
 async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
   (globalThis as { WebSocket?: unknown }).WebSocket = FakeWebSocket;
   const session = await WebSocketSession.connect("https://stub/", HASH);
   const delivered: number[] = [];
   const cut: string[] = [];
-  session.fillFrames(0, 1, (f) => delivered.push(f.frameIndex), (i, why) => cut.push(`${i} ${why} closed=${session.stats().closed !== null}`));
+  session.want([[0, 1]], [], (f) => delivered.push(f.frameIndex), (i, why) => cut.push(`${i} ${why} closed=${session.stats().closed !== null}`));
   const socket = FakeWebSocket.last;
   const head = (index: number, len: number) => {
     const v = new DataView(new ArrayBuffer(8));
@@ -115,7 +126,24 @@ async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
   assert(cut.length === 1 && cut[0].startsWith("1 truncated: 10 of 100 bytes") && cut[0].endsWith("closed=true"), `reset WebSocket: the cut frame is named with the session closed (${cut})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
+/** A frame cut on its way under an older list is named to the newest list's `onError`, so the page counts it had and
+ *  names it in `resend` when it wants it again. */
+async function aFrameCutUnderAnOlderListIsNamed() {
+  (globalThis as { WebSocket?: unknown }).WebSocket = FakeWebSocket;
+  const session = await WebSocketSession.connect("https://stub/", HASH);
+  const named: string[] = [];
+  session.want([[0, 1]], [], () => {});
+  session.want([[5, 6]], [], () => {}, (i, why) => named.push(`${i} ${why}`));
+  const head = new DataView(new ArrayBuffer(8));
+  head.setUint32(0, 4 + 100, false);
+  head.setUint32(4, 0, false);
+  FakeWebSocket.last.onmessage!({ data: Uint8Array.from([...new Uint8Array(head.buffer), ...new Uint8Array(10)]).buffer });
+  FakeWebSocket.last.onclose!({ code: 1006, reason: "" });
+  await new Promise((r) => setTimeout(r, 20));
+  assert(named.some((n) => n.startsWith("0 truncated")), `a frame cut under an older list is named to the newest (${named})`);
+}
+
+for (const t of [aListIsOneWantAndItsFramesComeInOrder, aFrameIsReadAPieceARead, aCutFrameIsNamedWithItsBytes, aFailedListWriteLeavesNoRejectionUnobserved, aFrameFinishedAfterTheListDroppedItIsTaken, aResetWebSocketIsClosedWhenItsCutFrameIsNamed, aFrameCutUnderAnOlderListIsNamed]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

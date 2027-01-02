@@ -12,10 +12,11 @@
 <body>
   <h1>Back-to-back refusals</h1>
   <p>
-    <code>n</code> asks (<code>requestFrame</code>) whose every index is out of range, so the
-    server answers with <code>n</code> <code>FrameError</code> messages back to back on the control stream. Every
-    waiter must reject promptly with the server's reason; a waiter that only ends on the
-    15 s client timeout means a control message was lost.
+    <code>n</code> lists (<code>want</code>), one after another, each naming a frame past the series, so the
+    server refuses each whole with a <code>frame_error</code> on the control stream. Each must reach the list's
+    <code>onError</code> with the server's reason within 5 s; one that does not means a control message was lost.
+    A list sent before the last one's refusal arrived is replaced by it (<code>docs/WIRE.md</code> §The list), so the
+    lists are sent in turn, not back to back.
   </p>
   <p>
     Query: <code>client=ts|wasm|ws</code> · <code>n=64</code> (refused asks) ·
@@ -49,16 +50,22 @@
       log("connect", client, cfg.wt_url, "n", n);
 
       // Indices far past any series: every one is refused.
-      const indices = Uint32Array.from({ length: n }, (_, i) => 1_000_000 + i);
       const t0 = performance.now();
-      const results = await Promise.all([...indices].map(async (frame) => {
-        try {
-          await session.requestFrame(frame);
-          return { frame, ms: null, delivered: true };
-        } catch (err) {
-          return { frame, ms: Math.round(performance.now() - t0), message: String(err?.message ?? err) };
-        }
-      }));
+      const results = [];
+      for (let i = 0; i < n; i++) {
+        const frame = 1_000_000 + i;
+        const outcome = await new Promise((settle) => {
+          const late = setTimeout(() => settle({ frame, ms: null, message: "timeout: no refusal within 5 s" }), 5000);
+          const done = (o) => { clearTimeout(late); settle(o); };
+          try {
+            session.want([[frame, frame]], [], () => done({ frame, ms: null, delivered: true }), (index, reason) =>
+              done({ frame, ms: Math.round(performance.now() - t0), message: index === frame ? `unavailable: ${reason}` : `refused ${index}: ${reason}` }));
+          } catch (err) {
+            done({ frame, ms: null, message: String(err?.message ?? err) });
+          }
+        });
+        results.push(outcome);
+      }
       for (const outcome of results) log(JSON.stringify(outcome));
       const summary = {
         client,

@@ -49,11 +49,7 @@ async fn main() -> Result<()> {
         .await
         .context("open bi ready")?;
 
-    for frame in 0..args.warm {
-        write_msg(&mut control, &FodMsg::RequestFrame { frame })
-            .await
-            .context("warm ask")?;
-    }
+    write_msg(&mut control, &fod::want(&(0..args.warm).collect::<Vec<_>>(), vec![])).await.context("warm list")?;
     for _ in 0..args.warm {
         match tokio::time::timeout(Duration::from_secs(10), rx.recv()).await {
             Ok(Some(_)) => {}
@@ -67,7 +63,7 @@ async fn main() -> Result<()> {
         .context("ask the relay to rebind")?;
 
     let started = Instant::now();
-    let ask = write_msg(&mut control, &FodMsg::RequestFrame { frame: args.warm }).await;
+    let ask = write_msg(&mut control, &fod::want(&[args.warm], vec![])).await;
     let (verdict, detail) = match ask {
         Err(err) => ("write-failed".to_string(), format!("{err:#}")),
         Ok(()) => {

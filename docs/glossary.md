@@ -21,13 +21,18 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | metadata group | one level's attributes for one UID — exam, series, instance or private — a row of the study DB, its bytes and their XXH3-64; not a frame **group**, nor a DICOM tag group |
 | coded frame | one frame's coded data as stored and sent, whatever the codec; an HTJ2K codestream, or an AV1 payload |
 | AV1 payload | one DICOM frame's AV1 data: a 16-byte header and its temporal units, the top and the low stream's when split ([`av1/payload-format.md`](av1/payload-format.md)); never an "AV1 frame", which is the AV1 specification's own term |
-| FoD | the control messages on the session's bidirectional stream: the client's asks, the server's refusals ([`WIRE.md`](WIRE.md) §FoD messages) |
+| FoD | the control messages on the session's bidirectional stream: the client's lists, the server's refusals ([`WIRE.md`](WIRE.md) §FoD messages) |
 | envelope | `[4B display_index][coded frame]`, one frame, sent behind its 4-byte length on a media stream |
 | Media-complete | a frame is complete when its envelope's last byte arrives; no acknowledgement message ([`WIRE.md`](WIRE.md)) |
-| media streams | how the server lays frames on QUIC: one uni stream a frame, asks ranked above the fill ([`WIRE.md`](WIRE.md) §Media streams); *stream mode* named the choice while there was one, to 2026-12-02 |
-| ask | a request for one frame, `request_frame`, served next |
-| fill | frames the server pushes in index order, `stream_frames`; on the wire one contiguous **run** at a time |
-| the opening ask | an ask or a fill carried in the session URL, served behind the accept |
+| media streams | how the server lays frames on QUIC: one uni stream a frame, each ranked below the one written before it ([`WIRE.md`](WIRE.md) §Media streams); *stream mode* named the choice while there was one, to 2026-12-02 |
+| ask | the page's request for a frame by name: it goes first in **the list** (`request_frame` until 2026-12-31) |
+| the list | the frames the page wants from the wire, those asked by name first, then the **memory window**'s it has not received, in the order it wants them, sent whole as one `want` each time it changes but by a landing; the newest replaces the last, and it is the only message that asks for frames ([`WIRE.md`](WIRE.md) §The list) |
+| resend | of a list: the frames the page had on this connection (landed, or failed on their way) and needs again, each named once; the server clears their *written* bit, so it writes them again ([`WIRE.md`](WIRE.md) §The list) |
+| written | of a frame: handed to the QUIC library (or the WebSocket), first byte to last, never taken back (under the shallow buffer in pieces, as the send window frees room); a frame is written once a connection unless the page names it in a list's **resend** |
+| QUIC send buffer | on the server, bytes written and not yet sent on the network, all frames together; kept **shallow**: another frame is written only while it holds under **L**, 64 KiB ([`WIRE.md`](WIRE.md) §The list) |
+| under way | on the server, bytes written to QUIC and not yet acknowledged, all streams together; held to quinn's send window, **W**, 4 MiB, each frame written in 64 KiB pieces ([`WIRE.md`](WIRE.md) §The list) |
+| network queue | bytes sent and waiting in the network at its slowest link; only the congestion controller shortens it, not L |
+| the opening ask | a first list of one range carried in the session URL, `?ask=list:A-B`, served behind the accept |
 | early SETTINGS | the server's SETTINGS in its handshake flight, at 0.5 RTT (a crate patch, `settings-in-handshake`) |
 | tile | the server's read of one asked frame (`TileReader`); not a codec's tile, which is said in full ("AV1 tile", "HTJ2K tile") |
 | ring | the io_uring ring a tile session builds on its first page-cache miss ([`adr/disk-access.md`](adr/disk-access.md) §1) |

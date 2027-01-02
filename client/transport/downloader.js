@@ -37,7 +37,6 @@ let dial = null;
 let dialling = null;
 /** Set once the page's own pair has been dialled: every later dial reads `cfg.transportFile` first. */
 let dialled = false;
-let asksInFlight = 0;
 // The dial and the decoders start together; dispatch waits on this, the dial does not.
 let decodersUp = false;
 let decoderLoss = "none is configured";
@@ -62,7 +61,7 @@ const decoders = [];
 /** index → { state, priority, stamps, bytes, decoder, attempts }. State: wire | reading | queued | decoding, the last until the page acknowledges it. */
 const records = new Map();
 const queue = { ask: [], fill: [] };
-/** Fill frames the consumer wants and the wire has not delivered; never one an ask carries, which the ask settles. */
+/** Frames the last list sent names and the wire has not delivered. */
 const wanted = new Set();
 /** The consumer's want, in its order, each frame until its bytes are here. docs/client/evidence/frame-store-owner.md §3, *Built* */
 let order = new Set();
@@ -73,10 +72,6 @@ let keptForWant = false;
 /** A level series' prefixes, kept for the session so a rest asked again still finds its own; rests landed before it. client/README.md §Deliveries */
 const prefixes = new Map();
 const parked = new Map();
-/** Fills put on the wire. */
-let runs = 0;
-/** A run the want's head left, owed until an ask lands behind it: what the run wrote is here by then. docs/WIRE.md §An ask during a fill */
-const ended = new Set();
 /** The series' kept coded frames (client/transport/cache.js), once `start` has opened them; null with no `cfg.cache`. */
 let cache = null;
 let opened = null;
@@ -84,7 +79,7 @@ let opened = null;
 let quietNow = null;
 /** Keyframes of the groups decoded again from the keyframe: a decode failing inside one again fails, so a frame that never decodes ends. */
 const regrouped = new Set();
-/** Entries from `from` are the view's exact frames, asked beside the want on a decoder of their own. docs/client/evidence/exact-frames-as-further-indexes.md */
+/** Entries from `from` are the view's exact frames, named in the list on a decoder of their own. docs/client/evidence/exact-frames-as-further-indexes.md */
 let exact = null;
 const arrivals = { bytes: 0, frames: 0 };
 
@@ -99,6 +94,8 @@ const sleepUnlessNetwork = (ms) => new Promise((r) => {
 
 /** `lost`: the session went and its re-dials failed, so the view asks it again while it wants it (docs/client/design.md §Decided). */
 function fail(index, reason, lost = false) {
+  named.delete(index);
+  exact?.asked.delete(index);
   records.delete(index);
   wanted.delete(index);
   order.delete(index);
@@ -224,14 +221,6 @@ function lose(d, reason) {
   pump();
 }
 
-function addToFill(indices, askMs) {
-  for (const i of wholeGroups(indices)) {
-    if (records.has(i) || fromCache(i, "fill")) continue;
-    record(i, "fill", askMs);
-    wanted.add(i);
-  }
-}
-
 function record(index, priority, askMs) {
   const stamps = { ask: askMs, lastByte: 0, dispatched: 0, decodeStart: 0, decodeEnd: 0 };
   records.set(index, { state: "wire", priority, stamps, attempts: 0 });
@@ -242,11 +231,14 @@ function arrived(index, frame) {
   boot.firstIn ??= now();
   redialledAt = -Infinity;
   wanted.delete(index);
+  named.delete(index);
+  hadHere.add(index);
   arrivals.bytes += frame.bytes.length;
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
-  if (!cfg.levels) landed(index, frame, since);
+  if (exact && index >= exact.from) exactLanded(index, frame.bytes);
+  else if (!cfg.levels) landed(index, frame, since);
   else layered(index, frame, since);
   watch();
 }
@@ -279,11 +271,9 @@ function joined(i, rest) {
 
 function landed(index, frame, since) {
   const rec = records.get(index);
-  // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*;
-  // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
+  // A frame no record covers, or a second copy of one in hand, is dropped: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*
   if (rec?.state !== "wire") return;
   order.delete(index);
-  if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
   inHand(index, rec, frame.bytes);
@@ -326,7 +316,7 @@ async function read(index, rec) {
   toWire(index, rec, `frame ${index}'s kept copy was refused`);
 }
 
-/** A want replaces the order and nothing else: what is owed stays owed. */
+/** A want replaces the order and nothing else: a frame named stays named. */
 function setWant(indices) {
   order = new Set(wholeGroups(indices));
   decodeAt = new Map([...order].map((i, at) => [i, at]));
@@ -397,158 +387,65 @@ function unqueue(i) {
   return decodeAt.has(i);
 }
 
-/** The want's head first: one run while it ascends D_min frames or more and nothing else is owed, else up to D_min asks. */
+/** The list: the frames named, those a frame in hand waits on, then the want's, neither held nor kept (the cache's are read); sent whole whenever it changes but by landing. docs/WIRE.md §The list */
 function serveWant() {
   serveKept();
   for (const i of order) if (held(i)) order.delete(i);
-  // Frames the cache holds are read as the decoders free, never asked.
-  const wire = [...order].filter((i) => !cache?.has(i));
-  const [head] = wire;
-  if (head === undefined) return;
-  const owed = owedAsks().length;
-  if (owed === 0) forgetEnded();
-  if (wanted.size) {
-    // The run's next frame is waited for: docs/client/evidence/ask-order-during-fill.md §Experiment 2.
-    if (head === Math.min(...wanted)) return;
-    // The run no longer serves the head: the next ask ends it on the server.
-    for (const i of wanted) ended.add(i);
-    wanted.clear();
-  }
-  // The head is asked at once, so a head the ended run had in flight crosses twice.
-  if (ended.delete(head)) records.delete(head);
-  const unsent = wire.filter((i) => !records.has(i));
-  let inRun = 1;
-  runEnd(head, (i) => i === unsent[inRun] && ++inRun);
-  // Before the session opens, a want the run covers whole rides the dial however short: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*
-  const whole = !session && inRun === unsent.length;
-  if (owed === 0 && ended.size === 0 && unsent[0] === head && (inRun >= cfg.askDepth || whole)) {
-    addToFill(unsent.slice(0, inRun), now());
-    return void issueFill();
-  }
-  if (!session || session.stats().closed) return;
-  for (const i of unsent.slice(0, Math.max(0, cfg.askDepth - owed))) {
-    record(i, "ask", now());
-    ask(i, session);
-  }
+  if (session && !session.stats().closed) sendList(listed());
 }
 
-/** A later frame of its group in hand waits on it, and the server finishes every stream it wrote: docs/adr/stream-shape.md §Decode failures */
+function listed() {
+  const waited = [...records.keys()].filter((i) => records.get(i).state === "wire" && waitedOn(i)).sort((a, b) => a - b);
+  return [...new Set([...named, ...waited, ...order])].filter((i) => !held(i) && !cache?.has(i) && !exactHeld(i));
+}
+
+/** A later frame of its group in hand waits on it, so a new connection lists it whatever the want: docs/adr/stream-shape.md §Decode failures */
 const waitedOn = (index) => {
   for (let j = index + 1; !isKey(j); j++) if (held(j)) return true;
   return false;
 };
 
-/** A frame waited on stays, owed as an ask, so a resumed session asks it again. */
-function forgetEnded() {
-  for (const i of ended) {
-    const rec = records.get(i);
-    if (rec?.state !== "wire") continue;
-    if (waitedOn(i)) rec.priority = "ask";
-    else records.delete(i);
-  }
-  ended.clear();
-}
+/** Frames asked by name, ahead of the want in the list until they land or fail: an exact frame, a press, one a decoder lost. */
+const named = new Set();
+let listSent = { session: null, frames: [] };
+/** Frames that landed, or failed on their way, on this connection since `resend` last named them. LIST-NEVER-TWICE §5 A */
+let hadHere = new Set();
 
-/** The server ends a running fill for an ask, so the remainder is re-issued on the asked frame's envelope head. docs/WIRE.md §An ask during a fill */
-async function ask(index, s) {
+/** One `want`; a frame of it had here goes in its `resend`, once, so the server writes it again. */
+function sendList(list) {
+  if (listSent.session !== session) hadHere = new Set();
+  const owed = listSent.session === session ? listSent.frames.filter((i) => wanted.has(i)) : [];
+  if (owed.length === list.length && owed.every((i, k) => i === list[k])) return;
+  const resend = list.filter((i) => hadHere.delete(i));
+  // A frame dropped keeps its record: the server finishes what it has written, and it lands if it comes.
+  for (const i of wanted) if (!list.includes(i)) wanted.delete(i);
+  for (const i of list) if (!records.has(i) && !(exact && i >= exact.from)) record(i, "fill", now());
+  for (const i of list) wanted.add(i);
+  listSent = { session, frames: list };
   const ep = epoch;
-  // Released once: a second `stream_frames` for the same remainder ends the first and re-sends what it wrote.
-  let holding = true;
-  const release = () => {
-    if (!holding || ep !== epoch) return;
-    holding = false;
-    asksInFlight -= 1;
-    issueFill();
-  };
-  asksInFlight += 1;
-  watch();
-  const promise = requestOnce(s, index, release);
-  try {
-    const frame = await promise;
-    if (ep === epoch) arrived(index, frame);
-  } catch (e) {
-    if (ep === epoch && !lost(e?.name === "FrameTimeoutError")) {
-      fail(index, String(e?.message ?? e));
-      pump();
-    }
-  } finally {
-    // A retired session's asks were dropped from the count with it.
-    release();
-  }
-}
-
-/** Asks a session has on the wire: the session refuses a second of the same frame. */
-const onWire = new Map();
-function requestOnce(s, index, onHead) {
-  const held = onWire.get(index);
-  if (held?.session === s) return held.promise;
-  const promise = s.requestFrame(index, onHead);
-  onWire.set(index, { session: s, promise });
-  const forget = () => onWire.get(index)?.promise === promise && onWire.delete(index);
-  promise.then(forget, forget);
-  return promise;
-}
-
-function askFor(s, index) {
-  const rec = records.get(index);
-  if (rec) rec.forWant = false;
-  if (rec?.priority === "ask" || fromCache(index, "ask")) return;
-  if (rec?.state === "reading") return void (rec.priority = "ask");
-  // In hand already: up the queue. Still owed by the fill: to the wire, where the server serves it next.
-  if (rec && rec.state !== "wire") return void promote(index);
-  wanted.delete(index);
-  if (rec) rec.priority = "ask";
-  else record(index, "ask", now());
-  ask(index, s);
-}
-
-/** The wire carries one contiguous run of what is wanted at a time. docs/ARCHITECTURE.md §The downloader */
-function nextRun() {
-  if (wanted.size === 0) return null;
-  const from = Math.min(...wanted);
-  return { from, to: runEnd(from, (i) => wanted.has(i)) };
-}
-
-const owes = (from, to) => [...wanted].some((i) => i >= from && i <= to);
-
-/** The contiguous run from `from` over the frames `next` admits. */
-function runEnd(from, next) {
-  let to = from;
-  while (next(to + 1)) to++;
-  return to;
-}
-
-function fillHandlers(from, to) {
-  const ep = epoch;
-  return {
-    onFrame: (frame) => {
-      if (ep !== epoch) return;
-      const issued = runs;
-      const owed = wanted.has(frame.frameIndex);
-      arrived(frame.frameIndex, frame);
-      // A fill while a frame of this run is in flight would end it on the server and send that frame again.
-      if (owed && !owes(from, to) && runs === issued) issueFill();
-    },
-    // A refused range is one frame_error at `from`, so the run fails whole.
-    onError: (_index, reason) => {
-      if (ep !== epoch || lost()) return;
-      const issued = runs;
-      for (let i = from; i <= to; i++) if (wanted.has(i)) fail(i, reason);
-      if (runs === issued) issueFill();
-    },
-  };
-}
-
-function issueFill() {
-  if (asksInFlight > 0 || !session || session.stats().closed) return;
-  const run = nextRun();
-  if (!run) return;
-  const { onFrame, onError } = fillHandlers(run.from, run.to);
-  session.fillFrames(run.from, run.to, onFrame, onError);
-  runs += 1;
+  session.want(ranges(list), resend, (f) => ep === epoch && arrived(f.frameIndex, f), failedOnItsWay(ep));
   watch();
 }
 
+/** A frame failed on its way is had here whatever list it was written under; it fails in the want only while wanted. */
+const failedOnItsWay = (ep) => (i, reason) => {
+  if (ep !== epoch) return;
+  hadHere.add(i);
+  if (lost() || !wanted.has(i)) return;
+  fail(i, reason);
+  pump();
+};
+
+/** Distinct `frames` as inclusive ranges in their order, each a run of neighbours in one direction. */
+function ranges(frames) {
+  const out = [];
+  for (const i of frames) {
+    const r = out.at(-1);
+    if (r && Math.abs(i - r[1]) === 1 && (r[0] === r[1] || Math.sign(r[1] - r[0]) === i - r[1])) r[1] = i;
+    else out.push([i, i]);
+  }
+  return out;
+}
 
 /** No byte for `quietMs` since the oldest work still owed is a dead path; each re-dial it causes doubles the
  *  wait until a session delivers. A frame slower than the wait still moves bytes. docs/ARCHITECTURE.md §Detection by the bytes */
@@ -588,17 +485,11 @@ function sessionEnded(s) {
   toConsumer({ kind: "ended", cause: closedBy ? "closed" : "silent", code: code === undefined ? null : Number(code) });
 }
 
-const owedAsks = () =>
-  [...records].filter(([, r]) => r.state === "wire" && r.priority === "ask").map(([i]) => i);
-
-const anythingOwed = () => wanted.size > 0 || owedAsks().length > 0;
-
-const reaskOwed = () => { for (const i of owedAsks()) ask(i, session); };
+const anythingOwed = () => wanted.size > 0 || named.size > 0;
 
 function overtake() {
   networkMoved = false;
   epoch += 1;
-  asksInFlight = 0;
   dialling = null;
   endEpoch(OVERTAKEN);
   epochOver = new Promise((r) => { endEpoch = r; });
@@ -645,7 +536,6 @@ async function resume(idle) {
     redialledAt = performance.now();
     try {
       await connect();
-      reaskOwed();
       return void resumedAt.push(now());
     } catch {
       /* the next turn waits out the rest of `redialMs` */
@@ -660,7 +550,7 @@ function onDone(d) {
   wakeIfQuiet();
 }
 
-const isQuiet = () => wanted.size === 0 && queue.ask.length + queue.fill.length === 0 && owedAsks().length === 0 && decoders.every((d) => d.outstanding === 0);
+const isQuiet = () => wanted.size === 0 && named.size === 0 && queue.ask.length + queue.fill.length === 0 && decoders.every((d) => d.outstanding === 0);
 
 function wakeIfQuiet() {
   if (quietNow && isQuiet()) quietNow = void quietNow.resolve();
@@ -735,7 +625,20 @@ async function toWire(index, rec, reason) {
   if (records.get(index) !== rec) return;
   if (!s) return fail(index, reason, lost);
   rec.priority = "ask";
-  ask(index, s);
+  named.add(index);
+  serveWant();
+}
+
+/** Asked by name: up the queue if in hand, read if kept, else named in the list. */
+function askFor(index) {
+  const rec = records.get(index);
+  if (rec) rec.forWant = false;
+  if (rec?.priority === "ask" || fromCache(index, "ask")) return;
+  if (rec?.state === "reading") return void (rec.priority = "ask");
+  if (rec && rec.state !== "wire") return void promote(index);
+  if (rec) rec.priority = "ask";
+  else record(index, "ask", now());
+  named.add(index);
 }
 
 /** A frame is kept once its decode did not fail: exact, or unchecked as every AV1 view frame is (provisional, cache-plan.md §11.11 question 3). */
@@ -749,23 +652,28 @@ function keep({ index, exact, bytes }) {
 /** The exact frames' decoder, up before any press; their digests by entry, as a level series' are. */
 function exactOn({ from, decoder, digests }) {
   const init = { decoder, groupLength: 1, digests: [...Array(from).fill(null), ...digests] };
-  exact = { from, init, decoder: spawn(init), held: new Set() };
+  exact = { from, init, decoder: spawn(init), held: new Set(), asked: new Map() };
 }
 
-/** An exact frame: kept, or straight from the session; to its decoder, never into the want, the groups, the owed count or the fill. */
+/** An exact frame in hand or on its decoder: never listed again until it is done. */
+const exactHeld = (index) => exact?.held.has(index) || exact?.asked.has(index) && !named.has(index);
+
+/** An exact frame: kept, or named in the list; to its decoder, never into the want, the groups or the decode queues. */
 async function askExact(index) {
-  const stamps = { ask: now(), lastByte: 0, dispatched: 0, decodeStart: 0, decodeEnd: 0 };
-  let bytes = cache?.has(index) ? await cache.read(index) : null;
-  if (!bytes) {
-    const s = await live().catch(() => null);
-    if (!s) return void fail(index, "no session: its re-dials failed", true);
-    // Lost with its session, it is asked again on the next, as an owed ask is.
-    const again = (e) => (s !== session || lost(e?.name === "FrameTimeoutError") ? askExact(index) : void fail(index, String(e?.message ?? e)));
-    const frame = await requestOnce(s, index).catch(again);
-    if (!frame) return;
-    bytes = frame.bytes;
-  }
-  stamps.lastByte = stamps.dispatched = now();
+  exact.asked.set(index, now());
+  const bytes = cache?.has(index) ? await cache.read(index) : null;
+  if (bytes) return exactLanded(index, bytes);
+  const s = await live().catch(() => null);
+  if (!s) return void fail(index, "no session: its re-dials failed", true);
+  named.add(index);
+  serveWant();
+}
+
+async function exactLanded(index, bytes) {
+  const asked = exact.asked.get(index);
+  if (asked === undefined) return void session?.releaseWireBuffer(bytes.buffer);
+  exact.asked.delete(index);
+  const stamps = { ask: asked, lastByte: now(), dispatched: now(), decodeStart: 0, decodeEnd: 0 };
   stamps.wireMs = stamps.lastByte - stamps.ask;
   const d = exact.decoder;
   await d.up;
@@ -833,8 +741,7 @@ async function start(m) {
   if (cfg.fallback) failedHosts = readFailedHosts();
   cache = await opened;
   if (cache) toConsumer({ kind: "kept", indices: cache.kept() });
-  // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates
-  // dispatch alone — docs/ARCHITECTURE.md §The downloader.
+  // The decoders come up without the session URL, which arrives in `dial`; `decodersUp` gates dispatch alone: docs/ARCHITECTURE.md §The downloader
   if (cfg.want) setWant(cfg.want);
   if (cfg.decode) await Promise.all(ready);
   boot.decodersReady = now();
@@ -868,7 +775,7 @@ async function openSession(opening) {
   // The ring is sized by what can be between the wire and a decoder. docs/decode/README.md §The wire buffer ring
   const options = { wireBuffers: cfg.decoders * cfg.perDecoder + 2 };
   if (cfg.survival) options.dialMs = dialMs;
-  if (opening) options.fill = opening;
+  if (opening) options.list = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
   const next = await dialEither(options, first, ep).catch((e) => {
@@ -949,8 +856,10 @@ function adopt(next) {
   session = next;
   dialMs = deadlines.dialMs;
   owedSince = performance.now();
-  // A fill riding the dial goes on the wire with it, so its silence is watched from here.
+  // A list riding the dial goes on the wire with it, so its silence is watched from here.
   watch();
+  // A new connection is sent the whole list: its server has written nothing yet.
+  serveWant();
 }
 
 /** One dial at a time but a resume's: a dial from an earlier epoch closes what it opens, and its waiters join the newer dial. */
@@ -969,17 +878,27 @@ const OVERTAKEN = Symbol("overtaken");
 let endEpoch = () => {};
 let epochOver = new Promise((r) => { endEpoch = r; });
 
-/** A fill riding with the dial and a command behind it share the handshake. */
+/** A first list riding with the dial and a command behind it share the handshake. */
 async function dialOnce() {
   const ep = epoch;
-  // The range is known here, so it rides the session URL and is served behind the accept
-  // rather than a round trip later. docs/ARCHITECTURE.md
-  const run = nextRun();
-  const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
+  // A list of one range rides the session URL, served behind the accept rather than a round trip later: docs/ARCHITECTURE.md
+  const list = listed();
+  const [range, more] = ranges(list);
+  const opening = range && !more && {
+    from: range[0],
+    to: range[1],
+    onFrame: (f) => ep === epoch && arrived(f.frameIndex, f),
+    onError: failedOnItsWay(ep),
+  };
   const next = await openSession(opening);
   if (ep !== epoch) return void next.close();
+  if (opening) {
+    for (const i of list) if (!records.has(i) && !(exact && i >= exact.from)) record(i, "fill", now());
+    for (const i of list) wanted.add(i);
+    listSent = { session: next, frames: list };
+    hadHere = new Set();
+  }
   adopt(next);
-  if (!opening) issueFill();
 }
 
 /** A first dial is tried as a re-dial is: Chromium fails a handshake on a dark path as it fails a refusal. docs/ARCHITECTURE.md §A dial that never settles */
@@ -1039,9 +958,9 @@ async function command(e) {
     if (m.kind === "exact") return void exactOn(m);
     if (m.kind === "ask" && exact && m.index >= exact.from) return void (await askExact(m.index));
     if (m.kind === "ask") {
-      const s = await live();
-      for (const i of wholeGroups([m.index])) askFor(s, i);
-      return;
+      await live();
+      for (const i of wholeGroups([m.index])) askFor(i);
+      return void serveWant();
     }
     if (m.kind === "want") {
       // Set in its place among the acks, before any wait: set after a dial, it asks again what was acked meanwhile. docs/client/evidence/nearby-small-window.md

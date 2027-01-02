@@ -2,12 +2,11 @@
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
-use std::future::Future;
 use std::rc::Rc;
 
 use fod::{decode_fod_msg, encode_fod_msg, FodMsg};
 use frame_envelope::unwrap as unwrap_envelope;
-use futures::channel::{mpsc, oneshot};
+use futures::channel::mpsc;
 use futures::future::Fuse;
 use futures::{select, FutureExt, StreamExt};
 use gloo_timers::future::TimeoutFuture;
@@ -20,8 +19,6 @@ use web_sys::{
     WebTransportHash, WebTransportOptions, WritableStreamDefaultWriter,
 };
 
-const FRAME_TIMEOUT_MS: u32 = 15_000;
-
 #[wasm_bindgen]
 extern "C" {
     /// `connect`'s options, named as the TypeScript client names them. docs/CLIENTS.md §The seam
@@ -31,17 +28,18 @@ extern "C" {
     #[wasm_bindgen(method, getter, js_name = dialMs)]
     fn dial_ms(this: &ConnectOptions) -> Option<u32>;
     #[wasm_bindgen(method, getter)]
-    fn fill(this: &ConnectOptions) -> Option<OpeningFill>;
+    fn list(this: &ConnectOptions) -> Option<OpeningList>;
 
-    pub type OpeningFill;
+    /// `from` to `to`, either way.
+    pub type OpeningList;
     #[wasm_bindgen(method, getter)]
-    fn from(this: &OpeningFill) -> u32;
+    fn from(this: &OpeningList) -> u32;
     #[wasm_bindgen(method, getter)]
-    fn to(this: &OpeningFill) -> u32;
+    fn to(this: &OpeningList) -> u32;
     #[wasm_bindgen(method, getter, js_name = onFrame)]
-    fn on_frame(this: &OpeningFill) -> js_sys::Function;
+    fn on_frame(this: &OpeningList) -> js_sys::Function;
     #[wasm_bindgen(method, getter, js_name = onError)]
-    fn on_error(this: &OpeningFill) -> Option<js_sys::Function>;
+    fn on_error(this: &OpeningList) -> Option<js_sys::Function>;
 }
 
 thread_local! {
@@ -56,7 +54,7 @@ fn perf_now_ms() -> f64 {
     PERFORMANCE.with(|p| p.as_ref().map(web_sys::Performance::now).unwrap_or(0.0))
 }
 
-/// The ring: a frame lands in a buffer the consumer hands back, so a fill's peak is the pool and
+/// The ring: a frame lands in a buffer the consumer hands back, so a list's peak is the pool and
 /// not the series. `cap` 0 keeps none, which is one buffer per frame.
 /// docs/decode/README.md §The wire buffer ring
 #[derive(Default)]
@@ -231,7 +229,6 @@ async fn read_length_prefixed_frame(
     if !read_exact(reader, buf, frame_envelope::FRAME_HEAD_LEN, on_read).await? {
         return Ok(lost(buf.as_slice(), len - frame_envelope::INDEX_LEN));
     }
-    head_read(st, u32::from_be_bytes(buf.as_slice()[4..8].try_into().unwrap()));
     if !read_exact(reader, buf, 4 + len, on_read).await? {
         return Ok(lost(buf.as_slice(), len - frame_envelope::INDEX_LEN));
     }
@@ -241,16 +238,6 @@ async fn read_length_prefixed_frame(
     let codestream = js_buffer_from(codestream, &mut st.borrow_mut().wire);
     buf.consume(4 + len);
     Ok(Envelope::Frame { index, codestream })
-}
-
-/// An asked frame's head is read and its body is not: its `on_head` runs, after the borrow is
-/// released — it is JS and may re-enter the session. One that throws fails its ask.
-fn head_read(st: &Rc<RefCell<SessionState>>, index: u32) {
-    let on_head = st.borrow().waiters.get(&index).and_then(|w| w.on_head.clone());
-    if let Some(Err(e)) = on_head.map(|f| f.call0(&JsValue::NULL)) {
-        let why = e.dyn_ref::<js_sys::Error>().map_or_else(|| format!("{e:?}"), |e| String::from(e.message()));
-        fail_waiter(st, index, &format!("onHead threw: {why}"));
-    }
 }
 
 /// `head` is what arrived of `[4B BE len][4B BE index][codestream]` before the stream ended.
@@ -293,7 +280,7 @@ async fn pump_framed_stream(
             // Shared mode carries the whole run here, so the frames behind the lost one are gone too.
             Ok(Envelope::Lost { index, reason }) => {
                 if let Some(index) = index {
-                    fail_waiter(&st, index, &reason);
+                    fail_frame(&st, index, &reason);
                 }
                 break;
             }
@@ -303,20 +290,15 @@ async fn pump_framed_stream(
     let _ = JsFuture::from(reader.cancel()).await;
 }
 
-/// An asked frame settles its waiter; a fill frame goes straight to the fill's callback, which
-/// is called after the borrow is released — it is JS and may re-enter the session.
+/// Every frame that arrives goes to the newest list's `on_frame`, listed or not, called after the
+/// borrow is released — it is JS and may re-enter the session. `client/transport/ts/frame-session.ts` `deliver`.
 fn deliver(st: &Rc<RefCell<SessionState>>, index: u32, view: Uint8Array, now: f64) {
     let push = {
         let mut s = st.borrow_mut();
-        let owed = s.fill.as_mut().is_some_and(|f| f.pending.remove(&index));
-        if let Some(w) = s.waiters.remove(&index) {
-            let _ = w.tx.send((view, now));
-            return;
-        }
-        match s.fill.as_ref() {
-            Some(f) if owed => Some((f.ask_ms, f.on_frame.clone())),
-            _ => None,
-        }
+        s.list.as_mut().map(|l| {
+            l.pending.remove(&index);
+            (l.ask_ms, l.on_frame.clone())
+        })
     };
     if let Some((ask_ms, on_frame)) = push {
         if let Ok(result) = result_to_js(index, ask_ms, view, now) {
@@ -325,36 +307,29 @@ fn deliver(st: &Rc<RefCell<SessionState>>, index: u32, view: Uint8Array, now: f6
     }
 }
 
-/// A frame that will not arrive: the waiter rejects, or the fill's `onError` names it — the
-/// path a server `FrameError` takes. `client/transport/ts/frame-session.ts` `failWaiter`.
-fn fail_waiter(st: &Rc<RefCell<SessionState>>, index: u32, reason: &str) {
-    let refused = {
+/// A frame that will not arrive, listed or not, named to the newest list's `on_error`: the path a
+/// server `FrameError` takes. `client/transport/ts/frame-session.ts` `failFrame`.
+fn fail_frame(st: &Rc<RefCell<SessionState>>, index: u32, reason: &str) {
+    let on_error = {
         let mut s = st.borrow_mut();
-        let asked = s.waiters.remove(&index).is_some();
-        if asked {
-            s.errors.insert(index, reason.to_string());
-        }
-        let owed = s.fill.as_mut().is_some_and(|f| f.pending.remove(&index));
-        if asked || !owed {
-            None
-        } else {
-            s.fill.as_ref().and_then(|f| f.on_error.clone())
-        }
+        s.list.as_mut().and_then(|l| {
+            l.pending.remove(&index);
+            l.on_error.clone()
+        })
     };
-    if let Some(on_error) = refused {
+    if let Some(on_error) = on_error {
         let _ = on_error.call2(&JsValue::NULL, &JsValue::from(index), &JsValue::from_str(reason));
     }
 }
 
-/// The session is gone: every waiter woken, and every frame the fill was still owed named once.
+/// The session is gone: every frame the newest list was still owed named once.
 /// First reason wins — the stream ending and `closed` settling are the same event twice.
 fn fail_all(st: &Rc<RefCell<SessionState>>, reason: String) {
     let owed = {
         let mut s = st.borrow_mut();
         let reason = s.closed.get_or_insert(reason).clone();
-        s.waiters.clear();
-        match s.fill.take() {
-            Some(Fill { pending, on_error: Some(on_error), .. }) => Some((pending, on_error, reason)),
+        match s.list.take() {
+            Some(List { pending, on_error: Some(on_error), .. }) => Some((pending, on_error, reason)),
             _ => None,
         }
     };
@@ -399,46 +374,29 @@ async fn read_fod_msg(
     msg
 }
 
-/// A fill pushed as it lands: what is still owed, and where each frame goes. No timer per frame.
-struct Fill {
+/// The newest list: what it still owes, and where every frame that arrives goes. docs/WIRE.md §The list
+struct List {
     pending: HashSet<u32>,
     ask_ms: f64,
     on_frame: js_sys::Function,
     on_error: Option<js_sys::Function>,
 }
 
-struct Waiter {
-    tx: oneshot::Sender<(Uint8Array, f64)>,
-    on_head: Option<js_sys::Function>,
-}
-
 #[derive(Default)]
 struct SessionState {
-    waiters: HashMap<u32, Waiter>,
-    fill: Option<Fill>,
-    /// Set once the session is gone; a waiter armed after this would only reach the timeout.
+    list: Option<List>,
+    /// Set once the session is gone.
     closed: Option<String>,
-    /// The refusal an asked frame's waiter was dropped for, read by its `settle`.
-    errors: HashMap<u32, String>,
     wire: WireBuffers,
     /// `performance.now()` of the last byte any stream delivered: what a dead path stops moving.
     last_byte_ms: f64,
     media_reads: u32,
 }
 
-fn arm_fill(
-    st: &Rc<RefCell<SessionState>>,
-    from: u32,
-    to: u32,
-    on_frame: js_sys::Function,
-    on_error: Option<js_sys::Function>,
-) -> f64 {
-    let ask_ms = perf_now_ms();
-    let pending = (from..=to).collect();
-    st.borrow_mut().fill = Some(Fill { pending, ask_ms, on_frame, on_error });
-    ask_ms
+fn arm(st: &Rc<RefCell<SessionState>>, order: &[[u32; 2]], on_frame: js_sys::Function, on_error: Option<js_sys::Function>) {
+    let pending = order.iter().flat_map(|&[a, b]| if a <= b { a..=b } else { b..=a }).collect();
+    st.borrow_mut().list = Some(List { pending, ask_ms: perf_now_ms(), on_frame, on_error });
 }
-
 
 /// Open the transport; `dial_ms` closes a dial whose `ready` has not settled by then.
 async fn dial(url: &str, cert_sha256: &str, dial_ms: Option<u32>) -> Result<WebTransport, String> {
@@ -506,7 +464,7 @@ fn pump_control(reader: ReadableStreamDefaultReader, st: Rc<RefCell<SessionState
         let mut buf = RecvBuf::new();
         loop {
             match read_fod_msg(&reader, &mut buf, &st).await {
-                Ok(FodMsg::FrameError { frame_index, reason }) => fail_waiter(&st, frame_index, &reason),
+                Ok(FodMsg::FrameError { frame_index, reason }) => fail_frame(&st, frame_index, &reason),
                 Ok(_) => continue,
                 Err(_) => break,
             }
@@ -526,8 +484,8 @@ impl TransportSession {
         cert_sha256: String,
         options: Option<ConnectOptions>,
     ) -> Result<Self, String> {
-        let fill = options.as_ref().and_then(ConnectOptions::fill);
-        let url = match &fill {
+        let list = options.as_ref().and_then(ConnectOptions::list);
+        let url = match &list {
             Some(f) => fod::address_with_ask(&wt_url, f.from(), f.to()),
             None => wt_url,
         };
@@ -562,9 +520,9 @@ impl TransportSession {
             wire: WireBuffers { free: Vec::new(), cap },
             ..SessionState::default()
         }));
-        // The server is already pushing it, so the run is armed and never asked for.
-        if let Some(f) = fill {
-            arm_fill(&state, f.from(), f.to(), f.on_frame(), f.on_error());
+        // The server is already pushing it, so the list is armed and never sent.
+        if let Some(l) = list {
+            arm(&state, &[[l.from(), l.to()]], l.on_frame(), l.on_error());
         }
 
         watch_closed(&transport, Rc::clone(&state));
@@ -587,77 +545,27 @@ impl TransportSession {
         })
     }
 
-    /// Armed and on the wire before it returns, as the TypeScript client's ask is: a fill asked
-    /// next goes out behind it. docs/WIRE.md §An ask during a fill
-    pub fn request_frame(
+    /// On the wire as `want`, replacing the last list; `resend` names frames had here, to be written again.
+    pub fn want(
         &self,
-        frame_index: u32,
-        on_head: Option<js_sys::Function>,
-    ) -> Result<impl Future<Output = Result<JsValue, String>>, String> {
-        let ask_ms = perf_now_ms();
-        let (tx, rx) = oneshot::channel();
-        {
-            let mut s = self.state.borrow_mut();
-            if let Some(reason) = s.closed.clone() {
-                return Err(format!("frame {frame_index} unavailable: {reason}"));
-            }
-            if s.waiters.contains_key(&frame_index) {
-                return Err(format!("frame {frame_index} already requested"));
-            }
-            s.waiters.insert(frame_index, Waiter { tx, on_head });
-        }
-
-        let payload = encode_fod_msg(&FodMsg::RequestFrame {
-            frame: frame_index,
-        })
-        .map_err(|e| format!("encode FoD: {e}"))?;
-        if self.req_tx.unbounded_send(payload).is_err() {
-            self.state.borrow_mut().waiters.remove(&frame_index);
-            return Err("FoD request channel closed".into());
-        }
-
-        Ok(settle(rx, frame_index, ask_ms, Rc::clone(&self.state)))
-    }
-
-    /// A fill pushed as it lands, on the wire as `StreamFrames`: no waiter and no timer per
-    /// frame, so `end_stream` or a later fill simply drops what is still owed.
-    /// docs/CLIENTS.md#fills-are-pushed
-    pub fn fill_frames(
-        &self,
-        from: u32,
-        to: u32,
+        order: Vec<[u32; 2]>,
+        resend: Vec<u32>,
         on_frame: js_sys::Function,
         on_error: Option<js_sys::Function>,
-    ) -> Result<f64, String> {
-        if to < from {
-            return Err("fillFrames: to < from".into());
-        }
+    ) -> Result<(), String> {
         if let Some(reason) = self.state.borrow().closed.clone() {
             return Err(format!("session unavailable: {reason}"));
         }
-        let ask_ms = arm_fill(&self.state, from, to, on_frame, on_error);
-        let payload = encode_fod_msg(&FodMsg::StreamFrames { from, to })
-        .map_err(|e| format!("encode FoD: {e}"))?;
-        if self.req_tx.unbounded_send(payload).is_err() {
-            self.state.borrow_mut().fill = None;
-            return Err("FoD request channel closed".into());
-        }
-        Ok(ask_ms)
+        arm(&self.state, &order, on_frame, on_error);
+        let payload = encode_fod_msg(&FodMsg::Want { order, resend }).map_err(|e| format!("encode FoD: {e}"))?;
+        // A write that fails means the session is going, and its closure names what the list owed.
+        let _ = self.req_tx.unbounded_send(payload);
+        Ok(())
     }
 
     /// A wire buffer the consumer has finished with, back into the ring.
     pub fn release_wire_buffer(&self, buffer: js_sys::ArrayBuffer) {
         self.state.borrow_mut().wire.release(buffer);
-    }
-
-    pub fn end_stream(&self) -> Result<(), String> {
-        self.state.borrow_mut().fill = None;
-        let payload =
-            encode_fod_msg(&FodMsg::EndStream).map_err(|e| format!("encode FoD: {e}"))?;
-        if self.req_tx.unbounded_send(payload).is_err() {
-            return Err("FoD request channel closed".into());
-        }
-        Ok(())
     }
 
     /// Close the WebTransport session now. Without this the server only notices the session is
@@ -688,55 +596,6 @@ fn closed_reason_of(info: &JsValue) -> String {
         .map(|r| format!(": {r}"))
         .unwrap_or_default();
     format!("session closed (code {code}){why}")
-}
-
-/// Await one armed waiter; a refusal the server sent for this frame wins over the raw error.
-async fn settle(
-    rx: oneshot::Receiver<(Uint8Array, f64)>,
-    frame_index: u32,
-    ask_ms: f64,
-    st: Rc<RefCell<SessionState>>,
-) -> Result<JsValue, String> {
-    match await_bytes(rx, frame_index, &st).await {
-        Ok((bytes, received_ms)) => result_to_js(frame_index, ask_ms, bytes, received_ms),
-        Err(e) => {
-            let mut s = st.borrow_mut();
-            s.waiters.remove(&frame_index);
-            match s.errors.remove(&frame_index) {
-                Some(reason) => Err(format!("frame {frame_index} unavailable: {reason}")),
-                None => Err(e),
-            }
-        }
-    }
-}
-
-async fn await_bytes(
-    rx: oneshot::Receiver<(Uint8Array, f64)>,
-    frame_index: u32,
-    st: &Rc<RefCell<SessionState>>,
-) -> Result<(Uint8Array, f64), String> {
-    let mut rx = rx.fuse();
-    let armed = perf_now_ms();
-    let mut wait = FRAME_TIMEOUT_MS;
-    loop {
-        let mut timeout = TimeoutFuture::new(wait).fuse();
-        select! {
-            res = rx => return res.map_err(|_| match st.borrow().closed.clone() {
-                Some(reason) => format!("frame {frame_index} unavailable: {reason}"),
-                None => format!("frame {frame_index} aborted before completion"),
-            }),
-            _ = timeout => {
-                // Late when the session goes quiet, not when the ask is old: a long burst still owes its tail.
-                let quiet = perf_now_ms() - st.borrow().last_byte_ms.max(armed);
-                if quiet >= f64::from(FRAME_TIMEOUT_MS) {
-                    return Err(format!(
-                        "timeout waiting for frame {frame_index}: no byte for {FRAME_TIMEOUT_MS} ms"
-                    ));
-                }
-                wait = (f64::from(FRAME_TIMEOUT_MS) - quiet).ceil() as u32;
-            }
-        }
-    }
 }
 
 fn result_to_js(

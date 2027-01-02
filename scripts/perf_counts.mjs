@@ -36,7 +36,7 @@ await new Promise((resolve, reject) => {
 });
 const reads = () => readFileSync(`${T}/syscalls`, "utf8").split("\n").filter((l) => l.includes(`<${sbnd}>`)).length;
 
-// The client's side of the wire: the WebSocket carries the same asks and envelopes as QUIC's shared stream. docs/WIRE.md
+// The client's side of the wire: the WebSocket carries the same lists and envelopes as QUIC's shared stream; each list is an ask. docs/WIRE.md §The list
 const wire = { asks: 0, bytes: 0 };
 globalThis.WebSocket = class extends WebSocket {
   constructor(url) {
@@ -45,7 +45,7 @@ globalThis.WebSocket = class extends WebSocket {
     this.addEventListener("message", (e) => typeof e.data !== "string" && (wire.bytes += e.data.byteLength));
   }
   send(text) {
-    if (["request_frame", "stream_frames"].includes(JSON.parse(text).op)) wire.asks++;
+    if (JSON.parse(text).op === "want") wire.asks++;
     super.send(text);
   }
 };

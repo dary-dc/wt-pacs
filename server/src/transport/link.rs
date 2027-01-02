@@ -1,7 +1,7 @@
 //! Everything a session writes — frames and refusals — through one owner per transport; the
 //! codestream handed to quinn whole and uncopied. `docs/adr/disk-access.md`.
 
-use crate::transport::planner::ASKS_AHEAD;
+use crate::transport::tuning::{PIECE, SHALLOW_SEND_BUFFER};
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
 #[cfg(feature = "lab-levers")]
@@ -13,7 +13,7 @@ use frame_envelope::frame_head;
 use std::time::Duration;
 use tokio::sync::oneshot;
 use tokio::task::JoinSet;
-use tracing::{debug, warn, Level};
+use tracing::{debug, warn};
 use wtransport::quinn;
 use wtransport::stream::SendStream;
 use wtransport::Connection;
@@ -44,15 +44,12 @@ pub(crate) enum QuicSend {
     Raw(quinn::SendStream),
 }
 
-/// A uni stream a frame, every ask's ranked above every fill's. `docs/adr/stream-shape.md`.
+/// A uni stream a frame, each ranked one below the one written before it. `docs/adr/stream-shape.md`.
 #[derive(Default)]
 pub(crate) struct Media {
     acks: JoinSet<()>,
-    /// Exact asks' writes until acknowledged, counted apart from `acks`; the planner keeps them to `ASKS_AHEAD` (`Link::exact_room`).
-    exact_writes: JoinSet<()>,
-    fills: u32,
-    asks: u32,
-    /// Entries from here are the exact file's, asked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
+    written: u32,
+    /// Entries from here are the exact file's, ranked in a band of their own. `docs/client/evidence/exact-frames-as-further-indexes.md`
     exact_from: Option<u32>,
     exacts: u32,
 }
@@ -75,6 +72,15 @@ impl Link {
         }
     }
 
+    /// Room for another frame: the QUIC send buffer under L. A WebSocket's send buffer is TCP's, which is not read.
+    /// docs/WIRE.md §The list
+    pub(crate) fn room(&self) -> bool {
+        match self {
+            Self::Quic { connection, .. } => connection.quic().unsent_stream_bytes() < SHALLOW_SEND_BUFFER,
+            _ => true,
+        }
+    }
+
     #[cfg(feature = "lab-levers")]
     pub(crate) fn with_levers(mut self, levers: LinkLevers) -> Self {
         if let Self::Quic { lab, .. } = &mut self {
@@ -85,45 +91,20 @@ impl Link {
 
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
     /// peer acknowledges it and the pool gets it back. `media/frame_pool.rs`.
-    pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes, ask: bool) -> Result<()> {
+    pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes) -> Result<()> {
         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
         match self {
             Self::Quic { media, connection, #[cfg(feature = "lab-levers")] lab, .. } => {
-                if ask && tracing::enabled!(Level::DEBUG) {
-                    let path = connection.quic().stats().path;
-                    debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
-                }
                 #[cfg(feature = "lab-levers")]
                 lab.before_send(connection.quic());
-                let sent = media.send(connection, idx, head, body, ask).await;
+                let sent = media.send(connection, idx, head, body).await;
                 #[cfg(test)]
-                written::note(connection.quic().remote_address(), idx, ask);
+                written::note(connection.quic().remote_address(), idx);
                 sent
             }
             Self::WebSocket(ws) => ws.send_frame(head, body).await,
             #[cfg(test)]
             Self::Detached => unreachable!("a detached link has no wire to write to"),
-        }
-    }
-
-    /// Room for one more exact ask's write: fewer than `ASKS_AHEAD` unacknowledged.
-    pub(crate) fn exact_room(&mut self) -> bool {
-        match self {
-            Self::Quic { media, .. } => {
-                while media.exact_writes.try_join_next().is_some() {}
-                media.exact_writes.len() < ASKS_AHEAD
-            }
-            _ => true,
-        }
-    }
-
-    /// Returns once an exact write ends; never while none is in flight.
-    pub(crate) async fn exact_write_ended(&mut self) {
-        match self {
-            Self::Quic { media, .. } if !media.exact_writes.is_empty() => {
-                media.exact_writes.join_next().await;
-            }
-            _ => std::future::pending().await,
         }
     }
 
@@ -141,12 +122,8 @@ impl Link {
     /// However the session ended: the frames' streams get their grace, a WebSocket its close.
     pub(crate) async fn finish(&mut self) {
         match self {
-            Self::Quic { media: Media { acks, exact_writes, .. }, .. } => {
-                let _ = tokio::time::timeout(Duration::from_secs(2), async {
-                    while acks.join_next().await.is_some() {}
-                    while exact_writes.join_next().await.is_some() {}
-                })
-                .await;
+            Self::Quic { media: Media { acks, .. }, .. } => {
+                let _ = tokio::time::timeout(Duration::from_secs(2), async { while acks.join_next().await.is_some() {} }).await;
             }
             Self::WebSocket(ws) => ws.close().await,
             #[cfg(test)]
@@ -158,32 +135,18 @@ impl Link {
 impl Media {
     /// The stream's priority; quinn moves its header, already queued at 0, to it.
     /// `docs/transport/evidence/ask-behind-fill-headers.md`.
-    fn rank(&mut self, idx: u32, ask: bool) -> i32 {
-        match (ask, self.exact_from) {
-            (true, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),
-            (true, _) => take_ask_priority(&mut self.asks),
-            (false, Some(_)) => take_priority(&mut self.fills).saturating_sub(EXACT_BAND),
-            (false, None) => take_priority(&mut self.fills),
+    pub(crate) fn rank(&mut self, idx: u32) -> i32 {
+        match self.exact_from {
+            Some(n) if idx >= n => take_exact_priority(&mut self.exacts),
+            Some(_) => take_priority(&mut self.written).saturating_sub(EXACT_BAND),
+            None => take_priority(&mut self.written),
         }
     }
 
-    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, ask: bool) -> Result<()> {
+    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes) -> Result<()> {
         let mut uni = connection.open_uni().await?;
-        let priority = self.rank(idx, ask);
+        let priority = self.rank(idx);
         let _ = uni.quic().set_priority(priority);
-        // Beside an exact file an ask's write leaves the loop, so the next ask's stream opens while this one waits for its acknowledgement.
-        if let (true, Some(n)) = (ask, self.exact_from) {
-            let writes = if idx >= n { &mut self.exact_writes } else { &mut self.acks };
-            writes.spawn(async move {
-                if let Ok(None) = write_frame(uni.quic(), head, body).await {
-                    let _ = uni.quic().finish();
-                    let _ = uni.quic().stopped().await;
-                }
-            });
-            while self.exact_writes.try_join_next().is_some() {}
-            while self.acks.try_join_next().is_some() {}
-            return Ok(());
-        }
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
         let stopped = write_frame(uni.quic(), head, body).await?;
         if let Some(code) = stopped {
@@ -239,30 +202,23 @@ impl ControlStream {
     }
 }
 
-/// Earlier fill frames outrank later ones, so quinn sends a lost frame's retransmit before newer
+/// Earlier frames outrank later ones, so quinn sends a lost frame's retransmit before newer
 /// frames' data instead of behind every stream already queued. `docs/adr/stream-shape.md`.
-fn fill_priority(seq: u32) -> i32 {
+fn written_priority(seq: u32) -> i32 {
     i32::try_from(seq).map_or(i32::MIN, |s| -s)
 }
 
 /// The next stream's priority, one rank below the last.
 fn take_priority(seq: &mut u32) -> i32 {
-    let p = fill_priority(*seq);
+    let p = written_priority(*seq);
     *seq = seq.saturating_add(1);
     p
 }
 
-/// Above every fill's rank (≤ 0), earlier asks above later ones.
-fn take_ask_priority(asks: &mut u32) -> i32 {
-    let p = i32::MAX - i32::try_from(*asks).unwrap_or(i32::MAX).min(i32::MAX - 1);
-    *asks = asks.saturating_add(1);
-    p
-}
-
-/// The exact asks' ranks, `-1` down to `1 - EXACT_BAND`; beside an exact file the fill ranks below them.
+/// The exact entries' ranks, `-1` down to `1 - EXACT_BAND`; beside an exact file the view's frames rank below them.
 const EXACT_BAND: i32 = 1 << 30;
 
-/// Under quinn's default 0 and over every fill, earlier above later.
+/// Under quinn's default 0 and over every view frame, earlier above later.
 fn take_exact_priority(exacts: &mut u32) -> i32 {
     let p = -1 - i32::try_from(*exacts).unwrap_or(i32::MAX).min(EXACT_BAND - 2);
     *exacts = exacts.saturating_add(1);
@@ -271,11 +227,18 @@ fn take_exact_priority(exacts: &mut u32) -> i32 {
 
 /// The peer's stop code, if it stopped this stream.
 async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes) -> Result<Option<quinn::VarInt>> {
-    match uni.write_all_chunks(&mut [head, body]).await {
+    match uni.write_all_chunks(&mut pieces(head, &body)).await {
         Ok(_) => Ok(None),
         Err(quinn::WriteError::Stopped(code)) => Ok(Some(code)),
         Err(err) => Err(err).context("write frame"),
     }
+}
+
+/// The head, then the body as `Bytes::slice`s of `PIECE` bytes at most: quinn frees a written chunk from the send window
+/// only once it is acknowledged whole.
+pub(crate) fn pieces(head: Bytes, body: &Bytes) -> Vec<Bytes> {
+    let bodies = (0..body.len()).step_by(PIECE).map(|at| body.slice(at..body.len().min(at + PIECE)));
+    std::iter::once(head).chain(bodies).collect()
 }
 
 /// Each frame a session has handed to QUIC, by the peer's address: what a test waits on before it lets the
@@ -287,18 +250,18 @@ pub(crate) mod written {
     use std::sync::{LazyLock, Mutex};
     use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 
-    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<(u32, bool)>>>> = LazyLock::new(Default::default);
+    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<u32>>>> = LazyLock::new(Default::default);
 
-    /// `(frame, ask)` for each frame written to a session with `peer`.
-    pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<(u32, bool)> {
+    /// Each frame written to a session with `peer`.
+    pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<u32> {
         let (tx, rx) = unbounded_channel();
         WATCHED.lock().unwrap().insert(peer, tx);
         rx
     }
 
-    pub(super) fn note(peer: SocketAddr, frame: u32, ask: bool) {
+    pub(super) fn note(peer: SocketAddr, frame: u32) {
         if let Some(tx) = WATCHED.lock().unwrap().get(&peer) {
-            tx.send((frame, ask)).ok();
+            tx.send(frame).ok();
         }
     }
 }
@@ -325,19 +288,19 @@ mod tests {
         assert!(matches!(control, ControlStream::Gone), "a control stream that cannot come is still awaited");
     }
 
-    /// Fill order is stream priority: every later fill frame ranks strictly below every earlier
-    /// one, and the sequence never wraps back above an earlier frame.
+    /// Write order is stream priority: every later frame ranks strictly below every earlier one, and the sequence never
+    /// wraps back above an earlier frame.
     #[test]
-    fn later_fill_frames_rank_strictly_below_earlier_ones() {
-        let mut last = fill_priority(0);
+    fn later_frames_rank_strictly_below_earlier_ones() {
+        let mut last = written_priority(0);
         for seq in [1u32, 2, 1000, i32::MAX as u32, u32::MAX] {
-            let p = fill_priority(seq);
-            assert!(p < last, "ask {seq} ranks at {p}, not below {last}");
+            let p = written_priority(seq);
+            assert!(p < last, "frame {seq} ranks at {p}, not below {last}");
             last = p;
         }
     }
 
-    /// Each fill frame's stream takes a rank below the one before it, not the same one.
+    /// Each frame's stream takes a rank below the one before it, not the same one.
     #[test]
     fn each_stream_takes_the_next_rank_down() {
         let mut seq = 0;
@@ -345,32 +308,28 @@ mod tests {
         assert_eq!(ranks, [0, -1, -2]);
     }
 
-    /// Every ask ranks above every fill frame, however many of either came
-    /// before, and earlier asks above later ones.
+    /// Beside an exact file, the ranks `Media::send` gives: exact entries under 0, where quinn queues a new stream's
+    /// header before its rank is set, and over every view frame, earlier above later; without one, the view's from 0 down.
     #[test]
-    fn every_ask_ranks_above_every_fill_frame() {
-        let (mut seq, mut asks) = (0, 0);
-        let fill: Vec<i32> = (0..3).map(|_| take_priority(&mut seq)).collect();
-        let ask: Vec<i32> = (0..3).map(|_| take_ask_priority(&mut asks)).collect();
-        assert!(ask.windows(2).all(|w| w[0] > w[1]), "later asks not ranked below earlier ones: {ask:?}");
-        assert!(ask.iter().all(|a| fill.iter().all(|f| a > f)), "an ask ranks at or below a fill: {ask:?} {fill:?}");
-        let (mut seq, mut asks) = (0, u32::MAX);
-        assert!(take_ask_priority(&mut asks) > take_priority(&mut seq), "the last ask ranks at or below the first fill");
+    fn exact_entries_rank_under_new_headers_and_over_view_frames() {
+        let mut media = Media { exact_from: Some(4), ..Media::default() };
+        let view = media.rank(0);
+        let exact: Vec<i32> = (4..7).map(|i| media.rank(i)).collect();
+        assert!(exact.windows(2).all(|w| w[0] > w[1]), "an earlier exact entry does not outrank a later one: {exact:?}");
+        assert!(exact.iter().all(|&e| e > view && e < 0 && e > media.rank(1)), "an exact entry is outside the band: {exact:?}");
+        let mut late = Media { exact_from: Some(4), exacts: 1_000_000_000, ..Media::default() };
+        assert!(late.rank(5) > late.rank(0), "a late exact entry fell to the view's ranks");
+        let mut release = Media::default();
+        assert_eq!(release.rank(0), 0, "without an exact file the view's ranks moved");
     }
 
-    /// Beside an exact file, the ranks `Media::send` gives: exact asks under every view ask and under 0, where quinn queues
-    /// a new stream's header before its rank is set, and over every fill frame; earlier exact asks above later ones.
+    /// A body goes to quinn as pieces of `PIECE` bytes at most, in order and whole, after the head.
     #[test]
-    fn exact_asks_rank_under_view_asks_and_new_headers_and_over_fill_frames() {
-        let mut media = Media { exact_from: Some(4), ..Media::default() };
-        let fill = media.rank(0, false);
-        let exact: Vec<i32> = (4..7).map(|i| media.rank(i, true)).collect();
-        let ask = media.rank(1, true);
-        assert!(exact.windows(2).all(|w| w[0] > w[1]), "an earlier exact ask does not outrank a later one: {exact:?}");
-        assert!(exact.iter().all(|&e| e > fill && e < 0 && e < ask), "an exact ask is outside the band: {exact:?} against {fill}, {ask}");
-        let mut late = Media { exact_from: Some(4), exacts: 1_000_000_000, ..Media::default() };
-        assert!(late.rank(5, true) > late.rank(0, false), "a late exact ask fell to the fill's ranks");
-        let mut release = Media::default();
-        assert_eq!(release.rank(0, false), 0, "without an exact file the fill's ranks moved");
+    fn a_body_is_handed_over_in_pieces_of_at_most_a_piece_in_order() {
+        let body = Bytes::from((0..PIECE * 2 + 5).map(|i| i as u8).collect::<Vec<_>>());
+        let chunks = pieces(Bytes::from_static(b"head"), &body);
+        assert_eq!(&chunks[0][..], b"head");
+        assert_eq!(chunks[1..].iter().map(Bytes::len).collect::<Vec<_>>(), [PIECE, PIECE, 5]);
+        assert_eq!(chunks[1..].concat(), body.to_vec());
     }
 }

@@ -22,9 +22,6 @@ pub struct LabLevers {
     /// frames. docs/transport/link-conditions.md §ASKAHEAD
     #[arg(long, default_value_t = false)]
     pub send_window_follows_cwnd: bool,
-    /// Lab only: row 259's arm T1, one `WILLNEED` per tile name past the slots. docs/adr/disk-access.md §9
-    #[arg(long, default_value_t = false)]
-    pub advise_tile_names: bool,
     /// Lab only: the QUIC send window per connection, unacknowledged data held; quinn's own is 10 MB. docs/defaults.md
     #[arg(long, value_name = "BYTES")]
     pub send_window_bytes: Option<u64>,
@@ -51,7 +48,6 @@ impl Default for LabLevers {
             hold_sessions: false,
             segmentation_offload: true,
             send_window_follows_cwnd: false,
-            advise_tile_names: false,
             send_window_bytes: None,
             initial_rtt_ms: None,
             packet_threshold: None,
@@ -74,7 +70,6 @@ impl LabLevers {
             }
             sessions.lab.cwnd_follows = true;
         }
-        sessions.lab.advise_tile_names = self.advise_tile_names;
         sessions
     }
 
@@ -89,7 +84,6 @@ impl LabLevers {
 /// The levers a session carries, all off unless `LabLevers::onto` sets them.
 #[derive(Clone, Default)]
 pub(crate) struct SessionLevers {
-    pub(crate) advise_tile_names: bool,
     pub(crate) cwnd_follows: bool,
 }
 
@@ -127,9 +121,6 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     if lab.hold_sessions {
         warn!("--hold-sessions: no session is answered; this is a lab flag, not a deployment one");
-    }
-    if lab.advise_tile_names {
-        warn!("--advise-tile-names: tile names past the slots are advised; this is a lab flag, not a deployment one");
     }
     if let Some(bytes) = lab.send_window_bytes {
         warn!(bytes, "--send-window-bytes: a lab flag, not a deployment one");

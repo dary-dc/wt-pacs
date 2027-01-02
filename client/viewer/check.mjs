@@ -545,6 +545,14 @@ async function onLeaving(name, sbnd) {
 
 const say = (name, ok, why) => ok || fail(`${name}: ${why}`);
 
+/** The quick steps' race, on fresh pages until one loses the last step: its fault was 1 page in 5. docs/client/evidence/frame-store-owner.md §3 */
+async function lastStepsAgain(name, url, pages = 19) {
+  for (let k = 1; k <= pages; k++) {
+    const r = await open(url);
+    if (r.lastStep !== "landed") return fail(`${name}, page ${k + 1} of ${pages + 1}: the steps did not end with the last landed: ${r.lastStep ?? r.error}`);
+  }
+}
+
 /** Every way the page can fall short, each by name. */
 function judge(name, r, requests, codec, decoder) {
   if (r.error) return fail(`${name}: ${r.error}`);
@@ -554,9 +562,9 @@ function judge(name, r, requests, codec, decoder) {
   const want = onDemand ? r.asked : r.n;
   say(r.received === want && !r.errors.length, `the ${onDemand ? "asks" : "fill"} did not complete: ${r.received} of ${want} frames, errors ${JSON.stringify(r.errors)}`);
   say(r.exact === want, `not every frame exact: ${r.exact} exact, ${r.inexact} not, ${r.unchecked} unchecked of ${want}`);
-  // A step is a want, and a replaced want keeps what it asked. docs/client/evidence/frame-store-owner.md §3, *Built*
+  // A step is a want; a step passed is not waited for, and the last lands. docs/client/evidence/frame-store-owner.md §3, *Built*
   const [a, b] = [r.n >> 1, r.n - 1];
-  if (onDemand) say(r.raced === "both kept", `a replaced want did not keep the frame it asked: ${r.raced}`);
+  if (onDemand) say(r.lastStep === "landed", `steps to ${a}, ${a}, ${b} did not end with the last landed: ${r.lastStep}`);
   if (onDemand) say(r.twice === `want ${a}, want ${b}`, `steps to ${a}, ${a}, ${b} sent ${r.twice}, not one want each`);
   say(r.askDelivered === true, `an ask of a delivered frame: ${JSON.stringify(r.askDelivered)}`);
   say(r.askLast === true, `an ask of the last frame: ${JSON.stringify(r.askLast)}`);
@@ -646,6 +654,7 @@ if (process.argv.includes("--tabs")) {
     const r = await open(url);
     judge(`${name} (${codec})`, r, requests, codec, decoder);
     runs.push([`${name} (${codec})`, r]);
+    if (arg("--preset") === "on-demand" && !STRIP) await lastStepsAgain(`${name} (${codec})`, url);
     if (STRIP) await stripOnAPhone(`${name} (${codec})`, url);
     if (process.argv.includes("--phones")) {
       await barOnPhones(`${name} (${codec})`, url);

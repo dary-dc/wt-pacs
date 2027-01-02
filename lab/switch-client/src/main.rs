@@ -32,9 +32,9 @@ pub enum Trigger {
 
 #[derive(Clone, Copy, PartialEq, Debug, ValueEnum)]
 pub enum Ask {
-    /// One `request_frame` every `--pace-ms`, each frame of `--frames` once, in order.
+    /// One more frame every `--pace-ms`, each frame of `--frames` once, in order, the list naming every frame owed.
     Pace,
-    /// One `stream_frames` of `--frames`.
+    /// One list of `--frames`.
     Fill,
 }
 

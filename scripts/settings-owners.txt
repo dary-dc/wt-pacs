@@ -2,7 +2,6 @@
 --max-sessions-per-address deploy/README.md
 --max-idle-timeout-ms deploy/README.md
 --hold-sessions SIMPLIFY-NOW-REST
---advise-tile-names SIMPLIFY-NOW-REST
 threads SIMPLIFY-NOW-REST
 --congestion LAB-FLAGS-OWNED
 --initial-rtt-ms LAB-FLAGS-OWNED

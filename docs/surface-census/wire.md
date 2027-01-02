@@ -8,7 +8,7 @@ loaded by the deployed page, not a product binary: counted as **lab** here, and 
 ## 1. FoD messages (control stream `[4B LE len][JSON]`; over the WebSocket one text message each)
 
 Defined `common/fod/src/lib.rs:9-30` (Rust, shared by server, WASM, native, lab) and `client/transport/ts/wire.ts:3-7` (TS).
-Server dispatch: `server/src/transport/server.rs:527-542` (`forward`), planner `server/src/transport/planner.rs:85-125`.
+Server dispatch: `server/src/transport/server.rs:527-542` (`forward`), planner `server/src/transport/planner.rs:85-125` (at `2b7c5af0da`).
 
 | item | direction | sent by (product) | sent by (lab/test only) | received / read at | verdict |
 | --- | --- | --- | --- | --- | --- |

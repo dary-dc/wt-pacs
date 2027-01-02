@@ -90,6 +90,17 @@ pub struct TransportTuning {
     pub peer_ack_every: Option<u64>,
 }
 
+/// L: bytes written and not yet sent, all frames together, under which another frame is written. docs/WIRE.md §The list
+pub const SHALLOW_SEND_BUFFER: u64 = 64 * 1024;
+
+/// W, quinn's send window: bytes written and not yet acknowledged, all streams together, unless the lab's
+/// `--send-window-bytes` sets it. docs/WIRE.md §The list
+pub const UNDER_WAY: u64 = 4 * 1024 * 1024;
+
+/// A frame's body is handed to quinn in pieces of this many bytes, each freed from the window
+/// once acknowledged whole. docs/WIRE.md §The list
+pub const PIECE: usize = 64 * 1024;
+
 #[cfg(test)]
 impl Default for TransportTuning {
     fn default() -> Self {
@@ -109,12 +120,14 @@ impl Default for TransportTuning {
 }
 
 impl TransportTuning {
+    pub(crate) fn send_window(&self) -> u64 {
+        self.send_window.unwrap_or(UNDER_WAY)
+    }
+
     pub fn to_transport_config(&self) -> Result<TransportConfig> {
         let mut tc = TransportConfig::default();
 
-        if let Some(v) = self.send_window {
-            tc.send_window(v);
-        }
+        tc.send_window(self.send_window());
         if let Some(ms) = self.max_idle_timeout_ms {
             let idle = IdleTimeout::try_from(Duration::from_millis(ms))
                 .map_err(|_| anyhow!("max_idle_timeout_ms {ms} out of range"))?;
@@ -259,6 +272,16 @@ mod tests {
             assert!(t.describe().contains(want), "{} lacks {want}", t.describe());
             t.to_transport_config().expect("builds");
         }
+    }
+
+    /// quinn's send window is W unless the lab's `--send-window-bytes` sets it, and the banner names only that.
+    #[test]
+    fn what_is_under_way_is_held_to_w() {
+        assert_eq!(stock().send_window(), UNDER_WAY);
+        assert_eq!(UNDER_WAY, 4 << 20);
+        let lab = TransportTuning { send_window: Some(2 << 20), ..stock() };
+        assert_eq!(lab.send_window(), 2 << 20);
+        assert!(lab.describe().contains("send_window=2097152"));
     }
 
     /// An idle timeout quinn cannot encode stops the server at start rather than being dropped.
