@@ -1,0 +1,15 @@
+rows/2026-12-31-qlog/moves-server.qlog.gz
+  connection 3ea8c318cfbdbfc5: 324 1-RTT packets received
+    numbers 0..13 at 59.0..101.6 ms
+    numbers 15..105 at 111.3..1001.5 ms
+    numbers 107..229 at 1011.2..2171.3 ms
+    numbers 231..326 at 2181.3..3122.2 ms
+rows/2026-12-31-qlog/reconnects-server.qlog.gz
+  connection 02b70a5a70af0220: 219 1-RTT packets received
+    numbers 0..55 at 56.8..488.8 ms
+    numbers 57..113 at 499.2..1048.6 ms
+    numbers 115..220 at 1058.9..2098.9 ms
+  connection 1b4f36989527e584: 113 1-RTT packets received
+    numbers 0..27 at 5116.8..5279.3 ms
+    numbers 29..112 at 5289.4..6118.8 ms
+    numbers 114..114 at 6121.0..6121.0 ms

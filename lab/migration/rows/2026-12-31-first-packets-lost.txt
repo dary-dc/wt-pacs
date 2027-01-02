@@ -1,0 +1,81 @@
+# 2026-12-31, ./run.sh lost-writes lost-padded lost-keep-alive lost-owed-ack writes-slowly (RUNS=5, all 25 side by side) at 4231946653
+LostWrites        pass | connection 1: 10.1.0.2:44865 -> 10.2.0.2:44865 at 3.01 s, client's 0..16 (12 after the move), closed by peer: 4467228 (code 0) | moved 475 ms after the cut | moved 3.01 s, back 6.08 s, moved 7.01 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4467 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 10 packets, 641 bytes (IP bytes)
+LostWrites        pass | connection 1: 10.1.0.2:40043 -> 10.2.0.2:40043 at 2.55 s, client's 0..17 (13 after the move), closed by peer: 3477623 (code 0) | moved 30 ms after the cut | moved 2.55 s, back 5.64 s, moved 6.00 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3477 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 11 packets, 719 bytes (IP bytes)
+LostWrites        pass | connection 1: 10.1.0.2:45042 -> 10.2.0.2:45042 at 2.59 s, client's 0..16 (12 after the move), closed by peer: 3453746 (code 0) | moved 37 ms after the cut | moved 2.59 s, back 5.66 s, moved 6.02 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3453 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 11 packets, 719 bytes (IP bytes)
+LostWrites        pass | connection 1: 10.1.0.2:40508 -> 10.2.0.2:40508 at 2.55 s, client's 0..17 (13 after the move), closed by peer: 3482466 (code 0) | moved 31 ms after the cut | moved 2.55 s, back 5.62 s, moved 6.01 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 3482 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 11 packets, 719 bytes (IP bytes)
+LostWrites        pass | connection 1: 10.1.0.2:39465 -> 10.2.0.2:39465 at 3.00 s, client's 0..17 (13 after the move), closed by peer: 4450520 (code 0) | moved 455 ms after the cut | moved 3.00 s, back 6.08 s, moved 7.00 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4450 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 12 packets, 780 bytes (IP bytes)
+LostPadded        pass | connection 1: 10.1.0.2:33373 -> 10.2.0.2:33373 at 3.01 s, client's 0..4250 (3250 after the move), closed by peer: 2467621 (code 0) | moved 490 ms after the cut | moved 3.01 s; PATH_CHALLENGE sent 7, PATH_RESPONSE received 1; the client's longest wait 2467 ms
+  in the 2 s after the cut the server sent over lte 6 packets, 7494 bytes (dropped), received 10 packets, 2650 bytes (IP bytes)
+LostPadded        pass | connection 1: 10.1.0.2:39906 -> 10.2.0.2:39906 at 2.59 s, client's 0..4250 (3250 after the move), closed by peer: 2442236 (code 0) | moved 28 ms after the cut | moved 2.59 s; PATH_CHALLENGE sent 8, PATH_RESPONSE received 1; the client's longest wait 2442 ms
+  in the 2 s after the cut the server sent over lte 7 packets, 8722 bytes (dropped), received 13 packets, 2841 bytes (IP bytes)
+LostPadded        pass | connection 1: 10.1.0.2:48307 -> 10.2.0.2:48307 at 2.59 s, client's 0..4000 (3000 after the move), closed by peer: 2461912 (code 0) | moved 41 ms after the cut | moved 2.59 s; PATH_CHALLENGE sent 8, PATH_RESPONSE received 2; the client's longest wait 2461 ms
+  in the 2 s after the cut the server sent over lte 6 packets, 7494 bytes (dropped), received 9 packets, 2589 bytes (IP bytes)
+LostPadded        pass | connection 1: 10.1.0.2:54550 -> 10.2.0.2:54550 at 3.00 s, client's 0..4250 (3250 after the move), closed by peer: 2363112 (code 0) | moved 424 ms after the cut | moved 3.00 s; PATH_CHALLENGE sent 7, PATH_RESPONSE received 1; the client's longest wait 2363 ms
+  in the 2 s after the cut the server sent over lte 6 packets, 7494 bytes (dropped), received 12 packets, 2776 bytes (IP bytes)
+LostPadded        pass | connection 1: 10.1.0.2:36852 -> 10.2.0.2:36852 at 2.57 s, client's 0..4000 (3000 after the move), closed by peer: 2341010 (code 0) | moved 33 ms after the cut | moved 2.57 s; PATH_CHALLENGE sent 7, PATH_RESPONSE received 1; the client's longest wait 2341 ms
+  in the 2 s after the cut the server sent over lte 6 packets, 7494 bytes (dropped), received 11 packets, 2715 bytes (IP bytes)
+LostKeepAlive     pass | connection 1: 10.1.0.2:55649 -> 10.2.0.2:55649 at 2.56 s, client's 0..1 (0 after the move), closed by peer: 4031886 (code 0) | moved 32 ms after the cut | moved 2.56 s, back 5.63 s, moved 6.57 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4031 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 6 packets, 385 bytes (IP bytes)
+LostKeepAlive     pass | connection 1: 10.1.0.2:36639 -> 10.2.0.2:36639 at 4.03 s, client's 0..1 (0 after the move), closed by peer: 5626517 (code 0) | moved 1513 ms after the cut | moved 4.03 s, back 7.10 s, moved 8.15 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5626 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 5 packets, 320 bytes (IP bytes)
+LostKeepAlive     pass | connection 1: 10.1.0.2:35061 -> 10.2.0.2:35061 at 4.02 s, client's 0..1 (0 after the move), closed by peer: 5624835 (code 0) | moved 1510 ms after the cut | moved 4.02 s, back 7.09 s, moved 8.14 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5624 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 5 packets, 320 bytes (IP bytes)
+LostKeepAlive     pass | connection 1: 10.1.0.2:51030 -> 10.2.0.2:51030 at 4.05 s, client's 0..1 (0 after the move), closed by peer: 5507783 (code 0) | moved 1508 ms after the cut | moved 4.05 s, back 7.12 s, moved 8.05 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 5507 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 7 packets, 446 bytes (IP bytes)
+LostKeepAlive     pass | connection 1: 10.1.0.2:34963 -> 10.2.0.2:34963 at 2.54 s, client's 0..1 (0 after the move), closed by peer: 4433063 (code 0) | moved 35 ms after the cut | moved 2.54 s, back 5.61 s, moved 6.95 s; PATH_CHALLENGE sent 4, PATH_RESPONSE received 1; the client's longest wait 4433 ms
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 8 packets, 521 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:51979 -> 10.1.0.2:51979, client's 0..1 (0 after the move), timed out | ended 30012 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       pass | connection 1: 10.1.0.2:34333 -> 10.1.0.2:34333, client's 0..1 (0 after the move), timed out | ended 30030 ms after the cut | moved 2.58 s, back 5.66 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+LostOwedAck       pass | connection 1: 10.1.0.2:43506 -> 10.1.0.2:43506, client's 0..1 (0 after the move), timed out | ended 30036 ms after the cut | moved 2.57 s, back 5.64 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+LostOwedAck       pass | connection 1: 10.1.0.2:54295 -> 10.1.0.2:54295, client's 0..1 (0 after the move), timed out | ended 30030 ms after the cut | moved 2.56 s, back 5.63 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:58523 -> 10.1.0.2:58523, client's 0..1 (0 after the move), timed out | ended 30013 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+WritesSlowly      pass | connection 1: 10.1.0.2:47947 -> 10.2.0.2:47947 at 3.00 s, client's 0..17 (13 after the move), closed by peer: 458244 (code 0) | moved 462 ms after the cut | moved 3.00 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 458 ms
+  in the 2 s after the cut the server sent over lte 166 packets, 17840 bytes (let through), received 85 packets, 6642 bytes (IP bytes)
+WritesSlowly      pass | connection 1: 10.1.0.2:50062 -> 10.2.0.2:50062 at 2.56 s, client's 0..16 (12 after the move), closed by peer: 29724 (code 0) | moved 33 ms after the cut | moved 2.56 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 29 ms
+  in the 2 s after the cut the server sent over lte 210 packets, 20604 bytes (let through), received 110 packets, 8222 bytes (IP bytes)
+WritesSlowly      pass | connection 1: 10.1.0.2:45565 -> 10.2.0.2:45565 at 3.01 s, client's 0..17 (13 after the move), closed by peer: 467069 (code 0) | moved 470 ms after the cut | moved 3.01 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 467 ms
+  in the 2 s after the cut the server sent over lte 165 packets, 17781 bytes (let through), received 86 packets, 6697 bytes (IP bytes)
+WritesSlowly      pass | connection 1: 10.1.0.2:57960 -> 10.2.0.2:57960 at 3.02 s, client's 0..16 (12 after the move), closed by peer: 467757 (code 0) | moved 482 ms after the cut | moved 3.02 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 467 ms
+  in the 2 s after the cut the server sent over lte 164 packets, 17720 bytes (let through), received 86 packets, 6695 bytes (IP bytes)
+WritesSlowly      pass | connection 1: 10.1.0.2:54267 -> 10.2.0.2:54267 at 3.00 s, client's 0..17 (13 after the move), closed by peer: 477253 (code 0) | moved 482 ms after the cut | moved 3.00 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 1; the client's longest wait 477 ms
+  in the 2 s after the cut the server sent over lte 164 packets, 17722 bytes (let through), received 86 packets, 6695 bytes (IP bytes)
+each run's output: /tmp/tmp.bKaymhazPB
+exit 0
+
+# a second round of the fourth case, for 5 cuts that moved first: RUNS=5 ./run.sh lost-owed-ack
+LostOwedAck       stayed | connection 1: 10.1.0.2:54607 -> 10.1.0.2:54607, client's 0..1 (0 after the move), timed out | ended 30013 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:41903 -> 10.1.0.2:41903, client's 0..1 (0 after the move), timed out | ended 30014 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       pass | connection 1: 10.1.0.2:56392 -> 10.1.0.2:56392, client's 0..1 (0 after the move), timed out | ended 30037 ms after the cut | moved 2.58 s, back 5.66 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:38385 -> 10.1.0.2:38385, client's 0..1 (0 after the move), timed out | ended 30017 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:58395 -> 10.1.0.2:58395, client's 0..1 (0 after the move), timed out | ended 30009 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+each run's output: /tmp/tmp.9btcbJpwAQ
+exit 0
+
+# a third round of the fourth case: RUNS=5 ./run.sh lost-owed-ack
+LostOwedAck       stayed | connection 1: 10.1.0.2:59237 -> 10.1.0.2:59237, client's 0..1 (0 after the move), timed out | ended 30014 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       pass | connection 1: 10.1.0.2:47703 -> 10.1.0.2:47703, client's 0..1 (0 after the move), timed out | ended 30036 ms after the cut | moved 2.57 s, back 5.64 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+LostOwedAck       pass | connection 1: 10.1.0.2:58416 -> 10.1.0.2:58416, client's 0..1 (0 after the move), timed out | ended 30031 ms after the cut | moved 2.57 s, back 5.65 s; PATH_CHALLENGE sent 2, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 2 packets, 2582 bytes (dropped), received 1 packets, 65 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:51637 -> 10.1.0.2:51637, client's 0..1 (0 after the move), timed out | ended 30012 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+LostOwedAck       stayed | connection 1: 10.1.0.2:36376 -> 10.1.0.2:36376, client's 0..1 (0 after the move), timed out | ended 30020 ms after the cut | no move; PATH_CHALLENGE sent 0, PATH_RESPONSE received 0; the client's longest wait unknown
+  in the 2 s after the cut the server sent over lte 0 packets, 0 bytes (dropped), received 0 packets, 0 bytes (IP bytes)
+each run's output: /tmp/tmp.lgOgN3BxgA
+exit 0

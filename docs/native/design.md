@@ -52,7 +52,7 @@ their reviewed commits, none merged yet.
 | the native path is paused; the web's mobile options are explored first | 2026-11-15, the owner | [`../lines/native.md`](../lines/native.md) |
 | the server offers `wt-pacs/1` only under `--raw-quic` | 2026-12-05, the release | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping |
 | a session that ends is dialled again only when the want less what was delivered is not empty, no keep-alive: an idle viewer holds no session (the trial cores' `sessions`, the window's `redialling`); the cores' new session asks only that (the window's once PR 1058 lands) | 2026-12-24, the pre-registered rule (a tie goes to the simpler), in review | [`evidence/idle-session-redial.md`](evidence/idle-session-redial.md) |
-| the client pings every 15 s (`KEEP_ALIVE` in `transport.rs`), so a read past the 30 s idle timeout keeps its session on the server's defaults; this replaces the row above's "no keep-alive", whose redial stays for a session that ends otherwise | 2026-12-25, the brief from a review's blocker, in review | [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md) §The native client |
+| the client pings every 15 s (`KEEP_ALIVE` in `transport.rs`), so a read past the 30 s idle timeout keeps its session on the server's defaults; after a network change an idle reader that owes nothing moves only at its next ping, so waits up to about 15 s (*derived* from [`../transport/evidence/migration-by-the-system.md`](../transport/evidence/migration-by-the-system.md) §3–§4 and §6, measured with a 1.5 s keep-alive, not run at 15 s); this replaces the row above's "no keep-alive", whose redial stays for a session that ends otherwise | 2026-12-25, the brief from a review's blocker, in review | [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md) §The native client |
 
 The owner's other open decisions (app shape, the cache's policy, intended use, distribution, the QUIC stack per
 platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md) §5.
@@ -77,7 +77,7 @@ built first). *Evidence so far*: no switch run for any candidate; for A, the pro
 
 **2. In a QUIC part, move or re-dial.** Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
 new connection on it, or neither, with a client keep-alive under the idle timeout that lets the connection move by
-itself ([`evidence/quic-part-levers.md`](evidence/quic-part-levers.md) §1.6, *theory*). *Theory*: a move ties a
+itself ([`evidence/quic-part-levers.md`](evidence/quic-part-levers.md) §1.6: *measured* on an emulated switch with a stand-in client, not yet on the switch client's fill); with it, an idle reader that owes nothing moves at its next keep-alive, up to about 15 s after the change at the client's 15 s (*derived* from [`../transport/evidence/migration-by-the-system.md`](../transport/evidence/migration-by-the-system.md) §6, not run at 15 s); a shorter interval, or a packet sent as soon as the system reports a new network, is to be evaluated against finding the session dead at the next ask (§8 there, with the case where the first packets are lost). *Theory*: a move ties a
 re-dial at best and costs up to one `R` for a frame over one datagram; it gains only a half-received frame's resend;
 on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
 *Decides it*: *NM* §5.3's fill rule (median D1 − E-os above 0.15 s in 9 of 12 rounds: build the move). *Evidence so far*:

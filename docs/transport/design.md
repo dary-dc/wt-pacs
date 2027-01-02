@@ -219,6 +219,10 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   What a move would keep, by mechanism and stack, that this server's dual-stack quinn keeps no window on a port-only
   change, and that on the release's ranked streams a move only delays a frame or sends one twice (*derived*):
   [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md) (§5 at `aa8e4958e`).
+  A native quinn client left on the wildcard address moves with no `rebind` at its next packet once a route exists,
+  within its idle limit; a reader that owes no acknowledgement at the cut moves only at its keep-alive, so the keep-alive
+  is a reader's longest wait; TCP sends nothing over the new link (*measured*, behaviour only, one container, 2026-12-31:
+  [`evidence/migration-by-the-system.md`](evidence/migration-by-the-system.md)).
   0-RTT cannot shorten the cold re-dial (no session cache in Chromium's client; draft-17 keeps the CONNECT out of 0-RTT). For
   a native reconnect it saves one round trip when the answer fits the unvalidated `3×` budget or the client holds an
   address token for its new IP; past half an admission bound, one for any answer and two with that token (*theory, source*):
