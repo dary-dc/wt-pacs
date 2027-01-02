@@ -17,6 +17,6 @@ for arm in u n; do
   (cd "$crate" && CARGO_TARGET_DIR="$dir/target-$arm" cargo test --release --no-default-features --lib wsim_short_queue --no-run -q 2>&1 | grep -E '^error' -A5 || true)
 done
 for arm in u n u n; do
-  (cd "$dir/$arm/quinn-proto-0.11.19" && WSIM_MODES=1 CARGO_TARGET_DIR="$dir/target-$arm" cargo test --release --no-default-features --lib wsim_short_queue -- --nocapture 2>/dev/null) \
+  (cd "$dir/$arm/quinn-proto-0.11.19" && WSIM_MODES=1 CARGO_TARGET_DIR="$dir/target-$arm" cargo test --release --no-default-features --lib wsim_short_queue -- --nocapture --test-threads 1 2>/dev/null) \
     | grep -E '^(r40|r150|c725|modes)' | sed "s/^/$arm\t/"
 done

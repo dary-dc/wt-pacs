@@ -1,0 +1,3 @@
+M1 round_delivered + round_lost: test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 202 filtered out; finished in 0.00s 
+M2 floor alone: test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 202 filtered out; finished in 0.00s 
+M3 the rule replaced (parent's code, these tests):     transport::loss_bound::tests::the_cap_reads_the_bytes_the_lossy_round_delivered test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 202 filtered out; finished in 0.00s 

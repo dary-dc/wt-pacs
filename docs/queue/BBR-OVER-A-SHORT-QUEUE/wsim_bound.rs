@@ -1,5 +1,6 @@
 //! The server's `bbr-bound` (server/src/transport/loss_bound.rs at claude/ordered-list-only 457c6c401b), its rules
-//! unchanged, for the model; `by_delivered` sets a lossy round's bound from the bytes it delivered, not from in-flight.
+//! unchanged, for the model; `by_delivered` sets a lossy round's bound from the bytes it delivered, not from in-flight;
+//! `additive` regrows it one packet a clean round instead of 1, 2, 4….
 use super::paths::RttEstimator;
 use crate::congestion::{BbrConfig, BbrState, Controller, ControllerFactory, ControllerMetrics};
 use std::any::Any;
@@ -16,6 +17,7 @@ const MIN_PACKETS: u64 = 4;
 pub(super) struct LossBound {
     inner: Box<dyn Controller>,
     by_delivered: bool,
+    additive: bool,
     mtu: u16,
     min_rtt: Duration,
     in_flight: u64,
@@ -30,10 +32,11 @@ pub(super) struct LossBound {
 }
 
 impl LossBound {
-    pub(super) fn new(now: Instant, mtu: u16, by_delivered: bool) -> Self {
+    pub(super) fn new(now: Instant, mtu: u16, by_delivered: bool, additive: bool) -> Self {
         Self {
             inner: Arc::new(BbrConfig::default()).build(now, mtu),
             by_delivered,
+            additive,
             mtu,
             min_rtt: Duration::ZERO,
             in_flight: 0,
@@ -75,7 +78,9 @@ impl LossBound {
             self.growth = 1;
         } else if let Some(hi) = self.inflight_hi {
             self.inflight_hi = Some(hi.saturating_add(self.growth.saturating_mul(u64::from(self.mtu))));
-            self.growth = self.growth.saturating_mul(2);
+            if !self.additive {
+                self.growth = self.growth.saturating_mul(2);
+            }
         }
         self.round_start = Some(now);
         self.round_delivered = 0;
@@ -140,6 +145,7 @@ impl Controller for LossBound {
         Box::new(Self {
             inner: self.inner.clone_box(),
             by_delivered: self.by_delivered,
+            additive: self.additive,
             mtu: self.mtu,
             min_rtt: self.min_rtt,
             in_flight: self.in_flight,

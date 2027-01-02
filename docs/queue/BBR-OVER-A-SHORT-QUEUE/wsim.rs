@@ -119,8 +119,9 @@ impl Sim {
             .map(|_| {
                 let cc: Box<dyn Controller> = match cfg.cc {
                     "cubic" => Arc::new(CubicConfig::default()).build(t0, MTU as u16),
-                    "bbr-bound" => Box::new(super::wsim_bound::LossBound::new(t0, MTU as u16, false)),
-                    "bbr-bound-d" => Box::new(super::wsim_bound::LossBound::new(t0, MTU as u16, true)),
+                    "bbr-bound" => Box::new(super::wsim_bound::LossBound::new(t0, MTU as u16, false, false)),
+                    "bbr-bound-d" => Box::new(super::wsim_bound::LossBound::new(t0, MTU as u16, true, false)),
+                    "bbr-bound-da" => Box::new(super::wsim_bound::LossBound::new(t0, MTU as u16, true, true)),
                     _ => Arc::new(BbrConfig::default()).build(t0, MTU as u16),
                 };
                 let init_rtt = Duration::from_millis(333);
@@ -611,13 +612,14 @@ fn wsim_two_sessions() {
 }
 
 /// The relay's r40 and r150 (20 Mbit/s, 40 and 150 ms, 170 packets of this model's 1 200 B) and c725 as a deep control:
-/// Startup's first two seconds apart from the ten after, for BBR, the server's bound and the bound by delivered bytes.
+/// Startup's first two seconds apart from the ten after, for BBR, the server's bound, the bound by delivered bytes, and
+/// that bound regrown one packet a clean round.
 #[test]
 fn wsim_short_queue() {
     let links = [("r40", 20.0, 40.0, 170 * MTU), ("r150", 20.0, 150.0, 170 * MTU), ("c725", 103.0, 26.0, 9_334_000)];
     for (name, r, m, b) in links {
         for f in [1_639_200, 50_000] {
-            for cc in ["bbr", "bbr-bound", "bbr-bound-d"] {
+            for cc in ["bbr", "bbr-bound", "bbr-bound-d", "bbr-bound-da"] {
                 let mut c = base(&format!("{name}-f{}", f / 1000), cc, 6 << 20, r, m, b);
                 c.f = f;
                 c.phases = vec![
@@ -628,6 +630,25 @@ fn wsim_short_queue() {
                 sim.run();
                 sim.report();
             }
+        }
+    }
+}
+
+/// The same controllers when the rate falls to a quarter for 5 s and comes back: what a bound set low costs afterwards.
+#[test]
+fn wsim_short_queue_rate_change() {
+    let links = [("r40", 20.0, 40.0, 170 * MTU), ("r150", 20.0, 150.0, 170 * MTU), ("c725", 103.0, 26.0, 9_334_000)];
+    for (name, r, m, b) in links {
+        for cc in ["bbr", "bbr-bound", "bbr-bound-d", "bbr-bound-da"] {
+            let mut c = base(&format!("{name}-fall"), cc, 6 << 20, r, m, b);
+            c.phases = vec![
+                Phase { until_s: 10.0, rate_mbit: r, quiet: false },
+                Phase { until_s: 15.0, rate_mbit: r / 4.0, quiet: false },
+                Phase { until_s: 20.0, rate_mbit: r, quiet: false },
+            ];
+            let mut sim = Sim::new(c);
+            sim.run();
+            sim.report();
         }
     }
 }

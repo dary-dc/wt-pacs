@@ -1,4 +1,3 @@
-u	r40-f1639	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=70	q_p90_ms=81	loss=0.4055	app_limited=0.00	cwnd_max_kB=764	cwnd_end_kB=614	under_way_kB=1802
 u	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=614	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
 u	r40-f1639	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.983	q_mean_ms=80	q_p90_ms=81	loss=0.5669	app_limited=0.01	cwnd_max_kB=12444	cwnd_end_kB=687	under_way_kB=3003
 u	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14212	ack_height_max_kB=14212	cwnd_end_kB=687	first_held=10.38:ProbeBw+	changes=10.04:ProbeRtt+,10.36:ProbeBw+
@@ -10,6 +9,10 @@ u	r40-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=60	q_p90_
 u	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=264	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
 u	r40-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.981	q_mean_ms=68	q_p90_ms=81	loss=0.1109	app_limited=0.00	cwnd_max_kB=2344	cwnd_end_kB=272	under_way_kB=1321
 u	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14166	ack_height_max_kB=14166	cwnd_end_kB=272	first_held=-	changes=10.04:ProbeRtt+,10.34:ProbeBw+
+u	r40-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=57	q_p90_ms=69	loss=0.0316	app_limited=0.00	cwnd_max_kB=458	cwnd_end_kB=269	under_way_kB=1149
+u	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=269	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.984	q_mean_ms=73	q_p90_ms=81	loss=0.0016	app_limited=0.00	cwnd_max_kB=312	cwnd_end_kB=304	under_way_kB=1204
+u	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14229	ack_height_max_kB=14229	cwnd_end_kB=304	first_held=-	changes=10.04:ProbeRtt+,10.35:ProbeBw+
 u	r40-f50	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=70	q_p90_ms=81	loss=0.4055	app_limited=0.00	cwnd_max_kB=764	cwnd_end_kB=614	under_way_kB=986
 u	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=614	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
 u	r40-f50	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.983	q_mean_ms=80	q_p90_ms=81	loss=0.5951	app_limited=0.01	cwnd_max_kB=12444	cwnd_end_kB=674	under_way_kB=2224
@@ -22,6 +25,10 @@ u	r40-f50	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=60	q_p90_ms
 u	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=264	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
 u	r40-f50	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.981	q_mean_ms=68	q_p90_ms=81	loss=0.1109	app_limited=0.00	cwnd_max_kB=2344	cwnd_end_kB=272	under_way_kB=556
 u	modes	r40-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14166	ack_height_max_kB=14166	cwnd_end_kB=272	first_held=-	changes=10.04:ProbeRtt+,10.34:ProbeBw+
+u	r40-f50	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=57	q_p90_ms=69	loss=0.0316	app_limited=0.00	cwnd_max_kB=458	cwnd_end_kB=269	under_way_kB=386
+u	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=269	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-f50	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.984	q_mean_ms=73	q_p90_ms=81	loss=0.0016	app_limited=0.00	cwnd_max_kB=312	cwnd_end_kB=304	under_way_kB=397
+u	modes	r40-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14229	ack_height_max_kB=14229	cwnd_end_kB=304	first_held=-	changes=10.04:ProbeRtt+,10.35:ProbeBw+
 u	r150-f1639	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.808	q_mean_ms=62	q_p90_ms=81	loss=0.3657	app_limited=0.00	cwnd_max_kB=1263	cwnd_end_kB=1198	under_way_kB=2191
 u	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1712	ack_height_max_kB=1712	cwnd_end_kB=1198	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
 u	r150-f1639	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.967	q_mean_ms=80	q_p90_ms=81	loss=0.5927	app_limited=0.01	cwnd_max_kB=12567	cwnd_end_kB=1238	under_way_kB=5556
@@ -34,6 +41,10 @@ u	r150-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.795	q_mean_ms=39	q_p90
 u	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1649	ack_height_max_kB=1649	cwnd_end_kB=498	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
 u	r150-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.970	q_mean_ms=56	q_p90_ms=81	loss=0.0178	app_limited=0.00	cwnd_max_kB=751	cwnd_end_kB=504	under_way_kB=1462
 u	modes	r150-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13402	ack_height_max_kB=13402	cwnd_end_kB=504	first_held=-	changes=10.15:ProbeRtt+,10.63:ProbeBw+
+u	r150-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.795	q_mean_ms=38	q_p90_ms=81	loss=0.0972	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=494	under_way_kB=1610
+u	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1649	ack_height_max_kB=1649	cwnd_end_kB=494	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.971	q_mean_ms=52	q_p90_ms=62	loss=0.0011	app_limited=0.00	cwnd_max_kB=539	cwnd_end_kB=439	under_way_kB=1421
+u	modes	r150-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13433	ack_height_max_kB=13433	cwnd_end_kB=439	first_held=-	changes=10.15:ProbeRtt+,10.61:ProbeBw+
 u	r150-f50	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.808	q_mean_ms=62	q_p90_ms=81	loss=0.3657	app_limited=0.00	cwnd_max_kB=1263	cwnd_end_kB=1198	under_way_kB=1357
 u	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1712	ack_height_max_kB=1712	cwnd_end_kB=1198	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
 u	r150-f50	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.967	q_mean_ms=80	q_p90_ms=81	loss=0.6004	app_limited=0.01	cwnd_max_kB=12567	cwnd_end_kB=1317	under_way_kB=4737
@@ -46,6 +57,10 @@ u	r150-f50	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.795	q_mean_ms=39	q_p90_m
 u	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1649	ack_height_max_kB=1649	cwnd_end_kB=498	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
 u	r150-f50	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.970	q_mean_ms=56	q_p90_ms=81	loss=0.0178	app_limited=0.00	cwnd_max_kB=751	cwnd_end_kB=504	under_way_kB=660
 u	modes	r150-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13402	ack_height_max_kB=13402	cwnd_end_kB=504	first_held=-	changes=10.15:ProbeRtt+,10.63:ProbeBw+
+u	r150-f50	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.795	q_mean_ms=38	q_p90_ms=81	loss=0.0972	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=494	under_way_kB=739
+u	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1649	ack_height_max_kB=1649	cwnd_end_kB=494	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-f50	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.971	q_mean_ms=52	q_p90_ms=62	loss=0.0011	app_limited=0.00	cwnd_max_kB=539	cwnd_end_kB=439	under_way_kB=606
+u	modes	r150-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13433	ack_height_max_kB=13433	cwnd_end_kB=439	first_held=-	changes=10.15:ProbeRtt+,10.61:ProbeBw+
 u	c725-f1639	bbr	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=261	q_p90_ms=456	loss=0.0000	app_limited=0.37	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4946
 u	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
 u	c725-f1639	bbr	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=456	q_p90_ms=459	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6239
@@ -57,6 +72,10 @@ u	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB
 u	c725-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=261	q_p90_ms=456	loss=0.0000	app_limited=0.37	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4946
 u	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
 u	c725-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=456	q_p90_ms=459	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6239
+u	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=75571	ack_height_max_kB=75571	cwnd_end_kB=75907	first_held=-	changes=-
+u	c725-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=261	q_p90_ms=456	loss=0.0000	app_limited=0.37	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4946
+u	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=456	q_p90_ms=459	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6239
 u	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=75571	ack_height_max_kB=75571	cwnd_end_kB=75907	first_held=-	changes=-
 u	c725-f50	bbr	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=262	q_p90_ms=461	loss=0.0000	app_limited=0.40	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4534
 u	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.18:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
@@ -70,7 +89,81 @@ u	c725-f50	bbr-bound-d	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=262	q_p90
 u	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.18:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
 u	c725-f50	bbr-bound-d	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=461	q_p90_ms=463	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6248
 u	modes	c725-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=75571	ack_height_max_kB=75571	cwnd_end_kB=75907	first_held=-	changes=-
-n	r40-f1639	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1149
+u	c725-f50	bbr-bound-da	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=262	q_p90_ms=461	loss=0.0000	app_limited=0.40	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4534
+u	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.18:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-f50	bbr-bound-da	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=461	q_p90_ms=463	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6248
+u	modes	c725-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=75571	ack_height_max_kB=75571	cwnd_end_kB=75907	first_held=-	changes=-
+u	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=12140	ack_height_max_kB=12140	cwnd_end_kB=615	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-fall	bbr	6291456	s0	ph1	10-15s	5Mbit	use=0.994	q_mean_ms=293	q_p90_ms=325	loss=0.7768	app_limited=0.07	cwnd_max_kB=12293	cwnd_end_kB=550	under_way_kB=5545
+u	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=10607	ack_height_max_kB=12192	cwnd_end_kB=550	first_held=10.65:ProbeBw+	changes=10.04:ProbeRtt+,10.63:ProbeBw+
+u	r40-fall	bbr	6291456	s0	ph2	15-20s	20Mbit	use=0.997	q_mean_ms=83	q_p90_ms=81	loss=0.5536	app_limited=0.00	cwnd_max_kB=10708	cwnd_end_kB=619	under_way_kB=3173
+u	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=15206	ack_height_max_kB=15206	cwnd_end_kB=619	first_held=-	changes=-
+u	r40-fall	bbr-bound	6291456	s0	ph0	0-10s	20Mbit	use=0.982	q_mean_ms=66	q_p90_ms=81	loss=0.0387	app_limited=0.00	cwnd_max_kB=499	cwnd_end_kB=368	under_way_kB=1230
+u	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=12140	ack_height_max_kB=12140	cwnd_end_kB=368	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-fall	bbr-bound	6291456	s0	ph1	10-15s	5Mbit	use=0.993	q_mean_ms=245	q_p90_ms=325	loss=0.1803	app_limited=0.00	cwnd_max_kB=581	cwnd_end_kB=209	under_way_kB=1316
+u	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=11247	ack_height_max_kB=12192	cwnd_end_kB=209	first_held=-	changes=10.04:ProbeRtt+,10.63:ProbeBw+
+u	r40-fall	bbr-bound	6291456	s0	ph2	15-20s	20Mbit	use=0.997	q_mean_ms=71	q_p90_ms=81	loss=0.0789	app_limited=0.00	cwnd_max_kB=503	cwnd_end_kB=267	under_way_kB=1303
+u	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=15203	ack_height_max_kB=15203	cwnd_end_kB=267	first_held=-	changes=-
+u	r40-fall	bbr-bound-d	6291456	s0	ph0	0-10s	20Mbit	use=0.982	q_mean_ms=68	q_p90_ms=81	loss=0.0222	app_limited=0.00	cwnd_max_kB=458	cwnd_end_kB=272	under_way_kB=1209
+u	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=12140	ack_height_max_kB=12140	cwnd_end_kB=272	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-fall	bbr-bound-d	6291456	s0	ph1	10-15s	5Mbit	use=0.998	q_mean_ms=247	q_p90_ms=325	loss=0.1176	app_limited=0.00	cwnd_max_kB=581	cwnd_end_kB=193	under_way_kB=1279
+u	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=10733	ack_height_max_kB=12192	cwnd_end_kB=193	first_held=-	changes=10.04:ProbeRtt+,10.64:ProbeBw+
+u	r40-fall	bbr-bound-d	6291456	s0	ph2	15-20s	20Mbit	use=0.996	q_mean_ms=68	q_p90_ms=81	loss=0.0269	app_limited=0.00	cwnd_max_kB=451	cwnd_end_kB=258	under_way_kB=1242
+u	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=15215	ack_height_max_kB=15215	cwnd_end_kB=258	first_held=-	changes=-
+u	r40-fall	bbr-bound-da	6291456	s0	ph0	0-10s	20Mbit	use=0.982	q_mean_ms=70	q_p90_ms=81	loss=0.0075	app_limited=0.00	cwnd_max_kB=458	cwnd_end_kB=284	under_way_kB=1198
+u	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=12140	ack_height_max_kB=12140	cwnd_end_kB=284	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-fall	bbr-bound-da	6291456	s0	ph1	10-15s	5Mbit	use=0.997	q_mean_ms=95	q_p90_ms=112	loss=0.0187	app_limited=0.00	cwnd_max_kB=285	cwnd_end_kB=98	under_way_kB=994
+u	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=9671	ack_height_max_kB=12192	cwnd_end_kB=98	first_held=-	changes=10.04:ProbeRtt+,10.64:ProbeBw+
+u	r40-fall	bbr-bound-da	6291456	s0	ph2	15-20s	20Mbit	use=0.993	q_mean_ms=19	q_p90_ms=32	loss=0.0000	app_limited=0.00	cwnd_max_kB=188	cwnd_end_kB=188	under_way_kB=1083
+u	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=15168	ack_height_max_kB=15168	cwnd_end_kB=188	first_held=-	changes=-
+u	r150-fall	bbr	6291456	s0	ph0	0-10s	20Mbit	use=0.961	q_mean_ms=78	q_p90_ms=81	loss=0.5580	app_limited=0.00	cwnd_max_kB=1488	cwnd_end_kB=1488	under_way_kB=4947
+u	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=11712	ack_height_max_kB=11712	cwnd_end_kB=1488	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-fall	bbr	6291456	s0	ph1	10-15s	5Mbit	use=1.011	q_mean_ms=285	q_p90_ms=326	loss=0.6816	app_limited=0.09	cwnd_max_kB=12276	cwnd_end_kB=688	under_way_kB=5759
+u	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=11313	ack_height_max_kB=11900	cwnd_end_kB=688	first_held=10.94:ProbeBw+	changes=10.15:ProbeRtt+,10.92:ProbeBw+
+u	r150-fall	bbr	6291456	s0	ph2	15-20s	20Mbit	use=0.989	q_mean_ms=80	q_p90_ms=81	loss=0.6182	app_limited=0.03	cwnd_max_kB=11689	cwnd_end_kB=1334	under_way_kB=5112
+u	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=14730	ack_height_max_kB=14730	cwnd_end_kB=1334	first_held=-	changes=-
+u	r150-fall	bbr-bound	6291456	s0	ph0	0-10s	20Mbit	use=0.961	q_mean_ms=53	q_p90_ms=81	loss=0.0409	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=484	under_way_kB=1517
+u	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=11712	ack_height_max_kB=11712	cwnd_end_kB=484	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-fall	bbr-bound	6291456	s0	ph1	10-15s	5Mbit	use=1.018	q_mean_ms=239	q_p90_ms=324	loss=0.0849	app_limited=0.00	cwnd_max_kB=485	cwnd_end_kB=240	under_way_kB=1314
+u	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=11356	ack_height_max_kB=11900	cwnd_end_kB=240	first_held=-	changes=10.15:ProbeRtt+,10.88:ProbeBw+
+u	r150-fall	bbr-bound	6291456	s0	ph2	15-20s	20Mbit	use=0.920	q_mean_ms=50	q_p90_ms=81	loss=0.0810	app_limited=0.00	cwnd_max_kB=1284	cwnd_end_kB=491	under_way_kB=1579
+u	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13890	ack_height_max_kB=13890	cwnd_end_kB=491	first_held=-	changes=-
+u	r150-fall	bbr-bound-d	6291456	s0	ph0	0-10s	20Mbit	use=0.959	q_mean_ms=55	q_p90_ms=81	loss=0.0337	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=492	under_way_kB=1488
+u	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=11649	ack_height_max_kB=11649	cwnd_end_kB=492	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-fall	bbr-bound-d	6291456	s0	ph1	10-15s	5Mbit	use=1.017	q_mean_ms=237	q_p90_ms=324	loss=0.0865	app_limited=0.00	cwnd_max_kB=496	cwnd_end_kB=251	under_way_kB=1324
+u	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=11146	ack_height_max_kB=11837	cwnd_end_kB=251	first_held=-	changes=10.15:ProbeRtt+,10.89:ProbeBw+
+u	r150-fall	bbr-bound-d	6291456	s0	ph2	15-20s	20Mbit	use=0.932	q_mean_ms=49	q_p90_ms=81	loss=0.0518	app_limited=0.00	cwnd_max_kB=1294	cwnd_end_kB=521	under_way_kB=1503
+u	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13984	ack_height_max_kB=13984	cwnd_end_kB=521	first_held=-	changes=-
+u	r150-fall	bbr-bound-da	6291456	s0	ph0	0-10s	20Mbit	use=0.959	q_mean_ms=53	q_p90_ms=62	loss=0.0186	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=534	under_way_kB=1449
+u	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=11649	ack_height_max_kB=11649	cwnd_end_kB=534	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-fall	bbr-bound-da	6291456	s0	ph1	10-15s	5Mbit	use=1.016	q_mean_ms=200	q_p90_ms=222	loss=0.0731	app_limited=0.00	cwnd_max_kB=535	cwnd_end_kB=235	under_way_kB=1296
+u	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=10699	ack_height_max_kB=11837	cwnd_end_kB=235	first_held=-	changes=10.15:ProbeRtt+,10.88:ProbeBw+
+u	r150-fall	bbr-bound-da	6291456	s0	ph2	15-20s	20Mbit	use=0.657	q_mean_ms=3	q_p90_ms=1	loss=0.0000	app_limited=0.00	cwnd_max_kB=268	cwnd_end_kB=268	under_way_kB=1164
+u	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=10619	ack_height_max_kB=10699	cwnd_end_kB=268	first_held=-	changes=-
+u	c725-fall	bbr	6291456	s0	ph0	0-10s	103Mbit	use=0.983	q_mean_ms=420	q_p90_ms=459	loss=0.0000	app_limited=0.88	cwnd_max_kB=63032	cwnd_end_kB=63032	under_way_kB=6000
+u	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62696	ack_height_max_kB=62696	cwnd_end_kB=63032	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-fall	bbr	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=1624	q_p90_ms=1910	loss=0.0000	app_limited=1.00	cwnd_max_kB=63200	cwnd_end_kB=63200	under_way_kB=6239
+u	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62864	ack_height_max_kB=62864	cwnd_end_kB=63200	first_held=-	changes=-
+u	c725-fall	bbr	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=526	q_p90_ms=462	loss=0.0000	app_limited=1.00	cwnd_max_kB=79124	cwnd_end_kB=79124	under_way_kB=6240
+u	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=78788	ack_height_max_kB=78788	cwnd_end_kB=79124	first_held=-	changes=-
+u	c725-fall	bbr-bound	6291456	s0	ph0	0-10s	103Mbit	use=0.983	q_mean_ms=420	q_p90_ms=459	loss=0.0000	app_limited=0.88	cwnd_max_kB=63032	cwnd_end_kB=63032	under_way_kB=6000
+u	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62696	ack_height_max_kB=62696	cwnd_end_kB=63032	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-fall	bbr-bound	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=1624	q_p90_ms=1910	loss=0.0000	app_limited=1.00	cwnd_max_kB=63200	cwnd_end_kB=63200	under_way_kB=6239
+u	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62864	ack_height_max_kB=62864	cwnd_end_kB=63200	first_held=-	changes=-
+u	c725-fall	bbr-bound	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=526	q_p90_ms=462	loss=0.0000	app_limited=1.00	cwnd_max_kB=79124	cwnd_end_kB=79124	under_way_kB=6240
+u	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=78788	ack_height_max_kB=78788	cwnd_end_kB=79124	first_held=-	changes=-
+u	c725-fall	bbr-bound-d	6291456	s0	ph0	0-10s	103Mbit	use=0.983	q_mean_ms=420	q_p90_ms=459	loss=0.0000	app_limited=0.88	cwnd_max_kB=63032	cwnd_end_kB=63032	under_way_kB=6000
+u	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62696	ack_height_max_kB=62696	cwnd_end_kB=63032	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-fall	bbr-bound-d	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=1624	q_p90_ms=1910	loss=0.0000	app_limited=1.00	cwnd_max_kB=63200	cwnd_end_kB=63200	under_way_kB=6239
+u	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62864	ack_height_max_kB=62864	cwnd_end_kB=63200	first_held=-	changes=-
+u	c725-fall	bbr-bound-d	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=526	q_p90_ms=462	loss=0.0000	app_limited=1.00	cwnd_max_kB=79124	cwnd_end_kB=79124	under_way_kB=6240
+u	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=78788	ack_height_max_kB=78788	cwnd_end_kB=79124	first_held=-	changes=-
+u	c725-fall	bbr-bound-da	6291456	s0	ph0	0-10s	103Mbit	use=0.983	q_mean_ms=420	q_p90_ms=459	loss=0.0000	app_limited=0.88	cwnd_max_kB=63032	cwnd_end_kB=63032	under_way_kB=6000
+u	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62696	ack_height_max_kB=62696	cwnd_end_kB=63032	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-fall	bbr-bound-da	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=1624	q_p90_ms=1910	loss=0.0000	app_limited=1.00	cwnd_max_kB=63200	cwnd_end_kB=63200	under_way_kB=6239
+u	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62864	ack_height_max_kB=62864	cwnd_end_kB=63200	first_held=-	changes=-
+u	c725-fall	bbr-bound-da	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=526	q_p90_ms=462	loss=0.0000	app_limited=1.00	cwnd_max_kB=79124	cwnd_end_kB=79124	under_way_kB=6240
+u	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=78788	ack_height_max_kB=78788	cwnd_end_kB=79124	first_held=-	changes=-
 n	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
 n	r40-f1639	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1141
 n	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
@@ -81,6 +174,10 @@ n	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=
 n	r40-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1149
 n	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
 n	r40-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1141
+n	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
+n	r40-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1149
+n	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1141
 n	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
 n	r40-f50	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=332
 n	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
@@ -94,6 +191,10 @@ n	r40-f50	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms
 n	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
 n	r40-f50	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=340
 n	modes	r40-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
+n	r40-f50	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=332
+n	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-f50	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=340
+n	modes	r40-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
 n	r150-f1639	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.695	q_mean_ms=58	q_p90_ms=81	loss=0.5142	app_limited=0.00	cwnd_max_kB=2320	cwnd_end_kB=1085	under_way_kB=2733
 n	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=1085	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.55:Drain+
 n	r150-f1639	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.982	q_mean_ms=79	q_p90_ms=81	loss=0.4324	app_limited=0.00	cwnd_max_kB=1085	cwnd_end_kB=752	under_way_kB=2796
@@ -106,6 +207,10 @@ n	r150-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.677	q_mean_ms=40	q_p90
 n	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=496	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
 n	r150-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.989	q_mean_ms=58	q_p90_ms=81	loss=0.0197	app_limited=0.00	cwnd_max_kB=753	cwnd_end_kB=490	under_way_kB=1463
 n	modes	r150-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=490	first_held=-	changes=10.15:ProbeRtt+,10.54:ProbeBw+
+n	r150-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.677	q_mean_ms=40	q_p90_ms=81	loss=0.2168	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=495	under_way_kB=1800
+n	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=495	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
+n	r150-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.987	q_mean_ms=56	q_p90_ms=66	loss=0.0000	app_limited=0.00	cwnd_max_kB=545	cwnd_end_kB=545	under_way_kB=1417
+n	modes	r150-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=545	first_held=-	changes=10.15:ProbeRtt+,10.59:ProbeBw+
 n	r150-f50	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.695	q_mean_ms=58	q_p90_ms=81	loss=0.5142	app_limited=0.00	cwnd_max_kB=2320	cwnd_end_kB=1085	under_way_kB=2042
 n	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=1085	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.55:Drain+
 n	r150-f50	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.982	q_mean_ms=79	q_p90_ms=81	loss=0.4324	app_limited=0.00	cwnd_max_kB=1085	cwnd_end_kB=752	under_way_kB=1895
@@ -118,6 +223,10 @@ n	r150-f50	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.677	q_mean_ms=40	q_p90_m
 n	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=496	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
 n	r150-f50	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.989	q_mean_ms=58	q_p90_ms=81	loss=0.0197	app_limited=0.00	cwnd_max_kB=753	cwnd_end_kB=490	under_way_kB=670
 n	modes	r150-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=490	first_held=-	changes=10.15:ProbeRtt+,10.54:ProbeBw+
+n	r150-f50	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.677	q_mean_ms=40	q_p90_ms=81	loss=0.2168	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=495	under_way_kB=1031
+n	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=495	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
+n	r150-f50	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.987	q_mean_ms=56	q_p90_ms=66	loss=0.0000	app_limited=0.00	cwnd_max_kB=545	cwnd_end_kB=545	under_way_kB=617
+n	modes	r150-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=545	first_held=-	changes=10.15:ProbeRtt+,10.59:ProbeBw+
 n	c725-f1639	bbr	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1591
 n	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
 n	c725-f1639	bbr	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1578
@@ -129,6 +238,10 @@ n	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_k
 n	c725-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1591
 n	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
 n	c725-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1578
+n	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.27:ProbeBw+
+n	c725-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1591
+n	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1578
 n	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.27:ProbeBw+
 n	c725-f50	bbr	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=769
 n	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
@@ -142,7 +255,81 @@ n	c725-f50	bbr-bound-d	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_
 n	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
 n	c725-f50	bbr-bound-d	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=769
 n	modes	c725-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.27:ProbeBw+
-u	r40-f1639	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=70	q_p90_ms=81	loss=0.4055	app_limited=0.00	cwnd_max_kB=764	cwnd_end_kB=614	under_way_kB=1802
+n	c725-f50	bbr-bound-da	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=769
+n	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-f50	bbr-bound-da	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=769
+n	modes	c725-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.27:ProbeBw+
+n	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-fall	bbr	6291456	s0	ph1	10-15s	5Mbit	use=1.012	q_mean_ms=292	q_p90_ms=325	loss=0.0228	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1212
+n	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.55:ProbeBw+
+n	r40-fall	bbr	6291456	s0	ph2	15-20s	20Mbit	use=0.997	q_mean_ms=55	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1162
+n	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=-
+n	r40-fall	bbr-bound	6291456	s0	ph0	0-10s	20Mbit	use=0.974	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1138
+n	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-fall	bbr-bound	6291456	s0	ph1	10-15s	5Mbit	use=1.012	q_mean_ms=250	q_p90_ms=323	loss=0.0079	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=163	under_way_kB=1165
+n	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=163	first_held=-	changes=10.04:ProbeRtt+,10.54:ProbeBw+
+n	r40-fall	bbr-bound	6291456	s0	ph2	15-20s	20Mbit	use=0.994	q_mean_ms=53	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1148
+n	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=-
+n	r40-fall	bbr-bound-d	6291456	s0	ph0	0-10s	20Mbit	use=0.974	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1138
+n	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-fall	bbr-bound-d	6291456	s0	ph1	10-15s	5Mbit	use=1.012	q_mean_ms=250	q_p90_ms=323	loss=0.0079	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=191	under_way_kB=1165
+n	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=191	first_held=-	changes=10.04:ProbeRtt+,10.54:ProbeBw+
+n	r40-fall	bbr-bound-d	6291456	s0	ph2	15-20s	20Mbit	use=0.997	q_mean_ms=53	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1153
+n	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=-
+n	r40-fall	bbr-bound-da	6291456	s0	ph0	0-10s	20Mbit	use=0.974	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1138
+n	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-fall	bbr-bound-da	6291456	s0	ph1	10-15s	5Mbit	use=1.012	q_mean_ms=93	q_p90_ms=112	loss=0.0016	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=97	under_way_kB=1085
+n	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=97	first_held=-	changes=10.04:ProbeRtt+,10.54:ProbeBw+
+n	r40-fall	bbr-bound-da	6291456	s0	ph2	15-20s	20Mbit	use=0.993	q_mean_ms=19	q_p90_ms=32	loss=0.0000	app_limited=0.00	cwnd_max_kB=187	cwnd_end_kB=187	under_way_kB=1074
+n	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=187	first_held=-	changes=-
+n	r150-fall	bbr	6291456	s0	ph0	0-10s	20Mbit	use=0.939	q_mean_ms=78	q_p90_ms=81	loss=0.4752	app_limited=0.00	cwnd_max_kB=2320	cwnd_end_kB=1085	under_way_kB=2920
+n	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=1085	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.55:Drain+
+n	r150-fall	bbr	6291456	s0	ph1	10-15s	5Mbit	use=1.026	q_mean_ms=291	q_p90_ms=326	loss=0.5052	app_limited=0.00	cwnd_max_kB=1085	cwnd_end_kB=634	under_way_kB=2387
+n	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=634	first_held=-	changes=10.15:ProbeRtt+,10.92:ProbeBw+
+n	r150-fall	bbr	6291456	s0	ph2	15-20s	20Mbit	use=0.988	q_mean_ms=80	q_p90_ms=81	loss=0.2130	app_limited=0.00	cwnd_max_kB=752	cwnd_end_kB=752	under_way_kB=1883
+n	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=752	first_held=-	changes=-
+n	r150-fall	bbr-bound	6291456	s0	ph0	0-10s	20Mbit	use=0.944	q_mean_ms=54	q_p90_ms=81	loss=0.1023	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=547	under_way_kB=1633
+n	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=547	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.55:Drain+
+n	r150-fall	bbr-bound	6291456	s0	ph1	10-15s	5Mbit	use=1.031	q_mean_ms=244	q_p90_ms=324	loss=0.1189	app_limited=0.00	cwnd_max_kB=613	cwnd_end_kB=240	under_way_kB=1230
+n	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=240	first_held=-	changes=10.15:ProbeRtt+,10.88:ProbeBw+
+n	r150-fall	bbr-bound	6291456	s0	ph2	15-20s	20Mbit	use=0.925	q_mean_ms=48	q_p90_ms=81	loss=0.0306	app_limited=0.00	cwnd_max_kB=752	cwnd_end_kB=508	under_way_kB=1443
+n	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=508	first_held=-	changes=-
+n	r150-fall	bbr-bound-d	6291456	s0	ph0	0-10s	20Mbit	use=0.935	q_mean_ms=56	q_p90_ms=81	loss=0.0565	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=490	under_way_kB=1525
+n	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=490	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
+n	r150-fall	bbr-bound-d	6291456	s0	ph1	10-15s	5Mbit	use=1.043	q_mean_ms=235	q_p90_ms=324	loss=0.0828	app_limited=0.00	cwnd_max_kB=490	cwnd_end_kB=250	under_way_kB=1238
+n	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=250	first_held=-	changes=10.15:ProbeRtt+,10.69:ProbeBw+
+n	r150-fall	bbr-bound-d	6291456	s0	ph2	15-20s	20Mbit	use=0.925	q_mean_ms=48	q_p90_ms=81	loss=0.0297	app_limited=0.00	cwnd_max_kB=752	cwnd_end_kB=504	under_way_kB=1426
+n	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=504	first_held=-	changes=-
+n	r150-fall	bbr-bound-da	6291456	s0	ph0	0-10s	20Mbit	use=0.935	q_mean_ms=53	q_p90_ms=63	loss=0.0413	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=535	under_way_kB=1481
+n	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=535	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
+n	r150-fall	bbr-bound-da	6291456	s0	ph1	10-15s	5Mbit	use=1.036	q_mean_ms=204	q_p90_ms=224	loss=0.0720	app_limited=0.00	cwnd_max_kB=536	cwnd_end_kB=235	under_way_kB=1157
+n	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=235	first_held=-	changes=10.15:ProbeRtt+,10.87:ProbeBw+
+n	r150-fall	bbr-bound-da	6291456	s0	ph2	15-20s	20Mbit	use=0.659	q_mean_ms=3	q_p90_ms=1	loss=0.0000	app_limited=0.00	cwnd_max_kB=268	cwnd_end_kB=268	under_way_kB=1165
+n	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=268	first_held=-	changes=-
+n	c725-fall	bbr	6291456	s0	ph0	0-10s	103Mbit	use=0.967	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-fall	bbr	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=170	q_p90_ms=183	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1542
+n	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.42:ProbeBw+
+n	c725-fall	bbr	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=27	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=-
+n	c725-fall	bbr-bound	6291456	s0	ph0	0-10s	103Mbit	use=0.967	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-fall	bbr-bound	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=170	q_p90_ms=183	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1542
+n	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.42:ProbeBw+
+n	c725-fall	bbr-bound	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=27	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=-
+n	c725-fall	bbr-bound-d	6291456	s0	ph0	0-10s	103Mbit	use=0.967	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-fall	bbr-bound-d	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=170	q_p90_ms=183	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1542
+n	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.42:ProbeBw+
+n	c725-fall	bbr-bound-d	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=27	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=-
+n	c725-fall	bbr-bound-da	6291456	s0	ph0	0-10s	103Mbit	use=0.967	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-fall	bbr-bound-da	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=170	q_p90_ms=183	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1542
+n	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.42:ProbeBw+
+n	c725-fall	bbr-bound-da	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=27	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=-
 u	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=614	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
 u	r40-f1639	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.983	q_mean_ms=80	q_p90_ms=81	loss=0.5669	app_limited=0.01	cwnd_max_kB=12444	cwnd_end_kB=687	under_way_kB=3003
 u	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14212	ack_height_max_kB=14212	cwnd_end_kB=687	first_held=10.38:ProbeBw+	changes=10.04:ProbeRtt+,10.36:ProbeBw+
@@ -154,6 +341,10 @@ u	r40-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=60	q_p90_
 u	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=264	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
 u	r40-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.981	q_mean_ms=68	q_p90_ms=81	loss=0.1109	app_limited=0.00	cwnd_max_kB=2344	cwnd_end_kB=272	under_way_kB=1321
 u	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14166	ack_height_max_kB=14166	cwnd_end_kB=272	first_held=-	changes=10.04:ProbeRtt+,10.34:ProbeBw+
+u	r40-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=57	q_p90_ms=69	loss=0.0316	app_limited=0.00	cwnd_max_kB=458	cwnd_end_kB=269	under_way_kB=1149
+u	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=269	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.984	q_mean_ms=73	q_p90_ms=81	loss=0.0016	app_limited=0.00	cwnd_max_kB=312	cwnd_end_kB=304	under_way_kB=1204
+u	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14229	ack_height_max_kB=14229	cwnd_end_kB=304	first_held=-	changes=10.04:ProbeRtt+,10.35:ProbeBw+
 u	r40-f50	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=70	q_p90_ms=81	loss=0.4055	app_limited=0.00	cwnd_max_kB=764	cwnd_end_kB=614	under_way_kB=986
 u	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=614	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
 u	r40-f50	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.983	q_mean_ms=80	q_p90_ms=81	loss=0.5951	app_limited=0.01	cwnd_max_kB=12444	cwnd_end_kB=674	under_way_kB=2224
@@ -166,6 +357,10 @@ u	r40-f50	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=60	q_p90_ms
 u	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=264	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
 u	r40-f50	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.981	q_mean_ms=68	q_p90_ms=81	loss=0.1109	app_limited=0.00	cwnd_max_kB=2344	cwnd_end_kB=272	under_way_kB=556
 u	modes	r40-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14166	ack_height_max_kB=14166	cwnd_end_kB=272	first_held=-	changes=10.04:ProbeRtt+,10.34:ProbeBw+
+u	r40-f50	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.912	q_mean_ms=57	q_p90_ms=69	loss=0.0316	app_limited=0.00	cwnd_max_kB=458	cwnd_end_kB=269	under_way_kB=386
+u	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=2140	ack_height_max_kB=2140	cwnd_end_kB=269	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-f50	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.984	q_mean_ms=73	q_p90_ms=81	loss=0.0016	app_limited=0.00	cwnd_max_kB=312	cwnd_end_kB=304	under_way_kB=397
+u	modes	r40-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=14229	ack_height_max_kB=14229	cwnd_end_kB=304	first_held=-	changes=10.04:ProbeRtt+,10.35:ProbeBw+
 u	r150-f1639	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.808	q_mean_ms=62	q_p90_ms=81	loss=0.3657	app_limited=0.00	cwnd_max_kB=1263	cwnd_end_kB=1198	under_way_kB=2191
 u	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1712	ack_height_max_kB=1712	cwnd_end_kB=1198	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
 u	r150-f1639	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.967	q_mean_ms=80	q_p90_ms=81	loss=0.5927	app_limited=0.01	cwnd_max_kB=12567	cwnd_end_kB=1238	under_way_kB=5556
@@ -178,6 +373,10 @@ u	r150-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.795	q_mean_ms=39	q_p90
 u	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1649	ack_height_max_kB=1649	cwnd_end_kB=498	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
 u	r150-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.970	q_mean_ms=56	q_p90_ms=81	loss=0.0178	app_limited=0.00	cwnd_max_kB=751	cwnd_end_kB=504	under_way_kB=1462
 u	modes	r150-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13402	ack_height_max_kB=13402	cwnd_end_kB=504	first_held=-	changes=10.15:ProbeRtt+,10.63:ProbeBw+
+u	r150-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.795	q_mean_ms=38	q_p90_ms=81	loss=0.0972	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=494	under_way_kB=1610
+u	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1649	ack_height_max_kB=1649	cwnd_end_kB=494	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.971	q_mean_ms=52	q_p90_ms=62	loss=0.0011	app_limited=0.00	cwnd_max_kB=539	cwnd_end_kB=439	under_way_kB=1421
+u	modes	r150-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13433	ack_height_max_kB=13433	cwnd_end_kB=439	first_held=-	changes=10.15:ProbeRtt+,10.61:ProbeBw+
 u	r150-f50	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.808	q_mean_ms=62	q_p90_ms=81	loss=0.3657	app_limited=0.00	cwnd_max_kB=1263	cwnd_end_kB=1198	under_way_kB=1357
 u	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1712	ack_height_max_kB=1712	cwnd_end_kB=1198	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
 u	r150-f50	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.967	q_mean_ms=80	q_p90_ms=81	loss=0.6004	app_limited=0.01	cwnd_max_kB=12567	cwnd_end_kB=1317	under_way_kB=4737
@@ -190,6 +389,10 @@ u	r150-f50	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.795	q_mean_ms=39	q_p90_m
 u	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1649	ack_height_max_kB=1649	cwnd_end_kB=498	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
 u	r150-f50	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.970	q_mean_ms=56	q_p90_ms=81	loss=0.0178	app_limited=0.00	cwnd_max_kB=751	cwnd_end_kB=504	under_way_kB=660
 u	modes	r150-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13402	ack_height_max_kB=13402	cwnd_end_kB=504	first_held=-	changes=10.15:ProbeRtt+,10.63:ProbeBw+
+u	r150-f50	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.795	q_mean_ms=38	q_p90_ms=81	loss=0.0972	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=494	under_way_kB=739
+u	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=1649	ack_height_max_kB=1649	cwnd_end_kB=494	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-f50	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.971	q_mean_ms=52	q_p90_ms=62	loss=0.0011	app_limited=0.00	cwnd_max_kB=539	cwnd_end_kB=439	under_way_kB=606
+u	modes	r150-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13433	ack_height_max_kB=13433	cwnd_end_kB=439	first_held=-	changes=10.15:ProbeRtt+,10.61:ProbeBw+
 u	c725-f1639	bbr	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=261	q_p90_ms=456	loss=0.0000	app_limited=0.37	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4946
 u	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
 u	c725-f1639	bbr	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=456	q_p90_ms=459	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6239
@@ -201,6 +404,10 @@ u	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB
 u	c725-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=261	q_p90_ms=456	loss=0.0000	app_limited=0.37	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4946
 u	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
 u	c725-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=456	q_p90_ms=459	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6239
+u	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=75571	ack_height_max_kB=75571	cwnd_end_kB=75907	first_held=-	changes=-
+u	c725-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=261	q_p90_ms=456	loss=0.0000	app_limited=0.37	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4946
+u	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=456	q_p90_ms=459	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6239
 u	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=75571	ack_height_max_kB=75571	cwnd_end_kB=75907	first_held=-	changes=-
 u	c725-f50	bbr	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=262	q_p90_ms=461	loss=0.0000	app_limited=0.40	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4534
 u	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.18:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
@@ -214,7 +421,81 @@ u	c725-f50	bbr-bound-d	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=262	q_p90
 u	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.18:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
 u	c725-f50	bbr-bound-d	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=461	q_p90_ms=463	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6248
 u	modes	c725-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=75571	ack_height_max_kB=75571	cwnd_end_kB=75907	first_held=-	changes=-
-n	r40-f1639	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1149
+u	c725-f50	bbr-bound-da	6291456	s0	ph0	0-2s	103Mbit	use=0.916	q_mean_ms=262	q_p90_ms=461	loss=0.0000	app_limited=0.40	cwnd_max_kB=11532	cwnd_end_kB=11532	under_way_kB=4534
+u	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=11196	ack_height_max_kB=11196	cwnd_end_kB=11532	first_held=1.18:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-f50	bbr-bound-da	6291456	s0	ph1	2-12s	103Mbit	use=1.000	q_mean_ms=461	q_p90_ms=463	loss=0.0000	app_limited=1.00	cwnd_max_kB=75907	cwnd_end_kB=75907	under_way_kB=6248
+u	modes	c725-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=75571	ack_height_max_kB=75571	cwnd_end_kB=75907	first_held=-	changes=-
+u	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=12140	ack_height_max_kB=12140	cwnd_end_kB=615	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-fall	bbr	6291456	s0	ph1	10-15s	5Mbit	use=0.994	q_mean_ms=293	q_p90_ms=325	loss=0.7768	app_limited=0.07	cwnd_max_kB=12293	cwnd_end_kB=550	under_way_kB=5545
+u	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=10607	ack_height_max_kB=12192	cwnd_end_kB=550	first_held=10.65:ProbeBw+	changes=10.04:ProbeRtt+,10.63:ProbeBw+
+u	r40-fall	bbr	6291456	s0	ph2	15-20s	20Mbit	use=0.997	q_mean_ms=83	q_p90_ms=81	loss=0.5536	app_limited=0.00	cwnd_max_kB=10708	cwnd_end_kB=619	under_way_kB=3173
+u	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=15206	ack_height_max_kB=15206	cwnd_end_kB=619	first_held=-	changes=-
+u	r40-fall	bbr-bound	6291456	s0	ph0	0-10s	20Mbit	use=0.982	q_mean_ms=66	q_p90_ms=81	loss=0.0387	app_limited=0.00	cwnd_max_kB=499	cwnd_end_kB=368	under_way_kB=1230
+u	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=12140	ack_height_max_kB=12140	cwnd_end_kB=368	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-fall	bbr-bound	6291456	s0	ph1	10-15s	5Mbit	use=0.993	q_mean_ms=245	q_p90_ms=325	loss=0.1803	app_limited=0.00	cwnd_max_kB=581	cwnd_end_kB=209	under_way_kB=1316
+u	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=11247	ack_height_max_kB=12192	cwnd_end_kB=209	first_held=-	changes=10.04:ProbeRtt+,10.63:ProbeBw+
+u	r40-fall	bbr-bound	6291456	s0	ph2	15-20s	20Mbit	use=0.997	q_mean_ms=71	q_p90_ms=81	loss=0.0789	app_limited=0.00	cwnd_max_kB=503	cwnd_end_kB=267	under_way_kB=1303
+u	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=15203	ack_height_max_kB=15203	cwnd_end_kB=267	first_held=-	changes=-
+u	r40-fall	bbr-bound-d	6291456	s0	ph0	0-10s	20Mbit	use=0.982	q_mean_ms=68	q_p90_ms=81	loss=0.0222	app_limited=0.00	cwnd_max_kB=458	cwnd_end_kB=272	under_way_kB=1209
+u	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=12140	ack_height_max_kB=12140	cwnd_end_kB=272	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-fall	bbr-bound-d	6291456	s0	ph1	10-15s	5Mbit	use=0.998	q_mean_ms=247	q_p90_ms=325	loss=0.1176	app_limited=0.00	cwnd_max_kB=581	cwnd_end_kB=193	under_way_kB=1279
+u	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=10733	ack_height_max_kB=12192	cwnd_end_kB=193	first_held=-	changes=10.04:ProbeRtt+,10.64:ProbeBw+
+u	r40-fall	bbr-bound-d	6291456	s0	ph2	15-20s	20Mbit	use=0.996	q_mean_ms=68	q_p90_ms=81	loss=0.0269	app_limited=0.00	cwnd_max_kB=451	cwnd_end_kB=258	under_way_kB=1242
+u	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=15215	ack_height_max_kB=15215	cwnd_end_kB=258	first_held=-	changes=-
+u	r40-fall	bbr-bound-da	6291456	s0	ph0	0-10s	20Mbit	use=0.982	q_mean_ms=70	q_p90_ms=81	loss=0.0075	app_limited=0.00	cwnd_max_kB=458	cwnd_end_kB=284	under_way_kB=1198
+u	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=12140	ack_height_max_kB=12140	cwnd_end_kB=284	first_held=-	changes=0.04:ProbeRtt,0.21:ProbeRtt+,0.25:ProbeBw+
+u	r40-fall	bbr-bound-da	6291456	s0	ph1	10-15s	5Mbit	use=0.997	q_mean_ms=95	q_p90_ms=112	loss=0.0187	app_limited=0.00	cwnd_max_kB=285	cwnd_end_kB=98	under_way_kB=994
+u	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=9671	ack_height_max_kB=12192	cwnd_end_kB=98	first_held=-	changes=10.04:ProbeRtt+,10.64:ProbeBw+
+u	r40-fall	bbr-bound-da	6291456	s0	ph2	15-20s	20Mbit	use=0.993	q_mean_ms=19	q_p90_ms=32	loss=0.0000	app_limited=0.00	cwnd_max_kB=188	cwnd_end_kB=188	under_way_kB=1083
+u	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=101	ack_height_end_kB=15168	ack_height_max_kB=15168	cwnd_end_kB=188	first_held=-	changes=-
+u	r150-fall	bbr	6291456	s0	ph0	0-10s	20Mbit	use=0.961	q_mean_ms=78	q_p90_ms=81	loss=0.5580	app_limited=0.00	cwnd_max_kB=1488	cwnd_end_kB=1488	under_way_kB=4947
+u	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=11712	ack_height_max_kB=11712	cwnd_end_kB=1488	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-fall	bbr	6291456	s0	ph1	10-15s	5Mbit	use=1.011	q_mean_ms=285	q_p90_ms=326	loss=0.6816	app_limited=0.09	cwnd_max_kB=12276	cwnd_end_kB=688	under_way_kB=5759
+u	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=11313	ack_height_max_kB=11900	cwnd_end_kB=688	first_held=10.94:ProbeBw+	changes=10.15:ProbeRtt+,10.92:ProbeBw+
+u	r150-fall	bbr	6291456	s0	ph2	15-20s	20Mbit	use=0.989	q_mean_ms=80	q_p90_ms=81	loss=0.6182	app_limited=0.03	cwnd_max_kB=11689	cwnd_end_kB=1334	under_way_kB=5112
+u	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=14730	ack_height_max_kB=14730	cwnd_end_kB=1334	first_held=-	changes=-
+u	r150-fall	bbr-bound	6291456	s0	ph0	0-10s	20Mbit	use=0.961	q_mean_ms=53	q_p90_ms=81	loss=0.0409	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=484	under_way_kB=1517
+u	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=11712	ack_height_max_kB=11712	cwnd_end_kB=484	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-fall	bbr-bound	6291456	s0	ph1	10-15s	5Mbit	use=1.018	q_mean_ms=239	q_p90_ms=324	loss=0.0849	app_limited=0.00	cwnd_max_kB=485	cwnd_end_kB=240	under_way_kB=1314
+u	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=11356	ack_height_max_kB=11900	cwnd_end_kB=240	first_held=-	changes=10.15:ProbeRtt+,10.88:ProbeBw+
+u	r150-fall	bbr-bound	6291456	s0	ph2	15-20s	20Mbit	use=0.920	q_mean_ms=50	q_p90_ms=81	loss=0.0810	app_limited=0.00	cwnd_max_kB=1284	cwnd_end_kB=491	under_way_kB=1579
+u	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13890	ack_height_max_kB=13890	cwnd_end_kB=491	first_held=-	changes=-
+u	r150-fall	bbr-bound-d	6291456	s0	ph0	0-10s	20Mbit	use=0.959	q_mean_ms=55	q_p90_ms=81	loss=0.0337	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=492	under_way_kB=1488
+u	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=11649	ack_height_max_kB=11649	cwnd_end_kB=492	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-fall	bbr-bound-d	6291456	s0	ph1	10-15s	5Mbit	use=1.017	q_mean_ms=237	q_p90_ms=324	loss=0.0865	app_limited=0.00	cwnd_max_kB=496	cwnd_end_kB=251	under_way_kB=1324
+u	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=11146	ack_height_max_kB=11837	cwnd_end_kB=251	first_held=-	changes=10.15:ProbeRtt+,10.89:ProbeBw+
+u	r150-fall	bbr-bound-d	6291456	s0	ph2	15-20s	20Mbit	use=0.932	q_mean_ms=49	q_p90_ms=81	loss=0.0518	app_limited=0.00	cwnd_max_kB=1294	cwnd_end_kB=521	under_way_kB=1503
+u	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=13984	ack_height_max_kB=13984	cwnd_end_kB=521	first_held=-	changes=-
+u	r150-fall	bbr-bound-da	6291456	s0	ph0	0-10s	20Mbit	use=0.959	q_mean_ms=53	q_p90_ms=62	loss=0.0186	app_limited=0.00	cwnd_max_kB=972	cwnd_end_kB=534	under_way_kB=1449
+u	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=10.0	gain_bdp_kB=542	ack_height_end_kB=11649	ack_height_max_kB=11649	cwnd_end_kB=534	first_held=-	changes=0.15:ProbeRtt,0.48:Startup,0.78:Drain+
+u	r150-fall	bbr-bound-da	6291456	s0	ph1	10-15s	5Mbit	use=1.016	q_mean_ms=200	q_p90_ms=222	loss=0.0731	app_limited=0.00	cwnd_max_kB=535	cwnd_end_kB=235	under_way_kB=1296
+u	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=10699	ack_height_max_kB=11837	cwnd_end_kB=235	first_held=-	changes=10.15:ProbeRtt+,10.88:ProbeBw+
+u	r150-fall	bbr-bound-da	6291456	s0	ph2	15-20s	20Mbit	use=0.657	q_mean_ms=3	q_p90_ms=1	loss=0.0000	app_limited=0.00	cwnd_max_kB=268	cwnd_end_kB=268	under_way_kB=1164
+u	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=10.0	gain_bdp_kB=376	ack_height_end_kB=10619	ack_height_max_kB=10699	cwnd_end_kB=268	first_held=-	changes=-
+u	c725-fall	bbr	6291456	s0	ph0	0-10s	103Mbit	use=0.983	q_mean_ms=420	q_p90_ms=459	loss=0.0000	app_limited=0.88	cwnd_max_kB=63032	cwnd_end_kB=63032	under_way_kB=6000
+u	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62696	ack_height_max_kB=62696	cwnd_end_kB=63032	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-fall	bbr	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=1624	q_p90_ms=1910	loss=0.0000	app_limited=1.00	cwnd_max_kB=63200	cwnd_end_kB=63200	under_way_kB=6239
+u	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62864	ack_height_max_kB=62864	cwnd_end_kB=63200	first_held=-	changes=-
+u	c725-fall	bbr	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=526	q_p90_ms=462	loss=0.0000	app_limited=1.00	cwnd_max_kB=79124	cwnd_end_kB=79124	under_way_kB=6240
+u	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=78788	ack_height_max_kB=78788	cwnd_end_kB=79124	first_held=-	changes=-
+u	c725-fall	bbr-bound	6291456	s0	ph0	0-10s	103Mbit	use=0.983	q_mean_ms=420	q_p90_ms=459	loss=0.0000	app_limited=0.88	cwnd_max_kB=63032	cwnd_end_kB=63032	under_way_kB=6000
+u	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62696	ack_height_max_kB=62696	cwnd_end_kB=63032	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-fall	bbr-bound	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=1624	q_p90_ms=1910	loss=0.0000	app_limited=1.00	cwnd_max_kB=63200	cwnd_end_kB=63200	under_way_kB=6239
+u	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62864	ack_height_max_kB=62864	cwnd_end_kB=63200	first_held=-	changes=-
+u	c725-fall	bbr-bound	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=526	q_p90_ms=462	loss=0.0000	app_limited=1.00	cwnd_max_kB=79124	cwnd_end_kB=79124	under_way_kB=6240
+u	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=78788	ack_height_max_kB=78788	cwnd_end_kB=79124	first_held=-	changes=-
+u	c725-fall	bbr-bound-d	6291456	s0	ph0	0-10s	103Mbit	use=0.983	q_mean_ms=420	q_p90_ms=459	loss=0.0000	app_limited=0.88	cwnd_max_kB=63032	cwnd_end_kB=63032	under_way_kB=6000
+u	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62696	ack_height_max_kB=62696	cwnd_end_kB=63032	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-fall	bbr-bound-d	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=1624	q_p90_ms=1910	loss=0.0000	app_limited=1.00	cwnd_max_kB=63200	cwnd_end_kB=63200	under_way_kB=6239
+u	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62864	ack_height_max_kB=62864	cwnd_end_kB=63200	first_held=-	changes=-
+u	c725-fall	bbr-bound-d	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=526	q_p90_ms=462	loss=0.0000	app_limited=1.00	cwnd_max_kB=79124	cwnd_end_kB=79124	under_way_kB=6240
+u	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=78788	ack_height_max_kB=78788	cwnd_end_kB=79124	first_held=-	changes=-
+u	c725-fall	bbr-bound-da	6291456	s0	ph0	0-10s	103Mbit	use=0.983	q_mean_ms=420	q_p90_ms=459	loss=0.0000	app_limited=0.88	cwnd_max_kB=63032	cwnd_end_kB=63032	under_way_kB=6000
+u	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62696	ack_height_max_kB=62696	cwnd_end_kB=63032	first_held=1.17:ProbeBw+	changes=0.03:ProbeRtt,0.13:ProbeRtt+,0.24:ProbeBw+
+u	c725-fall	bbr-bound-da	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=1624	q_p90_ms=1910	loss=0.0000	app_limited=1.00	cwnd_max_kB=63200	cwnd_end_kB=63200	under_way_kB=6239
+u	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=62864	ack_height_max_kB=62864	cwnd_end_kB=63200	first_held=-	changes=-
+u	c725-fall	bbr-bound-da	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=526	q_p90_ms=462	loss=0.0000	app_limited=1.00	cwnd_max_kB=79124	cwnd_end_kB=79124	under_way_kB=6240
+u	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=51.5	gain_bdp_kB=335	ack_height_end_kB=78788	ack_height_max_kB=78788	cwnd_end_kB=79124	first_held=-	changes=-
 n	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
 n	r40-f1639	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1141
 n	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
@@ -225,6 +506,10 @@ n	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=
 n	r40-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1149
 n	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
 n	r40-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1141
+n	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
+n	r40-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1149
+n	modes	r40-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1141
 n	modes	r40-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
 n	r40-f50	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=332
 n	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
@@ -238,6 +523,10 @@ n	r40-f50	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms
 n	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
 n	r40-f50	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=340
 n	modes	r40-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
+n	r40-f50	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.869	q_mean_ms=48	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=332
+n	modes	r40-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-f50	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.993	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=340
+n	modes	r40-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.31:ProbeBw+
 n	r150-f1639	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.695	q_mean_ms=58	q_p90_ms=81	loss=0.5142	app_limited=0.00	cwnd_max_kB=2320	cwnd_end_kB=1085	under_way_kB=2733
 n	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=1085	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.55:Drain+
 n	r150-f1639	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.982	q_mean_ms=79	q_p90_ms=81	loss=0.4324	app_limited=0.00	cwnd_max_kB=1085	cwnd_end_kB=752	under_way_kB=2796
@@ -250,6 +539,10 @@ n	r150-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.677	q_mean_ms=40	q_p90
 n	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=496	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
 n	r150-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.989	q_mean_ms=58	q_p90_ms=81	loss=0.0197	app_limited=0.00	cwnd_max_kB=753	cwnd_end_kB=490	under_way_kB=1463
 n	modes	r150-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=490	first_held=-	changes=10.15:ProbeRtt+,10.54:ProbeBw+
+n	r150-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.677	q_mean_ms=40	q_p90_ms=81	loss=0.2168	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=495	under_way_kB=1800
+n	modes	r150-f1639	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=495	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
+n	r150-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.987	q_mean_ms=56	q_p90_ms=66	loss=0.0000	app_limited=0.00	cwnd_max_kB=545	cwnd_end_kB=545	under_way_kB=1417
+n	modes	r150-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=545	first_held=-	changes=10.15:ProbeRtt+,10.59:ProbeBw+
 n	r150-f50	bbr	6291456	s0	ph0	0-2s	20Mbit	use=0.695	q_mean_ms=58	q_p90_ms=81	loss=0.5142	app_limited=0.00	cwnd_max_kB=2320	cwnd_end_kB=1085	under_way_kB=2042
 n	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=1085	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.55:Drain+
 n	r150-f50	bbr	6291456	s0	ph1	2-12s	20Mbit	use=0.982	q_mean_ms=79	q_p90_ms=81	loss=0.4324	app_limited=0.00	cwnd_max_kB=1085	cwnd_end_kB=752	under_way_kB=1895
@@ -262,6 +555,10 @@ n	r150-f50	bbr-bound-d	6291456	s0	ph0	0-2s	20Mbit	use=0.677	q_mean_ms=40	q_p90_m
 n	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=496	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
 n	r150-f50	bbr-bound-d	6291456	s0	ph1	2-12s	20Mbit	use=0.989	q_mean_ms=58	q_p90_ms=81	loss=0.0197	app_limited=0.00	cwnd_max_kB=753	cwnd_end_kB=490	under_way_kB=670
 n	modes	r150-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=490	first_held=-	changes=10.15:ProbeRtt+,10.54:ProbeBw+
+n	r150-f50	bbr-bound-da	6291456	s0	ph0	0-2s	20Mbit	use=0.677	q_mean_ms=40	q_p90_ms=81	loss=0.2168	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=495	under_way_kB=1031
+n	modes	r150-f50	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=495	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
+n	r150-f50	bbr-bound-da	6291456	s0	ph1	2-12s	20Mbit	use=0.987	q_mean_ms=56	q_p90_ms=66	loss=0.0000	app_limited=0.00	cwnd_max_kB=545	cwnd_end_kB=545	under_way_kB=617
+n	modes	r150-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=545	first_held=-	changes=10.15:ProbeRtt+,10.59:ProbeBw+
 n	c725-f1639	bbr	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1591
 n	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
 n	c725-f1639	bbr	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1578
@@ -273,6 +570,10 @@ n	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_k
 n	c725-f1639	bbr-bound-d	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1591
 n	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
 n	c725-f1639	bbr-bound-d	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1578
+n	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.27:ProbeBw+
+n	c725-f1639	bbr-bound-da	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1591
+n	modes	c725-f1639	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-f1639	bbr-bound-da	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1578
 n	modes	c725-f1639	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.27:ProbeBw+
 n	c725-f50	bbr	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=769
 n	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
@@ -286,3 +587,78 @@ n	c725-f50	bbr-bound-d	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_
 n	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
 n	c725-f50	bbr-bound-d	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=769
 n	modes	c725-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.27:ProbeBw+
+n	c725-f50	bbr-bound-da	6291456	s0	ph0	0-2s	103Mbit	use=0.837	q_mean_ms=25	q_p90_ms=28	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=769
+n	modes	c725-f50	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-f50	bbr-bound-da	6291456	s0	ph1	2-12s	103Mbit	use=0.993	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=769
+n	modes	c725-f50	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.27:ProbeBw+
+n	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-fall	bbr	6291456	s0	ph1	10-15s	5Mbit	use=1.012	q_mean_ms=292	q_p90_ms=325	loss=0.0228	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1212
+n	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=10.04:ProbeRtt+,10.55:ProbeBw+
+n	r40-fall	bbr	6291456	s0	ph2	15-20s	20Mbit	use=0.997	q_mean_ms=55	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1162
+n	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=-
+n	r40-fall	bbr-bound	6291456	s0	ph0	0-10s	20Mbit	use=0.974	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1138
+n	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-fall	bbr-bound	6291456	s0	ph1	10-15s	5Mbit	use=1.012	q_mean_ms=250	q_p90_ms=323	loss=0.0079	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=163	under_way_kB=1165
+n	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=163	first_held=-	changes=10.04:ProbeRtt+,10.54:ProbeBw+
+n	r40-fall	bbr-bound	6291456	s0	ph2	15-20s	20Mbit	use=0.994	q_mean_ms=53	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1148
+n	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=-
+n	r40-fall	bbr-bound-d	6291456	s0	ph0	0-10s	20Mbit	use=0.974	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1138
+n	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-fall	bbr-bound-d	6291456	s0	ph1	10-15s	5Mbit	use=1.012	q_mean_ms=250	q_p90_ms=323	loss=0.0079	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=191	under_way_kB=1165
+n	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=191	first_held=-	changes=10.04:ProbeRtt+,10.54:ProbeBw+
+n	r40-fall	bbr-bound-d	6291456	s0	ph2	15-20s	20Mbit	use=0.997	q_mean_ms=53	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1153
+n	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=-
+n	r40-fall	bbr-bound-da	6291456	s0	ph0	0-10s	20Mbit	use=0.974	q_mean_ms=52	q_p90_ms=54	loss=0.0000	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=235	under_way_kB=1138
+n	modes	r40-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=235	first_held=-	changes=0.04:ProbeRtt,0.24:ProbeRtt+,0.28:ProbeBw+
+n	r40-fall	bbr-bound-da	6291456	s0	ph1	10-15s	5Mbit	use=1.012	q_mean_ms=93	q_p90_ms=112	loss=0.0016	app_limited=0.00	cwnd_max_kB=235	cwnd_end_kB=97	under_way_kB=1085
+n	modes	r40-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=97	first_held=-	changes=10.04:ProbeRtt+,10.54:ProbeBw+
+n	r40-fall	bbr-bound-da	6291456	s0	ph2	15-20s	20Mbit	use=0.993	q_mean_ms=19	q_p90_ms=32	loss=0.0000	app_limited=0.00	cwnd_max_kB=187	cwnd_end_kB=187	under_way_kB=1074
+n	modes	r40-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=202	ack_height_end_kB=32	ack_height_max_kB=32	cwnd_end_kB=187	first_held=-	changes=-
+n	r150-fall	bbr	6291456	s0	ph0	0-10s	20Mbit	use=0.939	q_mean_ms=78	q_p90_ms=81	loss=0.4752	app_limited=0.00	cwnd_max_kB=2320	cwnd_end_kB=1085	under_way_kB=2920
+n	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=1085	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.55:Drain+
+n	r150-fall	bbr	6291456	s0	ph1	10-15s	5Mbit	use=1.026	q_mean_ms=291	q_p90_ms=326	loss=0.5052	app_limited=0.00	cwnd_max_kB=1085	cwnd_end_kB=634	under_way_kB=2387
+n	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=634	first_held=-	changes=10.15:ProbeRtt+,10.92:ProbeBw+
+n	r150-fall	bbr	6291456	s0	ph2	15-20s	20Mbit	use=0.988	q_mean_ms=80	q_p90_ms=81	loss=0.2130	app_limited=0.00	cwnd_max_kB=752	cwnd_end_kB=752	under_way_kB=1883
+n	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=752	first_held=-	changes=-
+n	r150-fall	bbr-bound	6291456	s0	ph0	0-10s	20Mbit	use=0.944	q_mean_ms=54	q_p90_ms=81	loss=0.1023	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=547	under_way_kB=1633
+n	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=547	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.55:Drain+
+n	r150-fall	bbr-bound	6291456	s0	ph1	10-15s	5Mbit	use=1.031	q_mean_ms=244	q_p90_ms=324	loss=0.1189	app_limited=0.00	cwnd_max_kB=613	cwnd_end_kB=240	under_way_kB=1230
+n	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=240	first_held=-	changes=10.15:ProbeRtt+,10.88:ProbeBw+
+n	r150-fall	bbr-bound	6291456	s0	ph2	15-20s	20Mbit	use=0.925	q_mean_ms=48	q_p90_ms=81	loss=0.0306	app_limited=0.00	cwnd_max_kB=752	cwnd_end_kB=508	under_way_kB=1443
+n	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=508	first_held=-	changes=-
+n	r150-fall	bbr-bound-d	6291456	s0	ph0	0-10s	20Mbit	use=0.935	q_mean_ms=56	q_p90_ms=81	loss=0.0565	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=490	under_way_kB=1525
+n	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=490	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
+n	r150-fall	bbr-bound-d	6291456	s0	ph1	10-15s	5Mbit	use=1.043	q_mean_ms=235	q_p90_ms=324	loss=0.0828	app_limited=0.00	cwnd_max_kB=490	cwnd_end_kB=250	under_way_kB=1238
+n	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=250	first_held=-	changes=10.15:ProbeRtt+,10.69:ProbeBw+
+n	r150-fall	bbr-bound-d	6291456	s0	ph2	15-20s	20Mbit	use=0.925	q_mean_ms=48	q_p90_ms=81	loss=0.0297	app_limited=0.00	cwnd_max_kB=752	cwnd_end_kB=504	under_way_kB=1426
+n	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=504	first_held=-	changes=-
+n	r150-fall	bbr-bound-da	6291456	s0	ph0	0-10s	20Mbit	use=0.935	q_mean_ms=53	q_p90_ms=63	loss=0.0413	app_limited=0.00	cwnd_max_kB=1404	cwnd_end_kB=535	under_way_kB=1481
+n	modes	r150-fall	bbr	6291456	s0	ph0	mode_end=Drain+	bw_Mbit=20.0	gain_bdp_kB=1085	ack_height_end_kB=0	ack_height_max_kB=91	cwnd_end_kB=535	first_held=-	changes=0.15:ProbeRtt,0.56:Startup,1.50:Drain+
+n	r150-fall	bbr-bound-da	6291456	s0	ph1	10-15s	5Mbit	use=1.036	q_mean_ms=204	q_p90_ms=224	loss=0.0720	app_limited=0.00	cwnd_max_kB=536	cwnd_end_kB=235	under_way_kB=1157
+n	modes	r150-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=235	first_held=-	changes=10.15:ProbeRtt+,10.87:ProbeBw+
+n	r150-fall	bbr-bound-da	6291456	s0	ph2	15-20s	20Mbit	use=0.659	q_mean_ms=3	q_p90_ms=1	loss=0.0000	app_limited=0.00	cwnd_max_kB=268	cwnd_end_kB=268	under_way_kB=1165
+n	modes	r150-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=20.0	gain_bdp_kB=752	ack_height_end_kB=0	ack_height_max_kB=0	cwnd_end_kB=268	first_held=-	changes=-
+n	c725-fall	bbr	6291456	s0	ph0	0-10s	103Mbit	use=0.967	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-fall	bbr	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=170	q_p90_ms=183	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1542
+n	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.42:ProbeBw+
+n	c725-fall	bbr	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=27	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=-
+n	c725-fall	bbr-bound	6291456	s0	ph0	0-10s	103Mbit	use=0.967	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-fall	bbr-bound	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=170	q_p90_ms=183	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1542
+n	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.42:ProbeBw+
+n	c725-fall	bbr-bound	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=27	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=-
+n	c725-fall	bbr-bound-d	6291456	s0	ph0	0-10s	103Mbit	use=0.967	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-fall	bbr-bound-d	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=170	q_p90_ms=183	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1542
+n	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.42:ProbeBw+
+n	c725-fall	bbr-bound-d	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=27	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=-
+n	c725-fall	bbr-bound-da	6291456	s0	ph0	0-10s	103Mbit	use=0.967	q_mean_ms=26	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=698	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph0	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=26	cwnd_end_kB=674	first_held=-	changes=0.03:ProbeRtt,0.16:ProbeRtt+,0.26:ProbeBw+
+n	c725-fall	bbr-bound-da	6291456	s0	ph1	10-15s	25.75Mbit	use=1.008	q_mean_ms=170	q_p90_ms=183	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1542
+n	modes	c725-fall	bbr	6291456	s0	ph1	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=10.03:ProbeRtt+,10.42:ProbeBw+
+n	c725-fall	bbr-bound-da	6291456	s0	ph2	15-20s	103Mbit	use=0.998	q_mean_ms=27	q_p90_ms=26	loss=0.0000	app_limited=0.00	cwnd_max_kB=674	cwnd_end_kB=674	under_way_kB=1585
+n	modes	c725-fall	bbr	6291456	s0	ph2	mode_end=ProbeBw+	bw_Mbit=103.0	gain_bdp_kB=671	ack_height_end_kB=2	ack_height_max_kB=2	cwnd_end_kB=674	first_held=-	changes=-
