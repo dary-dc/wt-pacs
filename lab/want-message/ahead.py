@@ -1,4 +1,4 @@
-"""What was ahead of the wanted frame at each stop, L6 against L2, from the trial's counted rows (measured, then derived).
+"""What was ahead of the wanted frame at each stop, by arm (measured, then derived). docs/transport/evidence/w-arms.md §1
 
 Per visit and judged step: the frames landed between the input and the wanted frame (`landed`), their bytes, the
 interval between landings (the rate the link or W gave), and the visit's end `path.cwnd` and `path.rtt_us`.
@@ -8,11 +8,11 @@ from collections import defaultdict
 
 LINKS = {'c725': (103e6 / 8, 0.026), 'c55': (103e6 / 8, 0.055), 'f140': (230e6 / 8, 0.140), 'f230': (230e6 / 8, 0.010),
          'r40': (20e6 / 8, 0.040), 'r150': (20e6 / 8, 0.150)}
-STEPS = {'FLICK': [0], 'JUMPS': [1, 2]}
+STEPS = {'FLICK': [0], 'JUMPS': [0, 1, 2], 'BURST': [3, 4, 5], 'RETURN': [1]}
 cells = defaultdict(list)
 for line in open(sys.argv[1]):
     r = json.loads(line)
-    if r.get('void') or r['arm'] == 'T' or r['cell'] not in STEPS:
+    if r.get('void') or r.get('error') or r['cell'] not in STEPS:
         continue
     for k in STEPS[r['cell']]:
         if k >= len(r['steps']):
@@ -36,13 +36,14 @@ for (link, cell, k, arm), v in sorted(cells.items(), key=lambda x: (list(LINKS).
           f"{st.median(g) if g else float('nan'):.0f} | {st.median(x['wait'] for x in v):.0f} | "
           f"{st.median(x['cwnd'] for x in v) / 1e6:.2f} | {st.median(x['rtt'] for x in v):.0f} {max(x['rtt'] for x in v):.0f}")
 
-print('\nc55 and c725, L6 and L2, FLICK and JUMPS\'s second step: end rtt ms (in flight ≈ rtt × R when the link is full), by frames ahead')
+print('\nc55 and c725, each arm, FLICK and JUMPS\'s second step: end rtt ms (in flight ≈ rtt × R when the link is full), by frames ahead')
 for link in ['c725', 'c55']:
-    for arm in ['L2', 'L6']:
+    for arm in sorted({a for (l, _, _, a) in cells if l == link}):
         byn = defaultdict(list)
         for cell, k in [('FLICK', 0), ('JUMPS', 1)]:
             for x in cells[(link, cell, k, arm)]:
                 byn[x['n']].append(x['rtt'])
         R = LINKS[link][0]
-        print(link, arm, '  '.join(f"{n} ahead: {len(v)} visits, rtt median {st.median(v):.0f} ({min(v):.0f}-{max(v):.0f}), in flight {st.median(v) / 1e3 * R / 1e6:.2f} MB"
-                                   for n, v in sorted(byn.items())))
+        if byn:
+            print(link, arm, '  '.join(f"{n} ahead: {len(v)} visits, rtt median {st.median(v):.0f} ({min(v):.0f}-{max(v):.0f}), in flight {st.median(v) / 1e3 * R / 1e6:.2f} MB"
+                                       for n, v in sorted(byn.items())))
