@@ -1,0 +1,28 @@
+{
+ "input": 136,
+ "read": 6362059,
+ "w5m": 0,
+ "w1h": 93022,
+ "out": 27116,
+ "requests": 70,
+ "side_requests": 0,
+ "start_load": 44432,
+ "peak_context": 122544,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.5595,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2027-01-02T13:13:02.871Z",
+ "through": "2027-01-02T13:42:39.470Z",
+ "session_id": "c29a8273-6d29-541a-a512-56a2377bf63f",
+ "line": "usage: 70 requests (0 subagent), read 6362k, write 0 5m + 93k 1h, input 136, output 27k, start load 44k, peak context 123k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$2.56 at list price, claude-opus-5-5, through 2027-01-02 13:42 UTC",
+ "branch": "claude/large-series-fixtures",
+ "remote_session": "cse_01BSzJn1SR612zDD8nzkbt7R",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
