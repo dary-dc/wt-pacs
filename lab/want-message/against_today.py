@@ -45,6 +45,9 @@ def judged(row):
         else:
             out.append((name, STEP_MS, False, None))
             break
+    if row["cell"].startswith("PRESS"):
+        wait, t0 = row.get("pressMs", STEP_MS), row.get("pressAt")
+        out = [("press", wait, False, t0 and sum(max(0, min(b, t0 + wait) - max(a, t0)) for a, b in idle))]
     if row["cell"] == "SMALL":
         out = out[:1] + ([("whole", row["allViewableMs"], False, None)] if row.get("allViewableMs") is not None else [])
     return out
