@@ -19,9 +19,11 @@ Closes 2027-01-31 23:59 UTC.
 | LARGE-SERIES-VIEW-FIX | 01-01 00:00 | — | `claude/large-series-view-fix` from `claude/release-v0`, draft PR into it; `docs/queue/LARGE-SERIES-VIEW-FIX/page.md` on the ledger | 12-31 23:59 |
 | LARGE-SERIES-VIEW-FIX-REVIEW | 01-01 00:00 | LARGE-SERIES-VIEW-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LARGE-SERIES-MAP-REVIEW | 01-01 00:00 | LARGE-SERIES-MAP done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| LARGE-SERIES-MAP-FIX | 01-01 00:00 | LARGE-SERIES-MAP-REVIEW done | `docs/queue/LARGE-SERIES-MAP/page.md` corrected in place on the ledger | 12-31 23:59 |
+| LARGE-SERIES-MAP-FIX-REVIEW | 01-01 00:00 | LARGE-SERIES-MAP-FIX done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LARGE-SERIES-FIXTURES | 01-01 00:00 | — | `docs/queue/LARGE-SERIES-FIXTURES/page.md` on the ledger; the generator on `claude/large-series-fixtures` from `claude/release-v0`, draft PR | 12-31 23:59 |
 | LARGE-SERIES-FIXTURES-REVIEW | 01-01 00:00 | LARGE-SERIES-FIXTURES done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
-| LARGE-SERIES-RUN | 01-01 00:00 | LARGE-SERIES-MAP-REVIEW done, LARGE-SERIES-FIXTURES-REVIEW done | `docs/queue/LARGE-SERIES-RUN/page.md` on the ledger; rows and rig on `claude/large-series-run` from `claude/large-series-fixtures`, draft PR | 12-31 23:59 |
+| LARGE-SERIES-RUN | 01-01 00:00 | LARGE-SERIES-MAP-REVIEW done, LARGE-SERIES-MAP-FIX-REVIEW done, LARGE-SERIES-FIXTURES-REVIEW done | `docs/queue/LARGE-SERIES-RUN/page.md` on the ledger; rows and rig on `claude/large-series-run` from `claude/large-series-fixtures`, draft PR | 12-31 23:59 |
 | LARGE-SERIES-RUN-REVIEW | 01-01 00:00 | LARGE-SERIES-RUN done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | LARGE-SERIES-PLAN | 01-01 00:00 | LARGE-SERIES-RUN-REVIEW done | `docs/queue/LARGE-SERIES-PLAN/page.md` on the ledger | 12-31 23:59 |
 | LARGE-SERIES-PLAN-REVIEW | 01-01 00:00 | LARGE-SERIES-PLAN done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
@@ -48,6 +50,22 @@ unchanged; a new test that the order at n = 200k with a direction equals the old
 (mutated: restore `shift()` and see it fail on time, or break the order and see it fail on equality); a test that a
 12000² 16-bit frame's opening want is `[0]`, mutated. `scripts/gate.sh --brief`. The line doc the controller belongs to
 gets its date. No default changes; nothing merged.
+
+### LARGE-SERIES-MAP-FIX (appended by LARGE-SERIES-MAP-REVIEW, 01-02)
+
+*Plan.* Decided: the map's page corrected in place from `docs/queue/LARGE-SERIES-MAP-REVIEW/findings.md`; reading and
+arithmetic only, no other file. (1) B1: §2 *The messages* and §4 item 9 say the list passes 64 KiB on the still order
+(a jump, no direction yet: every frame its own range) at a window of ~4,100–4,700 frames, so F from 1 GB on its first
+jump; the table of the findings cited, the directed case kept beside it; item 9's run becomes a jump to mid-series
+on F at 1 GB, then a directed scroll. (2) m1–m5 as written there: item 1's 370k figure, the decode reference frame
+named and the L decode verdict kept theory, g = 1 for the empty want, `format.rs:73-78` and the `as u32` order, the
+copies counted per part. The mechanism of the list's fix is not chosen here: it stays a line for LARGE-SERIES-PLAN.
+Checked by: each changed line points to code or the findings' script; nothing else in the page moves (a diff read).
+
+### LARGE-SERIES-MAP-FIX-REVIEW (appended by LARGE-SERIES-MAP-REVIEW, 01-02)
+
+Blind, §Reviews: `list-size.mjs` rerun at `eb9e5198e4`, each corrected figure recomputed, the diff holds only B1 and
+m1–m5. Ends "holds" or fix rows.
 
 ### LARGE-SERIES-FIXTURES
 

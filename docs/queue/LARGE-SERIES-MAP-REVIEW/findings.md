@@ -55,9 +55,9 @@ by the slider asks the still order: the two sides in turn, `c+1, c-1, c+2, …`,
 | 370,000 (4 GB) | 8,192 | **131,079 B** | **65,575 B** |
 
 derived, by the product's own `wantOrder` and `ranges`. The server refuses any message over `MAX_FOD_LEN`
-(`server/src/transport/wire.rs:39` `check_fod_len`). So the list breaks at **a window of about 4,200–4,700 frames when
+(`server/src/transport/wire.rs:39` `check_fod_len`). So the list breaks at **a window of about 4,100–4,700 frames when
 still** (about twice as early as the page's w ≈ 8,000), for every F series from 1 GB (indeed any series with decoded
-frames under ~60 KiB and more than ~4,500 frames), on the first jump away from frame 0 — the opening at frame 0 is one
+frames under ~64 KiB and more than ~4,100 frames), on the first jump away from frame 0 — the opening at frame 0 is one
 range and passes. The page's *B (theory) for F* stands; its trigger and threshold are wrong, and §4 item 9's run (a
 directed scroll at F) would test the milder case. The mechanism's fix (how a list of thousands crosses: a smaller
 window of names, a compact form of the still order, or a cap) is a wire design for LARGE-SERIES-PLAN and the list's
