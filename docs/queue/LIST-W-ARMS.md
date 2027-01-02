@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 12:13 UTC
-heartbeat: 2027-01-02 13:51 UTC
+heartbeat: 2027-01-02 14:31 UTC
 by: xP8MEh5K
-outputs: claude/list-w-arms 3514e7245c
+outputs: claude/list-w-arms db691dea08
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: the lever's test mutated; the rule of the trial's §2 on every pair;
 
 ## Resume
 
+2027-01-02 14:31 UTC: 14:31 UTC: 141 counted visits pushed, last: 0 f230 FLICK T: first 453 steps 328 dials 1 . Rounds run in the background (w-arms.sh, FIRST=0 RUNS=10 UNTIL=1798992000); on a restart resume at the first round not whole, dropping its partial rows.
 2027-01-02 13:51 UTC: 13:51 UTC: 77 counted visits pushed, last: 0 c725 BURST B6: first 984 steps 2 4 4 399 299 296 dials 1 . Rounds run in the background (w-arms.sh, FIRST=0 RUNS=10 UNTIL=1798992000); on a restart resume at the first round not whole, dropping its partial rows.
 2027-01-02 13:21 UTC: 13:21 UTC: 35 counted visits pushed, last: 0 r150 JUMPS L2: first 4269 steps 1457 1677 1671 dials 1 . Rounds run in the background (w-arms.sh, FIRST=0 RUNS=10 UNTIL=1798992000); on a restart resume at the first round not whole, dropping its partial rows.
 2027-01-02 12:51 UTC: counted rounds 0-9 started 12:53 UTC after protocol 86af05e527 and host check 4c7752740b; rows land in lab/want-message/rows/w-arms.jsonl (pushed each ~hour). Resume: . $S/env.sh (S=scratchpad; TODAY=/tmp/wt-today 8f4e57e668, WITH1108=/tmp/wt-1108 5dcf175691); FIRST=<next round> RUNS=<left> OUT=lab/want-message/rows/w-arms.jsonl UNTIL=1798992000 lab/want-message/w-arms.sh
