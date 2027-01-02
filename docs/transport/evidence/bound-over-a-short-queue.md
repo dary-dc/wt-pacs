@@ -75,7 +75,7 @@ The model's Startup losses are lower than the rows' (11 against about a quarter 
 * **It is a trade** (model, `model.tsv`; *corrected 2027-01-02*: the bullet above said "use after a fall unchanged" and called the r40 cost moot).
   Gains: r150 loss 31 → 22 % (0–2 s) and 4.7 → 2.0 % (2–12 s) with PR 1108, 11 → 9.7 % and 2.5 → 1.8 % published; r150's 2–12 s use
   0.949 → 0.989 with PR 1108; r40 after a fall, published, 7.9 → 2.7 % (15–20 s). Costs: r150's 0–2 s use 0.718 → 0.677 with PR 1108
-  and 0.808 → 0.795 published, the same for 1.64 MB and 50 KB frames, ≈ 80 ms of the link's time in 2 s (derived; the model gives no
+  and 0.808 → 0.795 published, the same for 1.64 MB and 50 KB frames, ≈ 80 ms (PR 1108) and ≈ 26 ms (published) of the link's time in 2 s (derived; the model gives no
   frame's time); r40's 2–12 s loss 5.0 → 11 % with the published sampler, the one that ships (its doubling regrowth runs longer).
   Unchanged: r40 with PR 1108, c725, r150's use after a fall with PR 1108 (0.925). The gains are on r150, a tail by the second bullet; the
   r40 cost is on a link that counts. **Sound only on top of PR 1108, which is not merged, and with a cost there too.**
