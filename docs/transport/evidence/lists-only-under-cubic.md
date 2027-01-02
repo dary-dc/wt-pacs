@@ -105,7 +105,7 @@ cell needs `n = ⌈(2.1·s/δ)²⌉` rounds, at least 6. Rounds run whole, as ma
 
 *The pilot restarted pinned (2027-01-02 12:20 UTC).* Its first 19 visits ran with node and Chromium free to use core 3,
 where the relay runs (`against-today.sh` pinned only the servers and the relay; the trial's session pinned node by
-hand): 6 of 19 VOID, relay p99 up to 1.36 ms. They are kept apart
+hand): 5 of 19 VOID, relay p99 up to 1.36 ms. They are kept apart
 ([`rows/under-cubic-pilot-unpinned.jsonl`](../../../lab/want-message/rows/under-cubic-pilot-unpinned.jsonl)), counted
 nowhere; the script now runs node on cores 0–2, as §1 says, and the pilot reran from round 100.
 
