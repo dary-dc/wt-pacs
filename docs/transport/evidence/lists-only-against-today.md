@@ -1,7 +1,7 @@
 # Lists only against today, on the product's viewer
 
 *Question, one:* does the version with lists only (`docs/WIRE.md` §The list: the list is the only message that asks for
-frames) keep the gains the first trial measured against today ([`list-against-today.md`](list-against-today.md) on
+frames) keep the gains the first trial measured against today (`docs/transport/evidence/list-against-today.md` on
 `claude/ordered-list-trial`, `44aaa7deb7`, §4), and does a send window W of 6 MiB cost any of them against 2 MiB, the
 first trial's? Protocol written 2027-01-01 by the trial's session before any counted row; the host check and the pilot
 (rounds 100–101) run uncounted beside its writing.
@@ -15,7 +15,7 @@ first trial's? Protocol written 2027-01-01 by the trial's session before any cou
 | **L2**, lists only at W = 2 MiB, the first trial's | the same | T's and `--send-window-bytes 2097152` |
 
 `lab-levers` is built only for `--send-window-bytes`; every other lever stays at its default (`lab_levers.rs`, read). W
-of 6 MiB is LINKS-BY-WHERE-THE-SERVER-IS's (reviewed); the branch's own default is 4 MiB and is not run. Each page is
+of 6 MiB is the one sized by where the server may be (`docs/transport/link-conditions.md` §By where the server is on `claude/link-data-audit`, reviewed); the branch's own default is 4 MiB and is not run. Each page is
 served as its tree's `server/dev-server.py` serves it, with no query but the cell's.
 
 **Rig.** [`lab/want-message/against-today.mjs`](../../../lab/want-message/against-today.mjs), run per round by
@@ -24,7 +24,7 @@ served as its tree's `server/dev-server.py` serves it, with no query but the cel
 one 4-core cloud container, node, Chromium and the servers on cores 0–2, the relay on core 3; nothing else runs in the
 container while a visit runs). The messages the page writes up now carry each list's `resend`.
 
-**Links** (LINKS-BY-WHERE-THE-SERVER-IS §6, its review done before this protocol):
+**Links** (the six of that study, its review done before this protocol):
 
 | link | rate each way | one way | network queue |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ second landing is the ask, not a waste, and is reported apart.
 **Where the host saturates.** A visit is VOID when the relay was late (p99 over 1 ms) and is kept and reported by arm,
 never counted. A link with more than one visit in four VOID is where the host saturates and nothing is claimed there;
 the one-in-ten reading the first trial first registered is reported beside it. **The host check owed before f230 and
-f140** (LINKS-BY-WHERE-THE-SERVER-IS §6) is the pilot's VOID count on those two links with a 230 Mbit/s fill measured
+f140** (owed by that study) is the pilot's VOID count on those two links with a 230 Mbit/s fill measured
 beside it; a link the pilot finds past one in four is **not run** in the counted rounds and is reported as not
 measured.
 *The host check, run 2027-01-01 04:19–04:30 UTC before the pilot* (round 910, JUMP, FLICK and OPEN-SCROLL, each arm once,
@@ -79,7 +79,7 @@ both steps), with `s` the paired differences' standard deviation and δ the larg
 arm's median, a cell needs `n = ⌈(2.1·s/δ)²⌉` rounds, at least 6. Rounds run whole, as many as the largest `n` asks,
 cut at **2027-01-02 08:00 UTC**; a cell short of its `n` is reported with its interval as it stands and says so.
 
-**Rule** (`LIST-DESIGN` §9). For each pair and judged step, the difference by round (a step never shown counted at
+**Rule** (the list's specification, §9, on the ledger). For each pair and judged step, the difference by round (a step never shown counted at
 15 s), its median and a 95 % t-interval: a **gain** when wholly under 0, a **loss** when wholly over, otherwise **the
 same within the spread**. *The gains kept:* where the first trial found D − T a gain, L2 − T and L6 − T are each a gain.
 *W at 6 MiB costs nothing:* no gesture on any link is a loss of L6 − L2. A loss is named with its gesture and link.
@@ -95,7 +95,7 @@ carries the one-in-ten reading beside it.
 
 ## 3 · Predictions, before any counted row
 
-From `docs/queue/LIST-IN-THEORY/page.md` on the ledger (**theory** and **derived** there; BBR keeps about one
+From the list's theory page on the ledger (`claude/work-ledger`) (**theory** and **derived** there; BBR keeps about one
 bandwidth-delay product queued, so under `bbr-bound` a W over R (m + a) + 128 KiB is never reached: §4). m the round
 trip, R the rate, F ≈ 2.15 MB a frame, a = 25 ms.
 
