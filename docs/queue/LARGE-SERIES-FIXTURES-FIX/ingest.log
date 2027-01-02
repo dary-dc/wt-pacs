@@ -1,0 +1,7 @@
+# from_dicom.py on the whole series, twice, under timed.py (4 CPU, 15 GB container), 2027-01-02
+vhp: 1877 frames, 712989532 B htj2k, every one exact → /tmp/claude-0/vhp.sbnd
+exit 0, wall 26.3 s, max RSS one process 5100 MB, peak tree RSS 25593 MB
+vhp: 1877 frames, 712989532 B htj2k, every one exact → /tmp/claude-0/vhp2.sbnd
+exit 0, wall 27.9 s, max RSS one process 5100 MB, peak tree RSS 21700 MB (shared pages counted per process), peak host memory used above the start 8862 MB
+cmp vhp.sbnd vhp2.sbnd: identical; vhp.sbnd 713055738 B, sha256 b02cd45d6ee77e6a41e25682189c1ee37576c925c95e40fc5560aa8154fbed51
+fetch: 1877 objects, 3437284480 B, 17.0 s (curl, 16 parallel, from idc-open-data.s3.amazonaws.com/387f1869-1d7b-4997-820c-1b5dc7f704ef/)
