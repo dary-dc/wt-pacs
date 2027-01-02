@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2027-01-02 11:54 UTC
-heartbeat: 2027-01-02 12:38 UTC
+heartbeat: 2027-01-02 12:39 UTC
 by: bMq2ULP1
-outputs: claude/ordered-list-only, 5093328165, PR 1110
+outputs: claude/ordered-list-only, 8e382b232b, PR 1110
 
 ## Plan
 Decided by the brief: the list (`want {order, resend}`) is the only ask; the page's `client/transport/downloader.js` is the reference; done = CI's `gate (native)` and `gate (lab)` green beside product on PR 1110.
@@ -19,3 +19,12 @@ Decided by the brief: the list (`want {order, resend}`) is the only ask; the pag
 2027-01-02 11:54 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. On `claude/ordered-list-only` (PR 1110, draft, not merged) the native client and every lab Rust harness speak the list: CI at `8e382b232b` has gate (native), gate (lab), gate (product), deploy and gate-passed green; native ran with nothing skipped (decode, `view::` tests, painter, window under Xvfb).
+* `fod::want` builds a list from frames in order, the page's `ranges` (tested, 3 mutants killed; an equivalent one noted in the commit).
+* Native: `Session::want(list, resend)` replaces `ask`/`fill`; the downloader sends the view's want as one list whenever it changes but by a landing, a frame had on the connection resent once, a kept frame read and never listed (`view::tests` rewritten, 7 mutants killed). The window's `--asks` is gone; `DEPTH` is `JOBS_HELD` for the trial apps' cores.
+* Lab: window-harness (its depth loop lists every frame still owed), its bins, `server_ab`, `switch-client`, `recv-cost` ported. No harness removed.
+* Found and fixed, not caused by lists: `server_ab` accepted one media stream before asking and hung (the server writes a stream a frame, on the base too), so `scripts/pgo_build.sh`'s training could not run; it now reads a stream a frame and pairs an envelope with its frame's oldest open ask.
+* Behaviour only, no timing claimed: smoke runs on a local server, 40 random 50 KB frames, debug builds, one container; every harness delivered every frame asked. Not run: `rebind_probe` and `first_ask`'s blackout states (they need the relay), the stall path of window-harness.
+* Docs: `docs/native/README.md` corrected in place (`--asks`), switch-client README, transport line doc.
+In plain words: the native client and the lab's measuring tools were still sending the two old kinds of request, which the server on this branch no longer understands, so they did not build. Now they send the one list the page sends, and CI builds and tests all three parts green. Adopting lists only is still yours.
