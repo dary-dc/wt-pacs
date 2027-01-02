@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:14 UTC
-heartbeat: 2027-01-02 12:15 UTC
+heartbeat: 2027-01-02 12:17 UTC
 by: 2ME1zE55
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: every rerun's diff quoted in findings.md.
 
 ## Resume
 
+2027-01-02 12:17 UTC: rows.py, fit.py rerun: identical. Reads and quiche quotes checked. Next: model rerun at c07d784972 (worktree /tmp/wt-model), then findings.md.
 2027-01-02 12:15 UTC: plan pushed. Next: refetch trial rows, rerun rows.py/fit.py, model.
 2027-01-02 12:14 UTC: claimed. Next: the brief.
 
