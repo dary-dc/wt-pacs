@@ -159,6 +159,7 @@ mod tests {
             segmentation_offload: false,
             send_window_follows_cwnd: true,
             send_window_bytes: Some(1),
+            send_window_from_handshake: None,
             initial_rtt_ms: Some(5),
             packet_threshold: Some(6),
             time_threshold: Some(1.25),

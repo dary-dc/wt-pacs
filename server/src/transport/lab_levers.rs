@@ -25,6 +25,10 @@ pub struct LabLevers {
     /// Lab only: the QUIC send window per connection, unacknowledged data held; quinn's own is 10 MB. docs/defaults.md
     #[arg(long, value_name = "BYTES")]
     pub send_window_bytes: Option<u64>,
+    /// Lab only: the send window set once, after the handshake, to this rate × (its round trip + 25 ms) + 128 KiB.
+    /// docs/transport/evidence/w-arms.md
+    #[arg(long, value_name = "MBIT_S", conflicts_with_all = ["send_window_bytes", "send_window_follows_cwnd"])]
+    pub send_window_from_handshake: Option<u64>,
     /// Lab only: the RTT assumed before the first sample, which sets the first probe timeout; quinn's own is 333 ms.
     #[arg(long, value_name = "MS")]
     pub initial_rtt_ms: Option<u64>,
@@ -49,6 +53,7 @@ impl Default for LabLevers {
             segmentation_offload: true,
             send_window_follows_cwnd: false,
             send_window_bytes: None,
+            send_window_from_handshake: None,
             initial_rtt_ms: None,
             packet_threshold: None,
             time_threshold: None,
@@ -70,6 +75,10 @@ impl LabLevers {
             }
             sessions.lab.cwnd_follows = true;
         }
+        if let Some(mbit) = self.send_window_from_handshake {
+            warn!(mbit, "--send-window-from-handshake: a lab flag, not a deployment one");
+            sessions.lab.handshake_rate_mbit = Some(mbit);
+        }
         sessions
     }
 
@@ -85,6 +94,7 @@ impl LabLevers {
 #[derive(Clone, Default)]
 pub(crate) struct SessionLevers {
     pub(crate) cwnd_follows: bool,
+    pub(crate) handshake_rate_mbit: Option<u64>,
 }
 
 impl SessionLevers {
@@ -94,7 +104,7 @@ impl SessionLevers {
     }
 
     pub(crate) fn link(&self, store: &FrameStore) -> LinkLevers {
-        LinkLevers { cwnd_ahead: self.cwnd_ahead(store) }
+        LinkLevers { cwnd_ahead: self.cwnd_ahead(store), handshake_rate_mbit: self.handshake_rate_mbit }
     }
 }
 
@@ -103,9 +113,25 @@ impl SessionLevers {
 pub(crate) struct LinkLevers {
     /// The send window is set to cwnd + this before each frame.
     cwnd_ahead: Option<u64>,
+    handshake_rate_mbit: Option<u64>,
+}
+
+/// Bytes: `mbit` Mbit/s × (`handshake` + 25 ms) + 128 KiB.
+pub(crate) fn window_from_handshake(mbit: u64, handshake: std::time::Duration) -> u64 {
+    let ms = handshake.as_millis() as u64 + 25;
+    mbit * 1_000_000 / 8 * ms / 1000 + (128 << 10)
 }
 
 impl LinkLevers {
+    /// Once, as the link is built after the handshake.
+    pub(crate) fn on_start(&self, quic: &quinn::Connection) {
+        if let Some(mbit) = self.handshake_rate_mbit {
+            let bytes = window_from_handshake(mbit, quic.rtt());
+            warn!(bytes, rtt_ms = quic.rtt().as_millis() as u64, "send window from the handshake");
+            quic.set_send_window(bytes);
+        }
+    }
+
     pub(crate) fn before_send(&self, quic: &quinn::Connection) {
         if let Some(ahead) = self.cwnd_ahead {
             quic.set_send_window(quic.stats().path.cwnd + ahead);
@@ -149,5 +175,18 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
 pub(super) async fn hold_session(incoming: quinn::Incoming) {
     if let Ok(_unanswered) = IncomingSessionFuture::with_quic_incoming(incoming).await {
         std::future::pending::<()>().await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::window_from_handshake;
+    use std::time::Duration;
+
+    /// The handshake rule at 400 Mbit/s: LIST-W-CAUSE's W of 2.68 MB for c725's 26 ms and 8.38 MB for f140's 140 ms.
+    #[test]
+    fn window_from_handshake_is_rate_times_round_trip_and_margin() {
+        assert_eq!(window_from_handshake(400, Duration::from_millis(26)), 2_550_000 + 131_072);
+        assert_eq!(window_from_handshake(400, Duration::from_millis(140)), 8_250_000 + 131_072);
     }
 }
