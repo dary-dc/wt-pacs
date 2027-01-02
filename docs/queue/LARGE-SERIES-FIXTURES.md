@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:00 UTC
-heartbeat: 2027-01-02 12:29 UTC
+heartbeat: 2027-01-02 12:35 UTC
 by: VQa3Jv9M
 outputs: claude/large-series-fixtures e1f0ebfa00
 
@@ -15,6 +15,7 @@ Decided by the brief: survey real data, compare four synthetic forms, build one 
 
 ## Resume
 
+2027-01-02 12:35 UTC: 12:35 page §4-§5 drafted on ledger; dbt10 coding (~20 min left), wasm-pack installing for the gate. Next: dbt10 row in page §4 (placeholder DBT10_ROW), gate, draft PR, done
 2027-01-02 12:29 UTC: 12:29 dbt4 3.79 GB in 684 s; viewer check fixed for >2 GiB bundles (e1f0ebfa00). dbt10 generating; gate running (log docs/queue/LARGE-SERIES-FIXTURES/gate.log). Next: page §4-§5, PR, done
 2027-01-02 12:20 UTC: 13:40 measured: dbt1 (1 GB, 156 s), us1 (1 GB, 146 s), bytes10 (10 GB, 34 s); viewer on-demand exact on dbt1/us1; cold_fill 450/450 and 920/920 identical; cold_fill OOM on 10 GB (holds the fill). dbt4 and dbt10 generating (/tmp/claude-0/s/big.log). Next: page §2-§5, line doc, gate, PR
 2027-01-02 12:10 UTC: 13:10 viewer check passes within the 256 MiB window; past it readbacks read the store only (check's limit). Running 1/4/10 GB series in /tmp/claude-0/big (log /tmp/claude-0/s/big.log, lost if container ends: rerun with the commands in page §4). Next: page §2-4, FIXTURES.md
