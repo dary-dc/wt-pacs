@@ -1,0 +1,32 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== 2027-01-02 12:27 UTC at c78abd6b47: the gate's product part stops at its prerequisite (client/transport/wasm/pkg not built; building it downloads toolchains, not done here). Its server and repo steps run by hand:
+$ cargo test -p series-server --quiet
+test result: ok. 206 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 14.13s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.07s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+$ cargo test -p series-server --features telemetry --quiet
+test result: ok. 212 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 15.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+$ cargo check -p series-server --no-default-features --all-targets --quiet
+exit 0
+$ cargo check -p series-server --features lab-levers --all-targets --quiet
+exit 0
+$ scripts/comment_budget.sh
+comment budget ok
+$ python3 scripts/check_links.py
+checked 602 files, 5840 links, 7275 backticked paths (484 named beside their commit or removal); 3 unresolved
+(the same 3 unresolved at HEAD~1, none in a changed file)
+$ scripts/check_personal_paths.sh
+no personal path
+Mutations of an_accepted_socket_probes_a_silent_peer: set_tcp_notsent_lowat line removed -> left 0 right 131072 FAILED; UNSENT_LIMIT halved -> left 65536 right 131072 FAILED.
