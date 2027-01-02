@@ -1,0 +1,40 @@
+m1 rest (jump - ahead x F/R), median ms, by link and side; visits with drops spanning the jump
+  c55 list: n=16 rest 7, drops at the jump 0
+  c55 today: n=10 rest 11, drops at the jump 0
+  c725 list: n=24 rest 6, drops at the jump 0
+  c725 today: n=21 rest 7, drops at the jump 0
+  f20 list: n=5 rest 4, drops at the jump 0
+  f20 today: n=13 rest 8, drops at the jump 2
+  r150 list: n=28 rest 112, drops at the jump 28
+  r150 today: n=32 rest 86, drops at the jump 32
+  r40 list: n=29 rest 13, drops at the jump 1
+  r40 today: n=30 rest 36, drops at the jump 14
+m3 today idles the link where F < R x RTT / 3, derived
+  r150: 125 KB
+  c55: 236 KB
+  230 Mbit/s 140 ms: 1342 KB
+m4 r150 list arms: end-of-visit C, MB, against R x m + B = 0.621 MB
+  D: 0.76
+  L6: 0.60
+  L2: 0.55
+m5 today's frames ahead x F against its own C, MB; r40 T slow visits (jump >= 900 ms) without drops at the jump
+  r40 T n=19: ahead 56 = 2.80 vs C 0.46
+  r150 T n=21: ahead 40 = 2.00 vs C 2.57
+  c725 T n=15: ahead 47 = 2.35 vs C 1.03
+  c55 T n=10: ahead 77 = 3.85 vs C 1.80
+  f20 T n=8: ahead 50 = 2.52 vs C 0.85
+  r40 T slow 17 of 19, 5 without drops at the jump
+nit: the list's every-frame time against 600 F / R, and per frame (all / 599) against F / R
+  c55 L2: +9.1%, 4.2 ms a frame vs 3.9
+  c55 L6: +9.8%, 4.3 ms a frame vs 3.9
+  c725 D: +3.5%, 4.0 ms a frame vs 3.9
+  c725 L2: +5.3%, 4.1 ms a frame vs 3.9
+  c725 L6: +3.6%, 4.0 ms a frame vs 3.9
+  f20 D: +4.0%, 4.2 ms a frame vs 4.0
+  r150 D: +4.0%, 20.8 ms a frame vs 20.0
+  r150 L2: +4.4%, 20.9 ms a frame vs 20.0
+  r150 L6: +4.1%, 20.9 ms a frame vs 20.0
+  r40 D: +1.8%, 20.4 ms a frame vs 20.0
+  r40 L2: +2.3%, 20.5 ms a frame vs 20.0
+  r40 L6: +1.7%, 20.4 ms a frame vs 20.0
+nit: L + F = 115.5 KB; L / F + 1 at 50 KB 2.3, at 5 KB 14.1
