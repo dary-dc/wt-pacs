@@ -5,7 +5,8 @@ Row LARGE-SERIES-MAP, 2027-01-02. *Reading, specifications and arithmetic*: no b
 **code** (read at the line), **derived** (arithmetic from the two), **measured** (cited run, or the one run below),
 **theory** (a prediction nothing here checks). "Coded" is the bytes that cross the network; "decoded" is beside it.
 The one run: `wantOrder` timed under Node 22.24 in a 4-core cloud container, 3 calls a cell after one warm-up — a
-function's cost on that host, not a reader's wait on a phone.
+function's cost on that host, not a reader's wait on a phone. Corrected in place 01-02 from
+`docs/queue/LARGE-SERIES-MAP-REVIEW/findings.md` (B1, m1–m5): each changed claim is marked *corrected 01-02* with what it said.
 
 ## 1. The target: what reaches 1–10 GB
 
@@ -47,9 +48,9 @@ Term | grows with | line | first size where it breaks (B) or a reader notices (N
 * The carrier refuses a member over 8 GiB, `carrier/sender/src/package.rs:15` `(8 << 30) - 1` (the tar header): **B at 10 GB**, every shape. code.
 
 **The bundle and its index**
-* A frame's length is capped: `common/frame-envelope/src/lib.rs:8` `MAX_FRAME_LEN = 64 * 1024 * 1024`, checked at write (`common/series-bundle/src/format.rs:80-85`, `writer.rs:27`) after every frame is coded. **B** for L: any frame over 67,108,860 B. The same cap on the client, `client/transport/ts/wire.ts:31`. code.
+* A frame's length is capped: `common/frame-envelope/src/lib.rs:8` `MAX_FRAME_LEN = 64 * 1024 * 1024`, checked at write (`check_frame_len`, `common/series-bundle/src/format.rs:73-78`, called at `writer.rs:27`) after every frame is coded. **B** for L: any frame over 67,108,860 B. The same cap on the client, `client/transport/ts/wire.ts:31`. code.
 * Index 12 B a frame on disk (u64 offset, u32 length), u32 frame count (`format.rs:19,42,53`): 200k frames 2.4 MB. No limit reached by any shape. code, derived.
-* `writer.rs:112` `f.len() as u32` would truncate past 4 GiB; the 64 MiB cap hides it. code.
+* `writer.rs:112` `f.len() as u32` runs before that check, so a frame past 4 GiB would wrap and could pass it; no shape reaches 4 GiB a frame (*corrected 01-02*: said the 64 MiB cap hides it). code.
 
 **The server** (what `docs/adr/disk-access.md` measured is cited, not redone)
 * Opening a series reads the prefix and keeps the index, 16 B a frame (`server/src/media/frame_store.rs:29,46-48`): 15 MB at F's 920k frames. No break. It is re-read when the last session on the series ends (`series_tree.rs:95-98`). code, derived.
@@ -58,9 +59,18 @@ Term | grows with | line | first size where it breaks (B) or a reader notices (N
 * Many readers of different series: one fd and one index each; page cache shared. What limits sessions a host (~10 GB of buffers at a thousand 4.8 MB fills) is *derived* in disk-access.md, not measured.
 
 **The messages**
-* The series metadata is one HTTP JSON (`client/viewer/head.js:15`), with a 16-hex digest a frame (~19 B) and per-frame display fields (~40–60 B, `docs/adr/viewer-metadata.md:52`): F at 920k frames ≈ 17 MB digests + 37–55 MB fields. **N**: seconds of download and parse before the first picture, at 10 GB of F (derived). It is copied to the view worker and to each decoder (`viewer.js:332`, `view.js:54`, `downloader.js:787`): ×5 in memory.
+* The series metadata is one HTTP JSON (`client/viewer/head.js:15`), with a 16-hex digest a frame (~19 B) and per-frame display fields (~40–60 B, `docs/adr/viewer-metadata.md:52`): F at 920k frames ≈ 17 MB digests + 37–55 MB fields. **N**: seconds of download and parse before the first picture, at 10 GB of F (derived). Copies: the view worker gets the metadata (`view.js:54`), each decoder the digests only (`viewer.js:332`, `downloader.js:787`), so the display fields are held twice and the digests about five times (code), ~160–200 MB at F's 920k (derived) (*corrected 01-02*: said the whole ×5).
 * The list page fetches every series' whole metadata: `client/viewer/list.js:108`. **N**: a list holding one F series at 4 GB carries ~25 MB before it draws (derived).
-* Control messages capped at 64 KiB (`common/fod/src/lib.rs:29`). On release-v0 a client message is ≤ 56 B. **On `claude/ordered-list-only`** a list is its want as ranges (`downloader.js:426,440`) — JSON of ~16 B a range at six-digit indices: with a direction the one-behind-per-three-ahead order splits the want into ~w/2 ranges, so a window of w frames reaches 64 KiB at w ≈ 8,000 (derived). The window is 256 MiB / decoded frame: 8,192 for F's 32 KiB frames. **B (theory)** on the list for shape F: the server refuses the list. The list's `!list.includes(i)` over `wanted` (`downloader.js:421`) is O(w²) a list: 67 M steps at w = 8,192 (derived).
+* Control messages capped at 64 KiB (`common/fod/src/lib.rs:29`). On release-v0 a client message is ≤ 56 B. **On `claude/ordered-list-only`** a list is its want as ranges (`downloader.js:426,440`), JSON of ~14–16 B a range at five- and six-digit indices. A reader with no direction yet gets the still order, the two sides in turn, **every frame its own range**: a first step is "against" (`controller.js:111,288-290`), so every jump by the slider asks it. With a direction the one-behind-per-three-ahead order splits the want into ~w/2 ranges. The default preset wants the whole window (`presets.js:6` `decode: Infinity`, `controller.js:324`), 256 MiB / decoded frame: 8,192 for F's 32 KiB frames. The `want` message (`docs/queue/LARGE-SERIES-MAP-REVIEW/list-size.mjs`, the product's `wantOrder` and `ranges`; derived):
+
+  | n (F at) | window | still | with a direction |
+  | --- | --- | --- | --- |
+  | 90,000 (1 GB) | 4,000 | 56,009 B | 28,037 B |
+  | 90,000 (1 GB) | 8,192 | **114,697 B** | 57,381 B |
+  | 370,000 (4 GB) | 4,000 | 64,007 B | 32,039 B |
+  | 370,000 (4 GB) | 8,192 | **131,079 B** | **65,575 B** |
+
+  So the list passes 64 KiB at a window of ~4,100–4,700 frames still, ≈ 8,000 with a direction. **B (theory)** on the list for shape F from 1 GB, on its first jump away from frame 0 (the opening at frame 0 is one range and passes): the server refuses the message (`server/src/transport/wire.rs:39` `check_fod_len`); so for any series with decoded frames under ~64 KiB and more than ~4,100 frames (*corrected 01-02*: said w ≈ 8,000, on a directed scroll only). The list's `!list.includes(i)` over `wanted` (`downloader.js:421`) is O(w²) a list: 67 M steps at w = 8,192 (derived).
 
 **The transport**
 * Nothing fills a whole series: the presets that did were removed 12-31 (`client/view/presets.js:4-7`); the want stops at the memory window (`client/view/controller.js:80-84`). So fill length is set by the window, not the series: at 50 Mbit/s a 256 MiB window of T (128 frames, ~90 MB coded) is ~15 s; a whole 10 GB series would be 27 min at 50 Mbit/s, 67 min at 20, 4.5 min at 300 (derived, if ever asked).
@@ -70,7 +80,7 @@ Term | grows with | line | first size where it breaks (B) or a reader notices (N
 
 **The page**
 * **The want order is O(n²) once a direction is set**: `client/view/controller.js:52-55` (`ahead.shift()`, `behind.shift()` in a loop over every group), run on every step (`:295,323`) and every cine tick. **Measured** (the run above, g 1, frame n/2): 10k frames 5.9 ms, 50k 173 ms, 100k 390 ms, 200k 4,173 ms a call; with no direction 4.7, 15.6, 25.4, 49.4 ms. **B** for T at 10 GB (15k frames: ~10 ms, noticed at cine, theory) and for F at 1 GB (90k: ~0.3 s a step on this host, a phone several times slower, theory). Same code on `claude/ordered-list-only`. **Fix row appended** (§5).
-* **A decoded frame over 256 MiB gets a window of 0**: `controller.js:81` `Math.floor(VIEW_MEMORY / decodedBytes(meta))`, `:160` `Math.min(decode, budget)`, `decodedCount` `:61` → the opening want is empty; nothing is ever asked or shown. **B** for L (a 12000² 16-bit frame is 288 MB decoded). code. **Fix row appended** (§5).
+* **A decoded frame over 256 MiB gets a window of 0**: `controller.js:81` `Math.floor(VIEW_MEMORY / decodedBytes(meta))`, `:160` `Math.min(decode, budget)`, `decodedCount` `:61` → at g = 1 the opening want is empty; nothing is ever asked or shown (with groups `:62` keeps at least two; L is g = 1) (*corrected 01-02*: g not named). **B** for L (a 12000² 16-bit frame is 288 MB decoded). code. **Fix row appended** (§5).
 * No frame size in the metadata makes the window `Infinity` (`controller.js:83`): the whole series is wanted. **B (theory)** at any large series with a metadata gap; `Math.min(...wanted)` (`downloader.js:412,508`) spreads the want as arguments, a RangeError past ~100k (derived, engine-dependent).
 * Memory: 256 MiB of decoded frames (`docs/client/design.md:52`); the tab ~430 MiB plus the window (`:184-185`, measured). Bounded by the window, not the series: no break by series size (code). The metadata copies above are the one term that grows with n.
 * The native client's window holds every decoded frame: `client/native/src/window.rs:664` `vec![None; count]`. **B** at a series over the device's memory (code; not the page).
@@ -82,7 +92,7 @@ Term | grows with | line | first size where it breaks (B) or a reader notices (N
 * Writes wait for a quiet moment (`cache.js:61-64`, `downloader.js:669-670`): bounded 11–107 MB in ask-model.md (measured); a cine that never goes quiet holds every frame it passed until it stops (theory). **N** at shape F in cine.
 
 **Decoding**
-* Decode deadline 10 s, two attempts (`downloader.js:31,33`). The mammogram decodes in 88 ms at 1×, 355 ms at 4× throttle in the cloud (`docs/decode/README.md:1478`, measured); scaled by pixels, a 300 MB decoded L frame is ~2.6 s at 1×, ~11 s at 4× (derived) → **B (theory)** on a slow phone for L: the frame fails by name after two decoders are replaced.
+* Decode deadline 10 s, two attempts (`downloader.js:31,33`). "The mammogram and the projections" decode in 88 ms a frame at 1×, 355 ms at 4× throttle in the cloud (`docs/decode/README.md:1478`, measured; the source does not split them). Scaled by pixels to a 300 MB decoded L frame (derived): from the mammogram (3328 × 4096, 27 MB decoded, `docs/FIXTURES.md:274`) ~1.0 s at 1×, ~3.9 s at 4×, under the deadline; from the projections (1914 × 2572, 9.8 MB, `:273`) ~2.7 s and ~11 s, over it (*corrected 01-02*: gave only the second, without naming the frame) → **B (theory)** on a slow phone for L only if it decodes as the projections do: the frame fails by name after two decoders are replaced. §4 item 8's run decides.
 * The wasm heap grows, never shrinks, default maximum 2 GB (`client/decode/wasm/build/inside.sh:48`, no `MAXIMUM_MEMORY`); ~2× coded + decoded a decoder: ~450 MB for a 64 MiB / 300 MB frame, × 3 decoders (derived). Safari on iPhone: "a 'soft' limit of around 1.5GB" a web content process (WebKit bug 277848, a maintainer's comment). **B (theory)** for L on iPhone.
 
 **The slider and the other views**
@@ -104,15 +114,15 @@ Term | grows with | line | first size where it breaks (B) or a reader notices (N
 
 | # | item | prediction | the run that settles it |
 | --- | --- | --- | --- |
-| 1 | want order at n = 15k, 90k, 370k with a direction, on the viewer | step wait ~10 ms, ~0.3 s, ~5 s on a cloud host (measured as a function; theory in the page) | scroll and cine on F and T series, step-to-paint time, before and after the fix row |
+| 1 | want order at n = 15k, 90k, 370k with a direction, on the viewer | step wait ~10 ms, ~0.3 s, ~14 s on a cloud host (370k: 4.2 s × (370/200)², derived; *corrected 01-02*: said ~5 s) (measured as a function; theory in the page) | scroll and cine on F and T series, step-to-paint time, before and after the fix row |
 | 2 | a frame over 256 MiB decoded | nothing shown | open an L series of 12000² frames; after the fix, one frame |
 | 3 | a frame over 64 MiB coded | refused at write | ingest a 70 MB frame; the plan decides the cap |
 | 4 | site ingest at 4 and 10 GB | RSS ≥ coded size; killed at host RAM | `from-parser` on T at 4 GB in the container, peak RSS |
 | 5 | the store at 10^5 frames | open waits seconds on the listing | F at 1 GB: reload after a full scroll, time to first picture |
 | 6 | a store that fills mid-series | later frames re-asked on return | a stand-in `root` for `cache.js` that refuses past N bytes (its test lever), scroll past N, return |
-| 7 | metadata at 10^5–10^6 frames | seconds of parse, MB ×5 in memory | F at 4 GB: first picture time, JS heap |
-| 8 | decode of L frames | over 10 s at 4× throttle: fails by name | one 300 MB decoded frame at 1× and 4× |
-| 9 | the ordered list's 64 KiB cap | refused list at windows past ~8k frames | F on `claude/ordered-list-only`, a directed scroll |
+| 7 | metadata at 10^5–10^6 frames | seconds of parse; fields ×2, digests ×5 in memory | F at 4 GB: first picture time, JS heap |
+| 8 | decode of L frames | 1–4 s from the mammogram, 3–11 s from the projections (theory); fails by name only past 10 s | one 300 MB decoded frame at 1× and 4× |
+| 9 | the ordered list's 64 KiB cap | refused list on F's first jump from 1 GB (still, window past ~4,100–4,700); with a direction past ~8k | F at 1 GB on `claude/ordered-list-only`: a jump to mid-series, then a directed scroll |
 | 10 | a drop mid-frame at L | the frame restarts; seconds lost a drop | an L series at 20 Mbit/s, a re-dial during a frame |
 
 Items 4 and the carrier's 8 GiB are settled by reading (code) and need a run only for the time.
