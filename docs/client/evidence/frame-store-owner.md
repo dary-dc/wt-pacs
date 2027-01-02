@@ -73,8 +73,13 @@ shape, beside today's path and chosen by one setting, the page's own `?view=page
   series and one metadata version per session, so a frame is its index). Today's `fill`, `ask` and `cancel`, and the
   page view, are unchanged; the page view asks and cancels as before.
 * **`askDepth` is 4, a constant**, inside the 2–5 that [`client-window-depth.md`](../../adr/client-window-depth.md) measured as
-  `D_min` on its grid; it is not derived from the link. **Not timed:** a fill whose want stops ascending (a step during
-  it) runs at that depth instead of as a run. **A head the ended run already had in flight crosses the wire twice**;
+  `D_min` on its grid; it is not derived from the link. A fill whose want stops ascending (a step during it) runs at that
+  depth instead of as a run, at most 4F per round trip, so it idles the link wherever a frame is under R × RTT ÷ 3
+  (derived). *Timed 2027-01-02* (measured; was "Not timed"): 600 frames of 50 KB, a jump to the last 1 s in, first frame
+  to last landed takes 24.9 s against the link's 12.0 at 20 Mbit/s and 150 ms, and 5.9 against 2.3 at 103 Mbit/s and
+  55 ms; a want sent as one ordered list takes 12.5 and 2.5 (`lab/want-message/rows/lists-only-against-today.jsonl`,
+  `claude/ordered-list-only-trial` `382e57a91e`; simulated links through the lab relay, `bbr-bound`, headless
+  Chromium, one container, trivially decoded frames, no phone). **A head the ended run already had in flight crosses the wire twice**;
   the copy that lands second is dropped by the transport, decoded never.
 * **The paint's GPU wait.** The 1-pixel `readPixels` that makes a paint return once drawn runs in the view worker only
   behind the lab's flag (`settlePaint`, set by the total-time rig's hooks in `lab/viewer/levers.js`); the paint worker
