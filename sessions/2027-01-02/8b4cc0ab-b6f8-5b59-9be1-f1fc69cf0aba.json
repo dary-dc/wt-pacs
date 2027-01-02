@@ -1,0 +1,28 @@
+{
+ "input": 202,
+ "read": 12433980,
+ "w5m": 0,
+ "w1h": 137931,
+ "out": 42273,
+ "requests": 105,
+ "side_requests": 0,
+ "start_load": 44426,
+ "peak_context": 167453,
+ "idle_over_5m": 19,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.4365,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2027-01-02T12:11:39.995Z",
+ "through": "2027-01-02T15:48:07.115Z",
+ "session_id": "8b4cc0ab-b6f8-5b59-9be1-f1fc69cf0aba",
+ "line": "usage: 105 requests (0 subagent), read 12434k, write 0 5m + 138k 1h, input 202, output 42k, start load 44k, peak context 167k, 0 misses (0 rewritten), 19 waits over 5 min, 0 compactions, ~$4.44 at list price, claude-opus-5-5, through 2027-01-02 15:48 UTC",
+ "branch": "claude/list-w-arms",
+ "remote_session": "cse_01BSzJmynCesy138xP8MEh5K",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
