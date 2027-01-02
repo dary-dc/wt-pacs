@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 12:13 UTC
-heartbeat: 2027-01-02 12:13 UTC
+heartbeat: 2027-01-02 12:23 UTC
 by: xP8MEh5K
-outputs: (none yet)
+outputs: claude/list-w-arms
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: the lever's test mutated; the rule of the trial's §2 on every pair;
 
 ## Resume
 
+2027-01-02 12:23 UTC: lever 60e7b8259e (test mutated), 1108 tree claude/list-w-arms-with-1108 5dcf175691, rig on claude/list-w-arms. Next: builds (T 8f4e57e668 in /tmp/wt-today, L, 1108), clients, fixture, host check, protocol page before counted rows.
 2027-01-02 12:13 UTC: claimed. Next: the brief.
 
 ## Result
