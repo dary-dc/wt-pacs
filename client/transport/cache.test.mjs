@@ -135,6 +135,80 @@ async function aFullStoreFreesTheLeastRecentlyOpenedSeries() {
 }
 await aFullStoreFreesTheLeastRecentlyOpenedSeries();
 
+const named = (n) => ({ key: `https://h.invalid/id/${n}`, identity: `2 frames, ${n}` });
+const gone = async (root, s) => (await frameFile(root, s.key, 1).catch(() => null)) === null;
+async function written(root, s, frames = [1, 2], n = 64) {
+  const cache = await opened(root, s);
+  for (const i of frames) await cache.write(i, bytesOf(i, n));
+}
+
+/** A store left full by one series frees it for a new series' manifest, and the new series is on disk. Mutant: the manifest's write not freeing. */
+async function aFullOpenFreesForTheManifest() {
+  const root = standInRoot();
+  const [a, c] = ["a", "c"].map(named);
+  await written(root, a);
+  root.quota = root.used();
+  const cache = await opened(root, c);
+  await cache.write(1, bytesOf(1));
+  check(cache.onDisk() && cache.kept().length === 1, `the new series is on disk (on disk ${cache.onDisk()}, kept ${cache.kept()})`);
+  check(await gone(root, a), "the other series is freed");
+}
+await aFullOpenFreesForTheManifest();
+
+/**
+ * An open whose `recent` is refused as full frees the least recently opened other series and still goes last, so the
+ * next series freed is the older one, not the one just opened. Mutant: the `recent` write not freeing.
+ */
+async function aFullOpenStillGoesLast() {
+  const root = standInRoot();
+  const [a, b, c, d] = ["a", "b", "c", "d"].map(named);
+  await written(root, a);
+  await written(root, b);
+  root.quota = root.used() + 30;
+  await opened(root, c);
+  check(await gone(root, a), "the refused `recent` frees the least recently opened series");
+  root.quota = Infinity;
+  const last = await opened(root, d);
+  root.quota = root.used() + 8;
+  await last.write(1, bytesOf(1));
+  check(await gone(root, b), "the next full write frees the older series");
+  check((await (await root.getDirectoryHandle("coded")).getDirectoryHandle(encodeURIComponent(c.key)).catch(() => null)) !== null, "not the one opened before it");
+}
+await aFullOpenStillGoesLast();
+
+/** A directory in `coded/` that `recent` does not name is freed before any series it names. Mutant: such a directory sorted last. */
+async function anUnlistedDirectoryIsFreedFirst() {
+  const root = standInRoot();
+  const [a, b, c] = ["a", "b", "c"].map(named);
+  await written(root, a);
+  await written(root, b);
+  const stray = await (await root.getDirectoryHandle("coded")).getDirectoryHandle("stray", { create: true });
+  const out = await (await stray.getFileHandle("1", { create: true })).createWritable();
+  await out.write(bytesOf(0, 100));
+  await out.close();
+  const cache = await opened(root, c);
+  root.quota = root.used() + 8;
+  await cache.write(1, bytesOf(1));
+  check(cache.kept().length === 1, "the write lands");
+  check((await (await root.getDirectoryHandle("coded")).getDirectoryHandle("stray").catch(() => null)) === null, "the unlisted directory is freed");
+  check(!(await gone(root, a)) && !(await gone(root, b)), "the listed series are kept");
+}
+await anUnlistedDirectoryIsFreedFirst();
+
+/** A write that needs two series freed frees both and lands on disk. Mutant: one series freed a write. */
+async function oneWriteFreesTwoSeries() {
+  const root = standInRoot();
+  const [a, b, c] = ["a", "b", "c"].map(named);
+  await written(root, a, [1], 40);
+  await written(root, b, [1], 40);
+  const cache = await opened(root, c);
+  root.quota = root.used() + 8;
+  await cache.write(1, bytesOf(1, 150));
+  check(cache.onDisk() && cache.kept().length === 1, `the write lands on disk (on disk ${cache.onDisk()}, kept ${cache.kept()})`);
+  check((await gone(root, a)) && (await gone(root, b)), "both series are freed");
+}
+await oneWriteFreesTwoSeries();
+
 /** Test 7: OPFS refused at open serves from memory, which keeps no frame past MEMORY_BYTES. Mutant: no bound. */
 async function noStoreKeepsOneSeriesInMemory() {
   const cache = await openCache(series, { root: async () => Promise.reject(new DOMException("no OPFS here", "SecurityError")) });
@@ -233,5 +307,5 @@ async function aRefusedRemoveKeepsTheStore() {
 }
 await aRefusedRemoveKeepsTheStore();
 
-console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, the oldest series freed, no store, a write in flight, its room, a drop, a drop racing a write, a refused remove: ok");
+console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, the oldest series freed, a full open, an unlisted directory, two freed for one write, no store, a write in flight, its room, a drop, a drop racing a write, a refused remove: ok");
 process.exit(failed ? 1 : 0);

@@ -71,14 +71,7 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
     const current = () => pending.get(i) === bytes;
     try {
       if (!onDisk) throw new DOMException("the store is full", "QuotaExceededError");
-      for (;;) {
-        try {
-          await put(i, bytes);
-          break;
-        } catch (e) {
-          if (!full(e) || !(await freeOldest(top, own).catch(() => false))) throw e;
-        }
-      }
+      await freeing(top, own, () => put(i, bytes));
       if (current()) listed.add(i);
       else await dir.removeEntry(String(i)).catch(() => {});
     } catch (e) {
@@ -123,13 +116,27 @@ async function seriesDir(root, name, identity, listed) {
   const kept = await dir.getFileHandle("manifest").then((h) => h.getFile()).then((f) => f.text(), () => null);
   if (kept !== identity) {
     for await (const name of dir.keys()) await dir.removeEntry(name);
-    const out = await (await dir.getFileHandle("manifest", { create: true })).createWritable();
-    await out.write(identity);
-    await out.close();
+    await freeing(root, name, async () => {
+      const out = await (await dir.getFileHandle("manifest", { create: true })).createWritable();
+      await out.write(identity);
+      await out.close();
+    });
   }
   for await (const frame of dir.keys()) if (/^\d+$/.test(frame)) listed.add(Number(frame));
-  await saveRecent(root, [...(await readRecent(root)).filter((n) => n !== name), name]).catch(() => {});
+  const last = async () => saveRecent(root, [...(await readRecent(root)).filter((n) => n !== name), name]);
+  await freeing(root, name, last).catch(() => {});
   return dir;
+}
+
+/** Runs `write`, freeing a series but `own` each time it is refused as full; the refusal nothing frees is thrown. */
+async function freeing(root, own, write) {
+  for (;;) {
+    try {
+      return await write();
+    } catch (e) {
+      if (!full(e) || !(await freeOldest(root, own).catch(() => false))) throw e;
+    }
+  }
 }
 
 /** Removes the least recently opened series but `own`, one missing from `recent` first; false when none is removed. */
