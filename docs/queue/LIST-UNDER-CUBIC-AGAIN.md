@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 11:53 UTC
-heartbeat: 2027-01-02 12:45 UTC
+heartbeat: 2027-01-02 13:05 UTC
 by: t1e2urAi
-outputs: claude/list-under-cubic-again 478049f902, PR 1115 (draft)
+outputs: claude/list-under-cubic-again 6d8a557a68, PR 1115 (draft)
 
 ## Plan
 
@@ -16,6 +16,7 @@ Checked by: the page's predictions against every cell; the reader script's test 
 
 ## Resume
 
+2027-01-02 13:05 UTC: 13:06 UTC: pilot read pushed at 6d8a557a68 (6 rounds asked, VOID 2/40 and 1/40); counted rounds 0-5 running into rows/under-cubic.jsonl (log /tmp/claude-0/run.log), about 27 min a round. Resume if cut: the rounds not whole in the rows, FIRST=<next> RUNS=<left>, same env as the pilot (TODAY=/home/user/today FX=/home/user/fx LINKS=c725,c55 ARMS=T,L2,L4,L6 CONGESTION=cubic-restart GESTURES=FLICK,JUMPS,BURST,RETURN bash lab/want-message/against-today.sh); builds: cargo build --release -p series-server (--features lab-levers here; default at 8f4e57e668), fixtures by series.mjs. Then read, verdict, page results.
 2027-01-02 12:45 UTC: 12:45 UTC: pilot round 100 whole (40 visits, 0 VOID), round 101 running; rows pushed. Next: pilot read, counted rounds FIRST=0.
 2027-01-02 12:24 UTC: 12:24 UTC: pinned pilot running, 0 VOID in its first 16 visits; rows pushed. Next: pilot read, counted rounds FIRST=0.
 2027-01-02 12:14 UTC: 12:22 UTC: first pilot ran with node and Chromium on the relay's core (5 of 19 VOID), kept apart as rows/under-cubic-pilot-unpinned.jsonl; script now pins node to 0-2; pilot rerun from round 100 into rows/under-cubic-pilot.jsonl (log /tmp/claude-0/pilot.log). Next: pilot read, then counted rounds FIRST=0, OUT=rows/under-cubic.jsonl, same env, UNTIL 23:30 UTC.
