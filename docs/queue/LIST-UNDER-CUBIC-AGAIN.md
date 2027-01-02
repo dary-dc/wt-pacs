@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 11:53 UTC
-heartbeat: 2027-01-02 11:53 UTC
+heartbeat: 2027-01-02 12:01 UTC
 by: t1e2urAi
-outputs: (none yet)
+outputs: claude/list-under-cubic-again 3c1220027f
 
 ## Plan
 
@@ -16,6 +16,7 @@ Checked by: the page's predictions against every cell; the reader script's test 
 
 ## Resume
 
+2027-01-02 12:01 UTC: 12:20 UTC: rig at 3c1220027f (CONGESTION, L4); builds T 8f4e57e668 at /home/user/today, L lab-levers here; fixtures /home/user/fx (series.mjs); pilot rounds 100-101 running into lab/want-message/rows/under-cubic-pilot.jsonl (log /tmp/claude-0/pilot.log). Next: the page's theory and predictions pushed before any counted row; then the pilot's read and counted rounds 0.. by against-today.sh with ARMS=T,L2,L4,L6 CONGESTION=cubic-restart LINKS=c725,c55 GESTURES=FLICK,JUMPS,BURST,RETURN.
 2027-01-02 11:53 UTC: claimed. Next: the brief.
 
 ## Result
