@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 11:57 UTC
-heartbeat: 2027-01-02 11:57 UTC
+heartbeat: 2027-01-02 12:03 UTC
 by: rdZ6PXHj
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ with the spec line and the code's size.
 
 ## Resume
 
+2027-01-02 12:03 UTC: 12:10 UTC: plan pushed (00d25553b); sources read (kernel v6.18 ip-sysctl, tcp.c, tcp_ipv4.c, tcp_input.c, sock.h; tcp(7), socket(7); socket2 0.6.5, tungstenite/tokio-tungstenite 0.28, tokio-rustls 0.26.5, rustls 0.23.46). Next: a loopback behaviour check of TCP_NOTSENT_LOWAT in the scratchpad, then docs/queue/LIST-ON-A-WEBSOCKET/page.md.
 2027-01-02 11:57 UTC: claimed. Next: the brief.
 
 ## Result
