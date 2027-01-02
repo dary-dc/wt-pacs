@@ -49,9 +49,11 @@ export function wantOrder(c, n, g = 1, toward = 0, held = new Set()) {
   // A window of w groups, the reader's own counted, holds (w + 1) / (AHEAD_PER_BEHIND + 1) behind, rounded down: one from three.
   const owedBehind = (w) => Math.floor((w + 1) / (AHEAD_PER_BEHIND + 1));
   let back = groups.filter(isBehind).length;
-  while (ahead.length || behind.length) {
-    const takeBehind = !ahead.length || (behind.length && back < owedBehind(groups.length + 2));
-    groups.push(takeBehind ? (back++, behind.shift()) : ahead.shift());
+  let a = 0;
+  let b = 0;
+  while (a < ahead.length || b < behind.length) {
+    const takeBehind = a === ahead.length || (b < behind.length && back < owedBehind(groups.length + 2));
+    groups.push(takeBehind ? (back++, behind[b++]) : ahead[a++]);
   }
   return [c, ...[own, ...groups].flatMap(frames)];
 }
@@ -76,11 +78,11 @@ export function decodedBytes({ width, height, channels = 1, bitsStored }) {
   return width * height * channels * (channels === 3 || bitsStored <= 8 ? 1 : 2);
 }
 
-/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB. */
+/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB, at least one. */
 export function memoryWindow(meta) {
   const w = Math.floor(VIEW_MEMORY / decodedBytes(meta));
-  // Metadata without the frame's size bounds nothing.
-  return Number.isNaN(w) ? Infinity : w;
+  // Metadata without the frame's size bounds nothing; a frame larger than the budget is still held alone.
+  return Number.isNaN(w) ? Infinity : Math.max(1, w);
 }
 
 export class Controller {

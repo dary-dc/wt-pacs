@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-31 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2027-01-02 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md); the findings: [`evidence/`](../client/evidence/).
 
@@ -52,6 +52,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 | PR | what |
 | --- | --- |
+| #1116 | large series: a linear directed want; a frame over 256 MiB shown; review owed |
 | #1102 | *wider* and *whole series* removed (the owner, 12-31); their names open *nearby*; draft until its review, merged by the coordinator |
 | #979 | what is owed never failed by the re-dials; 12-26 rig clauses fixed; reviewed, in gather 13 |
 | #822 | a dial's run issued once; review owed |
