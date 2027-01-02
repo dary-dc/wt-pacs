@@ -1,6 +1,7 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller, decodedBytes, decodedCount, memoryWindow, wantOrder } from "./controller.js";
+import { asPainted, Controller, decodedBytes, decodedCount, memoryWindow, openingWant, wantOrder } from "./controller.js";
+import { PRESETS } from "./presets.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -44,6 +45,13 @@ test("a decoded frame's bytes size the memory window", () => {
   assert.equal(memoryWindow({ width: 2457, height: 1890, bitsStored: 10 }), Math.floor(2 ** 28 / (2457 * 1890 * 2)));
   assert.ok(Number.isNaN(decodedBytes({ bitsStored: 16 })));
   assert.equal(memoryWindow({ bitsStored: 16 }), Infinity);
+});
+
+/** A decoded frame larger than the 256 MiB budget, 12000² at 16 bits, still gets a window of one: the opening want is frame 0, not empty. */
+test("a frame over the budget is held alone", () => {
+  const meta = { width: 12000, height: 12000, bitsStored: 16 };
+  assert.equal(memoryWindow(meta), 1);
+  for (const preset of Object.values(PRESETS)) assert.deepEqual(openingWant(500, preset, memoryWindow(meta)), [0]);
 });
 
 /** A window change paints the current frame again from the same frame object: nothing moves, nothing is asked. */
@@ -235,6 +243,47 @@ test("one order: nearest first on each side, three ahead for each one behind whi
   assert.equal(groupsOf(wantOrder(16, 50, 8, 1, new Set([1, 2]))), "2,1,3,4,5,6,0", "moving, the held groups first");
   assert.equal([...new Set(wantOrder(4, 12, 3).map((i) => Math.floor(i / 3)))].join(), "1,2,0,3", "at equal distance, the later group");
   for (const [c, g, t] of [[0, 1, 0], [49, 8, 1], [33, 8, -1], [20, 1, 1], [7, 8, -1]]) assert.deepEqual([...wantOrder(c, 50, g, t)].sort((a, b) => a - b), [...Array(50).keys()]);
+});
+
+/** wantOrder before its sides were read by index: each side taken with shift(), quadratic in the groups. */
+function shiftedOrder(c, n, g, toward, held) {
+  const own = Math.floor(c / g);
+  const distance = (j) => Math.max(j * g - c, c - (j * g + g - 1), 0);
+  const others = [...Array(Math.ceil(n / g)).keys()].filter((j) => j !== own);
+  const frames = (j) => Array.from({ length: Math.min(g, n - j * g) }, (_, k) => j * g + k).filter((i) => i !== c);
+  const nearest = (a, b) => distance(a) - distance(b);
+  const isBehind = (j) => Math.sign(j - own) === -toward;
+  const groups = others.filter((j) => held.has(j)).sort(nearest);
+  const ahead = others.filter((j) => !held.has(j) && !isBehind(j)).sort(nearest);
+  const behind = others.filter((j) => !held.has(j) && isBehind(j)).sort(nearest);
+  const owedBehind = (w) => Math.floor((w + 1) / 4);
+  let back = groups.filter(isBehind).length;
+  while (ahead.length || behind.length) {
+    const takeBehind = !ahead.length || (behind.length && back < owedBehind(groups.length + 2));
+    groups.push(takeBehind ? (back++, behind.shift()) : ahead.shift());
+  }
+  return [c, ...[own, ...groups].flatMap(frames)];
+}
+
+/**
+ * With a direction, the order is the shift() version's frame for frame on small series (every frame, group sizes 1, 3
+ * and 8, both directions, with and without held groups), and at 200 000 frames it is built in under 100 ms (best of three).
+ */
+test("a directed order is unchanged and linear in the groups", () => {
+  for (const g of [1, 3, 8])
+    for (const toward of [1, -1])
+      for (let c = 0; c < 61; c++) {
+        const own = Math.floor(c / g);
+        for (const held of [new Set(), new Set([own - 2, own - 1, own + 1, own + 3])])
+          assert.deepEqual(wantOrder(c, 61, g, toward, held), shiftedOrder(c, 61, g, toward, held), `c ${c}, g ${g}, toward ${toward}`);
+      }
+  const n = 200_000;
+  const runs = [0, 1, 2].map(() => {
+    const start = performance.now();
+    assert.equal(wantOrder(n >> 1, n, 1, 1).length, n);
+    return performance.now() - start;
+  });
+  assert.ok(Math.min(...runs) < 100, `best of three ${Math.min(...runs).toFixed(0)} ms at ${n} frames`);
 });
 
 /**
