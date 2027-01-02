@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2027-01-02 13:44 UTC
-heartbeat: 2027-01-02 13:48 UTC
+heartbeat: 2027-01-02 13:52 UTC
 by: DFPbZoxw
-outputs: (none yet)
+outputs: ledger docs/queue/LARGE-SERIES-FIXTURES-FIX-REVIEW/ (findings.md, rerun.log); reviewed claude/large-series-fixtures c93c61da6e, PR 1120; not merged
 
 ## Plan
 
@@ -20,3 +20,12 @@ Ends "holds" or fix rows, in `docs/queue/LARGE-SERIES-FIXTURES-FIX-REVIEW/findin
 2027-01-02 13:44 UTC: claimed. Next: the brief.
 
 ## Result
+
+Holds: B1 and m1–m5 of LARGE-SERIES-FIXTURES-REVIEW are closed on `claude/large-series-fixtures` c93c61da6e (PR 1120) and ledger dada44eece, nothing else changed; no fix row. Findings: `docs/queue/LARGE-SERIES-FIXTURES-FIX-REVIEW/findings.md`.
+Coded size: 3 437 284 480 B stored (bucket listing summed, measured) ÷ 712 989 532 B (the fix's ingest.log) = 4.82 : 1, 0.713 GB (derived); a sample of 65 objects ingested here twice at c93c61da6e, "65 frames, 24811735 B htj2k, every one exact", byte-identical, 4.80 : 1, so 716 MB derived for the whole (0.5 % off).
+Viewer check on the sample: on demand "3/65 received, 3 exact" and the default fill "65/65", each "every frame complete, exact and drawn (chromium, ts)".
+Licence: both quotes found verbatim on the collection's page (fetched 2027-01-02); its Zenodo record answered 429 again, still unread.
+m4 mutated (check removed: `--spread 1` packs; with it, exit 2). m5: 107.41 MB ÷ 50 = 2.148 MB (derived). CI on c93c61da6e green; links: the three pre-existing failures; comment budget ok.
+Minors: m1 page §1's CT row omits a second single-frame VHP CT of 3 432 MB, 1 734 objects (in the fix's own m1.txt), so "largest" holds by stored bytes only; m2 the line doc names a queue row (older pattern).
+Fixtures and limits: one whole-body cadaver CT, 65 of 1 877 objects, one 4-CPU 15 GB container, headless Chromium SwiftShader, TS client only; nothing timed is the product's. Line doc not touched (no output branch of this row's own).
+Plain words: the correction is right: the public whole-body CT goes through our ingest, server and viewer as it is at 0.7 GB, and the licence words are on its page; the large-series run can start.
