@@ -149,8 +149,11 @@ what a frame lost on the page costs are `claude/work-ledger:docs/queue/LIST-NEVE
   acknowledged whole, so each frame's body is handed over in 64 KiB pieces (`link.rs` `pieces`). So under a controller
   that fills a long network queue, the window, not the controller, bounds what is ahead of a new frame. Why 4 MiB:
   `claude/work-ledger:docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md`.
-* **The WebSocket** takes the same `want` and keeps the same bits; L does not apply there, as TCP's send buffer is not
-  read.
+* **The WebSocket** takes the same `want` and keeps the same bits. Its socket holds what is written and not yet sent
+  under 2 L, 128 KiB (`TCP_NOTSENT_LOWAT`, `websocket.rs` `UNSENT_LIMIT`): a write waits there, and a list arriving is
+  taken in the meantime. So at a jump up to one 64 KiB piece and 2 L are ahead of the new frame, not TCP's send buffer
+  (up to `tcp_wmem[2]`, 4 MiB by default). What is under way stays TCP's own, inside that buffer. Why:
+  `claude/work-ledger:docs/queue/LIST-ON-A-WEBSOCKET/page.md`.
 
 The cases of `resend` (read at `27eebeff2a`; frequencies derived or not known, none measured:
 `claude/work-ledger:docs/queue/RESEND-HOW-OFTEN/page.md`, and for series of several GB

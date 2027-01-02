@@ -30,6 +30,7 @@ already defines (DICOM, AV1, JPEG 2000, QUIC, WebTransport) keeps the standard's
 | resend | of a list: the frames the page had on this connection (landed, or failed on their way) and needs again, each named once; the server clears their *written* bit, so it writes them again ([`WIRE.md`](WIRE.md) §The list) |
 | written | of a frame: handed to the QUIC library (or the WebSocket), first byte to last, never taken back (under the shallow buffer in pieces, as the send window frees room); a frame is written once a connection unless the page names it in a list's **resend** |
 | QUIC send buffer | on the server, bytes written and not yet sent on the network, all frames together; kept **shallow**: another frame is written only while it holds under **L**, 64 KiB ([`WIRE.md`](WIRE.md) §The list) |
+| unsent limit | on the server, a WebSocket's counterpart of L: `TCP_NOTSENT_LOWAT` at 2 L, 128 KiB, on each accepted socket, past which a write waits ([`WIRE.md`](WIRE.md) §The list) |
 | under way | on the server, bytes written to QUIC and not yet acknowledged, all streams together; held to quinn's send window, **W**, 4 MiB, each frame written in 64 KiB pieces ([`WIRE.md`](WIRE.md) §The list) |
 | network queue | bytes sent and waiting in the network at its slowest link; only the congestion controller shortens it, not L |
 | the opening ask | a first list of one range carried in the session URL, `?ask=list:A-B`, served behind the accept |
