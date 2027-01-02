@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 11:50 UTC
-heartbeat: 2027-01-02 11:57 UTC
+heartbeat: 2027-01-02 12:00 UTC
 by: cPHH1eCq
-outputs: (none yet)
+outputs: claude/work-ledger, docs/queue/LIST-W-CAUSE/, no PR
 
 ## Plan
 
@@ -18,6 +18,7 @@ Checked by: each derived number recomputed from the rows by a script kept beside
 
 ## Resume
 
+2027-01-02 12:00 UTC: 12:25 UTC: page.md, scripts and line entry pushed on the ledger. Next: recheck the numbers once, ledger.py done.
 2027-01-02 11:57 UTC: 12:10 UTC: cwnd.py/ahead.py and their .txt pushed in docs/queue/LIST-W-CAUSE/ (ledger). Cause found: c55's window 3.6 BDP under published BBR, over 2 MiB; next: write page.md (cause, f140, PR 1108, ways, predictions).
 2027-01-02 11:50 UTC: claimed. Next: the brief.
 
