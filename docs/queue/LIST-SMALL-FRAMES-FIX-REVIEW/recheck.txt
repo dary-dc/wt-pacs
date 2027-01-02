@@ -1,0 +1,89 @@
+incomplete visits (fewer than 600 frames landed): 0
+
+m1 rest = jump - ahead x F/R, median ms (distinct frames ahead, 599 excl. | incl. | every copy landed from gesturesAt, as fit.py)
+  r40   list  n=29 rest   15.0 (q 12-18) |   -5.0 |   13.0 (q 10-17)  drops@jump 1/29  any 18/29
+  r40   today n=30 rest   39.5 (q 32-47) |   19.5 |   35.5 (q 31-46)  drops@jump 14/30  any 22/30
+        r40 T: rest 46.0 | copies 37.0
+        r40 TS: rest 35.0 | copies 34.0
+  r150  list  n=28 rest  112.5 (q 26-184) |   92.5 |  112.5 (q 26-184)  drops@jump 28/28  any 28/28
+  r150  today n=32 rest   85.5 (q -27-202) |   65.5 |   85.5 (q -27-202)  drops@jump 32/32  any 32/32
+  c725  list  n=24 rest    7.3 (q 6-9) |    3.4 |    6.1 (q 5-7)  drops@jump 0/24  any 0/24
+  c725  today n=21 rest   10.4 (q 10-12) |    6.5 |    6.8 (q 6-10)  drops@jump 0/21  any 0/21
+  c55   list  n=16 rest    8.8 (q 8-10) |    5.0 |    7.0 (q 5-9)  drops@jump 0/16  any 0/16
+  c55   today n=10 rest   12.3 (q 9-13) |    8.5 |   10.8 (q 7-13)  drops@jump 0/10  any 0/10
+  f20   list  n= 5 rest    8.0 (q 5-8) |    4.0 |    4.0 (q 4-6)  drops@jump 0/5  any 2/5
+  f20   today n=13 rest   11.0 (q 10-14) |    7.0 |    8.0 (q 6-12)  drops@jump 2/13  any 3/13
+
+m2 every-frame time (first landed to last), median s, today's arms
+  r40   T  trial A: n= 9 13.16
+  r40   T  trial B: n=10 13.16
+  r40   T  pooled : n=19 13.16
+  r40   TS trial A: n=11 12.26
+  r40   TS pooled : n=11 12.26
+  r150  T  trial A: n=11 24.91
+  r150  T  trial B: n=10 24.93
+  r150  T  pooled : n=21 24.91
+  r150  TS trial A: n=11 25.57
+  r150  TS pooled : n=11 25.57
+  c725  T  trial A: n= 5 3.63
+  c725  T  trial B: n=10 3.75
+  c725  T  pooled : n=15 3.74
+  c725  TS trial A: n= 6 3.75
+  c725  TS pooled : n= 6 3.75
+  c55   T  trial B: n=10 5.90
+  c55   T  pooled : n=10 5.90
+  f20   T  trial A: n= 8 3.34
+  f20   T  pooled : n= 8 3.34
+  f20   TS trial A: n= 5 3.30
+  f20   TS pooled : n= 5 3.30
+  model T over pooled rows T: {'r40': '+9%', 'r150': '+11%', 'c725': '+7%', 'c55': '+15%', 'f20': '+11%'}
+  model T over the page's T rows: {'r40': '+9%', 'r150': '+11%', 'c725': '+11%', 'c55': '+15%', 'f20': '+12%'}
+
+m3 F < R x RTT / 3 (derived from 4F < R (RTT + F/R))
+  r150: /3 125 KB   (/4 was 94 KB)
+  c55: /3 236 KB   (/4 was 177 KB)
+  230 Mbit/s 140 ms: /3 1342 KB   (/4 was 1006 KB)
+
+m4 r150 list arms: end-of-visit C (median MB) against R x m + B
+  D: 0.76  n=9
+  L6: 0.60  n=10
+  L2: 0.55  n=9
+  r150 SMALL visits with drops at the jump: 60 of 60
+
+m5 today's T: frames ahead (median) x F against end-of-visit C, MB
+  r40   n=19 ahead 56 = 2.80 MB (every copy: 56.0 = 2.80) vs C 0.46
+  r150  n=21 ahead 40 = 2.00 MB (every copy: 40.0 = 2.00) vs C 2.57
+  c725  n=15 ahead 46 = 2.30 MB (every copy: 47.0 = 2.35) vs C 1.03
+  c55   n=10 ahead 76 = 3.80 MB (every copy: 77.0 = 3.85) vs C 1.80
+  f20   n= 8 ahead 50 = 2.48 MB (every copy: 50.5 = 2.52) vs C 0.85
+  r40 T slow (jump >= 900 ms) 17 of 19, without drops at the jump 5
+  c725: SMALL visits with any drop 0 of 45
+  c55: SMALL visits with any drop 0 of 26
+
+nit: the list's every-frame time, s, and per frame (/599) against F/R
+  r40   D  12.22 s, 20.40 ms a frame vs 20.00 (+2.0%)
+  r40   L6 12.20 s, 20.37 ms a frame vs 20.00 (+1.8%)
+  r40   L2 12.27 s, 20.48 ms a frame vs 20.00 (+2.4%)
+  r150  D  12.47 s, 20.83 ms a frame vs 20.00 (+4.1%)
+  r150  L6 12.49 s, 20.85 ms a frame vs 20.00 (+4.3%)
+  r150  L2 12.53 s, 20.91 ms a frame vs 20.00 (+4.6%)
+  c725  D  2.41 s, 4.03 ms a frame vs 3.88 (+3.7%)
+  c725  L6 2.41 s, 4.03 ms a frame vs 3.88 (+3.8%)
+  c725  L2 2.45 s, 4.10 ms a frame vs 3.88 (+5.5%)
+  c55   L6 2.56 s, 4.27 ms a frame vs 3.88 (+10.0%)
+  c55   L2 2.54 s, 4.24 ms a frame vs 3.88 (+9.3%)
+  f20   D  2.50 s, 4.17 ms a frame vs 4.00 (+4.2%)
+
+m6: today T every-frame, median s, lists-only trial (B) and first (A); link time 599 F / R
+  r150 A T: 24.91 n=11
+  r150 A D: 12.47 n=9
+  r150 B T: 24.93 n=10
+  r150 B L6: 12.49 n=10
+  r150 B L2: 12.53 n=9
+  r150 link 599 F/R = 11.98 s, 600 F/R = 12.00 s
+  c55 B T: 5.90 n=10
+  c55 B L6: 2.56 n=8
+  c55 B L2: 2.54 n=8
+  c55 link 599 F/R = 2.33 s, 600 F/R = 2.33 s
+
+nit: L + F = 115.536 KB; L/F + 1 at 5 KB = 14.1
