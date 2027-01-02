@@ -45,6 +45,9 @@ def judged(row):
         else:
             out.append((name, STEP_MS, False, None))
             break
+    if row["cell"].startswith("PRESS"):
+        wait, t0 = row.get("pressMs", STEP_MS), row.get("pressAt")
+        out = [("press", wait, False, t0 and sum(max(0, min(b, t0 + wait) - max(a, t0)) for a, b in idle))]
     if row["cell"] == "SMALL":
         out = out[:1] + ([("whole", row["allViewableMs"], False, None)] if row.get("allViewableMs") is not None else [])
     return out
@@ -60,6 +63,15 @@ def twice(row):
 def named_again(row):
     """Frames some list named in its `resend`, in the order named."""
     return [int(i) for u in row.get("up") or [] if len(u) > 3 and u[3] for i in u[3].split(",")]
+
+
+def ahead_of_exact(row):
+    """A press's view frames landed between `l` and its exact frame's last byte, and their MB; None if none landed."""
+    exact = [f["lastByte"] for f in row.get("landed") or [] if f["i"] >= row["frames"] and f.get("lastByte")]
+    if not exact or row.get("pressAt") is None:
+        return None
+    ahead = [f for f in row["landed"] if f["i"] < row["frames"] and f.get("lastByte") and row["pressAt"] <= f["lastByte"] <= exact[0]]
+    return len(ahead), sum(f["bytes"] for f in ahead) / 1e6, exact[0] - row["pressAt"]
 
 
 def bytes_per_needed(row):
@@ -90,7 +102,7 @@ def main():
             continue
         for name, wait, memory, idle_ms in judged(r):
             by[(r["link"], r["cell"], name)].setdefault(r["arm"], {})[r["round"]] = (wait, memory, idle_ms)
-        extra[(r["link"], r["cell"], r["arm"])].append((twice(r), bytes_per_needed(r), r.get("dials"), r.get("firstPicture"), 0 in named_again(r)))
+        extra[(r["link"], r["cell"], r["arm"])].append((twice(r), bytes_per_needed(r), r.get("dials"), r.get("firstPicture"), 0 in named_again(r), ahead_of_exact(r)))
     print("VOID or failed visits by link:", {k: f"{v[1]}/{v[0]}" for k, v in void.items() if isinstance(k, str)})
     print("  and by arm:", {"/".join(k): f"{v[1]}/{v[0]}" for k, v in void.items() if not isinstance(k, str)})
     verdicts = {}
@@ -126,7 +138,8 @@ def main():
         med = lambda xs: st.median(x for x in xs if x is not None) if any(x is not None for x in xs) else None
         tw = [x[0] for x in v]
         print(f"  {link:5} {cell:11} {arm:7} twice {med(tw)} (max {max(tw)}) bytes {med([x[1] for x in v]) or 0:.3f} dials {med([x[2] for x in v])} first {med([x[3] for x in v])}"
-              + (f" resend-0 {sum(x[4] for x in v)}/{len(v)}" if cell == "RETURN" else ""))
+              + (f" resend-0 {sum(x[4] for x in v)}/{len(v)}" if cell == "RETURN" else "")
+              + (" ahead {} frames {:.2f} MB, exact landed {} ms".format(*(st.median(x[5][k] for x in v if x[5]) for k in range(3))) if cell.startswith("PRESS") else ""))
     if visits:
         print("rounds needed:", need)
     if "--kept" in sys.argv:
