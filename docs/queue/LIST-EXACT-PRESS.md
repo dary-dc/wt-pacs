@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 12:57 UTC
-heartbeat: 2027-01-02 14:20 UTC
+heartbeat: 2027-01-02 14:39 UTC
 by: 9YrVN7NW
-outputs: claude/list-exact-press 5473a91fc8
+outputs: claude/list-exact-press c7a7a583c4
 
 ## Plan
 
@@ -20,6 +20,7 @@ outputs: claude/list-exact-press 5473a91fc8
 
 ## Resume
 
+2027-01-02 14:39 UTC: 14:39: counted rounds 0-5 pushed (c7a7a583c4); round 6 running, ends ~14:50. If killed: drop the partial round, rerun FIRST=6 RUNS=1. Then: analysis, §4, verdict, plain prose, line doc, PR.
 2027-01-02 14:20 UTC: 14:20: counted rounds 0-3 pushed (5473a91fc8); rounds 4-6 running, ends ~14:50. If killed: drop the partial round, rerun from it with FIRST=k RUNS=7-k. Then: analysis, §4, verdict, plain prose, line doc, PR.
 2027-01-02 14:02 UTC: 14:02: counted rounds 0-1 pushed (64f637e035); rounds 2-6 running (FIRST=0 RUNS=7 via setsid), ends ~15:00. If killed: drop the partial round, rerun from it with FIRST=k RUNS=7-k. Then: analysis, §4, verdict, plain prose, line doc, PR.
 2027-01-02 13:48 UTC: 13:48: counted round 0 pushed (7b57904031); rounds 1-6 running (FIRST=0 RUNS=7 via setsid). If killed: drop the partial round, rerun from it with FIRST=k RUNS=7-k. Then: analysis, §4, verdict, plain prose, line doc, PR.
