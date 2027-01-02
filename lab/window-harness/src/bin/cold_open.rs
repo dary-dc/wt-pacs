@@ -7,7 +7,7 @@
 //! usage: cold_open --url https://127.0.0.1:5555/ --rounds 5 --rtt-ms 80
 use anyhow::{bail, Context, Result};
 use clap::Parser;
-use fod::{encode_fod_msg, FodMsg};
+use fod::encode_fod_msg;
 use frame_envelope::unwrap;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::sync::Arc;
@@ -61,9 +61,9 @@ async fn one_round(args: &Args, tls: TlsClientConfig) -> Result<Round> {
 
     let asked = Instant::now();
     control
-        .write_all(&encode_fod_msg(&FodMsg::RequestFrame { frame: args.frame })?)
+        .write_all(&encode_fod_msg(&fod::want(&[args.frame], vec![]))?)
         .await
-        .context("request_frame")?;
+        .context("want")?;
 
     let mut uni = connection.accept_uni().await.context("accept uni")?;
     let mut len = [0u8; 4];

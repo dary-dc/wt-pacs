@@ -83,22 +83,10 @@ async fn connect(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8
     Ok(Session { endpoint, connection, control, events })
 }
 
-/// Distinct frames as inclusive ranges in their order, each a run of neighbours in one direction.
-pub fn ranges(frames: &[u32]) -> Vec<[u32; 2]> {
-    let mut out: Vec<[u32; 2]> = Vec::new();
-    for &i in frames {
-        match out.last_mut() {
-            Some(r) if i.abs_diff(r[1]) == 1 && (r[0] == r[1] || (r[1] > r[0]) == (i > r[1])) => r[1] = i,
-            _ => out.push([i, i]),
-        }
-    }
-    out
-}
-
 impl Session {
     /// The whole list, replacing the last; `resend` names the frames of it had on this connection. `docs/WIRE.md` §The list
     pub async fn want(&mut self, list: &[u32], resend: Vec<u32>) -> Result<()> {
-        self.send(&FodMsg::Want { order: ranges(list), resend }).await
+        self.send(&fod::want(list, resend)).await
     }
 
     /// `None` once the session has ended and every frame read has been handed on.
@@ -294,14 +282,6 @@ pub(crate) mod tests {
             frame
         };
         layout.index.iter().map(read).collect()
-    }
-
-    /// A list goes out as the page's ranges: each run of neighbours in one direction one range, a frame alone `[i, i]`.
-    #[test]
-    fn a_list_is_its_runs_in_one_direction() {
-        assert_eq!(ranges(&[24, 25, 26, 23, 22, 20, 7]), [[24, 26], [23, 22], [20, 20], [7, 7]]);
-        assert_eq!(ranges(&[5, 4, 5, 6]), [[5, 4], [5, 6]]);
-        assert_eq!(ranges(&[]), Vec::<[u32; 2]>::new());
     }
 
     /// What each client is sent, one at a time: a list of the whole series, then lists of one frame out of

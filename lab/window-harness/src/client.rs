@@ -4,7 +4,6 @@ use crate::metrics::{
 use crate::trace::TraceSpec;
 use crate::wire::{read_framed_paced, write_fod_msg, LinkPacer};
 use anyhow::{Context, Result};
-use fod::FodMsg;
 use frame_envelope::unwrap;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock, Mutex};
@@ -50,6 +49,7 @@ static ASK_JOIN: LazyLock<Mutex<Vec<crate::metrics::AskJoinRow>>> =
     LazyLock::new(|| Mutex::new(Vec::new()));
 
 pub fn reset_ask_join() {
+    OWED.lock().expect("owed").clear();
     ASK_ORDINALS.lock().expect("ask ordinals").clear();
     ASK_JOIN.lock().expect("ask join").clear();
 }
@@ -729,15 +729,31 @@ async fn rtt_full(rtt_ms: u64) {
     }
 }
 
+/// The frames asked and not yet landed on this run's connection, in ask order, once an ask.
+static OWED: LazyLock<Mutex<Vec<u32>>> = LazyLock::new(|| Mutex::new(Vec::new()));
+
 /// Writes the ask immediately and DOES NOT SLEEP: sleeping here serialises the issue loop,
 /// so depth stops meaning anything. The full RTT is applied once on the return path.
+/// A newer list replaces the last, so each ask lists every frame still owed: `docs/WIRE.md` §The list.
 async fn ask_frame(
     control_send: &mut wtransport::stream::SendStream,
     frame: u32,
     _rtt_ms: u64,
 ) -> Result<()> {
     record_ask(frame);
-    write_fod_msg(control_send, &FodMsg::RequestFrame { frame }).await
+    let list = {
+        let mut owed = OWED.lock().expect("owed");
+        owed.push(frame);
+        fod::want(&owed, vec![frame])
+    };
+    write_fod_msg(control_send, &list).await
+}
+
+fn landed(index: u32) {
+    let mut owed = OWED.lock().expect("owed");
+    if let Some(at) = owed.iter().position(|&i| i == index) {
+        owed.remove(at);
+    }
 }
 
 /// Two clocks: `wait_ms` from this call, `due` from the step's scheduled display time.
@@ -809,6 +825,7 @@ async fn on_frame_arrived(
     rtt_ms: u64,
 ) {
     rtt_full(rtt_ms).await;
+    landed(index);
     {
         let mut o = outstanding.lock().expect("outstanding");
         o.remove(&index);

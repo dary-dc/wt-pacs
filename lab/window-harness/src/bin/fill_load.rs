@@ -5,7 +5,7 @@
 //!                  [--read-bps 2500000] --server-pid PID [--stream-window 6291456 --connection-window 15728640]
 use anyhow::{bail, ensure, Context, Result};
 use clap::Parser;
-use fod::{encode_fod_msg, FodMsg};
+use fod::encode_fod_msg;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -107,7 +107,7 @@ async fn fill(args: &Args, items: &[Vec<u8>], start: &Barrier) -> Result<Fill> {
     start.wait().await;
 
     let t0 = Instant::now();
-    control.write_all(&encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: items.len() as u32 - 1 })?).await?;
+    control.write_all(&encode_fod_msg(&fod::want(&(0..items.len() as u32).collect::<Vec<_>>(), vec![]))?).await?;
     let mut seen = vec![false; items.len()];
     let (mut frames, mut exact, mut bytes) = (0usize, 0usize, 0u64);
     let deadline = Duration::from_millis(args.timeout_ms);

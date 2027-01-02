@@ -2,7 +2,7 @@
 
 use anyhow::{Context, Result};
 use clap::{Parser, ValueEnum};
-use fod::{encode_fod_msg, FodMsg};
+use fod::encode_fod_msg;
 use frame_envelope::unwrap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -372,11 +372,9 @@ async fn on_demand(
     while next_recv < asks {
         let burst_end = (next_recv / size + 1) * size;
         while next_send < asks.min(burst_end) && (next_send - next_recv) < depth as usize {
-            control
-                .write_all(&encode_fod_msg(&FodMsg::RequestFrame {
-                    frame: plan(next_send),
-                })?)
-                .await?;
+            // A newer list replaces the last, so it lists every ask not yet answered: `docs/WIRE.md` §The list.
+            let owed: Vec<u32> = (next_recv..=next_send).map(plan).collect();
+            control.write_all(&encode_fod_msg(&fod::want(&owed, vec![plan(next_send)]))?).await?;
             sent.push(Instant::now());
             next_send += 1;
         }
@@ -413,7 +411,7 @@ async fn fill(
         None => (0, frames - 1),
     };
     control
-        .write_all(&encode_fod_msg(&FodMsg::StreamFrames { from, to })?)
+        .write_all(&encode_fod_msg(&fod::want(&(from..=to).collect::<Vec<_>>(), vec![]))?)
         .await?;
     let mut prev = Instant::now();
     for _ in 0..asks {

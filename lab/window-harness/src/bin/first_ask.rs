@@ -8,7 +8,7 @@
 //! usage: first_ask --url https://127.0.0.1:5555/ --state filled --target 9 --rounds 5
 use anyhow::{bail, Context, Result};
 use clap::{Parser, ValueEnum};
-use fod::{encode_fod_msg, FodMsg};
+use fod::encode_fod_msg;
 use std::net::{Ipv4Addr, SocketAddr, UdpSocket};
 use rustls::RootCertStore;
 use std::sync::Arc;
@@ -131,9 +131,9 @@ async fn ask(
 ) -> Result<(f64, usize)> {
     let asked = Instant::now();
     control
-        .write_all(&encode_fod_msg(&FodMsg::RequestFrame { frame })?)
+        .write_all(&encode_fod_msg(&fod::want(&[frame], vec![frame]))?)
         .await
-        .context("request_frame")?;
+        .context("want")?;
     let (index, bytes) = take(frames, args).await.context("the ask")?;
     if index != frame {
         bail!("asked for {frame} and got {index}");
@@ -178,10 +178,10 @@ async fn one_round(args: &Args) -> Result<(f64, f64, usize, f64, Vec<f64>)> {
         }
     } else if args.state != State::Fresh {
         control
-            // `from..=to` is inclusive, so this is exactly `warm` frames and the ask is the next one.
-            .write_all(&encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: args.warm - 1 })?)
+            // Exactly `warm` frames, and the ask is the next one.
+            .write_all(&encode_fod_msg(&fod::want(&(0..args.warm).collect::<Vec<_>>(), vec![]))?)
             .await
-            .context("stream_frames")?;
+            .context("want")?;
         blackout_at(args, 0)?;
         for i in 0..args.warm {
             take(&mut frames, args).await.context("warm frame")?;

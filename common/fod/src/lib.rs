@@ -66,6 +66,20 @@ pub fn ask_in_address(address: &str) -> Option<FodMsg> {
     Some(FodMsg::Want { order: vec![[from.parse().ok()?, to.parse().ok()?]], resend: vec![] })
 }
 
+/// A `want` of `frames` in their order, each run of neighbours in one direction one range, a frame listed twice
+/// taken at its first place: the page's `ranges`.
+pub fn want(frames: &[u32], resend: Vec<u32>) -> FodMsg {
+    let mut seen = std::collections::HashSet::new();
+    let mut order: Vec<[u32; 2]> = Vec::new();
+    for &i in frames.iter().filter(|&&i| seen.insert(i)) {
+        match order.last_mut() {
+            Some(r) if i.abs_diff(r[1]) == 1 => r[1] = i,
+            _ => order.push([i, i]),
+        }
+    }
+    FodMsg::Want { order, resend }
+}
+
 pub fn address_with_ask(address: &str, from: u32, to: u32) -> String {
     let sep = if address.contains('?') { '&' } else { '?' };
     format!("{address}{sep}ask=list:{from}-{to}")
@@ -106,6 +120,21 @@ mod tests {
         };
         let enc = encode_fod_msg(&msg).unwrap();
         assert_eq!(decode_fod_msg(&enc).unwrap(), msg);
+    }
+
+    /// A list goes out as the page's ranges: each run of neighbours in one direction one range, a frame alone
+    /// `[i, i]`, a frame listed twice only at its first place.
+    #[test]
+    fn a_list_is_its_runs_in_one_direction() {
+        let order = |frames: &[u32]| match want(frames, vec![]) {
+            FodMsg::Want { order, .. } => order,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(order(&[24, 25, 26, 23, 22, 20, 7]), [[24, 26], [23, 22], [20, 20], [7, 7]]);
+        assert_eq!(order(&[5, 4, 5, 6]), [[5, 4], [6, 6]]);
+        assert_eq!(order(&[3, 4, 3, 5]), [[3, 5]]);
+        assert_eq!(order(&[]), Vec::<[u32; 2]>::new());
+        assert_eq!(want(&[1], vec![1]), FodMsg::Want { order: vec![[1, 1]], resend: vec![1] });
     }
 
     /// A retired ask is refused, and the refusal names it: the asks the list replaced, and `end_session` (a client

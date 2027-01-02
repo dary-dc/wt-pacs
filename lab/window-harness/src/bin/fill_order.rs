@@ -6,7 +6,8 @@
 //! usage: fill_order --url https://127.0.0.1:5555/ --frames 200 --depth 4 --order coarse
 use anyhow::{Context, Result};
 use clap::{Parser, ValueEnum};
-use fod::{encode_fod_msg, FodMsg};
+use fod::encode_fod_msg;
+use std::collections::HashSet;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::time::Instant;
 use window_harness::frames::Frames;
@@ -75,18 +76,15 @@ async fn one_round(args: &Args, plan: &[u32]) -> Result<(f64, f64)> {
 
     let t0 = Instant::now();
     let mut next = 0usize;
-    let mut sent = 0usize;
     let mut coarse_left = plan.iter().filter(|i| *i % args.stride == 0).count();
     let mut coarse_ms = f64::NAN;
-    while sent < plan.len() && sent < args.depth as usize {
-        control
-            .write_all(&encode_fod_msg(&FodMsg::RequestFrame { frame: plan[sent] })?)
-            .await
-            .context("request_frame")?;
-        sent += 1;
-    }
+    // A newer list replaces the last, so each lists every frame sent and not yet here: `docs/WIRE.md` §The list.
+    let mut landed = HashSet::new();
+    let mut sent = plan.len().min(args.depth as usize);
+    control.write_all(&encode_fod_msg(&fod::want(&plan[..sent], vec![]))?).await.context("want")?;
     while next < plan.len() {
         let (index, _) = frames.next(args.timeout_ms).await.context("frame")?;
+        landed.insert(index);
         next += 1;
         if index % args.stride == 0 {
             coarse_left -= 1;
@@ -95,11 +93,9 @@ async fn one_round(args: &Args, plan: &[u32]) -> Result<(f64, f64)> {
             }
         }
         if sent < plan.len() {
-            control
-                .write_all(&encode_fod_msg(&FodMsg::RequestFrame { frame: plan[sent] })?)
-                .await
-                .context("request_frame")?;
             sent += 1;
+            let owed: Vec<u32> = plan[..sent].iter().copied().filter(|i| !landed.contains(i)).collect();
+            control.write_all(&encode_fod_msg(&fod::want(&owed, vec![]))?).await.context("want")?;
         }
     }
     let total = t0.elapsed().as_secs_f64() * 1000.0;

@@ -5,7 +5,6 @@ use crate::rows::{Cpu, Frames, Rows};
 use crate::wire::{self, Net, Session};
 use crate::{Args, Ask, Mode, Switch, Trigger, When};
 use anyhow::{bail, Context, Result};
-use fod::FodMsg;
 use std::collections::HashSet;
 use std::net::SocketAddr;
 use std::sync::Arc;
@@ -105,7 +104,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
     let (first, last) = args.frames;
     if args.ask == Ask::Fill {
         run.asked = (first..=last).collect();
-        run.send(FodMsg::StreamFrames { from: first, to: last }).await;
+        run.send("fill", &[first]).await;
     }
     let mut pace = tokio::time::interval(Duration::from_millis(args.pace_ms));
     pace.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -123,7 +122,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
                 }
                 let frame = first + run.asked.len() as u32;
                 run.asked.push(frame);
-                run.send(FodMsg::RequestFrame { frame }).await;
+                run.send("ask", &[frame]).await;
             }
             Some((at, note)) = exits.recv() => run.rows.row(at, "switch_exit", None, None, &note),
             Some((at, used)) = cpu.recv() => run.rows.row(at, "cpu", None, None, &format!("us={}", used.as_micros())),
@@ -156,14 +155,17 @@ impl Run<'_> {
         self.owed_frames().next().is_some()
     }
 
-    async fn send(&mut self, msg: FodMsg) {
-        let (event, frame) = match msg {
-            FodMsg::RequestFrame { frame } => ("ask", Some(frame)),
-            FodMsg::StreamFrames { from, .. } => ("fill", Some(from)),
-            _ => ("send", None),
-        };
-        self.rows.row(Instant::now(), event, frame, None, &format!("conn={}", self.conn));
-        if let Err(err) = self.session.send(&msg).await {
+    /// Lists every frame still owed but those the old connection keeps, as a newer list replaces the last
+    /// (`docs/WIRE.md` §The list); `frames` are rowed as `event`.
+    async fn send(&mut self, event: &str, frames: &[u32]) {
+        let at = Instant::now();
+        for &frame in frames {
+            self.rows.row(at, event, Some(frame), None, &format!("conn={}", self.conn));
+        }
+        let frame = frames.first().copied();
+        let kept = self.old.as_ref().map_or(&[][..], |old| &old.owed[..]);
+        let list = fod::want(&self.owed_frames().filter(|f| !kept.contains(f)).collect::<Vec<_>>(), vec![]);
+        if let Err(err) = self.session.send(&list).await {
             self.rows.row(Instant::now(), "write_error", frame, None, &format!("{err:#}"));
             if self.args.trigger == Trigger::Stall {
                 Box::pin(self.change(Instant::now(), "write_error", false)).await;
@@ -223,8 +225,8 @@ impl Run<'_> {
         self.udp_rx += old.session.connection.stats().udp_rx.bytes;
         let paid = |f: &u32| self.frames.has(*f) || self.refused.contains(f);
         let owed: Vec<u32> = old.owed.into_iter().filter(|f| !paid(f)).collect();
-        for frame in owed {
-            self.send(FodMsg::RequestFrame { frame }).await;
+        if !owed.is_empty() {
+            self.send("ask", &owed).await;
         }
     }
 
@@ -374,16 +376,12 @@ impl Run<'_> {
         }
     }
 
-    /// Asks `frames` on the current session: a fill from the first to the range's end, a pace one by one.
+    /// Asks `frames` again on the current session, rowed as a fill from the first or as asks one by one.
     async fn ask_again(&mut self, frames: Vec<u32>) {
         match (self.args.ask, frames.first()) {
             (_, None) => {}
-            (Ask::Fill, Some(&from)) => self.send(FodMsg::StreamFrames { from, to: self.args.frames.1 }).await,
-            (Ask::Pace, _) => {
-                for frame in frames {
-                    self.send(FodMsg::RequestFrame { frame }).await;
-                }
-            }
+            (Ask::Fill, Some(&from)) => self.send("fill", &[from]).await,
+            (Ask::Pace, _) => self.send("ask", &frames).await,
         }
     }
 

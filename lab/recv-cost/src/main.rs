@@ -18,7 +18,7 @@ const SOCKET_BUFFER: usize = 8 << 20;
 
 #[derive(Parser)]
 struct Args {
-    /// The session URL; `?ask=fill:0-<last>` is added.
+    /// The session URL; `?ask=list:0-<last>` is added.
     #[arg(long)]
     url: String,
     /// One SHA-256 per line, frame 0 first, written when the series was made.
@@ -106,7 +106,7 @@ async fn fill(args: &Args, count: usize, endpoint: quinn::Endpoint) -> Result<Fi
     let mut config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(crypto)?));
     config.transport_config(Arc::new(transport));
     let client = web_transport_quinn::Client::new(endpoint, config);
-    let url = url::Url::parse(&format!("{}?ask=fill:0-{}", args.url, count - 1))?;
+    let url = url::Url::parse(&format!("{}?ask=list:0-{}", args.url, count - 1))?;
     let t0 = Instant::now();
     let session = client.connect(url).await.context("connect")?;
     let (_control, _recv) = session.open_bi().await?;

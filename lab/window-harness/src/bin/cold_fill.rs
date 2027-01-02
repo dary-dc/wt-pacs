@@ -85,7 +85,7 @@ async fn raw(args: &Args, windows: &Windows, last: u32) -> Result<Arrivals> {
         .and_then(|h| h.try_into().ok())
         .context("--cert-sha256 is not 64 hex digits")?;
     let mut session = dial(&args.url, hash, windows).await?;
-    session.fill(0, last).await?;
+    session.want(&(0..=last).collect::<Vec<_>>(), vec![]).await?;
     let mut out = Vec::new();
     while out.len() <= last as usize {
         match session.next().await.context("the session ended with frames owed")?? {

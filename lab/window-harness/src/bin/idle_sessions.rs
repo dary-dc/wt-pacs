@@ -75,7 +75,7 @@ async fn main() -> Result<()> {
     // A session is alive if it can still be used, not if the handle still exists.
     let mut alive = 0usize;
     let mut first_error = None;
-    let ask = fod::encode_fod_msg(&fod::FodMsg::RequestFrame { frame: 0 })?;
+    let ask = fod::encode_fod_msg(&fod::want(&[0], vec![0]))?;
     for (_connection, (send, _recv)) in sessions.iter_mut() {
         match send.write_all(&ask).await {
             Ok(()) => alive += 1,

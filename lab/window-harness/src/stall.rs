@@ -2,7 +2,6 @@
 
 use crate::metrics::RunConfig;
 use anyhow::{Context, Result};
-use fod::FodMsg;
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -74,10 +73,10 @@ pub async fn run_stall_client(
 
     let n = cfg.frame_count.max(1);
     let mut asks_sent = 0u32;
+    let mut asked = Vec::new();
     for i in 0..stall.asks {
-        match crate::wire::write_fod_msg(&mut control_send, &FodMsg::RequestFrame { frame: i % n })
-            .await
-        {
+        asked.push(i % n);
+        match crate::wire::write_fod_msg(&mut control_send, &fod::want(&asked, vec![i % n])).await {
             Ok(()) => asks_sent += 1,
             Err(_) => break,
         }
