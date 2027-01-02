@@ -67,7 +67,11 @@ Minors for the fix row to take while it is there:
 
 ## Large decodable
 
-LARGE_PLACEHOLDER
+**Measured** (`runs.log` beside this file): `gen_large_series.py --form htj2k --frames 1000 --size 2560x3328 --noise 0.5 --seed 31`, 4 jobs,
+alone on the container: 2 214 287 728 B coded (2.21 MB a frame, as the page's `dbt1`), 2 214 323 207 B bundle, 457 s; then
+`check.mjs --client ts --preset on-demand`: "3/1000 received, 3 exact … readbacks 0:0 500:0 999:0", "every frame complete, exact and drawn".
+A decodable bundle past 2 GiB opens through the fixed check. 457 s for 2.2 GB agrees with the page's 156 s a GB (derived: 2.2 × 156 = 345 s,
+this one 1.3 × slower, one run, not interleaved; a time of making a fixture, not the product's).
 
 ## Plain words for the owner
 
