@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:28 UTC
-heartbeat: 2027-01-02 12:28 UTC
+heartbeat: 2027-01-02 12:29 UTC
 by: QPd5zDLm
 outputs: (none yet)
 ## Plan
@@ -14,6 +14,7 @@ Blind review (§Reviews of queue-measure-2026-12-22.md) of BBR-OVER-A-SHORT-QUEU
 
 ## Resume
 
+2027-01-02 12:29 UTC: plan pushed; quotes of draft-04 checked verbatim. Next: server tests and mutants on claude/bbr-bound-delivered (worktree /tmp/fix), the model rerun (run.sh), drops/steps recomputed
 2027-01-02 12:28 UTC: claimed. Next: the brief.
 
 ## Result
