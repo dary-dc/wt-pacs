@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 11:56 UTC
-heartbeat: 2027-01-02 11:56 UTC
+heartbeat: 2027-01-02 12:01 UTC
 by: PRomcMVv
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: the model rerun byte for byte before any change; every figure recomp
 
 ## Resume
 
+2027-01-02 12:01 UTC: 12:40 UTC: rows of both trials read (rows.py, scratch); model rerun at list-under-way-limit c07d784972: every-frame times match the rows, the jump does not (r150 queue overflow, r40 T's slow mode). Next: drop-tail queue in the model, T's slow mode cause, page.
 2027-01-02 11:56 UTC: claimed. Next: the brief.
 
 ## Result
