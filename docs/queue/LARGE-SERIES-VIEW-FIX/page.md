@@ -1,6 +1,6 @@
 # LARGE-SERIES-VIEW-FIX: two breaks in the view's controller for large series
 
-2027-01-02, by the worker. Branch `claude/large-series-view-fix` from `claude/release-v0` (`c03da8432a`), tip `30fd134925`, draft PR 1116 into `claude/release-v0`. Nothing merged; no default changes.
+2027-01-02, by the worker. Branch `claude/large-series-view-fix` from `claude/release-v0` (`c03da8432a`), tip `52d8dc48e9`, draft PR 1116 into `claude/release-v0`. Nothing merged; no default changes.
 
 ## What changed
 
@@ -21,7 +21,7 @@
 Gate: `scripts/gate.sh --brief` (and `--quick --no-browser`) stops at its prerequisites in this container:
 `missing client/transport/wasm/pkg/transport_wasm_bg.wasm` (needs `wasm-pack`, not installed here, and a worker installs
 nothing); log: `gate.log` beside this page. Run instead: `scripts/comment_budget.sh` (ok) and every client node test
-that needs no build (all pass). CI's gate on PR 1116 is the check: see its Result line.
+that needs no build (all pass). CI's gate on PR 1116: green at `52d8dc48e9` (gate product, gate lab, deploy, parts); red once at `30fd134925` only on `docs/lines/client.md` over its 12 288 bytes, trimmed.
 
 ## Limits
 
