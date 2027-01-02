@@ -1831,7 +1831,17 @@ a several-GB one was asked of the wire again, most of it. This reverses N7 and t
 directory name last in `recent`, a file beside `coded/`. A write refused as full removes the other series whose name
 is earliest in `recent`, a directory missing from it first (one kept before `recent` existed), and retries; each further
 refusal frees the next, one series at a time; with no other series left, or a removal refused, the rest of the visit
-goes to memory as before. The series being read is never removed. Option (2), the same from
+goes to memory as before. The open's own writes, the series' `manifest` and `recent`, free and retry the same way, through
+one helper. The series being read is never removed. *(Corrected 2027-01-02, review B1: it read "A write refused as full"
+for a frame's write only; the open's writes were not freed, so on a full store a new series ran in memory with nothing
+freed, and a refused `recent` left the series just opened out of it, to be freed first.)*
+
+**The order's source.** `recent` is kept rather than each manifest's `getFile().lastModified`, which would need no list:
+the File System Standard (fs.spec.whatwg.org, Living Standard, last updated 21 December 2026, read 2027-01-02) sets a
+file entry's modification timestamp only where `getFileHandle()` creates it, "Set child’s modification timestamp to the
+current time.", and its `createWritable()` close sets only "stream’s [[file]]’s binary data to stream’s [[buffer]]";
+`getFile()` then gives "f’s lastModified to entry’s modification timestamp". A rewritten manifest's time is therefore
+its creation's by the standard, whatever an engine does (not checked in a browser). Option (2), the same from
 `navigator.storage.estimate()` before the open, was not built: (1) can tell the order, which the plan asked first.
 
 **Tested** (`client/transport/cache.test.mjs`, node, the OPFS stand-in only; the stand-in now refuses a non-empty
@@ -1840,6 +1850,12 @@ third series stays on disk with both its frames, the second (least recently open
 Test 6 now fills the store with the series being read alone: memory after, none of its frames deleted. Mutants each
 failing a test: no removal; removal by the order of creation; `recent` not reordered on open; the directory removed
 without `recursive`; the series being read among those freed (test 6).
+Added with the correction, each failing on `2ab444294` or on its mutant: a store left exactly full by one series frees it
+for a new series' manifest and keeps the new one on disk (mutant: the manifest's write not freeing); an open whose
+`recent` is refused frees the oldest other series and still goes last, so the next full write frees the older series,
+not the one opened just before (mutant: the `recent` write not freeing); a directory `recent` does not name is freed
+before the named ones (mutant: sorted last); one write that needs two series freed frees both and lands (mutant: one
+series freed a write). The first two fail on `2ab444294`; the last two state behaviour it already had.
 
 **Limits** (*theory*, nothing run in a browser): a series open in **another tab** can be freed: its later writes fail
 as not-found and its frames are asked of the wire again; §11.7's Web Lock per series is what closes that, not built.
