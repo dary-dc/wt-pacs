@@ -139,3 +139,105 @@ From §2 (**derived**). A predicted size holds when the measured median is withi
    after the opening fill; T's losses in its opening fill at c725 (10 MB written against the 9.67 MB the link, R m, and its
    buffer hold), none or few at c55 (10.04 MB).
 6. **VOID:** T's at c725 the most, as in the first trial, because its queue is the deepest.
+
+## 5 · Results (measured, 2027-01-02 13:05 to 15:37 UTC)
+
+Six counted rounds (0–5), 240 visits, [`rows/under-cubic.jsonl`](../../../lab/want-message/rows/under-cubic.jsonl), read
+by `against_today.py` into [`under-cubic.txt`](../../../lab/want-message/rows/under-cubic.txt) and by
+[`ahead.py`](../../../lab/want-message/ahead.py) into `under-cubic-ahead.txt` (the frames other than the wanted one
+that landed while a step waited).
+
+**Where the host saturates: nowhere by link.** VOID c725 3 of 120, c55 3 of 120 (T 5 of 60, L6 1, L2 and L4 none).
+By cell and arm, one is past one in four: **c55 RETURN's T, 2 of 6 VOID**, so its L − T pairs (4 rounds) are not
+claimed; its L − L pairs are.
+
+**The stops that wait on the wire**, median ms (6 rounds a cell unless marked), each pair's median difference and its
+95 % interval in `under-cubic.txt`:
+
+| link, step | T | L2 | L4 | L6 | L2 − T | L4 − T | L6 − T | frames ahead T, L2, L4, L6 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| c725 FLICK | 762 (5) | 414 | 590 | 762 | −348 gain | −173 gain | +0 same | 4, 2, 3, 4 |
+| c725 JUMPS 2nd | 762 | 417 | 590 | 764 | −343 gain | −170 gain | +2 same | 4, 2, 3, 4 |
+| c725 JUMPS 3rd | 762 | 417 | 589 | 762 | −346 gain | −174 gain | −2 same | 4, 2, 3, 4 |
+| c725 BURST 5th | 643 | 471 | 647 | 645 (5) | −172 gain | +4 same | +2 same | 3, 2, 3, 3 |
+| c725 BURST 6th | 642 | 470 | 640 | 640 (5) | −174 gain | −2 same | −1 same | 3, 2, 3, 3 |
+| c725 RETURN 2nd | 728 (5) | 398 | 564 | 728 | −330 gain | −165 gain | +0 same | 4, 2, 3, 4 |
+| c55 FLICK | 787 | 444 | 618 | 788 | −343 gain | −170 gain | +0 same | 4, 2, 3, 4 |
+| c55 JUMPS 2nd | 762 (5) | 419 | 592 | 764 | −343 gain | −172 gain | +2 same | 4, 2, 3, 4 |
+| c55 JUMPS 3rd | 762 (5) | 416 | 589 | 762 | −346 gain | −173 gain | +0 same | 4, 2, 3, 4 |
+| c55 BURST 5th | 645 | 472 | 644 | 645 | −174 gain | +2 same | +0 same | 3, 2, 3, 3 |
+| c55 BURST 6th | 642 | 470 | 643 | 640 | −172 gain | +1 same | −1 same | 3, 2, 3, 3 |
+| c55 RETURN 2nd | 728 (4) | 398 | 564 | 728 | not claimed | not claimed | not claimed | 4, 2, 3, 4 |
+
+Between the W: L4 − L2 +166 to +176 ms and L6 − L2 +330 to +348 ms, each a loss, on every row of the table but BURST's,
+where L6 − L4 is the same within the spread (−2 to +2) and L4 − L2 and L6 − L2 are +170 to +176. c55 RETURN's 2nd:
+L4 − L2 +166, L6 − L4 +164, L6 − L2 +330, losses. **Every 2 MiB of W is one more 2.1 MB frame ahead of the wanted one,
+about 0.17 s at 103 Mbit/s, until lists only has as many frames ahead as today (four).** At BURST's later bursts the
+burst itself had only three frames to put ahead, so L4 and L6 both reach today's three.
+
+**At rest** (JUMPS's 1st, BURST's 1st to 4th, RETURN's 1st): every pair the same within the spread but four of 1 to
+5 ms (L4 − T on JUMPS's 1st −4 and −5 ms, gains; c725 BURST's 4th L6 − L2 −2 ms, a gain).
+
+**SMALL** (600 × 50 kB). The jump: c725 T 368, L2 174, L4 340, L6 326 ms (L2 − T −193, L4 − T −27, L6 − T −36, gains;
+L6 − L2 +152 and L4 − L2 +166, losses); c55 T 244, L2 176, L4 238, L6 236 (L2 − T −68 and L4 − T −6, gains; L6 − T −7
+the same; L6 − L2 +60 and L4 − L2 +62, losses). Every frame viewable: c725 T 3 535, L 2 581–2 588 ms (−0.95 s, gains);
+c55 T 6 095, L 2 822–2 831 (−3.27 s, gains); between the W the same within the spread but c725 L6 − L2 −5 ms (a gain).
+No arm landed a frame twice on SMALL, and every arm arrived 1.000 bytes for each byte needed.
+
+**RETURN:** every L return's list named frame 0 in `resend` (36 of 36); the frame landed twice in every arm, by design.
+
+**`path` at the session's end:** L2's round trip 148–166 ms on both links, L4's 277–332, L6's 278–497; `cwnd` 2.1–4.0,
+6.4–10.2 and 9.8–10.5 MB; no loss in any L visit. T lost 75–110 packets in 22 of 28 visits at c725, none at c55.
+
+### Predictions against the results
+
+1. **Held on FLICK, JUMPS's 2nd and 3rd and RETURN's 2nd**, in sign and size: T 728–787 ms (predicted 0.75 s), L2
+   398–444 (0.39), L4 564–618 (0.55), L6 728–788 (0.71); every measured size within the 0.1 s the page allowed, each
+   0.01 to 0.08 s over the formula. L6 − T the same within the spread everywhere; no L − T loss anywhere. **Missed at
+   BURST's later bursts for L4:** predicted a gain of 0.20 s, measured the same as T (+4 to −2 ms), and L6 − L4 the same,
+   not a loss. The cause, from the rows (`ahead.py`): the burst had three frames to put ahead of its last, and W of
+   4 MiB already lets all three go.
+2. **Held but for four pairs** of 1 to 5 ms, gains by the rule where the prediction said the same.
+3. **Held:** L2 − T a gain on the jump (−193, −68 ms); L6 − L2 a loss under 0.33 s (+152, +60).
+4. **Half held:** the three W the same on every frame viewable but one 5 ms gain (c725 L6 − L2), and each a gain on
+   T. **Missed:** today landed no frame twice on SMALL here (the trial found it at r40 and r150); the gain on T is
+   its fill's pace alone.
+5. **Held:** L2, L4 and L6 round trips up to 166, 332 and 497 ms (predicted 0.14, 0.30, 0.46 s: W ÷ R − a, the same
+   on both links); no loss in any L arm; T's losses at c725, none at c55.
+6. **Held:** T had the most VOID visits (5 of 60).
+
+## 6 · Verdict, with its scope
+
+**Lists only does not depend on the controller for being no worse than today: under Cubic on the two long-queue
+links no W lost to today on any step claimed. What it gains there depends on W.** The rule's letter, gains kept where
+the trial found them:
+
+* **W = 2 MiB keeps every gain** the trial measured at c725 and c55 that is larger than 12 ms: −0.33 to −0.35 s on
+  FLICK, JUMPS, RETURN's return, −0.17 s on BURST's later bursts, the SMALL jump and its every frame viewable. Two
+  1–12 ms gains of the trial on RETURN's first step are the same within the spread here.
+* **W = 4 MiB keeps half:** −0.17 s on FLICK, JUMPS and RETURN's return, the SMALL jump (smaller) and every frame
+  viewable; BURST's later bursts only the same as today.
+* **W = 6 MiB keeps only SMALL** (every frame viewable, and the jump at c725): FLICK, JUMPS, BURST and RETURN's return
+  are the same as today. Under `bbr-bound` (the trial) the same W kept −0.19 to −0.35 s on those steps.
+
+**Why (measured and derived agree):** Cubic fills the network queue up to what the sender holds, so lists only has W
+− R (m + a) queued ahead of a wanted frame, where today has the three frames its page keeps asked. Each 2 MiB of W is
+one more 2.1 MB frame in that queue. At 6 MiB it is as many as today's. Under BBR the queue stays short and W is not
+reached, so W did not matter there.
+
+**Scope.** Two links, 103 Mbit/s with a 725 ms queue and 26 or 55 ms round trips, emulated by the user-space relay
+(no `tc netem` in this container), no loss but the queue's; frames of 2.08–2.20 MB, for SMALL of 50 kB; `cubic-restart`
+only; one 4-core cloud container, headless Chromium, the product's viewer; 6 rounds a cell; no phone. Past these: with
+smaller frames each 2 MiB of W is more frames ahead, not fewer (theory); on a shorter queue Cubic cuts first and W
+binds less (theory); not measured.
+
+## For the owner, in plain words
+
+This checked whether lists only still helps when the server's congestion control is Cubic, which fills deep network
+queues (these two links are cellular ones with a long queue). It never made anything slower than today. How much it
+helps depends on the send window W: at 2 MiB it keeps the whole third of a second it gained under our usual controller
+on a scroll's stop or a jump, at 4 MiB half of that, and at 6 MiB nothing on those gestures. The reason is simple:
+under Cubic the queue fills with as much as W allows, and every 2 MiB of W is one more large frame the reader waits for
+first. The earlier trial found that 6 MiB is what a fast, far server needs. So one fixed W cannot serve both; a W set
+from the connection's own round trip is the candidate, and the next measurement of W should include Cubic on these
+links.
