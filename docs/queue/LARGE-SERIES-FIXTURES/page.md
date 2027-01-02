@@ -69,8 +69,8 @@ twice gave identical bundles (10 frames each, 640×480 and 5 000 B).
 ## 4. Checked in a cloud container
 
 **The container (measured):** 4 CPUs, 16 087 MB of memory, 58 108 MB of disk free at the start (the session's allowance, not the volume's size).
-**Largest series it holds (derived):** the generator needs twice the coded size at its peak, so about 29 GB coded with the disk empty; measured up to
-the rows below. Times are one run each on this container, some beside other work (named), and are not the product's: quoted only as what making
+**Largest series it holds (derived):** the generator needs twice the coded size at its peak, so about 29 GB coded with the disk empty; measured: `dbt10` (9.85 GB coded) with 16 GB of other series on the disk, free space
+at its lowest 23 935 MB. Times are one run each on this container, some beside other work (named), and are not the product's: quoted only as what making
 a fixture costs here.
 
 | series | form, shape | frames | coded | make | max RSS, one process | packer | server + every frame byte-checked | viewer opens it, digests verify |
@@ -79,7 +79,7 @@ a fixture costs here.
 | `us1` | htj2k, 1024×768 RGB, 8 bits, noise 2 ± 50 %, seed 2 | 920 | 982 753 921 B | 146 s, alone | 178 MB | accepted; layout passes | `cold_fill`: 920 of 920 identical | on demand: 3 exact |
 | `bytes10` | bytes, 2 222 222 B ± 20 %, seed 3 | 4 500 | 9 984 453 630 B | 34 s, beside the above's checks | 51 MB | accepted; layout passes | the server opens it; `cold_fill` killed for memory at 12.9 GB (it holds the whole fill) | not decodable, by design |
 | `dbt4` | htj2k, as `dbt1`, seed 4 | 1 800 | 3 785 776 435 B | 684 s, beside the 1 GB checks | 418 MB | accepted; layout passes | not run (`cold_fill` would hold about 7.6 GB) | on demand: 3 exact, after the fix below |
-DBT10_ROW
+| `dbt10` | htj2k, as `dbt1`, seed 5 | 4 500 | 9 854 444 711 B | 1 685 s, beside the gate and the viewer checks | 420 MB | accepted; layout passes | not run (`cold_fill` would hold about 19 GB) | on demand: 3 exact; 4 500 distinct digests |
 
 The viewer check is `client/viewer/check.mjs --series X --decoder htj2k --preset on-demand` (headless Chromium, SwiftShader, the TypeScript client):
 it opens the page, asks the first, middle and last frames, checks each against its digest and reads it back. Under the default fill the check
@@ -87,6 +87,10 @@ passes only while the whole series fits the page's memory window (256 MiB decode
 16 frames of 2560×3328 fail (15 held), 14 pass; 40 of 1280×1664 pass. That is the check reading back from the window, not the product losing a frame.
 `pacs-verify` checks the file's layout only; a version-1 bundle carries no hash of its bytes (its README).
 Every decodable frame was also decoded back in-process by the ingest core and matched to its samples before it was written.
+
+**The gate** (`scripts/gate.sh --brief`, at `e1f0ebfa00`): it stops at the link check on three links that fail on `claude/release-v0` too
+(`docs/av1/queue.md:180`, `docs/cloud-queue.md:9`, `:230`), after the comment budget and the line-doc size passed; the steps past it did not run here.
+The viewer's gate step, `client/viewer/run_check.sh`, was run by hand on the branch: no failure (`viewer-run-check.log`). CI runs on draft PR 1120.
 
 ## 5. What this row found
 
@@ -103,3 +107,30 @@ Every decodable frame was also decoded back in-process by the ingest core and ma
    420 MB. A line for the plan (the map's ingest item); the run should measure it on a DICOM source.
 5. **The digests are a second, serial pass over every frame** (`ingest.metadata`): it regenerates or rereads each frame after coding. Not a break;
    its share of the ingest's time at several GB is for the map.
+
+## Result, in plain words
+
+There is no public series near the product's target. The biggest usable one we could find is a liver ultrasound series of about 6.6 GB as
+stored, which would be about 1.4 GB once coded the way we store it (worked out from one of its 37 parts); and our ingest refuses it, because it
+is split into several multi-frame files and partly stored in a colour form we do not take. So, for now, we make our own. The new tool makes a
+series of any size from a seed: either plain bytes of the right sizes, which is quick (10 GB in about half a minute) and good for anything that
+never decodes, or real HTJ2K pictures made by our own ingest code, which is slower (about 1 GB every two and a half minutes here) but can be
+decoded, checked and drawn. In this cloud container we made and checked series of 1, 4 and 10 GB: the packer took all of them, the server sent
+every frame of the 1 GB ones intact, and the viewer opened every decodable one with its frames exact. Along the way we fixed the viewer check,
+which could not open anything over 2 GiB, and found that two of our own checking tools and the product's ingest hold a whole series in memory,
+which a series of several GB will not fit; those go to the run and the plan. The pictures are smooth blobs and noise: they tell us about sizes,
+memory and time, not about how real images compress or look.
+
+## Appendix: the IDC queries
+
+```sql
+select Modality, license_short_name lic, count(*) n, round(max(series_size_MB)) max_mb,
+  sum(case when series_size_MB>=1000 then 1 else 0 end) ge1g, sum(case when series_size_MB>=4000 then 1 else 0 end) ge4g
+  from index group by 1,2 having max(series_size_MB)>=1000 order by ge1g desc;
+select collection_id, Modality, transfer_syntax_name, PhotometricInterpretation, instanceCount, series_size_MB, SeriesInstanceUID
+  from index where license_short_name='CC BY 4.0' and Modality in ('US','MG') and series_size_MB>=1000 order by series_size_MB desc limit 8;
+select PhotometricInterpretation, count(*), sum(case when series_size_MB>=4570 then 1 else 0 end), max(instanceCount), min(instanceCount)
+  from index where collection_id='b_mode_and_ceus_liver' and series_size_MB>=1000 group by 1;
+```
+
+Raw logs of this row: `gate.log` and `viewer-run-check.log` beside this page; the generator's own lines are quoted in §4.
