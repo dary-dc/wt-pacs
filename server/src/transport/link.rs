@@ -83,7 +83,8 @@ impl Link {
 
     #[cfg(feature = "lab-levers")]
     pub(crate) fn with_levers(mut self, levers: LinkLevers) -> Self {
-        if let Self::Quic { lab, .. } = &mut self {
+        if let Self::Quic { lab, connection, .. } = &mut self {
+            levers.on_start(connection.quic());
             *lab = levers;
         }
         self
