@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:31 UTC
-heartbeat: 2027-01-02 12:31 UTC
+heartbeat: 2027-01-02 12:32 UTC
 by: 3jASeuvF
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Ends "holds" or blocked for the owner, with findings in `LIST-SMALL-FRAMES-FIX-R
 
 ## Resume
 
+2027-01-02 12:32 UTC: 12:38 UTC: plan pushed; page diff 77f529c162..c711663ee9 read (hunks map to m1-m5, nits, m6 note). Next: own recheck.py on the rows (44aaa7deb7, 382e57a91e), then PR 1118's doc line.
 2027-01-02 12:31 UTC: claimed. Next: the brief.
 
 ## Result
