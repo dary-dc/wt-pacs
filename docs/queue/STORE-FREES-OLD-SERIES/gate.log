@@ -1,0 +1,66 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+--- the gate stops at its prerequisites: no wasm-pack in this container (client/transport/wasm/pkg missing); not installed (procedure step 6). The node steps that reach the cache, run by hand at 3214492af1:
+== client/transport/ts/test/run.mjs
+
+Node.js v22.24.0
+== client/telemetry/test/run.mjs
+
+Node.js v22.24.0
+== client/telemetry/test/session.mjs
+
+Node.js v22.24.0
+== client/decode/htj2k.test.mjs
+decoder range pass: ok
+== client/decode/decoder.test.mjs
+decoder frame buffer: ok
+== client/decode/wasm-glue.test.mjs
+decoder manifest check: ok
+== client/decode/xxh3.test.mjs
+SKIPPED: the frame check's hasher — no /home/user/wt-pacs/client/decode/wasm/built/xxh3/xxh3.wasm or /home/user/wt-pacs/client/decode/wasm/vendor/hash-wasm/xxhash3.umd.min.js (client/decode/wasm/build/build.sh)
+== client/transport/downloader.test.mjs
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloader decoder count, a silent session resumed, frames owed through failing dials, re-dials and their spacing, the decoder pool, lost decodes, ports held, the list: the want in its order, a resend once for a frame wanted back, none for one on its way, one for one failed, none on a new connection, a same list with a resend sent, a re-dial sent the whole list, a frame dropped not owed, a one-range want riding the dial, the lab's stamps on the telemetry, groups from their keyframe, the cache, the link and the wire time, levels, network changes, carriers, exact entries: ok
+== client/transport/ask-order.test.mjs
+a step asks only the frame it uncovers, a jump replaces the list, a dropped frame is never asked again: ok
+== client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok
+== client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, the oldest series freed, no store, a write in flight, its room, a drop, a drop racing a write, a refused remove: ok
+== client/decode/av1.test.mjs
+av1 payload reader: 134 ok
+== client/paint/voi.test.mjs
+voi: 15/15 passed
+== client/paint/paint-worker.test.mjs
+paint-worker: 4 passed
+== client/view/controller.test.mjs
+controller: 87/87 passed
+== client/view/window.test.mjs
+ok a group still decoding when the want moves is not asked again from its keyframe
+ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+== client/viewer/list.test.mjs
+list: ok
+== client/viewer/dial-link.test.mjs
+dial-link: ok
+== client/viewer/pair.test.mjs
+known gap: pairOf admits <Study>/<Series> — pairOf's /^[\w.-]+$/ is not the serving grammar (refused: exactSeries "TOMG/TON~x0" — a series id)
+pair: ok
+== client/viewer/pair-source.test.mjs
+pair-source: ok
+== client/viewer/fullscreen.test.mjs
+fullscreen: ok
+== client/viewer/screen.test.mjs
+screen: ok
+== client/viewer/strip.test.mjs
+strip: ok
+== client/viewer/slider.test.mjs
+slider: ok
+== client/viewer/touch.test.mjs
+touch: ok
+== client/viewer/telemetry.test.mjs
+# todo 0
+# duration_ms 29.146564
+== comment budget
+comment budget ok
+--- the three 'Cannot find module' above are built outputs (ts, telemetry) the gate makes before them; none imports cache.js. Untouched by this change.
