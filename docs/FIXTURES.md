@@ -307,6 +307,7 @@ third-party tool; (5) the site platforms and how updates reach them.
 | `fixtures/us_cine_smoke/` | 3 frames, 19-byte placeholders (`htj2k-smoke-frame-N`), not HTJ2K; the bundle is tracked | `pack-series`, `README.md`; the default `--series` of `server/dev-server.py` and `deploy/` |
 | `lab/fixtures/frames_32k/`, `frames_250k/` | 80 frames × 32 000 / 250 000 B of `0xAB` | `lab/scripts/gen_tf_fixtures.sh` (`FRAMES=` to change the count) |
 | `lab/fixtures/frames_250k_live/` and the rung sets: `frames_16k_rung` (320 × 16 KiB), `frames_16k_seq` (65 536), `frames_16k_deep` (262 144), `frames_16k_big` (5 120), `frames_250k_big` (2 048 × 250 000), `frames_250k_deep` (32 000), `frames_32k_big` (2 000 × 32 000), `frames_tiny` (80 × 100 B) | constant-byte synthetic SBND, each with its own `README.md` | `NAME=… BYTES=… FRAMES=… lab/scripts/gen_live_cell_fixture.sh` (default: `frames_250k_live`, 320 × 250 000) |
+| anywhere, several GB | a synthetic series of any frame count and size, seeded: random bytes, or decodable HTJ2K checked like the ingest's; §Large series | `lab/scripts/gen_large_series.py` |
 | `lab/fixtures/queue_large/` | 20 frames of 41–61 KB (mean ~51 KB), **not valid HTJ2K**, realistic sizes; frames and bundle tracked | `pack-series`, its `README.md` |
 | `lab/fixtures/decode_*/` | HTJ2K codestreams `NNN.j2c`, each with a `.sha256` of the samples a decoder must emit, for `lab/decode-bench` and the decode labs | `lab/scripts/gen_htj2k_fixtures.sh [size …]`, below |
 | `lab/ingest-conformance/data/` | nine public MR series, 27 to 2 040 frames of 64 to 256 pixels a side: conformance of the ingest only, §Conformance sets | `lab/ingest-conformance/fetch.sh`, pinned by git commit; never committed |
@@ -314,6 +315,32 @@ third-party tool; (5) the site platforms and how updates reach them.
 Constant-byte and placeholder frames exercise the transport only: they do not decode, and they
 compress like nothing real. The wire test in the gate makes its own series — 200 random 256 KB
 frames — under a temp dir (`client/contract/run_wire.sh`).
+
+## Large series
+
+What stands in for a series of several GB coded until a real one is found. The largest public series the ingest takes is a whole-body CT,
+`nlm_visible_human_project`'s 1 877 single-frame objects, 3.4 GB stored and **0.71 GB coded** (*measured*, ingested whole); a liver ultrasound of
+about 1.4 GB coded (*derived*) is refused by the ingest ([the survey of public large series](https://github.com/dary-dc/wt-pacs/blob/dada44eecec300e9de3f6f72e0bc91e7a4046229/docs/queue/LARGE-SERIES-FIXTURES/page.md) §1). `lab/scripts/gen_large_series.py OUT` writes `OUT/series.sbnd` and
+`OUT/metadata.json` through the product's packer; the loose frames are removed once packed, so the disk it needs at its peak is twice the coded size.
+Every byte follows from `--seed`: the same arguments gave the same bundle on one machine, across job counts (*measured*); across machines it is
+not checked, since the volume is float32 `exp` and a matrix product through numpy, whose rounding may differ by CPU and BLAS build (*theory*).
+
+* `--form bytes --frames N --frame-bytes B [--spread S]`: each frame seeded random bytes, its length within ±S of B. No decoder takes
+  them and the metadata carries no `digests`: for disk, index, messages, transport and the device's store, never for decode, memory or paint.
+  Random, so no two frames share bytes and nothing compresses them.
+* `--form htj2k --frames N --size WxH [--channels 1|3] [--bits D] [--noise SIGMA] [--spread S]`: slices through a smooth seeded volume plus
+  seeded Gaussian noise whose sigma is within ±S of SIGMA a frame; coded by the ingest's core (`ingest/coded-frames/ingest.py`, OpenJPH at the
+  product's settings), every frame decoded back in-process against its samples, and `digests` and `sourceFingerprint` written as the ingest
+  writes them. Needs `ingest/tools.sh`'s build and `ingest/requirements.txt`. The coded size follows from the noise, not from an argument:
+  at 2560×3328, 10 bits, `--noise 0.5` gives about 2.2 MB a frame (`dbts_b1` is 2.1 MB a frame, *derived*: 107.41 MB exact over 50 frames,
+[`server/session-cost.md`](server/session-cost.md) T1); at 1024×768 RGB, `--noise 2`,
+  about 1.1 MB.
+
+What neither can tell: how a real picture codes, decodes and looks (the content is smooth blobs and noise), and the order and motion of a real
+series. Two pixels of every decodable frame are set to 0 and to the top of the range, so the series' `min` and `max` hold without a pass over it.
+
+The viewer check (`client/viewer/check.mjs`) reads back frames from the page's memory window, 256 MiB decoded: past it, the default fill reports
+the frames beyond the window as never arrived, and `--preset on-demand` is the check that opens such a series.
 
 ## Conformance sets
 
