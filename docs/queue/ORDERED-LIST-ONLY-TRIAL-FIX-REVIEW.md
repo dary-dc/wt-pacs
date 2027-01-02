@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 06:14 UTC
-heartbeat: 2027-01-02 06:14 UTC
+heartbeat: 2027-01-02 06:17 UTC
 by: xfgUyewU
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided by the brief: a blind review of the fix at `93db9c20d5` (PR 1114) agains
 
 ## Resume
 
+2027-01-02 06:17 UTC: 06:40 UTC: recomputed by own script (review.py): B1, B2's named cells, m1–m3 hold; found f230 FLICK (L2 3/10) and f140 NORMAL (L6 5, L2 3/10) VOID past one in four though page says 'but in two cells'; next: findings.md, fix rows appended, done
 2027-01-02 06:14 UTC: claimed. Next: the brief.
 
 ## Result
