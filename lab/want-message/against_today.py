@@ -14,7 +14,7 @@ import sys
 from collections import defaultdict
 
 STEP_MS = 15000
-PAIRS = [("L6", "T"), ("L2", "T"), ("L6", "L2")]
+PAIRS = [("L6", "T"), ("L2", "T"), ("L6", "L2"), ("L4", "T"), ("L4", "L2"), ("L6", "L4")]
 # Two-sided 95 % Student t by degrees of freedom; 2.0 past the table.
 T95 = {1: 12.71, 2: 4.30, 3: 3.18, 4: 2.78, 5: 2.57, 6: 2.45, 7: 2.36, 8: 2.31, 9: 2.26, 10: 2.23, 12: 2.18, 15: 2.13, 20: 2.09}
 
@@ -101,7 +101,7 @@ def main():
             continue
         med_t = st.median(w for w, _, _ in t.values())
         line = [f"{link:5} {cell:11} {name:6}"]
-        for arm in ("T", "L6", "L2"):
+        for arm in ("T", "L6", "L2", "L4"):
             if arm in arms:
                 v = arms[arm].values()
                 mem = sum(1 for _, m, _ in v if m)

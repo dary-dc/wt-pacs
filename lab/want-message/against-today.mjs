@@ -1,7 +1,7 @@
 // Lists only against today, on the product's viewer through one relay a visit: today as deployed from its own tree
 // (TODAY), lists only from this one at two send windows. docs/transport/evidence/lists-only-against-today.md
 //
-//   TODAY=release-tree DIR=series-dir ARMS=T,L6,L2 CELLS=JUMP,RUN LINKS=r40,c725 RUNS=4 OUT=rows.jsonl \
+//   TODAY=release-tree DIR=series-dir ARMS=T,L6,L2 CELLS=JUMP,RUN LINKS=r40,c725 RUNS=4 OUT=rows.jsonl [CONGESTION=cubic-restart] \
 //     NODE_PATH=$(npm root -g) node lab/want-message/against-today.mjs
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -32,12 +32,11 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const meta = JSON.parse(readFileSync(path.join(DIR, "metadata.json")));
 const N = meta.frameCount;
-const DEPLOYED = ["--initial-window-bytes", "240000"];
-/** An arm's tree and its server's flags: T today as deployed, L6 and L2 lists only at a send window W of 6 and 2 MiB. */
+const DEPLOYED = ["--congestion", env.CONGESTION || "bbr-bound", "--initial-window-bytes", "240000"];
+/** An arm's tree and its server's flags: T today as deployed, L<n> lists only at a send window W of n MiB. */
 const ARMS = {
-  T: [TODAY, ["--congestion", "bbr-bound", ...DEPLOYED]],
-  L6: [BASE, ["--congestion", "bbr-bound", ...DEPLOYED, "--send-window-bytes", String(6 << 20)]],
-  L2: [BASE, ["--congestion", "bbr-bound", ...DEPLOYED, "--send-window-bytes", String(2 << 20)]],
+  T: [TODAY, DEPLOYED],
+  ...Object.fromEntries([2, 4, 6].map((mib) => [`L${mib}`, [BASE, [...DEPLOYED, "--send-window-bytes", String(mib << 20)]]])),
 };
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 // `afterMs` after the opening's fill (`fromFirst`: after the first picture); one step each `dwell` ms after its frame is
