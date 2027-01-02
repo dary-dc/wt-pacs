@@ -4,6 +4,15 @@ heartbeat: 2027-01-02 12:00 UTC
 by: VQa3Jv9M
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: survey real data, compare four synthetic forms, build one generator; page at `docs/queue/LARGE-SERIES-FIXTURES/page.md`, code on `claude/large-series-fixtures` (from `claude/release-v0` `c03da8432a`), draft PR into `claude/release-v0`.
+1. Real data: search public archives (TCIA, IDC, Zenodo, OpenNeuro, Kaggle, Cancer Imaging Archive DBT/US, whole-slide) for one series >= 1 GB coded with a usable licence; record every query and what it returned.
+2. Forms, simplest first: sizes only (random bytes, valid SBND, no decode); decodable (real HTJ2K codestreams from generated pictures); a real series repeated/varied; on the fly in the server. For each: what it shows, time and disk, shared-bytes risk. Ruled out by: needs of the map (decode, memory, paint need real codestreams) and the rule "no second server path for fixtures" (on-the-fly changes the server).
+3. Build: one generator in `lab/` (Python, stdlib plus the repo's existing encoder), seed, frame count, frame size and spread, form (`bytes` | `htj2k`) as arguments; writes a valid SBND with `metadata.json` and digests; no bytes committed; `docs/FIXTURES.md` gains a section.
+4. Check in this container (4 CPU, 15 GB RAM, ~59 GB free disk): `pack-series`/reader accepts it, `series-server` serves it, the viewer opens it headless, digests verify; largest series it holds measured, not assumed.
+5. Gate, draft PR, line doc, result with the owner's plain-prose paragraph.
+
 ## Resume
 
 2027-01-02 12:00 UTC: claimed. Next: the brief.
