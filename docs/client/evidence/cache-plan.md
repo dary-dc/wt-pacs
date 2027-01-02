@@ -1025,7 +1025,7 @@ owner's, N9 the release's order; neither is derived from D4.)
 | N4 | **Exact or refused; the view as it arrived.** Every frame painted as exact passed the check a first arrival passes; a kept view frame is the bytes that arrived, by their stored XXH3, and is never labelled exact; a damaged or torn copy is found before use, dropped and asked once | T, K | the clinical invariant (`exactness-in-production.md`) |
 | N5 | **No memory per frame.** The cache's memory does not grow with the frames it keeps; its constant is reported, not barred, in this release | replaces L's PSS bar | the 64 MiB slack was set by the rig's 512² frame, not by a product need; the constant (~90 MiB on Chromium, **measured**, `cache.md` §2) goes to the phone's cell M |
 | N6 | **Every engine runs the product.** A store refused (private window, no OPFS, quota) falls back; the view never fails for it | P, Q | readers' browsers |
-| N7 | **Nothing evicted** in this release: a full store keeps that series' new frames in memory (**provisional: the owner's answer pending**, §11.11 question 5); after this release, at the least never a series open in a tab | E; Amendment 1, 20:35: "no eviction from the cache" | a tab's revisits, and the owner's word *(corrected 2026-12-01, B3: it read "Never evict a series open in a tab", and §11.6 evicted the others)* |
+| N7 | **Nothing evicted** in this release: a full store keeps that series' new frames in memory (**provisional: the owner's answer pending**, §11.11 question 5); after this release, at the least never a series open in a tab | E; Amendment 1, 20:35: "no eviction from the cache" | a tab's revisits, and the owner's word *(corrected 2026-12-01, B3: it read "Never evict a series open in a tab", and §11.6 evicted the others; 2027-01-02: on `claude/store-frees-old-series` a full store frees the least recently opened other series, §11.20)* |
 | N8 | **Simpler.** Fewer lines, one place decides wire or local | the owner (R5) | the release is to be simplified before `main` |
 | N9 | **Both views.** It works whatever VIEW-DECISION picks | the release's order | the view is decided 12-01, after this design |
 
@@ -1819,3 +1819,29 @@ neither §11.18's cut nor this one moved first picture or fill. Nothing further 
 65 ms of samples over a 1.5 s reopen fill, never showed in the reader's wait (*measured* tie, twice). The test the
 review owed for the kept, unread frames' term of `keptForWant` (S16: frames read for the want, pushed out by frames from
 the wire, still read in their turn) is in. Limits as §11.17.
+
+### 11.20 · A full store frees the least recently opened other series (2027-01-02)
+
+**Found** (read, `claude/work-ledger:docs/queue/RESEND-FINAL-EVALUATION/page.md` §2): the store never freed a series,
+so once earlier series filled the origin's quota every later series ran in `MEMORY_BYTES` of memory, and a pass back over
+a several-GB one was asked of the wire again, most of it. This reverses N7 and the recommended answer to §11.11 question 5
+(no eviction) on a branch off `claude/ordered-list-only`; nothing is merged without the owner.
+
+**The change** (`client/transport/cache.js`; option (1) of the row's plan, no new setting). Each open puts the series'
+directory name last in `recent`, a file beside `coded/`. A write refused as full removes the other series whose name
+is earliest in `recent`, a directory missing from it first (one kept before `recent` existed), and retries; each further
+refusal frees the next, one series at a time; with no other series left, or a removal refused, the rest of the visit
+goes to memory as before. The series being read is never removed. Option (2), the same from
+`navigator.storage.estimate()` before the open, was not built: (1) can tell the order, which the plan asked first.
+
+**Tested** (`client/transport/cache.test.mjs`, node, the OPFS stand-in only; the stand-in now refuses a non-empty
+directory's removal without `recursive`, as OPFS does). Two series written, the first reopened, the store then full: the
+third series stays on disk with both its frames, the second (least recently opened) is gone, the first keeps its frames.
+Test 6 now fills the store with the series being read alone: memory after, none of its frames deleted. Mutants each
+failing a test: no removal; removal by the order of creation; `recent` not reordered on open; the directory removed
+without `recursive`; the series being read among those freed (test 6).
+
+**Limits** (*theory*, nothing run in a browser): a series open in **another tab** can be freed: its later writes fail
+as not-found and its frames are asked of the wire again; §11.7's Web Lock per series is what closes that, not built.
+Two tabs opening at once can lose one's place in `recent` (read, then rewritten), which then counts it oldest. Whether
+a browser refuses to remove a directory another tab is writing in is not checked; refused, this store goes to memory.
