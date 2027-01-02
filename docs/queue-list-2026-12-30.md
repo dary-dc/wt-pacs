@@ -136,6 +136,8 @@ Closes 2027-01-31 23:59 UTC.
 | LIST-SMALL-FRAMES-FIX-REVIEW (appended by LIST-SMALL-FRAMES-REVIEW, 01-02) | 01-01 00:00 | LIST-SMALL-FRAMES-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | BBR-OVER-A-SHORT-QUEUE (appended by LIST-SMALL-FRAMES, 01-02: every r150 visit of both trials overflowed the relay's queue under `bbr-bound`) | 01-01 00:00 | — | `docs/queue/BBR-OVER-A-SHORT-QUEUE/page.md` on the ledger; a fix, if any, on its own branch from `claude/ordered-list-only`, draft PR | 12-31 23:59 |
 | BBR-OVER-A-SHORT-QUEUE-REVIEW | 01-01 00:00 | BBR-OVER-A-SHORT-QUEUE done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
+| BBR-OVER-A-SHORT-QUEUE-FIX (appended by BBR-OVER-A-SHORT-QUEUE-REVIEW, 01-02) | 01-02 13:00 | — | B1 and m1–m5 of `docs/queue/BBR-OVER-A-SHORT-QUEUE-REVIEW/findings.md` on `claude/bbr-bound-delivered`, PR 1117 updated; the ledger page corrected; no code change | 12-31 23:59 |
+| BBR-OVER-A-SHORT-QUEUE-FIX-REVIEW (appended by BBR-OVER-A-SHORT-QUEUE-REVIEW, 01-02) | 01-02 13:00 | BBR-OVER-A-SHORT-QUEUE-FIX done | blind, §Reviews; ends "holds" or blocked for the owner; not merged | 12-31 23:59 |
 | LIST-ON-A-WEBSOCKET | 01-01 00:00 | — | `docs/queue/LIST-ON-A-WEBSOCKET/page.md` on the ledger | 12-31 23:59 |
 | LIST-ON-A-WEBSOCKET-REVIEW | 01-01 00:00 | LIST-ON-A-WEBSOCKET done | blind, §Reviews; ends "holds" or fix rows; not merged | 12-31 23:59 |
 | WEBSOCKET-UNSENT-MARK (appended by LIST-ON-A-WEBSOCKET, 01-02) | 01-01 00:00 | LIST-ON-A-WEBSOCKET-REVIEW done | `server/src/transport/websocket.rs` and its test on `claude/websocket-unsent-mark` from `claude/ordered-list-only`, draft PR into it | 12-31 23:59 |
@@ -799,6 +801,22 @@ Say from quinn's BBR code and the rows what window `bbr-bound` keeps against R �
 A fix names what it removes; nothing is merged and no default changes without the owner.
 
 *Note* (LIST-SMALL-FRAMES-REVIEW m4, 01-02): the end-of-visit windows under the list at r150 are 0.55 (L2), 0.60 (L6) and 0.76 MB (D), two of three under 621 KB; the overflow is shown by the rows' timed `drops`, an episode spanning the jump in 60 of 60 r150 SMALL visits. Read the window at the overflow, not at the visit's end.
+
+### BBR-OVER-A-SHORT-QUEUE-FIX (appended by BBR-OVER-A-SHORT-QUEUE-REVIEW, 01-02)
+
+*Plan.* Decided: words only; the rule, its tests and the model stay. On `claude/bbr-bound-delivered` (the evidence file, the `design.md` line, the
+line doc) and the ledger's `docs/queue/BBR-OVER-A-SHORT-QUEUE/page.md`, in place. Simplest first: (1) B1: the trade stated from `model.tsv`, each
+figure with its row: r150's 0–2 s use 0.718 → 0.677 (n) and 0.808 → 0.795 (u), ≈ 80 ms of link time in 2 s (derived, not a frame's time); r40's
+loss 5.0 → 11 % with the sampler that ships; the gains beside them; "costs nothing found", "use … unchanged" and "without slowing anything down"
+corrected in place, not dropped. PR 1117's body says the fix is not to be taken without PR 1108. (2) m1: the draft's rule scoped to Startup, the
+ProbeBW rule quoted with its section (§5.5.10.2). (3) m2–m4: §2's ranges from `drops.txt` and `steps.txt` as they are, D named, the reader's cost
+given as −242 to +267 ms, not a cost shown. (4) m5: the two facts put back within the line doc's size. Rules out: a code change, a new run,
+or dropping the fix (that is the owner's). Checked by: each corrected figure found in `model.tsv`, `drops.txt` or `steps.txt`; the line doc's size step.
+
+### BBR-OVER-A-SHORT-QUEUE-FIX-REVIEW (appended by BBR-OVER-A-SHORT-QUEUE-REVIEW, 01-02)
+
+Blind, §Reviews, by a session that wrote none of BBR-OVER-A-SHORT-QUEUE, its review or the fix: every corrected figure read back from the rows,
+the ProbeBW quote checked against the fetched draft, nothing but the named lines changed. Ends "holds" or blocked for the owner; not merged.
 
 ### LIST-SMALL-FRAMES-FIX (appended by LIST-SMALL-FRAMES-REVIEW, 01-02)
 
