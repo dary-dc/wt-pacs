@@ -40,7 +40,8 @@ class Directory {
     if (!(this.entries.get(name) instanceof File)) throw notFound(name);
     return this.entries.get(name);
   }
-  async removeEntry(name) {
+  async removeEntry(name, { recursive = false } = {}) {
+    if (this.entries.get(name)?.entries?.size && !recursive) throw new DOMException(`${name} is not empty`, "InvalidModificationError");
     if (!this.entries.delete(name)) throw notFound(name);
   }
   async *keys() {

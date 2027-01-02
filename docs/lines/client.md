@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-31 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2027-01-02 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md); the findings: [`evidence/`](../client/evidence/).
 
@@ -31,6 +31,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 12-26, gather 14: the page's second hunt's fixes, reviewed: two left sessions (#1034), exact decodes failed, crashed or hung (#1032,
   #1037), the restore's two (#1035), the unknown renderer (#1036).
 12-27, gather 15: #1043, #1048, #1051 (a change during a resume's dial; an overtaken dial changes nothing); the viewer cells' switch test (#886).
+01-02: a full store frees the oldest other series, the open's writes too after review (#1121, §11.20).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751), gather 5.
