@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:05 UTC
-heartbeat: 2027-01-02 12:05 UTC
+heartbeat: 2027-01-02 12:08 UTC
 by: gqeJy5ri
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "holds" (no blocker) or fix rows (a wrong number or mechanism that LIST-W-A
 
 ## Resume
 
+2027-01-02 12:08 UTC: 12:35 UTC: scripts rerun identical; frames ahead recomputed independently (match); quinn write_limit and BBR quotes checked on crates.io 0.11.19 (patches don't touch them). Found: f140 2 MiB worst case understated; x medians 51/42 not 55/48. Next: PR 1108, LIST-IN-THEORY §4 quote, then findings.md and done.
 2027-01-02 12:05 UTC: claimed. Next: the brief.
 
 ## Result
