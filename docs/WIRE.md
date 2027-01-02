@@ -130,10 +130,9 @@ what a frame lost on the page costs are `claude/work-ledger:docs/queue/LIST-NEVE
   that names it again, once; a list unchanged but for a non-empty `resend` is sent. It takes any frame that comes,
   listed or not. A frame a newer list leaves out before it is written never comes: the page ends the wait of the step
   that asked it as passed, not failed (`view/store.js`), and keeps the frame if it comes after all.
-* **Why `resend`.** A frame is written once a connection, so the page names a frame it had and needs again: on a
-  device that cannot keep frames, or whose copy is gone (the memory window let it go, a lost decoder held it, a kept
-  copy was refused). On a live connection QUIC delivers every frame written, so a frame that fails on its way is a
-  framing fault of ours: it is named in `resend` the same way, and not expected.
+* **Why `resend`:** a frame is written once a connection, so the page names a frame this connection brought and the
+  device no longer has in any form; a frame the view let go but the coded copy keeps is read there and never named.
+  The cases are in the table below.
 * **The server** keeps one place for the newest list and one bit a frame, *written on this connection*. A list
   replaces the one in the place as it arrives, its `resend` clearing the bits it names then, never when the loop
   reads; nothing is written because of a list, and a list never waits behind another message. The loop writes the
@@ -152,6 +151,23 @@ what a frame lost on the page costs are `claude/work-ledger:docs/queue/LIST-NEVE
   `claude/work-ledger:docs/queue/LIST-LIMIT-AND-CONTROLLER/page.md`.
 * **The WebSocket** takes the same `want` and keeps the same bits; L does not apply there, as TCP's send buffer is not
   read.
+
+The cases of `resend` (read at `27eebeff2a`; frequencies derived or not known, none measured:
+`claude/work-ledger:docs/queue/RESEND-HOW-OFTEN/page.md`, and for series of several GB
+`claude/work-ledger:docs/queue/RESEND-FINAL-EVALUATION/page.md`). Without a second copy the listed frame stays owed
+and the downloader re-dials after 3 s with no byte: the reader waits at least 3 s on that frame, never a missing one.
+*Page* marks a case the page could remove by itself.
+
+| case | what happened | how often |
+| --- | --- | --- |
+| no coded copy past 256 MiB | no store (Firefox and Safari private windows, ephemeral web views) or a store full, and the reader goes back to a frame decoded after the memory copy filled | 0 on every repository series; on a series of several GB without a store, most of it on each pass back |
+| no coded copy at all (*page*) | the copy's hasher failed to load | not known |
+| a decoder lost (*page*) | a decoder crashed, hung or was refused while it held frames | not known; at most 2 frames a loss, more without a copy |
+| the exact decoder lost (*page*) | the same, holding lossless frames | not known |
+| a kept copy refused | a file lost or corrupt during the connection that brought it | not known; theory, rare |
+| a write fails, not full (*page*) | a store write failed for a reason other than space | not known; theory, rare |
+| failed on its way, wanted later | a frame cut or unreadable on arrival, no longer wanted then | a framing fault of ours; not expected |
+| a failed lossless frame pressed again (*page*) | its decode or its check failed, or the server refused it | not known |
 
 ## The opening ask
 
