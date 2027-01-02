@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2027-01-01 04:06 UTC
-heartbeat: 2027-01-02 05:43 UTC
+heartbeat: 2027-01-02 05:59 UTC
 by: VCea7ALp
-outputs: claude/ordered-list-only-trial 45162d02be
+outputs: claude/ordered-list-only-trial 25abf4bb7f, PR 1114 (draft, not merged); docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md on the ledger
 
 ## Resume
 
@@ -64,3 +64,16 @@ outputs: claude/ordered-list-only-trial 45162d02be
 2027-01-01 04:06 UTC: claimed. Next: the brief.
 
 ## Result
+
+**Done 2027-01-02, measured.** `docs/queue/ORDERED-LIST-ONLY-TRIAL/page.md` on the ledger; rig, protocol and rows on `claude/ordered-list-only-trial` `25abf4bb7f` (from `claude/ordered-list-only` `27eebeff2a`), draft PR 1114 into `claude/ordered-list-only`, not merged.
+* Arms, interleaved: T (today, `8f4e57e668`, `bbr-bound`, 240 000 B), L6 and L2 (lists only, `--send-window-bytes` 6 and 2 MiB, lab-levers build). Links: the six of LINKS-BY-WHERE-THE-SERVER-IS (r40, r150, c725, c55, f230, f140). The cells are the first trial's plus RETURN (a frame let go on a page with no store).
+* Protocol and predictions pushed before any counted row (`0c1eee5fb8`). The pilot's read was pushed at `09ef00f489` and asked for up to 175 rounds; 10 rounds were counted, 1 800 visits, to the cut.
+* The first trial's gains are kept on 25 of 28 steps: −2.1 to −3.2 s at 20 Mbit/s and −0.33 to −0.35 s at c725. Lost: r150 BURST's 3rd burst (−0.24 s there), now the same within the spread. The other two not kept were 1–4 ms gains.
+* RETURN: L gains on T by −2.6 s at r40 and r150, −0.33 s at c725 and c55, and −0.15 to −0.22 s at f230. At f140 the three arms are the same. `resend` names the frame in 58 of 58 L visits.
+* W 6 against 2 MiB: 6 MiB is slower at c55 on FLICK and on JUMPS's 2nd step (+0.17 s), and by +24 and +27 ms on two jumps at f140. It is faster at f140 on FLICK, JUMPS's 1st, the later bursts and SMALL (−0.04 to −0.61 s). Everywhere else the two are the same. This refutes prediction 2; the start-up explanation offered is theory and was not measured.
+* Against today: L2 loses at f140, by up to +0.33 s, because W binds there. L6 loses +84 ms on r150 JUMPS's 1st, and under 1 ms on a memory paint at f230.
+* The host saturates nowhere under the one-in-four rule: VOID at f230 is 9 %, at f140 11.3 %. f140 is past the one-in-ten reading.
+* The exact press is **not measured**: this container has no paired AV1/HTJ2K series.
+* Limits: simulated links through one user-space relay; synthetic fixtures; one 4-core container; `bbr-bound` only; no phone.
+* The worker restarted once and cut pilot round 101; its cut cell was dropped and rerun. PR opened with `gh api` because `gh pr` is refused here.
+* Owner: 6 MiB suits a far server (f140) and costs 0.17 s on two gestures with a neighbouring-country cellular server (c55). Choosing W, or a W set from the round trip, is yours.
