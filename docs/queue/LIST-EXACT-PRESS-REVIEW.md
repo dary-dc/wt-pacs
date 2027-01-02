@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 14:56 UTC
-heartbeat: 2027-01-02 14:56 UTC
+heartbeat: 2027-01-02 14:59 UTC
 by: XenZDi9q
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "holds" or fix rows.
 
 ## Resume
 
+2027-01-02 14:59 UTC: 15:25: order, rows, numbers recomputed independently (match); 3 analysis mutants seen; scratch merge onto claude/ordered-list-only-trial clean, comment budget ok, line docs under bound, gate stops at prerequisites (no WASM). Next: findings file, result, done.
 2027-01-02 14:56 UTC: claimed. Next: the brief.
 
 ## Result
