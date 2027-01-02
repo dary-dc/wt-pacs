@@ -109,6 +109,10 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2027-01-02, the app routes
+
+* They and everything native have their own cloud session: start at [`docs/queue/APP-ROUTES-BRIEF.md`](../queue/APP-ROUTES-BRIEF.md).
+
 ## Resume 2027-01-02, 12:00 UTC (the list and the large series go on in the cloud)
 
 * **Start here**, then the spec `docs/queue/LIST-DESIGN/page.md` (draft 13), then queue files 11 and 13. The ordered list's local session is closed; its work, and the large series, go on in cloud sessions. Rows start by themselves once their needs are done.
