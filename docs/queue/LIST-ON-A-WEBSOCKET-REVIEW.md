@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 12:16 UTC
-heartbeat: 2027-01-02 12:16 UTC
+heartbeat: 2027-01-02 12:19 UTC
 by: Upko6mw7
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "holds" or fix rows (with their reviews, and into the needs of WEBSOCKET-UN
 
 ## Resume
 
+2027-01-02 12:19 UTC: 12:35 UTC: sources re-read (kernel v6.18/v6.17 from GitHub raw, crates from cargo fetch) all verbatim; code re-read at ordered-list-only fa12ca67a (no server change since eb9e5198e4); numbers recomputed, hold; listener inheritance checked. Next: §5 rerun (scratchpad lowat.py 20e6/100e6), then Result.
 2027-01-02 12:16 UTC: claimed. Next: the brief.
 
 ## Result
