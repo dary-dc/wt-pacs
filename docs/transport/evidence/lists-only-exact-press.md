@@ -82,6 +82,61 @@ digest and paint, not predicted (the smoke's at-rest presses, uncounted, suggest
    loss of at most (6 − 2) MiB ÷ R = 0.33 s. *Refuted by* a loss elsewhere, or one over 0.33 s.
 4. **The press is exact:** every judged press is labelled *✓ Lossless*; no *Lossless check failed* in any arm.
 
-## 4 · Results
+## 4 · Results (measured, 2027-01-02 13:37 to 14:50 UTC)
 
-*Pending: the pilot, then the counted rounds.*
+Counted rounds 0–6, 126 visits: [`rows/exact-press.jsonl`](../../../lab/want-message/rows/exact-press.jsonl), read into
+[`exact-press.txt`](../../../lab/want-message/rows/exact-press.txt). **Where the host saturates:** VOID r40 0 of 42,
+c725 2 of 42 (one L6 and one L2 PRESS), c55 0 of 42: every link under one in ten, so every cell is read. All 124 kept
+presses were labelled *✓ Lossless*; none failed its check.
+
+The press's wait, median ms by arm (7 rounds; c725 PRESS L6 and PRESS-FILL L2 6), and the paired differences, median
+[95 % interval]:
+
+| link | cell | T | L6 | L2 | L6 − T | L2 − T | L6 − L2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r40 | PRESS | 1011 | 1003 | 1025 | −9 [−65, +13] same | −5 [−34, +102] same | −16 [−122, +2] same |
+| r40 | PRESS-FILL | 1113 | 1277 | 1199 | **+182 [+113, +300] loss** | **+102 [+78, +116] loss** | **+56 [+7, +211] loss** |
+| c725 | PRESS | 303 | 312 | 300 | −2 [−18, +20] same | −3 [−14, +14] same | +1 [−13, +19] same |
+| c725 | PRESS-FILL | 472 | 471 | 462 | +12 [−48, +57] same | −14 [−85, +34] same | +25 [−22, +89] same |
+| c55 | PRESS | 324 | 330 | 330 | +3 [−7, +10] same | +1 [−20, +18] same | −1 [−12, +17] same |
+| c55 | PRESS-FILL | 482 | 442 | 469 | −10 [−58, +38] same | +11 [−71, +51] same | −26 [−59, +59] same |
+
+**What was ahead of the exact frame during the fill** (**derived** from the rows' frames landed, medians): view frames
+landed between `l` and the exact frame's last byte, r40 T 1 (0.45 MB), L2 1, **L6 2 (0.90 MB)**; c725 T 3, L2 3, L6 4;
+c55 4 in each arm. The exact frame's last byte came at r40 998, 1090 and 1171 ms (T, L2, L6), so the label's losses are
+the wire's, not the decode's. The decode, check and paint after it took about 110 ms at r40 and 150–200 ms at c725 and
+c55 during the fill (the fill's AV1 decoding beside it), about 100 ms at rest, where the exact frame's last byte came at
+about 908, 203 and 229 ms (r40, c725, c55; every arm within 4 ms), against m + F ÷ R = 885, 190 and 219 ms.
+
+### Predictions against the results
+
+1. **At rest, the same: held** on all three links; the waits 1.00–1.03 s at r40, 0.30–0.31 s at c725 and 0.32–0.33 s at
+   c55, about m + F ÷ R plus 0.1 s.
+2. **During the fill, lists only lose a little: held at r40, in size as theory bounds it** (0.24 s): L2 − T +102 ms
+   and L6 − T +182 ms, L6's interval reaching +300 ms, past the bound. At c725 and c55 the same within the spread; the
+   bound there (0.05 s) is under the spread, so nothing is resolved.
+3. **W on the press: refuted at r40.** L6 − L2 +56 ms [+7, +211] during the fill at r40, where theory said W does not
+   bind: at 6 MiB one more view frame (0.45 MB, 0.18 s at 20 Mbit/s) landed ahead of the exact frame. Why the server had
+   it under way there is not shown by these rows (not measured). At c725 and c55 the same within the spread.
+4. **The press is exact: held**, 124 of 124.
+
+## 5 · Verdict, with its scope
+
+**At rest the lossless press waits the same with lists only as today** on r40, c725 and c55 (about 1.0, 0.30 and 0.33 s).
+**During the opening's fill it waits longer on the slow link:** at r40, +0.10 s at W 2 MiB and +0.18 s at W 6 MiB,
+because today's exact frame outranks the fill frames already handed to QUIC, and with lists the frames the server has
+written go first; on c725 and c55 no difference shows beyond the spread (±0.05–0.09 s). The branch's own W of 4 MiB was
+not run. *Scope:* one public DBT series (`dbts_b1`, 50 frames, exact 2.11 MB a frame, its view Q 8 G 8), the press on
+frame 0 only, 300 ms into the opening's fill of the 15-frame window or 3 s after it; simulated links through one
+user-space relay in one 4-core container, `bbr-bound` only; real decoding in headless Chromium on the container's CPU,
+not a phone; 7 counted rounds.
+
+## For the owner, in plain words
+
+When a reader presses *lossless* on a picture that has finished loading, the exact picture comes just as fast with the
+list as with today's version: about a second on a slow 20 Mbit/s link, a third of a second on the fast cellular ones.
+If they press while the first pictures of the series are still arriving, the list makes them wait a little longer on
+the slow link: a tenth of a second with a 2 MiB window, nearly two tenths with 6 MiB. That is because today's server lets
+the exact picture jump ahead of pictures it has already started to send, while the list lets those finish first. On the
+faster links the two are the same as far as this test can tell. Nothing is changed by this result; it is one more cost
+to weigh in the lists-only decision, on one test series and simulated links, not phones.

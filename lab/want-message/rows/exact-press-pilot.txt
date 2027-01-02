@@ -7,22 +7,22 @@ c725  PRESS-FILL  press   T    435 (2, mem 0, idle 38)  L6    436 (2, mem 0, idl
 r40   PRESS       press   T   1062 (2, mem 0, idle 116)  L6   1016 (2, mem 0, idle 26)  L2   1082 (2, mem 0, idle 97)  | L6-T -46 [-776,+685] same n=6  | L2-T +20 [-260,+300] same n=6  | L6-L2 -66 [-1076,+945] same n=6
 r40   PRESS-FILL  press   T   1182 (2, mem 0, idle 0)  L6   1255 (2, mem 0, idle 0)  L2   1240 (2, mem 0, idle 0)  | L6-T +74 [+4,+143] loss n=6  | L2-T +59 [-246,+364] same n=6  | L6-L2 +14 [-221,+250] same n=6
 twice, bytes per byte needed, dials, first picture (medians):
-  c55   PRESS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1578.0
-  c55   PRESS       L6      twice 0 (max 0) bytes 1.000 dials 1 first 1569
-  c55   PRESS       T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 1541.5
-  c55   PRESS-FILL  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1552.0
-  c55   PRESS-FILL  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1545.0
-  c55   PRESS-FILL  T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 1559.0
-  c725  PRESS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 938.5
-  c725  PRESS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 900.0
-  c725  PRESS       T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 923.0
-  c725  PRESS-FILL  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 943.0
-  c725  PRESS-FILL  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 937.5
-  c725  PRESS-FILL  T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 880.0
-  r40   PRESS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1349.5
-  r40   PRESS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1329.0
-  r40   PRESS       T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 1312.5
-  r40   PRESS-FILL  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1349.0
-  r40   PRESS-FILL  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1318.0
-  r40   PRESS-FILL  T       twice 0.0 (max 0) bytes 0.747 dials 1.0 first 1310.5
+  c55   PRESS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1578.0 ahead 0.0 frames 0.00 MB, exact landed 230.5 ms
+  c55   PRESS       L6      twice 0 (max 0) bytes 1.000 dials 1 first 1569 ahead 0 frames 0.00 MB, exact landed 228 ms
+  c55   PRESS       T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 1541.5 ahead 0.0 frames 0.00 MB, exact landed 229.0 ms
+  c55   PRESS-FILL  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1552.0 ahead 4.0 frames 1.86 MB, exact landed 285.0 ms
+  c55   PRESS-FILL  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1545.0 ahead 3.5 frames 1.63 MB, exact landed 303.0 ms
+  c55   PRESS-FILL  T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 1559.0 ahead 4.5 frames 2.09 MB, exact landed 314.5 ms
+  c725  PRESS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 938.5 ahead 0.0 frames 0.00 MB, exact landed 204.5 ms
+  c725  PRESS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 900.0 ahead 0.0 frames 0.00 MB, exact landed 200.5 ms
+  c725  PRESS       T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 923.0 ahead 0.0 frames 0.00 MB, exact landed 201.5 ms
+  c725  PRESS-FILL  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 943.0 ahead 2.5 frames 1.16 MB, exact landed 256.5 ms
+  c725  PRESS-FILL  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 937.5 ahead 2.5 frames 1.16 MB, exact landed 247.5 ms
+  c725  PRESS-FILL  T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 880.0 ahead 2.0 frames 0.93 MB, exact landed 228.0 ms
+  r40   PRESS       L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1349.5 ahead 0.0 frames 0.00 MB, exact landed 964.5 ms
+  r40   PRESS       L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1329.0 ahead 0.0 frames 0.00 MB, exact landed 909.5 ms
+  r40   PRESS       T       twice 0.0 (max 0) bytes 0.777 dials 1.0 first 1312.5 ahead 0.0 frames 0.00 MB, exact landed 943.5 ms
+  r40   PRESS-FILL  L2      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1349.0 ahead 2.0 frames 0.90 MB, exact landed 1127.0 ms
+  r40   PRESS-FILL  L6      twice 0.0 (max 0) bytes 1.000 dials 1.0 first 1318.0 ahead 2.0 frames 0.90 MB, exact landed 1137.0 ms
+  r40   PRESS-FILL  T       twice 0.0 (max 0) bytes 0.747 dials 1.0 first 1310.5 ahead 1.5 frames 0.68 MB, exact landed 1083.5 ms
 rounds needed: 7
