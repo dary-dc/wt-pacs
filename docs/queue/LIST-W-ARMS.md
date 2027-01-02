@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 12:13 UTC
-heartbeat: 2027-01-02 16:18 UTC
+heartbeat: 2027-01-02 16:48 UTC
 by: xP8MEh5K
-outputs: claude/list-w-arms 056e91ff5f
+outputs: claude/list-w-arms cc59825aeb
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: the lever's test mutated; the rule of the trial's §2 on every pair;
 
 ## Resume
 
+2027-01-02 16:48 UTC: 16:48 UTC: 339 counted visits pushed, last: 1 c55 OPEN-SCROLL BH: first 1619 steps 4 dials 1 . Rounds run in the background (w-arms.sh, FIRST=0 RUNS=10 UNTIL=1798992000); on a restart resume at the first round not whole, dropping its partial rows.
 2027-01-02 16:18 UTC: 16:18 UTC: 292 counted visits pushed, last: 1 c725 OPEN-SCROLL B2: first 1006 steps 4 dials 1 . Rounds run in the background (w-arms.sh, FIRST=0 RUNS=10 UNTIL=1798992000); on a restart resume at the first round not whole, dropping its partial rows.
 2027-01-02 15:43 UTC: 15:43 UTC: 243 counted visits pushed, last: 1 r150 JUMPS LH: first 4488 steps 1067 1677 1991 dials 1 . Rounds run in the background (w-arms.sh, FIRST=0 RUNS=10 UNTIL=1798992000); on a restart resume at the first round not whole, dropping its partial rows.
 2027-01-02 15:07 UTC: 15:07 UTC: 197 counted visits pushed, last: 0 f140 OPEN-SCROLL B2: first 3304 steps 5 dials 1 . Rounds run in the background (w-arms.sh, FIRST=0 RUNS=10 UNTIL=1798992000); on a restart resume at the first round not whole, dropping its partial rows.
