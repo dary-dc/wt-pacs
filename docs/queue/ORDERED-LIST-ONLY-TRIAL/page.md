@@ -1,4 +1,4 @@
-*Copied from `claude/ordered-list-only-trial` `93db9c20d5` (PR 1114), `docs/transport/evidence/lists-only-against-today.md`, corrected in place 2027-01-02 by ORDERED-LIST-ONLY-TRIAL-FIX (first copied at `25abf4bb7f`); links there are the branch's.*
+*Copied from `claude/ordered-list-only-trial` `382e57a91e` (PR 1114), `docs/transport/evidence/lists-only-against-today.md`, corrected in place 2027-01-02 by ORDERED-LIST-ONLY-TRIAL-FIX and ORDERED-LIST-ONLY-TRIAL-FIX-2 (first copied at `25abf4bb7f`); links there are the branch's.*
 
 # Lists only against today, on the product's viewer
 
@@ -137,9 +137,11 @@ rounds less its VOID visits; the cells whose pilot asked for more (§2) are repo
 
 **Where the host saturates.** VOID visits: r40 1, r150 4, c725 3, c55 9 of 300; **f230 27 (9 %), f140 34 (11.3 %)** of
 300; by arm at f140 T 8, L6 17, L2 9, at f230 T 9, L6 7, L2 11 of 100. Every link is under one in four, so every link is
-claimed but in two cells: SMALL at f140 (VOID L6 7, L2 3, T 0 of 10) and at f230 (L2 4 of 10) are past one in four, so
-the host saturates there and nothing is claimed in either (*corrected 2027-01-02*: this said every link was claimed,
-f140 SMALL's L6 − L2 included). Under the one-in-ten reading first registered for the first trial, f140 is past
+claimed but in four cells, where an arm is past one in four (VOID T, L6, L2 of 10): SMALL at f140 (0, 7, 3) and at f230
+(1, 2, 4), FLICK at f230 (1, 0, 3) and NORMAL at f140 (2, 5, 3). The host saturates there: nothing is claimed in SMALL
+at f140 or f230 nor in NORMAL at f140, and at f230 FLICK only L6 − T, both its arms under one in four (*corrected
+2027-01-02*: this said every link was claimed, f140 SMALL's L6 − L2 included; then that two cells were past one in
+four, where by the same count four are). Under the one-in-ten reading first registered for the first trial, f140 is past
 saturation: its figures below stand under this protocol's rule and not under that one.
 
 **The gains kept.** Of the 28 steps the first trial found D − T a gain on r40, r150 and c725 (f20 is not run here), L6 − T
@@ -161,7 +163,7 @@ here is a frame from the server):
 | **c55 FLICK** | 799 | 618 | 446 | −186 | −351 | **+174 [+46, +207] loss** |
 | **c55 JUMPS 2nd** | 762 | 504 | 417 | −259 | −345 | **+172 [+22, +210] loss** |
 | c55 JUMPS 3rd, BURST 6th | 762, 642 | 418, 471 | 418, 470 | −344, −172 | −344, −172 | same |
-| f230 FLICK | 329 | 173 | 174 | −156 | −154 | same |
+| f230 FLICK | 329 | 173 | not claimed | −156 | not claimed | not claimed |
 | f230 JUMPS 2nd, 3rd | 363, 364 | 132, 132 | 132, 132 | −231, −232 | −230 | same |
 | f140 FLICK | 379 | 379 | 423 | same | **+46 loss** | −44 [−75, −30] gain |
 | f140 BURST 4th–6th | 13–165 | 4–164 | 347–360 | same or −41 | **+193 to +331 loss** | −194 to −342 gain |
@@ -169,6 +171,8 @@ here is a frame from the server):
 | f140 JUMPS 2nd, 3rd | 366, 364 | 363, 364 | 340, 336 | −5, same | −28 | **+24, +27 loss** |
 
 At f140 VOID is uneven by arm (T 8, L6 17, L2 9 of 100), so its L6 figures stand on fewer visits than T's and L2's.
+f230 FLICK's L2 is where the host saturates (§4; *corrected 2027-01-02*: this row gave L2 174 ms, L2 − T −154 and
+L6 − L2 the same).
 
 **SMALL, every frame viewable** (ms): r40 T 13 452, L6 12 493, L2 12 561; r150 25 886, 13 446, 13 485; c725 3 932, 2 598,
 2 641; c55 6 266, 2 924, 2 904. L6 − L2 is a gain at r40 (−66 ms), the same at r150, c725 and c55. Where the host
@@ -197,14 +201,16 @@ L arms 50–80 ms more on two r40 steps.
    on FLICK (+174 ms) and JUMPS's second step (+172 ms; its pilot asked 27 rounds, 9 pairs are counted, reported as it
    stands), and by 8 and 40 ms on RETURN's first step and SMALL's jump; at r40 on JUMPS's first step (median +4 ms,
    interval [+5, +110]: L6 135 to 151 ms slower in rounds 5–8, one frame landed in every visit of both arms); the same
-   on every other step of those links. **Why, measured** (the frames landed between a step's input and its frame shown,
+   on every other step of those links that is claimed (§4). **Why, measured** (the frames landed between a step's input and its frame shown,
    per visit, from the rows' `landed`): at c55 FLICK L2 lands 3 frames in every visit (441–459 ms), L6 3 in 4 visits
    (451–462 ms), 4 in 5 (617–627 ms) and 5 in 1 (787 ms); on JUMPS's second step L2 lands 3 in all 9, L6 3 in 5
    (417–419 ms), 4 in 4 (589–590 ms) and 5 in 1 (763 ms). The frames more are frames of the gesture passed (the flick's
    earlier frames, those around the first jump), not the one wanted. Each adds about 170 ms, one frame's time at the
    link's rate (2.15 MB ÷ 103 Mbit/s = 0.167 s, **derived**): under W 6 MiB one or two more frames already written for
-   gestures passed are delivered before the wanted one than under 2 MiB. At c725 both arms land 3 frames (2 in one visit
-   each) and L6 − L2 is the same. (*Corrected 2027-01-02*: this offered, as theory, BBR's start-up burst waiting in the
+   gestures passed are delivered before the wanted one than under 2 MiB. At c725 on FLICK both arms land 3 frames (2 in one visit
+   each); on JUMPS's second and third steps L6 lands 4 frames in 2 and 1 visits, L2 never, the same mechanism under the
+   spread there (L6 − L2 +1 ms [−74, +108] and +1 [−64, +132]); L6 − L2 is the same on all three (*corrected
+   2027-01-02*: this said both arms land 3 frames at c725, which holds for FLICK only). (*Corrected 2027-01-02*: this offered, as theory, BBR's start-up burst waiting in the
    725 ms buffer, and said no congestion window was logged. The window is logged, as `path.cwnd` at each visit's end;
    the frames landed refute the start-up theory, which is retracted.)
 3. **W binds at f140 at 2 MiB, not at 6: held.** L6 − L2 is a gain on FLICK (−44 ms), JUMPS's first (−70) and BURST's
@@ -213,9 +219,10 @@ L arms 50–80 ms more on two r40 steps.
    steps, where L6 lands 5 frames in every visit and L2 3 (**measured**, as at c55); two frames more would be 0.15 s at
    the link's rate (2 × 2.15 MB ÷ 230 Mbit/s, **derived**), not 24–27 ms: **not explained.**
 4. **f230 and c55, gains on T by at most 3F ÷ R − m: refuted in size, held in sign.** The gains are larger: f230 FLICK
-   −0.16 s and JUMPS −0.23 s against 0.21 s allowed; c55 FLICK and JUMPS −0.35 s (L2) against 0.45 s. Today's asks cost
+   −0.16 s (L6; L2 not claimed there, §4) and JUMPS −0.23 s against 0.21 s allowed; c55 FLICK and JUMPS −0.35 s (L2) against 0.45 s. Today's asks cost
    it more than a frame's time here; the formula's bound is not a bound on the asks' queue.
-5. **NORMAL, TURN-CLOCK and JUMP paint from memory: held for NORMAL and TURN-CLOCK, refuted for JUMP.** The last frame is
+5. **NORMAL, TURN-CLOCK and JUMP paint from memory: held for TURN-CLOCK, and for NORMAL where it is claimed (not f140,
+   §4); refuted for JUMP.** The last frame is
    outside the opening's 15, so JUMP is a frame from the server in every arm; the arms are the same within the spread
    on every link (L2 gains 2–12 ms at c725 and c55).
 6. **RETURN: held.** L6 and L2 gain on T on every link but f140 (where all three are the same within the spread): −2.6 s
@@ -237,8 +244,9 @@ at c725), and the new return to a frame let go on a page with no store is faster
 +174 ms, JUMPS's second step +172 ms (9 pairs of the 27 its pilot asked), RETURN's first step +8 ms and SMALL's jump +40
 ms; at f140 JUMPS's second and third steps +24 and +27 ms; at r40 JUMPS's first step (median +4 ms, L6 135 to 151 ms
 slower in four rounds). At c55 the cost is one or two more frames, written for gestures passed, delivered before the
-wanted one, about 0.17 s each (§4, prediction 2). 6 MiB is 0.04 to 0.34 s faster at f140 on five steps (FLICK, JUMPS's
-first, BURST's fourth to sixth), where 2 MiB also loses to today by up to 0.33 s. On r150, c725 and f230 the two are the
+wanted one, about 0.17 s each (§4, prediction 2). 6 MiB is 17 ms to 0.34 s faster at f140 on six steps (FLICK, JUMPS's
+first, RETURN's second, BURST's fourth to sixth), where 2 MiB also loses to today by up to 0.33 s; NORMAL
+there is not claimed (§4). On r150, c725 and f230 (but f230 FLICK, not claimed) the two are the
 same within the spread, and at r40 on every other step but SMALL's every frame viewable, where 6 MiB is 66 ms faster.
 Neither W is loss-free against today: L2 loses at f140, L6 on one step at r150 (+84 ms) and, by under 1 ms, on a paint from memory
 at f230.
@@ -246,7 +254,7 @@ at f230.
 **Scope.** Simulated links through one user-space relay, no loss but the queue's; synthetic fixtures (dbts_b1's sizes,
 trivial decode; 600 × 50 kB); one 4-core container; Chromium headless; `bbr-bound` only; ten rounds, the pilot asking
 up to 175 for the noisiest cells (r150 SMALL's jump, r150 JUMP, r150 FLICK's L6 − L2); f140 is past the one-in-ten
-saturation reading; SMALL at f140 and f230 is where the host saturates and is not claimed. The exact press is **not
+saturation reading; SMALL at f140 and f230, NORMAL at f140 and L2 on FLICK at f230 are where the host saturates and are not claimed. The exact press is **not
 measured** (§1). No phone.
 
 ## For the owner, in plain words
