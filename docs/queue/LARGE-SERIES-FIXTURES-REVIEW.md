@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 13:01 UTC
-heartbeat: 2027-01-02 13:01 UTC
+heartbeat: 2027-01-02 13:03 UTC
 by: QHyKyM7v
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "holds" or fix rows (+ their reviews, needs of LARGE-SERIES-RUN re-pointed)
 
 ## Resume
 
+2027-01-02 13:03 UTC: 13:10 plan pushed; page and diff read; building venv, ingest tools, pack-series, series-server to rerun the generator's claims. Next: determinism and distinct-frames reruns, pack/serve/viewer on a small series, the 2 GiB fix mutated, findings.md
 2027-01-02 13:01 UTC: claimed. Next: the brief.
 
 ## Result
