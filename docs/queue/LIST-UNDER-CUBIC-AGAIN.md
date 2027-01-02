@@ -1,6 +1,6 @@
 state: started
 started: 2027-01-02 11:53 UTC
-heartbeat: 2027-01-02 13:25 UTC
+heartbeat: 2027-01-02 13:54 UTC
 by: t1e2urAi
 outputs: claude/list-under-cubic-again 6d8a557a68, PR 1115 (draft)
 
@@ -16,6 +16,7 @@ Checked by: the page's predictions against every cell; the reader script's test 
 
 ## Resume
 
+2027-01-02 13:54 UTC: 13:54 UTC: counted rounds running, 76 of 240 visits pushed, VOID 1.
 2027-01-02 13:25 UTC: 13:25 UTC: counted rounds running, 30 of 240 visits pushed, VOID 0.
 2027-01-02 13:05 UTC: 13:06 UTC: pilot read pushed at 6d8a557a68 (6 rounds asked, VOID 2/40 and 1/40); counted rounds 0-5 running into rows/under-cubic.jsonl (log /tmp/claude-0/run.log), about 27 min a round. Resume if cut: the rounds not whole in the rows, FIRST=<next> RUNS=<left>, same env as the pilot (TODAY=/home/user/today FX=/home/user/fx LINKS=c725,c55 ARMS=T,L2,L4,L6 CONGESTION=cubic-restart GESTURES=FLICK,JUMPS,BURST,RETURN bash lab/want-message/against-today.sh); builds: cargo build --release -p series-server (--features lab-levers here; default at 8f4e57e668), fixtures by series.mjs. Then read, verdict, page results.
 2027-01-02 12:45 UTC: 12:45 UTC: pilot round 100 whole (40 visits, 0 VOID), round 101 running; rows pushed. Next: pilot read, counted rounds FIRST=0.
