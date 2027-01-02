@@ -1,6 +1,6 @@
 //! quinn's BBR under BBRv3's loss bound: a round losing over 2 % caps the window at 0.85 of
-//! `inflight_hi`, which clean rounds regrow 1, 2, 4… packets at a time. Over the public
-//! `Controller` trait, as `restart.rs` is. `docs/transport/transport-conclusions.md` §1, *quinn's BBR against BBRv3*.
+//! `inflight_hi`, the bytes that round delivered, which clean rounds regrow 1, 2, 4… packets at a
+//! time. Over the public `Controller` trait, as `restart.rs` is. `docs/transport/transport-conclusions.md` §1, *quinn's BBR against BBRv3*.
 
 use quinn_proto::RttEstimator;
 use std::any::Any;
@@ -22,7 +22,6 @@ pub struct LossBound {
     inner: Box<dyn Controller>,
     mtu: u16,
     min_rtt: Duration,
-    in_flight: u64,
     /// A round ends with the first acknowledgement of a packet sent after it began, once it has
     /// delivered the window's floor; it is judged at the end of that acknowledgement's batch.
     round_start: Option<Instant>,
@@ -43,7 +42,6 @@ impl LossBound {
             inner: bbr.build(now, mtu),
             mtu,
             min_rtt: Duration::ZERO,
-            in_flight: 0,
             round_start: None,
             round_ends: false,
             round_delivered: 0,
@@ -78,7 +76,7 @@ impl LossBound {
         let total = self.round_delivered + self.round_lost;
         if total > 0 && self.round_lost as f64 > LOSS_THRESH * total as f64 {
             let floor = (BETA * self.bdp()) as u64;
-            self.inflight_hi = Some(self.in_flight.max(floor));
+            self.inflight_hi = Some(self.round_delivered.max(floor));
             self.growth = 1;
         } else if let Some(hi) = self.inflight_hi {
             self.inflight_hi = Some(hi.saturating_add(self.growth.saturating_mul(u64::from(self.mtu))));
@@ -116,7 +114,6 @@ impl Controller for LossBound {
     }
 
     fn on_end_acks(&mut self, now: Instant, in_flight: u64, app_limited: bool, largest: Option<u64>) {
-        self.in_flight = in_flight;
         if let (true, Some(start)) = (std::mem::take(&mut self.round_ends), self.round_start) {
             self.end_round(now, start);
         }
@@ -149,7 +146,6 @@ impl Controller for LossBound {
             inner: self.inner.clone_box(),
             mtu: self.mtu,
             min_rtt: self.min_rtt,
-            in_flight: self.in_flight,
             round_start: self.round_start,
             round_ends: self.round_ends,
             round_delivered: self.round_delivered,
@@ -225,28 +221,28 @@ mod tests {
         assert_eq!(b.window(), b.inner.window());
     }
 
-    /// A round losing 2 % sets nothing; one losing over 2 % holds the window to 0.85 × the in-flight
-    /// it ended with — here above 0.7 × BDP, so the in-flight is `inflight_hi`.
+    /// A round losing 2 % sets nothing; one losing over 2 % holds the window to 0.85 × the bytes it
+    /// delivered — here above 0.7 × BDP, so those bytes are `inflight_hi`.
     #[test]
     fn a_round_losing_over_2_percent_sets_the_cap() {
         let mut b = bound();
         let now = round(&mut b, Instant::now(), 98, 2, 80);
         assert_eq!(b.cap(), None, "a 2 % round set the cap");
         round(&mut b, now, 97, 3, 80);
-        assert_eq!(b.inflight_hi, Some(80 * PKT));
-        let cap = (0.85 * (80 * PKT) as f64) as u64;
+        assert_eq!(b.inflight_hi, Some(97 * PKT));
+        let cap = (0.85 * (97 * PKT) as f64) as u64;
         assert_eq!(b.cap(), Some(cap));
         assert!(b.inner.window() > cap, "BBR's own window does not exceed the cap here");
         assert_eq!(b.window(), cap, "the window is not held to the cap");
     }
 
     /// `inflight_hi` never falls under 0.7 × the path's BDP: 100 packets a round trip is a
-    /// 100-packet BDP, so a lossy round ending at 20 in flight still leaves 70.
+    /// 100-packet BDP, so a lossy round delivering 60 still leaves 70.
     #[test]
     fn inflight_hi_is_floored_at_0_7_bdp() {
         let mut b = bound();
         let now = round(&mut b, Instant::now(), 100, 0, 100);
-        round(&mut b, now, 90, 10, 20);
+        round(&mut b, now, 60, 10, 20);
         let hi = b.inflight_hi.expect("a lossy round set no cap") as f64;
         assert!((hi / (0.7 * (100 * PKT) as f64) - 1.0).abs() < 0.02, "inflight_hi {hi} is not 0.7 × BDP");
     }
@@ -290,17 +286,18 @@ mod tests {
         assert_eq!(b.window(), b.inner.window());
     }
 
-    /// A lossy round's `inflight_hi` is the in-flight at the end of the batch that closes it, not
-    /// the batch before: 10 packets then, 90 now, over a 70-packet floor.
+    /// **A lossy round's `inflight_hi` is what the path carried in it, not what is in flight when it
+    /// closes**: Startup's overshoot leaves 200 packets in flight over a path that delivered 90 a round,
+    /// and a bound at 0.85 × 200 would keep the queue overflowing.
     #[test]
-    fn the_cap_reads_the_in_flight_of_the_closing_batch() {
+    fn the_cap_reads_the_bytes_the_lossy_round_delivered() {
         let mut b = bound();
         let now = round(&mut b, Instant::now(), 100, 0, 100);
         b.on_congestion_event(now, now, false, 10 * PKT);
         b.note_ack(now + RTT / 2, now - RTT, 50 * PKT, false, RTT);
-        b.on_end_acks(now + RTT / 2, 10 * PKT, false, None);
+        b.on_end_acks(now + RTT / 2, 200 * PKT, false, None);
         b.note_ack(now + RTT, now, 40 * PKT, false, RTT);
-        b.on_end_acks(now + RTT, 90 * PKT, false, None);
+        b.on_end_acks(now + RTT, 200 * PKT, false, None);
         assert_eq!(b.inflight_hi, Some(90 * PKT));
     }
 
