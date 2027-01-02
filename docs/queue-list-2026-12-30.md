@@ -750,6 +750,8 @@ by gesture and link; **every case where it is still worse than today, or not mea
 ORDERED-LIST-ONLY-TRIAL and LIST-W-ARMS name, Cubic on a long queue, small frames, the exact press, several-GB series, no phone; the code it removes and what does not work with it yet; then the three decisions, each with its options and what each costs. Read the rows' newest corrected pages, and add the results of the other
 rows here that are done. Where a figure was corrected, only the corrected one. Ends with what adopting would take, in order, up to the merge.
 
+*Note (LIST-UNDER-CUBIC-AGAIN-REVIEW, 01-02, its M1):* under Cubic on c725 and c55, W 2 MiB kept every gain, 4 MiB half, 6 MiB none on FLICK, JUMPS, BURST and the return (`docs/transport/evidence/lists-only-under-cubic.md` on `claude/list-under-cubic-again`, measured). For each way of setting W, give its figure under Cubic there, measured (2, 4, 6 MiB) or theory (a W from the handshake's round trip: W ÷ R ahead of a wanted frame, derived), and say which.
+
 ### LIST-UNDER-CUBIC-AGAIN
 
 *Question, one:* does the design keep its gains under Cubic on links with a long network queue (c725, c55)? The design may not depend on the controller, and FLICK under Cubic on c725 was void in the first trial (the relay). Theory first: what is ahead of a wanted frame under Cubic for W at 2, 4 and 6 MiB. Then the run, today and lists only at those
