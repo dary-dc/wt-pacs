@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 12:57 UTC
-heartbeat: 2027-01-02 13:37 UTC
+heartbeat: 2027-01-02 13:48 UTC
 by: 9YrVN7NW
-outputs: claude/list-exact-press 0e8880767c
+outputs: claude/list-exact-press 7b57904031
 
 ## Plan
 
@@ -20,6 +20,7 @@ outputs: claude/list-exact-press 0e8880767c
 
 ## Resume
 
+2027-01-02 13:48 UTC: 13:48: counted round 0 pushed (7b57904031); rounds 1-6 running (FIRST=0 RUNS=7 via setsid). If killed: drop the partial round, rerun from it with FIRST=k RUNS=7-k. Then: analysis, §4, verdict, plain prose, line doc, PR.
 2027-01-02 13:37 UTC: 13:37: pilot pushed (0e8880767c), asks 7 rounds. Counted rounds 0-6 running via setsid against-today.sh (PAIR=scratchpad/pair, FIRST=0 RUNS=7 LINKS=r40,c725,c55) into rows/exact-press.jsonl, ~10 min a round. If killed: drop the partial round's rows, rerun from that round. Then: against_today.py, §4 results, verdict, plain prose, line doc, PR into claude/ordered-list-only-trial.
 2027-01-02 13:16 UTC: 13:16: protocol and predictions pushed (27f35b581b; ledger page.md). Pilot rounds 100-101 running via setsid against-today.sh PAIR=scratchpad/pair VIEW=dbts_b1-q8-g8 LINKS=r40,c725,c55 into rows/exact-press-pilot.jsonl. Next: against_today.py --visits, after-pilot paragraph, counted rounds from 0.
 2027-01-02 13:05 UTC: 13:25: rig's PRESS and PRESS-FILL cells on --root pushed (c1b30b7443 and next); the pair's exact and q8-g1 built, q8-g8 building; T built, L building. Next: smoke run, theory section, pilot.
