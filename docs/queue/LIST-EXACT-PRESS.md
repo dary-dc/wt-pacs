@@ -1,8 +1,8 @@
 state: started
 started: 2027-01-02 12:57 UTC
-heartbeat: 2027-01-02 14:02 UTC
+heartbeat: 2027-01-02 14:20 UTC
 by: 9YrVN7NW
-outputs: claude/list-exact-press 64f637e035
+outputs: claude/list-exact-press 5473a91fc8
 
 ## Plan
 
@@ -20,6 +20,7 @@ outputs: claude/list-exact-press 64f637e035
 
 ## Resume
 
+2027-01-02 14:20 UTC: 14:20: counted rounds 0-3 pushed (5473a91fc8); rounds 4-6 running, ends ~14:50. If killed: drop the partial round, rerun from it with FIRST=k RUNS=7-k. Then: analysis, §4, verdict, plain prose, line doc, PR.
 2027-01-02 14:02 UTC: 14:02: counted rounds 0-1 pushed (64f637e035); rounds 2-6 running (FIRST=0 RUNS=7 via setsid), ends ~15:00. If killed: drop the partial round, rerun from it with FIRST=k RUNS=7-k. Then: analysis, §4, verdict, plain prose, line doc, PR.
 2027-01-02 13:48 UTC: 13:48: counted round 0 pushed (7b57904031); rounds 1-6 running (FIRST=0 RUNS=7 via setsid). If killed: drop the partial round, rerun from it with FIRST=k RUNS=7-k. Then: analysis, §4, verdict, plain prose, line doc, PR.
 2027-01-02 13:37 UTC: 13:37: pilot pushed (0e8880767c), asks 7 rounds. Counted rounds 0-6 running via setsid against-today.sh (PAIR=scratchpad/pair, FIRST=0 RUNS=7 LINKS=r40,c725,c55) into rows/exact-press.jsonl, ~10 min a round. If killed: drop the partial round's rows, rerun from that round. Then: against_today.py, §4 results, verdict, plain prose, line doc, PR into claude/ordered-list-only-trial.
